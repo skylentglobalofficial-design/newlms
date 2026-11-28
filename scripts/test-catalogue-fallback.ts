@@ -107,18 +107,23 @@ check(/<LearnPillarSubnav current="courses" \/>/.test(files.courses), "/courses 
 const appSource = read("src/App.tsx")
 check(/https:\/\/skylent\.live/.test(appSource) && /rel="canonical"|link\.rel = "canonical"/.test(appSource), "Public pages set a canonical URL on skylent.live")
 
-// 6. Homepage photographs are sized variants, not the original multi-megapixel JPEGs.
+// 6. The homepage leads with a labelled lab preview. Lower sections keep lightweight photography.
+const homeHero = files.home.slice(files.home.indexOf("export function HomeHero("), files.home.indexOf("export function HomeTrust("))
+check(/Lab preview/.test(homeHero) && /NORTHWIND_CATEGORY_SQL_EXCERPT/.test(homeHero), "Hero shows a labelled SQL preview from the course example")
+check(/<Link[^>]+to="\/labs">Explore browser labs<\/Link>/.test(homeHero), "Hero links from the sample output to browser labs")
+check(!/<img\b/.test(homeHero), "The product hero does not load a photograph")
 check(!/\.jpg/.test(files.home), "Homepage must not import the original JPEG photographs")
-check(/srcSet=\{`\$\{heroStudent720\} 720w, \$\{heroStudent1024\} 1024w`\}/.test(files.home), "Hero uses a responsive srcset")
-check(/fetchPriority="high"/.test(files.home), "The hero photograph stays eligible for LCP")
-check(/loading="lazy"/.test(files.home), "Below-the-fold homepage photographs stay lazy")
-check(/width=\{(?:96|1024)\}/.test(files.home) && /width=\{face\.width\}/.test(files.home) && /width=\{door\.width\}/.test(files.home), "Homepage images declare intrinsic dimensions")
+const homePhotos = [...files.home.matchAll(/<img\b[^>]*>/g)].map(([image]) => image)
+check(homePhotos.some((image) => /loading="lazy"/.test(image)), "Below-the-fold homepage photographs stay lazy")
+for (const image of homePhotos) {
+  check(/\bwidth=\{[^}]+\}/.test(image) && /\bheight=\{[^}]+\}/.test(image), "Homepage photographs declare intrinsic dimensions")
+}
 const homeImages = readdirSync(new URL("../src/assets/site/home", import.meta.url))
 const homeBytes = homeImages.reduce((sum, name) => sum + statSync(new URL(`../src/assets/site/home/${name}`, import.meta.url)).size, 0)
 check(homeImages.every((name) => name.endsWith(".webp")), "Homepage variants are WebP")
 check(homeBytes < 700 * 1024, `Homepage image variants are ${homeBytes} bytes, above 700 KB`)
 
-// 6. Course page overflow: clip with a fallback for browsers without it.
+// 7. Course page overflow: clip with a fallback for browsers without it.
 const css = read("src/pages/Catalog.css")
 check(/overflow-x: hidden;\s*\/\*[\s\S]*?\*\/\s*overflow-x: clip;/.test(css), "cat-page declares hidden then clip")
 check(/@supports not \(overflow-x: clip\)[\s\S]*?\.cat-page \.cat-enrol-bar \{\s*top: 0;/.test(css), "Fallback resets the enrol bar offset")
