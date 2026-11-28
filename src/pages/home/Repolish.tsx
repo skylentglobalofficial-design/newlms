@@ -22,8 +22,6 @@ import { deliveryModeLabel } from "@/lib/degrees"
 import { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
 import { courseFacts } from "./course-facts"
 import { useWalkthrough } from "./useWalkthrough"
-import heroStudent720 from "@/assets/site/home/hero-student-720.webp"
-import heroStudent1024 from "@/assets/site/home/hero-student-1024.webp"
 import photoAnalytics from "@/assets/site/home/program-analytics-800.webp"
 import photoProduct from "@/assets/site/home/program-product-800.webp"
 import photoScience from "@/assets/site/home/program-web-800.webp"
@@ -58,20 +56,6 @@ function OfferingIcon({ type }: { type: string }) {
 
 const HERO_H1_L1 = "Master real skills."
 const HERO_H1_L2 = "Prove your work."
-
-const HERO_PHRASES = [
-  { text: "Data Analytics", chip: 0, placeholder: "B.Com or fresher aiming to break into Data Analytics..." },
-  { text: "Product Management", chip: 1, placeholder: "Non-tech grad transitioning into Product Management..." },
-  { text: "Full-Stack Engineering", chip: 2, placeholder: "Build a verified Full-Stack portfolio in 6 months..." },
-  { text: "UG & PG Degrees", chip: 3, placeholder: "Explore online or campus BCA, BBA & MBA pathways..." },
-] as const
-
-const HERO_CHIPS = [
-  { label: "Data Analytics", to: "/courses/data-analytics-pro", icon: "chart" },
-  { label: "Product Management", to: "/courses/product-management", icon: "layers" },
-  { label: "Full-Stack Engineering", to: "/courses/full-stack", icon: "code" },
-  { label: "UG & PG Degrees", to: "/education", icon: "cap" },
-] as const
 
 type SkyAiMatch = {
   title: string
@@ -159,35 +143,6 @@ function matchSkyAiGoal(raw: string): SkyAiMatch | null {
   return null
 }
 
-function HeroChipIcon({ kind }: { kind: (typeof HERO_CHIPS)[number]["icon"] }) {
-  if (kind === "chart") {
-    return (
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M2.5 13.5V9.5M6.5 13.5V6.5M10.5 13.5V4M14 13.5V2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-    )
-  }
-  if (kind === "layers") {
-    return (
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M8 2.2 2 5.4 8 8.6l6-3.2L8 2.2ZM2 8.6l6 3.2 6-3.2M2 11.4l6 3.2 6-3.2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    )
-  }
-  if (kind === "code") {
-    return (
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M5.2 4.5 1.8 8l3.4 3.5M10.8 4.5 14.2 8l-3.4 3.5M9.2 3.2 6.8 12.8" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    )
-  }
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M1.5 6.2 8 3l6.5 3.2L8 9.4 1.5 6.2ZM4 7.7v3.4c0 1.1 1.8 2 4 2s4-.9 4-2V7.7" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 export function HomeHero({
   catalogue = "confirmed",
   openTitles = [],
@@ -195,52 +150,14 @@ export function HomeHero({
   catalogue?: "loading" | "confirmed" | "unknown"
   openTitles?: readonly string[]
 }) {
-  const totalH1 = HERO_H1_L1.length + HERO_H1_L2.length
   const [query, setQuery] = useState("")
   const [submitted, setSubmitted] = useState(false)
   const [aiMatch, setAiMatch] = useState<SkyAiMatch | null>(null)
-  const [phraseIdx, setPhraseIdx] = useState(0)
-  const [fadingOut, setFadingOut] = useState(false)
-  const [h1Count, setH1Count] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      ? totalH1
-      : 0
-  )
-
   const availability = catalogue === "loading"
     ? CATALOGUE_CHECKING
     : catalogue === "unknown"
       ? AVAILABILITY_UNKNOWN
       : programmesIndexIntro(true, openTitles)
-
-  // Snappy 22ms one-time real typing on page load / refresh (~0.85s total)
-  useEffect(() => {
-    if (h1Count >= totalH1) return
-    const delay = h1Count === HERO_H1_L1.length ? 110 : 22
-    const t = window.setTimeout(() => setH1Count((c) => c + 1), delay)
-    return () => window.clearTimeout(t)
-  }, [h1Count, totalH1])
-
-  // Smooth fade-out -> swap -> fade-in on Learn subline (1-to-1 with 4 chips)
-  useEffect(() => {
-    if (h1Count < totalH1) return
-    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
-    let swapTimer: number | undefined
-    const id = window.setInterval(() => {
-      setFadingOut(true)
-      swapTimer = window.setTimeout(() => {
-        setPhraseIdx((i) => (i + 1) % HERO_PHRASES.length)
-        setFadingOut(false)
-      }, 150)
-    }, 2900)
-    return () => {
-      window.clearInterval(id)
-      if (swapTimer) window.clearTimeout(swapTimer)
-    }
-  }, [h1Count, totalH1])
-
-  const activeChip = HERO_PHRASES[phraseIdx].chip
-  const typingDone = h1Count >= totalH1
 
   function handleSkyAiSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -254,125 +171,93 @@ export function HomeHero({
   }
 
   return (
-    <section aria-labelledby="hx-hero-title" className="hx-hero-v158 hx-hero-v159 hx-hero-v160">
-      <div className="hx-hero-v158__inner">
-        <p className="hx-hero-v159__eyebrow" style={{ margin: "0 0 18px", fontWeight: 700, letterSpacing: "0.04em" }}>
-          Learn. Practise. Build. <em>Prove it.</em>
-        </p>
-        <h1 id="hx-hero-title" className="hx-hero-v159__title hx-hero-v160__title" aria-label="Master real skills. Prove your work.">
-          <span aria-hidden="true">
-            {HERO_H1_L1.split("").map((ch, i) => {
-              const shown = i < h1Count
-              const isCaret = !typingDone && i === h1Count - 1 && h1Count <= HERO_H1_L1.length
-              return (
-                <span key={"a" + i} className={`hx-type-ch${shown ? " is-shown" : ""}${isCaret ? " is-caret" : ""}`}>
-                  {ch}
-                </span>
-              )
-            })}
-          </span>
-          <br />
-          <span className="hx-hero-v160__accent" aria-hidden="true">
-            {HERO_H1_L2.split("").map((ch, i) => {
-              const idx = HERO_H1_L1.length + i
-              const shown = idx < h1Count
-              const isCaret = !typingDone && idx === h1Count - 1 && h1Count > HERO_H1_L1.length
-              return (
-                <span key={"b" + i} className={`hx-type-ch${shown ? " is-shown" : ""}${isCaret ? " is-caret" : ""}`}>
-                  {ch}
-                </span>
-              )
-            })}
-          </span>
-        </h1>
-
-        <img
-          src={heroStudent1024}
-          srcSet={`${heroStudent720} 720w, ${heroStudent1024} 1024w`}
-          sizes="(max-width: 720px) 100vw, 720px"
-          alt="Learner practising in the Skylent learning workspace"
-          width={1024}
-          height={640}
-          fetchPriority="high"
-          decoding="async"
-          style={{ display: "block", width: "min(100%, 560px)", height: "auto", aspectRatio: "16 / 10", objectFit: "cover", borderRadius: 18, margin: "0 auto 24px" }}
-        />
-        <p className="hx-hero-v159__subline" style={{ margin: "0 0 28px", fontWeight: 600 }}>
-          Interactive SQL &amp; Python practice
-        </p>
-        <p className={`hx-hero-v159__subline hx-hero-v1605__subline${typingDone ? " is-ready" : ""}`} aria-live="polite">
-          <span>Learn</span>
-          <span className={`hx-hero-v1606__rotator${fadingOut ? " is-out" : ""}`}>
-            {HERO_PHRASES[phraseIdx].text}
-          </span>
-        </p>
-
-        <p className="hx-sr" aria-live="polite">{availability}</p>
-
-        <form className={`hx-hero-v158__bar hx-hero-v160__bar hx-hero-reveal hx-hero-reveal--bar${typingDone ? " is-ready" : ""}`} onSubmit={handleSkyAiSubmit} role="search" aria-label="Ask SkyAI for a learning path">
-          <span className="hx-hero-v160__ai-tag" aria-hidden="true">✦ SkyAI</span>
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value)
-              if (submitted) setSubmitted(false)
-            }}
-            placeholder={HERO_PHRASES[phraseIdx].placeholder}
-            aria-label="Describe your goal to SkyAI"
-            className="hx-hero-v158__input hx-hero-v160__input"
-          />
-          <button type="submit" className="hx-hero-v158__submit hx-hero-v160__submit" aria-label="Ask SkyAI">
-            <ArrowRight />
-          </button>
-        </form>
-
-        {submitted ? (
-          <div className="hx-hero-v160__reply" role="region" aria-live="polite">
-            {aiMatch ? (
-              <div className="hx-hero-v160__reply-inner">
-                <div className="hx-hero-v160__reply-copy">
-                  <span className="hx-hero-v160__reply-badge">✦ SkyAI Recommendation · {aiMatch.badge}</span>
-                  <strong>{aiMatch.title}</strong>
-                  <p>{aiMatch.reason}</p>
-                </div>
-                <div className="hx-hero-v160__reply-actions">
-                  <Link to={aiMatch.to} className="hx-hero-v160__reply-btn">
-                    {aiMatch.cta} →
-                  </Link>
-                  <Link to="/path" className="hx-hero-v160__reply-link">
-                    Full Path Finder
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <div className="hx-hero-v160__reply-inner">
-                <div className="hx-hero-v160__reply-copy">
-                  <span className="hx-hero-v160__reply-badge">✦ SkyAI Path Guide</span>
-                  <p style={{ margin: "4px 0 0" }}>
-                    Tell me a role or topic (like <strong>Data Analytics</strong>, <strong>Product Management</strong>, <strong>Full-Stack</strong>, or <strong>MBA/BCA</strong>) and I’ll match the right track.
-                  </p>
-                </div>
-                <Link to="/courses" className="hx-hero-v160__reply-btn">
-                  Browse All Courses →
-                </Link>
-              </div>
-            )}
+    <section aria-labelledby="hx-hero-title" className="hx-product-hero">
+      <div className="sky-container hx-product-hero__grid">
+        <div className="hx-product-hero__copy">
+          <p className="hx-product-hero__eyebrow">Learn. Practise. Build. <em>Prove it.</em></p>
+          <h1 id="hx-hero-title">
+            {HERO_H1_L1} <span>{HERO_H1_L2}</span>
+          </h1>
+          <p className="hx-product-hero__lead">
+            Interactive SQL &amp; Python practice, assessed projects and a portfolio you can share.
+          </p>
+          <div className="hx-product-hero__actions">
+            <Link className="sk-btn sk-btn-primary" to="/courses">Explore courses</Link>
+            <Link className="sk-btn sk-btn-secondary" to="/institutions">For colleges</Link>
           </div>
-        ) : null}
+          <p className="hx-sr" aria-live="polite">{availability}</p>
+          <form className="hx-product-hero__search" onSubmit={handleSkyAiSubmit} role="search" aria-label="Ask SkyAI for a learning path">
+            <span className="hx-hero-v160__ai-tag" aria-hidden="true">✦ SkyAI</span>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                if (submitted) setSubmitted(false)
+              }}
+              placeholder="Find a path for your career goal"
+              aria-label="Describe your goal to SkyAI"
+              className="hx-product-hero__input"
+            />
+            <button type="submit" className="hx-product-hero__submit" aria-label="Ask SkyAI">
+              <ArrowRight />
+            </button>
+          </form>
 
-        <div className={`hx-hero-v158__chips hx-hero-reveal hx-hero-reveal--chips${typingDone ? " is-ready" : ""}`} role="list">
-          {HERO_CHIPS.map((chip, idx) => (
-            <Link
-              key={chip.to}
-              to={chip.to}
-              role="listitem"
-              className={`hx-hero-v158__chip${activeChip === idx ? " is-active" : ""}`}
-            >
-              <HeroChipIcon kind={chip.icon} />
-              <span>{chip.label}</span>
-            </Link>
-          ))}
+          {submitted ? (
+            <div className="hx-hero-v160__reply" role="region" aria-live="polite">
+              {aiMatch ? (
+                <div className="hx-hero-v160__reply-inner">
+                  <div className="hx-hero-v160__reply-copy">
+                    <span className="hx-hero-v160__reply-badge">✦ SkyAI Recommendation · {aiMatch.badge}</span>
+                    <strong>{aiMatch.title}</strong>
+                    <p>{aiMatch.reason}</p>
+                  </div>
+                  <div className="hx-hero-v160__reply-actions">
+                    <Link to={aiMatch.to} className="hx-hero-v160__reply-btn">
+                      {aiMatch.cta} →
+                    </Link>
+                    <Link to="/path" className="hx-hero-v160__reply-link">
+                      Full Path Finder
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <div className="hx-hero-v160__reply-inner">
+                  <div className="hx-hero-v160__reply-copy">
+                    <span className="hx-hero-v160__reply-badge">✦ SkyAI Path Guide</span>
+                    <p style={{ margin: "4px 0 0" }}>
+                      Tell me a role or topic (like <strong>Data Analytics</strong>, <strong>Product Management</strong>, <strong>Full-Stack</strong>, or <strong>MBA/BCA</strong>) and I’ll match the right track.
+                    </p>
+                  </div>
+                  <Link to="/courses" className="hx-hero-v160__reply-btn">
+                    Browse All Courses →
+                  </Link>
+                </div>
+              )}
+            </div>
+          ) : null}
+
+        </div>
+        <div className="hx-product-hero__preview" aria-labelledby="hx-product-preview-title">
+          <div className="hx-product-hero__preview-top">
+            <strong>SkyLab SQL Studio</strong>
+            <span>Lab preview</span>
+          </div>
+          <div className="hx-product-hero__preview-body">
+            <h2 id="hx-product-preview-title">Which category earned the most?</h2>
+            <p>Compare net revenue in the Northwind sales dataset.</p>
+            <pre><code>{NORTHWIND_CATEGORY_SQL_EXCERPT}</code></pre>
+            <table>
+              <thead><tr><th scope="col">Category</th><th scope="col">Net revenue</th></tr></thead>
+              <tbody>
+                {NORTHWIND.categories.slice(0, 3).map((row) => (
+                  <tr key={row.name}><td>{row.name}</td><td>{rupees(row.value)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <Link className="hx-product-hero__preview-link" to="/labs">Explore browser labs</Link>
+          </div>
         </div>
       </div>
     </section>

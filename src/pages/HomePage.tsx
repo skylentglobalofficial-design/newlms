@@ -1,6 +1,6 @@
 /**
  * HomePage - Proof-First Skylent Homepage (v143.2)
- * 1. Pure-White Centered Hero (Clarity Proof + 3-Stage Pipeline)
+ * 1. Product-led hero and lab preview
  * 2. Career Tracks & Transparent Paths (What you can learn + Pricing)
  * 3. Inside the Learning Workspace (How you learn + Login Gate)
  * 4. Clean CTA + Legit Footer
@@ -22,6 +22,7 @@ import {
 } from "./home/Repolish"
 import "./HomePage.v2.css"
 import "./HomeRepolish.css"
+import "./HomeProductHero.css"
 import degreeUgImg from "@/assets/site/home/hero-classroom-960.webp"
 import degreePgImg from "@/assets/site/home/degree-management-960.webp"
 
@@ -89,7 +90,7 @@ export default function HomePage() {
   useEffect(() => {
     if (typeof window === "undefined") return
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    const sections = Array.from(document.querySelectorAll(".site-light section:not(.hx-hero-v160)"))
+    const sections = Array.from(document.querySelectorAll(".site-light section:not(.hx-product-hero)"))
     if (!sections.length) return
     if (reduce || !("IntersectionObserver" in window)) {
       sections.forEach((el) => el.classList.add("hx-scroll-fade", "is-visible"))
@@ -114,7 +115,7 @@ export default function HomePage() {
   return (
     <PageShell aurora={false}>
       <div className="site-light hm-page hx-page hx-page--home" style={{ background: "#ffffff" }}>
-        {/* Section 1: Pure-White Centered Hero */}
+        {/* Section 1: Product-led hero */}
         <HomeHero
           catalogue={catalogue}
           openTitles={catalogue === "confirmed" ? confirmedOpenTitles(catalog.data ?? []) : []}
