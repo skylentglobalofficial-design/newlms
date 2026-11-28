@@ -94,6 +94,7 @@ export default function InstitutionsPage() {
             <h2 id="inx-close" className="hx-close__title">
               Bring Skylent to <em>your campus or organisation.</em>
             </h2>
+            <p>Existing partners can sign in to the Isolated College Tenant OS to manage their campus learners and review progress.</p>
             <div className="hx-hero__actions">
               <Link className="sk-btn sk-btn-primary hx-btn" to="/contact?for=institution">
                 Discuss a campus pilot
