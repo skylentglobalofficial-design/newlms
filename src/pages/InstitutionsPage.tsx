@@ -6,7 +6,6 @@ import "./HomePage.v2.css"
 import "./HomeRepolish.css"
 import "./AboutRepolish.css"
 import "./InstitutionsRepolish.css"
-import CampusLabPreview from "./CampusLabPreview"
 
 const TRACKS = [
   { title: "Data Analytics & SQL", text: "Use sales and returns data to answer a business question and explain the calculation." },
@@ -41,7 +40,7 @@ export default function InstitutionsPage() {
                   Discuss a campus pilot
                   <ArrowRight />
                 </Link>
-                <a className="sk-btn hx-btn hx-btn--ghost" href="#campus-preview">Try the sample cohort</a>
+                <Link className="sk-btn hx-btn hx-btn--ghost" to="/dashboard/college">Open college workspace</Link>
               </div>
             </div>
             <div className="inx-hero__media">
@@ -71,8 +70,6 @@ export default function InstitutionsPage() {
           </div>
         </section>
 
-        <CampusLabPreview />
-
         <section className="abx-section" aria-labelledby="inx-steps">
           <div className="sky-container">
             <p className="hx-eyebrow hx-eyebrow--dark">How it works</p>
@@ -94,14 +91,14 @@ export default function InstitutionsPage() {
             <h2 id="inx-close" className="hx-close__title">
               Bring Skylent to <em>your campus or organisation.</em>
             </h2>
-            <p>Existing partners can sign in to the Isolated College Tenant OS to manage their campus learners and review progress.</p>
+            <p>College administrators can open their roster, review enrolments and download a report.</p>
             <div className="hx-hero__actions">
               <Link className="sk-btn sk-btn-primary hx-btn" to="/contact?for=institution">
                 Discuss a campus pilot
                 <ArrowRight />
               </Link>
-              <Link className="sk-btn hx-btn hx-btn--ghost" to="/login">
-                Organisation sign in
+              <Link className="sk-btn hx-btn hx-btn--ghost" to="/dashboard/college">
+                Open college workspace
               </Link>
             </div>
           </div>

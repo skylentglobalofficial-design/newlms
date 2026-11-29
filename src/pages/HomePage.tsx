@@ -146,7 +146,7 @@ export default function HomePage() {
         >
           <div>
             <h2 id="home-campus-title" className="hx-h2 hx-h2--sm">Practical learning for your department.</h2>
-            <p>See how a student submission becomes faculty feedback and a cohort report.</p>
+            <p>Explore the Campus Lab Pack or open your college workspace to review enrolments.</p>
           </div>
           <Link className="sk-btn sk-btn-secondary" to="/institutions">For Colleges</Link>
         </section>

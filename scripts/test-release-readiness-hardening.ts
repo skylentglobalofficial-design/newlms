@@ -963,7 +963,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
       readFileSync(resolve(process.cwd(), "src/pages/ProgramsPage.tsx"), "utf8").includes('id="live-courses"') &&
       evPageSrc.indexOf("events-launch-tracks-title") < evPageSrc.indexOf("events-list-title") &&
       careerPublicSrc.includes("cpx-pillars") &&
-      instPageSrc.includes("Isolated College Tenant OS") &&
+      instPageSrc.includes('to="/dashboard/college"') &&
       existsSync(resolve(process.cwd(), "public/.htaccess")) &&
       existsSync(resolve(process.cwd(), "public/_redirects")) &&
       existsSync(resolve(process.cwd(), "vercel.json")),
