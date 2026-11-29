@@ -1,5 +1,5 @@
 .hx-product-hero {
-  background: #f8f7fc;
+  background: radial-gradient(ellipse at 94% 25%, #e4def8, transparent 55%), #faf9fd;
   border-bottom: 1px solid #e4e1ef;
   padding: clamp(32px, 6vw, 82px) 0;
 }
@@ -9,15 +9,9 @@
   align-items: center;
   gap: clamp(24px, 5vw, 72px);
 }
-.hx-product-hero__eyebrow {
-  margin: 0 0 16px;
-  color: #5441a2;
-  font-size: .875rem;
-  font-weight: 700;
-}
 .hx-page .hx-product-hero h1 {
   margin: 0;
-  font-size: clamp(2.35rem, 4.35vw, 3.9rem);
+  font-size: clamp(2.7rem, 5.4vw, 4.85rem);
   line-height: 1.02;
   letter-spacing: -.05em;
   color: #15142a;
@@ -66,25 +60,27 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 16px;
-  background: #eeebf8;
+  background: #292046;
+  color: #fff;
   padding: 12px clamp(14px, 3vw, 26px);
 }
-.hx-product-hero__preview-top span { font-size: .875rem; color: #544b6d; }
+.hx-product-hero__preview-top span { font-size: .875rem; color: #e0d6fc; }
 .hx-product-hero__preview-body { padding: clamp(14px, 3vw, 26px); }
 .hx-product-hero__preview-body h2 { margin: 0; font-size: clamp(1.125rem, 2vw, 1.5rem); }
 .hx-product-hero__preview-body p { margin: 5px 0 14px; color: #484559; }
 .hx-product-hero__preview-body pre {
   margin: 0;
-  padding: 14px;
+  padding: 16px 18px;
+  border-inline-start: 4px solid #b8a1f4;
   border-radius: 8px;
-  background: #1d1931;
+  background: #211b35;
   color: #ece6ff;
   font: .8125rem/1.5 ui-monospace, monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .hx-product-hero__preview-body table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: .875rem; }
-.hx-product-hero__preview-body :is(td, th) { text-align: left; padding: 5px 0; border-bottom: 1px solid #ebe7f3; }
+.hx-product-hero__preview-body :is(td, th) { text-align: left; padding: 7px 0; border-bottom: 1px solid #ebe7f3; }
 .hx-product-hero__preview-body :is(td, th):last-child { text-align: right; }
 .hx-product-hero__preview-link { color: #493292; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .hx-product-hero :focus-visible { outline: 2px solid #5540a1; outline-offset: 3px; }
