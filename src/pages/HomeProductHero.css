@@ -9,6 +9,7 @@
   align-items: center;
   gap: clamp(24px, 5vw, 72px);
 }
+.hx-product-hero__eyebrow { margin: 0 0 14px; color: #554484; font-weight: 650; }
 .hx-page .hx-product-hero h1 {
   margin: 0;
   font-size: clamp(2.7rem, 5.4vw, 4.85rem);
