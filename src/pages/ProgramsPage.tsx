@@ -221,7 +221,7 @@ function ProgrammeCard({ row }: { row: Row; confirmed: boolean }) {
           <img src={row.image} alt={row.alt} width={800} height={500} loading="lazy" decoding="async" />
         </span>
         <span className="pgx-card__body">
-          <span className="pgx-card__kicker">{isPro ? "Pro Program" : "Skill Course"}</span>
+          <span className="pgx-card__kicker">{isPro ? "Pro Program · 4–6 months" : "Skill Course · 6–8 weeks"}</span>
           <strong className="pgx-card__title">{row.title}</strong>
           <span className="pgx-card__line">{row.line}</span>
           <span className="pgx-skill-tags">
