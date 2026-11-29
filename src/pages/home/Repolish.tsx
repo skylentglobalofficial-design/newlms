@@ -256,7 +256,7 @@ export function HomeHero({
                 ))}
               </tbody>
             </table>
-            <Link className="hx-product-hero__preview-link" to="/labs">Explore browser labs</Link>
+            <Link className="hx-product-hero__preview-link" to="/labs/northwind">Open SQL lab</Link>
           </div>
         </div>
       </div>
@@ -369,8 +369,8 @@ const LMS_STAGES = [
   { key: "programme", label: "1. Course Syllabus", href: "/courses/data-analytics-pro", action: "Explore Programmes" },
   { key: "lesson", label: "2. Interactive Lesson", href: "/courses/data-analytics", action: "Preview Lessons" },
   { key: "practice", label: "3. SkyLab SQL Studio", href: "/labs", action: "See Browser Labs" },
-  { key: "project", label: "4. Capstone Project", href: "/verify/SKL-2026-DA-EXEMPLAR", action: "View Capstones" },
-  { key: "evidence", label: "5. Verified Certificate", href: "/verify/SKL-2026-DA-EXEMPLAR", action: "Verify Credentials" },
+  { key: "project", label: "4. Capstone Project", href: "/verify", action: "View Capstones" },
+  { key: "evidence", label: "5. Verified Certificate", href: "/verify", action: "Verify Credentials" },
 ] as const
 
 function LmsCanvas({ stage }: { stage: number }) {

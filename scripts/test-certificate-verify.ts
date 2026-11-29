@@ -59,6 +59,11 @@ async function main() {
     const unknown = await get("SKL-2026-DA-000000")
     assert(unknown.status === 404 && (unknown.body.data as { valid?: boolean })?.valid === false, `unknown should be 404, got ${unknown.status}`)
 
+    for (const code of ["SKL-2026-DA-EXEMPLAR", "SKL-2026-DA-00142"]) {
+      const result = await get(code)
+      assert(result.status === 404, "Unissued teaching examples must not verify")
+    }
+
     console.log("3. A revoked certificate is reported the same way as an unknown one")
     lookup = async () => ({ code: "SKL-2026-DA-AAAAAA", revoked: true, learnerName: "A", courseTitle: "B", issuedAt: new Date() })
     const revoked = await get("SKL-2026-DA-AAAAAA")

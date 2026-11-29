@@ -1014,15 +1014,8 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     `computeLearnerExecutionStreak must compute 3-day streak, 14-day heatmap, and +15 Elixir momentum, got ${JSON.stringify(streakOut)}`,
   )
 
-  const { resolveExemplarCertificate, EXEMPLAR_CERTIFICATES } = await import("../server/src/routes/skylent/certificates.ts")
-  assert(EXEMPLAR_CERTIFICATES.length === 3, "EXEMPLAR_CERTIFICATES must define 3 exemplar graded dossiers")
-  const exDa = resolveExemplarCertificate("skl-2026-da-exemplar")
-  assert(
-    exDa?.valid === true &&
-      exDa.proofOfWork.artifacts.length === 1 &&
-      exDa.proofOfWork.artifacts[0]?.finding?.includes("166 valid rows"),
-    "resolveExemplarCertificate must return a valid Proof-of-Work Dossier for SKL-2026-DA-EXEMPLAR",
-  )
+  const verifierSource = readFileSync(resolve(process.cwd(), "server/src/routes/skylent/certificates.ts"), "utf8")
+  assert(!verifierSource.includes("resolveExemplarCertificate") && verifierSource.includes("prisma.skylentCertificate.findUnique"), "Public verification must look up issued records")
 
   const { hinglishIntuitionPromptFor } = await import("../src/components/lms/SkylentAI.tsx")
   const { groundedAnswer } = await import("../server/src/lib/skylent-ai/grounded.ts")
@@ -1058,10 +1051,10 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   const verifyPageP13 = readFileSync(resolve(process.cwd(), "src/pages/VerifyPage.tsx"), "utf8")
   const studentPageP14 = readFileSync(resolve(process.cwd(), "src/pages/DashboardStudentPage.tsx"), "utf8")
   assert(
-    homePageP11.includes("ZeroLoginInteractiveTryout") &&
+    homePageP11.includes("/labs/northwind?task=returns") &&
       (repolishP11.includes("Live Northwind SQL Lab") || repolishP11.includes("Live Northwind SQL Runner")) &&
       pathPageP12.includes("90-Second Live Skill Diagnostic") &&
-      verifyPageP13.includes("Public Exemplar Proof-of-Work") &&
+      verifyPageP13.includes("verifyCertificate(code, controller.signal)") && !verifyPageP13.includes("EXEMPLAR_DOSSIERS") &&
       verifyPageP13.includes("Share Verified Dossier on LinkedIn") &&
       studentPageP14.includes("14-Day Proof-of-Work Activity Grid") &&
       studentPageP14.includes("Share on LinkedIn"),

@@ -507,7 +507,7 @@ const PUBLIC_NAV: readonly PublicNavGroup[] = [
     label: 'Courses',
     to: '/courses',
     tagline: 'SKILL COURSES & PRO CAREER PROGRAMS',
-    match: ['/programmes', '/programs', '/courses', '/skills', '/labs'],
+    match: ['/programmes', '/programs', '/courses', '/skills'],
     items: [],
     sections: [
       {
@@ -530,6 +530,8 @@ const PUBLIC_NAV: readonly PublicNavGroup[] = [
       },
     ],
   },
+  { label: 'SkyLab', to: '/labs/northwind', tagline: 'Practise SQL in your browser', match: ['/labs'], items: [] },
+  { label: 'Verify', to: '/verify', tagline: 'Check an issued credential', match: ['/verify'], items: [] },
   {
     label: 'Degrees',
     to: '/education',

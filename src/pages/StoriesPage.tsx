@@ -119,8 +119,8 @@ export default function StoriesPage() {
                 <strong>5-Dimension Rubric:</strong>Execution (30%) + Judgement (20%) + V1→V2 Revision (20%).<br />
                 <strong>Sample V1 → V2 Revision:</strong>Excluded returned orders and tiered discount rows before computing Q3 gross margin.
               </p>
-              <Link to="/verify/SKL-2026-DA-EXEMPLAR" style={{ marginTop: "auto", color: "#5142B5", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
-                Inspect Sample Flight Recorder on /verify →
+              <Link to="/verify" style={{ marginTop: "auto", color: "#5142B5", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
+                Look up an issued certificate →
               </Link>
             </article>
             <article className="pe-royal-card">
@@ -130,8 +130,8 @@ export default function StoriesPage() {
                 <strong>5-Dimension Rubric:</strong>Oral Defence (15%) + Stakeholder Trade-Off Judgement (20%).<br />
                 <strong>Sample V1 → V2 Revision:</strong>Scoped out custom SSO to protect the 2-engineer reliability sprint constraint.
               </p>
-              <Link to="/verify/SKL-2026-PM-EXEMPLAR" style={{ marginTop: "auto", color: "#5142B5", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
-                Inspect Sample Flight Recorder on /verify →
+              <Link to="/verify" style={{ marginTop: "auto", color: "#5142B5", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
+                Look up an issued certificate →
               </Link>
             </article>
             <article className="pe-royal-card">
@@ -186,49 +186,9 @@ export default function StoriesPage() {
         aria-labelledby="stories-status-title"
       >
         <div className="cat-rail">
-          <p className="pe-kicker">Verified Proof-of-Work Records</p>
-          <h2 id="stories-status-title" className="pe-display">
-            Audited graduate work, not generic quotes.
-          </h2>
-          <p className="pe-lead">
-            Instead of unverified salary claims or anonymous quotes, every Skylent record links directly to the graduate’s cryptographic credential, graded capstone findings, and rubric breakdown.
-          </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, marginBottom: 28 }}>
-            {[
-              {
-                name: "Aarav Sharma",
-                track: "Data Analytics",
-                code: "SKL-2026-DA-EXEMPLAR",
-                artifact: "Northwind Margin & Discount Leakage Audit",
-                summary: "Isolated 14 invalid return rows across 180 records, establishing ₹8,12,020 in verified net revenue and diagnosing Q2 category discount leakage.",
-              },
-              {
-                name: "Priya Nair",
-                track: "Product Management",
-                code: "SKL-2026-PM-EXEMPLAR",
-                artifact: "Harbor Desk Weekend Delivery Triage Spec",
-                summary: "Synthesised 4 store interviews and 9 weekend exception logs into a 2-engineer, 6-week triage queue specification with Monday 10:00 SLA ownership.",
-              },
-              {
-                name: "Rohan Verma",
-                track: "Generative AI & LLM Systems",
-                code: "SKL-2026-AI-EXEMPLAR",
-                artifact: "Enterprise RAG Citation & Refusal Guardrail Suite",
-                summary: "Implemented deterministic chunk-ID citation checks and policy-refusal thresholds with zero ungrounded answers across 40 adversarial prompts.",
-              },
-            ].map((item) => (
-              <article key={item.code} style={{ padding: "20px", borderRadius: 12, border: "1px solid #e2e8f0", background: "#ffffff", display: "flex", flexDirection: "column", gap: 8 }}>
-                <span style={{ fontSize: 11.5, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                  {item.track} · {item.code}
-                </span>
-                <strong style={{ fontSize: 17, color: "#0f172a" }}>{item.name} — {item.artifact}</strong>
-                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: "#334155" }}>{item.summary}</p>
-                <Link to={`/verify/${item.code}`} style={{ marginTop: "auto", paddingTop: 8, fontSize: 13.5, fontWeight: 600, color: "#0f172a", textDecoration: "underline" }}>
-                  Inspect verified dossier →
-                </Link>
-              </article>
-            ))}
-          </div>
+          <h2 id="stories-status-title" className="pe-display">Check an issued credential</h2>
+          <p className="pe-lead">Enter the code printed on a Skylent certificate to look up its record.</p>
+          <Link to="/verify">Verify a certificate →</Link>
           <ol className="pe-map is-follow">
             {DOCUMENTING.map((item, index) => (
               <li className="pe-map-item" key={item.label}>
