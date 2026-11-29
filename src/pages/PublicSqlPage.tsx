@@ -45,7 +45,7 @@ export default function PublicSqlPage() {
   }
   function edit(value: string) { setSql(value); setResult(null) }
 
-  return <PageShell aurora={false}><main className="public-sql">
+  return <PageShell aurora={false}><div className="public-sql">
     <header><p>SkyLab · Northwind sales</p>
       <h1>{returnsTask ? "What changes when you exclude returns?" : "Which category earned the most?"}</h1>
       <p>Run SQL on the course’s retail practice dataset. Net revenue excludes returns and applies each line’s discount.</p>
@@ -60,10 +60,10 @@ export default function PublicSqlPage() {
     </section>
     <section aria-label="Query result" aria-live="polite"><h2>Query result</h2>
       {busy ? <p>Reading the dataset and running your SQL…</p> : !result ? <p>Run the query to see its output.</p> : "error" in result ? <p role="alert">{result.error}</p> :
-        <><p>{result.truncated ? "Showing the first 100 rows." : result.rows.length + " rows returned."}</p>
+        <><p>{result.truncated ? "Showing the first 100 rows." : result.rows.length === 1 ? "1 row returned." : result.rows.length + " rows returned."}</p>
         <div className="sql-scroll"><table><thead><tr>{result.headers.map((h,i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
         <tbody>{result.rows.map((row,i) => <tr key={i}>{row.map((v,j) => <td key={j}>{v}</td>)}</tr>)}</tbody></table></div></>}
     </section>
     <nav aria-label="Continue learning"><Link to="/courses/data-analytics-pro">Explore Data Analytics</Link> · <Link to="/institutions">Campus Lab Pack</Link></nav>
-  </main></PageShell>
+  </div></PageShell>
 }

@@ -13,96 +13,6 @@ export const skylentCertificatesRouter = Router()
 export const SKYLENT_CREDENTIAL_ISSUER = "Skylent Global Pvt. Ltd."
 export const SKYLENT_CREDENTIAL_STANDARD = "Skylent Verified Skill & Completion Record v1"
 
-export type ProofOfWorkArtifact = {
-  projectType: string
-  courseSlug: string
-  title: string
-  status: string
-  finding: string | null
-  whyItMatters: string | null
-  recommendation: string | null
-  updatedAt: string
-}
-
-export type ProofOfWorkDossier = {
-  verifiedModulesSummary: string
-  verifiedSkills: string[]
-  artifacts: ProofOfWorkArtifact[]
-}
-
-const TRACK_VERIFIED_SKILLS: Array<{ match: RegExp; skills: string[]; modulesSummary: string }> = [
-  {
-    match: /data analytics/i,
-    skills: ["SQL Cohort & Revenue Joins", "Spreadsheet Reconciliation", "KPI Decision Framing", "Commercial Executive Synthesis"],
-    modulesSummary: "5 Modules · 15 Verified Lessons · SQL Lab & Commercial Review Capstone",
-  },
-  {
-    match: /product management/i,
-    skills: ["Problem Discovery & Triage", "Opportunity Sizing", "PRD & Acceptance Criteria", "Guardrail & Rollout Governance"],
-    modulesSummary: "5 Modules · 15 Verified Lessons · Harbor Desk Product Case Capstone",
-  },
-  {
-    match: /python/i,
-    skills: ["Idempotent ETL Pipelines", "Schema Validation & Quarantine", "Automated Pytest Suites", "Runbook & CLI Packaging"],
-    modulesSummary: "5 Modules · 15 Verified Lessons · Python Transaction Pipeline Capstone",
-  },
-  {
-    match: /data science/i,
-    skills: ["Point-in-Time Feature Engineering", "Out-of-Time Model Validation", "Precision@K & Calibration", "Drift Monitoring Playbooks"],
-    modulesSummary: "5 Modules · 15 Verified Lessons · Churn Cohort Validation Capstone",
-  },
-  {
-    match: /generative ai|llm/i,
-    skills: ["Hybrid RAG Architecture", "Grounded Citation Verification", "Prompt-Injection Defense", "Latency & Token FinOps"],
-    modulesSummary: "5 Modules · 15 Verified Lessons · Enterprise RAG Evaluation Capstone",
-  },
-  {
-    match: /full.?stack/i,
-    skills: ["Relational Ledger Modelling", "Typed REST & Zod Contracts", "RBAC & CSRF Hardening", "Idempotent Webhook Reconciliation"],
-    modulesSummary: "5 Modules · 15 Verified Lessons · Idempotent Wallet Architecture Capstone",
-  },
-]
-
-export function buildProofOfWorkDossier(
-  projects: Array<{
-    projectType: string
-    courseSlug: string
-    title: string
-    status: string
-    finding?: string | null
-    whyItMatters?: string | null
-    recommendation?: string | null
-    updatedAt?: Date | string
-  }>,
-  courseTitle: string,
-): ProofOfWorkDossier {
-  const matched = TRACK_VERIFIED_SKILLS.find((entry) => entry.match.test(courseTitle))
-  const verifiedSkills = matched?.skills ?? [
-    "Applied Problem Framing",
-    "Rubric-Verified Execution",
-    "Case-Method Decision Synthesis",
-  ]
-  const verifiedModulesSummary =
-    matched?.modulesSummary ?? "Verified completion of all required modules, checkpoints, and applied case evaluations."
-
-  const artifacts: ProofOfWorkArtifact[] = projects.map((row) => ({
-    projectType: row.projectType,
-    courseSlug: row.courseSlug,
-    title: row.title,
-    status: row.status,
-    finding: row.finding?.trim() ? row.finding.trim() : null,
-    whyItMatters: row.whyItMatters?.trim() ? row.whyItMatters.trim() : null,
-    recommendation: row.recommendation?.trim() ? row.recommendation.trim() : null,
-    updatedAt: row.updatedAt instanceof Date ? row.updatedAt.toISOString() : String(row.updatedAt ?? new Date().toISOString()),
-  }))
-
-  return {
-    verifiedModulesSummary,
-    verifiedSkills,
-    artifacts,
-  }
-}
-
 const verifyLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
@@ -317,7 +227,7 @@ skylentCertificatesRouter.get("/mine", requireAuth, async (req: AuthenticatedReq
 })
 
 
-/** Public check. Returns name, course, date, credential issuer metadata, and Proof-of-Work Dossier. */
+/** Public check. Returns name, course, date, credential issuer metadata.. */
 skylentCertificatesRouter.get("/verify/:code", verifyLimit, async (req, res) => {
   const rawCode = req.params.code
   const normalized = (Array.isArray(rawCode) ? rawCode[0] : rawCode)?.toUpperCase()
@@ -336,21 +246,10 @@ skylentCertificatesRouter.get("/verify/:code", verifyLimit, async (req, res) => 
     }
   }
   if (!cert || cert.revoked) return void res.status(404).json({ data: { valid: false } })
-  const learnerProjects = cert.userId
-    ? await prisma.learnerProject
-        .findMany({
-          where: { userId: cert.userId },
-          orderBy: { updatedAt: "desc" },
-          take: 4,
-        })
-        .catch(() => [])
-    : []
-  const proofOfWork = buildProofOfWorkDossier(learnerProjects, cert.courseTitle)
   res.json({
     data: {
       valid: true,
       ...issuedView(cert),
-      proofOfWork,
     },
   })
 })

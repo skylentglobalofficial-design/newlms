@@ -820,29 +820,6 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
 
 
   console.log("18. Phases P5-P7 Verification: Proof-of-Work Dossier on /verify/:code, 6-Track Capstone Project Studios, and 1-Click Career Rise Mock Defense")
-  const { buildProofOfWorkDossier } = await import("../server/src/routes/skylent/certificates.ts")
-  const dossier = buildProofOfWorkDossier(
-    [
-      {
-        projectType: "python-pipeline-audit",
-        courseSlug: "python-programming",
-        title: "Python Transaction Pipeline & Anomaly Audit",
-        status: "ready_to_review",
-        finding: "Quarantined 14 duplicate webhook retries and 3 negative-fee rows.",
-        whyItMatters: "Prevents double-crediting merchant balances in nightly settlement runs.",
-        recommendation: "Enforce composite (gateway_tx_id, settlement_epoch) idempotency keys.",
-        updatedAt: new Date("2026-10-30T12:00:00.000Z"),
-      },
-    ],
-    "Python Programming & Automation",
-  )
-  assert(
-    dossier.verifiedSkills.length >= 4 &&
-      dossier.artifacts.length === 1 &&
-      dossier.artifacts[0]?.title === "Python Transaction Pipeline & Anomaly Audit" &&
-      dossier.artifacts[0]?.finding?.includes("14 duplicate webhook retries"),
-    "buildProofOfWorkDossier must return track-specific verifiedSkills and formatted project artifacts",
-  )
   const verifyUpdatedSrc = readFileSync(resolve(process.cwd(), "src/pages/VerifyPage.tsx"), "utf8")
   assert(
     verifyUpdatedSrc.includes("Verified Proof-of-Work Dossier") && verifyUpdatedSrc.includes("proofOfWork"),
