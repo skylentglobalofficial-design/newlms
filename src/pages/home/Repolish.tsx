@@ -174,12 +174,11 @@ export function HomeHero({
     <section aria-labelledby="hx-hero-title" className="hx-product-hero">
       <div className="sky-container hx-product-hero__grid">
         <div className="hx-product-hero__copy">
-          <p className="hx-product-hero__eyebrow">Learn. Practise. Build. <em>Prove it.</em></p>
           <h1 id="hx-hero-title">
             {HERO_H1_L1} <span>{HERO_H1_L2}</span>
           </h1>
           <p className="hx-product-hero__lead">
-            Interactive SQL &amp; Python practice, assessed projects and a portfolio you can share.
+            Write a query, test a Python script or turn customer feedback into a product brief. Start with the work you want to do.
           </p>
           <div className="hx-product-hero__actions">
             <Link className="sk-btn sk-btn-primary" to="/courses">Explore courses</Link>
