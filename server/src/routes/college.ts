@@ -82,12 +82,7 @@ collegeRouter.post("/onboarding", requireAuth, requireRoles("college", "superadm
     const baseSlug = parsed.data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 56) || "partner-college"
     const slug = `${baseSlug}-${Date.now().toString(36)}`
     const college = await prisma.college.create({
-      data: { name: parsed.data.name, slug },
-    })
-    await prisma.collegeMembership.upsert({
-      where: { collegeId_userId: { collegeId: college.id, userId } },
-      update: {},
-      create: { collegeId: college.id, userId },
+      data: { name: parsed.data.name, slug, memberships: { create: { userId } } },
     })
     res.status(201).json({ data: { id: college.id, slug: college.slug, name: college.name } })
   } catch (error) {
@@ -108,16 +103,11 @@ collegeRouter.get("/dashboard", requireAuth, requireRoles("college", "superadmin
     const superadmin = hasApiRole(req, "superadmin")
     let collegeId = superadmin && requested.data ? requested.data : own?.collegeId
     if (!collegeId && superadmin) {
-      let fallback = await prisma.college.findFirst({ orderBy: { createdAt: "asc" } })
-      if (!fallback) {
-        fallback = await prisma.college.create({
-          data: { slug: "demo-skylent-partner-college", name: "Skylent Partner Institute (Demo)" },
-        })
-      }
-      collegeId = fallback.id
+      const fallback = await prisma.college.findFirst({ orderBy: { createdAt: "asc" } })
+      collegeId = fallback?.id
     }
     if (!collegeId) {
-      return res.status(403).json({ error: "No college membership found" })
+      return res.status(403).json({ code: "COLLEGE_MEMBERSHIP_REQUIRED", error: "No college membership found" })
     }
     if (!superadmin && requested.data && requested.data !== own?.collegeId) {
       return res.status(403).json({ error: "That college is outside your membership" })
@@ -158,6 +148,7 @@ collegeRouter.get("/dashboard", requireAuth, requireRoles("college", "superadmin
         enrolments: enrolments.map((row) => ({
           id: row.id,
           userId: row.userId,
+          status: row.status,
           courseSlug: row.course?.slug ?? null,
           courseTitle: row.course?.title ?? null,
           programSlug: row.program?.slug ?? null,
@@ -188,7 +179,7 @@ collegeRouter.get("/dashboard/export.csv", requireAuth, requireRoles("college", 
       const fallback = await prisma.college.findFirst({ orderBy: { createdAt: "asc" } })
       collegeId = fallback?.id
     }
-    if (!collegeId) return res.status(403).json({ error: "No college membership found" })
+    if (!collegeId) return res.status(403).json({ code: "COLLEGE_MEMBERSHIP_REQUIRED", error: "No college membership found" })
     if (!superadmin && requested.data && requested.data !== own?.collegeId) {
       return res.status(403).json({ error: "That college is outside your membership" })
     }
