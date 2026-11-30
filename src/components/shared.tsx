@@ -1243,7 +1243,7 @@ export function PageShell({
       <main className="skylent-public-main">{children}</main>
       <Footer />
       {/* Site-wide Skylent AI: POST /api/v1/reva/chat (legacy internal route name). */}
-      <SiteAssistant />
+      {(location.pathname === "/" || /^\/(?:courses|programmes|programs)(?:\/|$)/.test(location.pathname)) && <SiteAssistant />}
     </PublicCanvas>
   )
 }
