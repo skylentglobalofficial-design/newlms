@@ -188,6 +188,7 @@ const PathComingPage = lazyWithRetry(() => import("./pages/PathComingPage"))
 const DashboardStudentPage = lazyWithRetry(() => import("./pages/DashboardStudentPage"))
 const DashboardFacultyPage = lazyWithRetry(() => import("./pages/DashboardFacultyPage"))
 const DashboardOrgPage = lazyWithRetry(() => import("./pages/DashboardOrgPage"))
+const CampusWorkPage = lazyWithRetry(() => import("./pages/CampusWorkPage"))
 const DashboardCollegePage = lazyWithRetry(() => import("./pages/DashboardCollegePage"))
 const DashboardRecruiterPage = lazyWithRetry(
   () => import("./pages/DashboardRecruiterPage"),
@@ -303,6 +304,7 @@ function AppRoutes() {
 
         <Route path="/institutions" element={<InstitutionsPage />} />
         <Route path="/universities" element={<UniversitiesPage />} />
+        <Route path="/campus/work" element={<RoleRouteGuard allowedRoles={["student","faculty"]}><CampusWorkPage /></RoleRouteGuard>} />
         <Route path="/labs/northwind" element={<PublicSqlPage />} />
         <Route path="/labs" element={<LabsPage />} />
         <Route path="/os" element={<OSPage />} />

@@ -1,5 +1,6 @@
 import { Router } from "express"
 import { z } from "zod"
+import { collegeWork, campusCsv, campusOutcome } from "../lib/campus-work.js"
 import { prisma } from "../lib/prisma.js"
 import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth.js"
 import { hasApiRole, requireRoles } from "../lib/roles.js"
@@ -63,7 +64,7 @@ collegeRouter.use(requireAuth, requireRoles("college", "superadmin"), async (_re
 
 async function membershipFor(userId: string) {
   return prisma.collegeMembership.findFirst({
-    where: { userId },
+    where: { userId, participantOnly: false },
     include: { college: true },
     orderBy: { createdAt: "asc" },
   })
@@ -117,43 +118,29 @@ collegeRouter.get("/dashboard", requireAuth, requireRoles("college", "superadmin
       where: { id: collegeId },
       include: {
         memberships: {
-          select: { user: { select: { id: true, displayName: true, email: true } } },
+          select: { user: { select: { id: true, displayName: true, email: true, roles: { select: { role: { select: { name: true } } } } } } },
           orderBy: { createdAt: "asc" },
         },
       },
     })
     if (!college) return res.status(404).json({ error: "College not found" })
 
-    const memberIds = college.memberships.map((row) => row.user.id)
-    const enrolments = memberIds.length
-      ? await prisma.userEnrollment.findMany({
-          where: { userId: { in: memberIds }, status: { in: ["active", "completed"] } },
-          select: {
-            id: true,
-            userId: true,
-            status: true,
-            course: { select: { slug: true, title: true } },
-            program: { select: { slug: true, name: true } },
-          },
-        })
-      : []
-
+    const work = await collegeWork(collegeId)
+    const enrolments = work.map(row => ({
+      id: row.id, userId: row.studentId, courseTitle: row.cohort.name + " · Northwind SQL",
+      programName: null, courseSlug: null, programSlug: null,
+      status: campusOutcome(row.attempts[0]) === "passed" ? "completed" : "active",
+      outcome: campusOutcome(row.attempts[0]),
+    }))
     res.json({
       data: {
         college: { id: college.id, slug: college.slug, name: college.name, sample: college.slug.startsWith("demo-") },
         members: college.memberships.map((row) => ({
           id: row.user.id,
           name: row.user.displayName ?? row.user.email,
+          roles: row.user.roles.map(entry => entry.role.name),
         })),
-        enrolments: enrolments.map((row) => ({
-          id: row.id,
-          userId: row.userId,
-          status: row.status,
-          courseSlug: row.course?.slug ?? null,
-          courseTitle: row.course?.title ?? null,
-          programSlug: row.program?.slug ?? null,
-          programName: row.program?.name ?? null,
-        })),
+        enrolments,
         cohortSummary: computeCollegeCohortSummary(college.memberships.length, enrolments),
         note: "This view includes only people who belong to this college. It is not a platform directory.",
       },
@@ -185,32 +172,10 @@ collegeRouter.get("/dashboard/export.csv", requireAuth, requireRoles("college", 
     }
     const college = await prisma.college.findUnique({
       where: { id: collegeId },
-      include: {
-        memberships: {
-          select: { user: { select: { id: true, displayName: true, email: true } } },
-          orderBy: { createdAt: "asc" },
-        },
-      },
+      select: { name: true, slug: true },
     })
     if (!college) return res.status(404).json({ error: "College not found" })
-    const memberIds = college.memberships.map((row) => row.user.id)
-    const enrolments = memberIds.length
-      ? await prisma.userEnrollment.findMany({
-          where: { userId: { in: memberIds }, status: { in: ["active", "completed"] } },
-          select: {
-            id: true,
-            userId: true,
-            status: true,
-            course: { select: { slug: true, title: true } },
-            program: { select: { slug: true, name: true } },
-          },
-        })
-      : []
-    const csv = formatCollegeCohortCsv(
-      college.name,
-      college.memberships.map((r) => ({ id: r.user.id, name: r.user.displayName ?? r.user.email })),
-      enrolments.map((r) => ({ userId: r.userId, status: r.status, courseTitle: r.course?.title ?? null, programName: r.program?.name ?? null })),
-    )
+    const csv = campusCsv(college.name, await collegeWork(collegeId))
     res.setHeader("Content-Type", "text/csv; charset=utf-8")
     res.setHeader("Content-Disposition", `attachment; filename="${college.slug}-cohort-report.csv"`)
     res.send(csv)

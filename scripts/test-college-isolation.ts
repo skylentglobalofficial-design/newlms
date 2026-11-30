@@ -37,7 +37,7 @@ async function request(jar: CookieJar, path: string, options: { method?: string;
   })
   parseSetCookie(response.headers.getSetCookie?.() ?? [], jar)
   const text = await response.text()
-  return { response, data: text ? JSON.parse(text) : null }
+  return { response, data: response.headers.get("content-type")?.includes("application/json") && text ? JSON.parse(text) : text }
 }
 
 async function signup(label: string) {
@@ -113,6 +113,43 @@ async function main() {
   assert(otherMember.response.ok && otherMember.data.data.college.id === collegeB.id, "college B sees itself")
   assert(!JSON.stringify(otherMember.data).includes(collegeA.name), "college B must not see college A")
 
+  const teacher = await signup("reviewer")
+  const faculty = await asRole(teacher.userId, teacher.email, RoleName.FACULTY)
+  const post = (jar: CookieJar, path: string, body: unknown) => request(jar, path, {method:"POST", csrf:true, body})
+  for (const [collegeId, jar] of [[collegeA.id,jarA],[collegeB.id,jarB]] as const) {
+    for (const [email,role] of [[teacher.email,"FACULTY"],[student.email,"STUDENT"]]) {
+      const added = await post(jar,"/campus/members",{collegeId,email,role})
+      assert(added.response.ok,"Add existing campus member")
+    }
+    const created = await post(jar,"/campus/cohorts",{collegeId,name:"SQL pilot",facultyId:teacher.userId,studentIds:[student.userId]})
+    assert(created.response.status===201,"Create cohort with shared learner")
+  }
+  const both = await request(studentJar,"/campus/work")
+  assert(both.data.data.length===2,"Learner sees both independently assigned cases")
+  const work = both.data.data.find((w:{college:string})=>w.college===collegeA.name)
+  const action = "/campus/work/"+work.id+"/submit"
+  const first = await post(studentJar,action,{number:1,sql:"SELECT category FROM northwind_sales",reasoning:"First attempt"})
+  assert(first.response.status===201,"Save learner submission")
+  assert((await post(studentJar,action,{number:1,sql:"SELECT 1",reasoning:"Retry"})).response.status===409,"Duplicate attempt blocked")
+  const review = "/campus/attempts/"+first.data.data+"/review"
+  assert((await post(studentJar,review,{accuracy:3,interpretation:3,feedback:"Grade"})).response.status===403,"Only faculty review")
+  assert((await post(faculty,review,{accuracy:1,interpretation:2,feedback:"Exclude returns."})).response.ok,"Save reattempt feedback")
+  const second = await post(studentJar,action,{number:2,sql:"SELECT category FROM northwind_sales WHERE returned = 'no'",reasoning:"Removed returns."})
+  assert(second.response.status===201,"Save revision")
+  assert((await post(faculty,"/campus/attempts/"+second.data.data+"/review",{accuracy:3,interpretation:2,feedback:"Corrected interpretation."})).response.ok,"Save final grade")
+  const ownCsv = await request(jarA,"/college/dashboard/export.csv")
+  const otherCsv = await request(jarB,"/college/dashboard/export.csv")
+  assert(ownCsv.data.includes(work.id) && ownCsv.data.includes("passed") && ownCsv.data.includes("Corrected interpretation."),"College CSV matches reviewed work")
+  assert(!otherCsv.data.includes(work.id) && !otherCsv.data.includes("Corrected interpretation.") && otherCsv.data.includes("assigned"),"Second college sees only its assignment")
+  const personal = await prisma.userEnrollment.create({data:{userId:student.userId}})
+  const refreshed = await request(jarA,"/college/dashboard")
+  assert(refreshed.data.data.enrolments.length===1 && !JSON.stringify(refreshed.data).includes(personal.id),"Personal enrolment excluded")
+  const freshJar:CookieJar = new Map()
+  await request(freshJar,"/auth/csrf")
+  await post(freshJar,"/auth/login",{email:student.email,password:"test-password-123"})
+  const saved = await request(freshJar,"/campus/work")
+  const history = saved.data.data.find((w:{id:string})=>w.id===work.id)
+  assert(history.outcome==="passed" && history.attempts.length===2 && history.attempts[1].feedback==="Exclude returns.","Assessment history persists after login")
   console.log("PASS college isolation")
   await prisma.college.deleteMany({ where: { id: { in: [collegeA.id, collegeB.id] } } })
 }

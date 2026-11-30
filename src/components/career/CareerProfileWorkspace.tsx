@@ -57,6 +57,7 @@ export default function CareerProfileWorkspace() {
         <header className="cos-head">
           <span className="cos-eyebrow">Career Portfolio · Profile</span>
           <h1>Career profile</h1>
+        <a className="os-link" href="/campus/work">View my campus submissions and faculty assessments</a>
         </header>
         <div className="cos-state">
           <FeedbackBanner tone="error" message={error ?? "Profile unavailable"} />
@@ -73,6 +74,7 @@ export default function CareerProfileWorkspace() {
       <header className="cos-head">
         <span className="cos-eyebrow">Career Portfolio · Profile</span>
         <h1>Career profile</h1>
+        <a className="os-link" href="/campus/work">View my campus submissions and faculty assessments</a>
         <p>This profile is yours. Applications you track in your Career Portfolio are saved on your account.</p>
       </header>
 

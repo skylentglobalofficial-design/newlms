@@ -309,12 +309,16 @@ model College {
 }
 
 model CollegeMembership {
+  participantOnly Boolean @default(false)
   id        String   @id @default(uuid()) @db.Uuid
   collegeId String   @db.Uuid
   userId    String   @db.Uuid
   createdAt DateTime @default(now())
   college   College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  taughtCohorts CampusCohort[]
+  campusWork CampusWork[]
 
   @@unique([collegeId, userId])
   @@index([userId])
@@ -1451,4 +1455,43 @@ model AdminAuditLog {
 
   @@index([createdAt])
   @@index([actorId])
+}
+
+model CampusCohort {
+  id String @id @default(uuid()) @db.Uuid
+  collegeId String @db.Uuid
+  name String
+  facultyId String @db.Uuid
+  faculty CollegeMembership @relation(fields: [collegeId, facultyId], references: [collegeId, userId], onDelete: Cascade)
+  work CampusWork[]
+  createdAt DateTime @default(now())
+  @@unique([collegeId, name])
+  @@unique([collegeId, id])
+}
+
+model CampusWork {
+  id String @id @default(uuid()) @db.Uuid
+  collegeId String @db.Uuid
+  cohortId String @db.Uuid
+  studentId String @db.Uuid
+  cohort CampusCohort @relation(fields: [collegeId, cohortId], references: [collegeId, id], onDelete: Cascade)
+  student CollegeMembership @relation(fields: [collegeId, studentId], references: [collegeId, userId], onDelete: Cascade)
+  attempts CampusAttempt[]
+  @@unique([cohortId, studentId])
+  @@index([studentId])
+}
+
+model CampusAttempt {
+  id String @id @default(uuid()) @db.Uuid
+  workId String @db.Uuid
+  work CampusWork @relation(fields: [workId], references: [id], onDelete: Cascade)
+  number Int
+  sql String
+  reasoning String
+  submittedAt DateTime @default(now())
+  accuracy Int?
+  interpretation Int?
+  feedback String?
+  reviewedAt DateTime?
+  @@unique([workId, number])
 }

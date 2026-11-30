@@ -1108,6 +1108,7 @@ export default function DashboardStudentPage() {
   if (error && !workspace) {
     return (
       <AuthDashboardShell {...shell}>
+        <Link className="os-link" to="/campus/work">Campus SQL assignments</Link>
         <div className="sh sh-state" id="student-learning">
           <p className="os-eyebrow">My Courses</p>
           {error === 'Sign in to continue.' ? (
@@ -1135,6 +1136,7 @@ export default function DashboardStudentPage() {
   if (loading && !workspace && enrollments.status !== 'ready') {
     return (
       <AuthDashboardShell {...shell}>
+        <Link className="os-link" to="/campus/work">Campus SQL assignments</Link>
         <div className="sh"><Skeleton /></div>
       </AuthDashboardShell>
     )
@@ -1877,6 +1879,7 @@ export default function DashboardStudentPage() {
   if (!course || !workspace) {
     return (
       <AuthDashboardShell {...shell}>
+        <Link className="os-link" to="/campus/work">Campus SQL assignments</Link>
         <div className="sh" id="student-learning">
           {studentTab === 'profile' ? (
             <LearnerProfileSettingsSection />
@@ -2021,6 +2024,7 @@ export default function DashboardStudentPage() {
 
   return (
     <AuthDashboardShell {...shell}>
+        <Link className="os-link" to="/campus/work">Campus SQL assignments</Link>
       <div className="sh">
         {/* Top Streak & Profile Readiness Strip */}
         {studentTab === 'overview' ? (

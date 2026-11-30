@@ -345,7 +345,7 @@ adminRouter.patch("/users/:id/role", ...guards, requireCsrf, async (req: Authent
       if (collegeId) {
         await tx.collegeMembership.upsert({
           where: { collegeId_userId: { collegeId, userId: target.id } },
-          update: {},
+          update: { participantOnly: false },
           create: { collegeId, userId: target.id },
         })
       }

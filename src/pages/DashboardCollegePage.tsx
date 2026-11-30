@@ -2,13 +2,14 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { AuthDashboardShell, type AuthNavItem } from "../components/AuthDashboardShell"
 import { useAuth } from "../context/AuthContext"
+import CampusCohortForm from "../components/CampusCohortForm"
 import { apiV1 } from "../lib/api-base"
 import { ensureCsrfToken } from "../lib/auth-api"
 
 type CollegeDashboard = {
   college: { id: string; slug: string; name: string; sample: boolean }
-  members: Array<{ id: string; name: string }>
-  enrolments: Array<{ id: string; status: string; courseTitle: string | null; programName: string | null }>
+  members: Array<{ id: string; name: string; roles: string[] }>
+  enrolments: Array<{ id: string; status: string; outcome: string; courseTitle: string | null; programName: string | null }>
   cohortSummary?: {
     totalMembers: number
     totalEnrolments: number
@@ -179,6 +180,7 @@ export default function DashboardCollegePage() {
 
         {data ? (
           <>
+            {(activeNav === "overview" || activeNav === "cohort") && <CampusCohortForm collegeId={data.college.id} members={data.members} onSaved={() => setReloadTick(t => t+1)} />}
             {(activeNav === "overview" || activeNav === "compliance") && data.cohortSummary ? (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }} aria-label="College cohort summary">
                 <div style={cardStyle}>
@@ -189,7 +191,7 @@ export default function DashboardCollegePage() {
                 <div style={cardStyle}>
                   <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", textTransform: "uppercase", letterSpacing: "0.08em", color: "#5142b5", fontWeight: 700, display: "block" }}>Active enrolments</span>
                   <strong style={{ fontSize: 28, color: "#0f172a", display: "block", marginTop: 4 }}>{data.cohortSummary.activeEnrolments}</strong>
-                  <span style={{ fontSize: 12, color: "#475569" }}>Active course or programme records</span>
+                  <span style={{ fontSize: 12, color: "#475569" }}>Assigned work awaiting a pass</span>
                 </div>
                 <div style={cardStyle}>
                   <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", textTransform: "uppercase", letterSpacing: "0.08em", color: "#5142b5", fontWeight: 700, display: "block" }}>Completed</span>
@@ -199,7 +201,7 @@ export default function DashboardCollegePage() {
                 <div style={cardStyle}>
                   <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", textTransform: "uppercase", letterSpacing: "0.08em", color: "#5142b5", fontWeight: 700, display: "block" }}>Completion rate</span>
                   <strong style={{ fontSize: 28, color: "#5142b5", display: "block", marginTop: 4 }}>{data.cohortSummary.completionRatePercent}%</strong>
-                  <span style={{ fontSize: 12, color: "#475569" }}>Completed share of active and completed enrolments</span>
+                  <span style={{ fontSize: 12, color: "#475569" }}>Share of assigned cases passed</span>
                 </div>
               </div>
             ) : null}
@@ -212,7 +214,7 @@ export default function DashboardCollegePage() {
                       LEARNING RECORDS
                     </span>
                     <h2 style={{ margin: "2px 0 0", fontSize: 18, color: "#0f172a", fontFamily: "var(--font-display)" }}>
-                      Course and programme enrolments
+                      Assigned SQL work
                     </h2>
                     <p style={{ margin: "4px 0 0", fontSize: 13.5, color: "#475569" }}>
                       {data.members.length} {data.members.length === 1 ? "person" : "people"} linked to this institution.
@@ -244,7 +246,7 @@ export default function DashboardCollegePage() {
                         }}
                       >
                         <span>{row.courseTitle ?? row.programName ?? "Enrolment"}</span>
-                        <span style={{ fontSize: 12, color: "#059669", fontWeight: 600 }}>{row.status}</span>
+                        <span style={{ fontSize: 12, color: "#059669", fontWeight: 600 }}>{row.outcome}</span>
                       </li>
                     ))}
                   </ul>
@@ -278,9 +280,9 @@ export default function DashboardCollegePage() {
                 <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
                   COLLEGE REPORTING
                 </span>
-                <h2 style={{ margin: "2px 0 8px", fontSize: 18, color: "#0f172a" }}>Download enrolment records</h2>
+                <h2 style={{ margin: "2px 0 8px", fontSize: 18, color: "#0f172a" }}>Download assessment records</h2>
                 <p style={{ margin: "0 0 14px", fontSize: 13.5, color: "#475569", lineHeight: 1.6 }}>
-                  The CSV lists college members, their courses or programmes, and the recorded enrolment status.
+                  The CSV lists each campus assignment, its latest attempt, rubric scores and faculty feedback.
                 </p>
                 <a
                   className="os-btn os-btn-primary"
@@ -288,7 +290,7 @@ export default function DashboardCollegePage() {
                   download
                   style={{ background: "#5142b5", color: "#ffffff", borderColor: "#5142b5", fontWeight: 700, textDecoration: "none" }}
                 >
-                  Download enrolment CSV
+                  Download assessment CSV
                 </a>
               </section>
             ) : null}

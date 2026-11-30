@@ -1428,6 +1428,7 @@ export default function DashboardFacultyPage() {
       renderNavIcon={id => <NavIcon id={id} />}
     >
       <div id="faculty-overview" className="faculty-teaching-workspace" style={{ display: 'grid', gap: 20 }}>
+        <a className="os-link" href="/campus/work">Review campus SQL assignments</a>
         {activeNav === 'overview' ? (
           <AuthDashboardLayout
             primary={

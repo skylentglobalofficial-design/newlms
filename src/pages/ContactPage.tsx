@@ -46,7 +46,8 @@ function validate(fields: Fields): FieldErrors {
     if (!organisation) errors.organisation = "Enter your institution's name."
     else if (organisation.length > 120) errors.organisation = "Use 120 characters or fewer."
   }
-  if (fields.message.length > 2000) errors.message = "Use 2,000 characters or fewer."
+  const messageLimit = fields.kind === "institution" ? 2000 - ("Organisation: " + fields.organisation.trim() + "\n\n").length : 2000
+  if (fields.message.trim().length > messageLimit) errors.message = `Use ${messageLimit.toLocaleString("en-IN")} characters or fewer.`
   return errors
 }
 
@@ -109,7 +110,9 @@ export default function ContactPage() {
         message: message || undefined,
       })
       setSubmit({ status: "sent", id: result.id, kind: fields.kind })
-      setFields(EMPTY)
+      setFields({ ...EMPTY, kind: fields.kind })
+      setAccepted(false)
+      setTriedWithoutTerms(false)
     } catch (error) {
       setSubmit({ status: "failed", message: enquiryErrorMessage(error) })
     } finally {
