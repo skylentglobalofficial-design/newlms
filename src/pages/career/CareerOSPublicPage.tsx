@@ -169,8 +169,8 @@ export default function CareerOSPublicPage() {
                   Create your account
                   <ArrowRight />
                 </Link>
-                <Link className="sk-btn sk-btn-secondary hx-btn" to="/verify/SKL-2026-DA-EXEMPLAR">
-                  Inspect live exemplar dossier
+                <Link className="sk-btn sk-btn-secondary hx-btn" to="/verify">
+                  Verify a certificate
                 </Link>
                 <Link className="sk-btn sk-btn-secondary hx-btn" to="/login" state={{ returnTo: "/career-os" }}>
                   Sign in
@@ -182,10 +182,10 @@ export default function CareerOSPublicPage() {
             <aside className="cpx-dossier-preview" aria-label="Sample Career Portfolio Proof-of-Work Dossier">
               <div className="cpx-dossier-preview__top">
                 <div>
-                  <span className="cpx-dossier-preview__eyebrow">Sample Verified Graduate Portfolio</span>
+                  <span className="cpx-dossier-preview__eyebrow">Illustrative portfolio</span>
                   <strong>Northwind Commercial Margin &amp; SQL Audit</strong>
                 </div>
-                <span className="cpx-dossier-preview__badge">✓ Verified Artefact</span>
+                <span className="cpx-dossier-preview__badge">Illustrative artefact</span>
               </div>
               <div className="cpx-dossier-preview__rubric">
                 {[
@@ -217,8 +217,8 @@ export default function CareerOSPublicPage() {
                 </div>
               </div>
               <div className="cpx-dossier-preview__foot">
-                <code>skylent.live/verify/SKL-2026-DA-EXEMPLAR</code>
-                <Link to="/verify/SKL-2026-DA-EXEMPLAR">Open live dossier →</Link>
+                <code>skylent.live/verify</code>
+                <Link to="/verify">Verify a certificate →</Link>
               </div>
             </aside>
           </div>

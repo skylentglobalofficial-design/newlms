@@ -57,92 +57,6 @@ function OfferingIcon({ type }: { type: string }) {
 const HERO_H1_L1 = "Master real skills."
 const HERO_H1_L2 = "Prove your work."
 
-type SkyAiMatch = {
-  title: string
-  badge: string
-  reason: string
-  to: string
-  cta: string
-}
-
-function matchSkyAiGoal(raw: string): SkyAiMatch | null {
-  const q = raw.trim().toLowerCase()
-  if (!q) return null
-  if (/(degree|bca|bba|mba|bcom|b.com|ug|pg|college|univ|graduat)/.test(q)) {
-    return {
-      title: "Undergraduate & Postgraduate Degrees",
-      badge: "UG & PG · Online & Campus",
-      reason: "Structured semester-wise university pathways paired with practical SkyLab projects.",
-      to: "/education",
-      cta: "Explore Degree Pathways",
-    }
-  }
-  if (/(data|sql|excel|analytic|bi|dashboard|analyst|finance)/.test(q)) {
-    return {
-      title: "Data Analytics",
-      badge: "Skill Course · 8 Weeks · ₹1,499",
-      reason: "Master PostgreSQL, Excel/Sheets, and business KPI dashboards with 4 graded projects in SkyLab.",
-      to: "/courses/data-analytics-pro",
-      cta: "View Data Analytics",
-    }
-  }
-  if (/(product|pm|prd|roadmap|manager|strategy|business)/.test(q)) {
-    return {
-      title: "Product Management",
-      badge: "Skill Course · 8 Weeks · ₹1,499",
-      reason: "Practise user research, problem framing, and real product specs on the Harbor Desk case study.",
-      to: "/courses/product-management",
-      cta: "View Product Management",
-    }
-  }
-  if (/(python|automat|script|beginner|scratch)/.test(q)) {
-    return {
-      title: "Python & Automation",
-      badge: "Skill Course · 6 Weeks · ₹1,499",
-      reason: "Build practical Python automation scripts, data cleaners, and verifiable portfolio projects.",
-      to: "/courses/python-programming",
-      cta: "View Python & Automation",
-    }
-  }
-  if (/(science|ml|machine|deep learning)/.test(q)) {
-    return {
-      title: "Data Science & AI",
-      badge: "Pro Program · 5 Months · ₹11,999",
-      reason: "End-to-end applied ML, modeling capstones, mentor reviews, and Skylent Career Support.",
-      to: "/courses/data-science-ai",
-      cta: "View Data Science & AI",
-    }
-  }
-  if (/(gen|ai|llm|prompt|agent)/.test(q)) {
-    return {
-      title: "Generative AI Program",
-      badge: "Pro Program · 4 Months · ₹11,999",
-      reason: "Build production AI workflows, RAG pipelines, and graded capstones with career support.",
-      to: "/courses/generative-ai-program",
-      cta: "View Generative AI",
-    }
-  }
-  if (/(full|stack|web|react|node|dev|code|eng|software|backend|frontend)/.test(q)) {
-    return {
-      title: "Full-Stack Engineering",
-      badge: "Pro Program · 6 Months · ₹11,999",
-      reason: "Ship production APIs, React apps, and databases in SkyLab with mentor feedback & career support.",
-      to: "/courses/full-stack",
-      cta: "View Full-Stack Program",
-    }
-  }
-  if (/(verify|cert|portfolio)/.test(q)) {
-    return {
-      title: "Public Credential Verification",
-      badge: "Verified Proof · skylent.live/verify",
-      reason: "Inspect how employers verify Skylent project portfolios and rubric-graded certificates.",
-      to: "/verify",
-      cta: "Open Verification Portal",
-    }
-  }
-  return null
-}
-
 export function HomeHero({
   catalogue = "confirmed",
   openTitles = [],
@@ -151,24 +65,12 @@ export function HomeHero({
   openTitles?: readonly string[]
 }) {
   const [query, setQuery] = useState("")
-  const [submitted, setSubmitted] = useState(false)
-  const [aiMatch, setAiMatch] = useState<SkyAiMatch | null>(null)
+  const navigate = useNavigate()
   const availability = catalogue === "loading"
     ? CATALOGUE_CHECKING
     : catalogue === "unknown"
       ? AVAILABILITY_UNKNOWN
       : programmesIndexIntro(true, openTitles)
-
-  function handleSkyAiSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!query.trim()) {
-      setSubmitted(true)
-      setAiMatch(null)
-      return
-    }
-    setAiMatch(matchSkyAiGoal(query))
-    setSubmitted(true)
-  }
 
   return (
     <section aria-labelledby="hx-hero-title" className="hx-product-hero">
@@ -179,64 +81,20 @@ export function HomeHero({
             {HERO_H1_L1} <span>{HERO_H1_L2}</span>
           </h1>
           <p className="hx-product-hero__lead">
-            Interactive SQL &amp; Python practice, assessed projects and a portfolio you can share.
+            Interactive SQL &amp; Python practice, product briefs and assessed projects. Start with the work you want to do.
           </p>
           <div className="hx-product-hero__actions">
             <Link className="sk-btn sk-btn-primary" to="/courses">Explore courses</Link>
             <Link className="sk-btn sk-btn-secondary" to="/institutions">For colleges</Link>
           </div>
           <p className="hx-sr" aria-live="polite">{availability}</p>
-          <form className="hx-product-hero__search" onSubmit={handleSkyAiSubmit} role="search" aria-label="Ask SkyAI for a learning path">
-            <span className="hx-hero-v160__ai-tag" aria-hidden="true">✦ SkyAI</span>
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                if (submitted) setSubmitted(false)
-              }}
-              placeholder="Find a path for your career goal"
-              aria-label="Describe your goal to SkyAI"
-              className="hx-product-hero__input"
-            />
-            <button type="submit" className="hx-product-hero__submit" aria-label="Ask SkyAI">
-              <ArrowRight />
-            </button>
+          <form className="hx-product-hero__search" role="search" aria-label="Search courses" onSubmit={event => {
+            event.preventDefault()
+            navigate(query.trim() ? "/courses?q=" + encodeURIComponent(query.trim()) : "/courses")
+          }}>
+            <input className="hx-product-hero__input" aria-label="Search courses" placeholder="Search for SQL, analytics or product management" value={query} onChange={event => setQuery(event.target.value)} />
+            <button className="hx-product-hero__submit" type="submit" aria-label="Search courses"><ArrowRight /></button>
           </form>
-
-          {submitted ? (
-            <div className="hx-hero-v160__reply" role="region" aria-live="polite">
-              {aiMatch ? (
-                <div className="hx-hero-v160__reply-inner">
-                  <div className="hx-hero-v160__reply-copy">
-                    <span className="hx-hero-v160__reply-badge">✦ SkyAI Recommendation · {aiMatch.badge}</span>
-                    <strong>{aiMatch.title}</strong>
-                    <p>{aiMatch.reason}</p>
-                  </div>
-                  <div className="hx-hero-v160__reply-actions">
-                    <Link to={aiMatch.to} className="hx-hero-v160__reply-btn">
-                      {aiMatch.cta} →
-                    </Link>
-                    <Link to="/path" className="hx-hero-v160__reply-link">
-                      Full Path Finder
-                    </Link>
-                  </div>
-                </div>
-              ) : (
-                <div className="hx-hero-v160__reply-inner">
-                  <div className="hx-hero-v160__reply-copy">
-                    <span className="hx-hero-v160__reply-badge">✦ SkyAI Path Guide</span>
-                    <p style={{ margin: "4px 0 0" }}>
-                      Tell me a role or topic (like <strong>Data Analytics</strong>, <strong>Product Management</strong>, <strong>Full-Stack</strong>, or <strong>MBA/BCA</strong>) and I’ll match the right track.
-                    </p>
-                  </div>
-                  <Link to="/courses" className="hx-hero-v160__reply-btn">
-                    Browse All Courses →
-                  </Link>
-                </div>
-              )}
-            </div>
-          ) : null}
 
         </div>
         <div className="hx-product-hero__preview" aria-labelledby="hx-product-preview-title">
@@ -256,7 +114,7 @@ export function HomeHero({
                 ))}
               </tbody>
             </table>
-            <Link className="hx-product-hero__preview-link" to="/labs">Explore browser labs</Link>
+            <Link className="hx-product-hero__preview-link" to="/labs/northwind">Open SQL lab</Link>
           </div>
         </div>
       </div>
@@ -369,8 +227,8 @@ const LMS_STAGES = [
   { key: "programme", label: "1. Course Syllabus", href: "/courses/data-analytics-pro", action: "Explore Programmes" },
   { key: "lesson", label: "2. Interactive Lesson", href: "/courses/data-analytics", action: "Preview Lessons" },
   { key: "practice", label: "3. SkyLab SQL Studio", href: "/labs", action: "See Browser Labs" },
-  { key: "project", label: "4. Capstone Project", href: "/verify/SKL-2026-DA-EXEMPLAR", action: "View Capstones" },
-  { key: "evidence", label: "5. Verified Certificate", href: "/verify/SKL-2026-DA-EXEMPLAR", action: "Verify Credentials" },
+  { key: "project", label: "4. Capstone Project", href: "/verify", action: "View Capstones" },
+  { key: "evidence", label: "5. Verified Certificate", href: "/verify", action: "Verify Credentials" },
 ] as const
 
 function LmsCanvas({ stage }: { stage: number }) {

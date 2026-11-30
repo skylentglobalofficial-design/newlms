@@ -59,7 +59,7 @@ const AUDIENCES = [
   {
     title: "Hiring Managers & Technical Recruiters",
     text: "Verify any candidate's SKL credential code in one click and inspect their actual SQL queries, PRD specs, and faculty rubric scores.",
-    to: "/verify/SKL-2026-DA-EXEMPLAR",
+    to: "/verify",
   },
 ]
 
@@ -85,8 +85,8 @@ export default function AboutPage() {
                   Explore courses
                   <ArrowRight />
                 </Link>
-                <Link className="sk-btn sk-btn-secondary hx-btn" to="/verify/SKL-2026-DA-EXEMPLAR">
-                  Inspect live exemplar dossier
+                <Link className="sk-btn sk-btn-secondary hx-btn" to="/verify">
+                  Verify a certificate
                 </Link>
                 <Link className="sk-btn sk-btn-secondary hx-btn" to="/contact">
                   Talk to our team

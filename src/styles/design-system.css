@@ -980,8 +980,3 @@ code:not(pre code) {
   font-weight: 600;
   letter-spacing: 0.02em;
 }
-
-.sia,
-.sia-launcher {
-  display: none !important;
-}

@@ -5,7 +5,7 @@
  * 3. Inside the Learning Workspace (How you learn + Login Gate)
  * 4. Clean CTA + Legit Footer
  */
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"
 import { PageShell } from "@/components/shared"
@@ -17,47 +17,12 @@ import {
   HomeElixirFlywheel,
   HomeHero,
   HomeProgrammes,
-  InsideProgramme,
-  ZeroLoginInteractiveTryout,
 } from "./home/Repolish"
 import "./HomePage.v2.css"
 import "./HomeRepolish.css"
 import "./HomeProductHero.css"
 import degreeUgImg from "@/assets/site/home/hero-classroom-960.webp"
 import degreePgImg from "@/assets/site/home/degree-management-960.webp"
-
-const OUTCOME_CARDS = [
-  {
-    tag: "Data Analytics",
-    body: "Write multi-table SQL queries on retail datasets and deliver a graded revenue & churn capstone.",
-    title: "Northwind SQL Capstone",
-    sub: "Skill Course &middot; SkyLab SQL Studio",
-  },
-  {
-    tag: "Product Management",
-    body: "Diagnose checkout drop-offs, write a crisp 1-page PRD, and defend launch metrics with real data.",
-    title: "Checkout Funnel PRD",
-    sub: "Skill Course &middot; Product Case Study",
-  },
-  {
-    tag: "Verified Portfolio",
-    body: "Every completed capstone publishes to a public, tamper-evident Skylent link employers can verify in one click.",
-    title: "Public /verify Proof Link",
-    sub: "SKL-2026-DA-EXEMPLAR &middot; Employer Ready",
-  },
-  {
-    tag: "Full-Stack Pro",
-    body: "Ship TypeScript, React, Node APIs, and PostgreSQL schemas reviewed directly by industry mentors.",
-    title: "Production Web Application",
-    sub: "Pro Program &middot; Mentor Code Reviews",
-  },
-  {
-    tag: "Career Support",
-    body: "Graduate with 3 structured mock interviews, resume feedback, job assistance, and a verifiable internship letter.",
-    title: "2-Month Internship Letter",
-    sub: "Pro Program &middot; Placement Support",
-  },
-] as const
 
 export default function HomePage() {
   const { user, ready } = useAuth()
@@ -83,7 +48,6 @@ export default function HomePage() {
   }, [ready, user, params, navigate])
 
   const catalog = useCatalogPrograms()
-  const [activeOutcome, setActiveOutcome] = useState(2)
   const catalogue = homeCataloguePhase(catalog.loading, catalog.offline)
 
   
@@ -137,6 +101,13 @@ export default function HomePage() {
             confirmed={true}
             onRetry={() => void catalog.reload()}
           />
+        </section>
+
+        <section className="sky-container" aria-labelledby="home-practice-title" style={{ paddingBlock: "2rem" }}>
+          <h2 id="home-practice-title" className="hx-h2 hx-h2--sm">What changes when you exclude returns?</h2>
+          <p>Compare two queries on the Northwind practice dataset. Check the difference, then edit the SQL yourself.</p>
+          <Link className="sk-btn sk-btn-secondary" to="/labs/northwind?task=returns">Work through the SQL case</Link>
+          <Link className="sk-btn" to="/verify">Verify an issued certificate</Link>
         </section>
 
         <section
@@ -202,107 +173,6 @@ export default function HomePage() {
                 </div>
               </Link>
             </div>
-          </div>
-        </section>
-
-        {/* Section 3: Product Proof - Inside the Learning Workspace (AFTER Courses, with Login Gate) */}
-        <section
-          className="hx-platform-hub"
-          aria-label="Inside the Skylent learning workspace"
-          style={{
-            background: "#ffffff",
-            padding: "clamp(32px, 4vw, 48px) 0 clamp(36px, 4vw, 48px)",
-          }}
-        >
-          <InsideProgramme />
-          <ZeroLoginInteractiveTryout />
-          <div className="sky-container" style={{ marginTop: 20 }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                flexWrap: "wrap",
-                gap: 14,
-                padding: "16px 22px",
-                borderRadius: 14,
-                background: "#fafaf8",
-                border: "1px solid #e2e8f0",
-              }}
-            >
-              <div>
-                <strong style={{ display: "block", fontSize: 14.5, color: "#0f172a" }}>
-                  Interactive preview mode &mdash; full SkyLab workspaces require a free account
-                </strong>
-                <span style={{ fontSize: 13.5, color: "#475569" }}>
-                  Sign in to write queries, submit business case studies, and publish verified /verify portfolio links.
-                </span>
-              </div>
-              <Link
-                to="/login"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "10px 20px",
-                  borderRadius: 999,
-                  background: "#5142b5",
-                  color: "#ffffff",
-                  fontSize: 13.5,
-                  fontWeight: 600,
-                  textDecoration: "none",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Sign in free to unlock SkyLab →
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 4: Interactive 5-Card Depth-Layered Outcomes Showcase */}
-        <section className="hx-depth-sec" aria-label="What you graduate with on Skylent">
-          <div className="sky-container" style={{ textAlign: "center", marginBottom: 22 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#5142b5", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 8 }}>
-              REAL OUTCOMES &middot; ZERO FLUFF
-            </div>
-            <h2
-              style={{
-                margin: "0 auto",
-                maxWidth: 640,
-                fontFamily: "var(--font-display, inherit)",
-                fontSize: "clamp(26px, 3.4vw, 38px)",
-                fontWeight: 700,
-                color: "#0f172a",
-                letterSpacing: "-0.025em",
-              }}
-            >
-              What you actually graduate with.
-            </h2>
-          </div>
-          <div className="hx-depth-stage">
-            {OUTCOME_CARDS.map((card, i) => {
-              const dist = Math.min(2, Math.abs(i - activeOutcome))
-              return (
-                <button
-                  key={card.title}
-                  type="button"
-                  className="hx-depth-card"
-                  data-dist={dist}
-                  onClick={() => setActiveOutcome(i)}
-                  aria-pressed={i === activeOutcome}
-                >
-                  <div>
-                    <span className="hx-depth-pill">{card.tag}</span>
-                    <p className="hx-depth-quote" style={{ marginTop: 14 }}>{card.body}</p>
-                  </div>
-                  <div className="hx-depth-foot">
-                    <span className="hx-depth-title">{card.title}</span>
-                    <span className="hx-depth-sub" dangerouslySetInnerHTML={{ __html: card.sub }} />
-                  </div>
-                </button>
-              )
-            })}
           </div>
         </section>
 

@@ -59,6 +59,11 @@ async function main() {
     const unknown = await get("SKL-2026-DA-000000")
     assert(unknown.status === 404 && (unknown.body.data as { valid?: boolean })?.valid === false, `unknown should be 404, got ${unknown.status}`)
 
+    for (const code of ["SKL-2026-DA-EXEMPLAR", "SKL-2026-DA-00142"]) {
+      const result = await get(code)
+      assert(result.status === 404, "Unissued teaching examples must not verify")
+    }
+
     console.log("3. A revoked certificate is reported the same way as an unknown one")
     lookup = async () => ({ code: "SKL-2026-DA-AAAAAA", revoked: true, learnerName: "A", courseTitle: "B", issuedAt: new Date() })
     const revoked = await get("SKL-2026-DA-AAAAAA")
@@ -68,10 +73,11 @@ async function main() {
     let seen = ""
     lookup = async (args) => {
       seen = args.where.code
-      return { code: args.where.code, revoked: false, learnerName: "Test Learner", courseTitle: "Data Analytics", issuedAt: new Date("2026-10-01T00:00:00Z") }
+      return { userId: "certificate-holder", code: args.where.code, revoked: false, learnerName: "Test Learner", courseTitle: "Data Analytics", issuedAt: new Date("2026-10-01T00:00:00Z") }
     }
     const valid = await get("skl-2026-da-bbbbbb")
     assert(valid.status === 200 && (valid.body.data as { valid?: boolean })?.valid === true, `valid should be 200, got ${valid.status}`)
+    assert(!("proofOfWork" in (valid.body.data as object)), "A completion certificate must not publish private projects or imply assessed skills")
     assert(seen === "SKL-2026-DA-BBBBBB", "the code should be normalised to upper case")
 
     console.log("5. A failed lookup is 503 JSON, never 404 and never an unhandled 500")

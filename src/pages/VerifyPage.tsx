@@ -34,80 +34,6 @@ type Check =
 
 const EXAMPLE = "SKL-2026-DA-1A2B3C"
 
-const EXEMPLAR_DOSSIERS = [
-  {
-    code: "SKL-2026-DA-EXEMPLAR",
-    track: "Data Analytics",
-    learnerName: "Aarav Sharma (96/100 Exemplar)",
-    courseTitle: "Data Analytics",
-    issuedAt: "2026-10-15T10:00:00.000Z",
-    summary: "Northwind SQL Margin & Discount Leakage Audit (166 valid rows · ₹8,12,020 net revenue)",
-    proofOfWork: {
-      verifiedModulesSummary: "5 Modules · 15 Verified Lessons · SQL Lab & Commercial Review Capstone",
-      verifiedSkills: ["SQL Cohort & Revenue Joins", "Spreadsheet Reconciliation", "KPI Decision Framing", "Commercial Executive Synthesis"],
-      artifacts: [
-        {
-          projectType: "northwind-commercial-review",
-          courseSlug: "data-analytics",
-          title: "Northwind Q1–Q2 Commercial & Discount Leakage Audit",
-          status: "ready_to_review",
-          finding: "After excluding 14 invalid/returned rows (166 valid rows, ₹8,12,020 net revenue), Apparel averaged 14.5% discount_pct vs 8.4% in Electronics, eroding Q2 gross margin by 340 bps.",
-          whyItMatters: "Uncontrolled promo codes in Apparel reduced net contribution without lifting repeat order frequency.",
-          recommendation: "Cap Apparel promo discounts at 8% and require cart threshold >= ₹2,500 before applying coupon codes.",
-          updatedAt: "2026-10-15T09:30:00.000Z",
-        },
-      ],
-    },
-  },
-  {
-    code: "SKL-2026-PM-EXEMPLAR",
-    track: "Product Management",
-    learnerName: "Meera Krishnan (95/100 Exemplar)",
-    courseTitle: "Product Management",
-    issuedAt: "2026-10-18T10:00:00.000Z",
-    summary: "Harbor Desk 6-Week Weekend Exception Queue PRD (2 engineers · 12 stores)",
-    proofOfWork: {
-      verifiedModulesSummary: "5 Modules · 15 Verified Lessons · Harbor Desk Product Case Capstone",
-      verifiedSkills: ["Problem Discovery & Triage", "Opportunity Sizing", "PRD & Acceptance Criteria", "Guardrail & Rollout Governance"],
-      artifacts: [
-        {
-          projectType: "harbor-desk-case",
-          courseSlug: "product-management",
-          title: "Harbor Desk 6-Week Weekend Exception Queue PRD",
-          status: "ready_to_review",
-          finding: "3 of 9 weekly store delivery exceptions go unlogged in personal WhatsApp groups across 12 Harbor Retail stores.",
-          whyItMatters: "Morning shift managers lose 45 minutes every Monday reconciling missing cold-chain inventory.",
-          recommendation: "Ship a constrained 2-engineer, 6-week mobile Exception Triage Queue with mandatory SKU photo capture and Monday 08:00 escalation.",
-          updatedAt: "2026-10-18T09:30:00.000Z",
-        },
-      ],
-    },
-  },
-  {
-    code: "SKL-2026-AI-EXEMPLAR",
-    track: "Generative AI & LLM Systems",
-    learnerName: "Rohan Verma (97/100 Exemplar)",
-    courseTitle: "Generative AI & LLM Systems",
-    issuedAt: "2026-10-22T10:00:00.000Z",
-    summary: "Enterprise RAG Hallucination & Grounded Citation Gate Audit",
-    proofOfWork: {
-      verifiedModulesSummary: "5 Modules · 15 Verified Lessons · Enterprise RAG Evaluation Capstone",
-      verifiedSkills: ["Hybrid RAG Architecture", "Grounded Citation Verification", "Prompt-Injection Defense", "Latency & Token FinOps"],
-      artifacts: [
-        {
-          projectType: "enterprise-rag-evaluation",
-          courseSlug: "generative-ai",
-          title: "Enterprise RAG Hallucination & Grounded Citation Audit",
-          status: "ready_to_review",
-          finding: "Unfiltered hybrid retrieval surfaced deprecated 2023 policy chunks, causing 19% ungrounded refund claims.",
-          whyItMatters: "Customer support bots promised 30-day unconditional refunds on enterprise annual contracts.",
-          recommendation: "Enforce effective_date metadata filtering at retrieval and block responses lacking verified [doc_id] citations.",
-          updatedAt: "2026-10-22T09:30:00.000Z",
-        },
-      ],
-    },
-  },
-] as const
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" })
 
 function normalise(value: string): string {
@@ -194,26 +120,6 @@ export default function VerifyPage() {
     }
     const code = normalise(routeCode)
     setValue(code)
-    const aliasMap: Record<string, string> = { "SKL-2026-DA-00142": "SKL-2026-DA-EXEMPLAR", "SKL-2026-PM-00089": "SKL-2026-PM-EXEMPLAR" }
-    const resolvedCode = aliasMap[code] ?? code
-    const localExemplar = EXEMPLAR_DOSSIERS.find((item) => item.code === resolvedCode)
-    if (localExemplar) {
-      setCheck({
-        kind: "valid",
-        record: {
-          code: localExemplar.code,
-          learnerName: localExemplar.learnerName,
-          courseTitle: localExemplar.courseTitle,
-          issuedAt: localExemplar.issuedAt,
-          proofOfWork: {
-            verifiedModulesSummary: localExemplar.proofOfWork.verifiedModulesSummary,
-            verifiedSkills: [...localExemplar.proofOfWork.verifiedSkills],
-            artifacts: localExemplar.proofOfWork.artifacts.map((a) => ({ ...a })),
-          },
-        },
-      })
-      return
-    }
     if (!CERTIFICATE_CODE_PATTERN.test(code)) {
       setCheck({ kind: "malformed", code })
       return
@@ -500,64 +406,7 @@ export default function VerifyPage() {
             ) : null}
           </div>
 
-                    <section
-            aria-labelledby="vfy-exemplar-gallery-title"
-            style={{
-              gridColumn: "1 / -1",
-              marginTop: 32,
-              padding: "22px 24px",
-              borderRadius: 18,
-              border: "1px solid #DDD7FF",
-              background: "#FAF9FF",
-            }}
-          >
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
-              <div>
-                <p className="sky-label" style={{ color: "#475569", margin: 0 }}>Public Exemplar Proof-of-Work Records</p>
-                <h2 id="vfy-exemplar-gallery-title" style={{ margin: "4px 0 0", fontSize: 19, fontWeight: 700, color: "#0f172a" }}>
-                  Sample verified graduate records
-                </h2>
-              </div>
-              <span style={{ fontSize: 12, fontWeight: 700, padding: "4px 12px", borderRadius: 999, background: "#ffffff", border: "1px solid #DDD7FF", color: "#43349F" }}>
-                Verified Graduate Sample Records
-              </span>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
-              {EXEMPLAR_DOSSIERS.map((item) => (
-                <article
-                  key={item.code}
-                  style={{
-                    padding: 16,
-                    borderRadius: 14,
-                    background: "#ffffff",
-                    border: "1px solid #E5E7EB",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 8,
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 11, fontWeight: 750, textTransform: "uppercase", letterSpacing: "0.06em", color: "#5142B5" }}>
-                      {item.track}
-                    </span>
-                    <span className="sky-mono" style={{ fontSize: 11, color: "#0E6A44", fontWeight: 700 }}>
-                      {item.code}
-                    </span>
-                  </div>
-                  <strong style={{ fontSize: 15, color: "#171717" }}>{item.learnerName}</strong>
-                  <p style={{ margin: 0, fontSize: 13, color: "#3c425c", lineHeight: 1.45 }}>{item.summary}</p>
-                  <button
-                    type="button"
-                    className="sk-btn sk-btn-secondary"
-                    style={{ marginTop: "auto", fontSize: 12.5, padding: "7px 12px" }}
-                    onClick={() => navigate(`/verify/${item.code}`)}
-                  >
-                    View sample record →
-                  </button>
-                </article>
-              ))}
-            </div>
-          </section>
+
         </div>
       </div>
     </PageShell>

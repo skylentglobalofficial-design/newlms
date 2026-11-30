@@ -507,7 +507,7 @@ const PUBLIC_NAV: readonly PublicNavGroup[] = [
     label: 'Courses',
     to: '/courses',
     tagline: 'SKILL COURSES & PRO CAREER PROGRAMS',
-    match: ['/programmes', '/programs', '/courses', '/skills', '/labs'],
+    match: ['/programmes', '/programs', '/courses', '/skills'],
     items: [],
     sections: [
       {
@@ -530,6 +530,8 @@ const PUBLIC_NAV: readonly PublicNavGroup[] = [
       },
     ],
   },
+  { label: 'SkyLab', to: '/labs/northwind', tagline: 'Practise SQL in your browser', match: ['/labs'], items: [] },
+  { label: 'Verify', to: '/verify', tagline: 'Check an issued credential', match: ['/verify'], items: [] },
   {
     label: 'Degrees',
     to: '/education',
@@ -541,13 +543,19 @@ const PUBLIC_NAV: readonly PublicNavGroup[] = [
     ],
   },
   {
+    label: 'For Colleges',
+    to: '/institutions',
+    tagline: 'Campus Lab Pack and college workspace',
+    match: ['/institutions'],
+    items: [],
+  },
+  {
     label: 'About Us',
     to: '/about',
     tagline: 'Who we are, verified credentials, and institutional partnerships',
     match: ['/about', '/stories', '/blog', '/contact', '/terms', '/privacy'],
     items: [
       { label: 'About Skylent', sub: 'Our mission, SkyLab learning approach, and Bhubaneswar HQ.', to: '/about' },
-      { label: 'For Colleges & Institutions', sub: 'Campus partner labs, student tracking, and reporting.', to: '/institutions' },
       { label: 'Verify a Certificate (/verify)', sub: 'Check any graduate certificate ID and project work.', to: '/verify' },
       { label: 'Contact', sub: 'Ask a question or reach support@skylent.live.', to: '/contact' },
     ],
@@ -1235,7 +1243,7 @@ export function PageShell({
       <main className="skylent-public-main">{children}</main>
       <Footer />
       {/* Site-wide Skylent AI: POST /api/v1/reva/chat (legacy internal route name). */}
-      <SiteAssistant />
+      {(location.pathname === "/" || /^\/(?:courses|programmes|programs)(?:\/|$)/.test(location.pathname)) && <SiteAssistant />}
     </PublicCanvas>
   )
 }

@@ -1981,10 +1981,6 @@ code:not(pre code) {
   letter-spacing: 0.02em;
 }
 
-.sia,
-.sia-launcher {
-  display: none !important;
-}
 
 
 /* v168 Global Auth Dashboard + LearnPage Polish */

@@ -1,0 +1,12 @@
+.public-sql { width:min(60rem,92%); margin:2.5rem auto; color:#201a32; }
+.public-sql h1 { font-size:clamp(2rem,5vw,3.5rem); line-height:1.08; margin:.6rem 0; }
+.public-sql section { padding:clamp(1rem,3vw,1.75rem); border:1px solid #dbd3eb; border-radius:1rem; margin:1.25rem 0; background:#faf9fd; }
+.public-sql textarea { width:100%; box-sizing:border-box; min-height:18rem; margin:.8rem 0; padding:1rem; background:#241d35; color:white; border-radius:.6rem; font: .95rem/1.5 ui-monospace,monospace; resize:vertical; }
+.public-sql .sql-tools { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; }
+.public-sql label { font-weight:700; margin-right:auto; }
+.public-sql button { padding:.65rem 1rem; border:1px solid #a899be; border-radius:.5rem; cursor:pointer; }
+.public-sql a { color:#49328b; text-decoration:underline; }
+.public-sql .sql-scroll { overflow-x:auto; }
+.public-sql table { width:100%; border-collapse:collapse; }
+.public-sql th,.public-sql td { text-align:left; border-bottom:1px solid #ddd6e9; padding:.55rem; }
+.public-sql :focus-visible { outline:3px solid #8861d9; outline-offset:2px; }

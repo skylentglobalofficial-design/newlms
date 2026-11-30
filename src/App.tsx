@@ -196,6 +196,7 @@ const DashboardAdminPage = lazyWithRetry(() => import("./pages/DashboardAdminPag
 const CourseBuilderPage = lazyWithRetry(() => import("./pages/CourseBuilderPage"))
 const ChangePasswordPage = lazyWithRetry(() => import("./pages/ChangePasswordPage"))
 const LearnPage = lazyWithRetry(() => import("./pages/LearnPage"))
+const PublicSqlPage = lazyWithRetry(() => import("./pages/PublicSqlPage"))
 const NorthwindLabPage = lazyWithRetry(() => import("./pages/NorthwindLabPage"))
 const NorthwindProjectPage = lazyWithRetry(() => import("./pages/NorthwindProjectPage"))
 const PracticeWorkspacePage = lazyWithRetry(
@@ -302,6 +303,7 @@ function AppRoutes() {
 
         <Route path="/institutions" element={<InstitutionsPage />} />
         <Route path="/universities" element={<UniversitiesPage />} />
+        <Route path="/labs/northwind" element={<PublicSqlPage />} />
         <Route path="/labs" element={<LabsPage />} />
         <Route path="/os" element={<OSPage />} />
         <Route path="/courses" element={<ProgramsPage />} />

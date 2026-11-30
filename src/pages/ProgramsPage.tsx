@@ -215,65 +215,21 @@ function ProgrammeCard({ row }: { row: Row; confirmed: boolean }) {
   const to = `/courses/${row.program.slug}`
   const isPro = row.kind === "professional"
   return (
-    <li className="pgx-card" style={{ borderRadius: 16, border: "1px solid #e2e8f0", background: "#ffffff", overflow: "hidden", boxShadow: "0 10px 28px -18px rgba(15,23,42,0.14)", transition: "transform 180ms ease, border-color 180ms ease" }}>
-      <Link to={to} className="pgx-card__link" data-clear-launcher style={{ display: "flex", flexDirection: "column", height: "100%", textDecoration: "none", color: "#0f172a" }}>
-        <span className="pgx-card__media" style={{ position: "relative", height: 184, overflow: "hidden", display: "block", background: "#f1f5f9" }}>
-          <img src={row.image} alt={row.alt} width={800} height={500} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-          <span
-            style={{
-              position: "absolute",
-              top: 12,
-              right: 12,
-              padding: "4px 10px",
-              borderRadius: 999,
-              background: isPro ? "#5142b5" : "rgba(255,255,255,0.94)",
-              color: isPro ? "#ffffff" : "#0f172a",
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: "0.02em",
-              boxShadow: "0 4px 12px rgba(15,23,42,0.12)",
-            }}
-          >
-            {isPro ? "Pro Program" : "Skill Course"}
-          </span>
-          <span
-            style={{
-              position: "absolute",
-              left: 12,
-              bottom: 10,
-              padding: "4px 10px",
-              borderRadius: 999,
-              background: "rgba(15, 23, 42, 0.84)",
-              color: "#ffffff",
-              fontSize: 11,
-              fontWeight: 600,
-            }}
-          >
-            {row.skills.slice(0, 3).join(" · ")}
-          </span>
+    <li className="pgx-card">
+      <Link to={to} className="pgx-card__link" data-clear-launcher>
+        <span className="pgx-card__media">
+          <img src={row.image} alt={row.alt} width={800} height={500} loading="lazy" decoding="async" />
         </span>
-        <span className="pgx-card__body" style={{ padding: "18px 20px 20px", display: "flex", flexDirection: "column", flex: 1, gap: 8 }}>
-          <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-            <span className="pgx-card__kicker" style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.05em", color: "#5142b5", textTransform: "uppercase" }}>
-              {row.category}
-            </span>
-            <strong style={{ fontSize: 16, fontWeight: 800, color: "#0f172a" }}>
-              {isPro ? "₹11,999" : "₹1,499"}
-            </strong>
+        <span className="pgx-card__body">
+          <span className="pgx-card__kicker">{isPro ? "Pro Program · 4–6 months" : "Skill Course · 6–8 weeks"}</span>
+          <strong className="pgx-card__title">{row.title}</strong>
+          <span className="pgx-card__line">{row.line}</span>
+          <span className="pgx-skill-tags">
+            {row.skills.map(skill => <span key={skill} className="pgx-skill-tag">{skill}</span>)}
           </span>
-          <span className="pgx-card__title" style={{ fontSize: 18.5, fontWeight: 700, color: "#0f172a", letterSpacing: "-0.02em", lineHeight: 1.25 }}>
-            {row.title}
-          </span>
-          <span className="pgx-card__line" style={{ fontSize: 13.5, color: "#475569", lineHeight: 1.55 }}>
-            {row.line}
-          </span>
-          <span className="pgx-card__footer" style={{ marginTop: "auto", paddingTop: 14, borderTop: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-            <span className="pgx-card__meta" style={{ fontSize: 12.5, color: "#64748b", fontWeight: 500 }}>
-              {isPro ? "4–6 Months · Job Assistance" : "6–8 Weeks · Live SkyLab"}
-            </span>
-            <span className="pgx-card__go" style={{ fontSize: 13, fontWeight: 700, color: "#5142b5", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 4 }}>
-              View details <ArrowRight />
-            </span>
+          <span className="pgx-card__footer">
+            <strong>{isPro ? "₹11,999" : "₹1,499"}</strong>
+            <span className="pgx-card__go">View details <ArrowRight /></span>
           </span>
         </span>
       </Link>
@@ -343,61 +299,22 @@ export default function ProgramsPage() {
         <section className="pgx-intro" aria-labelledby="pgx-title">
           <div className="sky-container pgx-intro__split">
             <div className="pgx-intro__inner">
-              <p className="pgx-eyebrow">Skylent programmes · CAREER TRACKS</p>
-              <h1 id="pgx-title">Choose the skill you want to build and prove.</h1>
-              <p className="pgx-lede">
-                Learn step-by-step in live browser labs and graduate with a verified capstone project.
-              </p>
-              <div className="pgx-intro__actions">
-                <a className="sk-btn sk-btn-primary" href="#live-courses">
-                  Browse Programmes
-                  <ArrowRight />
-                </a>
-              </div>
+              <h1 id="pgx-title">Find your next course.</h1>
+              <p className="pgx-lede">Explore skill courses from ₹1,499 and professional programmes at ₹11,999.</p>
               <p className="pgx-sr">{intro}</p>
             </div>
-
-            <aside
-              aria-label="Two programme plans"
-              style={{
-                padding: "22px 24px",
-                borderRadius: 16,
-                background: "#ffffff",
-                border: "1px solid #e2e8f0",
-                borderTop: "4px solid #5142b5",
-                boxShadow: "0 12px 30px -16px rgba(15, 23, 42, 0.1)",
-                display: "grid",
-                gap: 12,
-              }}
-            >
-              <strong style={{ fontSize: 17, color: "#0f172a" }}>Two Clear Tracks — Pick What Fits Your Goal</strong>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <div style={{ padding: "12px 14px", borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
-                  <span style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#5142b5" }}>SKILL COURSES (6–8 WEEKS)</span>
-                  <strong style={{ display: "block", fontSize: 20, color: "#0f172a", marginTop: 2 }}>₹1,499</strong>
-                  <span style={{ fontSize: 12, color: "#475569" }}>Recorded + Live SkyLab Practice</span>
-                </div>
-                <div style={{ padding: "12px 14px", borderRadius: 12, background: "#f5f3ff", border: "1px solid #ddd6fe" }}>
-                  <span style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#5142b5" }}>PRO PROGRAMS (4–6 MONTHS)</span>
-                  <strong style={{ display: "block", fontSize: 20, color: "#5142b5", marginTop: 2 }}>₹11,999</strong>
-                  <span style={{ fontSize: 12, color: "#475569" }}>Placement + Mock Interviews</span>
-                </div>
-              </div>
-            </aside>
-          </div>
-        </section>
-
-        
-        <section className="pgx-tools" aria-label="Search and filters">
-          <div className="sky-container">
             <label className="pgx-search">
               <span className="pgx-sr">Search programmes</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <line x1="20" y1="20" x2="16.5" y2="16.5" />
               </svg>
-              <input id="programme-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by role or skill (e.g. Data Analyst, SQL, Product, Python, AI)..." />
+              <input id="programme-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search SQL, Python, product management…" />
             </label>
+          </div>
+        </section>
+        <section className="pgx-tools" aria-label="Catalogue filters">
+          <div className="sky-container">
             <div className="pgx-filters">
               <div className="pgx-filter">
                 <span className="pgx-filter__label">Type</span>
@@ -466,12 +383,12 @@ export default function ProgramsPage() {
                   <header className="pgx-section__head">
                     <div>
                       <h2 id="pgx-professional">
-                        {confirmed ? "Open now" : "Availability could not be confirmed"}
+                        {confirmed ? "Courses" : "Availability could not be confirmed"}
                       </h2>
                     </div>
                     <p>
                       {confirmed
-                        ? "Open any track to see the exact step-by-step projects you will build and the full module syllabus."
+                        ? `${shown.length} ${shown.length === 1 ? "course" : "courses"}`
                         : AVAILABILITY_UNKNOWN}
                     </p>
                   </header>

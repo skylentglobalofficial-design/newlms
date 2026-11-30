@@ -8,6 +8,7 @@ import { PrismaClient } from "@prisma/client"
 import { ConsentRequiredError, resolveGoogleAccount } from "../server/src/lib/google-oauth.ts"
 import { createOAuthState, verifySignedOAuthState } from "../server/src/lib/oauth-state.ts"
 import { CURRENT_POLICY_VERSION, readConsent } from "../server/src/lib/policy.ts"
+import { ensureRole } from "../server/src/lib/auth.ts"
 import { TEST_CONSENT } from "./test-consent-payload.ts"
 import { enquiryErrorMessage } from "../src/lib/skylent-api.ts"
 
@@ -175,6 +176,20 @@ async function main() {
   const institutionRow = await prisma.skylentEnquiry.findFirst({ where: { email: institutionEmail } })
   assert(institutionRow?.kind === "institution", `institution kind was ${institutionRow?.kind}`)
   assert(institutionRow?.message?.includes("Northwind College") === true, "institution name must be kept on the enquiry")
+
+  const reviewer = await prisma.user.findUniqueOrThrow({ where: { email } })
+  const adminRole = await ensureRole("ADMIN")
+  const grant = await prisma.userRole.create({ data: { userId: reviewer.id, roleId: adminRole.id } })
+  try {
+    const adminJar: CookieJar = new Map()
+    await request(adminJar, "/auth/csrf")
+    const login = await request(adminJar, "/auth/login", { method: "POST", csrf: true, body: { email, password: PASSWORD } })
+    assert(login.status === 200, "QA enquiry reviewer login")
+    const inbox = await request(adminJar, "/enquiries")
+    assert(inbox.status === 200 && Array.isArray(inbox.data.data) && inbox.data.data.some(row => row.id === institutionRow.id && row.kind === "institution"), "submitted institutional enquiry must reach the admin inbox")
+  } finally {
+    await prisma.userRole.deleteMany({ where: { userId: grant.userId, roleId: grant.roleId } })
+  }
 
   console.log("8. Google sign-in carries consent in the signed state and never creates an account without it")
   const withConsent = createOAuthState({ policyVersion: CURRENT_POLICY_VERSION })
