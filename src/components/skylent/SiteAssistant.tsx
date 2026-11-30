@@ -26,7 +26,7 @@ import { programs as catalogue } from "../../data"
 import { DEGREE_ROUTES } from "../../data/education"
 import { enquiryErrorMessage, sendEnquiry, type SiteAiTurn } from "../../lib/skylent-api"
 import { API_ROOT } from "../../lib/http"
-import { LIVE_PROGRAMME_SLUGS } from "../../lib/programme-catalogue"
+
 import "./SiteAssistant.css"
 
 /* ── Robot-dot mark ──────────────────────────────────────────────────────── */
@@ -80,6 +80,7 @@ const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*"
  */
 export function mapAssistantPath(path: string | null): { to: string; label: string } | null {
   if (!path) return null
+  if (path === "/labs/northwind") return { to: path, label: "Try the free SQL exercise" }
   const clean = path.split(/[?#]/)[0].replace(/\/+$/, "") || "/"
   let to = clean
   if (clean === "/programs") to = "/programmes"
@@ -155,19 +156,12 @@ const AREA_SLUGS: Record<Exclude<Area, "unsure">, string[]> = {
   software: ["full-stack", "generative-ai-program"],
 }
 
-const ALL_OPEN_TRACK_SLUGS = ["data-analytics-pro", "product-management", "data-science-ai", "full-stack", "generative-ai-program", "sql-certificate"] as const
-function programmeIsOpen(slug: string): boolean {
-  const program = catalogue.find((item) => item.slug === slug)
-  return Boolean(program && (program.enrollmentStatus === "open" || (ALL_OPEN_TRACK_SLUGS as readonly string[]).includes(slug)) && (LIVE_PROGRAMME_SLUGS as readonly string[]).concat(ALL_OPEN_TRACK_SLUGS).includes(slug))
-}
-
 function programmeSuggestions(slugs: string[]): Suggestion[] {
   return slugs.flatMap((slug) => {
     const program = catalogue.find((item) => item.slug === slug)
     if (!program) return []
-    const open = programmeIsOpen(slug)
-    return [{ title: program.name, to: `/programmes/${slug}`, note: open ? `Open for enrolment · ${program.duration}` : `Not open yet · ${program.duration}`, open }]
-  }).sort((a, b) => Number(b.open) - Number(a.open))
+    return [{ title: program.name, to: `/programmes/${slug}`, note: "Check current fees and enrolment on the programme page", open: false }]
+  })
 }
 
 function suggestionsFor(answers: Answers): Suggestion[] {
@@ -244,7 +238,7 @@ type Message =
 type NewMessage = Message extends infer M ? (M extends { id: number } ? Omit<M, "id"> : never) : never
 
 const INVITE_KEY = "skylent-ai-invited"
-const INVITE_PAGES = ["/", "/programmes", "/education", "/career-os"]
+const COMPARED_KEY = "skylent-ai-compared-programmes"
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 function readFlag(key: string): boolean {
@@ -337,31 +331,22 @@ export default function SiteAssistant() {
     return () => window.removeEventListener(SKYLENT_AI_OPEN_EVENT, onOpen)
   }, [openPanel])
 
-  // Gentle invitation: once per session, after 25s and a real scroll on a discovery page.
+  // A second distinct detail page signals comparison. Route aliases count once.
   useEffect(() => {
     setInvite(false)
-    if (!INVITE_PAGES.includes(location.pathname) || readFlag(INVITE_KEY)) return
-    let timeReached = false
-    let scrolled = false
-    const maybeShow = () => {
-      if (timeReached && scrolled && !readFlag(INVITE_KEY)) setInvite(true)
-    }
-    const timer = window.setTimeout(() => {
-      timeReached = true
-      maybeShow()
-    }, 25000)
-    const onScroll = () => {
-      const depth = (window.scrollY + window.innerHeight) / Math.max(document.documentElement.scrollHeight, 1)
-      if (depth > 0.4) {
-        scrolled = true
-        maybeShow()
-      }
-    }
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener("scroll", onScroll)
-    }
+    const match = location.pathname.match(/^\/(?:courses|programs|programmes)\/([a-z0-9-]+)\/?$/)
+    if (!match || readFlag(INVITE_KEY)) return
+    try {
+      const prior: unknown = JSON.parse(sessionStorage.getItem(COMPARED_KEY) ?? "[]")
+      const seen = new Set<string>(Array.isArray(prior) ? prior.filter(x => typeof x === "string") : [])
+      seen.add(match[1])
+      sessionStorage.setItem(COMPARED_KEY, JSON.stringify([...seen].slice(-8)))
+      if (seen.size < 2) return
+      const timer = window.setTimeout(() => {
+        if (!readFlag(INVITE_KEY)) setInvite(true)
+      }, 6000)
+      return () => clearTimeout(timer)
+    } catch { /* Browsing and manual help remain available without storage. */ }
   }, [location.pathname])
 
   // While the footer is on screen the invitation steps aside, so it never covers footer links.
@@ -585,7 +570,7 @@ export default function SiteAssistant() {
     }
   }
 
-  const step = finderDone ? null : nextStep(answers)
+  const step = finderDone || (panelMode === "chat" && !siteOff) ? null : nextStep(answers)
   const showForm =
     feedback === "unhelpful" ||
     messages.some((m) => m.kind === "failure" && m.failure === "unavailable") ||
@@ -600,9 +585,9 @@ export default function SiteAssistant() {
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
-          <p className="sia-invite__text">Not sure where to start? Match your goals to a live Skylent course or programme in 30 seconds.</p>
-          <button type="button" className="sia-invite__go" onClick={() => openPanel("finder")}>
-            Match my track
+          <p className="sia-invite__text">Comparing programmes? SkyAI can help you choose.</p>
+          <button type="button" className="sia-invite__go" onClick={() => openPanel("chat")}>
+            Help me choose
             <ArrowRight />
           </button>
         </div>
@@ -614,13 +599,13 @@ export default function SiteAssistant() {
         className={open || !clearOfContent ? "sia-launcher sia-launcher--hidden" : "sia-launcher"}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label="Open the programme questionnaire"
+        aria-label="Open SkyAI career guidance"
         aria-hidden={open || !clearOfContent ? true : undefined}
         tabIndex={open || !clearOfContent ? -1 : undefined}
-        onClick={() => openPanel("finder")}
+        onClick={() => openPanel("chat")}
       >
         <SkylentBot size={34} />
-        <span className="sia-launcher__label">Find a programme</span>
+        <span className="sia-launcher__label">Ask SkyAI</span>
       </button>
 
       {open ? (
@@ -630,13 +615,13 @@ export default function SiteAssistant() {
             <div className="sia-head">
               <SkylentBot size={36} className="sia-head__bot" />
               <div className="sia-head__text">
-                <span id={titleId} className="sia-head__title">Find a programme</span>
-                <span className="sia-head__sub">Interactive Track &amp; Programme Finder</span>
+                <span id={titleId} className="sia-head__title">SkyAI</span>
+                <span className="sia-head__sub">Career and programme guidance</span>
               </div>
-              <button type="button" className="sia-restart" onClick={startFinder}>
+              <button type="button" className="sia-restart" onClick={() => { setPanelMode("finder"); startFinder() }}>
                 Start over
               </button>
-              <button type="button" className="sia-close" onClick={close} aria-label="Close the programme questionnaire">
+              <button type="button" className="sia-close" onClick={close} aria-label="Close SkyAI career guidance">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
@@ -644,8 +629,8 @@ export default function SiteAssistant() {
             </div>
 
             <div className="sia-scope">
-              <p>Answer 2 quick questions to match your goals with live Skylent courses, programmes, or university pathways.</p>
-              <p>Want a full 6-phase personalised roadmap? Try <Link to="/path" onClick={close}>Find My Path</Link> with our 90-second skill diagnostic.</p>
+              <p>{siteOff ? "Live chat is unavailable. Use the guided programme finder below." : "What kind of work would you like to do? If time or budget matters, include it in your question."}</p>
+              <p>Prefer a questionnaire? Try <Link to="/path" onClick={close}>Find My Path</Link></p>
             </div>
 
             <div className="sia-thread" ref={threadRef} aria-live="polite" aria-busy={sending}>
@@ -785,7 +770,7 @@ export default function SiteAssistant() {
             >
               <p className="sia-form__kicker">Site assistant</p>
               <label className="sia-sr" htmlFor={`${titleId}-q`}>
-                Ask about the public site
+                Ask about your career goal
               </label>
               <div className="sia-form__row">
                 <textarea
@@ -803,7 +788,7 @@ export default function SiteAssistant() {
                       void ask(draft)
                     }
                   }}
-                  placeholder={siteOff ? "Site assistant is switched off" : "Ask about the public site"}
+                  placeholder={siteOff ? "Site assistant is switched off" : "Ask about your career goal"}
                 />
                 <button type="submit" className="sia-send" disabled={sending || siteOff || draft.trim() === ""} aria-label="Send question">
                   <ArrowRight />
