@@ -12,9 +12,11 @@ export default function PublicSqlPage() {
   const returnsTask = params.get("task") === "returns"
   const [sql, setSql] = useState(returnsTask ? includingReturns : NORTHWIND_CATEGORY_SQL)
   const [result, setResult] = useState<Result | null>(null)
+  const [totals, setTotals] = useState<{ before?: number; after?: number }>({})
   const [busy, setBusy] = useState(false)
   const stop = useRef<(() => void) | null>(null)
   useEffect(() => {
+    setTotals({})
     setSql(returnsTask ? includingReturns : NORTHWIND_CATEGORY_SQL)
     setResult(null)
     setBusy(false)
@@ -31,6 +33,13 @@ export default function PublicSqlPage() {
       stop.current = () => { clearTimeout(timeout); worker.terminate(); stop.current = null }
       function finish(value: Result) {
         stop.current?.()
+        if (returnsTask && "rows" in value && value.rows.length && !value.truncated) {
+          const key = sql === includingReturns ? "before" : sql === NORTHWIND_CATEGORY_SQL ? "after" : null
+          if (key) {
+            const sum = value.rows.reduce((total, row) => total + Number(row[1]), 0)
+            setTotals(previous => ({ ...previous, [key]: sum }))
+          }
+        }
         setResult(value)
         setBusy(false)
       }
@@ -64,6 +73,12 @@ export default function PublicSqlPage() {
         <div className="sql-scroll"><table><thead><tr>{result.headers.map((h,i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
         <tbody>{result.rows.map((row,i) => <tr key={i}>{row.map((v,j) => <td key={j}>{v}</td>)}</tr>)}</tbody></table></div></>}
     </section>
+    {returnsTask && <section aria-label="Worked example"><h2>Review the calculation</h2>
+      <p>Practice feedback: returned orders can inflate revenue. Run the starting query, then choose “Exclude returns” and run it again.</p>
+      {totals.before !== undefined && <p>Including returns: ₹{totals.before.toLocaleString("en-IN")}</p>}
+      {totals.after !== undefined && <p>Excluding returns: ₹{totals.after.toLocaleString("en-IN")}</p>}
+      {totals.before !== undefined && totals.after !== undefined && <p>Difference across the rounded category totals: ₹{(totals.before - totals.after).toLocaleString("en-IN")}.</p>}
+    </section>}
     <nav aria-label="Continue learning"><Link to="/courses/data-analytics-pro">Explore Data Analytics</Link> · <Link to="/institutions">Campus Lab Pack</Link></nav>
   </div></PageShell>
 }

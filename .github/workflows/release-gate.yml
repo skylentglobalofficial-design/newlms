@@ -180,6 +180,12 @@ jobs:
           chmod +x "$RUNNER_TEMP/restart-api.sh"
           "$RUNNER_TEMP/restart-api.sh"
 
+      - name: Campus SQL submission, faculty review and two-college CSV isolation
+        if: always()
+        run: |
+          "$RUNNER_TEMP/restart-api.sh"
+          npm run test:college-isolation
+
       - name: test:auth
         if: always()
         run: |

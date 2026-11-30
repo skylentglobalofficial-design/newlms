@@ -33,6 +33,7 @@ import { labsRouter } from "./routes/labs.js"
 import { projectsRouter } from "./routes/projects.js"
 import { facultyRouter } from "./routes/faculty.js"
 import { organisationRouter } from "./routes/organisation.js"
+import { campusRouter } from "./routes/campus.js"
 import { collegeRouter } from "./routes/college.js"
 import { lmsMaterialsRouter } from "./routes/lms-materials.js"
 import { careerRouter } from "./routes/career/index.js"
@@ -82,6 +83,7 @@ app.use("/api/v1/lms", lmsRouter)
 app.use("/api/v1/labs", labsRouter)
 app.use("/api/v1/faculty", facultyRouter)
 app.use("/api/v1/organisation", organisationRouter)
+app.use("/api/v1/campus", campusRouter)
 app.use("/api/v1/college", collegeRouter)
 app.use("/api/v1/lms", lmsMaterialsRouter)
 app.use("/api/v1/career", careerRouter)

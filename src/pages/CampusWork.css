@@ -1,0 +1,11 @@
+.campus-work {width:min(52rem,92%);margin:2rem auto;color:#211935}
+.campus-panel {border:1px solid #ded8e9;background:white;color:#211935;border-radius:1rem;padding:clamp(1rem,3vw,2rem);margin-block:1rem}
+.campus-panel form,.campus-panel label {display:grid;gap:.4rem}
+.campus-panel form {gap:1rem;margin-block:1rem}
+.campus-panel input,.campus-panel select,.campus-panel textarea {padding:.6rem;border:1px solid #887e99;border-radius:.4rem;max-width:100%;font:inherit}
+.campus-panel textarea {min-height:6rem}
+.campus-panel pre {white-space:pre-wrap;overflow-wrap:anywhere}
+.campus-panel button {justify-self:start;background:#5142b5;color:white;border-radius:.5rem;padding:.65rem 1rem}
+.campus-panel .campus-choice {display:flex;align-items:center}
+.campus-panel h2,.campus-panel h3 {font-weight:650}
+.campus-panel article {padding:1rem;border-left:3px solid #8873c9;background:#f7f5fc;margin-block:1rem}
