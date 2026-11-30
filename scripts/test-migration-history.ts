@@ -28,6 +28,7 @@ const OCTOBER = [
   "20261028161000_lesson_material_compat",
   "20261101000000_programme_certs_and_faculty_doubts",
   "20261127000000_capability_consent_ledger",
+  "20261130000000_campus_sql_cohorts",
 ]
 
 const local = listLocalMigrations()
