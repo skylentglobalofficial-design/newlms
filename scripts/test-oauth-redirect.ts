@@ -156,9 +156,10 @@ try {
   assert(apexRedirectLocation("www.skylent.live", "//evil.example") === "https://skylent.live/", "a protocol-relative path cannot leave the apex")
   assert(apexRedirectLocation("www.skylent.live", "/\\evil") === "https://skylent.live/", "a backslash path cannot leave the apex")
   assert(
-    canonicalUrlForPath("/programmes/data-analytics-pro") === "https://skylent.live/programmes/data-analytics-pro",
-    "canonical path stays on skylent.live",
+    canonicalUrlForPath("/programmes/data-analytics-pro") === "https://skylent.live/courses/data-analytics-pro",
+    "programme detail aliases point to the public catalogue canonical",
   )
+  assert(canonicalUrlForPath("/programs") === "https://skylent.live/courses", "catalogue aliases use the courses canonical")
   assert(canonicalUrlForPath("/contact?for=institution") === "https://skylent.live/contact", "canonical omits the query")
   assert(canonicalUrlForPath("//evil.example/phish") === "https://skylent.live/", "canonical rejects a protocol-relative path")
   const withCanonical = injectCanonicalLink("<head><title>Skylent</title></head>", "/courses/sql")
