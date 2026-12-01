@@ -76,6 +76,7 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/workshops", "Workshops"],
   ["/events", "Events"],
   ["/institutions", "Institutions"],
+  ["/employers", "For employers"],
   ["/universities", "Universities"],
   ["/labs", "Labs"],
   ["/stories", "Stories"],
@@ -132,6 +133,7 @@ const DegreeDetailPage = lazyWithRetry(
 const ExamsPage = lazyWithRetry(() => import("./pages/education/ExamsPage"))
 const OSPage = lazyWithRetry(() => import("./pages/OSPage"))
 const InstitutionsPage = lazyWithRetry(() => import("./pages/InstitutionsPage"))
+const EmployersPage = lazyWithRetry(() => import("./pages/EmployersPage"))
 const UniversitiesPage = lazyWithRetry(() => import("./pages/UniversitiesPage"))
 const LabsPage = lazyWithRetry(() => import("./pages/LabsPage"))
 const StoriesPage = lazyWithRetry(() => import("./pages/StoriesPage"))
@@ -302,6 +304,7 @@ function AppRoutes() {
         </Route>
 
         <Route path="/institutions" element={<InstitutionsPage />} />
+        <Route path="/employers" element={<EmployersPage />} />
         <Route path="/universities" element={<UniversitiesPage />} />
         <Route path="/labs/northwind" element={<PublicSqlPage />} />
         <Route path="/labs" element={<LabsPage />} />

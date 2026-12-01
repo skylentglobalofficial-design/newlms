@@ -513,19 +513,19 @@ const PUBLIC_NAV: readonly PublicNavGroup[] = [
       {
         heading: 'SKILL COURSES (₹1,499 · 6–8 WEEKS)',
         items: [
-          { label: 'Data Analytics', sub: 'SQL, Excel & BI dashboards with real business projects.', to: '/courses/data-analytics-pro', mark: 'live' },
-          { label: 'Product Management', sub: 'User research, product strategy & engineering PRDs.', to: '/courses/product-management', mark: 'live' },
-          { label: 'Python & Automation', sub: 'Python 3, data automation & backend workflows.', to: '/courses/python-programming', mark: 'live' },
+          { label: 'Data Analytics', sub: 'SQL, Excel & BI dashboards with real business projects.', to: '/courses/data-analytics-pro' },
+          { label: 'Product Management', sub: 'User research, product strategy & engineering PRDs.', to: '/courses/product-management' },
+          { label: 'Python & Automation', sub: 'Python 3, data automation & backend workflows.', to: '/courses/python-programming' },
           { label: 'Explore Skill Courses →', sub: 'Focused recorded lessons + live SkyLab case studies.', to: '/courses?type=certification' },
         ],
       },
       {
-        heading: 'PRO PROGRAMS (₹11,999 · JOB ASSISTANCE)',
+        heading: 'PRO PROGRAMS (₹11,999)',
         items: [
-          { label: 'Full-Stack Web Development', sub: 'React, TypeScript, Node APIs & PostgreSQL apps.', to: '/courses/full-stack', mark: 'live' },
-          { label: 'Data Science & AI', sub: 'SQL analytics, Python pipelines & predictive models.', to: '/courses/data-science-ai', mark: 'live' },
-          { label: 'Generative AI', sub: 'RAG assistants, prompt evals & production workflows.', to: '/courses/generative-ai-program', mark: 'live' },
-          { label: 'Explore Pro Programs →', sub: 'Mentor reviews, 2-month internship letter & job assistance.', to: '/courses?type=professional' },
+          { label: 'Full-Stack Web Development', sub: 'React, TypeScript, Node APIs & PostgreSQL apps.', to: '/courses/full-stack' },
+          { label: 'Data Science & AI', sub: 'SQL analytics, Python pipelines & predictive models.', to: '/courses/data-science-ai' },
+          { label: 'Generative AI', sub: 'RAG assistants, prompt evals & production workflows.', to: '/courses/generative-ai-program' },
+          { label: 'Explore Pro Programs →', sub: 'Compare professional programme outlines and availability.', to: '/courses?type=professional' },
         ],
       },
     ],
@@ -553,10 +553,10 @@ const PUBLIC_NAV: readonly PublicNavGroup[] = [
     label: 'About Us',
     to: '/about',
     tagline: 'Who we are, verified credentials, and institutional partnerships',
-    match: ['/about', '/stories', '/blog', '/contact', '/terms', '/privacy'],
+    match: ['/about', '/stories', '/blog', '/contact', '/terms', '/privacy', '/employers'],
     items: [
       { label: 'About Skylent', sub: 'Our mission, SkyLab learning approach, and Bhubaneswar HQ.', to: '/about' },
-      { label: 'Verify a Certificate (/verify)', sub: 'Check any graduate certificate ID and project work.', to: '/verify' },
+      { label: 'For Employers', sub: 'Verify an issued credential or request early access.', to: '/employers' },
       { label: 'Contact', sub: 'Ask a question or reach support@skylent.live.', to: '/contact' },
     ],
   },
@@ -627,6 +627,7 @@ const SEARCH_INDEX: readonly SearchEntry[] = [
   { label: 'Pro Programs', to: '/courses?type=professional', group: 'Explore', keywords: 'career profile resume jobs projects evidence' },
   { label: 'For institutions', to: '/institutions', group: 'Explore', keywords: 'college university partner' },
   { label: 'Check a certificate', to: '/verify', group: 'Explore', keywords: 'verify certificate' },
+  { label: 'For Employers', to: '/employers', group: 'Explore', keywords: 'verify candidate recruiting early access' },
   { label: 'Contact', to: '/contact', group: 'Explore', keywords: 'help support call counselling' },
 ]
 const SEARCH_DEFAULT_GROUPS: readonly SearchEntry['group'][] = ['Courses', 'Degrees']
@@ -1156,7 +1157,7 @@ const FOOTER_COLUMNS: readonly { title: string; links: readonly (readonly [strin
   { title: 'Courses', links: [['All courses', '/programmes'], ['Skill Courses (₹1,499)', '/courses?type=certification'], ['Pro Programs (₹11,999)', '/courses?type=professional']] },
   { title: 'Degrees', links: [['Undergraduate (UG)', '/education?level=ug'], ['Postgraduate (PG)', '/education?level=pg'], ['Online & Campus', '/education']] },
   { title: 'Verify & Access', links: [['Verify a certificate', '/verify'], ['Sign in to SkyLab', '/login'], ['Create free account', '/signup']] },
-  { title: 'Skylent', links: [['About Us', '/about'], ['For Colleges', '/institutions'], ['Contact', '/contact']] },
+  { title: 'Skylent', links: [['About Us', '/about'], ['For Colleges', '/institutions'], ['For Employers', '/employers'], ['Contact', '/contact']] },
 ]
 
 export function Footer() {
