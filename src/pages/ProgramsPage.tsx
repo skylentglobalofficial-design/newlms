@@ -206,12 +206,11 @@ function presentedOpen(row: Row): boolean {
 function statusText(row: Row, confirmed: boolean): string {
   const state = publicCatalogueState(confirmed, presentedOpen(row))
   if (state === "unknown" || state === "open") return confirmed ? "Open for enrolment" : STATUS_NOT_CONFIRMED
-  if (row.truth.linked.some((l) => l.authored)) return "Open for enrolment"
-  if (row.program.slug === "sql-certificate" || row.truth.state === "soon") return "Open for enrolment"
-  return publicCatalogueStatus("closed")
+  if (row.truth.comingLater) return publicCatalogueStatus("closed")
+  return row.truth.linked.some((course) => course.authored) ? "Linked courses" : "Programme listing"
 }
 
-function ProgrammeCard({ row }: { row: Row; confirmed: boolean }) {
+function ProgrammeCard({ row, confirmed }: { row: Row; confirmed: boolean }) {
   const to = `/courses/${row.program.slug}`
   const isPro = row.kind === "professional"
   return (
@@ -219,11 +218,14 @@ function ProgrammeCard({ row }: { row: Row; confirmed: boolean }) {
       <Link to={to} className="pgx-card__link" data-clear-launcher>
         <span className="pgx-card__media">
           <img src={row.image} alt={row.alt} width={800} height={500} loading="lazy" decoding="async" />
+          <span className={confirmed && presentedOpen(row) ? "pgx-status pgx-status--open" : "pgx-status"}>
+            {statusText(row, confirmed)}
+          </span>
         </span>
         <span className="pgx-card__body">
           <span className="pgx-card__kicker">{isPro ? "Pro Program · 4–6 months" : "Skill Course · 6–8 weeks"}</span>
           <strong className="pgx-card__title">{row.title}</strong>
-          <span className="pgx-card__line">{row.line}</span>
+          <span className="pgx-card__line">{row.truth.state === "live" ? row.line : row.program.desc || "See the programme outline and linked courses."}</span>
           <span className="pgx-skill-tags">
             {row.skills.map(skill => <span key={skill} className="pgx-skill-tag">{skill}</span>)}
           </span>
@@ -242,7 +244,17 @@ export default function ProgramsPage() {
   const [params, setParams] = useSearchParams()
   const urlQuery = params.get("q") ?? ""
   const [query, setQuery] = useState(urlQuery)
-  const [kind, setKind] = useState<any>(() => (typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("type") || "all") : "all"))
+  const urlKind = params.get("type")
+  const kind = urlKind === "certification" || urlKind === "professional" ? urlKind : "all"
+
+  function setKindFilter(nextKind: Kind | "all") {
+    setParams((current) => {
+      const next = new URLSearchParams(current)
+      if (nextKind === "all") next.delete("type")
+      else next.set("type", nextKind)
+      return next
+    }, { replace: true })
+  }
   const [category, setCategory] = useState("All")
 
   useEffect(() => {
@@ -284,13 +296,11 @@ export default function ProgramsPage() {
 
   function clearFilters() {
     setQuery("")
-    setKind("all")
     setCategory("All")
-    if (params.has("q")) {
-      const next = new URLSearchParams(params)
-      next.delete("q")
-      setParams(next, { replace: true })
-    }
+    const next = new URLSearchParams(params)
+    next.delete("q")
+    next.delete("type")
+    setParams(next, { replace: true })
   }
 
   return (
@@ -320,7 +330,7 @@ export default function ProgramsPage() {
                 <span className="pgx-filter__label">Type</span>
                 <div className="pgx-chips" role="group" aria-label="Programme type">
                   {(["all", "professional", "certification"] as const).map((item) => (
-                    <button key={item} type="button" aria-pressed={kind === item} className={kind === item ? "is-on" : undefined} onClick={() => setKind(item)}>
+                    <button key={item} type="button" aria-pressed={kind === item} className={kind === item ? "is-on" : undefined} onClick={() => setKindFilter(item)}>
                       {item === "all" ? "All" : KIND_COPY[item].label}
                     </button>
                   ))}

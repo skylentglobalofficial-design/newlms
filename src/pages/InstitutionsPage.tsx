@@ -1,23 +1,15 @@
 import { Link } from "react-router-dom"
 import { PageShell } from "../components/shared"
-import { ArrowRight } from "../components/skylent/primitives"
-import campusPhoto from "@/assets/site/degree-management.jpg"
 import "./HomePage.v2.css"
 import "./HomeRepolish.css"
 import "./AboutRepolish.css"
 import "./InstitutionsRepolish.css"
 
-const TRACKS = [
-  { title: "Data Analytics & SQL", text: "Use sales and returns data to answer a business question and explain the calculation." },
-  { title: "Python Fundamentals", text: "Clean a CSV and document how the script handles invalid and missing values." },
-  { title: "Product Management", text: "Turn customer feedback into a prioritised change and define how to measure it." },
-]
-
-const STEPS = [
-  { title: "Understand", text: "We map your departments, academic calendar, and cohort skill goals together." },
-  { title: "Configure", text: "Agree on the cohort, practical tasks and who will review each submission." },
-  { title: "Launch", text: "Students practise, submit an individual project and receive rubric-based feedback." },
-  { title: "Track & Export", text: "Review submissions, passes and outstanding feedback with the placement cell." },
+const PILOT_WEEKS = [
+  { title: "Read the data", text: "Inspect Northwind sales and use SQL to check what each row represents." },
+  { title: "Calculate net revenue", text: "Compare sales by category and explain how you handled discounts and returns." },
+  { title: "Submit a recommendation", text: "Hand in a query and short business recommendation with supporting results." },
+  { title: "Review the work", text: "Apply the agreed rubric, give feedback, and review results with the department." },
 ]
 
 export default function InstitutionsPage() {
@@ -29,54 +21,30 @@ export default function InstitutionsPage() {
           <div className="sky-container hx-hero__inner inx-hero">
             <div>
               <p className="hx-eyebrow">For colleges and placement cells</p>
-              <h1 id="inx-title" className="hx-hero__title">
-                Skylent <em>Campus Lab Pack</em>
-              </h1>
+              <h1 id="inx-title" className="hx-hero__title">Skylent <em>Campus Lab Pack</em></h1>
               <p className="hx-hero__lead">
-                Start with a four-week SQL pilot for one department. Students complete practical work, faculty assess it with a shared rubric, and placement teams see who passed and who needs another attempt.
+                Plan a four-week SQL pilot for one department. Students work on a sales case, faculty review submissions with an agreed rubric, and the placement team gets a cohort summary.
               </p>
               <div className="hx-hero__actions">
-                <Link className="sk-btn sk-btn-primary hx-btn" to="/contact?for=institution">
-                  Discuss a campus pilot
-                  <ArrowRight />
-                </Link>
-                <Link className="sk-btn hx-btn hx-btn--ghost" to="/dashboard/college">Open college workspace</Link>
+                <Link className="sk-btn sk-btn-primary hx-btn" to="/contact?for=institution">Discuss a campus pilot</Link>
               </div>
             </div>
-            <div className="inx-hero__media">
-              <img src={campusPhoto} alt="Two students studying together outdoors on a campus lawn." />
+            <div className="inx-brief" aria-labelledby="inx-brief-title">
+              <p className="inx-brief__label">Northwind SQL case</p>
+              <h2 id="inx-brief-title">Would you change the revenue report after accounting for returns?</h2>
+              <p>Try the same browser lab a student uses to investigate the question.</p>
+              <Link className="sk-btn sk-btn-secondary" to="/labs/northwind?task=returns">Try the SQL lab</Link>
             </div>
-          </div>
-        </section>
-
-        <section className="abx-section" aria-labelledby="inx-provides">
-          <div className="sky-container">
-            <div className="hx-head">
-              <div>
-                <p className="hx-eyebrow hx-eyebrow--dark">Campus Lab Pack tracks</p>
-                <h2 id="inx-provides" className="hx-h2">
-                  What students will work on.
-                </h2>
-              </div>
-            </div>
-            <ul className="inx-provides">
-              {TRACKS.map((item) => (
-                <li key={item.title}>
-                  <b>{item.title}</b>
-                  <span>{item.text}</span>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
         <section className="abx-section" aria-labelledby="inx-steps">
           <div className="sky-container">
-            <p className="hx-eyebrow hx-eyebrow--dark">How it works</p>
-            <h2 id="inx-steps" className="hx-h2 hx-h2--sm">How the pilot runs.</h2>
+            <h2 id="inx-steps" className="hx-h2 hx-h2--sm">What students do each week</h2>
             <ol className="inx-steps">
-              {STEPS.map((step) => (
+              {PILOT_WEEKS.map((step, index) => (
                 <li key={step.title}>
+                  <span className="inx-week">Week {index + 1}</span>
                   <b>{step.title}</b>
                   <span>{step.text}</span>
                 </li>
@@ -85,21 +53,26 @@ export default function InstitutionsPage() {
           </div>
         </section>
 
+        <section className="abx-section" aria-labelledby="inx-provides">
+          <div className="sky-container">
+            <h2 id="inx-provides" className="hx-h2 hx-h2--sm">What the department receives</h2>
+            <ul className="inx-provides">
+              <li><b>Student work</b><span>Submitted SQL, results and a written recommendation.</span></li>
+              <li><b>Faculty feedback</b><span>A shared rubric covering query accuracy, treatment of returns and interpretation.</span></li>
+              <li><b>Cohort summary</b><span>Submission, review and reattempt status. Agree on the reporting format during pilot setup.</span></li>
+            </ul>
+            <p className="inx-note">Ask about Python Fundamentals or Product Management if they fit a later cohort.</p>
+          </div>
+        </section>
+
         <section className="hx-close" aria-labelledby="inx-close">
           <div className="hx-hero__glow" aria-hidden="true" />
           <div className="sky-container hx-close__inner">
-            <h2 id="inx-close" className="hx-close__title">
-              Bring Skylent to <em>your campus or organisation.</em>
-            </h2>
-            <p>College administrators can open their roster, review enrolments and download a report.</p>
+            <h2 id="inx-close" className="hx-close__title">Plan the pilot for <em>your department.</em></h2>
+            <p>Share your department, expected cohort size and preferred start month.</p>
             <div className="hx-hero__actions">
-              <Link className="sk-btn sk-btn-primary hx-btn" to="/contact?for=institution">
-                Discuss a campus pilot
-                <ArrowRight />
-              </Link>
-              <Link className="sk-btn hx-btn hx-btn--ghost" to="/dashboard/college">
-                Open college workspace
-              </Link>
+              <Link className="sk-btn sk-btn-primary hx-btn" to="/contact?for=institution">Discuss a campus pilot</Link>
+              <Link className="sk-btn hx-btn hx-btn--ghost" to="/dashboard/college">Open college workspace</Link>
             </div>
           </div>
         </section>

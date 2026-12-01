@@ -150,8 +150,8 @@ assert(!/open to start/.test(unknownIntro), "An unconfirmed catalogue must not n
 assert(/Data Analytics and Product Management are open to start/.test(programmesIndexIntro(true, ["Data Analytics", "Product Management"])), "Confirmed open programmes are named")
 assert(/No programme is open for enrolment/.test(programmesIndexIntro(true, [])), "A confirmed catalogue with nothing open says so")
 
-assert(/title="Not open yet"[\s\S]{0,180}rows=\{confirmed \? ordered\.filter\(\(row\) => !row\.open\) : \[\]\}/.test(home), "Homepage closed rows appear only after the catalogue is confirmed")
-assert(/title="Programmes"[\s\S]{0,120}rows=\{confirmed \? \[\] : ordered\}/.test(home), "Homepage unconfirmed rows stay out of the closed group")
+assert(/<ProgrammeGroup rows=\{ordered\} confirmed=\{confirmed\}/.test(home), "Homepage cards use the confirmed catalogue rows")
+assert(/state === "unknown" \? STATUS_NOT_CONFIRMED : publicCatalogueStatus\(state\)/.test(home), "Unconfirmed homepage cards show unknown availability")
 assert(home.includes("AVAILABILITY_UNKNOWN"), "Homepage shows the unconfirmed sentence")
 assert(/dataAnalyticsOpen && productManagementOpen/.test(home) && /Two programmes are open to start/.test(home), "The homepage names both programmes only when the catalogue confirms both are open")
 assert(homeCataloguePhase(true, false) === "loading", "A catalogue request still in flight is loading")
@@ -165,7 +165,7 @@ assert(homepageProgrammeLead(false, false) === AVAILABILITY_UNKNOWN, "A failed c
 assert(/Open programmes can be started/.test(homepageProgrammeLead(false, true)), "Confirmed catalogue copy may describe the open/closed split")
 assert(/homepageProgrammeLead\(loading, confirmed\)/.test(home), "The programmes introduction uses the loading-aware lead")
 assert(/homeCataloguePhase\(catalog\.loading, catalog\.offline\)/.test(homePage), "The homepage derives confirmation from loading and offline together")
-assert(!/confirmed=\{!catalog\.offline\}/.test(homePage), "The homepage must not treat a loading catalogue as confirmed")
+assert(/confirmed=\{catalogue === "confirmed"\}/.test(homePage), "The homepage never treats a loading or offline catalogue as confirmed")
 assert(/Availability could not be confirmed/.test(programmes) && programmes.includes("programmesIndexIntro"), "Programmes index introduction depends on catalogue status")
 assert(/confirmed \? "Open for enrolment" : STATUS_NOT_CONFIRMED/.test(programmes), "An unconfirmed catalogue must not be labelled open for enrolment")
 

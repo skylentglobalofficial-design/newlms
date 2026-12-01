@@ -43,7 +43,7 @@ function validate(fields: Fields): FieldErrors {
   if (fields.phone.trim().length > 20) errors.phone = "Use 20 characters or fewer."
   if (fields.kind === "institution") {
     const organisation = fields.organisation.trim()
-    if (!organisation) errors.organisation = "Enter your institution's name."
+    if (!organisation) errors.organisation = "Enter your organisation's name."
     else if (organisation.length > 120) errors.organisation = "Use 120 characters or fewer."
   }
   if (fields.message.length > 2000) errors.message = "Use 2,000 characters or fewer."
@@ -53,9 +53,14 @@ function validate(fields: Fields): FieldErrors {
 export default function ContactPage() {
   const formId = useId()
   const [params] = useSearchParams()
-  const [fields, setFields] = useState<Fields>(() => (
-    params.get("for") === "institution" ? { ...EMPTY, kind: "institution" } : EMPTY
-  ))
+  const contactFor = params.get("for")
+  const employer = contactFor === "employer"
+  const initialFields: Fields = contactFor === "institution" || employer ? { ...EMPTY, kind: "institution" } : EMPTY
+  const [fields, setFields] = useState<Fields>(initialFields)
+  const organisationEnquiry = fields.kind === "institution"
+  const employerEnquiry = employer && organisationEnquiry
+  const organisationPrefix = employerEnquiry ? "Employer early access\nOrganisation: " : "Organisation: "
+  const messageLimit = organisationEnquiry ? 2000 - organisationPrefix.length - fields.organisation.trim().length - 2 : 2000
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submit, setSubmit] = useState<Submit>({ status: "idle" })
   const sending = submit.status === "sending"
@@ -80,6 +85,9 @@ export default function ContactPage() {
     event.preventDefault()
     if (sendingRef.current || sending) return
     const found = validate(fields)
+    if (fields.message.trim().length > messageLimit) {
+      found.message = `Use ${messageLimit.toLocaleString()} characters or fewer.`
+    }
     setErrors(found)
     const firstInvalid = (["name", "email", "phone", "organisation", "message"] as const).find((key) => found[key])
     if (firstInvalid) {
@@ -97,8 +105,8 @@ export default function ContactPage() {
     try {
       const organisation = fields.organisation.trim()
       const note = fields.message.trim()
-      const message = fields.kind === "institution"
-        ? [`Organisation: ${organisation}`, note].filter(Boolean).join("\n\n")
+      const message = organisationEnquiry
+        ? [organisationPrefix + organisation, note].filter(Boolean).join("\n\n")
         : note
       const result = await sendEnquiry({
         kind: fields.kind,
@@ -109,7 +117,7 @@ export default function ContactPage() {
         message: message || undefined,
       })
       setSubmit({ status: "sent", id: result.id, kind: fields.kind })
-      setFields(EMPTY)
+      setFields(initialFields)
     } catch (error) {
       setSubmit({ status: "failed", message: enquiryErrorMessage(error) })
     } finally {
@@ -127,11 +135,13 @@ export default function ContactPage() {
             <div className="ctc-kicker">
               <span className="sky-label">Contact Skylent</span>
             </div>
-            <h1>Send the team an enquiry</h1>
+            <h1>{employerEnquiry ? "Request employer early access" : organisationEnquiry ? "Discuss a campus pilot" : "Send the team an enquiry"}</h1>
             <p className="ctc-lead">
-              {fields.kind === "institution"
-                ? "Tell us about your institution. The enquiry is recorded with a reference, and the partnerships team replies by email or phone."
-                : "Ask a question or request a counselling call. Your enquiry is recorded with a reference, and the team replies by email or phone."}
+              {employerEnquiry
+                ? "Share the roles you hire for and the student work you would like to assess."
+                : organisationEnquiry
+                  ? "Share your department, expected cohort size and preferred start month."
+                  : "Ask a question or request a counselling call. Keep the reference to follow up."}
             </p>
 
             {submit.status === "sent" ? (
@@ -166,8 +176,8 @@ export default function ContactPage() {
                           disabled={sending}
                         />
                         <span>
-                          <strong>{kind.label}</strong>
-                          <span>{kind.note}</span>
+                          <strong>{employer && kind.value === "institution" ? "Employer early access" : kind.label}</strong>
+                          <span>{employer && kind.value === "institution" ? "Employers and hiring teams." : kind.note}</span>
                         </span>
                       </label>
                     ))}
@@ -234,7 +244,7 @@ export default function ContactPage() {
 
                 {fields.kind === "institution" ? (
                   <div className="ctc-field">
-                    <label className="sky-label" htmlFor={`${formId}-organisation`}>Institution</label>
+                    <label className="sky-label" htmlFor={`${formId}-organisation`}>{employerEnquiry ? "Organisation" : "Institution"}</label>
                     <input
                       id={`${formId}-organisation`}
                       className="sk-input"
@@ -259,7 +269,7 @@ export default function ContactPage() {
                     className="sk-input"
                     name="message"
                     rows={5}
-                    maxLength={2000}
+                    maxLength={Math.max(0, messageLimit)}
                     value={fields.message}
                     onChange={(event) => set("message", event.target.value)}
                     aria-invalid={errors.message ? true : undefined}

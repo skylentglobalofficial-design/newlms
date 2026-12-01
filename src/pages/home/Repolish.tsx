@@ -15,7 +15,7 @@ import { SkylentBot } from "@/components/skylent/SiteAssistant"
 import { HARBOR, NORTHWIND, NORTHWIND_CATEGORY_SQL_EXCERPT, authoredProgrammeContent, rupees, type AuthoredProgrammeContent } from "@/components/programme/programme-content"
 import { programmeTruth } from "@/components/programme/programme-truth"
 import { AVAILABILITY_UNKNOWN, CATALOGUE_CHECKING, homepageProgrammeLead, programmesIndexIntro, publicCatalogueState, publicCatalogueStatus } from "@/lib/catalogue-availability"
-import { catalogueProgrammeIsOpen } from "@/lib/programme-catalogue"
+import { catalogueProgrammeIsOpen, isPublicProgrammeIndexRow } from "@/lib/programme-catalogue"
 import { programmeDiscoveryFor } from "@/lib/programme-discovery"
 import type { CatalogProgramSummary } from "@/lib/catalog-api"
 import { deliveryModeLabel } from "@/lib/degrees"
@@ -24,9 +24,7 @@ import { courseFacts } from "./course-facts"
 import { useWalkthrough } from "./useWalkthrough"
 import photoAnalytics from "@/assets/site/home/program-analytics-800.webp"
 import photoProduct from "@/assets/site/home/program-product-800.webp"
-import photoScience from "@/assets/site/home/program-web-800.webp"
 import photoClass from "@/assets/site/home/hero-classroom-960.webp"
-import photoMacbook from "@/assets/site/home/hero-student-1024.webp"
 import photoCampusPg from "@/assets/site/home/degree-management-960.webp"
 import { STATUS_NOT_CONFIRMED } from "../../components/programme/CatalogueNotice"
 
@@ -76,24 +74,23 @@ export function HomeHero({
     <section aria-labelledby="hx-hero-title" className="hx-product-hero">
       <div className="sky-container hx-product-hero__grid">
         <div className="hx-product-hero__copy">
-          <p className="hx-product-hero__eyebrow">Learn. Practise. Build. <em>Prove it.</em></p>
           <h1 id="hx-hero-title">
             {HERO_H1_L1} <span>{HERO_H1_L2}</span>
           </h1>
           <p className="hx-product-hero__lead">
-            Interactive SQL &amp; Python practice, product briefs and assessed projects. Start with the work you want to do.
+            Learn through browser labs, work on business cases, and build projects you can show.
           </p>
           <div className="hx-product-hero__actions">
             <Link className="sk-btn sk-btn-primary" to="/courses">Explore courses</Link>
-            <Link className="sk-btn sk-btn-secondary" to="/institutions">For colleges</Link>
+            <Link className="sk-btn sk-btn-secondary" to="/path">Help me choose</Link>
           </div>
           <p className="hx-sr" aria-live="polite">{availability}</p>
           <form className="hx-product-hero__search" role="search" aria-label="Search courses" onSubmit={event => {
             event.preventDefault()
             navigate(query.trim() ? "/courses?q=" + encodeURIComponent(query.trim()) : "/courses")
           }}>
-            <input className="hx-product-hero__input" aria-label="Search courses" placeholder="Search for SQL, analytics or product management" value={query} onChange={event => setQuery(event.target.value)} />
-            <button className="hx-product-hero__submit" type="submit" aria-label="Search courses"><ArrowRight /></button>
+            <input className="hx-product-hero__input" aria-label="Search courses" type="search" placeholder="Search SQL, analytics or product management" value={query} onChange={event => setQuery(event.target.value)} />
+            <button className="hx-product-hero__submit" type="submit">Search</button>
           </form>
 
         </div>
@@ -104,8 +101,7 @@ export function HomeHero({
           </div>
           <div className="hx-product-hero__preview-body">
             <h2 id="hx-product-preview-title">Which category earned the most?</h2>
-            <p>Compare net revenue in the Northwind sales dataset.</p>
-            <pre><code>{NORTHWIND_CATEGORY_SQL_EXCERPT}</code></pre>
+            <p>Use SQL to compare sales after discounts and returns.</p>
             <table>
               <thead><tr><th scope="col">Category</th><th scope="col">Net revenue</th></tr></thead>
               <tbody>
@@ -114,7 +110,14 @@ export function HomeHero({
                 ))}
               </tbody>
             </table>
-            <Link className="hx-product-hero__preview-link" to="/labs/northwind">Open SQL lab</Link>
+            <div className="hx-product-hero__lab-actions">
+              <Link className="sk-btn sk-btn-primary" to="/labs/northwind">Open SQL lab</Link>
+              <span>Free · No sign-in</span>
+            </div>
+            <details className="hx-product-hero__query">
+              <summary>See the query excerpt</summary>
+              <pre><code>{NORTHWIND_CATEGORY_SQL_EXCERPT}</code></pre>
+            </details>
           </div>
         </div>
       </div>
@@ -650,18 +653,15 @@ export function InsideProgramme() {
 
 /* ── Programmes ───────────────────────────────────────────────────────── */
 
-type HomeRow = { program: CatalogProgramSummary; title: string; line: string; open: boolean; kind: "Professional" | "Certification" }
+type HomeRow = { program: CatalogProgramSummary; title: string; line: string; open: boolean }
 
 function homeRows(programmes: CatalogProgramSummary[]): HomeRow[] {
-  return programmes.flatMap((program) => {
-    const type = program.programType.toUpperCase()
-    const kind = type === "CERTIFICATE" ? "Certification" : type === "PROFESSIONAL" || !type ? "Professional" : null
-    if (!kind) return []
+  return programmes.filter(isPublicProgrammeIndexRow).map((program) => {
     const truth = programmeTruth(program)
     const open = catalogueProgrammeIsOpen(program) && truth.state === "live"
     const content = open ? authoredProgrammeContent(program.slug) : null
     const discovery = open ? programmeDiscoveryFor(program.slug) : null
-    return [{ program, kind, open, title: discovery?.courseTitle || program.name, line: content?.cardLine ?? "" }]
+    return { program, open, title: discovery?.courseTitle || program.name, line: content?.cardLine ?? "" }
   })
 }
 
@@ -706,58 +706,46 @@ function ProgrammeArtefact({ artefact }: { artefact: AuthoredProgrammeContent["a
   )
 }
 
-const FOCUS_SLUGS = ["data-analytics-pro", "product-management", "data-science-ai"] as const
-const FOCUS_FACE: Record<string, { title: string; image: string; width: number; height: number; alt: string; line: string }> = {
+const FOCUS_SLUGS = ["data-analytics-pro", "product-management"] as const
+const FOCUS_FACE: Record<string, { title: string; image: string; width: number; height: number; line: string }> = {
   "data-analytics-pro": {
     title: "Data Analytics",
     image: photoAnalytics,
     width: 800,
     height: 530,
-    alt: "Illustrative analytics charts.",
-    line: "Interactive SQL practice on the Northwind sales extract, 15 interactive lessons, and a commercial review capstone.",
+    line: "Analyse Northwind sales and defend a revenue recommendation in your capstone.",
   },
   "product-management": {
     title: "Product Management",
     image: photoProduct,
     width: 800,
     height: 534,
-    alt: "Illustrative product working session.",
-    line: "Harbor Desk operations case workspace, 15 interactive lessons, and a constrained product specification.",
-  },
-  "data-science-ai": {
-    title: "Data Science & AI",
-    image: photoScience,
-    width: 800,
-    height: 534,
-    alt: "Illustrative code on a screen.",
-    line: "Pathway linking our authored Data Analytics and Python Programming & Automation courses in SkyLab.",
+    line: "Investigate a support backlog and write a prioritised product specification.",
   },
 }
 
-function ProgrammeGroup({ title, rows, confirmed }: { title: string; rows: HomeRow[]; confirmed: boolean }) {
+function ProgrammeGroup({ rows, confirmed }: { rows: HomeRow[]; confirmed: boolean }) {
   if (!rows.length) return null
   return (
     <div className="hx-focus-group">
-      <h3 className="hx-focus-group__title">{title}</h3>
-      <ul className="hx-focus">
+      <ul className="hx-focus" aria-label="Featured career tracks">
         {rows.map((row) => {
           const face = FOCUS_FACE[row.program.slug]
           const state = publicCatalogueState(confirmed, row.open)
           const open = state === "open"
-          const status = state === "unknown" ? "" : publicCatalogueStatus(state)
-          const action = state === "closed" ? "See what is listed" : "View programme"
+          const status = state === "unknown" ? STATUS_NOT_CONFIRMED : publicCatalogueStatus(state)
           return (
             <li key={row.program.slug}>
               <Link to={`/courses/${row.program.slug}`} className={open ? "hx-focus__card is-open" : "hx-focus__card is-soon"} data-clear-launcher>
                 <span className="hx-focus__media">
-                  {face ? <img src={face.image} alt={face.alt} width={face.width} height={face.height} loading="lazy" decoding="async" /> : null}
+                  {face ? <img src={face.image} alt="" width={face.width} height={face.height} loading="lazy" decoding="async" /> : null}
                 </span>
                 <span className="hx-focus__body">
-                  {status ? <span className={open ? "hx-focus__status is-open" : "hx-focus__status"}>{status}</span> : null}
+                  <span className={open ? "hx-focus__status is-open" : "hx-focus__status"}>{status}</span>
                   <span className="hx-focus__title">{face?.title || row.title}</span>
                   <span className="hx-focus__line">{face?.line || row.line || "A catalogue direction. A full taught pathway is not open yet."}</span>
                   <span className="hx-focus__go">
-                    {action}
+                    View programme
                     <ArrowRight />
                   </span>
                 </span>
@@ -781,7 +769,6 @@ export function confirmedOpenTitles(programmes: CatalogProgramSummary[]): string
 }
 
 export function HomeProgrammes({ programmes, loading, confirmed, onRetry }: { programmes: CatalogProgramSummary[]; loading: boolean; confirmed: boolean; onRetry?: () => void }) {
-  const [trackFilter, setTrackFilter] = useState<"skill" | "pro" | "all">("skill")
   const rows = homeRows(programmes).filter((row) => FOCUS_SLUGS.includes(row.program.slug as (typeof FOCUS_SLUGS)[number]))
   const ordered = [...rows].sort((a, b) => FOCUS_SLUGS.indexOf(a.program.slug as (typeof FOCUS_SLUGS)[number]) - FOCUS_SLUGS.indexOf(b.program.slug as (typeof FOCUS_SLUGS)[number]))
   const dataAnalyticsOpen = ordered.some((row) => row.program.slug === "data-analytics-pro" && row.open)
@@ -792,42 +779,12 @@ export function HomeProgrammes({ programmes, loading, confirmed, onRetry }: { pr
       <div className="sky-container">
         <Reveal className="hx-head" stagger>
           <div data-reveal-group>
-            <p className="hx-eyebrow hx-eyebrow--dark">CAREER TRACKS</p>
-            <h2 id="hx-programmes-title" className="hx-h2">
-              Choose a career track
-            </h2>
-            <p className="hx-programmes__lead">{homepageProgrammeLead(loading, confirmed)}</p>
-            {bothFeaturedProgrammesOpen ? <p className="hx-programmes__lead">Two programmes are open to start.</p> : null}
+            <h2 id="hx-programmes-title" className="hx-h2">Choose a career track</h2>
+            <p className="hx-programmes__lead">
+              {bothFeaturedProgrammesOpen ? "Two programmes are open to start." : homepageProgrammeLead(loading, confirmed)}
+            </p>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-            {[
-              { id: "skill" as const, label: "Skill Courses" },
-              { id: "pro" as const, label: "Pro Programs" },
-              { id: "all" as const, label: "All" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setTrackFilter(tab.id)}
-                style={{
-                  padding: "7px 14px",
-                  borderRadius: 999,
-                  border: trackFilter === tab.id ? "1.5px solid #5142b5" : "1px solid #cbd5e1",
-                  background: trackFilter === tab.id ? "#5142b5" : "#ffffff",
-                  color: trackFilter === tab.id ? "#ffffff" : "#334155",
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-            <Link className="hx-more" to="/courses" style={{ marginLeft: 6 }}>
-              Compare all
-              <ArrowRight />
-            </Link>
-          </div>
+          <Link className="hx-more" to="/courses">Browse all courses</Link>
         </Reveal>
         {loading ? (
           <div className="hx-prog-grid" aria-busy="true" aria-label="Loading programmes">
@@ -853,148 +810,11 @@ export function HomeProgrammes({ programmes, loading, confirmed, onRetry }: { pr
                 <Link to="/courses">See programmes</Link>
               </p>
             )}
-            <ul className="hx-live-courses-grid" aria-label="Flagship programmes and courses">
-              {[
-                {
-                  slug: "data-analytics",
-                  group: "skill",
-                  to: "/courses/data-analytics-pro",
-                  category: "DATA ANALYTICS",
-                  title: "Data Analytics",
-                  desc: "Master SQL queries, spreadsheets & BI dashboards with hands-on business analytics projects.",
-                  meta: "6\u20138 Weeks \u00b7 \u20b91,499",
-                  img: photoAnalytics,
-                  alt: "Data Analytics workspace preview",
-                },
-                {
-                  slug: "product-management",
-                  group: "skill",
-                  to: "/courses/product-management",
-                  category: "PRODUCT MANAGEMENT",
-                  title: "Product Management",
-                  desc: "Master user research, product strategy, metrics & engineering PRDs with real case studies.",
-                  meta: "6\u20138 Weeks \u00b7 \u20b91,499",
-                  img: photoProduct,
-                  alt: "Product Management studio preview",
-                },
-                {
-                  slug: "python-programming",
-                  group: "skill",
-                  to: "/courses/python-programming",
-                  category: "PYTHON & AUTOMATION",
-                  title: "Python & Automation",
-                  desc: "Build Python data automation scripts, validators & backend ETL workflows from scratch.",
-                  meta: "6\u20138 Weeks \u00b7 \u20b91,499",
-                  img: photoScience,
-                  alt: "Python engineering workspace preview",
-                },
-                {
-                  slug: "data-science-ai",
-                  group: "pro",
-                  to: "/courses/data-science-ai",
-                  category: "DATA SCIENCE",
-                  title: "Data Science & AI",
-                  desc: "Combine SQL revenue analytics, Python data pipelines & cohort retention modelling.",
-                  meta: "4\u20136 Months \u00b7 \u20b911,999",
-                  img: photoClass,
-                  alt: "Data Science cohort analysis preview",
-                },
-                {
-                  slug: "generative-ai",
-                  group: "pro",
-                  to: "/courses/generative-ai-program",
-                  category: "GENERATIVE AI",
-                  title: "Generative AI",
-                  desc: "Build grounded RAG assistants, prompt workflows & practical AI applications in your browser.",
-                  meta: "4\u20136 Months \u00b7 \u20b911,999",
-                  img: photoCampusPg,
-                  alt: "Generative AI evaluation preview",
-                },
-                {
-                  slug: "full-stack-web",
-                  group: "pro",
-                  to: "/courses/full-stack",
-                  category: "FULL-STACK WEB",
-                  title: "Full-Stack Web Development",
-                  desc: "Build full-stack React + TypeScript interfaces, Node APIs & PostgreSQL database apps.",
-                  meta: "4\u20136 Months \u00b7 \u20b911,999",
-                  img: photoMacbook,
-                  alt: "Full-stack engineering preview",
-                },
-              ].filter((item) => trackFilter === "all" || item.group === trackFilter).map((item) => (
-                <li key={item.slug}>
-                  <Link to={item.to} className="hx-live-course-card">
-                    <span className="hx-live-course-card__media" style={{ position: "relative" }}>
-                      <img
-                        src={item.img}
-                        alt={item.alt}
-                        width={800}
-                        height={530}
-                        loading="eager"
-                        decoding="sync"
-                        style={item.slug === "full-stack-web" ? { objectPosition: "left center", filter: "hue-rotate(-14deg) saturate(1.08)" } : undefined}
-                      />
-                      <span
-                        style={{
-                          position: "absolute",
-                          left: 12,
-                          bottom: 10,
-                          padding: "4px 10px",
-                          borderRadius: 999,
-                          background: "rgba(15, 23, 42, 0.84)",
-                          backdropFilter: "blur(6px)",
-                          color: "#ffffff",
-                          fontSize: 11,
-                          fontWeight: 600,
-                          letterSpacing: "0.02em",
-                        }}
-                      >
-                        {item.slug === "data-analytics"
-                          ? "SQL · Excel · BI Dashboards"
-                          : item.slug === "product-management"
-                            ? "PRDs · User Research · Metrics"
-                            : item.slug === "python-programming"
-                              ? "Python 3 · Pandas · ETL"
-                              : item.slug === "data-science-ai"
-                                ? "SQL · Python · Cohort Models"
-                                : item.slug === "generative-ai"
-                                  ? "OpenAI · RAG · Prompt Evals"
-                                  : "React · TypeScript · Node · SQL"}
-                      </span>
-                    </span>
-                    <span className="hx-live-course-card__body">
-                      <span className="hx-live-course-card__cat">{item.category}</span>
-                      <strong className="hx-live-course-card__title">{item.title}</strong>
-                      <span className="hx-live-course-card__desc">{item.desc}</span>
-                      <span className="hx-live-course-card__foot">
-                        <span className="hx-live-course-card__meta">{item.meta}</span>
-                        <span className="hx-live-course-card__cta">
-                          Explore <ArrowRight />
-                        </span>
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            <div className="hx-sr" aria-hidden="true" style={{ display: "none" }}>
-              <ProgrammeGroup
-                title="Open now"
-                rows={confirmed ? ordered.filter((row) => row.open) : []}
-                confirmed={confirmed}
-              />
-              <ProgrammeGroup
-                title="Not open yet"
-                rows={confirmed ? ordered.filter((row) => !row.open) : []}
-                confirmed={confirmed}
-              />
-              <ProgrammeGroup
-                title="Programmes"
-                rows={confirmed ? [] : ordered}
-                confirmed={false}
-              />
-            </div>
+            {ordered.length ? (
+              <ProgrammeGroup rows={ordered} confirmed={confirmed} />
+            ) : (
+              <p className="hx-prog-note">Browse the catalogue for available courses.</p>
+            )}
           </>
         )}
       </div>
@@ -1634,158 +1454,12 @@ export function HomeSystems() {
   )
 }
 
-export function HomeClosing() {
+export function HomeExploreLinks() {
   return (
-    <section style={{ background: "#ffffff", padding: "clamp(44px, 5vw, 68px) 0" }}>
-      <div className="sky-container">
-        <div
-          style={{
-            background: "linear-gradient(155deg, #2e1065 0%, #4c1d95 55%, #5142b5 100%)",
-            color: "#ffffff",
-            borderRadius: 20,
-            padding: "clamp(28px, 4vw, 44px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 20,
-          }}
-        >
-          <div style={{ maxWidth: 620 }}>
-            <h2 style={{ margin: "0 0 8px", fontSize: "clamp(24px, 3vw, 34px)", fontWeight: 700, color: "#ffffff", letterSpacing: "-0.02em" }}>
-              Ready to build your first case study?
-            </h2>
-            <p style={{ margin: 0, fontSize: 15, color: "#ddd6fe", lineHeight: 1.55 }}>
-              Start with Skill Courses from ₹1,499 or Pro Programs at ₹11,999 &mdash; with live SkyLab sandboxes and public /verify portfolios.
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <Link
-              to="/login"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                padding: "12px 24px",
-                borderRadius: 999,
-                background: "#ffffff",
-                color: "#5142b5",
-                fontSize: 14.5,
-                fontWeight: 700,
-                textDecoration: "none",
-              }}
-            >
-              Start free <ArrowRight />
-            </Link>
-            <Link
-              to="/courses"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                padding: "12px 22px",
-                borderRadius: 999,
-                background: "#ede9fe",
-                color: "#5142b5",
-                border: "1px solid #ddd6fe",
-                fontSize: 14.5,
-                fontWeight: 600,
-                textDecoration: "none",
-              }}
-            >
-              Explore courses
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ── Live ₹99 Workshops Showcase & Clear First-Visitor Comparison ──────── */
-
-export function HomeElixirFlywheel() {
-  const workshops = [
-    {
-      slug: "ai-systems-rag-workshop",
-      tag: "LIVE HANDS-ON WORKSHOP · 2 HOURS",
-      priceBadge: "₹99 · 100% Coin Back",
-      title: "AI Systems & Grounded RAG Masterclass",
-      audience: "For Aspiring AI & Software Engineers · Live Build + Q&A",
-      desc: "Build a citation-grounded RAG assistant & evaluation pipeline in 90 minutes.",
-      skills: ["Grounded RAG", "Prompt Guardrails", "Workshop Certificate"],
-      cta: "Book ₹99 Seat & Get 99 Coins →",
-    },
-    {
-      slug: "commercial-sql-analytics-workshop",
-      tag: "LIVE SQL STUDIO · 2 HOURS",
-      priceBadge: "₹99 · 100% Coin Back",
-      title: "Commercial SQL & Revenue Analytics Bootcamp",
-      audience: "For Future Data & Business Analysts · SkyLab SQL Studio",
-      desc: "Write multi-table SQL joins & CTEs on 180 retail orders to find margin leaks.",
-      skills: ["Multi-Table SQL", "Margin Audit", "Workshop Certificate"],
-      cta: "Book ₹99 Seat & Get 99 Coins →",
-    },
-    {
-      slug: "product-triage-prd-workshop",
-      tag: "LIVE CASE TEARDOWN · 2 HOURS",
-      priceBadge: "₹99 · 100% Coin Back",
-      title: "Product Strategy & PRD Teardown Workshop",
-      audience: "For Future Product Managers & Founders · Real Case Study",
-      desc: "Turn customer escalations into a scoped, engineering-ready PRD in 2 hours.",
-      skills: ["PRD Writing", "Feature Prioritisation", "Workshop Certificate"],
-      cta: "Book ₹99 Seat & Get 99 Coins →",
-    },
-  ] as const
-
-  return (
-    <section className="hxw-goals hx-workshops-band" aria-labelledby="hx-flywheel-title">
-      <div className="sky-container">
-        {/* Part 1: Goated ₹99 Live Workshops & Webinars in Royal Midnight Navy Theme */}
-        <div className="hx-royal-showcase__head" style={{ marginBottom: 24 }}>
-          <div>
-            <p className="hx-eyebrow hx-eyebrow--dark" style={{ marginBottom: 6 }}>
-              Live Weekend Workshops &amp; Masterclasses · Zero-Risk Entry
-            </p>
-            <h2 id="hx-flywheel-title" className="hx-h2 hx-h2--sm">
-              Weekend live workshops for ₹99
-            </h2>
-            <p className="hx-royal-showcase__sub">
-              Join a 90-minute live weekend workshop for ₹99 — earn a verified certificate plus 99 Workshop Coins (100% cashback) to unlock case studies.
-            </p>
-          </div>
-          <Link className="sk-btn sk-btn-primary hx-btn" to="/events">
-            See all ₹99 Workshops &amp; Webinars
-            <ArrowRight />
-          </Link>
-        </div>
-
-        <div className="hx-royal-grid">
-          {workshops.map((ws) => (
-            <Link key={ws.slug} to="/events" className="hx-royal-card">
-              <div>
-                <div className="hx-royal-card__top">
-                  <code className="hx-royal-card__code">{ws.tag}</code>
-                  <span className="hx-royal-card__badge">★ {ws.priceBadge}</span>
-                </div>
-                <strong className="hx-royal-card__name">{ws.title}</strong>
-                <span className="hx-royal-card__track">{ws.audience}</span>
-                <p className="hx-royal-card__quote">{ws.desc}</p>
-              </div>
-              <div>
-                <div className="hx-royal-card__pills">
-                  {ws.skills.map((s) => (
-                    <span key={s} className="hx-royal-card__pill">{s}</span>
-                  ))}
-                </div>
-                <span className="hx-royal-card__cta">{ws.cta}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-      </div>
-    </section>
+    <div className="sky-container hx-explore-links" aria-label="More ways to learn">
+      <Link to="/events">Workshops &amp; events</Link>
+      <Link to="/education">Degree pathways</Link>
+    </div>
   )
 }
 
