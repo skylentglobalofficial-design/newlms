@@ -3091,3 +3091,8 @@
   color: #1E293B !important;
   font-weight: 600 !important;
 }
+
+@media (max-width: 680px) {
+  .cat-page .cat-event-card { grid-template-columns: minmax(0, 1fr) !important; }
+  .cat-page .cat-event-card > :last-child { align-items: flex-start !important; }
+}

@@ -269,6 +269,7 @@ export default function ContactPage() {
                     className="sk-input"
                     name="message"
                     rows={5}
+                    placeholder={employerEnquiry ? "Roles you hire for and evidence you want to review" : organisationEnquiry ? "Department, expected cohort size and preferred start month" : undefined}
                     maxLength={Math.max(0, messageLimit)}
                     value={fields.message}
                     onChange={(event) => set("message", event.target.value)}

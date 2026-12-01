@@ -72,7 +72,7 @@ export default function HomePage() {
               </li>
               <li>
                 <h3>Share assessed work</h3>
-                <p>Build a capstone in a supported programme. Anyone with an issued credential can check it.</p>
+                <p>Build a capstone in a supported programme. Share issued credentials and the assessed evidence attached to them.</p>
                 <Link to="/verify">Verify a credential</Link>
               </li>
             </ol>

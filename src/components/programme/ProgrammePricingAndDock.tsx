@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
-import { courses, programs } from "../../data"
-import { buildSkylentTiersForPrice, saveAdminPriceOverridesLocal, saveStoredCourseTier, type SkylentTierId } from "../../lib/enrolment-tiers"
+import { Link } from "react-router-dom"
+import { buildSkylentTiersForPrice, type SkylentTierId } from "../../lib/enrolment-tiers"
 
 type Props = {
   programSlug?: string
@@ -16,19 +15,19 @@ type Props = {
 const DEFAULT_FAQS = [
   {
     q: "How do the 2 Skylent plans work?",
-    a: "Choose the Skill Course Plan (₹1,499) for part-time practical learning, hands-on projects, and a 2-month complimentary internship, or the Job Assistance Program (₹11,999) for full placement support, 1-on-1 mock interviews, and recruiter referrals.",
+    a: "Skill Courses are ₹1,499 and Pro Programmes are ₹11,999. The checkout shows the price and availability of the offer you choose.",
   },
   {
-    q: "Do I need to install any software on my laptop?",
-    a: "No. Every SQL database, Python environment, product case workspace, and AI evaluation lab runs directly in your browser or mobile app with zero local setup.",
+    q: "Can I use the lab in my browser?",
+    a: "The Northwind SQL lab runs in your browser. Check the course syllabus for its other tools and requirements.",
   },
   {
     q: "How do I get help if I am stuck on a lesson or lab?",
-    a: "Every lesson includes integrated English and simple Hinglish study explanations plus direct escalation to human Faculty TAs.",
+    a: "Use the lesson notes and the available support options in the learning workspace.",
   },
   {
-    q: "How does the certificate and 2-month internship work?",
-    a: "When you complete the 5 modules and guided project work, Skylent issues both your verifiable Course Certificate (skylent.live/verify) and your 2-Month Internship Certificate. Top performers are also eligible for direct intern hiring.",
+    q: "What does an issued certificate show?",
+    a: "The issued record confirms course completion. Where the record includes assessed work, that evidence can also be shown.",
   },
 ]
 
@@ -41,44 +40,23 @@ export default function ProgrammePricingAndDock({
   canEnrol,
   onEnrol,
 }: Props) {
-  const navigate = useNavigate()
-  const sourceProgram = programs.find((p) => p.slug === programSlug)
-  const sourceCourse = courses.find((c) => c.slug === courseSlug)
-  const listedCoursePrice = sourceCourse?.price ?? 4999
-  const faqs = sourceProgram?.faqs?.length ? sourceProgram.faqs : DEFAULT_FAQS
-  const [, setPriceTick] = useState(0)
+  const targetSlug = programSlug || courseSlug
+  const targetKind = programSlug ? "program" : "course"
+  const [offer, setOffer] = useState<{ price: number; tier: SkylentTierId } | null>(null)
+  const faqs = DEFAULT_FAQS
   useEffect(() => {
-    fetch("/api/v1/payments/catalog-config", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((p) => {
-        if (p?.data?.priceOverrides) {
-          saveAdminPriceOverridesLocal(p.data.priceOverrides)
-          setPriceTick((t) => t + 1)
-        }
-      })
+    if (!canEnrol || !targetSlug) return
+    const controller = new AbortController()
+    const query = new URLSearchParams({ targetKind, targetSlug })
+    fetch(`/api/v1/payments/offer?${query}`, { signal: controller.signal })
+      .then(res => res.ok ? res.json() : null)
+      .then(payload => { if (!controller.signal.aborted) setOffer(payload?.data ?? null) })
       .catch(() => {})
-  }, [])
-  const allTiers = buildSkylentTiersForPrice(listedCoursePrice, courseSlug || programSlug)
-  const slugKey = (programSlug || courseSlug || "").toLowerCase()
-  const isProSlug = ["full-stack", "full-stack-web", "data-science-ai", "generative-ai-program", "generative-ai"].includes(slugKey)
-  const filteredTiers = allTiers.filter((t) => (isProSlug ? t.id === "flagship" : t.id === "certificate"))
-  const tiers = filteredTiers.length ? filteredTiers : allTiers
-
-  function handleBuyTier(tierId: SkylentTierId) {
-    const targetSlug = programSlug || courseSlug || "data-analytics"
-    const targetKind = programSlug ? "program" : "course"
-    saveStoredCourseTier(targetSlug, tierId)
-    if (courseSlug) {
-      saveStoredCourseTier(courseSlug, tierId)
-    }
-    const params = new URLSearchParams({
-      kind: targetKind,
-      slug: targetSlug,
-      tier: tierId,
-      price: String(listedCoursePrice),
-    })
-    navigate(`/checkout?${params.toString()}`)
-  }
+    return () => controller.abort()
+  }, [canEnrol, targetKind, targetSlug])
+  const tiers = offer ? buildSkylentTiersForPrice(0)
+    .filter(tier => tier.id === offer.tier)
+    .map(tier => ({ ...tier, price: offer.price })) : []
 
   return (
     <>
@@ -90,7 +68,7 @@ export default function ProgrammePricingAndDock({
               Enrol in <em>{programName}</em>
             </h2>
             <p className="pp-plans-sub">
-              Includes structured modules, live browser lab ({studioName}), graded capstone ({capstoneTitle}), and a publicly verifiable Skylent portfolio.
+              Includes structured modules, live browser lab ({studioName}), graded capstone ({capstoneTitle}), and an issued completion record when eligible.
             </p>
           </div>
 
@@ -108,7 +86,7 @@ export default function ProgrammePricingAndDock({
               const displayTitle =
                 tier.id === "certificate"
                   ? "Skill Course Plan"
-                  : "Job Assistance Program"
+                  : "Pro Programme"
               return (
                 <article
                   key={tier.id}
@@ -197,21 +175,12 @@ export default function ProgrammePricingAndDock({
                       >
                         ₹{tier.price.toLocaleString("en-IN")}
                       </strong>
-                      <span
-                        style={{
-                          fontSize: 14,
-                          color: isProCard ? "rgba(255,255,255,0.65)" : "#94a3b8",
-                          textDecoration: "line-through",
-                          fontWeight: 600,
-                        }}
-                      >
-                        ₹{tier.mrp.toLocaleString("en-IN")}
-                      </span>
+
                     </div>
 
                     <button
                       type="button"
-                      onClick={() => handleBuyTier(tier.id)}
+                      onClick={onEnrol}
                       style={{
                         width: "100%",
                         padding: "13px 18px",
@@ -226,7 +195,7 @@ export default function ProgrammePricingAndDock({
                         marginBottom: isProCard ? 10 : 18,
                       }}
                     >
-                      Enroll Now — ₹{tier.price.toLocaleString("en-IN")}
+                      Enrol now · ₹{tier.price.toLocaleString("en-IN")}
                     </button>
 
                     {isProCard ? (

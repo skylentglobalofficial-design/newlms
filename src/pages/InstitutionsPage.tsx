@@ -58,7 +58,7 @@ export default function InstitutionsPage() {
             <h2 id="inx-provides" className="hx-h2 hx-h2--sm">What the department receives</h2>
             <ul className="inx-provides">
               <li><b>Student work</b><span>Submitted SQL, results and a written recommendation.</span></li>
-              <li><b>Faculty feedback</b><span>A shared rubric covering query accuracy, treatment of returns and interpretation.</span></li>
+              <li><b>Faculty feedback</b><span>Your department nominates reviewers. Agree on criteria for query accuracy, returns and the written recommendation.</span></li>
               <li><b>Cohort summary</b><span>Submission, review and reattempt status. Agree on the reporting format during pilot setup.</span></li>
             </ul>
             <p className="inx-note">Ask about Python Fundamentals or Product Management if they fit a later cohort.</p>
@@ -72,7 +72,7 @@ export default function InstitutionsPage() {
             <p>Share your department, expected cohort size and preferred start month.</p>
             <div className="hx-hero__actions">
               <Link className="sk-btn sk-btn-primary hx-btn" to="/contact?for=institution">Discuss a campus pilot</Link>
-              <Link className="sk-btn hx-btn hx-btn--ghost" to="/dashboard/college">Open college workspace</Link>
+              <Link className="sk-btn hx-btn hx-btn--ghost" to="/dashboard/college">Sign in to your existing college workspace</Link>
             </div>
           </div>
         </section>

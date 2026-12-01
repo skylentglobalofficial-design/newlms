@@ -70,6 +70,7 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/education/campus", "Degree"],
   ["/education/degrees", "Degree"],
   ["/education", "Education"],
+  ["/courses", "Courses"],
   ["/programmes", "Programmes"],
   ["/programs", "Programmes"],
   ["/skills", "Skills"],
@@ -108,7 +109,8 @@ function DocumentTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
     document.title = titleForPath(pathname)
-    const href = `${CANONICAL_ORIGIN}${pathname === "/" ? "/" : pathname}`
+    const canonicalPath = pathname.replace(/^\/(?:programmes|programs)(?=\/|$)/, "/courses")
+    const href = `${CANONICAL_ORIGIN}${canonicalPath}`
     let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!link) {
       link = document.createElement("link")

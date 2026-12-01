@@ -285,6 +285,11 @@ jobs:
         run: |
           "$RUNNER_TEMP/restart-api.sh"
           npm run test:lesson-media
+      - name: Public payment offers and event schedule
+        if: always()
+        run: |
+          "$RUNNER_TEMP/restart-api.sh"
+          npx tsx scripts/test-public-payment-offers.ts
       - name: Learner journey against the QA API and database
         if: always()
         run: |

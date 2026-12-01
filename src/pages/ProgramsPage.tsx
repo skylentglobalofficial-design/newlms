@@ -212,12 +212,13 @@ function statusText(row: Row, confirmed: boolean): string {
 
 function ProgrammeCard({ row, confirmed }: { row: Row; confirmed: boolean }) {
   const to = `/courses/${row.program.slug}`
+  const open = confirmed && presentedOpen(row)
   const isPro = row.kind === "professional"
   return (
     <li className="pgx-card">
       <Link to={to} className="pgx-card__link" data-clear-launcher>
         <span className="pgx-card__media">
-          <img src={row.image} alt={row.alt} width={800} height={500} loading="lazy" decoding="async" />
+          <img src={row.image} alt="" width={800} height={500} loading="lazy" decoding="async" />
           <span className={confirmed && presentedOpen(row) ? "pgx-status pgx-status--open" : "pgx-status"}>
             {statusText(row, confirmed)}
           </span>
@@ -225,12 +226,15 @@ function ProgrammeCard({ row, confirmed }: { row: Row; confirmed: boolean }) {
         <span className="pgx-card__body">
           <span className="pgx-card__kicker">{isPro ? "Pro Program · 4–6 months" : "Skill Course · 6–8 weeks"}</span>
           <strong className="pgx-card__title">{row.title}</strong>
-          <span className="pgx-card__line">{row.truth.state === "live" ? row.line : row.program.desc || "See the programme outline and linked courses."}</span>
+          <span className="pgx-card__line">{row.truth.state === "live" ? row.line
+            : row.program.slug === "sql-certificate" ? "Explore the SQL outline and try the Northwind browser lab."
+            : row.truth.linked.some(course => course.authored) ? `Linked learning: ${row.truth.linked.map(course => course.title).join(" and ")}.`
+            : "View the published programme outline."}</span>
           <span className="pgx-skill-tags">
             {row.skills.map(skill => <span key={skill} className="pgx-skill-tag">{skill}</span>)}
           </span>
           <span className="pgx-card__footer">
-            <strong>{isPro ? "₹11,999" : "₹1,499"}</strong>
+            {open ? <strong>₹1,499</strong> : <span>{row.truth.state === "live" ? "₹1,499 listed" : "Explore the outline"}</span>}
             <span className="pgx-card__go">View details <ArrowRight /></span>
           </span>
         </span>
@@ -243,7 +247,7 @@ export default function ProgramsPage() {
   const catalog = useCatalogPrograms()
   const [params, setParams] = useSearchParams()
   const urlQuery = params.get("q") ?? ""
-  const [query, setQuery] = useState(urlQuery)
+  const query = urlQuery
   const urlKind = params.get("type")
   const kind = urlKind === "certification" || urlKind === "professional" ? urlKind : "all"
 
@@ -255,11 +259,16 @@ export default function ProgramsPage() {
       return next
     }, { replace: true })
   }
-  const [category, setCategory] = useState("All")
+  const category = params.get("subject") || "All"
 
-  useEffect(() => {
-    setQuery(urlQuery)
-  }, [urlQuery])
+  function setFilter(name: string, value: string) {
+    setParams(current => {
+      const next = new URLSearchParams(current)
+      if (value) next.set(name, value)
+      else next.delete(name)
+      return next
+    }, { replace: true })
+  }
 
   useEffect(() => {
     if (catalog.loading) return
@@ -272,11 +281,12 @@ export default function ProgramsPage() {
   const rows = useMemo(() => (catalog.data ?? []).map(toRow).filter((row): row is Row => row !== null), [catalog.data])
   const categories = useMemo(() => ["All", ...Array.from(new Set(rows.map((row) => row.category)))], [rows])
   const needle = query.trim().toLowerCase()
+  const terms = needle.split(/\s+/).filter(Boolean)
   const shown = rows
     .filter((row) => {
       if (kind !== "all" && row.kind !== kind) return false
       if (category !== "All" && row.category !== category) return false
-      return !needle || row.search.includes(needle)
+      return terms.every(term => row.search.includes(term))
     })
     .sort((a, b) => {
       const rank = (slug: string) => {
@@ -289,17 +299,16 @@ export default function ProgramsPage() {
   const confirmed = !catalog.offline
   const catalogueKnown = confirmed && !catalog.loading
   const openTitles = catalogueKnown
-    ? rows.filter((row) => row.kind === "professional" && presentedOpen(row)).map((row) => row.title)
+    ? rows.filter((row) => presentedOpen(row)).map((row) => row.title)
     : []
   const intro = catalog.loading ? "Checking which programmes are open." : programmesIndexIntro(catalogueKnown, openTitles)
   const filtersActive = Boolean(needle) || kind !== "all" || category !== "All"
 
   function clearFilters() {
-    setQuery("")
-    setCategory("All")
     const next = new URLSearchParams(params)
     next.delete("q")
     next.delete("type")
+    next.delete("subject")
     setParams(next, { replace: true })
   }
 
@@ -310,7 +319,7 @@ export default function ProgramsPage() {
           <div className="sky-container pgx-intro__split">
             <div className="pgx-intro__inner">
               <h1 id="pgx-title">Find your next course.</h1>
-              <p className="pgx-lede">Explore skill courses from ₹1,499 and professional programmes at ₹11,999.</p>
+              <p className="pgx-lede">Compare Skill Courses at ₹1,499 and Pro Programme outlines at ₹11,999.</p>
               <p className="pgx-sr">{intro}</p>
             </div>
             <label className="pgx-search">
@@ -319,7 +328,7 @@ export default function ProgramsPage() {
                 <circle cx="11" cy="11" r="7" />
                 <line x1="20" y1="20" x2="16.5" y2="16.5" />
               </svg>
-              <input id="programme-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search SQL, Python, product management…" />
+              <input id="programme-search" type="search" value={query} onChange={(event) => setFilter("q", event.target.value)} placeholder="Search courses" />
             </label>
           </div>
         </section>
@@ -340,7 +349,7 @@ export default function ProgramsPage() {
                 <span className="pgx-filter__label">Subject</span>
                 <div className="pgx-chips" role="group" aria-label="Subject">
                   {categories.map((item) => (
-                    <button key={item} type="button" aria-pressed={category === item} className={category === item ? "is-on" : undefined} onClick={() => setCategory(item)}>
+                    <button key={item} type="button" aria-pressed={category === item} className={category === item ? "is-on" : undefined} onClick={() => setFilter("subject", item === "All" ? "" : item)}>
                       {item}
                     </button>
                   ))}

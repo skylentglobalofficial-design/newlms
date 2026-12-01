@@ -71,8 +71,8 @@ export function buildSkylentTiersForPrice(_baseCoursePrice: number, slug?: strin
       id: "certificate",
       name: "Skill Course Plan",
       shortBadge: "Recorded + Live SkyLab",
-      tagline: "Part-time certification course with hands-on projects & 2-month complimentary internship",
-      audience: "For learners who want practical skills, hands-on project practice & a 2-month internship",
+      tagline: "Self-paced course with browser practice",
+      audience: "For learners who want guided practice and project work",
       price: certPrice,
       mrp: 2999,
       includesCareerOS: false,
@@ -82,15 +82,15 @@ export function buildSkylentTiersForPrice(_baseCoursePrice: number, slug?: strin
         "Complete recorded lessons & live SkyLab workspaces",
         "Hands-on capstone project & verifiable certificate",
         "Live SkyLab case studies & rubric feedback included",
-        "No Job Assistance, Mock Interviews, or Live Mentor Classes (Included only in ₹11,999 Professional Program)",
+        "Check the course page for included lessons, labs and assessments.",
       ],
     },
     {
       id: "flagship",
       name: "Job Assistance Program",
       shortBadge: "Full Job Assistance",
-      tagline: "Complete training, 2-month internship, 1-on-1 mentorship & dedicated job assistance",
-      audience: "For learners targeting full-time placement & career transition",
+      tagline: "Structured study and practical projects",
+      audience: "For learners building skills for a defined role",
       price: flagshipPrice,
       mrp: 19999,
       includesCareerOS: true,
@@ -98,10 +98,8 @@ export function buildSkylentTiersForPrice(_baseCoursePrice: number, slug?: strin
       includesJobAssistance: true,
       popular: true,
       features: [
-        "Everything in Skill Course · Recorded + Live SkyLab Plan",
-        "Dedicated Job Assistance, recruiter job board & referrals",
-        "1-on-1 mock interviews, resume & LinkedIn profile review",
-        "Live weekend mentor sessions & priority project feedback",
+        "Self-paced lessons and practical work",
+        "Check the programme page for the support included with this offer.",
       ],
     },
   ]
@@ -166,7 +164,7 @@ export function getCourseTierRecord(slug: string, fallbackEnrolledAt?: string): 
 export function tierLabelFor(tier: SkylentTierId): string {
   switch (tier) {
     case "certificate":
-      return "Certification + 2M Internship Plan"
+      return "Skill Course Plan"
     case "flagship":
       return "Job Assistance Program"
     default:

@@ -198,8 +198,7 @@ export default function VerifyPage() {
             </form>
 
             <p className="vfy-what">
-              A Skylent certificate confirms that the named learner completed every lesson of a course. It is not project evidence and it
-              is not an employment outcome.
+              An issued certificate confirms course completion. Assessed work appears when the verified record contains shareable evidence.
             </p>
           </div>
 
@@ -264,7 +263,7 @@ export default function VerifyPage() {
                   </div>
                   <div className="sky-spec__row">
                     <dt className="sky-spec__label">Verified evidence</dt>
-                    <dd className="sky-spec__value">{check.record.evidenceSummary ?? "Verified completion of all required modules, quizzes, and applied case work."}</dd>
+                    <dd className="sky-spec__value">{check.record.evidenceSummary ?? "This record confirms course completion. No assessment evidence is attached."}</dd>
                   </div>
                 </dl>
 

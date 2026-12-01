@@ -702,7 +702,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
 
   const evDetailSrc = readFileSync(resolve(process.cwd(), "src/pages/EventDetailPage.tsx"), "utf8")
   assert(
-    evPageSrc.includes("Live Workshop Tracks") && evDetailSrc.includes("Go to Elixir Case Study Store"),
+    evPageSrc.includes("Workshop topics") && evDetailSrc.includes("Go to Elixir Case Study Store"),
     "EventsPage.tsx and EventDetailPage.tsx must render the 3 Flagship Workshop Tracks and post-registration Case Study Store CTA",
   )
 

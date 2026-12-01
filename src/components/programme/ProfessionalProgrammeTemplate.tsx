@@ -212,12 +212,10 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
   const courseUnconfirmed = !course.loading && (course.offline || Boolean(course.error))
   const verified = confirmed && !courseUnconfirmed
   const canEnrol = verified && truth.enrollable && !truth.comingLater
-  const canStartTrack = canEnrol || (confirmed && truth.enrollable && !truth.comingLater) || (confirmed && program.slug === "sql-certificate")
+  const canStartTrack = canEnrol
 
   const enrolChip = !verified ? (
     <TruthChip state="development" label={STATUS_NOT_CONFIRMED} />
-  ) : program.slug === "sql-certificate" ? (
-    <TruthChip state="live" label="Open" />
   ) : truth.comingLater ? (
     <TruthChip state="soon" label={truth.enrolment || "Coming soon"} />
   ) : truth.enrollable ? (
@@ -245,7 +243,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
   const workspaceAccess = useProgrammeWorkspaceAccess(program.slug)
   const practiceHref = practiceWorkspaceHref(content.artefact)
   const practiceCopy = content.artefact === "northwind"
-    ? "Northwind is an industry retail sales extract. Enrolled learners write and execute real SQL queries in the live lab to conduct an end-to-end commercial review."
+    ? "Northwind is the course’s retail practice dataset. Enrolled learners write and execute real SQL queries in the live lab to conduct an end-to-end commercial review."
     : content.artefact === "data-science"
       ? "Combine SQL revenue cohort analysis with Python ETL validation and churn modelling on real commercial extracts."
       : content.artefact === "full-stack"
@@ -269,12 +267,12 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
 
   const primaryAction = canStartTrack ? (
     <button type="button" className="sk-btn sk-btn-primary" onClick={onEnrol}>
-      Enroll Now
+      Enrol now
       <ArrowRight />
     </button>
   ) : (
     <Link className="sk-btn sk-btn-primary" to={`/courses/${content.courseSlug}`}>
-      Enroll Now
+      Enrol now
       <ArrowRight />
     </Link>
   )

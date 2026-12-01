@@ -7,7 +7,7 @@ import express from "express"
 
 import { assertProductionEnv, redactSecrets } from "./lib/env.js"
 import { describeAiReadiness } from "./lib/skylent-ai/service.js"
-import { apexRedirectLocation, injectCanonicalLink } from "./lib/public-host.js"
+import { apexRedirectLocation, injectCanonicalLink, injectOpenGraphMeta } from "./lib/public-host.js"
 import { checkMigrationState, decideStartup } from "./lib/migration-guard.js"
 import { prisma } from "./lib/prisma.js"
 import { isDatabaseUnavailableError, isMissingSchemaError } from "./lib/schema-capabilities.js"
@@ -150,7 +150,7 @@ if (process.env.NODE_ENV === "production") {
     response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate")
     response.setHeader("Pragma", "no-cache")
     response.setHeader("Expires", "0")
-    response.type("html").send(injectCanonicalLink(html, request.path))
+    response.type("html").send(injectOpenGraphMeta(injectCanonicalLink(html, request.path), request.path))
   })
 }
 

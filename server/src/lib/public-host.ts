@@ -26,7 +26,7 @@ export function publicUrl(value: string, dropSearch = false): string {
 }
 
 export function canonicalUrlForPath(pathname: string): string {
-  return publicUrl(pathname, true)
+  return publicUrl(pathname.replace(/^\/(?:programmes|programs)(?=\/|$)/, "/courses"), true)
 }
 
 /** 301/308 target when the browser asked for www. Null on the apex and on local hosts. */
@@ -45,19 +45,12 @@ export function injectCanonicalLink(html: string, pathname: string): string {
   return html.replace("</head>", `    ${tag}\n  </head>`)
 }
 
-const EXEMPLAR_META: Record<string, { title: string; desc: string }> = {
-  "SKL-2026-DA-EXEMPLAR": {
-    title: "Verified Certificate · Aarav Sharma (96/100) — Data Analytics | Skylent",
-    desc: "Cryptographically verified Skylent Proof-of-Work Dossier: Retail Revenue & Discount Leakage Audit built in the Northwind SQL Lab.",
-  },
-  "SKL-2026-PM-EXEMPLAR": {
-    title: "Verified Certificate · Meera Krishnan (95/100) — Product Management | Skylent",
-    desc: "Cryptographically verified Skylent Proof-of-Work Dossier: 12-Store Exception Triage PRD built in the Harbor Desk Studio.",
-  },
-  "SKL-2026-AI-EXEMPLAR": {
-    title: "Verified Certificate · Rohan Verma (97/100) — Generative AI | Skylent",
-    desc: "Cryptographically verified Skylent Proof-of-Work Dossier: Citation-Grounded Policy Assistant built in the Grounded RAG Lab.",
-  },
+const PUBLIC_PAGE_META: Record<string, { title: string; desc: string }> = {
+  "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting." },
+  "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },
+  "/courses/data-analytics-pro": { title: "Data Analytics · Skylent", desc: "Explore the SQL and spreadsheet curriculum and investigate sales in the Northwind practice lab." },
+  "/courses/product-management": { title: "Product Management · Skylent", desc: "Explore the product curriculum, practise prioritisation and build a product specification." },
+  "/labs/northwind": { title: "Free Northwind SQL Lab · Skylent", desc: "Write and run SQL against a practice sales dataset in your browser." },
 }
 
 /**
@@ -71,28 +64,19 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
   let ogDesc =
     "Self-paced courses in Data Analytics, Python, Product Management, Data Science, Generative AI, and Full-Stack Web — with browser labs, graded projects, verifiable certificates, and Career OS."
 
-  if (pathname.startsWith("/verify/")) {
-    const code = decodeURIComponent(pathname.slice("/verify/".length)).trim().toUpperCase()
-    const ex = EXEMPLAR_META[code]
-    if (ex) {
-      ogTitle = ex.title
-      ogDesc = ex.desc
-    } else if (code) {
-      ogTitle = `Verified Credential ${code} — Skylent Proof-of-Work Registry`
-      ogDesc = `Inspect the verified project dossier, rubric score breakdown, and credential authenticity for ${code} on Skylent.`
-    }
-  } else if (pathname === "/events" || pathname === "/workshops") {
-    ogTitle = "₹99 Live Weekend Workshops (100% Coin Back) — Skylent"
-    ogDesc =
-      "Join a 2-hour hands-on weekend workshop in SQL, Product Management, or GenAI RAG for ₹99 and get 100% back as 99 Elixir Coins."
-  } else if (pathname.startsWith("/programmes")) {
-    ogTitle = "Job-Ready Career Programmes & Browser Labs — Skylent"
-    ogDesc =
-      "Explore 6 execution-first career tracks with built-in SQL, Python, PRD, and RAG browser sandboxes and verified capstones."
-  } else if (pathname.startsWith("/courses")) {
-    ogTitle = "Self-Paced Flagship Courses & Free Browser Labs — Skylent"
-    ogDesc =
-      "Start all 6 self-paced courses with 15 applied lessons, in-browser SQL/Python/PRD/RAG labs, named faculty rubrics, and verifiable certificates."
+  const page = PUBLIC_PAGE_META[pathname.replace(/\/$/, "")]
+  if (page) {
+    ogTitle = page.title
+    ogDesc = page.desc
+  } else if (pathname === "/verify" || pathname.startsWith("/verify/")) {
+    ogTitle = "Verify a Skylent certificate"
+    ogDesc = "Check an issued certificate and view any assessed evidence available on its record."
+  } else if (pathname === "/events" || pathname === "/workshops" || pathname.startsWith("/events/")) {
+    ogTitle = "Workshops and Events · Skylent"
+    ogDesc = "See the published schedule, price and registration availability for Skylent workshops."
+  } else if (pathname.startsWith("/programmes") || pathname.startsWith("/courses")) {
+    ogTitle = "Courses and Career Tracks · Skylent"
+    ogDesc = "Compare the published learning paths, see enrolment availability and try the browser SQL lab."
   } else if (pathname.startsWith("/career-os")) {
     ogTitle = "Skylent Career OS — Verified Portfolio & Role Skill-Gap Matcher"
     ogDesc =
@@ -105,9 +89,11 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
   // Strip any existing og:title, og:description, og:url, twitter:title, twitter:description, og:site_name, og:type, twitter:card first
   const cleaned = html
     .replace(/\s*<meta\s+property="og:(?:title|description|url|site_name|type)"[\s\S]*?\/?>/gi, "")
+    .replace(/\s*<meta\s+name="description"[\s\S]*?\/?>/gi, "")
     .replace(/\s*<meta\s+name="twitter:(?:title|description|card)"[\s\S]*?\/?>/gi, "")
 
   const metaBlock = [
+    `<meta name="description" content="${escDesc}">`,
     `<meta property="og:site_name" content="Skylent">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${escTitle}">`,
