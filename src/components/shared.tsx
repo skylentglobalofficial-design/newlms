@@ -491,7 +491,6 @@ type PublicNavGroup = { label: string; to: string; tagline: string; match: reado
 
 const PUBLIC_NAV: readonly PublicNavGroup[] = [
   { label: 'Courses', to: '/courses', tagline: 'Browse courses and programmes', match: ['/programmes', '/programs', '/courses', '/skills', '/course'] },
-  { label: 'Try a Lab', to: '/labs/northwind?task=returns', tagline: 'Run SQL in your browser', match: ['/labs'] },
   { label: 'For Colleges', to: '/institutions', tagline: 'Explore the Campus Lab Pack', match: ['/institutions'] },
   { label: 'Verify', to: '/verify', tagline: 'Check an issued credential', match: ['/verify'] },
 ]

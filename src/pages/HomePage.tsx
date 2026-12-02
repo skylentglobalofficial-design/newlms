@@ -54,34 +54,24 @@ export default function HomePage() {
 
         <section className="hx-proof" aria-labelledby="home-practice-title">
           <div className="sky-container">
-            <h2 id="home-practice-title" className="hx-h2 hx-h2--sm">From first practice to proof of work</h2>
+            <h2 id="home-practice-title" className="hx-h2 hx-h2--sm">Course projects and certificates</h2>
             <ol className="hx-proof__steps">
               <li>
-                <h3>Learn the skill</h3>
-                <p>Start with guided lessons in a track that matches the work you want to do.</p>
-                <Link to="/courses">Find a course</Link>
+                <h3>Analyse sales</h3>
+                <p>Write a SQL query and use the results to recommend how sales should be reported.</p>
+                <Link to="/courses/data-analytics-pro">See Data Analytics</Link>
               </li>
               <li>
-                <h3>Apply it in a case</h3>
-                <p>Compare sales with and without returns, then change the query yourself.</p>
-                <Link to="/labs/northwind?task=returns">Try the returns task</Link>
+                <h3>Prioritise a product change</h3>
+                <p>Investigate a support backlog and write a specification for the change you recommend.</p>
+                <Link to="/courses/product-management">See Product Management</Link>
               </li>
               <li>
-                <h3>Share assessed work</h3>
-                <p>Build a capstone in a supported programme. Share issued credentials and the assessed evidence attached to them.</p>
+                <h3>Check an issued certificate</h3>
+                <p>Verify completion and see assessed work when it is attached to the record.</p>
                 <Link to="/verify">Verify a credential</Link>
               </li>
             </ol>
-          </div>
-        </section>
-
-        <section className="hx-inst" aria-labelledby="home-campus-title">
-          <div className="sky-container hx-inst__inner">
-            <div>
-              <h2 id="home-campus-title" className="hx-h2 hx-h2--sm">Bring practical SQL to your department</h2>
-              <p>A proposed four-week pilot for one college department, with a shared rubric and a cohort report.</p>
-            </div>
-            <Link className="sk-btn sk-btn-primary" to="/institutions">See the Campus Lab Pack</Link>
           </div>
         </section>
 

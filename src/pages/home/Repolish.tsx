@@ -64,24 +64,24 @@ export function HomeHero() {
             {HERO_H1_L1} <span>{HERO_H1_L2}</span>
           </h1>
           <p className="hx-product-hero__lead">
-            Learn through browser labs, work on business cases, and build projects you can show.
+            Skylent helps colleges turn classroom learning into work students can submit, faculty can review, and departments can track. Individual learners can enrol in project-based courses.
           </p>
           <div className="hx-product-hero__actions">
-            <Link className="sk-btn sk-btn-primary" to="/labs/northwind?task=returns">Try the SQL lab</Link>
+            <Link className="sk-btn sk-btn-primary" to="/institutions">Explore the Campus Lab Pack</Link>
             <Link className="sk-btn sk-btn-secondary" to="/courses">Explore courses</Link>
           </div>
-          <p className="hx-product-hero__access">Free SQL practice · No sign-in</p>
         </div>
         <div className="hx-product-hero__preview" aria-labelledby="hx-product-preview-title">
           <div className="hx-product-hero__preview-top">
-            <strong>Northwind sales</strong>
-            <span>SkyLab SQL exercise</span>
+            <strong>For colleges</strong>
+            <span>Proposed four-week SQL pilot</span>
           </div>
           <div className="hx-product-hero__preview-body">
-            <h2 id="hx-product-preview-title">Do returns change the sales report?</h2>
+            <h2 id="hx-product-preview-title">What your department can pilot</h2>
             <ol>
-              <li>Run the query with returns included.</li>
-              <li>Exclude returns and compare revenue by category.</li>
+              <li>Students submit a SQL analysis and a short recommendation.</li>
+              <li>Faculty review the submissions against an agreed rubric.</li>
+              <li>The department receives a summary of submissions and reviews.</li>
             </ol>
           </div>
         </div>
