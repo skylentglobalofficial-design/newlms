@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { prisma } from '../lib/prisma.js'
 import { readSchemaCapabilities } from '../lib/schema-capabilities.js'
 import { overlayPublicCourse, overlayPublicProgramme, PUBLIC_COURSE_COPY } from '../lib/public-catalogue-copy.js'
+import { courseIsEnrolable } from '../lib/course-publication.js'
 import { ensureCanonicalCourseCurriculumSynced } from '../lib/canonical-curriculum-sync.js'
 
 const router = Router()
@@ -191,6 +192,7 @@ router.get('/courses', async (_request, response, next) => {
         slug: true,
         title: true,
         desc: true,
+        outcomes: true,
         category: true,
         level: true,
         duration: true,
@@ -208,10 +210,14 @@ router.get('/courses', async (_request, response, next) => {
         slug: course.slug,
         title: course.title,
         authoredInApp: course.authoredInApp === true,
+        enrollable: publication && courseIsEnrolable({
+          slug: course.slug, publicationStatus: course.publicationStatus!, authoredInApp: course.authoredInApp === true,
+        }),
         category: course.category,
         level: course.level,
         duration: course.duration,
         description: PUBLIC_COURSE_COPY[course.slug]?.desc ?? course.desc,
+        outcome: (PUBLIC_COURSE_COPY[course.slug]?.outcomes ?? course.outcomes)[0],
         mode: PUBLIC_COURSE_COPY[course.slug]?.mode ?? course.mode,
         price: course.price,
         originalPrice: course.originalPrice,
@@ -314,6 +320,9 @@ router.get('/courses/:slug', async (request, response, next) => {
         slug: course.slug,
         title: course.title,
         authoredInApp: course.authoredInApp === true,
+        enrollable: publication && courseIsEnrolable({
+          slug: course.slug, publicationStatus: course.publicationStatus!, authoredInApp: course.authoredInApp === true,
+        }),
         category: course.category,
         level: course.level,
         duration: course.duration,

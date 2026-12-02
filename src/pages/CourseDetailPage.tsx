@@ -1,3 +1,5 @@
+import PublishedCourseStart from "../components/programme/PublishedCourseStart"
+
 /* A certificate for this course is issued when every lesson in it is complete. */
 import { useEffect, useState, type ReactNode } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
@@ -168,7 +170,6 @@ export function CourseDetailContent({ slug, preview = false }: { slug?: string; 
   }
 
   if (course.authoredInApp && !isAuthoredCourse(course.slug) && course.slug !== "python-programming") {
-    const enrollable = !catalog.offline
     return (
       <CoursePageShell preview={preview}>
         <div className="cat-page">
@@ -178,9 +179,7 @@ export function CourseDetailContent({ slug, preview = false }: { slug?: string; 
               <h1>{course.title}</h1>
               {course.desc && <p className="cat-lead">{course.desc}</p>}
               <p>{[course.category, course.level, course.duration, course.mode].filter(Boolean).join(" · ")}</p>
-              <button type="button" className="cat-btn cat-btn-primary" disabled={!enrollable} onClick={() => setEnrollOpen(true)}>
-                Review enrolment
-              </button>
+              <PublishedCourseStart course={course} confirmed={!catalog.offline} />
             </div>
           </section>
           <section className="cat-section" aria-labelledby="published-course-curriculum">
@@ -189,7 +188,6 @@ export function CourseDetailContent({ slug, preview = false }: { slug?: string; 
               <ModuleLane modules={catalogOutlineCards(course.curriculum)} />
             </div>
           </section>
-          {enrollOpen && <EnrollmentModal item={{ kind: "course", slug: course.slug, title: course.title, enrollable }} onClose={() => setEnrollOpen(false)} />}
         </div>
       </CoursePageShell>
     )

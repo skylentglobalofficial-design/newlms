@@ -237,30 +237,12 @@ type Message =
 
 type NewMessage = Message extends infer M ? (M extends { id: number } ? Omit<M, "id"> : never) : never
 
-const INVITE_KEY = "skylent-ai-invited"
-const COMPARED_KEY = "skylent-ai-compared-programmes"
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
-function readFlag(key: string): boolean {
-  try {
-    return window.sessionStorage.getItem(key) === "1"
-  } catch {
-    return false
-  }
-}
-function writeFlag(key: string) {
-  try {
-    window.sessionStorage.setItem(key, "1")
-  } catch {
-    /* storage unavailable: the invitation may show again, which is harmless */
-  }
-}
 
 export default function SiteAssistant() {
   const location = useLocation()
   const [open, setOpen] = useState(false)
   const [panelMode, setPanelMode] = useState<SkylentAiMode>("finder")
-  const [invite, setInvite] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [answers, setAnswers] = useState<Answers>({})
   const [finderDone, setFinderDone] = useState(false)
@@ -297,8 +279,6 @@ export default function SiteAssistant() {
 
   const openPanel = useCallback(
     (mode: SkylentAiMode = "chat") => {
-      setInvite(false)
-      writeFlag(INVITE_KEY)
       setPanelMode(mode)
       setOpen(true)
       if (mode === "finder" || messages.length === 0) startFinder()
@@ -331,27 +311,6 @@ export default function SiteAssistant() {
     return () => window.removeEventListener(SKYLENT_AI_OPEN_EVENT, onOpen)
   }, [openPanel])
 
-  // A second distinct detail page signals comparison. Route aliases count once.
-  useEffect(() => {
-    setInvite(false)
-    const match = location.pathname.match(/^\/(?:courses|programs|programmes)\/([a-z0-9-]+)\/?$/)
-    if (!match || readFlag(INVITE_KEY)) return
-    try {
-      const prior: unknown = JSON.parse(sessionStorage.getItem(COMPARED_KEY) ?? "[]")
-      const seen = new Set<string>(Array.isArray(prior) ? prior.filter(x => typeof x === "string") : [])
-      seen.add(match[1])
-      sessionStorage.setItem(COMPARED_KEY, JSON.stringify([...seen].slice(-8)))
-      if (seen.size < 2) return
-      const timer = window.setTimeout(() => {
-        if (!readFlag(INVITE_KEY)) setInvite(true)
-      }, 6000)
-      return () => clearTimeout(timer)
-    } catch { /* Browsing and manual help remain available without storage. */ }
-  }, [location.pathname])
-
-  // While the footer is on screen the invitation steps aside, so it never covers footer links.
-  // It is hidden, not dismissed: it comes back when the visitor scrolls up again.
-  const [footerInView, setFooterInView] = useState(false)
   const [clearOfContent, setClearOfContent] = useState(true)
   useLayoutEffect(() => {
     const launcher = launcherRef.current
@@ -410,14 +369,6 @@ export default function SiteAssistant() {
       observer?.disconnect()
     }
   }, [location.pathname, open])
-  useEffect(() => {
-    const footer = document.querySelector("footer")
-    if (!footer || typeof IntersectionObserver === "undefined") return
-    const observer = new IntersectionObserver(([entry]) => setFooterInView(entry.isIntersecting))
-    observer.observe(footer)
-    return () => observer.disconnect()
-  }, [location.pathname])
-
   useEffect(() => () => requestRef.current?.abort(), [])
 
   useEffect(() => {
@@ -457,11 +408,6 @@ export default function SiteAssistant() {
       panelRef.current.querySelector<HTMLElement>(".sia-close")?.focus()
     }
   }, [open, siteOff])
-
-  function dismissInvite() {
-    setInvite(false)
-    writeFlag(INVITE_KEY)
-  }
 
   function choose(step: Step, value: string) {
     const next = { ...answers, [step.key]: value } as Answers
@@ -578,21 +524,6 @@ export default function SiteAssistant() {
 
   return (
     <div className="sia">
-      {invite && !open && !footerInView && clearOfContent ? (
-        <div className="sia-invite" role="status">
-          <button type="button" className="sia-invite__close" onClick={dismissInvite} aria-label="Dismiss">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-          <p className="sia-invite__text">Comparing programmes? SkyAI can help you choose.</p>
-          <button type="button" className="sia-invite__go" onClick={() => openPanel("chat")}>
-            Help me choose
-            <ArrowRight />
-          </button>
-        </div>
-      ) : null}
-
       <button
         ref={launcherRef}
         type="button"

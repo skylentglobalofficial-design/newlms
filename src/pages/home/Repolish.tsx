@@ -14,10 +14,11 @@ import { Reveal } from "@/components/skylent/Reveal"
 import { SkylentBot } from "@/components/skylent/SiteAssistant"
 import { HARBOR, NORTHWIND, NORTHWIND_CATEGORY_SQL_EXCERPT, authoredProgrammeContent, rupees, type AuthoredProgrammeContent } from "@/components/programme/programme-content"
 import { programmeTruth } from "@/components/programme/programme-truth"
-import { AVAILABILITY_UNKNOWN, homepageProgrammeLead, publicCatalogueState, publicCatalogueStatus } from "@/lib/catalogue-availability"
+import { AVAILABILITY_UNKNOWN, publicCatalogueState, publicCatalogueStatus } from "@/lib/catalogue-availability"
 import { catalogueProgrammeIsOpen, isPublicProgrammeIndexRow } from "@/lib/programme-catalogue"
 import { programmeDiscoveryFor } from "@/lib/programme-discovery"
-import type { CatalogProgramSummary } from "@/lib/catalog-api"
+import type { CatalogCourseSummary, CatalogProgramSummary } from "@/lib/catalog-api"
+import { programmeSubject, standalonePublishedCourses } from "@/lib/learner-discovery"
 import { deliveryModeLabel } from "@/lib/degrees"
 import { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
 import { courseFacts } from "./course-facts"
@@ -55,7 +56,7 @@ function OfferingIcon({ type }: { type: string }) {
 const HERO_H1_L1 = "Master real skills."
 const HERO_H1_L2 = "Prove your work."
 
-export function HomeHero() {
+export function HomeHero({ subjects }: { subjects: readonly string[] }) {
   return (
     <section aria-labelledby="hx-hero-title" className="hx-product-hero">
       <div className="sky-container hx-product-hero__grid">
@@ -63,27 +64,24 @@ export function HomeHero() {
           <h1 id="hx-hero-title">
             {HERO_H1_L1} <span>{HERO_H1_L2}</span>
           </h1>
-          <p className="hx-product-hero__lead">
-            Skylent helps colleges turn classroom learning into work students can submit, faculty can review, and departments can track. Individual learners can enrol in project-based courses.
-          </p>
-          <div className="hx-product-hero__actions">
-            <Link className="sk-btn sk-btn-primary" to="/institutions">Explore the Campus Lab Pack</Link>
-            <Link className="sk-btn sk-btn-secondary" to="/courses">Explore courses</Link>
-          </div>
+          <p className="hx-product-hero__lead">Learn through practical tasks and build work you can show.</p>
         </div>
-        <div className="hx-product-hero__preview" aria-labelledby="hx-product-preview-title">
-          <div className="hx-product-hero__preview-top">
-            <strong>For colleges</strong>
-            <span>Proposed four-week SQL pilot</span>
-          </div>
-          <div className="hx-product-hero__preview-body">
-            <h2 id="hx-product-preview-title">What your department can pilot</h2>
-            <ol>
-              <li>Students submit a SQL analysis and a short recommendation.</li>
-              <li>Faculty review the submissions against an agreed rubric.</li>
-              <li>The department receives a summary of submissions and reviews.</li>
-            </ol>
-          </div>
+        <div className="hx-discovery">
+          <form action="/courses" className="hx-discovery__search">
+            <label htmlFor="home-course-search">Find a course</label>
+            <div>
+              <input type="search" id="home-course-search" name="q" placeholder="Search by skill or course" />
+              <button className="sk-btn sk-btn-primary" type="submit">Search</button>
+            </div>
+          </form>
+          {subjects.length > 0 && (
+            <ul className="hx-discovery__subjects" aria-label="Browse subjects">
+              {subjects.slice(0, 6).map(subject => (
+                <li key={subject}><Link to={`/courses?${new URLSearchParams({ subject })}`}>{subject}</Link></li>
+              ))}
+            </ul>
+          )}
+          <Link to="/courses" className="hx-more">Browse all courses</Link>
         </div>
       </div>
     </section>
@@ -618,16 +616,36 @@ export function InsideProgramme() {
 
 /* ── Programmes ───────────────────────────────────────────────────────── */
 
-type HomeRow = { program: CatalogProgramSummary; title: string; line: string; open: boolean }
+type HomeRow = {
+  key: string
+  slug: string
+  href: string
+  title: string
+  subject: string
+  line: string
+  type: "Skill course" | "Programme"
+  open: boolean
+}
 
-function homeRows(programmes: CatalogProgramSummary[]): HomeRow[] {
-  return programmes.filter(isPublicProgrammeIndexRow).map((program) => {
-    const truth = programmeTruth(program)
-    const open = catalogueProgrammeIsOpen(program) && truth.state === "live"
+export function homeRows(programmes: CatalogProgramSummary[], courses: CatalogCourseSummary[]): HomeRow[] {
+  const publicProgrammes = programmes.filter(isPublicProgrammeIndexRow)
+  const rows: HomeRow[] = publicProgrammes.map(program => {
+    const open = catalogueProgrammeIsOpen(program) && programmeTruth(program).state === "live"
     const content = open ? authoredProgrammeContent(program.slug) : null
     const discovery = open ? programmeDiscoveryFor(program.slug) : null
-    return { program, open, title: discovery?.courseTitle || program.name, line: content?.cardLine ?? "" }
+    return {
+      key: `program:${program.slug}`, slug: program.slug, href: `/courses/${program.slug}`,
+      open, title: discovery?.courseTitle || program.name, line: content?.cardLine || program.desc,
+      subject: programmeSubject(program, courses),
+      type: program.programType.toUpperCase() === "CERTIFICATE" ? "Skill course" : "Programme",
+    }
   })
+  const standalone = standalonePublishedCourses(publicProgrammes, courses).map((course): HomeRow => ({
+    key: `course:${course.slug}`, slug: course.slug, href: `/course/${course.slug}`, title: course.title,
+    open: course.enrollable === true, line: course.outcome || course.description || "",
+    subject: course.category, type: "Skill course",
+  }))
+  return [...standalone, ...rows].sort((a, b) => Number(b.open) - Number(a.open))
 }
 
 function ProgrammeArtefact({ artefact }: { artefact: AuthoredProgrammeContent["artefact"] }) {
@@ -671,107 +689,56 @@ function ProgrammeArtefact({ artefact }: { artefact: AuthoredProgrammeContent["a
   )
 }
 
-const FOCUS_SLUGS = ["data-analytics-pro", "product-management"] as const
-const FOCUS_FACE: Record<string, { title: string; image: string; width: number; height: number; line: string }> = {
-  "data-analytics-pro": {
-    title: "Data Analytics",
-    image: photoAnalytics,
-    width: 800,
-    height: 530,
-    line: "Analyse Northwind sales and defend a revenue recommendation in your capstone.",
-  },
-  "product-management": {
-    title: "Product Management",
-    image: photoProduct,
-    width: 800,
-    height: 534,
-    line: "Investigate a support backlog and write a prioritised product specification.",
-  },
+const COURSE_ARTWORK: Record<string, { src: string; width: number; height: number }> = {
+  "data-analytics-pro": { src: photoAnalytics, width: 800, height: 530 },
+  "product-management": { src: photoProduct, width: 800, height: 534 },
 }
 
-function ProgrammeGroup({ rows, confirmed }: { rows: HomeRow[]; confirmed: boolean }) {
-  if (!rows.length) return null
-  return (
-    <div className="hx-focus-group">
-      <ul className="hx-focus" aria-label="Featured career tracks">
-        {rows.map((row) => {
-          const face = FOCUS_FACE[row.program.slug]
-          const state = publicCatalogueState(confirmed, row.open)
-          const open = state === "open"
-          const status = state === "unknown" ? STATUS_NOT_CONFIRMED : publicCatalogueStatus(state)
-          return (
-            <li key={row.program.slug}>
-              <Link to={`/courses/${row.program.slug}`} className={open ? "hx-focus__card is-open" : "hx-focus__card is-soon"} data-clear-launcher>
-                <span className="hx-focus__media">
-                  {face ? <img src={face.image} alt="" width={face.width} height={face.height} loading="lazy" decoding="async" /> : null}
-                </span>
-                <span className="hx-focus__body">
-                  <span className={open ? "hx-focus__status is-open" : "hx-focus__status"}>{status}</span>
-                  <span className="hx-focus__title">{face?.title || row.title}</span>
-                  <span className="hx-focus__line">{face?.line || row.line || "A catalogue direction. A full taught pathway is not open yet."}</span>
-                  <span className="hx-focus__go">
-                    View programme
-                    <ArrowRight />
-                  </span>
-                </span>
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
-}
-
-export function HomeProgrammes({ programmes, loading, confirmed, onRetry }: { programmes: CatalogProgramSummary[]; loading: boolean; confirmed: boolean; onRetry?: () => void }) {
-  const rows = homeRows(programmes).filter((row) => FOCUS_SLUGS.includes(row.program.slug as (typeof FOCUS_SLUGS)[number]))
-  const ordered = [...rows].sort((a, b) => FOCUS_SLUGS.indexOf(a.program.slug as (typeof FOCUS_SLUGS)[number]) - FOCUS_SLUGS.indexOf(b.program.slug as (typeof FOCUS_SLUGS)[number]))
-  const dataAnalyticsOpen = ordered.some((row) => row.program.slug === "data-analytics-pro" && row.open)
-  const productManagementOpen = ordered.some((row) => row.program.slug === "product-management" && row.open)
-  const bothFeaturedProgrammesOpen = confirmed && dataAnalyticsOpen && productManagementOpen
+export function HomeProgrammes({ rows, loading, confirmed, onRetry }: {
+  rows: HomeRow[]
+  loading: boolean
+  confirmed: boolean
+  onRetry: () => void
+}) {
+  const openCount = rows.filter(row => row.open).length
   return (
     <section id="programmes" className="hx-programmes" aria-labelledby="hx-programmes-title">
       <div className="sky-container">
-        <Reveal className="hx-head" stagger>
-          <div data-reveal-group>
-            <h2 id="hx-programmes-title" className="hx-h2">Choose a career track</h2>
-            {loading || confirmed ? (
-              <p className="hx-programmes__lead">
-                {bothFeaturedProgrammesOpen ? "Two programmes are open to start." : homepageProgrammeLead(loading, confirmed)}
-              </p>
-            ) : null}
+        <div className="hx-head">
+          <div>
+            <h2 id="hx-programmes-title" className="hx-h2">Explore the catalogue</h2>
+            {confirmed && <p className="hx-programmes__lead">{rows.length} listed · {openCount} open for enrolment</p>}
           </div>
           <Link className="hx-more" to="/courses">Browse all courses</Link>
-        </Reveal>
-        {loading ? (
-          <div className="hx-prog-grid" aria-busy="true" aria-label="Loading programmes">
-            {[0, 1].map((i) => (
-              <div key={i} className="hx-prog hx-prog--skel" aria-hidden="true">
-                <span className="sky-skeleton" style={{ width: 120 }} />
-                <span className="sky-skeleton" style={{ width: "70%", height: 22 }} />
-                <span className="sky-skeleton" style={{ width: "90%" }} />
-              </div>
-            ))}
-          </div>
-        ) : (
+        </div>
+        {loading ? <p role="status">Checking the catalogue…</p> : (
           <>
-            {confirmed ? null : (
+            {!confirmed && (
               <p className="hx-prog-note" role="status">
-                <strong>{STATUS_NOT_CONFIRMED}.</strong> {AVAILABILITY_UNKNOWN}{" "}
-                {onRetry ? (
-                  <>
-                    <button type="button" onClick={onRetry}>Try again</button>
-                    {" · "}
-                  </>
-                ) : null}
-                <Link to="/courses">See programmes</Link>
+                <strong>{STATUS_NOT_CONFIRMED}.</strong> {AVAILABILITY_UNKNOWN} <button type="button" onClick={onRetry}>Try again</button>
               </p>
             )}
-            {ordered.length ? (
-              <ProgrammeGroup rows={ordered} confirmed={confirmed} />
-            ) : (
-              <p className="hx-prog-note">Browse the catalogue for available courses.</p>
-            )}
+            <ul className="hx-focus" aria-label="Courses and programmes">
+              {rows.slice(0, 6).map(row => {
+                const artwork = COURSE_ARTWORK[row.slug]
+                const state = publicCatalogueState(confirmed, row.open)
+                return (
+                  <li key={row.key}>
+                    <Link to={row.href} className="hx-focus__card" data-clear-launcher>
+                      {artwork && <span className="hx-focus__media">
+                        <img src={artwork.src} alt="" width={artwork.width} height={artwork.height} loading="lazy" decoding="async" />
+                      </span>}
+                      <span className="hx-focus__body">
+                        <span className="hx-focus__status">{row.type} · {publicCatalogueStatus(state)}</span>
+                        <span className="hx-focus__title">{row.title}</span>
+                        {row.line && <span className="hx-focus__line">{row.line}</span>}
+                        <span className="hx-focus__go">View details <ArrowRight /></span>
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
           </>
         )}
       </div>

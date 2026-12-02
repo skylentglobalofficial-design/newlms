@@ -56,5 +56,5 @@ export async function fulfillCatalogEnrollment(
 
 /** Where a learner goes to accept the terms and enrol when that was not done before signing in. */
 export function cataloguePathForTarget(target: CatalogEnrollTarget): string {
-  return target.kind === "course" ? `/courses/${target.slug}` : `/programmes/${target.slug}`
+  return target.kind === "course" ? `/course/${target.slug}` : `/programmes/${target.slug}`
 }
