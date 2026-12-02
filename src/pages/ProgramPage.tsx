@@ -8,7 +8,7 @@ import CatalogueNotice, { STATUS_NOT_CONFIRMED } from "../components/programme/C
 import { authoredProgrammeContent } from "../components/programme/programme-content"
 import { programmeTruth } from "../components/programme/programme-truth"
 import { programs } from "../data"
-import { lowestProgramPrice, type CatalogEnrollmentStatus } from "../lib/catalog-api"
+import { type CatalogEnrollmentStatus } from "../lib/catalog-api"
 import { programmeAfterEnrolCopy, programmePublicView, type LinkedLearning } from "../lib/catalog-maturity"
 import { useCatalogProgram } from "../hooks/useCatalog"
 
@@ -168,7 +168,6 @@ export default function ProgramPage() {
             kind: "program",
             slug: program.slug,
             title: program.name,
-            price: lowestProgramPrice(program) ?? 0,
             enrollmentStatus: program.enrollmentStatus ?? undefined,
             enrollable,
             linkedCourseSlugs: program.linkedCourseSlugs,

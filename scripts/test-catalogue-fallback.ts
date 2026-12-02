@@ -89,6 +89,16 @@ check(/confirmed && courseUnconfirmed \? \(\s*<CatalogueNotice/.test(files.templ
 check(/const canEnrol = confirmed && truth\.enrollable/.test(files.listing), "Listing enrol gated on confirmed")
 check(/const enrollable = authored && confirmed/.test(files.courseDetail), "Course enrol gated on confirmed")
 
+// The public and signed-in enrolment entries use the server offer for purchase.
+const shared = read("src/components/shared.tsx")
+const transition = shared.slice(shared.indexOf("function handleBuyPlan("), shared.indexOf("  return (", shared.indexOf("function handleBuyPlan(")))
+check(
+  /new URLSearchParams\(\{\s*kind: item.kind,\s*slug: item.slug,\s*\}\)/.test(transition),
+  "Enrolment opens checkout with only the target identity",
+)
+const studentDashboard = read("src/pages/DashboardStudentPage.tsx")
+check(studentDashboard.includes("<EnrollmentModal") && !studentDashboard.includes("/checkout?"), "Dashboard uses the same server-backed enrolment dialog")
+
 // 5. Restored disclaimers, description and sub-navigation.
 check(/A certificate for this course is issued when every lesson in it is complete\./.test(files.courseDetail), "Course page keeps the certificate disclaimer")
 check(/Payment is not collected/.test(files.courseDetail), "Course page keeps the payment disclaimer")

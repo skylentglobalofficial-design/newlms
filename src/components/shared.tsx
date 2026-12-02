@@ -95,7 +95,6 @@ export type CatalogEnrollItem = {
   kind: 'course' | 'program'
   slug: string
   title: string
-  price: number
   enrollmentStatus?: CatalogEnrollmentStatus
   enrollable: boolean
   linkedCourseSlugs?: string[]
@@ -166,11 +165,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
     const params = new URLSearchParams({
       kind: item.kind,
       slug: item.slug,
-      tier: tierId,
     })
-    if (item.price > 0) {
-      params.set("price", String(item.price))
-    }
     navigate(`/checkout?${params.toString()}`)
   }
 

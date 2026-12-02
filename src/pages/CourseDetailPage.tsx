@@ -709,7 +709,6 @@ export default function CourseDetailPage() {
             kind: "course",
             slug: course.slug,
             title: course.title,
-            price: course.price,
             enrollable,
           }}
           onClose={() =>setEnrollOpen(false)}

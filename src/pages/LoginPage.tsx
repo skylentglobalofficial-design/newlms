@@ -81,7 +81,10 @@ function mergeRedirectState(
   locationState: LoginRedirectState | null,
   searchParams: URLSearchParams,
 ): LoginRedirectState | null {
-  if (searchParams.get('oauth') !== 'success') return locationState
+  if (searchParams.get('oauth') !== 'success') {
+    const checkoutReturn = sanitizeReturnTo(searchParams.get('returnTo'))
+    return locationState ?? (checkoutReturn?.startsWith('/checkout?') ? { returnTo: checkoutReturn } : null)
+  }
   const oauthState = readOAuthRedirectState(searchParams)
   return {
     returnTo: oauthState?.returnTo ?? locationState?.returnTo,
@@ -134,7 +137,10 @@ export default function LoginPage() {
   const [googleAvailable, setGoogleAvailable] = useState<boolean | null>(null)
   const [oauthHandled, setOauthHandled] = useState(false)
 
-  const redirectState = (location.state ?? null) as LoginRedirectState | null
+  const redirectState = mergeRedirectState(
+    (location.state ?? null) as LoginRedirectState | null,
+    new URLSearchParams(location.search),
+  )
 
   // Live 30s countdown timer for OTP resend
   useEffect(() => {
