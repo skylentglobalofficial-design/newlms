@@ -12,6 +12,7 @@ export type SchemaCapabilities = {
   assignmentGrading: boolean
   quizExplanations: boolean
   skylentCertificates: boolean
+  programmeCertificates: boolean
   events: boolean
   degrees: boolean
   jobApplicationSharing: boolean
@@ -97,6 +98,7 @@ export function capabilitiesFromColumns(
     assignmentGrading: REQUIRED.assignmentGrading.columns.every((column) => has("AssignmentProgress", column)),
     quizExplanations: has("QuizQuestion", "explanation"),
     skylentCertificates: has("SkylentCertificate", "id"),
+    programmeCertificates: has("ProgrammeCertificate", "id"),
     events: has("Event", "id"),
     degrees: has("Degree", "id"),
     jobApplicationSharing: has("JobApplication", "sharedWithEmployer"),
@@ -151,6 +153,7 @@ export async function readSchemaCapabilities(): Promise<SchemaCapabilities> {
               'assignmentprogress',
               'quizquestion',
               'skylentcertificate',
+              'programmecertificate',
               'event',
               'degree',
               'jobapplication',

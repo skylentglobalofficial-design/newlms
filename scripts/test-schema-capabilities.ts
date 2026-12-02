@@ -39,7 +39,7 @@ assert(legacy.assignmentGrading === false, "missing grading columns stay off")
 assert(legacy.quizExplanations === false, "missing explanations stay off")
 assert(legacy.events === false, "missing Event table stays off")
 assert(legacy.degrees === false, "missing Degree table stays off")
-assert(legacy.skylentCertificates === false, "missing certificate table stays off")
+assert(!legacy.skylentCertificates && !legacy.programmeCertificates, "missing certificate tables stay off")
 assert(legacy.jobApplicationSharing === false, "missing share column stays off")
 assert(legacy.practiceWorkspaces === false, "missing practice tables stay off")
 assert(legacy.policyAcceptance === false, "missing policy table stays off")
@@ -69,6 +69,7 @@ const current = capabilitiesFromColumns([
   { table_name: "Event", column_name: "id" },
   { table_name: "Degree", column_name: "id" },
   { table_name: "SkylentCertificate", column_name: "id" },
+  { table_name: "ProgrammeCertificate", column_name: "id" },
   { table_name: "JobApplication", column_name: "sharedWithEmployer" },
   { table_name: "PracticeWorkspace", column_name: "id" },
   { table_name: "PracticeWorkspaceRevision", column_name: "id" },

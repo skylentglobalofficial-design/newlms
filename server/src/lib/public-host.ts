@@ -45,8 +45,14 @@ export function injectCanonicalLink(html: string, pathname: string): string {
   return html.replace("</head>", `    ${tag}\n  </head>`)
 }
 
-const PUBLIC_PAGE_META: Record<string, { title: string; desc: string }> = {
-  "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting." },
+const SHARE_IMAGES = {
+  workspace: { path: "/images/home-hero-workspace.jpg", width: 1400, height: 933, alt: "Skylent learning workspace" },
+  study: { path: "/images/home-workflow-study.jpg", width: 1800, height: 1200, alt: "Students working together" },
+}
+
+const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: keyof typeof SHARE_IMAGES }> = {
+  "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
+  "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting.", image: "study" },
   "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },
   "/courses/data-analytics-pro": { title: "Data Analytics · Skylent", desc: "Explore the SQL and spreadsheet curriculum and investigate sales in the Northwind practice lab." },
   "/courses/product-management": { title: "Product Management · Skylent", desc: "Explore the product curriculum, practise prioritisation and build a product specification." },
@@ -64,20 +70,22 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
   let ogDesc =
     "Self-paced courses in Data Analytics, Python, Product Management, Data Science, Generative AI, and Full-Stack Web — with browser labs, graded projects, verifiable certificates, and Career OS."
 
-  const page = PUBLIC_PAGE_META[pathname.replace(/\/$/, "")]
+  const route = new URL(cleanUrl).pathname.replace(/\/$/, "")
+  const page = PUBLIC_PAGE_META[route]
+  const image = SHARE_IMAGES[page?.image ?? "workspace"]
   if (page) {
     ogTitle = page.title
     ogDesc = page.desc
-  } else if (pathname === "/verify" || pathname.startsWith("/verify/")) {
+  } else if (route === "/verify" || route.startsWith("/verify/")) {
     ogTitle = "Verify a Skylent certificate"
     ogDesc = "Check an issued certificate and view any assessed evidence available on its record."
-  } else if (pathname === "/events" || pathname === "/workshops" || pathname.startsWith("/events/")) {
+  } else if (route === "/events" || route === "/workshops" || route.startsWith("/events/")) {
     ogTitle = "Workshops and Events · Skylent"
     ogDesc = "See the published schedule, price and registration availability for Skylent workshops."
-  } else if (pathname.startsWith("/programmes") || pathname.startsWith("/courses")) {
+  } else if (route === "/courses" || route.startsWith("/courses/")) {
     ogTitle = "Courses and Career Tracks · Skylent"
     ogDesc = "Compare the published learning paths, see enrolment availability and try the browser SQL lab."
-  } else if (pathname.startsWith("/career-os")) {
+  } else if (route.startsWith("/career-os")) {
     ogTitle = "Skylent Career OS — Verified Portfolio & Role Skill-Gap Matcher"
     ogDesc =
       "Unite your graded projects, verifiable certificates, and role skill-gap match in one recruiter-ready profile."
@@ -86,11 +94,12 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
   const escTitle = ogTitle.replace(/"/g, "&quot;")
   const escDesc = ogDesc.replace(/"/g, "&quot;")
 
-  // Strip any existing og:title, og:description, og:url, twitter:title, twitter:description, og:site_name, og:type, twitter:card first
+  // Replace the static tags so crawlers see a single preview per route.
   const cleaned = html
-    .replace(/\s*<meta\s+property="og:(?:title|description|url|site_name|type)"[\s\S]*?\/?>/gi, "")
+    .replace(/<title>[^<]*<\/title>/i, `<title>${escTitle}</title>`)
+    .replace(/\s*<meta\s+property="og:(?:title|description|url|site_name|type|image(?::(?:width|height|alt))?)"[\s\S]*?\/?>/gi, "")
     .replace(/\s*<meta\s+name="description"[\s\S]*?\/?>/gi, "")
-    .replace(/\s*<meta\s+name="twitter:(?:title|description|card)"[\s\S]*?\/?>/gi, "")
+    .replace(/\s*<meta\s+name="twitter:(?:title|description|card|image)"[\s\S]*?\/?>/gi, "")
 
   const metaBlock = [
     `<meta name="description" content="${escDesc}">`,
@@ -99,9 +108,14 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
     `<meta property="og:title" content="${escTitle}">`,
     `<meta property="og:description" content="${escDesc}">`,
     `<meta property="og:url" content="${cleanUrl}">`,
+    `<meta property="og:image" content="${CANONICAL_ORIGIN}${image.path}">`,
+    `<meta property="og:image:width" content="${image.width}">`,
+    `<meta property="og:image:height" content="${image.height}">`,
+    `<meta property="og:image:alt" content="${image.alt}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escTitle}">`,
     `<meta name="twitter:description" content="${escDesc}">`,
+    `<meta name="twitter:image" content="${CANONICAL_ORIGIN}${image.path}">`,
   ].join("\n    ")
 
   return cleaned.replace("</head>", `    ${metaBlock}\n  </head>`)

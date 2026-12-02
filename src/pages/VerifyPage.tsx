@@ -47,12 +47,14 @@ function formatIssued(iso: string): string {
 
 
 function VisualDiplomaPreview({
+  credentialLevel,
   learnerName,
   courseTitle,
   code,
   issuedAt,
   evidenceSummary,
 }: {
+  credentialLevel?: ValidRecord["credentialLevel"]
   learnerName: string
   courseTitle: string
   code: string
@@ -65,7 +67,7 @@ function VisualDiplomaPreview({
         <div className="vfy-diploma__top">
           <div>
             <span className="vfy-diploma__brand">SKYLENT GLOBAL PVT. LTD.</span>
-            <span className="vfy-diploma__sub">Execution &amp; Proof-of-Work Credential</span>
+            <span className="vfy-diploma__sub">{credentialLevel === "programme" ? "Programme completion certificate" : "Course completion certificate"}</span>
           </div>
           <span className="vfy-diploma__seal">✓ VERIFIED CREDENTIAL</span>
         </div>
@@ -73,12 +75,12 @@ function VisualDiplomaPreview({
           <p className="vfy-diploma__certifies">This certifies that</p>
           <h3 className="vfy-diploma__name">{learnerName}</h3>
           <p className="vfy-diploma__completed">
-            has completed all modules, browser lab evaluations, and the graded capstone defense for
+            has completed
           </p>
           <p className="vfy-diploma__course">{courseTitle}</p>
           {evidenceSummary ? (
             <p className="vfy-diploma__evidence">
-              <strong>Verified Capstone Artifact:</strong> {evidenceSummary}
+              <strong>Assessment evidence</strong> {evidenceSummary}
             </p>
           ) : null}
         </div>
@@ -88,8 +90,8 @@ function VisualDiplomaPreview({
             <strong className="vfy-diploma__meta-v sky-mono">{code}</strong>
           </div>
           <div>
-            <span className="vfy-diploma__meta-k">Evaluation Standing</span>
-            <strong className="vfy-diploma__meta-v">Rubric Passed (100% Modules)</strong>
+            <span className="vfy-diploma__meta-k">Status</span>
+            <strong className="vfy-diploma__meta-v">Completion verified</strong>
           </div>
           <div>
             <span className="vfy-diploma__meta-k">Issued</span>
@@ -198,7 +200,7 @@ export default function VerifyPage() {
             </form>
 
             <p className="vfy-what">
-              An issued certificate confirms course completion. Assessed work appears when the verified record contains shareable evidence.
+              An issued certificate confirms course or programme completion. Assessed work appears when the verified record contains shareable evidence.
             </p>
           </div>
 
@@ -226,10 +228,11 @@ export default function VerifyPage() {
             {check.kind === "valid" ? (
               <section className="sky-panel-proof vfy-record" aria-labelledby="vfy-record-title">
                 <div className="vfy-record__head">
-                  <h2 id="vfy-record-title">Valid certificate<span className="hx-sr" style={{ display: "none" }}>Verified Proof-of-Work Dossier</span></h2>
+                  <h2 id="vfy-record-title">Valid certificate</h2>
                   <span className="sky-label">Record held by Skylent</span>
                 </div>
                 <VisualDiplomaPreview
+                  credentialLevel={check.record.credentialLevel}
                   learnerName={check.record.learnerName}
                   courseTitle={check.record.courseTitle}
                   code={check.record.code}
@@ -246,7 +249,7 @@ export default function VerifyPage() {
                     <dd className="sky-spec__value">{check.record.learnerName}</dd>
                   </div>
                   <div className="sky-spec__row">
-                    <dt className="sky-spec__label">Course</dt>
+                    <dt className="sky-spec__label">{check.record.credentialLevel === "programme" ? "Programme" : "Course"}</dt>
                     <dd className="sky-spec__value">{check.record.courseTitle}</dd>
                   </div>
                   <div className="sky-spec__row">
@@ -262,8 +265,8 @@ export default function VerifyPage() {
                     <dd className="sky-spec__value">{check.record.verificationStandard ?? check.record.credentialStandard ?? "Skylent Verified Skill & Completion Record v1"}</dd>
                   </div>
                   <div className="sky-spec__row">
-                    <dt className="sky-spec__label">Verified evidence</dt>
-                    <dd className="sky-spec__value">{check.record.evidenceSummary ?? "This record confirms course completion. No assessment evidence is attached."}</dd>
+                    <dt className="sky-spec__label">Assessment evidence</dt>
+                    <dd className="sky-spec__value">{check.record.evidenceSummary ?? "No assessment evidence is attached to this certificate."}</dd>
                   </div>
                 </dl>
 

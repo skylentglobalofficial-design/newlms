@@ -4,7 +4,7 @@ import {
   resolveGoogleRedirectUri,
 } from "../server/src/lib/oauth-redirect.ts"
 import { oauthErrorRedirect, oauthSuccessRedirect, sanitizeReturnTo as sanitizeServerReturnTo } from "../server/src/lib/safe-redirect.ts"
-import { apexRedirectLocation, canonicalUrlForPath, injectCanonicalLink } from "../server/src/lib/public-host.ts"
+import { apexRedirectLocation, canonicalUrlForPath, injectCanonicalLink, injectOpenGraphMeta } from "../server/src/lib/public-host.ts"
 import { sanitizeReturnTo } from "../src/lib/safe-return.ts"
 import { readFileSync } from "node:fs"
 
@@ -166,6 +166,17 @@ try {
   assert(withCanonical.includes('<link rel="canonical" href="https://skylent.live/courses/sql">'), "HTML gains one canonical link")
   const replaced = injectCanonicalLink(withCanonical, "/")
   assert(replaced.includes('href="https://skylent.live/"') && !replaced.includes("/courses/sql"), "a later canonical replaces the first")
+  const indexHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8")
+  const institution = injectOpenGraphMeta(indexHtml, "/institutions")
+  assert(institution.includes("<title>Campus Lab Pack for Colleges · Skylent</title>"), "College share metadata names the actual page")
+  assert((institution.match(/property="og:image"/g) ?? []).length === 1, "Share metadata has one main image")
+  assert(institution.includes('content="https://skylent.live/images/home-workflow-study.jpg"'), "College metadata uses a shipped JPEG")
+  const alias = injectOpenGraphMeta(indexHtml, "/programmes/data-analytics-pro/")
+  assert(alias.includes("<title>Data Analytics · Skylent</title>"), "Programme aliases use the matching course share title")
+  for (const photo of ["home-workflow-study.jpg", "home-hero-workspace.jpg"]) {
+    const image = readFileSync(new URL(`../public/images/${photo}`, import.meta.url))
+    assert(image[0] === 0xff && image[1] === 0xd8, `Share asset ${photo} must be a JPEG`)
+  }
   const serverIndex = readFileSync(new URL("../server/src/index.ts", import.meta.url), "utf8")
   assert(serverIndex.includes("apexRedirectLocation") && serverIndex.includes("injectCanonicalLink"), "the server applies the host rules")
 

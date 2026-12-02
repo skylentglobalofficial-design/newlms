@@ -77,7 +77,7 @@ const { key, txnid, amount, productinfo, firstname } = checkout.params
 assert.equal(key, merchantKey)
 assert.equal(amount, "1499.00")
 
-async function gatewayResponse(status: "failure" | "success") {
+async function gatewayResponse(status: "failure" | "pending" | "success") {
   // Simulate the sandbox provider's signed return without posting to PayU or charging money.
   const hash = createHash("sha512")
     .update([fixtureSalt, status, ...Array<string>(10).fill(""), email, firstname, productinfo, amount, txnid, key].join("|"))
@@ -88,6 +88,10 @@ async function gatewayResponse(status: "failure" | "success") {
 const cancelled = await gatewayResponse("failure")
 assert.equal(cancelled.status, 303)
 assert.match(cancelled.headers.get("location") ?? "", /payment=cancelled/)
+const pending = await gatewayResponse("pending")
+assert.equal(pending.status, 303)
+assert.match(pending.headers.get("location") ?? "", /payment=pending&reference=SKL/)
+assert.equal((await sessionRequest("/lms/programs/data-analytics-pro")).status, 403, "A pending return cannot grant LMS access")
 const success = await gatewayResponse("success")
 assert.equal(success.status, 303)
 assert.match(success.headers.get("location") ?? "", /^\/learn\/data-analytics\?enrolled=true/)

@@ -78,6 +78,7 @@ async function main() {
     const valid = await get("skl-2026-da-bbbbbb")
     assert(valid.status === 200 && (valid.body.data as { valid?: boolean })?.valid === true, `valid should be 200, got ${valid.status}`)
     assert(!("proofOfWork" in (valid.body.data as object)), "A completion certificate must not publish private projects or imply assessed skills")
+    assert(!("evidenceSummary" in (valid.body.data as object)), "A completion certificate has no assessment summary")
     assert(seen === "SKL-2026-DA-BBBBBB", "the code should be normalised to upper case")
 
     console.log("5. A failed lookup is 503 JSON, never 404 and never an unhandled 500")
