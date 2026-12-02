@@ -808,9 +808,9 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   )
   assert(
     repolishUpdated.includes("Master real skills.") &&
-      repolishUpdated.includes('to="/labs/northwind?task=returns">Try the SQL lab</Link>') &&
+      repolishUpdated.includes('to="/institutions">Explore the Campus Lab Pack</Link>') &&
       repolishUpdated.includes('to="/path">Help me choose</Link>'),
-    "Homepage keeps the Skylent headline and links to the working guest lab and path finder",
+    "Homepage keeps the Skylent headline and links to the college offer and path finder",
   )
   assert(
     eduUpdated.includes("University &amp; Institutional Pathways") &&
@@ -947,7 +947,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     "Public and catalogue surfaces must expose the featured tracks, case, and campus links",
   )
 
-  console.log("22. Phases P11-P15 Verification: Zero-Login Homepage Tryout, 90-Sec Skill Diagnostic, Exemplar Dossiers & LinkedIn Share, Daily Execution Streak Heatmap, and Hinglish Socratic AI Mode")
+  console.log("22. Phases P11-P15 Verification: Zero-login course and campus lab access, 90-Sec Skill Diagnostic, Exemplar Dossiers & LinkedIn Share, Daily Execution Streak Heatmap, and Hinglish Socratic AI Mode")
   const { SKILL_DIAGNOSTIC_QUESTIONS, evaluateSkillDiagnostic } = await import("../src/lib/path/skillDiagnostic.ts")
   assert(SKILL_DIAGNOSTIC_QUESTIONS.length === 3, "SKILL_DIAGNOSTIC_QUESTIONS must contain 3 scenario diagnostic checks")
   const perfectDiag = evaluateSkillDiagnostic({
@@ -1022,20 +1022,20 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     "groundedAnswer must return a Socratic Hinglish First-Principles Intuition response without leaking answers",
   )
 
-  const homePageP11 = readFileSync(resolve(process.cwd(), "src/pages/HomePage.tsx"), "utf8")
-  const repolishP11 = readFileSync(resolve(process.cwd(), "src/pages/home/Repolish.tsx"), "utf8")
+  const institutionsP11 = readFileSync(resolve(process.cwd(), "src/pages/InstitutionsPage.tsx"), "utf8")
+  const programmeP11 = readFileSync(resolve(process.cwd(), "src/components/programme/ProfessionalProgrammeTemplate.tsx"), "utf8")
   const pathPageP12 = readFileSync(resolve(process.cwd(), "src/pages/path/PathPage.tsx"), "utf8")
   const verifyPageP13 = readFileSync(resolve(process.cwd(), "src/pages/VerifyPage.tsx"), "utf8")
   const studentPageP14 = readFileSync(resolve(process.cwd(), "src/pages/DashboardStudentPage.tsx"), "utf8")
   assert(
-    homePageP11.includes("/labs/northwind?task=returns") &&
-      (repolishP11.includes("Live Northwind SQL Lab") || repolishP11.includes("Live Northwind SQL Runner")) &&
+    institutionsP11.includes('to="/labs/northwind?task=returns"') &&
+      programmeP11.includes('const guestLabHref = "/labs/northwind?task=returns"') &&
       pathPageP12.includes("90-Second Live Skill Diagnostic") &&
       verifyPageP13.includes("verifyCertificate(code, controller.signal)") && !verifyPageP13.includes("EXEMPLAR_DOSSIERS") &&
       verifyPageP13.includes("Share Verified Dossier on LinkedIn") &&
       studentPageP14.includes("14-Day Proof-of-Work Activity Grid") &&
       studentPageP14.includes("Share on LinkedIn"),
-    "All Phases P11-P15 UI components must be mounted across HomePage, PathPage, VerifyPage, and DashboardStudentPage",
+    "Public course and college pages keep lab access, and learner and verification features stay available",
   )
 
   console.log("release-readiness-hardening ok")

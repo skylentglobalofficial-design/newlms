@@ -107,10 +107,10 @@ check(/<LearnPillarSubnav current="courses" \/>/.test(files.courses), "/courses 
 const appSource = read("src/App.tsx")
 check(/https:\/\/skylent\.live/.test(appSource) && /rel="canonical"|link\.rel = "canonical"/.test(appSource), "Public pages set a canonical URL on skylent.live")
 
-// 6. The homepage leads with a labelled lab preview. Lower sections keep lightweight photography.
+// 6. The homepage explains the departmental offer. Lower sections keep lightweight photography.
 const homeHero = files.home.slice(files.home.indexOf("export function HomeHero("), files.home.indexOf("export function HomeTrust("))
-check(/Do returns change the sales report/.test(homeHero) && !/<table|<pre/.test(homeHero), "Hero shows the work brief without revealing the lab answer")
-check(homeHero.includes('className="sk-btn sk-btn-primary" to="/labs/northwind?task=returns">Try the SQL lab'), "Hero’s primary action opens the actual returns task")
+check(homeHero.includes("Proposed four-week SQL pilot") && homeHero.includes("agreed rubric"), "Hero identifies the proposed college offer and review method")
+check(homeHero.includes('className="sk-btn sk-btn-primary" to="/institutions">Explore the Campus Lab Pack') && !homeHero.includes("/labs/northwind"), "Hero points to the college offer without asking visitors to run a lab")
 check(!/<img\b/.test(homeHero), "The product hero does not load a photograph")
 check(!/\.jpg/.test(files.home), "Homepage must not import the original JPEG photographs")
 const homePhotos = [...files.home.matchAll(/<img\b[^>]*>/g)].map(([image]) => image)
