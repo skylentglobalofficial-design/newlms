@@ -34,7 +34,7 @@ export function mergeDegreeCatalogues(samples: readonly Degree[], published: rea
   return merged
 }
 
-function degreeFromPublicRow(row: unknown): Degree | null {
+export function degreeFromPublicRow(row: unknown): Degree | null {
   if (!row || typeof row !== "object") return null
   const record = row as Record<string, unknown>
   if (record.status !== "PUBLISHED") return null
@@ -52,6 +52,15 @@ function degreeFromPublicRow(row: unknown): Degree | null {
     status: "open" satisfies DegreeStatus,
     sample: record.sample,
   }
+  if (typeof record.eligibility === "string" && record.eligibility.trim()) degree.eligibility = record.eligibility
+  if (Array.isArray(record.curriculum)) {
+    const curriculum = record.curriculum.flatMap(stage => {
+      if (!stage || typeof stage !== "object" || typeof stage.label !== "string" || !stage.label.trim()) return []
+      const subjects = stringList(stage.subjects)
+      return subjects.length ? [{ label: stage.label, subjects }] : []
+    })
+    if (curriculum.length) degree.curriculum = curriculum
+  }
   const institution = institutionFrom(record.institution)
   if (institution) degree.institution = institution
   if (typeof record.duration === "string" && record.duration.trim()) degree.duration = record.duration
@@ -67,7 +76,8 @@ function institutionFrom(value: unknown): Degree["institution"] | null {
   if (!value || typeof value !== "object") return null
   const name = (value as { name?: unknown }).name
   if (typeof name !== "string" || !name.trim()) return null
-  return { name }
+  const awardingBody = (value as { awardingBody?: unknown }).awardingBody
+  return { name, ...(typeof awardingBody === "string" && awardingBody.trim() ? { awardingBody } : {}) }
 }
 
 function stringList(value: unknown): string[] {

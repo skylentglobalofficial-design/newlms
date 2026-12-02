@@ -6,6 +6,7 @@ export type CatalogEnrollmentStatus = "open" | "waitlist" | "coming_soon"
 export type CatalogCourseSummary = {
   slug: string
   title: string
+  authoredInApp?: boolean
   /** Legacy presentation alias used by course listing surfaces. */
   description?: string
   category: string
@@ -138,6 +139,7 @@ export function mapCatalogCourseDetail(course: Record<string, unknown>): Catalog
   return {
     slug: asString(course.slug),
     title: asString(course.title),
+    authoredInApp: course.authoredInApp === true,
     category: asString(course.category),
     level: asString(course.level),
     duration: asString(course.duration),

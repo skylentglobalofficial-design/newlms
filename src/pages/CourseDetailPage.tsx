@@ -157,6 +157,34 @@ export default function CourseDetailPage() {
     )
   }
 
+  if (course.authoredInApp && !isAuthoredCourse(course.slug) && course.slug !== "python-programming") {
+    const enrollable = !catalog.offline
+    return (
+      <PageShell aurora={false}>
+        <div className="cat-page">
+          <section className="cat-hero">
+            <div className="cat-rail">
+              <Link className="cat-back" to="/courses">← Courses</Link>
+              <h1>{course.title}</h1>
+              {course.desc && <p className="cat-lead">{course.desc}</p>}
+              <p>{[course.category, course.level, course.duration, course.mode].filter(Boolean).join(" · ")}</p>
+              <button type="button" className="cat-btn cat-btn-primary" disabled={!enrollable} onClick={() => setEnrollOpen(true)}>
+                Review enrolment
+              </button>
+            </div>
+          </section>
+          <section className="cat-section" aria-labelledby="published-course-curriculum">
+            <div className="cat-rail">
+              <h2 id="published-course-curriculum">Course curriculum</h2>
+              <ModuleLane modules={catalogOutlineCards(course.curriculum)} />
+            </div>
+          </section>
+          {enrollOpen && <EnrollmentModal item={{ kind: "course", slug: course.slug, title: course.title, enrollable }} onClose={() => setEnrollOpen(false)} />}
+        </div>
+      </PageShell>
+    )
+  }
+
   const authored = isAuthoredCourse(course.slug)
   const staticAuthoredRecord = authored ? courseBySlug(course.slug) : undefined
   const authoredRecord = staticAuthoredRecord && course.curriculum.length >= 5

@@ -10,7 +10,7 @@
  * Each view brings the public shell with it (DegreeShell → PageShell).
  */
 import { Navigate, useParams } from "react-router-dom"
-import { useDegreeCatalogue } from "../../hooks/useDegreeCatalogue"
+import { useDegreeBySlug } from "../../hooks/useDegreeCatalogue"
 import { degreePath, type DeliveryMode } from "../../lib/degrees"
 import CampusDegreeView from "./CampusDegreeView"
 import { DegreeNotFound, DegreeShell } from "./DegreeParts"
@@ -18,13 +18,20 @@ import OnlineDegreeView from "./OnlineDegreeView"
 
 export default function DegreeDetailPage({ mode }: { mode?: DeliveryMode }) {
   const { slug } = useParams()
-  const { degrees, settled } = useDegreeCatalogue()
-  const degree = degrees.find((item) => item.slug === slug) ?? null
+  const { degree, settled, unavailable, reload } = useDegreeBySlug(slug)
 
   if (!degree && !settled) {
     return (
       <DegreeShell>
         <p role="status">Loading this degree.</p>
+      </DegreeShell>
+    )
+  }
+  if (!degree && unavailable) {
+    return (
+      <DegreeShell>
+        <p role="status">This degree could not be loaded.</p>
+        <button type="button" className="sk-btn sk-btn-secondary" onClick={reload}>Try again</button>
       </DegreeShell>
     )
   }

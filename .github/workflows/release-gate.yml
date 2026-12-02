@@ -208,6 +208,11 @@ jobs:
       - name: test:assignment-flow
         if: always()
         run: npm run test:assignment-flow
+      - name: test:curriculum-authoring
+        if: always()
+        run: |
+          "$RUNNER_TEMP/restart-api.sh"
+          npm run test:curriculum-authoring
       - name: test:degree-catalogue
         if: always()
         run: npx tsx scripts/test-degree-catalogue.ts

@@ -89,6 +89,8 @@ async function main() {
   const courseId = created.data.data.id as string
   const hidden = await fetch(`${API_BASE}/catalog/courses/${created.data.data.slug}`)
   assert(hidden.status === 404, "Draft courses must stay off the public catalogue")
+  const publicListBefore = await request(new Map(), "/catalog/courses")
+  assert(publicListBefore.response.ok && !publicListBefore.data.data.some((course: { slug: string }) => course.slug === created.data.data.slug), "Draft must be absent from the public course list")
 
   const withModule = await request(adminJar, `/admin/curriculum/courses/${courseId}/modules`, {
     method: "POST",
@@ -152,6 +154,16 @@ async function main() {
   assert(published.response.status === 200 && published.data.data.publicationStatus === "PUBLISHED", "publish failed")
   const visible = await fetch(`${API_BASE}/catalog/courses/${created.data.data.slug}`)
   assert(visible.status === 200, "Published course must appear in the catalogue")
+  const publicDetail = (await visible.json()).data
+  assert(publicDetail.authoredInApp === true && publicDetail.curriculum.length === 2, "Published detail identifies the builder course and its real modules")
+  const publicList = await request(new Map(), "/catalog/courses")
+  const listEntry = publicList.data.data.find((course: { slug: string }) => course.slug === publicDetail.slug)
+  assert(listEntry?.authoredInApp === true && listEntry.moduleCount === 2, "Published course is discoverable with builder metadata")
+  const unpublished = await request(adminJar, `/admin/curriculum/courses/${courseId}/unpublish`, { method: "POST", csrf: true, body: {} })
+  assert(unpublished.response.ok, "Revert to draft must succeed")
+  const publicListAfter = await request(new Map(), "/catalog/courses")
+  assert(!publicListAfter.data.data.some((course: { slug: string }) => course.slug === publicDetail.slug), "Reverted draft is removed from the public list")
+  assert((await fetch(`${API_BASE}/catalog/courses/${publicDetail.slug}`)).status === 404, "Reverted draft is removed from public detail")
 
   console.log("PASS course builder: draft, module order, lecture parent, publish, and teacher boundary")
   await prisma.course.delete({ where: { id: courseId } }).catch(() => undefined)

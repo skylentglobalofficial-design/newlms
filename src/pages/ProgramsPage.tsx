@@ -13,9 +13,9 @@ import { ArrowRight } from "../components/skylent/primitives"
 import { authoredProgrammeContent } from "../components/programme/programme-content"
 import { programmeTruth, type ProgrammeTruth } from "../components/programme/programme-truth"
 import { programs as publishedProgrammes } from "../data"
-import { useCatalogPrograms } from "../hooks/useCatalog"
+import { useCatalogCourses, useCatalogPrograms } from "../hooks/useCatalog"
 import { STATUS_NOT_CONFIRMED } from "../components/programme/CatalogueNotice"
-import type { CatalogProgramSummary } from "../lib/catalog-api"
+import type { CatalogCourseSummary, CatalogProgramSummary } from "../lib/catalog-api"
 import { AVAILABILITY_UNKNOWN, programmesIndexIntro, publicCatalogueState, publicCatalogueStatus } from "../lib/catalogue-availability"
 import { catalogueProgrammeIsOpen, isPublicProgrammeIndexRow } from "../lib/programme-catalogue"
 import { programmeDiscoveryFor } from "../lib/programme-discovery"
@@ -243,8 +243,29 @@ function ProgrammeCard({ row, confirmed }: { row: Row; confirmed: boolean }) {
   )
 }
 
+function PublishedCourseCard({ course }: { course: CatalogCourseSummary }) {
+  const modules = `${course.moduleCount} ${course.moduleCount === 1 ? "module" : "modules"}`
+  const lessons = `${course.lessonCount} ${course.lessonCount === 1 ? "lesson" : "lessons"}`
+  return (
+    <li className="pgx-card">
+      <Link to={`/course/${course.slug}`} className="pgx-card__link" data-clear-launcher>
+        <span className="pgx-card__body">
+          <span className="pgx-card__kicker">{course.category} · {course.level}</span>
+          <strong className="pgx-card__title">{course.title}</strong>
+          {course.description && <span className="pgx-card__line">{course.description}</span>}
+          <span className="pgx-card__footer">
+            <span>{modules} · {lessons}</span>
+            <span className="pgx-card__go">View course <ArrowRight /></span>
+          </span>
+        </span>
+      </Link>
+    </li>
+  )
+}
+
 export default function ProgramsPage() {
   const catalog = useCatalogPrograms()
+  const courses = useCatalogCourses()
   const [params, setParams] = useSearchParams()
   const urlQuery = params.get("q") ?? ""
   const query = urlQuery
@@ -279,7 +300,9 @@ export default function ProgramsPage() {
   }, [catalog.loading])
 
   const rows = useMemo(() => (catalog.data ?? []).map(toRow).filter((row): row is Row => row !== null), [catalog.data])
-  const categories = useMemo(() => ["All", ...Array.from(new Set(rows.map((row) => row.category)))], [rows])
+  const representedCourses = new Set(rows.filter(presentedOpen).flatMap(({ program }) => [program.slug, ...program.linkedCourseSlugs]))
+  const publishedCourses = (courses.data ?? []).filter(course => course.authoredInApp === true && !representedCourses.has(course.slug))
+  const categories = ["All", ...new Set([...rows.map(row => row.category), ...publishedCourses.map(course => course.category)])]
   const catalogueKnown = !catalog.offline && !catalog.loading
   const needle = query.trim().toLowerCase()
   const terms = needle.split(/\s+/).filter(Boolean)
@@ -297,6 +320,11 @@ export default function ProgramsPage() {
       }
       return rank(a.program.slug) - rank(b.program.slug)
     })
+
+  const shownCourses = publishedCourses.filter(course => kind !== "professional"
+    && (category === "All" || course.category === category)
+    && terms.every(term => `${course.title} ${course.category} ${course.level} ${course.description ?? ""}`.toLowerCase().includes(term)))
+  const shownCount = shown.length + shownCourses.length
 
   const confirmed = !catalog.offline
   const openTitles = catalogueKnown
@@ -320,7 +348,7 @@ export default function ProgramsPage() {
           <div className="sky-container pgx-intro__split">
             <div className="pgx-intro__inner">
               <h1 id="pgx-title">Find your next course.</h1>
-              <p className="pgx-lede">Compare Skill Courses at ₹1,499 and Pro Programme outlines at ₹11,999.</p>
+              <p className="pgx-lede">Browse Skill Courses and Pro Programme outlines. Open a course to see its lessons and availability.</p>
               <p className="pgx-sr">{intro}</p>
             </div>
             <label className="pgx-search">
@@ -375,7 +403,7 @@ export default function ProgramsPage() {
               </div>
             ))}
           </div>
-        ) : rows.length === 0 ? (
+        ) : rows.length === 0 && publishedCourses.length === 0 ? (
           <div className="sky-container pgx-empty">
             <p className="pgx-empty__title">No programmes are published yet.</p>
             <p>New programmes appear here as soon as they are added to the catalogue.</p>
@@ -390,7 +418,7 @@ export default function ProgramsPage() {
                 </p>
               </div>
             ) : null}
-            {shown.length === 0 ? (
+            {shownCount === 0 ? (
               <div className="sky-container pgx-empty">
                 <p className="pgx-empty__title">No programme matches that search.</p>
                 <button type="button" className="sk-btn sk-btn-secondary" onClick={clearFilters}>
@@ -408,14 +436,15 @@ export default function ProgramsPage() {
                     </div>
                     <p>
                       {confirmed
-                        ? `${shown.length} ${shown.length === 1 ? "course" : "courses"}`
+                        ? `${shownCount} ${shownCount === 1 ? "course" : "courses"}`
                         : AVAILABILITY_UNKNOWN}
                     </p>
                   </header>
                   <ul className="pgx-grid">
                     {shown.map((row) => (
-                      <ProgrammeCard key={row.program.slug} row={row} confirmed={!catalog.offline} />
+                      <ProgrammeCard key={`programme:${row.program.slug}`} row={row} confirmed={!catalog.offline} />
                     ))}
+                    {shownCourses.map(course => <PublishedCourseCard key={`course:${course.slug}`} course={course} />)}
                   </ul>
                 </div>
               </section>
