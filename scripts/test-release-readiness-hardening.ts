@@ -1028,7 +1028,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   const verifyPageP13 = readFileSync(resolve(process.cwd(), "src/pages/VerifyPage.tsx"), "utf8")
   const studentPageP14 = readFileSync(resolve(process.cwd(), "src/pages/DashboardStudentPage.tsx"), "utf8")
   assert(
-    institutionsP11.includes('to="/labs/northwind?task=returns"') &&
+    institutionsP11.includes('to="/labs/northwind?task=returns&from=college"') &&
       programmeP11.includes('const guestLabHref = "/labs/northwind?task=returns"') &&
       pathPageP12.includes("90-Second Live Skill Diagnostic") &&
       verifyPageP13.includes("verifyCertificate(code, controller.signal)") && !verifyPageP13.includes("EXEMPLAR_DOSSIERS") &&

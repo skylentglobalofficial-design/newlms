@@ -33,7 +33,7 @@ export default function InstitutionsPage() {
               <p className="inx-brief__label">Northwind SQL case</p>
               <h2 id="inx-brief-title">Would you change the revenue report after accounting for returns?</h2>
               <p>Try the same browser lab a student uses to investigate the question.</p>
-              <Link className="sk-btn sk-btn-secondary" to="/labs/northwind?task=returns">Try the SQL lab</Link>
+              <Link className="sk-btn sk-btn-secondary" to="/labs/northwind?task=returns&from=college">Try the SQL lab</Link>
             </div>
           </div>
         </section>
