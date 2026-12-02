@@ -512,8 +512,6 @@ export default function ProgrammeListing({ program, truth, cta, honesty, afterEn
         programSlug={program.slug}
         courseSlug={firstLinked?.slug ?? "data-analytics"}
         programName={program.name}
-        studioName={pathwaySpec.studio}
-        capstoneTitle={pathwaySpec.capstoneTitle}
         canEnrol={canEnrol}
         onEnrol={onEnrol}
       />

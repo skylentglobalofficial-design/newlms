@@ -6,8 +6,6 @@ type Props = {
   programSlug?: string
   courseSlug?: string
   programName: string
-  studioName: string
-  capstoneTitle: string
   canEnrol: boolean
   onEnrol: () => void
 }
@@ -35,14 +33,15 @@ export default function ProgrammePricingAndDock({
   programSlug,
   courseSlug,
   programName,
-  studioName,
-  capstoneTitle,
   canEnrol,
   onEnrol,
 }: Props) {
   const targetSlug = programSlug || courseSlug
   const targetKind = programSlug ? "program" : "course"
-  const [offer, setOffer] = useState<{ price: number; tier: SkylentTierId } | null>(null)
+  const quoteKey = `${targetKind}:${targetSlug ?? ""}`
+  const [quote, setQuote] = useState<{ key: string; offer: { price: number; tier: SkylentTierId } | null } | null>(null)
+  const currentQuote = canEnrol && quote?.key === quoteKey ? quote : null
+  const offer = currentQuote?.offer
   const faqs = DEFAULT_FAQS
   useEffect(() => {
     if (!canEnrol || !targetSlug) return
@@ -50,10 +49,14 @@ export default function ProgrammePricingAndDock({
     const query = new URLSearchParams({ targetKind, targetSlug })
     fetch(`/api/v1/payments/offer?${query}`, { signal: controller.signal })
       .then(res => res.ok ? res.json() : null)
-      .then(payload => { if (!controller.signal.aborted) setOffer(payload?.data ?? null) })
-      .catch(() => {})
+      .then(payload => {
+        if (!controller.signal.aborted) setQuote({ key: quoteKey, offer: payload?.data ?? null })
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setQuote({ key: quoteKey, offer: null })
+      })
     return () => controller.abort()
-  }, [canEnrol, targetKind, targetSlug])
+  }, [canEnrol, quoteKey, targetKind, targetSlug])
   const tiers = offer ? buildSkylentTiersForPrice(0)
     .filter(tier => tier.id === offer.tier)
     .map(tier => ({ ...tier, price: offer.price })) : []
@@ -65,11 +68,16 @@ export default function ProgrammePricingAndDock({
           <div className="pp-plans-head">
             <span className="pp-plans-eyebrow">TRANSPARENT ENROLMENT</span>
             <h2 id="pp-plans-title" className="pp-plans-h2">
-              Enrol in <em>{programName}</em>
+              {canEnrol ? "Enrol in" : "Availability for"} <em>{programName}</em>
             </h2>
             <p className="pp-plans-sub">
-              Includes structured modules, live browser lab ({studioName}), graded capstone ({capstoneTitle}), and an issued completion record when eligible.
+              {canEnrol ? "Review the current price and what you get before enrolling." : "Enrolment has not opened for this programme."}
             </p>
+            {canEnrol && !offer && (
+              <p className="pp-plans-sub" role="status">
+                {currentQuote ? "We couldn’t confirm the price. Refresh the page to check again." : "Checking the current price…"}
+              </p>
+            )}
           </div>
 
           <div
@@ -77,7 +85,7 @@ export default function ProgrammePricingAndDock({
               display: "grid",
               gridTemplateColumns: "minmax(0, 520px)", justifyContent: "center",
               gap: 22,
-              marginTop: 24,
+              marginTop: offer ? 24 : 0,
               alignItems: "stretch",
             }}
           >
@@ -265,153 +273,6 @@ export default function ProgrammePricingAndDock({
             })}
           </div>
 
-          {/* Skylent Signature Dual Credential & 2-Month Internship Visual Showcase */}
-          <div style={{ marginTop: 26, display: ["full-stack", "data-science-ai", "generative-ai-program"].includes((programSlug || courseSlug || "").toLowerCase()) ? "grid" : "none", gap: 18 }}>
-            <div
-              style={{
-                padding: "22px 24px",
-                borderRadius: 18,
-                background: "#ffffff",
-                border: "1px solid #e2e8f0",
-                boxShadow: "0 12px 32px -18px rgba(15, 23, 42, 0.08)",
-              }}
-            >
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 16 }}>
-                <div>
-                  <span style={{ fontSize: 11.5, fontWeight: 700, color: "#5142b5", letterSpacing: "0.06em", textTransform: "uppercase" }}>
-                    DUAL CREDENTIALS INCLUDED IN EVERY PLAN
-                  </span>
-                  <h3 style={{ margin: "4px 0 0", fontSize: 19, fontWeight: 700, color: "#0f172a" }}>
-                    How Your 2-Month Complimentary Internship &amp; Dual Certificates Work
-                  </h3>
-                </div>
-                <Link
-                  to="/verify"
-                  style={{
-                    fontSize: 12.5,
-                    fontWeight: 700,
-                    color: "#5142b5",
-                    textDecoration: "none",
-                    padding: "6px 12px",
-                    borderRadius: 999,
-                    background: "#f5f3ff",
-                    border: "1px solid #ddd6fe",
-                  }}
-                >
-                  ✓ Publicly Verifiable at skylent.live/verify →
-                </Link>
-              </div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, fontSize: 13, color: "#334155", lineHeight: 1.5, marginBottom: 18, paddingBottom: 18, borderBottom: "1px solid #f1f5f9" }}>
-                <div>
-                  <strong style={{ color: "#5142b5" }}>Step 1 · 5 Interactive Modules:</strong> Master concepts and practise in live browser labs ({studioName}) at your own pace.
-                </div>
-                <div>
-                  <strong style={{ color: "#5142b5" }}>Step 2 · 2-Month Guided Internship:</strong> Build and submit practical industry deliverables ({capstoneTitle}) with mentor review.
-                </div>
-                <div>
-                  <strong style={{ color: "#5142b5" }}>Step 3 · Dual Certificates &amp; Hiring:</strong> Graduate with both certificates below — top performers are eligible for direct intern hiring.
-                </div>
-              </div>
-
-              {/* Side-by-Side Visual Preview of Both Certificates */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
-                {/* Certificate 1: Course Completion Certificate */}
-                <div
-                  style={{
-                    padding: "18px 20px",
-                    borderRadius: 14,
-                    background: "linear-gradient(180deg, #faf9ff 0%, #ffffff 100%)",
-                    border: "1.5px solid #ddd6fe",
-                    borderTop: "4px solid #5142b5",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    gap: 12,
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 10.5, fontWeight: 700, color: "#5142b5", letterSpacing: "0.08em" }}>
-                      CREDENTIAL 01 · COURSE CERTIFICATE
-                    </span>
-                    <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "#ede9fe", color: "#5142b5" }}>
-                      ✓ QR &amp; ID Verified
-                    </span>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 11.5, color: "#64748b", marginBottom: 2 }}>Skylent Global Pvt. Ltd. certifies completion of</div>
-                    <strong style={{ display: "block", fontSize: 17, color: "#0f172a", fontFamily: "var(--font-display)" }}>
-                      {programName}
-                    </strong>
-                    <span style={{ display: "block", fontSize: 12.5, color: "#475569", marginTop: 4 }}>
-                      5 Modules · 15 Interactive Lessons · {studioName}
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 10, borderTop: "1px dashed #cbd5e1", fontSize: 11.5, color: "#475569" }}>
-                    <span>ID: <code>SKL-2026-VERIFIED</code></span>
-                    <strong style={{ color: "#0f172a" }}>LinkedIn &amp; Resume Ready</strong>
-                  </div>
-                </div>
-
-                {/* Certificate 2: 2-Month Internship Experience Certificate */}
-                <div
-                  style={{
-                    padding: "18px 20px",
-                    borderRadius: 14,
-                    background: "linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%)",
-                    border: "1.5px solid #a7f3d0",
-                    borderTop: "4px solid #059669",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    gap: 12,
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 10.5, fontWeight: 700, color: "#047857", letterSpacing: "0.08em" }}>
-                      CREDENTIAL 02 · INTERNSHIP LETTER
-                    </span>
-                    <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "#dcfce7", color: "#047857" }}>
-                      ✓ 2-Month Experience
-                    </span>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 11.5, color: "#64748b", marginBottom: 2 }}>2-Month Guided Project Internship in</div>
-                    <strong style={{ display: "block", fontSize: 17, color: "#0f172a", fontFamily: "var(--font-display)" }}>
-                      {capstoneTitle}
-                    </strong>
-                    <span style={{ display: "block", fontSize: 12.5, color: "#475569", marginTop: 4 }}>
-                      Practical Project Execution · Mentor Reviewed · Performance Graded
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 10, borderTop: "1px dashed #a7f3d0", fontSize: 11.5, color: "#047857" }}>
-                    <span>Issued by Skylent Global</span>
-                    <strong>Top Performers Eligible for Hiring</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div
-              style={{
-                padding: "12px 18px",
-                borderRadius: 12,
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 10,
-                fontSize: 13,
-                color: "#334155",
-              }}
-            >
-              <span><strong>✓ 7-Day Refund Policy</strong> · Transparent cancellation within 7 days</span>
-              <span><strong>✓ Secure Checkout</strong> · PayU Verified Gateway (UPI / Cards / NetBanking)</span>
-              <span><strong>✓ Helpline:</strong> +91 6370044001 · support@skylent.live</span>
-            </div>
-          </div>
         </div>
       </section>
 
