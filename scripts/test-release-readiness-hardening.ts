@@ -808,7 +808,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   )
   assert(
     repolishUpdated.includes("Master real skills.") &&
-      repolishUpdated.includes('to="/labs/northwind">Open SQL lab</Link>') &&
+      repolishUpdated.includes('to="/labs/northwind?task=returns">Try the SQL lab</Link>') &&
       repolishUpdated.includes('to="/path">Help me choose</Link>'),
     "Homepage keeps the Skylent headline and links to the working guest lab and path finder",
   )

@@ -242,6 +242,8 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
 
   const workspaceAccess = useProgrammeWorkspaceAccess(program.slug)
   const practiceHref = practiceWorkspaceHref(content.artefact)
+  const isDataAnalytics = program.slug === "data-analytics-pro"
+  const guestLabHref = "/labs/northwind?task=returns"
   const practiceCopy = content.artefact === "northwind"
     ? "Northwind is the course’s retail practice dataset. Enrolled learners write and execute real SQL queries in the live lab to conduct an end-to-end commercial review."
     : content.artefact === "data-science"
@@ -276,6 +278,8 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
       <ArrowRight />
     </Link>
   )
+
+  const enrolmentLink = <a className="sk-btn sk-btn-primary" href="#pp-pricing">View price and enrolment</a>
 
   const closingLine = canStartTrack
     ? content.closing.line
@@ -324,7 +328,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                 </span>
                 {enrolChip}
                 <span className="pp-badge pp-badge--pilot">
-                  RECORDED + LIVE SKYLAB · ENGLISH + HINGLISH
+                  {isDataAnalytics ? "SELF-PACED · ENGLISH + HINGLISH" : "RECORDED + LIVE SKYLAB · ENGLISH + HINGLISH"}
                 </span>
               </div>
 
@@ -333,7 +337,9 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
               </h1>
 
               <p className="pp-lede" style={{ fontSize: 17, color: "#334155", lineHeight: 1.6, marginBottom: 14 }}>
-                <SignalText text={content.hero.headline} signal={content.hero.signal} />
+                {isDataAnalytics
+                  ? "Use spreadsheets and SQL to analyse Northwind sales and write a revenue recommendation."
+                  : <SignalText text={content.hero.headline} signal={content.hero.signal} />}
               </p>
               <span className="hx-sr" style={{ display: "none" }}>{content.hero.summary(moduleCount)}</span>
 
@@ -413,7 +419,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
 
               <div className="pp-hero__actions-wrap">
                 <div className="pp-actions">
-                  {primaryAction}
+                  {isDataAnalytics ? <Link className="sk-btn sk-btn-primary" to={guestLabHref}>Try the SQL lab</Link> : primaryAction}
                   <a className="sk-btn sk-btn-secondary" href="#pp-curriculum">
                     View Full Syllabus ({moduleCount || 5} Modules)
                   </a>
@@ -422,7 +428,9 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                 <p className="pp-note">
                   {!verified
                     ? `${confirmed && courseUnconfirmed ? `${STATUS_NOT_CONFIRMED}. Enrolment is paused until the catalogue can be checked. ` : ""}${afterEnrol}`
-                    : "Instant access to Module 1, browser labs, and a publicly verifiable Skylent portfolio."}
+                    : isDataAnalytics
+                      ? "The guest lab is free. Enrol for the full course and Northwind capstone."
+                      : "Instant access to Module 1, browser labs, and a publicly verifiable Skylent portfolio."}
                 </p>
               </div>
             </div>
@@ -445,7 +453,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                     alt={program.name}
                     style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                   />
-                  <a
+                  {!isDataAnalytics && <a
                     href="#pp-stage"
                     style={{
                       position: "absolute",
@@ -464,10 +472,11 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                     }}
                   >
                     <span style={{ color: "#34d399" }}>●</span> Try Interactive SkyLab Studio ↓
-                  </a>
+                  </a>}
                 </div>
 
                 <div style={{ padding: "20px 22px" }}>
+                  {isDataAnalytics ? <h2 className="pp-h2">What you’ll build</h2> :
                   <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 14, paddingBottom: 14, borderBottom: "1px solid #f1f5f9" }}>
                     <div>
                       <span style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b", display: "block" }}>
@@ -483,7 +492,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                     <span style={{ padding: "4px 10px", borderRadius: 999, background: "#ecfdf5", border: "1px solid #a7f3d0", color: "#047857", fontSize: 11.5, fontWeight: 700 }}>
                       ✓ Open Now
                     </span>
-                  </div>
+                  </div>}
 
                   <SpecSheet
                     className="pp-rail"
@@ -501,23 +510,23 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                     </li>
                     <li>
                       <span aria-hidden="true">✓</span>
-                      <span><strong>Graded Capstone Project</strong> with hands-on projects</span>
+                      <span>{isDataAnalytics ? "SQL analysis and a written Northwind revenue recommendation" : <><strong>Graded Capstone Project</strong> with hands-on projects</>}</span>
                     </li>
-                    <li>
+                    {!isDataAnalytics && <li>
                       <span aria-hidden="true">✓</span>
                       <span><strong>{content.evidence.rows.length} industry projects</strong> with faculty feedback</span>
-                    </li>
+                    </li>}
                     <li>
                       <span aria-hidden="true">✓</span>
-                      <span><strong>Verified Skill Certificate</strong> </span>
+                      <span>Verifiable course completion certificate when eligible</span>
                     </li>
                   </ul>
 
                   <div className="pp-enrol-card__cta" style={{ marginTop: 16 }}>
-                    {primaryAction}
-                    <a className="sk-btn sk-btn-secondary" href="#pp-pricing">
-                      View Enrolment Details
-                    </a>
+                    {isDataAnalytics ? enrolmentLink : <>
+                      {primaryAction}
+                      <a className="sk-btn sk-btn-secondary" href="#pp-pricing">View enrolment details</a>
+                    </>}
                   </div>
                 </div>
               </div>
@@ -780,10 +789,10 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
             </h2>
           </div>
           <Reveal delay={180} className="pp-actions">
-            {primaryAction}
-            <a className="sk-btn sk-btn-secondary" href="#pp-pricing">
-              View Enrolment
-            </a>
+            {isDataAnalytics ? <Link className="sk-btn sk-btn-secondary" to={guestLabHref}>Try the SQL lab</Link> : <>
+              {primaryAction}
+              <a className="sk-btn sk-btn-secondary" href="#pp-pricing">View enrolment</a>
+            </>}
           </Reveal>
         </Reveal>
       </section>
