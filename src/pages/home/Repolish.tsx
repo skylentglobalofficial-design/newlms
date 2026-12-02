@@ -18,13 +18,11 @@ import { AVAILABILITY_UNKNOWN, publicCatalogueState, publicCatalogueStatus } fro
 import { catalogueProgrammeIsOpen, isPublicProgrammeIndexRow } from "@/lib/programme-catalogue"
 import { programmeDiscoveryFor } from "@/lib/programme-discovery"
 import type { CatalogCourseSummary, CatalogProgramSummary } from "@/lib/catalog-api"
-import { programmeSubject, standalonePublishedCourses } from "@/lib/learner-discovery"
+import { catalogueCourseType, catalogueSubjectLabel, programmeStudyDuration, programmeSubject, standalonePublishedCourses } from "@/lib/learner-discovery"
 import { deliveryModeLabel } from "@/lib/degrees"
 import { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
 import { courseFacts } from "./course-facts"
 import { useWalkthrough } from "./useWalkthrough"
-import photoAnalytics from "@/assets/site/home/program-analytics-800.webp"
-import photoProduct from "@/assets/site/home/program-product-800.webp"
 import photoClass from "@/assets/site/home/hero-classroom-960.webp"
 import photoCampusPg from "@/assets/site/home/degree-management-960.webp"
 import { STATUS_NOT_CONFIRMED } from "../../components/programme/CatalogueNotice"
@@ -623,7 +621,8 @@ type HomeRow = {
   title: string
   subject: string
   line: string
-  type: "Skill course" | "Programme"
+  type: "Skill Course" | "Pro Programme"
+  duration: string
   open: boolean
 }
 
@@ -637,15 +636,16 @@ export function homeRows(programmes: CatalogProgramSummary[], courses: CatalogCo
       key: `program:${program.slug}`, slug: program.slug, href: `/courses/${program.slug}`,
       open, title: discovery?.courseTitle || program.name, line: content?.cardLine || program.desc,
       subject: programmeSubject(program, courses),
-      type: program.programType.toUpperCase() === "CERTIFICATE" ? "Skill course" : "Programme",
+      type: catalogueCourseType(program) === "certification" ? "Skill Course" : "Pro Programme",
+      duration: programmeStudyDuration(program),
     }
   })
   const standalone = standalonePublishedCourses(publicProgrammes, courses).map((course): HomeRow => ({
     key: `course:${course.slug}`, slug: course.slug, href: `/course/${course.slug}`, title: course.title,
     open: course.enrollable === true, line: course.outcome || course.description || "",
-    subject: course.category, type: "Skill course",
+    subject: catalogueSubjectLabel(course.category), type: "Skill Course", duration: course.duration,
   }))
-  return [...standalone, ...rows].sort((a, b) => Number(b.open) - Number(a.open))
+  return [...rows, ...standalone].sort((a, b) => Number(b.open) - Number(a.open))
 }
 
 function ProgrammeArtefact({ artefact }: { artefact: AuthoredProgrammeContent["artefact"] }) {
@@ -689,11 +689,6 @@ function ProgrammeArtefact({ artefact }: { artefact: AuthoredProgrammeContent["a
   )
 }
 
-const COURSE_ARTWORK: Record<string, { src: string; width: number; height: number }> = {
-  "data-analytics-pro": { src: photoAnalytics, width: 800, height: 530 },
-  "product-management": { src: photoProduct, width: 800, height: 534 },
-}
-
 export function HomeProgrammes({ rows, loading, confirmed, onRetry }: {
   rows: HomeRow[]
   loading: boolean
@@ -720,17 +715,14 @@ export function HomeProgrammes({ rows, loading, confirmed, onRetry }: {
             )}
             <ul className="hx-focus" aria-label="Courses and programmes">
               {rows.slice(0, 6).map(row => {
-                const artwork = COURSE_ARTWORK[row.slug]
                 const state = publicCatalogueState(confirmed, row.open)
                 return (
                   <li key={row.key}>
                     <Link to={row.href} className="hx-focus__card" data-clear-launcher>
-                      {artwork && <span className="hx-focus__media">
-                        <img src={artwork.src} alt="" width={artwork.width} height={artwork.height} loading="lazy" decoding="async" />
-                      </span>}
                       <span className="hx-focus__body">
-                        <span className="hx-focus__status">{row.type} · {publicCatalogueStatus(state)}</span>
+                        <span className={state === "open" ? "hx-focus__status is-open" : "hx-focus__status"}>{publicCatalogueStatus(state)}</span>
                         <span className="hx-focus__title">{row.title}</span>
+                        <span className="hx-focus__meta">{[row.type, row.duration].filter(Boolean).join(" · ")}</span>
                         {row.line && <span className="hx-focus__line">{row.line}</span>}
                         <span className="hx-focus__go">View details <ArrowRight /></span>
                       </span>

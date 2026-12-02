@@ -1,5 +1,6 @@
 import { rupees } from "./programme-content"
 import { usePublicOffer } from "../../hooks/usePublicOffer"
+import { programmeStudyDuration } from "../../lib/learner-discovery"
 /**
  * Authored programme page (structured EdTech Programme layout for all 6 tracks).
  */
@@ -372,7 +373,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
               <div className="pp-metrics-grid" aria-label="Programme structure at a glance">
                 <div className="pp-metric-card" style={{ borderTop: "3px solid #5142b5" }}>
                   <span className="pp-metric-card__label">Duration &amp; Pace</span>
-                  <strong className="pp-metric-card__val">{isProTrack ? "4\u20136 Months" : "2 Months (8 Weeks)"}</strong>
+                  <strong className="pp-metric-card__val">{programmeStudyDuration(program) || "To be confirmed"}</strong>
                   <span className="pp-metric-card__sub">{facts.format} · + SkyLab Case Studies</span>
                 </div>
                 <div className="pp-metric-card" style={{ borderTop: "3px solid #5142b5" }}>

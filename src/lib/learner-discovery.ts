@@ -10,10 +10,32 @@ const programmeSubjects: Record<string, string> = {
   "sql-certificate": "SQL Foundation",
 }
 
+// These two offers already advertise an eight-week study plan on their enrolment pages.
+const flagshipStudyDurations: Record<string, string> = {
+  "data-analytics-pro": "8 weeks",
+  "product-management": "8 weeks",
+}
+
+export function programmeStudyDuration(programme: Pick<CatalogProgramSummary, "slug" | "duration">) {
+  return flagshipStudyDurations[programme.slug] ?? programme.duration.trim()
+}
+
+export function catalogueCourseType(programme: Pick<CatalogProgramSummary, "slug" | "programType">) {
+  const type = programme.programType.toUpperCase()
+  if (["data-analytics-pro", "data-analytics", "product-management", "python-programming", "sql-for-business-analytics"].includes(programme.slug) || type === "CERTIFICATE") return "certification"
+  if (type === "PROFESSIONAL" || !type) return "professional"
+  return null
+}
+
+export function catalogueSubjectLabel(category: string) {
+  const label = category.trim()
+  return label.toLowerCase() === "dm" ? "Digital Marketing" : label || "General"
+}
+
 export function programmeSubject(programme: CatalogProgramSummary, courses: readonly CatalogCourseSummary[]) {
-  return programmeSubjects[programme.slug]
+  return catalogueSubjectLabel(programmeSubjects[programme.slug]
     ?? courses.find(course => programme.linkedCourseSlugs.includes(course.slug))?.category
-    ?? "General"
+    ?? "")
 }
 
 export function standalonePublishedCourses(

@@ -7,13 +7,11 @@ import { programmeTruth } from "../src/components/programme/programme-truth"
 import { parseProgramAccess } from "../src/lib/lms-api"
 import {
   AVAILABILITY_UNKNOWN,
-  CATALOGUE_CHECKING,
   homeCataloguePhase,
-  homepageProgrammeLead,
-  programmesIndexIntro,
   publicCatalogueState,
   publicCatalogueStatus,
 } from "../src/lib/catalogue-availability"
+import { catalogueCourseType, catalogueSubjectLabel, programmeStudyDuration } from "../src/lib/learner-discovery"
 import { LIVE_PROGRAMME_SLUGS, catalogueProgrammeIsOpen } from "../src/lib/programme-catalogue"
 import {
   DATA_ANALYTICS_SQL_LAB,
@@ -144,30 +142,27 @@ assert(publicCatalogueState(false, true) === "unknown" && publicCatalogueState(f
 assert(publicCatalogueStatus("unknown") === AVAILABILITY_UNKNOWN, "Unknown availability uses the neutral sentence")
 assert(!/not open|enrolment is unavailable|open for enrolment/i.test(publicCatalogueStatus("unknown")), "Unknown availability must not say the programme is open or closed")
 
-const unknownIntro = programmesIndexIntro(false, ["Data Analytics", "Product Management"])
-assert(unknownIntro.startsWith(AVAILABILITY_UNKNOWN), "The programmes introduction follows the catalogue")
-assert(!/open to start/.test(unknownIntro), "An unconfirmed catalogue must not name programmes as open")
-assert(/Data Analytics and Product Management are open to start/.test(programmesIndexIntro(true, ["Data Analytics", "Product Management"])), "Confirmed open programmes are named")
-assert(/No programme is open for enrolment/.test(programmesIndexIntro(true, [])), "A confirmed catalogue with nothing open says so")
+assert(homeCataloguePhase(true, false) === "loading", "An unfinished request is loading")
+assert(homeCataloguePhase(true, true) === "loading", "Loading takes priority over a failed request")
+assert(homeCataloguePhase(false, true) === "unknown", "A failed catalogue request is unknown")
+assert(homeCataloguePhase(false, false) === "confirmed", "A successful catalogue request is confirmed")
 
-assert(/<ProgrammeGroup rows=\{ordered\} confirmed=\{confirmed\}/.test(home), "Homepage cards use the confirmed catalogue rows")
-assert(/state === "unknown" \? STATUS_NOT_CONFIRMED : publicCatalogueStatus\(state\)/.test(home), "Unconfirmed homepage cards show unknown availability")
-assert(home.includes("AVAILABILITY_UNKNOWN"), "Homepage shows the unconfirmed sentence")
-assert(/dataAnalyticsOpen && productManagementOpen/.test(home) && /Two programmes are open to start/.test(home), "The homepage names both programmes only when the catalogue confirms both are open")
-assert(homeCataloguePhase(true, false) === "loading", "A catalogue request still in flight is loading")
-assert(homeCataloguePhase(true, true) === "loading", "Loading stays ahead of an offline flag")
-assert(homeCataloguePhase(false, true) === "unknown", "A finished catalogue failure is unknown")
-assert(homeCataloguePhase(false, false) === "confirmed", "A finished catalogue success is confirmed")
-assert(homepageProgrammeLead(true, true) === CATALOGUE_CHECKING, "Loading copy stays neutral even if confirmed was passed as true")
-assert(!/Open programmes can be started|Not open yet|Open for enrolment/.test(homepageProgrammeLead(true, true)), "Loading copy does not claim the open/closed split")
-assert(homepageProgrammeLead(true, false) === CATALOGUE_CHECKING, "Loading without confirmation stays on the checking sentence")
-assert(homepageProgrammeLead(false, false) === AVAILABILITY_UNKNOWN, "A failed catalogue uses the unknown sentence")
-assert(/Open programmes can be started/.test(homepageProgrammeLead(false, true)), "Confirmed catalogue copy may describe the open/closed split")
-assert(/homepageProgrammeLead\(loading, confirmed\)/.test(home), "The programmes introduction uses the loading-aware lead")
-assert(/homeCataloguePhase\(catalog\.loading, catalog\.offline\)/.test(homePage), "The homepage derives confirmation from loading and offline together")
-assert(/confirmed=\{catalogue === "confirmed"\}/.test(homePage), "The homepage never treats a loading or offline catalogue as confirmed")
-assert(/Availability could not be confirmed/.test(programmes) && programmes.includes("programmesIndexIntro"), "Programmes index introduction depends on catalogue status")
-assert(/confirmed \? "Open for enrolment" : STATUS_NOT_CONFIRMED/.test(programmes), "An unconfirmed catalogue must not be labelled open for enrolment")
+assert(home.includes("standalonePublishedCourses(publicProgrammes, courses)"), "Homepage includes standalone published courses")
+assert(home.includes("publicCatalogueState(confirmed, row.open)"), "Homepage badges reflect the confirmed availability")
+assert(home.includes("{confirmed &&") && home.includes("open for enrolment</p>"), "Homepage only displays enrolment totals once confirmed")
+assert(home.includes("AVAILABILITY_UNKNOWN") && home.includes("Checking the catalogue"), "Homepage distinguishes failure from loading")
+assert(homePage.includes("homeCataloguePhase(catalog.loading || courses.loading, catalog.offline || courses.offline)"), "Homepage waits for programme and standalone course data")
+assert(homePage.includes('confirmed={catalogue === "confirmed"}'), "Homepage never confirms a loading or failed catalogue")
+assert(programmes.includes("homeCataloguePhase(catalog.loading || courses.loading, catalog.offline || courses.offline)"), "Catalogue waits for both list requests")
+assert(programmes.includes("confirmed={catalogueKnown}") && programmes.includes("open for enrolment` : AVAILABILITY_UNKNOWN"), "Catalogue availability and totals follow the request state")
+
+assert(programmeStudyDuration({ slug: "data-analytics-pro", duration: "8 months" }) === "8 weeks", "Data Analytics keeps the published eight-week study plan")
+assert(programmeStudyDuration({ slug: "product-management", duration: "5 months" }) === "8 weeks", "Product Management keeps the published eight-week study plan")
+assert(programmeStudyDuration({ slug: "new-programme", duration: " 7 weeks " }) === "7 weeks", "New programmes keep their published duration")
+assert(catalogueCourseType({ slug: "data-analytics-pro", programType: "PROFESSIONAL" }) === "certification", "The flagship Skill offer has the same type across surfaces")
+assert(catalogueCourseType({ slug: "full-stack", programType: "PROFESSIONAL" }) === "professional", "A Pro Programme keeps its published offer type")
+assert(catalogueSubjectLabel(" DM ") === "Digital Marketing" && catalogueSubjectLabel("Finance") === "Finance", "Known abbreviations expand without affecting other subjects")
+assert(home.includes("programmeStudyDuration(program)") && programmes.includes("programmeStudyDuration(row.program)") && template.includes("programmeStudyDuration(program)"), "Homepage, catalogue and detail share the same study duration")
 
 assert(
   JSON.stringify(LIVE_PROGRAMME_SLUGS) === JSON.stringify(["product-management", "data-analytics-pro"]),
