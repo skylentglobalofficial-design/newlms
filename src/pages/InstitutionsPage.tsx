@@ -58,9 +58,18 @@ export default function InstitutionsPage() {
             <h2 id="inx-provides" className="hx-h2 hx-h2--sm">What the department receives</h2>
             <ul className="inx-provides">
               <li><b>Student work</b><span>Submitted SQL, results and a written recommendation.</span></li>
-              <li><b>Faculty feedback</b><span>A shared rubric covering query accuracy, treatment of returns and interpretation.</span></li>
+              <li><b>Faculty feedback</b><span>Your department nominates reviewers. Agree on criteria for query accuracy, returns and the written recommendation.</span></li>
               <li><b>Cohort summary</b><span>Submission, review and reattempt status. Agree on the reporting format during pilot setup.</span></li>
             </ul>
+            <details className="inx-rubric">
+              <summary>See what faculty would review for the Northwind task</summary>
+              <p>Students submit their SQL, the revenue totals with and without returns, and a short recommendation.</p>
+              <ul>
+                <li><strong>Query accuracy.</strong> Compare the same categories and filters in both results.</li>
+                <li><strong>Treatment of returns.</strong> Explain which rows are counted and how that changes the result.</li>
+                <li><strong>Recommendation.</strong> Cite a number from the query and explain what the reporting team should do.</li>
+              </ul>
+            </details>
             <p className="inx-note">Ask about Python Fundamentals or Product Management if they fit a later cohort.</p>
           </div>
         </section>
@@ -72,7 +81,7 @@ export default function InstitutionsPage() {
             <p>Share your department, expected cohort size and preferred start month.</p>
             <div className="hx-hero__actions">
               <Link className="sk-btn sk-btn-primary hx-btn" to="/contact?for=institution">Discuss a campus pilot</Link>
-              <Link className="sk-btn hx-btn hx-btn--ghost" to="/dashboard/college">Open college workspace</Link>
+              <Link className="sk-btn hx-btn hx-btn--ghost" to="/dashboard/college">Sign in to your existing college workspace</Link>
             </div>
           </div>
         </section>

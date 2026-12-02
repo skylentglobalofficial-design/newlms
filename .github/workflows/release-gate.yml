@@ -285,6 +285,15 @@ jobs:
         run: |
           "$RUNNER_TEMP/restart-api.sh"
           npm run test:lesson-media
+      - name: Public offers, event schedule and PayU sandbox response fixture
+        if: always()
+        env:
+          PAYU_ENV: test
+          PAYU_MERCHANT_KEY: skylent-qa-key
+          PAYU_MERCHANT_SALT: skylent-qa-local-fixture-only
+        run: |
+          "$RUNNER_TEMP/restart-api.sh"
+          npx tsx scripts/test-public-payment-offers.ts
       - name: Learner journey against the QA API and database
         if: always()
         run: |

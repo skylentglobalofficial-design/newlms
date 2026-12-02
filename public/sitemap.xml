@@ -5,15 +5,13 @@
   <url><loc>https://skylent.live/courses/data-analytics</loc></url>
   <url><loc>https://skylent.live/courses/product-management</loc></url>
   <url><loc>https://skylent.live/courses/python-programming</loc></url>
-  <url><loc>https://skylent.live/courses/data-science-ai</loc></url>
   <url><loc>https://skylent.live/courses/generative-ai</loc></url>
   <url><loc>https://skylent.live/courses/full-stack-web</loc></url>
-  <url><loc>https://skylent.live/programmes</loc></url>
-  <url><loc>https://skylent.live/programmes/data-analytics-pro</loc></url>
-  <url><loc>https://skylent.live/programmes/product-management</loc></url>
-  <url><loc>https://skylent.live/programmes/data-science-ai</loc></url>
-  <url><loc>https://skylent.live/programmes/generative-ai-program</loc></url>
-  <url><loc>https://skylent.live/programmes/full-stack</loc></url>
+  <url><loc>https://skylent.live/courses/data-analytics-pro</loc></url>
+  <url><loc>https://skylent.live/courses/product-management</loc></url>
+  <url><loc>https://skylent.live/courses/data-science-ai</loc></url>
+  <url><loc>https://skylent.live/courses/generative-ai-program</loc></url>
+  <url><loc>https://skylent.live/courses/full-stack</loc></url>
   <url><loc>https://skylent.live/events</loc></url>
   <url><loc>https://skylent.live/workshops</loc></url>
   <url><loc>https://skylent.live/labs</loc></url>

@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto"
+import { randomBytes, randomUUID } from "node:crypto"
 import { Prisma } from "@prisma/client"
 import { Router } from "express"
 import rateLimit from "express-rate-limit"
@@ -49,33 +49,29 @@ function publicLearnerName(stored: string): string {
   return stored
 }
 
-const issuedProgrammeCertCache = new Map<
-  string,
-  {
-    code: string
-    userId: string
-    learnerName: string
-    courseTitle: string
-    courseSlug: string | null
-    programSlug: string
-    issuedAt: Date
-    revoked: boolean
-  }
->()
-
-export function buildCertificateEvidenceSummary(cert: {
+type CertificateRecord = {
   code: string
   learnerName: string
   courseTitle: string
   issuedAt: Date
-  evidenceSummary?: string
-}) {
-  const isProgramme = cert.code.includes("-PGM") || cert.code.includes("-PRG-")
-  const evidenceSummary =
-    cert.evidenceSummary ??
-    (isProgramme
-      ? "Verified completion of all linked programme courses, modules, and applied case assessments."
-      : "Verified completion of all required course lessons, quizzes, and applied case work.")
+  evidenceSummary?: string | null
+}
+
+type ProgrammeCertificateRecord = CertificateRecord & { programSlug: string; revoked: boolean }
+
+// The existing November SQL migration used revokedAt. Builds that initialized the
+// additive tables at startup used revoked. Read both without altering either schema.
+const programmeCertificateFields = Prisma.sql`
+  c."code", c."learnerName", c."programTitle" AS "courseTitle", c."issuedAt", c."programSlug", c."evidenceSummary",
+  ((to_jsonb(c)->>'revokedAt') IS NOT NULL OR COALESCE((to_jsonb(c)->>'revoked')::boolean, false)) AS "revoked"
+`
+
+function isProgrammeCertificate(code: string) {
+  return /^SKL-\d{4}-(?:PGM[A-Z0-9]{0,3}|PRG)-/.test(code)
+}
+
+export function buildCertificateEvidenceSummary(cert: CertificateRecord) {
+  const evidenceSummary = cert.evidenceSummary?.trim()
   return {
     code: cert.code,
     learnerName: publicLearnerName(cert.learnerName),
@@ -84,16 +80,16 @@ export function buildCertificateEvidenceSummary(cert: {
     issuer: SKYLENT_CREDENTIAL_ISSUER,
     credentialStandard: SKYLENT_CREDENTIAL_STANDARD,
     verificationStandard: SKYLENT_CREDENTIAL_STANDARD,
-    credentialLevel: isProgramme ? ("programme" as const) : ("course" as const),
-    evidenceSummary,
+    credentialLevel: isProgrammeCertificate(cert.code) ? ("programme" as const) : ("course" as const),
+    ...(evidenceSummary ? { evidenceSummary } : {}),
   }
 }
 
-function issuedView(cert: { code: string; learnerName: string; courseTitle: string; issuedAt: Date }) {
+function issuedView(cert: CertificateRecord) {
   return buildCertificateEvidenceSummary(cert)
 }
 
-function issuedLearnerView(cert: { code: string; learnerName: string; courseTitle: string; issuedAt: Date }, courseSlug: string | null) {
+function issuedLearnerView(cert: CertificateRecord, courseSlug: string | null) {
   return {
     ...issuedView(cert),
     courseSlug,
@@ -201,16 +197,21 @@ skylentCertificatesRouter.get("/mine", requireAuth, async (req: AuthenticatedReq
         })
       : []
     const slugById = new Map(courses.map((course) => [course.id, course.slug]))
-    const cachedProgs = [...issuedProgrammeCertCache.values()]
-      .filter((item) => item.userId === req.auth!.user.id && !item.revoked)
-      .map((item) => ({
-        ...issuedLearnerView(item, item.courseSlug),
-        programSlug: item.programSlug,
-        revoked: false,
-      }))
+    const programmeRows = (await readSchemaCapabilities()).programmeCertificates
+      ? await prisma.$queryRaw<ProgrammeCertificateRecord[]>`
+          SELECT ${programmeCertificateFields}
+          FROM "ProgrammeCertificate" c
+          WHERE c."userId" = ${req.auth!.user.id}::uuid
+          ORDER BY c."issuedAt" DESC
+        `
+      : []
     res.json({
       data: [
-        ...cachedProgs,
+        ...programmeRows.map((record) => ({
+          ...issuedLearnerView(record, null),
+          programSlug: record.programSlug,
+          revoked: record.revoked,
+        })),
         ...rows.map((row) => ({
           ...issuedLearnerView(row, slugById.get(row.courseId) ?? null),
           revoked: row.revoked,
@@ -227,23 +228,30 @@ skylentCertificatesRouter.get("/mine", requireAuth, async (req: AuthenticatedReq
 })
 
 
-/** Public check. Returns name, course, date, credential issuer metadata.. */
+/** Public check of an issued completion record and its published evidence, when present. */
 skylentCertificatesRouter.get("/verify/:code", verifyLimit, async (req, res) => {
   const rawCode = req.params.code
   const normalized = (Array.isArray(rawCode) ? rawCode[0] : rawCode)?.toUpperCase()
   const code = z.string().regex(/^SKL-\d{4}-[A-Z0-9]{1,6}-[A-Z0-9]{4,8}$/).safeParse(normalized)
   if (!code.success) return void res.status(400).json({ error: "Invalid certificate ID" })
-  // A failed probe or lookup is not "no such certificate". Both stay inside this try
-  // so a dead database cannot escape as an HTML error or a 404.
-  let cert: { code: string; userId?: string; learnerName: string; courseTitle: string; issuedAt: Date; revoked?: boolean } | null =
-    issuedProgrammeCertCache.get(code.data) ?? null
-  if (!cert) {
-    try {
-      if (!(await certificatesReady())) return void res.status(503).json(CERTIFICATE_UNAVAILABLE)
+
+  let cert: (CertificateRecord & { revoked: boolean }) | null
+  try {
+    const capabilities = await readSchemaCapabilities()
+    if (isProgrammeCertificate(code.data)) {
+      if (!capabilities.programmeCertificates) return void res.status(503).json(CERTIFICATE_UNAVAILABLE)
+      const [row] = await prisma.$queryRaw<ProgrammeCertificateRecord[]>`
+        SELECT ${programmeCertificateFields}
+        FROM "ProgrammeCertificate" c
+        WHERE c."code" = ${code.data}
+      `
+      cert = row ?? null
+    } else {
+      if (!capabilities.skylentCertificates) return void res.status(503).json(CERTIFICATE_UNAVAILABLE)
       cert = await prisma.skylentCertificate.findUnique({ where: { code: code.data } })
-    } catch (error) {
-      return void sendCertificateUnavailable(res, error)
     }
+  } catch (error) {
+    return void sendCertificateUnavailable(res, error)
   }
   if (!cert || cert.revoked) return void res.status(404).json({ data: { valid: false } })
   res.json({
@@ -257,7 +265,7 @@ skylentCertificatesRouter.get("/verify/:code", verifyLimit, async (req, res) => 
 
 skylentCertificatesRouter.post("/issue-programme", requireAuth, requireCsrf, async (req: AuthenticatedRequest, res) => {
   try {
-    if (!(await certificatesReady())) return void res.status(503).json(CERTIFICATE_UNAVAILABLE)
+    if (!(await readSchemaCapabilities()).programmeCertificates) return void res.status(503).json(CERTIFICATE_UNAVAILABLE)
   } catch (error) {
     return void sendCertificateUnavailable(res, error)
   }
@@ -287,34 +295,24 @@ skylentCertificatesRouter.post("/issue-programme", requireAuth, requireCsrf, asy
       }
     }
     const primaryCourse = program.programCourses[0].course
-    const existingProg = [...issuedProgrammeCertCache.values()].find(
-      (item) => item.userId === user.id && item.programSlug === program.slug && !item.revoked,
-    )
-    const code = existingProg?.code ?? buildProgrammeCertificateCode(program.slug)
-    const issuedAt = existingProg?.issuedAt ?? new Date()
-    issuedProgrammeCertCache.set(code, {
-      code,
-      userId: user.id,
-      learnerName: publicLearnerName(learnerName),
-      courseTitle: program.name,
-      courseSlug: primaryCourse.slug,
-      programSlug: program.slug,
-      issuedAt,
-      revoked: false,
-    })
-    const summary = buildCertificateEvidenceSummary({
-      code,
-      learnerName,
-      courseTitle: program.name,
-      issuedAt,
-    })
-    return void res.status(existingProg ? 200 : 201).json({
+    const [row] = await prisma.$queryRaw<ProgrammeCertificateRecord[]>`
+      INSERT INTO "ProgrammeCertificate" AS c ("id", "code", "userId", "programSlug", "programTitle", "learnerName")
+      VALUES (${randomUUID()}::uuid, ${buildProgrammeCertificateCode(program.slug)}, ${user.id}::uuid, ${program.slug}, ${program.name}, ${learnerName})
+      ON CONFLICT ("userId", "programSlug") DO NOTHING
+      RETURNING ${programmeCertificateFields}
+    `
+    const record = row ?? (await prisma.$queryRaw<ProgrammeCertificateRecord[]>`
+      SELECT ${programmeCertificateFields}
+      FROM "ProgrammeCertificate" c
+      WHERE c."userId" = ${user.id}::uuid AND c."programSlug" = ${program.slug}
+    `)[0]
+    if (!record) return void res.status(503).json(CERTIFICATE_UNAVAILABLE)
+    if (record.revoked) return void res.status(409).json({ error: "This programme certificate was revoked. Contact support." })
+    return void res.status(row ? 201 : 200).json({
       data: {
-        ...summary,
-        programSlug: program.slug,
-        programTitle: program.name,
-        courseSlug: primaryCourse.slug,
-        verifyPath: `/verify/${code}`,
+        ...issuedLearnerView(record, primaryCourse.slug),
+        programSlug: record.programSlug,
+        programTitle: record.courseTitle,
       },
     })
   } catch (error) {

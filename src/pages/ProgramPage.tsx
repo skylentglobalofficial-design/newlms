@@ -92,7 +92,7 @@ export default function ProgramPage() {
   const enrolSummary = programmeAfterEnrolCopy({ maturity, linked })
   const authoredLinked = linked.filter((item) => item.authored)
   const cta = program.slug === "sql-certificate"
-    ? "Start SQL Track"
+    ? "Try the SQL lab"
     : comingLater
     ? "Coming later"
     : enrollable
@@ -115,25 +115,31 @@ export default function ProgramPage() {
 
   // The authored template needs the programme's own material and the API link to its course.
   const content = authoredProgrammeContent(program.slug)
-  const authored = content && ((truth.authored && program.linkedCourseSlugs.includes(content.courseSlug)) || (truth.enrollable && program.linkedCourseSlugs.includes(content.courseSlug)) || program.slug === "sql-certificate") ? content : null
+  const authored = content && truth.authored && program.linkedCourseSlugs.includes(content.courseSlug) ? content : null
+
+  if (!truth.authored) {
+    const sql = program.slug === "sql-certificate"
+    return (
+      <Shell>
+        <ProgrammeMessage title={program.name} actions={
+          <>
+            {sql ? <Link className="sk-btn sk-btn-primary" to="/labs/northwind">Try the free SQL lab</Link> : null}
+            <Link className="sk-btn sk-btn-secondary" to="/courses">Browse courses</Link>
+          </>
+        }>
+          <p>{sql
+            ? "Explore business SQL in the Northwind lab. This certificate programme has no standalone enrolment."
+            : "Explore the linked learning materials below. Enrolment in this programme has not opened."}</p>
+          {authoredLinked.length ? (
+            <ul>{authoredLinked.map(item => <li key={item.slug}><Link to={item.to}>{item.title}</Link></li>)}</ul>
+          ) : null}
+        </ProgrammeMessage>
+      </Shell>
+    )
+  }
 
   return (
     <Shell>
-      <div className="skylent-course-purpose-box" style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", padding: "12px 20px", fontFamily: "Inter, system-ui, sans-serif" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 11, fontWeight: 800, background: "#5142b5", color: "#ffffff", padding: "4px 10px", borderRadius: 999 }}>
-              POWERED BY SKYLAB
-            </span>
-            <span style={{ fontSize: 13, color: "#0f172a", fontWeight: 600 }}>
-              <strong>Built for practical mastery:</strong> Recorded lessons + live case-study practice in SkyLab, with Verified Portfolio &amp; Placement Support on Career Tracks.
-            </span>
-          </div>
-          <a href="/verify" style={{ fontSize: 12, fontWeight: 700, color: "#5142b5", textDecoration: "underline" }}>
-            Inspect Sample Verified Certificate &rarr;
-          </a>
-        </div>
-      </div>
       {confirmed ? null : <CatalogueNotice what="This programme" onRetry={() => void catalog.reload()} />}
       {authored ? (
         <ProfessionalProgrammeTemplate
@@ -142,7 +148,7 @@ export default function ProgramPage() {
           truth={truth}
           cta={cta}
           afterEnrol={afterEnrol}
-          onEnrol={program.slug === "sql-certificate" ? () => { if (confirmed) setEnrollOpen(true) } : openEnrol}
+          onEnrol={openEnrol}
           confirmed={confirmed}
         />
       ) : (
@@ -152,7 +158,7 @@ export default function ProgramPage() {
           cta={cta}
           honesty={programmeListingHonesty(program.enrollmentStatus, linked, confirmed)}
           afterEnrol={afterEnrol}
-          onEnrol={program.slug === "sql-certificate" ? () => { if (confirmed) setEnrollOpen(true) } : openEnrol}
+          onEnrol={openEnrol}
           confirmed={confirmed}
         />
       )}
@@ -165,7 +171,7 @@ export default function ProgramPage() {
             title: stripGenAi(program.name),
             price: lowestProgramPrice(program) ?? 0,
             enrollmentStatus: program.enrollmentStatus ?? undefined,
-            enrollable: enrollable || program.slug === "sql-certificate",
+            enrollable,
             linkedCourseSlugs: program.linkedCourseSlugs,
           }}
           onClose={() => setEnrollOpen(false)}

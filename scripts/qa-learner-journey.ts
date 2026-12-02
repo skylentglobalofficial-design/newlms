@@ -342,7 +342,7 @@ async function main() {
   const verify = code ? await request(new Map(), `/certificates/verify/${code}`) : { response: { status: 0 }, data: null }
   record(
     "certificate course issue and public verify",
-    issued.response.status === 201 && verify.response.status === 200 && verify.data?.data?.valid === true && !JSON.stringify(verify.data).includes("@") && !JSON.stringify(issued.data).includes("userId"),
+    issued.response.status === 201 && verify.response.status === 200 && verify.data?.data?.valid === true && verify.data.data.evidenceSummary === undefined && !JSON.stringify(verify.data).includes("@") && !JSON.stringify(issued.data).includes("userId"),
     `${issued.response.status} ${code} verify ${verify.response.status}`,
   )
   const badId = await request(new Map(), "/certificates/verify/not-a-code")
@@ -369,6 +369,37 @@ async function main() {
     programmeEnrol.response.status === 201 && programmeIssue.response.status === 201 && !String(programmeIssue.data?.data?.learnerName).includes("@"),
     `enrol ${programmeEnrol.response.status} issue ${programmeIssue.response.status}`,
   )
+
+  const masterRequest = { method: "POST", csrf: true, body: { programSlug: "data-analytics-pro" } }
+  const master = await request(programme.jar, "/certificates/issue-programme", masterRequest)
+  const masterCode = master.data?.data?.code as string | undefined
+  const repeated = await request(programme.jar, "/certificates/issue-programme", masterRequest)
+  const ownerList = await request(programme.jar, "/certificates/mine")
+  record(
+    "programme certificate persisted and repeated issue returns the same code",
+    master.response.status === 201 && !!masterCode && repeated.response.status === 200 && repeated.data?.data?.code === masterCode &&
+      ownerList.data?.data?.some((row: { code: string }) => row.code === masterCode),
+    `issue ${master.response.status} repeat ${repeated.response.status}`,
+  )
+  if (masterCode) {
+    const publicRecord = await request(new Map(), `/certificates/verify/${masterCode}`)
+    record("programme completion has no assessment attached", publicRecord.response.status === 200 && publicRecord.data?.data?.credentialLevel === "programme" && publicRecord.data.data.evidenceSummary === undefined,
+      `verify ${publicRecord.response.status}`)
+    const assessment = "QA fixture: Northwind margin analysis reviewed against the SQL accuracy rubric."
+    const updated = await prisma.$executeRaw`
+      UPDATE "ProgrammeCertificate" SET "evidenceSummary" = ${assessment} WHERE "code" = ${masterCode}
+    `
+    const assessed = await request(new Map(), `/certificates/verify/${masterCode}`)
+    record("issued programme exposes only its recorded assessment", updated === 1 && assessed.response.status === 200 && assessed.data?.data?.evidenceSummary === assessment,
+      `stored rows ${updated} verify ${assessed.response.status}`)
+    await prisma.$executeRaw`
+      UPDATE "ProgrammeCertificate" SET "revokedAt" = NOW() WHERE "code" = ${masterCode}
+    `
+    const revoked = await request(new Map(), `/certificates/verify/${masterCode}`)
+    const revokedReissue = await request(programme.jar, "/certificates/issue-programme", masterRequest)
+    record("revoked programme certificate is unavailable and cannot be reissued", revoked.response.status === 404 && revokedReissue.response.status === 409,
+      `verify ${revoked.response.status} reissue ${revokedReissue.response.status}`)
+  }
 
   const dataScience = await signup("Data Science Programme Learner")
   const dataScienceUser = await prisma.user.findUnique({ where: { email: dataScience.email } })

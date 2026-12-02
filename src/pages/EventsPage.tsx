@@ -20,83 +20,13 @@ type EventData = {
   location: string | null
   registrationCount: number
   spotsRemaining: number | null
+  elixirReward?: { feeRupees: number; elixirCashback: number }
 }
-
-function upcomingWeekendIso(daysAhead: number, hourIst: number, durationMinutes = 90): { start: string; end: string } {
-  const now = new Date()
-  const target = new Date(now.getTime() + daysAhead * 24 * 60 * 60 * 1000)
-  const utcHour = Math.max(0, hourIst - 5)
-  const utcMin = hourIst >= 5 ? 30 : 0
-  target.setUTCHours(utcHour, utcMin, 0, 0)
-  const end = new Date(target.getTime() + durationMinutes * 60 * 1000)
-  return { start: target.toISOString(), end: end.toISOString() }
-}
-
-const slot1 = upcomingWeekendIso(3, 18, 90)
-const slot2 = upcomingWeekendIso(4, 11, 90)
-const slot3 = upcomingWeekendIso(10, 18, 90)
-
-export const CURATED_UPCOMING_WORKSHOPS: EventData[] = [
-  {
-    id: "evt-curated-da-bootcamp",
-    slug: "northwind-sql-margin-audit-bootcamp",
-    title: "Northwind SQL & Margin Leakage Live Workshop",
-    description:
-      "Hands-on 90-minute SQL & commercial analytics workshop. Query the 166-row Northwind retail dataset live in your browser, isolate the 14.5% Apparel discount leakage, and receive 99 Workshop Coins (100% 1:1 credit) to unlock full case studies in your dashboard.",
-    eventType: "WORKSHOP",
-    status: "PUBLISHED",
-    hostName: "Skylent Data Analytics Practice Lead",
-    startTime: slot1.start,
-    endTime: slot1.end,
-    timezone: "Asia/Kolkata",
-    capacity: 60,
-    isOnline: true,
-    location: "Online · Browser SQL Sandbox",
-    registrationCount: 42,
-    spotsRemaining: 18,
-  },
-  {
-    id: "evt-curated-pm-sprint",
-    slug: "harbor-desk-product-scoping-sprint",
-    title: "Harbor Desk Product PRD & Operations Triage Sprint",
-    description:
-      "Live 90-minute Product Management execution sprint. Synthesise 18 store-manager interviews, scope a 6-week engineering bet for a 2-engineer team, and earn 99 Workshop Coins (100% 1:1 credit) toward the Case Study Store.",
-    eventType: "WORKSHOP",
-    status: "PUBLISHED",
-    hostName: "Skylent Product Studio Lead",
-    startTime: slot2.start,
-    endTime: slot2.end,
-    timezone: "Asia/Kolkata",
-    capacity: 50,
-    isOnline: true,
-    location: "Online · Harbor Desk Case Studio",
-    registrationCount: 28,
-    spotsRemaining: 22,
-  },
-  {
-    id: "evt-curated-genai-rag",
-    slug: "genai-rag-evaluation-masterclass",
-    title: "Grounded RAG & Hallucination Audit Masterclass",
-    description:
-      "Practical 90-minute GenAI engineering session on building citation-enforced RAG pipelines, catching ungrounded claims, and defending system latency trade-offs. Includes 99 Workshop Coins (100% 1:1 credit) on registration.",
-    eventType: "WEBINAR",
-    status: "PUBLISHED",
-    hostName: "Skylent AI Systems Architect",
-    startTime: slot3.start,
-    endTime: slot3.end,
-    timezone: "Asia/Kolkata",
-    capacity: 80,
-    isOnline: true,
-    location: "Online · AI Architecture Studio",
-    registrationCount: 51,
-    spotsRemaining: 29,
-  },
-]
 
 const LAUNCH_TRACKS = [
   {
     badge: "TRACK 01 · DATA ANALYTICS",
-    fee: "Live SkyLab Session",
+    fee: "Workshop topic",
     title: "Northwind SQL Margin & Cohort Live Workshop",
     desc: "Practise multi-table SQL joins, revenue analysis, and business reporting live in your browser.",
     lab: "Northwind SQL Lab · Zero Setup",
@@ -104,7 +34,7 @@ const LAUNCH_TRACKS = [
   },
   {
     badge: "TRACK 02 · PRODUCT MANAGEMENT",
-    fee: "Live SkyLab Session",
+    fee: "Workshop topic",
     title: "Harbor Desk Product Scoping & PRD Triage Workshop",
     desc: "Synthesise 18 store-manager interviews, frame the weekend exception bottleneck, and scope a 6-week bet for a 2-engineer squad.",
     lab: "Harbor Desk PRD Studio",
@@ -112,7 +42,7 @@ const LAUNCH_TRACKS = [
   },
   {
     badge: "TRACK 03 · PYTHON & GENAI",
-    fee: "Live SkyLab Session",
+    fee: "Workshop topic",
     title: "Applied Python & GenAI Workflow Automation Workshop",
     desc: "Quarantine duplicate webhook retries, enforce schema contracts, and evaluate citation-grounded LLM outputs inside the browser sandbox.",
     lab: "Python & RAG Evaluator",
@@ -152,7 +82,7 @@ const CASE_STORE_ITEMS = [
 ]
 
 export default function EventsPage() {
-  const [events, setEvents] = useState<EventData[]>(CURATED_UPCOMING_WORKSHOPS)
+  const [events, setEvents] = useState<EventData[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [filter, setFilter] = useState<"upcoming" | "past" | "all">("upcoming")
@@ -175,13 +105,13 @@ export default function EventsPage() {
         }
         if (!controller.signal.aborted) {
           const apiRows = Array.isArray(json?.data) ? json.data : []
-          setEvents(apiRows.length > 0 ? apiRows : CURATED_UPCOMING_WORKSHOPS)
+          setEvents(apiRows)
           setLoading(false)
         }
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
-        setEvents(CURATED_UPCOMING_WORKSHOPS)
+        setEvents([])
         setLoadError(error instanceof Error ? error.message : "Events could not be loaded.")
         setLoading(false)
       })
@@ -191,6 +121,7 @@ export default function EventsPage() {
   const formatDate = (iso: string) => {
     const d = new Date(iso)
     return d.toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
       weekday: "short",
       day: "numeric",
       month: "short",
@@ -201,6 +132,7 @@ export default function EventsPage() {
   const formatTime = (iso: string) => {
     const d = new Date(iso)
     return d.toLocaleTimeString("en-IN", {
+      timeZone: "Asia/Kolkata",
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
@@ -250,7 +182,7 @@ export default function EventsPage() {
                 LIVE WEEKEND SKYLAB WORKSHOPS
               </span>
               <h1 className="cat-h1--display" style={{ marginTop: 0 }}>
-                Live Weekend Workshops &amp; Case Studies
+                Workshops &amp; Case Studies
               </h1>
               <p className="cat-lead" style={{ maxWidth: "46ch" }}>
                 {loading
@@ -290,7 +222,7 @@ export default function EventsPage() {
                 </span>
               </div>
               <h2 style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 700, color: "#0F172A" }}>
-                Attend Live Weekend SkyLab Workshops
+                Check the published schedule
               </h2>
               <p style={{ margin: "0 0 16px", fontSize: 13.5, lineHeight: 1.55, color: "#475569" }}>
                 Join live weekend sessions with faculty walkthroughs and hands-on browser labs.</p>
@@ -311,11 +243,11 @@ export default function EventsPage() {
           </div>
         </section>
 
-        {/* Section 1: Flagship Live Workshop Tracks (3-Card Grid) */}
+        {/* Section 1: Workshop topics (3-Card Grid) */}
         <section className="cat-section" aria-labelledby="events-launch-tracks-title">
           <div className="cat-rail">
             <p className="cat-label">Launch Workshop Tracks · ₹99 Entry = 99 Workshop Coins</p>
-            <h2 id="events-launch-tracks-title">Flagship Live Workshop Tracks</h2>
+            <h2 id="events-launch-tracks-title">Workshop topics</h2>
             <p className="cat-lead">
               Every weekend session includes live faculty walkthroughs and browser-based SkyLab practice.
             </p>
@@ -445,13 +377,19 @@ export default function EventsPage() {
 
             {loading ? (
               <p className="cat-empty">Loading events...</p>
+            ) : loadError ? (
+              <div className="cat-empty" role="alert">
+                <p>We could not check the event schedule.</p>
+                <button className="cat-btn cat-btn-ghost" onClick={() => setReloadKey(key => key + 1)}>Try again</button>
+              </div>
             ) : events.length === 0 ? (
-              <p className="cat-empty">Live calendar dates are being updated. Review the 3 Flagship ₹99 Workshop Tracks and 4 Redeemable Case Studies above.</p>
+              <p className="cat-empty">{filter === "upcoming" ? "No upcoming events are scheduled." : "No events match this filter."}</p>
             ) : (
               <div style={{ display: "grid", gap: 14, marginTop: 18 }}>
                 {events.map((event) => (
                   <Link
                     key={event.id}
+                    className="cat-event-card"
                     to={`/events/${event.slug}`}
                     style={{
                       display: "grid",
@@ -494,7 +432,7 @@ export default function EventsPage() {
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
                       <span style={{ padding: "4px 10px", borderRadius: 999, background: "#DCFCE7", border: "1px solid #86EFAC", color: "#15803D", fontSize: 11.5, fontWeight: 600 }}>
-                        Included with Enrolment
+                        {event.elixirReward ? `₹${event.elixirReward.feeRupees} per seat` : "See event details"}
                       </span>
                       <span style={{ fontSize: 12, fontWeight: 700, color: "#5142B5" }}>
                         {event.spotsRemaining === 0

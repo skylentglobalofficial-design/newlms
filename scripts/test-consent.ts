@@ -162,20 +162,21 @@ async function main() {
 
   console.log("7b. An institutional enquiry is stored as its own kind")
   const institutionEmail = uniqueEmail("institution")
+  const pilotDetails = "Organisation: Northwind College\n\nDepartment: Business Analytics\nExpected cohort: 35\nPreferred start: January 2027"
   const institution = await request(new Map(), "/enquiries", {
     method: "POST",
     body: {
       kind: "institution",
       name: "Partnership Office",
       email: institutionEmail,
-      message: "Organisation: Northwind College\n\nWe want to add Data Analytics for a cohort.",
+      message: pilotDetails,
       consent: TEST_CONSENT,
     },
   })
   assert(institution.status === 201 && Boolean(institution.data?.data?.id), `institution enquiry failed: ${institution.status} ${JSON.stringify(institution.data)}`)
   const institutionRow = await prisma.skylentEnquiry.findFirst({ where: { email: institutionEmail } })
   assert(institutionRow?.kind === "institution", `institution kind was ${institutionRow?.kind}`)
-  assert(institutionRow?.message?.includes("Northwind College") === true, "institution name must be kept on the enquiry")
+  assert(institutionRow?.message === pilotDetails, "institution and cohort details must be kept on the enquiry")
 
   const reviewer = await prisma.user.findUniqueOrThrow({ where: { email } })
   const adminRole = await ensureRole("ADMIN")
@@ -186,7 +187,7 @@ async function main() {
     const login = await request(adminJar, "/auth/login", { method: "POST", csrf: true, body: { email, password: PASSWORD } })
     assert(login.status === 200, "QA enquiry reviewer login")
     const inbox = await request(adminJar, "/enquiries")
-    assert(inbox.status === 200 && Array.isArray(inbox.data.data) && inbox.data.data.some(row => row.id === institutionRow.id && row.kind === "institution"), "submitted institutional enquiry must reach the admin inbox")
+    assert(inbox.status === 200 && Array.isArray(inbox.data.data) && inbox.data.data.some(row => row.id === institutionRow.id && row.kind === "institution" && row.message === pilotDetails), "submitted institutional enquiry must reach the admin inbox with all pilot details")
   } finally {
     await prisma.userRole.deleteMany({ where: { userId: grant.userId, roleId: grant.roleId } })
   }

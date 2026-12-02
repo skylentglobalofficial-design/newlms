@@ -641,9 +641,8 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   assert(
     certSummary.verificationStandard === SKYLENT_CREDENTIAL_STANDARD &&
       certSummary.credentialLevel === "course" &&
-      typeof certSummary.evidenceSummary === "string" &&
-      certSummary.evidenceSummary.length > 10,
-    "buildCertificateEvidenceSummary must return verificationStandard, credentialLevel, and evidenceSummary",
+      !("evidenceSummary" in certSummary),
+    "Completion-only certificates return their level and standard without claiming an assessment",
   )
   const pgmCertSummary = buildCertificateEvidenceSummary({
     code: "SKL-2026-PGMDAP-ABCD1234",
@@ -652,12 +651,12 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     issuedAt: new Date("2026-10-30T00:00:00.000Z"),
   })
   assert(
-    pgmCertSummary.credentialLevel === "programme" && pgmCertSummary.evidenceSummary.includes("programme"),
-    "Programme certificate summary must report credentialLevel=programme",
+    pgmCertSummary.credentialLevel === "programme" && !("evidenceSummary" in pgmCertSummary),
+    "Programme completion alone must not imply an assessment",
   )
   assert(
-    verifySrc.includes("Verified evidence") && verifySrc.includes("evidenceSummary"),
-    "VerifyPage.tsx must display Verified evidence from evidenceSummary",
+    verifySrc.includes("Assessment evidence") && verifySrc.includes("No assessment evidence is attached"),
+    "VerifyPage.tsx distinguishes assessed evidence from completion",
   )
 
   const {
@@ -702,7 +701,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
 
   const evDetailSrc = readFileSync(resolve(process.cwd(), "src/pages/EventDetailPage.tsx"), "utf8")
   assert(
-    evPageSrc.includes("Live Workshop Tracks") && evDetailSrc.includes("Go to Elixir Case Study Store"),
+    evPageSrc.includes("Workshop topics") && evDetailSrc.includes("Go to Elixir Case Study Store"),
     "EventsPage.tsx and EventDetailPage.tsx must render the 3 Flagship Workshop Tracks and post-registration Case Study Store CTA",
   )
 
@@ -823,8 +822,8 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   console.log("18. Phases P5-P7 Verification: Proof-of-Work Dossier on /verify/:code, 6-Track Capstone Project Studios, and 1-Click Career Rise Mock Defense")
   const verifyUpdatedSrc = readFileSync(resolve(process.cwd(), "src/pages/VerifyPage.tsx"), "utf8")
   assert(
-    verifyUpdatedSrc.includes("Verified Proof-of-Work Dossier") && verifyUpdatedSrc.includes("proofOfWork"),
-    "VerifyPage.tsx must render the Verified Proof-of-Work Dossier section",
+    verifyUpdatedSrc.includes("Verified Project Portfolio") && verifyUpdatedSrc.includes("check.record.proofOfWork ?"),
+    "VerifyPage.tsx renders a project portfolio only for a record that carries one",
   )
 
   const { PROJECT_DEFS, findProjectByCourse } = await import("../server/src/lib/skylent-projects/catalog.ts")

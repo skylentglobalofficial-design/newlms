@@ -599,13 +599,13 @@ export default function SiteAssistant() {
         className={open || !clearOfContent ? "sia-launcher sia-launcher--hidden" : "sia-launcher"}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label="Open SkyAI career guidance"
+        aria-label="Open Skylent career guide"
         aria-hidden={open || !clearOfContent ? true : undefined}
         tabIndex={open || !clearOfContent ? -1 : undefined}
         onClick={() => openPanel("chat")}
       >
         <SkylentBot size={34} />
-        <span className="sia-launcher__label">Ask SkyAI</span>
+        <span className="sia-launcher__label">Career guide</span>
       </button>
 
       {open ? (

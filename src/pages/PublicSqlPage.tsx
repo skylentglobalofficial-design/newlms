@@ -48,15 +48,15 @@ export default function PublicSqlPage() {
   return <PageShell aurora={false}><div className="public-sql">
     <header><p>SkyLab · Northwind sales</p>
       <h1>{returnsTask ? "What changes when you exclude returns?" : "Which category earned the most?"}</h1>
-      <p>Run SQL on the course’s retail practice dataset. Net revenue excludes returns and applies each line’s discount.</p>
+      <p>Run a query on the course’s retail practice dataset. Both versions apply discounts. Choose whether to count returns, then select Run query to compare the result.</p>
     </header>
     <section aria-label="SQL editor">
       <div className="sql-tools"><label htmlFor="public-query">Your query</label>
         <a href="/content/data-analytics/northwind_sales.csv" download>Download dataset</a></div>
       <textarea id="public-query" spellCheck={false} value={sql} disabled={busy} maxLength={12000} onChange={e => edit(e.target.value)} />
       <div className="sql-tools"><button className="sk-btn sk-btn-primary" disabled={busy || !sql.trim()} onClick={run}>{busy ? "Running…" : "Run query"}</button>
-        <button disabled={busy} onClick={() => edit(includingReturns)}>Include returns</button>
-        <button disabled={busy} onClick={() => edit(NORTHWIND_CATEGORY_SQL)}>Exclude returns</button></div>
+        <button disabled={busy} onClick={() => edit(includingReturns)}>Load query with returns</button>
+        <button disabled={busy} onClick={() => edit(NORTHWIND_CATEGORY_SQL)}>Load query without returns</button></div>
     </section>
     <section aria-label="Query result" aria-live="polite"><h2>Query result</h2>
       {busy ? <p>Reading the dataset and running your SQL…</p> : !result ? <p>Run the query to see its output.</p> : "error" in result ? <p role="alert">{result.error}</p> :

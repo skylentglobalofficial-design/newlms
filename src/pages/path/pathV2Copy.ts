@@ -62,7 +62,7 @@ export const PATH_V2_INTRO = {
 
 /** The honest label shown near the top of both Find My Path pages. */
 export const PATH_V2_TRUTH_LINE =
-  "Deterministic 6-phase career roadmap generator · Instant browser execution with zero login required."
+  "Answer seven questions for a learning plan you can start today."
 
 /** What the tool does, in three steps. Used by the empty result state. */
 export const PATH_V2_HOW_IT_WORKS: { title: string; body: string }[] = [

@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
-import { courses, programs } from "../data"
-import { linkedCourseSlugsForProgram } from "../lib/catalog-maturity"
+import { ensureCsrfToken } from "../lib/auth-api"
+import { consentPayload } from "../lib/policy"
+import { TermsConsent } from "../components/legal/TermsConsent"
 import {
   buildSkylentTiersForPrice,
-  saveAdminPriceOverridesLocal,
-  saveStoredCourseTier,
-  type LocalPriceOverride,
   type SkylentTierId,
 } from "../lib/enrolment-tiers"
 import analyticsVisual from "@/assets/site/home/program-analytics-800.webp"
@@ -37,7 +35,7 @@ type PublicCouponChip = {
 export default function CheckoutPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, ready } = useAuth()
 
   const kind = (
     params.get("kind") === "program"
@@ -46,98 +44,74 @@ export default function CheckoutPage() {
         ? "workshop"
         : "course"
   ) as "course" | "program" | "workshop"
-  const slug = params.get("slug") || "data-analytics"
-  const rawTier = params.get("tier") || "professional"
-  const tierParam: SkylentTierId = rawTier === "basic" || rawTier === "certificate" ? "certificate" : rawTier === "pro" || rawTier === "flagship" ? "flagship" : "professional"
+  const slug = params.get("slug") ?? ""
   const paymentStatus = params.get("payment")
-
-  const [priceOverrides, setPriceOverrides] = useState<Record<string, LocalPriceOverride>>({})
+  const returnPath = `/checkout?kind=${encodeURIComponent(kind)}&slug=${encodeURIComponent(slug)}`
   const [publicCoupons, setPublicCoupons] = useState<PublicCouponChip[]>([])
+  const [quote, setQuote] = useState<{ key: string; title: string; price: number; tier: SkylentTierId } | null>(null)
+  const [quoteError, setQuoteError] = useState<{ key: string; message: string } | null>(null)
+  const quoteKey = `${kind}:${slug}`
+  const offer = quote?.key === quoteKey ? quote : null
 
   useEffect(() => {
-    let cancelled = false
-    fetch("/api/v1/payments/catalog-config", { credentials: "include" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => {
-        if (cancelled || !payload?.data) return
-        if (payload.data.priceOverrides) {
-          setPriceOverrides(payload.data.priceOverrides)
-          saveAdminPriceOverridesLocal(payload.data.priceOverrides)
-        }
-        if (Array.isArray(payload.data.publicCoupons)) {
-          setPublicCoupons(payload.data.publicCoupons)
-        }
+    const controller = new AbortController()
+    fetch("/api/v1/payments/catalog-config", { signal: controller.signal })
+      .then(res => res.ok ? res.json() : null)
+      .then(payload => {
+        if (Array.isArray(payload?.data?.publicCoupons)) setPublicCoupons(payload.data.publicCoupons)
       })
       .catch(() => {})
-    return () => {
-      cancelled = true
-    }
+    return () => controller.abort()
   }, [])
 
-  const catalogItem = useMemo(() => {
-    const override = priceOverrides[slug]
-    if (kind === "program") {
-      const prog = programs.find((p) => p.slug === slug)
-      const linkedSlugs = prog ? linkedCourseSlugsForProgram(prog.slug) : []
-      const baseCourse = courses.find((c) => linkedSlugs.includes(c.slug))
-      return {
-        title: prog?.name || "Skylent Career Programme",
-        basePrice: override?.basePrice ?? 3499,
-        linkedSlugs,
-      }
-    }
-    const c = courses.find((row) => row.slug === slug)
-    return {
-      title: c?.title || "Skylent Certification Course",
-      basePrice: override?.basePrice ?? c?.price ?? 3499,
-      linkedSlugs: [slug],
-    }
-  }, [kind, slug, priceOverrides])
+  useEffect(() => {
+    if (!slug || paymentStatus === "pending") return
+    const controller = new AbortController()
+    const query = new URLSearchParams({ targetKind: kind, targetSlug: slug })
+    fetch(`/api/v1/payments/offer?${query}`, { signal: controller.signal })
+      .then(async res => {
+        const payload = await res.json()
+        if (!res.ok) throw new Error(payload.error || "Purchase availability could not be checked.")
+        setQuote({ key: quoteKey, ...payload.data })
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) setQuoteError({ key: quoteKey, message: error.message })
+      })
+    return () => controller.abort()
+  }, [slug, kind, quoteKey, paymentStatus])
 
-  const tiers = useMemo(() => {
-    const base = buildSkylentTiersForPrice(catalogItem.basePrice, slug)
-    const override = priceOverrides[slug]
-    if (!override) return base
-    return base.map((t) => {
-      if (t.id === "certificate") return { ...t, price: override.certPrice, mrp: override.certPrice * 2 }
-      if (t.id === "flagship") return { ...t, price: override.flagshipPrice, mrp: override.flagshipPrice * 2 }
-      return { ...t, price: override.proPrice, mrp: override.mrp || override.proPrice * 2 }
-    })
-  }, [catalogItem.basePrice, slug, priceOverrides])
-
-  const selectedTier = useMemo(
-    () => tiers.find((t) => t.id === tierParam) ?? tiers[1] ?? tiers[0],
-    [tiers, tierParam],
-  )
+  const catalogItem = { title: offer?.title ?? "" }
+  const selectedTier = useMemo(() => {
+    const tiers = buildSkylentTiersForPrice(0)
+    const plan = tiers.find(tier => tier.id === offer?.tier) ?? tiers[0]
+    return { ...plan, price: offer?.price ?? 0 }
+  }, [offer])
 
   const planBadgeLabel =
     kind === "workshop"
-      ? "Live Workshop · 100% Coin Cashback"
+      ? "Workshop registration"
       : selectedTier.id === "certificate"
         ? "Skill Course · Recorded + Live SkyLab Plan"
-        : "Job Assistance Program"
+        : "Pro Programme"
 
   const [couponInput, setCouponInput] = useState("")
   const [validatingCoupon, setValidatingCoupon] = useState(false)
   const [appliedCoupon, setAppliedCoupon] = useState<{
     code: string
     discountAmount: number
+    key: string
   } | null>(null)
   const [couponMessage, setCouponMessage] = useState<{ text: string; ok: boolean } | null>(null)
 
-  const [guestName, setGuestName] = useState(user?.name || "")
-  const [guestEmail, setGuestEmail] = useState(user?.email || "")
   const [guestPhone, setGuestPhone] = useState("")
   const [submitting, setSubmitting] = useState(false)
+  const [accepted, setAccepted] = useState(false)
+  const [triedWithoutTerms, setTriedWithoutTerms] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (user?.name && !guestName) setGuestName(user.name)
-    if (user?.email && !guestEmail) setGuestEmail(user.email)
-  }, [user, guestName, guestEmail])
-
-  const subtotal = kind === "workshop" ? 99 : selectedTier.price
-  const discount = appliedCoupon ? Math.min(subtotal - 1, appliedCoupon.discountAmount) : 0
+  const subtotal = selectedTier.price
+  const applicableCoupon = appliedCoupon?.key === quoteKey ? appliedCoupon : null
+  const discount = applicableCoupon ? Math.min(subtotal - 1, applicableCoupon.discountAmount) : 0
   const totalPayable = Math.max(1, subtotal - discount)
 
   async function applyCouponCode(rawCode: string) {
@@ -158,7 +132,7 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           code,
           slug,
-          subtotal,
+          targetKind: kind,
         }),
       })
       const payload = await res.json().catch(() => ({}))
@@ -174,6 +148,7 @@ export default function CheckoutPage() {
       setAppliedCoupon({
         code: d.code,
         discountAmount: d.discountAmount,
+        key: quoteKey,
       })
       setCouponMessage({
         text: `✓ Discount code ${d.code} applied! You saved ₹${Number(d.discountAmount).toLocaleString("en-IN")}.`,
@@ -187,40 +162,36 @@ export default function CheckoutPage() {
   }
 
   async function handleProceedToCheckout() {
-    if (submitting) return
+    if (submitting || validatingCoupon || !offer || !ready) return
+    if (!user) {
+      navigate(`/login?returnTo=${encodeURIComponent(returnPath)}`)
+      return
+    }
     setError(null)
-    const finalEmail = (user?.email || guestEmail).trim()
-    const finalName = (user?.name || guestName || "Learner").trim()
-    const finalPhone = (guestPhone || "9876543210").replace(/\D/g, "").slice(-10) || "9876543210"
-
-    if (!finalEmail || !finalEmail.includes("@")) {
-      setError("Please enter your email address to proceed to payment.")
+    if (!accepted) {
+      setTriedWithoutTerms(true)
+      return
+    }
+    const phone = guestPhone.replace(/\D/g, "").slice(-10)
+    if (phone.length !== 10) {
+      setError("Enter a valid 10-digit mobile number.")
       return
     }
 
-    saveStoredCourseTier(slug, selectedTier.id)
-    for (const linked of catalogItem.linkedSlugs) {
-      saveStoredCourseTier(linked, selectedTier.id)
-    }
-
-    const returnPath = `/checkout?kind=${encodeURIComponent(kind)}&slug=${encodeURIComponent(slug)}&tier=${encodeURIComponent(selectedTier.id)}`
-
     setSubmitting(true)
     try {
+      const token = await ensureCsrfToken()
       const res = await fetch("/api/v1/payments/payu/initiate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
         credentials: "include",
         body: JSON.stringify({
           targetKind: kind,
           targetSlug: slug,
-          tier: selectedTier.id,
           amount: totalPayable,
-          couponCode: appliedCoupon?.code || undefined,
-          firstname: finalName,
-          email: finalEmail,
-          phone: finalPhone,
-          returnPath,
+          couponCode: applicableCoupon?.code,
+          consent: consentPayload(),
+          phone,
         }),
       })
       const payload = await res.json().catch(() => ({}))
@@ -246,6 +217,18 @@ export default function CheckoutPage() {
     }
   }
 
+  if (paymentStatus === "pending" || !offer) {
+    const pending = paymentStatus === "pending"
+    const reference = params.get("reference")
+    const failure = !slug ? "Choose a course or event from the catalogue." : quoteError?.key === quoteKey ? quoteError.message : null
+    return (
+      <main style={{ padding: "clamp(24px, 6vw, 80px)", maxWidth: 680, marginInline: "auto" }}>
+        <h1>{pending ? "Payment needs review" : failure ? "Checkout unavailable" : "Checking your order…"}</h1>
+        {pending ? <p>If you were charged, email <a href="mailto:support@skylent.live">support@skylent.live</a>{reference ? <> with reference <strong>{reference}</strong></> : null}. Wait for confirmation before paying again.</p> : <p role="status">{failure || "Checking price and availability with Skylent."}</p>}
+        <Link className="sk-btn sk-btn-secondary" to={kind === "workshop" ? "/events" : "/courses"}>Back to {kind === "workshop" ? "events" : "courses"}</Link>
+      </main>
+    )
+  }
   const backHref =
     kind === "workshop"
       ? `/events/${slug}`
@@ -306,7 +289,7 @@ export default function CheckoutPage() {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z" />
           </svg>
-          <span>100% Safe &amp; Secure</span>
+          <span>Payment via PayU</span>
         </div>
       </header>
 
@@ -351,7 +334,7 @@ export default function CheckoutPage() {
               marginBottom: 16,
             }}
           >
-            Payment was not completed. Your selected course &amp; plan are saved below — click Proceed to Checkout whenever you are ready.
+            Payment was not completed. Review your order before trying again.
           </div>
         ) : null}
 
@@ -435,11 +418,7 @@ export default function CheckoutPage() {
                 <strong style={{ fontSize: 16, color: "#0f172a" }}>
                   ₹{subtotal.toLocaleString("en-IN")}
                 </strong>
-                {kind !== "workshop" ? (
-                  <span style={{ fontSize: 12, color: "#94a3b8", textDecoration: "line-through" }}>
-                    ₹{selectedTier.mrp.toLocaleString("en-IN")}
-                  </span>
-                ) : null}
+
               </div>
             </div>
           </div>
@@ -536,57 +515,23 @@ export default function CheckoutPage() {
           </div>
 
           {/* Guest Contact Inputs if not signed in */}
-          {!user ? (
-            <div
-              style={{
-                display: "grid",
-                gap: 10,
-                padding: "12px 14px",
-                background: "#f8fafc",
-                borderRadius: 12,
-                border: "1px solid #e2e8f0",
-              }}
-            >
-              <strong style={{ fontSize: 12.5, color: "#0f172a" }}>Your Details</strong>
+          {user ? (
+            <div style={{ display: "grid", gap: 8 }}>
+              <p>Access will be added to <strong>{user.email}</strong> after payment is confirmed.</p>
+              <label htmlFor="checkout-phone">Mobile number</label>
               <input
-                type="text"
-                value={guestName}
-                onChange={(e) => setGuestName(e.target.value)}
-                placeholder="Full Name"
-                style={{
-                  padding: "9px 12px",
-                  borderRadius: 8,
-                  border: "1px solid #cbd5e1",
-                  fontSize: 13.5,
-                }}
-              />
-              <input
-                type="email"
-                value={guestEmail}
-                onChange={(e) => setGuestEmail(e.target.value)}
-                placeholder="Email Address *"
-                required
-                style={{
-                  padding: "9px 12px",
-                  borderRadius: 8,
-                  border: "1px solid #cbd5e1",
-                  fontSize: 13.5,
-                }}
-              />
-              <input
+                id="checkout-phone"
+                className="sk-input"
                 type="tel"
+                autoComplete="tel"
                 value={guestPhone}
-                onChange={(e) => setGuestPhone(e.target.value)}
-                placeholder="10-Digit Mobile Number"
-                style={{
-                  padding: "9px 12px",
-                  borderRadius: 8,
-                  border: "1px solid #cbd5e1",
-                  fontSize: 13.5,
-                }}
+                onChange={(event) => setGuestPhone(event.target.value)}
+                maxLength={24}
+                required
               />
+              <TermsConsent checked={accepted} onChange={setAccepted} showError={triedWithoutTerms} action="paying" />
             </div>
-          ) : null}
+          ) : <p>Sign in to link this order to your Skylent account.</p>}
 
           {/* Subtotal / Discount / Total Breakdown */}
           <div
@@ -648,7 +593,7 @@ export default function CheckoutPage() {
           <button
             type="button"
             onClick={() => void handleProceedToCheckout()}
-            disabled={submitting}
+            disabled={submitting || validatingCoupon || !ready}
             style={{
               width: "100%",
               padding: "14px 20px",
@@ -662,36 +607,12 @@ export default function CheckoutPage() {
               opacity: submitting ? 0.75 : 1,
             }}
           >
-            {submitting ? "Opening PayU Payment Gateway…" : "Proceed to Checkout"}
+            {submitting ? "Opening PayU…" : user ? "Continue to PayU" : "Sign in to continue"}
           </button>
 
-          {/* EdTech Trust, Certificate Preview & Cohort Guarantee Strip */}
-          <div
-            style={{
-              marginTop: 4,
-              padding: "14px 16px",
-              borderRadius: 12,
-              background: "#f8fafc",
-              border: "1px solid #e2e8f0",
-              display: "grid",
-              gap: 8,
-              fontSize: 12.5,
-              color: "#334155",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
-              <strong style={{ color: "#0f172a", fontSize: 13 }}>What You Unlock Immediately After Checkout</strong>
-              <span style={{ fontSize: 11, fontWeight: 600, color: "#047857", background: "#ecfdf5", padding: "2px 8px", borderRadius: 999 }}>
-                ✓ Instant Activation · 7-Day Refund Protection
-              </span>
-            </div>
-            <div style={{ display: "grid", gap: 5 }}>
-              <span><strong>Verifiable Credential:</strong> Issued by Skylent Assessment Board (Public ID at <code>skylent.live/verify</code>)</span>
-              <span><strong>Full 15-Lesson Workspace:</strong> In-browser SQL/Python/PRD/AI sandboxes + downloadable Revision Cheat-Sheets</span>
-              <span><strong>Faculty & Rubric Feedback:</strong> 24/7 English + Hinglish Study Support &amp; human Faculty TA capstone review</span>
-              <span><strong>Career Portfolio Access:</strong> Complete 60% + quizzes + project to unlock your Career Portfolio &amp; +3 Months Extra Practice</span>
-            </div>
-          </div>
+          <p style={{ fontSize: 14, color: "#334155" }}>
+            See the <Link to="/terms#enrolment">payment and refund terms</Link> for this order.
+          </p>
         </section>
       </main>
     </div>

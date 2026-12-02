@@ -82,14 +82,15 @@ export function HomeHero({
           </p>
           <div className="hx-product-hero__actions">
             <Link className="sk-btn sk-btn-primary" to="/courses">Explore courses</Link>
-            <Link className="sk-btn sk-btn-secondary" to="/path">Help me choose</Link>
+            <Link className="hx-product-hero__help" to="/path">Help me choose</Link>
+            <Link className="hx-product-hero__mobile-lab sk-btn sk-btn-secondary" to="/labs/northwind">Try the free SQL lab</Link>
           </div>
           <p className="hx-sr" aria-live="polite">{availability}</p>
           <form className="hx-product-hero__search" role="search" aria-label="Search courses" onSubmit={event => {
             event.preventDefault()
             navigate(query.trim() ? "/courses?q=" + encodeURIComponent(query.trim()) : "/courses")
           }}>
-            <input className="hx-product-hero__input" aria-label="Search courses" type="search" placeholder="Search SQL, analytics or product management" value={query} onChange={event => setQuery(event.target.value)} />
+            <input className="hx-product-hero__input" aria-label="Search courses" type="search" placeholder="Search courses" value={query} onChange={event => setQuery(event.target.value)} />
             <button className="hx-product-hero__submit" type="submit">Search</button>
           </form>
 
@@ -101,7 +102,7 @@ export function HomeHero({
           </div>
           <div className="hx-product-hero__preview-body">
             <h2 id="hx-product-preview-title">Which category earned the most?</h2>
-            <p>Use SQL to compare sales after discounts and returns.</p>
+            <p>Use SQL on the Northwind practice dataset to compare sales after discounts and returns.</p>
             <table>
               <thead><tr><th scope="col">Category</th><th scope="col">Net revenue</th></tr></thead>
               <tbody>
@@ -780,9 +781,11 @@ export function HomeProgrammes({ programmes, loading, confirmed, onRetry }: { pr
         <Reveal className="hx-head" stagger>
           <div data-reveal-group>
             <h2 id="hx-programmes-title" className="hx-h2">Choose a career track</h2>
-            <p className="hx-programmes__lead">
-              {bothFeaturedProgrammesOpen ? "Two programmes are open to start." : homepageProgrammeLead(loading, confirmed)}
-            </p>
+            {loading || confirmed ? (
+              <p className="hx-programmes__lead">
+                {bothFeaturedProgrammesOpen ? "Two programmes are open to start." : homepageProgrammeLead(loading, confirmed)}
+              </p>
+            ) : null}
           </div>
           <Link className="hx-more" to="/courses">Browse all courses</Link>
         </Reveal>

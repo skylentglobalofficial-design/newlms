@@ -6,7 +6,7 @@ import { Link } from "react-router-dom"
 import { PageShell } from "@/components/shared"
 import "./LegalPage.css"
 
-const UPDATED = "6 November 2026"
+const UPDATED = "1 December 2026"
 const SUPPORT_EMAIL = "support@skylent.live"
 
 type Section = { id: string; title: string; body: React.ReactNode[] }
@@ -34,7 +34,7 @@ const TERMS: Section[] = [
     id: "enrolment",
     title: "Enrolment, pricing, payments and refunds",
     body: [
-      "Visitors can try Skylent's public guest browser labs (/labs) and Module 1 preview tasks without payment. Full access to all 6 self-paced flagship courses and career programmes is offered across three transparent plans: Basic (₹1,499), Flagship Professional (₹3,499), and Pro TalentBridge (₹6,499), alongside ₹99 live weekend builder workshops (which credit 99 Workshop Coins back to your learning wallet).",
+      "Visitors can try the public Northwind SQL lab without payment. Skylent lists Skill Courses at ₹1,499 and Pro Programmes at ₹11,999. Availability, included learning and the final price are shown for each offer before payment. Scheduled workshops display their price on the event page. Workshop Coins are platform credit.",
       "Payments are processed securely in Indian Rupees (INR) via PayU India (supporting UPI, Debit/Credit Cards, NetBanking, and EMI). Official discount codes require Admin authorization before they can be redeemed on the Order Details (/checkout) page.",
       "Refund policy: If you request a refund within 7 calendar days of purchase and have completed less than 20% of the course lessons without claiming a certificate, you may email support@skylent.live with your PayU transaction ID for a full refund to your original payment method within 5–7 business days.",
       "Degree pathway disclosures: UG and PG degree listings on /education are proposed university articulation pathways. Skylent does not independently award degrees or NEP/ABC credits; degree admission, curriculum approval, and degree conferral rest solely with a UGC/AICTE-authorised Partner Higher Education Institution (HEI) once confirmed.",
@@ -45,7 +45,7 @@ const TERMS: Section[] = [
     title: "Your work and evidence",
     body: [
       "Work you submit (answers, lab queries, project files, and written reflections) stays yours. You allow Skylent to store and display it to you, and to show it on your public verification dossier (/verify/:code) only where you choose to share it.",
-      "A Skylent certificate is issued by the Skylent Global Assessment Board upon completing all required lessons, module quizzes, and the graded capstone project. It is an industry proof-of-work credential, not a university degree, and does not guarantee employment or a specific salary.",
+      "An issued Skylent certificate confirms course completion. Assessment results and project evidence appear when recorded and shared on the credential. The verification page identifies the issuer and the evidence held for that certificate.",
     ],
   },
   {

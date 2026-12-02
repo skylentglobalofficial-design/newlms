@@ -200,17 +200,11 @@ export function verifyPayuResponseHash(params: Record<string, string>, salt: str
     additionalCharges,
   } = params
 
-  const candidateSalts = Array.from(new Set([salt, ...(verifiedRuntimeSalt ? [verifiedRuntimeSalt] : []), ...PAYU_SALT_CANDIDATES]))
-  for (const s of candidateSalts) {
-    const hashSequence = additionalCharges
-      ? `${additionalCharges}|${s}|${status}||||||${udf5}|${udf4}|${udf3}|${udf2}|${udf1}|${email}|${firstname}|${productinfo}|${amount}|${txnid}|${key}`
-      : `${s}|${status}||||||${udf5}|${udf4}|${udf3}|${udf2}|${udf1}|${email}|${firstname}|${productinfo}|${amount}|${txnid}|${key}`
-    const calculatedHash = crypto.createHash("sha512").update(hashSequence).digest("hex")
-    if (calculatedHash.toLowerCase() === hash.toLowerCase()) {
-      return true
-    }
-  }
-  return false
+  if (!/^[a-f0-9]{128}$/i.test(hash) || !salt) return false
+  const responseFields = `${salt}|${status}||||||${udf5}|${udf4}|${udf3}|${udf2}|${udf1}|${email}|${firstname}|${productinfo}|${amount}|${txnid}|${key}`
+  const hashSequence = additionalCharges ? `${additionalCharges}|${responseFields}` : responseFields
+  const expected = crypto.createHash("sha512").update(hashSequence).digest()
+  return crypto.timingSafeEqual(expected, Buffer.from(hash, "hex"))
 }
 
 export async function savePayuConfigToDatabase(config: {

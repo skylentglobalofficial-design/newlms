@@ -23,7 +23,7 @@ import SiteAssistant from './skylent/SiteAssistant'
 import { InstallAppPrompt } from './skylent/InstallAppPrompt'
 import { TermsConsent } from './legal/TermsConsent'
 import { rememberEnrolConsent } from '../lib/policy'
-import { buildSkylentTiersForPrice, saveAdminPriceOverridesLocal, saveStoredCourseTier, type SkylentTierId } from '../lib/enrolment-tiers'
+import { buildSkylentTiersForPrice, saveStoredCourseTier, type SkylentTierId } from '../lib/enrolment-tiers'
 
 // Re-export color tokens for backward compatibility
 export { C } from '../tokens'
@@ -110,19 +110,20 @@ export type CatalogEnrollItem = {
 
 export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; onClose: () => void; themeId?: AuroraThemeId }) {
   const navigate = useNavigate()
-  const [priceVersion, setPriceVersion] = useState(0)
+  const [offer, setOffer] = useState<{ tier: SkylentTierId; price: number } | null>(null)
+  const [loadingOffer, setLoadingOffer] = useState(item.enrollable)
   useEffect(() => {
-    fetch("/api/v1/payments/catalog-config", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((p) => {
-        if (p?.data?.priceOverrides) {
-          saveAdminPriceOverridesLocal(p.data.priceOverrides)
-          setPriceVersion((v) => v + 1)
-        }
-      })
+    if (!item.enrollable) return
+    const controller = new AbortController()
+    const query = new URLSearchParams({ targetKind: item.kind, targetSlug: item.slug })
+    fetch(`/api/v1/payments/offer?${query}`, { signal: controller.signal })
+      .then(res => res.ok ? res.json() : null)
+      .then(payload => { if (!controller.signal.aborted) setOffer(payload?.data ?? null) })
       .catch(() => {})
-  }, [])
-  const tiers = useMemo(() => buildSkylentTiersForPrice(item.price > 0 ? item.price : 3499, item.slug), [item.price, item.slug, priceVersion])
+      .finally(() => { if (!controller.signal.aborted) setLoadingOffer(false) })
+    return () => controller.abort()
+  }, [item.enrollable, item.kind, item.slug])
+  const tiers = buildSkylentTiersForPrice(0).filter(tier => tier.id === offer?.tier)
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
@@ -130,17 +131,28 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
 
   useEffect(() => {
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault()
         onCloseRef.current()
       }
+      if (e.key !== "Tab") return
+      const targets = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled])') ?? [])
+      const first = targets[0]
+      const last = targets.at(-1)
+      const active = document.activeElement
+      if (!first || !last) return
+      if (e.shiftKey ? active === first : active === last) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus()
+      }
     }
     window.addEventListener("keydown", onKey)
     closeRef.current?.focus()
     return () => {
-      document.body.style.overflow = ""
+      document.body.style.overflow = previousOverflow
       window.removeEventListener("keydown", onKey)
       previouslyFocused?.focus()
     }
@@ -240,7 +252,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                 fontFamily: "var(--font-display)",
               }}
             >
-              Choose Your Plan
+              Review enrolment
             </h2>
           </div>
           <button
@@ -273,15 +285,13 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
               alignItems: "stretch",
             }}
           >
+            {!offer ? <p role="status">{loadingOffer ? "Checking availability and price…" : "This offer is unavailable right now."}</p> : null}
             {tiers.map((tier) => {
               const isProCard = tier.id === "flagship"
-              const _isProSlug = /full-stack|data-science|generative/i.test(String(window.location.pathname || ""))
-              if (_isProSlug && !isProCard) return null
-              if (!_isProSlug && isProCard) return null
               const displayTitle =
                 tier.id === "certificate"
                   ? "Skill Course Plan"
-                  : "Job Assistance Program"
+                  : "Pro Programme"
               return (
                 <article
                   key={tier.id}
@@ -334,7 +344,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                             color: "#ffffff",
                           }}
                         >
-                          Recommended
+                          {tier.shortBadge}
                         </span>
                       ) : (
                         <span
@@ -347,7 +357,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                             color: tier.includesCareerOS ? "#5142b5" : "#475569",
                           }}
                         >
-                          {tier.shortBadge || "Recorded + Live SkyLab"}
+                          {tier.shortBadge}
                         </span>
                       )}
                     </div>
@@ -368,18 +378,9 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                           color: isProCard ? "#ffffff" : "#0f172a",
                         }}
                       >
-                        ₹{tier.price.toLocaleString("en-IN")}
+                        ₹{offer?.price.toLocaleString("en-IN")}
                       </strong>
-                      <span
-                        style={{
-                          fontSize: 14,
-                          color: isProCard ? "rgba(255,255,255,0.65)" : "#94a3b8",
-                          textDecoration: "line-through",
-                          fontWeight: 600,
-                        }}
-                      >
-                        ₹{tier.mrp.toLocaleString("en-IN")}
-                      </span>
+
                     </div>
 
                     {/* Buy Now Button */}
@@ -400,7 +401,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                         transition: "transform 120ms ease",
                       }}
                     >
-                      Buy Now
+                      Review checkout
                     </button>
 
                     {/* Feature List */}
@@ -624,7 +625,7 @@ const SEARCH_INDEX: readonly SearchEntry[] = [
   { label: 'Postgraduate degrees', to: '/education?level=pg', group: 'Degrees', keywords: 'pg postgraduate degree' },
   { label: 'Online degrees', to: '/education?mode=online', group: 'Degrees', keywords: 'distance remote' },
   { label: 'Campus degrees', to: '/education?mode=campus', group: 'Degrees', keywords: 'offline in person college' },
-  { label: 'Pro Programs', to: '/courses?type=professional', group: 'Explore', keywords: 'career profile resume jobs projects evidence' },
+  { label: 'Pro Programmes', to: '/courses?type=professional', group: 'Explore', keywords: 'career profile resume jobs projects evidence' },
   { label: 'For institutions', to: '/institutions', group: 'Explore', keywords: 'college university partner' },
   { label: 'Check a certificate', to: '/verify', group: 'Explore', keywords: 'verify certificate' },
   { label: 'For Employers', to: '/employers', group: 'Explore', keywords: 'verify candidate recruiting early access' },
@@ -1154,7 +1155,7 @@ export function Nav() {
 
 /* Footer: four short columns of real routes, then the legal line. */
 const FOOTER_COLUMNS: readonly { title: string; links: readonly (readonly [string, string])[] }[] = [
-  { title: 'Courses', links: [['All courses', '/programmes'], ['Skill Courses (₹1,499)', '/courses?type=certification'], ['Pro Programs (₹11,999)', '/courses?type=professional']] },
+  { title: 'Courses', links: [['All courses', '/courses'], ['Skill Courses (₹1,499)', '/courses?type=certification'], ['Pro Programmes (₹11,999)', '/courses?type=professional']] },
   { title: 'Degrees', links: [['Undergraduate (UG)', '/education?level=ug'], ['Postgraduate (PG)', '/education?level=pg'], ['Online & Campus', '/education']] },
   { title: 'Verify & Access', links: [['Verify a certificate', '/verify'], ['Sign in to SkyLab', '/login'], ['Create free account', '/signup']] },
   { title: 'Skylent', links: [['About Us', '/about'], ['For Colleges', '/institutions'], ['For Employers', '/employers'], ['Contact', '/contact']] },
@@ -1219,6 +1220,14 @@ export function PageShell({
   const showAurora = aurora ?? false
 
   useEffect(() => {
+    const skipLink = document.querySelector<HTMLAnchorElement>(".figma-bypass-link")
+    if (!skipLink) return
+    const target = skipLink.getAttribute("href") ?? "#root"
+    skipLink.setAttribute("href", "#main-content")
+    return () => skipLink.setAttribute("href", target)
+  }, [])
+
+  useEffect(() => {
     if (location.hash) {
       const id = location.hash.replace('#', '')
       requestAnimationFrame(() => {
@@ -1241,7 +1250,7 @@ export function PageShell({
       <Nav />
       {/* Keeps the fixed-nav offset. The old seven-stage locator strip is retired. */}
       <div className="sk-shell-locator" aria-hidden="true" />
-      <main className="skylent-public-main">{children}</main>
+      <main id="main-content" tabIndex={-1} className="skylent-public-main">{children}</main>
       <Footer />
       {/* Site-wide Skylent AI: POST /api/v1/reva/chat (legacy internal route name). */}
       {(location.pathname === "/" || /^\/(?:courses|programmes|programs)(?:\/|$)/.test(location.pathname)) && <SiteAssistant />}

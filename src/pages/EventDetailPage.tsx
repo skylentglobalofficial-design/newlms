@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react"
-import { useParams, useSearchParams, Link } from "react-router-dom"
+import { useParams, Link } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import { useAuth } from "../context/AuthContext"
 import { ensureCsrfToken } from "../lib/auth-api"
-import { CURATED_UPCOMING_WORKSHOPS } from "./EventsPage"
 import "./Catalog.css"
 
 type EventDetail = {
@@ -23,122 +22,37 @@ type EventDetail = {
   location: string | null
   registrationCount: number
   spotsRemaining: number | null
+  elixirReward?: { feeRupees: number; elixirCashback: number }
   userRegistration: {
     status: string
     registeredAt: string
   } | null
 }
 
-function findCuratedWorkshopBySlug(slug: string | undefined): EventDetail | null {
-  if (!slug) return null
-  const found = CURATED_UPCOMING_WORKSHOPS.find((item) => item.slug === slug)
-  if (!found) return null
-  return { ...found, meetingUrl: null, userRegistration: null }
-}
-
 export default function EventDetailPage() {
   const { slug } = useParams<{ slug: string }>()
-  const [searchParams] = useSearchParams()
-  const justRegistered = searchParams.get("registered") === "true"
   const { user } = useAuth()
-  const curated = findCuratedWorkshopBySlug(slug)
-  const [event, setEvent] = useState<EventDetail | null>(curated)
+  const [event, setEvent] = useState<EventDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [registering, setRegistering] = useState(false)
 
   useEffect(() => {
-    fetch(`/api/v1/events/${slug}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Event not found")
+    const controller = new AbortController()
+    setLoading(true)
+    setEvent(null)
+    setError(null)
+    fetch(`/api/v1/events/${slug}`, { signal: controller.signal })
+      .then(res => {
+        if (res.status === 404) throw new Error("This event is not published.")
+        if (!res.ok) throw new Error("The event schedule could not be checked. Try again shortly.")
         return res.json()
       })
-      .then((json) => {
-        setEvent(json.data)
-        setLoading(false)
-      })
-      .catch((err) => {
-        const fallback = findCuratedWorkshopBySlug(slug)
-        if (fallback) { setEvent(fallback); setError(null); } else { setError(err.message); }
-        setLoading(false)
-      })
-  }, [slug])
-
-    const handlePayuCheckout = async (amount: number) => {
-    if (!user || !event) return
-    setRegistering(true)
-    setError(null)
-    try {
-      const res = await fetch("/api/v1/payments/payu/initiate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          targetKind: "workshop",
-          targetSlug: event.slug,
-          amount,
-          firstname: user.name,
-          email: user.email,
-        }),
-      })
-      const payload = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(payload.error || "Unable to initiate payment with PayU")
-      const form = document.createElement("form")
-      form.method = "POST"
-      form.action = payload.actionUrl
-      for (const [k, v] of Object.entries(payload.params)) {
-        const input = document.createElement("input")
-        input.type = "hidden"
-        input.name = k
-        input.value = String(v ?? "")
-        form.appendChild(input)
-      }
-      document.body.appendChild(form)
-      form.submit()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Payment initiation failed")
-      setRegistering(false)
-    }
-  }
-
-  const handleRegister = async () => {
-    if (!user || !event) return
-    setRegistering(true)
-    setError(null)
-
-    try {
-      const token = await ensureCsrfToken()
-      const res = await fetch(`/api/v1/events/${slug}/register`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRF-Token": token,
-        },
-        credentials: "include",
-      })
-
-      if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || "Registration failed")
-      }
-
-      const json = await res.json()
-      setEvent((prev) =>
-        prev
-          ? {
-              ...prev,
-              userRegistration: json.data,
-              registrationCount: prev.registrationCount + 1,
-              spotsRemaining: prev.spotsRemaining !== null ? prev.spotsRemaining - 1 : null,
-            }
-          : null
-      )
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed")
-    } finally {
-      setRegistering(false)
-    }
-  }
+      .then(json => setEvent(json.data))
+      .catch(err => { if (!controller.signal.aborted) setError(err.message) })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [slug, user?.id])
 
   const handleCancel = async () => {
     if (!user || !event) return
@@ -181,6 +95,7 @@ export default function EventDetailPage() {
   const formatDate = (iso: string) => {
     const d = new Date(iso)
     return d.toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -191,6 +106,7 @@ export default function EventDetailPage() {
   const formatTime = (iso: string) => {
     const d = new Date(iso)
     return d.toLocaleTimeString("en-IN", {
+      timeZone: "Asia/Kolkata",
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
@@ -198,7 +114,7 @@ export default function EventDetailPage() {
   }
 
   const isPast = event ? new Date(event.startTime) < new Date() : false
-  const isRegistered = event?.userRegistration?.status === "REGISTERED" || justRegistered
+  const isRegistered = event?.userRegistration?.status === "REGISTERED"
   const isFull = event?.spotsRemaining === 0
 
   if (loading) {
@@ -224,7 +140,7 @@ export default function EventDetailPage() {
               <Link className="cat-back" to="/events">
                 ← Back to events
               </Link>
-              <h1>Event not found</h1>
+              <h1>Event unavailable</h1>
               <p className="cat-lead">{error || "This event does not exist or has been removed."}</p>
             </div>
           </section>
@@ -266,10 +182,13 @@ export default function EventDetailPage() {
                       {formatTime(event.startTime)} - {formatTime(event.endTime)}
                     </strong>
                   </div>
-                  <div className="cat-fact">
-                    <span>Coin Cashback</span>
-                    <strong>₹99 → 99 Workshop Coins (100%)</strong>
-                  </div>
+                  {event.elixirReward ? (
+                    <div className="cat-fact">
+                      <span>Registration fee</span>
+                      <strong>₹{event.elixirReward.feeRupees}</strong>
+                      <small>Includes {event.elixirReward.elixirCashback} Workshop Coins as platform credit</small>
+                    </div>
+                  ) : null}
                   <div className="cat-fact">
                     <span>Location</span>
                     <strong>{event.isOnline ? "Online" : event.location || "TBD"}</strong>
@@ -285,18 +204,14 @@ export default function EventDetailPage() {
                 </div>
                 <div className="cat-intro-actions">
                   {error && <p style={{ color: "var(--skylent-color-error)", marginBottom: 12 }}>{error}</p>}
-                  {!user ? (
-                    <Link className="cat-btn cat-btn-primary cat-btn-lg" to="/login">
-                      Sign in to register
-                    </Link>
-                  ) : isPast ? (
+                  {isPast ? (
                     <button className="cat-btn cat-btn-ghost cat-btn-lg" disabled>
                       Event ended
                     </button>
                   ) : isRegistered ? (
                     <>
                       <p className="cat-note" style={{ marginBottom: 12 }}>
-                        ✓ You are registered! +99 Workshop Coins (100% Coin Cashback) credited to your wallet for Case Studies.
+                        You are registered.
                       </p>
                       <Link
                         className="cat-btn cat-btn-ghost"
@@ -328,15 +243,11 @@ export default function EventDetailPage() {
                     <button className="cat-btn cat-btn-ghost cat-btn-lg" disabled>
                       Event is full
                     </button>
-                  ) : (
-                    <button
-                      className="cat-btn cat-btn-primary cat-btn-lg"
-                      onClick={() => void handlePayuCheckout(99)}
-                      disabled={registering}
-                    >
-                      {registering ? "Opening PayU Gateway…" : "Pay ₹99 & Register (100% Coin Back) →"}
-                    </button>
-                  )}
+                  ) : event.elixirReward ? (
+                    <Link className="cat-btn cat-btn-primary cat-btn-lg" to={`/checkout?kind=workshop&slug=${encodeURIComponent(event.slug)}`}>
+                      Review registration
+                    </Link>
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -350,7 +261,7 @@ export default function EventDetailPage() {
               {event.description}
             </p>
             <p className="cat-fine">
-              Timezone: {event.timezone}. Times shown are in your local timezone.
+              Schedule shown in Indian Standard Time (IST).
             </p>
           </div>
         </section>

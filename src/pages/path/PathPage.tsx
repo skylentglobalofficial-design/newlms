@@ -295,12 +295,12 @@ export default function PathPage() {
   if (!ready) {
     return (
       <PageShell aurora={false}>
-        <main className="path-v2" aria-busy="true">
+        <div className="path-v2" aria-busy="true">
           <div className="path-v2__shell">
             <p className="sky-label">Find my path</p>
             <p className="path-v2__loading">Loading your answers…</p>
           </div>
-        </main>
+        </div>
       </PageShell>
     )
   }
@@ -310,12 +310,12 @@ export default function PathPage() {
 
   return (
     <PageShell aurora={false}>
-      <main className="path-v2" onKeyDown={handleMainKeyDown}>
+      <div className="path-v2" onKeyDown={handleMainKeyDown}>
         <div className="site-light path-v2__shell">
           <header className="path-v2__top cine-in cine-in--fade">
-            <p className="sky-label">Find my path · Choose your diagnostic mode</p>
+            <p className="sky-label">Find my path</p>
             <PathTruthNote />
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginTop: 16 }} role="tablist" aria-label="Diagnostic mode">
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }} role="tablist" aria-label="Diagnostic mode">
               <button
                 type="button"
                 role="tab"
@@ -323,15 +323,14 @@ export default function PathPage() {
                 onClick={() => setMode("guided")}
                 style={{
                   textAlign: "left",
-                  padding: "14px 16px",
+                  padding: "8px 12px",
                   borderRadius: 12,
                   border: mode === "guided" ? "1.5px solid #0f172a" : "1px solid #e2e8f0",
                   background: mode === "guided" ? "#f8fafc" : "#ffffff",
                   cursor: "pointer",
                 }}
               >
-                <strong style={{ display: "block", fontSize: 14, color: "#0f172a" }}>01 · 7-Step Guided Path Finder</strong>
-                <span style={{ fontSize: 12.5, color: "#475569" }}>Choose between Data, Product, AI, or Degree tracks</span>
+                <strong style={{ display: "block", fontSize: 14, color: "#0f172a" }}>Guided path</strong>
               </button>
               <button
                 type="button"
@@ -340,15 +339,14 @@ export default function PathPage() {
                 onClick={() => { setMode("benchmark"); setDiagOpen(true); }}
                 style={{
                   textAlign: "left",
-                  padding: "14px 16px",
+                  padding: "8px 12px",
                   borderRadius: 12,
                   border: mode === "benchmark" ? "1.5px solid #0f172a" : "1px solid #e2e8f0",
                   background: mode === "benchmark" ? "#f8fafc" : "#ffffff",
                   cursor: "pointer",
                 }}
               >
-                <strong style={{ display: "block", fontSize: 14, color: "#0f172a" }}>02 · 90-Second Skill Test (3 Scenarios)</strong>
-                <span style={{ fontSize: 12.5, color: "#475569" }}>Test your SQL, Product &amp; GenAI readiness score</span>
+                <strong style={{ display: "block", fontSize: 14, color: "#0f172a" }}>Three-question skill check</strong>
               </button>
             </div>
           </header>
@@ -442,10 +440,10 @@ export default function PathPage() {
             {Object.keys(diagAnswers).length > 0 ? (() => {
               const evalOut = evaluateSkillDiagnostic(diagAnswers)
               return (
-                <div style={{ marginTop: 14, padding: "14px 16px", borderRadius: 12, background: "#ffffff", border: "1px solid #DDD7FF", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                <div style={{ marginTop: 14, padding: "8px 12px", borderRadius: 12, background: "#ffffff", border: "1px solid #DDD7FF", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                   <div>
                     <strong style={{ fontSize: 14.5, color: "#171717" }}>
-                      Diagnostic Score: {evalOut.scorePercent}% ({evalOut.correctCount}/3) · Est. {evalOut.percentileEstimate}th Percentile · Tier: {evalOut.readinessTier}
+                      Diagnostic Score: {evalOut.scorePercent}% ({evalOut.correctCount}/3) · Tier: {evalOut.readinessTier}
                     </strong>
                     <p style={{ margin: "4px 0 0", fontSize: 13, color: "#3c425c" }}>
                       {evalOut.gapSummary} Recommended starting point: <strong>{evalOut.recommendedCourse.title} ({evalOut.recommendedCourse.startModule})</strong>.
@@ -682,7 +680,7 @@ export default function PathPage() {
             </aside>
           </div>
         </div>
-      </main>
+      </div>
     </PageShell>
   )
 }

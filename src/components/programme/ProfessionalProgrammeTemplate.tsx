@@ -212,12 +212,10 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
   const courseUnconfirmed = !course.loading && (course.offline || Boolean(course.error))
   const verified = confirmed && !courseUnconfirmed
   const canEnrol = verified && truth.enrollable && !truth.comingLater
-  const canStartTrack = canEnrol || (confirmed && truth.enrollable && !truth.comingLater) || (confirmed && program.slug === "sql-certificate")
+  const canStartTrack = canEnrol
 
   const enrolChip = !verified ? (
     <TruthChip state="development" label={STATUS_NOT_CONFIRMED} />
-  ) : program.slug === "sql-certificate" ? (
-    <TruthChip state="live" label="Open" />
   ) : truth.comingLater ? (
     <TruthChip state="soon" label={truth.enrolment || "Coming soon"} />
   ) : truth.enrollable ? (
@@ -245,7 +243,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
   const workspaceAccess = useProgrammeWorkspaceAccess(program.slug)
   const practiceHref = practiceWorkspaceHref(content.artefact)
   const practiceCopy = content.artefact === "northwind"
-    ? "Northwind is an industry retail sales extract. Enrolled learners write and execute real SQL queries in the live lab to conduct an end-to-end commercial review."
+    ? "Northwind is the course’s retail practice dataset. Enrolled learners write and execute real SQL queries in the live lab to conduct an end-to-end commercial review."
     : content.artefact === "data-science"
       ? "Combine SQL revenue cohort analysis with Python ETL validation and churn modelling on real commercial extracts."
       : content.artefact === "full-stack"
@@ -269,12 +267,12 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
 
   const primaryAction = canStartTrack ? (
     <button type="button" className="sk-btn sk-btn-primary" onClick={onEnrol}>
-      Enroll Now
+      Enrol now
       <ArrowRight />
     </button>
   ) : (
     <Link className="sk-btn sk-btn-primary" to={`/courses/${content.courseSlug}`}>
-      Enroll Now
+      Enrol now
       <ArrowRight />
     </Link>
   )
@@ -296,7 +294,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
     },
     { n: "02", verb: "Plans", what: isProTrack ? "\u20b911,999 Pro" : "\u20b91,499 Skill", href: "#pp-pricing" },
     { n: "03", verb: "Live Lab", what: "Browser Practice", href: "#pp-stage" },
-    { n: "04", verb: "Projects", what: `${plural(content.evidence.rows.length, "project")}${isProTrack ? " & internship" : " \u00b7 verified proof"}`, href: "#pp-evidence" },
+    { n: "04", verb: "Projects", what: `${plural(content.evidence.rows.length, "project")}`, href: "#pp-evidence" },
   ]
 
   const nextStepLabel = ["Next step", firstNode ? "Lesson 1" : "", firstNode ? nodeKind(firstNode.nodeType) : "", firstNode?.duration ?? ""]
@@ -624,13 +622,11 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
         </div>
       </Reveal>
 
-      {/* Section 02: 2-Plan Pricing + 2-Month Internship Workflow + 7-Day Refund Trust Strip */}
+      {/* Section 02: Enrolment and pricing */}
       <ProgrammePricingAndDock
         programSlug={program.slug}
         courseSlug={content.courseSlug}
         programName={program.name}
-        studioName={content.specSheet.material.value}
-        capstoneTitle={content.capstoneTitle}
         canEnrol={canStartTrack}
         onEnrol={onEnrol}
       />
@@ -684,12 +680,12 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
         </div>
       </section>
 
-      {/* Section 04: Projects & 2-Month Internship */}
+      {/* Section 04: Projects */}
       <section className="sky-band-proof pp-proof" id="pp-evidence" aria-labelledby="pp-evidence-title">
         <div className="sky-container">
           <Reveal className="pp-section-head" style={{ marginBottom: 24 }}>
             <div>
-              <SectionIndex n="04" label={isProTrack ? "Projects & 2-Month Internship" : "Verified Project Portfolio"} />
+              <SectionIndex n="04" label="Projects and work samples" />
               <h2 id="pp-evidence-title" className="sky-display sky-display--md pp-h2">
                 {content.evidence.heading}
               </h2>

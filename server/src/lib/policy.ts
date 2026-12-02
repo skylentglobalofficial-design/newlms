@@ -6,7 +6,7 @@ import { z } from "zod"
  * Keep it equal to POLICY_VERSION in src/lib/policy.ts. Change both when the published text changes:
  * a browser still showing the old text is then refused and asked to reload.
  */
-export const CURRENT_POLICY_VERSION = "2026-10-09"
+export const CURRENT_POLICY_VERSION = "2026-12-01"
 
 export type PolicyContext = "signup" | "google_signup" | "enrolment" | "enquiry"
 
