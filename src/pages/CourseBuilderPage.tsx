@@ -619,7 +619,7 @@ export function CourseAuthoringStudio({
       setCourses((prev) =>
         prev.map((c) => (c.id === next.id ? { ...c, publicationStatus: next.publicationStatus } : c)),
       )
-      setMessage("Course published! It is now live in the public catalogue and student learning player.")
+      setMessage("Course published.")
     } catch (error) {
       setErrorMsg(error instanceof Error ? error.message : "Could not publish")
     }
@@ -1005,6 +1005,7 @@ export function CourseAuthoringStudio({
                     >
                       Publish course
                     </button>
+                    {selected.publicationStatus === "PUBLISHED" && <Link className="os-btn os-btn-ghost" to={`/course/${selected.slug}`}>View public course</Link>}
                     {selected.publicationStatus === "PUBLISHED" ? (
                       <button
                         className="os-btn os-btn-ghost"

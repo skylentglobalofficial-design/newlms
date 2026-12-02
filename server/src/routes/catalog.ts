@@ -190,6 +190,7 @@ router.get('/courses', async (_request, response, next) => {
       select: {
         slug: true,
         title: true,
+        desc: true,
         category: true,
         level: true,
         duration: true,
@@ -197,7 +198,7 @@ router.get('/courses', async (_request, response, next) => {
         price: true,
         originalPrice: true,
         projectCount: true,
-        ...(publication ? { publicationStatus: true } : {}),
+        ...(publication ? { publicationStatus: true, authoredInApp: true } : {}),
         ...curriculumInclude,
       },
     })
@@ -206,9 +207,11 @@ router.get('/courses', async (_request, response, next) => {
       data: courses.map((course) => ({
         slug: course.slug,
         title: course.title,
+        authoredInApp: course.authoredInApp === true,
         category: course.category,
         level: course.level,
         duration: course.duration,
+        description: PUBLIC_COURSE_COPY[course.slug]?.desc ?? course.desc,
         mode: PUBLIC_COURSE_COPY[course.slug]?.mode ?? course.mode,
         price: course.price,
         originalPrice: course.originalPrice,
@@ -286,7 +289,7 @@ router.get('/courses/:slug', async (request, response, next) => {
         outcomes: true,
         forWhom: true,
         projectCount: true,
-        ...(publication ? { publicationStatus: true } : {}),
+        ...(publication ? { publicationStatus: true, authoredInApp: true } : {}),
         ...curriculumInclude,
       },
     })
@@ -310,6 +313,7 @@ router.get('/courses/:slug', async (request, response, next) => {
       data: {
         slug: course.slug,
         title: course.title,
+        authoredInApp: course.authoredInApp === true,
         category: course.category,
         level: course.level,
         duration: course.duration,

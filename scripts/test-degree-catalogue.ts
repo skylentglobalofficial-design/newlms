@@ -1,4 +1,4 @@
-import { catalogueOrSamples, degreesFromPublicPayload, mergeDegreeCatalogues } from "../src/lib/degree-catalogue.ts"
+import { catalogueOrSamples, degreeFromPublicRow, degreesFromPublicPayload, mergeDegreeCatalogues } from "../src/lib/degree-catalogue.ts"
 import { listDegrees, type Degree } from "../src/lib/degrees.ts"
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -56,5 +56,17 @@ const replacement: Degree = { ...published[0], slug: samples[0].slug, title: "Pu
 const replaced = mergeDegreeCatalogues(samples, [replacement])
 assert(replaced.length === samples.length, "The same slug does not create a second listing")
 assert(replaced[0].title === "Published title", "A published row replaces the sample with the same slug")
+
+const detail = degreeFromPublicRow({
+  ...published[0],
+  status: "PUBLISHED",
+  eligibility: "Foundation mathematics",
+  curriculum: [{ label: "Term one", subjects: ["Querying", ""] }, { label: "Incomplete" }],
+  institution: { name: "Harbor Institute", awardingBody: "Harbor University" },
+})
+assert(detail?.eligibility === "Foundation mathematics", "Eligibility comes from the published detail")
+assert(detail?.curriculum?.length === 1 && detail.curriculum[0].subjects.join() === "Querying", "Valid curriculum stages come from the detail")
+assert(detail?.institution?.awardingBody === "Harbor University", "Awarding body comes from the published detail")
+assert(degreeFromPublicRow({ ...published[0], status: "DRAFT" }) === null, "A draft cannot render on the detail page")
 
 console.log("Degree catalogue checks passed.")
