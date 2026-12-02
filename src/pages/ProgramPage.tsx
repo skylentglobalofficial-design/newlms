@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { EnrollmentModal, PageShell } from "../components/shared"
 import ProfessionalProgrammeTemplate from "../components/programme/ProfessionalProgrammeTemplate"
@@ -12,38 +12,35 @@ import { type CatalogEnrollmentStatus } from "../lib/catalog-api"
 import { programmeAfterEnrolCopy, programmePublicView, type LinkedLearning } from "../lib/catalog-maturity"
 import { useCatalogProgram } from "../hooks/useCatalog"
 
-function Shell({ children }: { children: ReactNode }) {
+export default function ProgramPage() {
+  const { slug: paramSlug } = useParams()
+  const slug = paramSlug || (typeof window !== "undefined" ? window.location.pathname.split("/").filter(Boolean).pop() : undefined)
   return (
     <PageShell aurora={false}>
-      <div className="site-light">
-        {children}
-      </div>
+      <ProgramDetailContent key={slug} slug={slug} />
     </PageShell>
   )
 }
 
-
-export default function ProgramPage() {
-  const { slug: paramSlug } = useParams()
-  const slug = paramSlug || (typeof window !== "undefined" ? window.location.pathname.split("/").filter(Boolean).pop() : undefined)
-  const catalog = useCatalogProgram(slug)
+export function ProgramDetailContent({ slug, preview = false }: { slug?: string; preview?: boolean }) {
+  const catalog = useCatalogProgram(slug, preview)
   const [enrollOpen, setEnrollOpen] = useState(false)
   useEffect(() => {
     const name = catalog.data?.name
-    if (name) document.title = `${name} · Skylent`
-  }, [catalog.data])
+    if (!preview && name) document.title = `${name} · Skylent`
+  }, [catalog.data, preview])
 
   if (catalog.loading) {
     return (
-      <Shell>
+      <div className="site-light">
         <ProgrammeSkeleton />
-      </Shell>
+      </div>
     )
   }
 
   if (catalog.error) {
     return (
-      <Shell>
+      <div className="site-light">
         <ProgrammeMessage
           alert
           title="This programme could not be loaded."
@@ -60,14 +57,14 @@ export default function ProgramPage() {
         >
           The catalogue request failed. That is a problem on our side, not a missing programme.
         </ProgrammeMessage>
-      </Shell>
+      </div>
     )
   }
 
   const program = catalog.data
   if (!program) {
     return (
-      <Shell>
+      <div className="site-light">
         <ProgrammeMessage
           title="This programme is not in the catalogue."
           actions={
@@ -78,7 +75,7 @@ export default function ProgramPage() {
         >
           Nothing is published at this address. It may have been renamed or withdrawn.
         </ProgrammeMessage>
-      </Shell>
+      </div>
     )
   }
 
@@ -119,7 +116,7 @@ export default function ProgramPage() {
   if (!truth.authored) {
     const sql = program.slug === "sql-certificate"
     return (
-      <Shell>
+      <div className="site-light">
         <ProgrammeMessage title={program.name} actions={
           <>
             {sql ? <Link className="sk-btn sk-btn-primary" to="/labs/northwind">Try the free SQL lab</Link> : null}
@@ -133,12 +130,12 @@ export default function ProgramPage() {
             <ul>{authoredLinked.map(item => <li key={item.slug}><Link to={item.to}>{item.title}</Link></li>)}</ul>
           ) : null}
         </ProgrammeMessage>
-      </Shell>
+      </div>
     )
   }
 
   return (
-    <Shell>
+    <div className="site-light">
       {confirmed ? null : <CatalogueNotice what="This programme" onRetry={() => void catalog.reload()} />}
       {authored ? (
         <ProfessionalProgrammeTemplate
@@ -176,7 +173,7 @@ export default function ProgramPage() {
           themeId="professional"
         />
       ) : null}
-    </Shell>
+    </div>
   )
 }
 

@@ -132,8 +132,8 @@ export function useCatalogPrograms() {
   return { ...state, data, error: null as string | null, offline, requestError: state.error }
 }
 
-function useCatalogCourseRequest(slug: string | undefined) {
-  const initial = slug ? ((getCachedCatalog<CatalogCourseDetail>(`course:${slug}`)) ?? publishedCourseDetail(slug)) : null
+function useCatalogCourseRequest(slug: string | undefined, waitForFresh: boolean) {
+  const initial = slug && !waitForFresh ? ((getCachedCatalog<CatalogCourseDetail>(`course:${slug}`)) ?? publishedCourseDetail(slug)) : null
   const [data, setData] = useState<CatalogCourseDetail | null>(initial)
   const [loading, setLoading] = useState(Boolean(slug && !initial))
   const [error, setError] = useState<string | null>(null)
@@ -145,7 +145,7 @@ function useCatalogCourseRequest(slug: string | undefined) {
       return
     }
     const pub = (getCachedCatalog<CatalogCourseDetail>(`course:${slug}`)) ?? publishedCourseDetail(slug)
-    if (pub) {
+    if (pub && !waitForFresh) {
       setData(pub)
       setLoading(false)
     } else {
@@ -162,7 +162,7 @@ function useCatalogCourseRequest(slug: string | undefined) {
     } finally {
       setLoading(false)
     }
-  }, [slug])
+  }, [slug, waitForFresh])
 
   useEffect(() => {
     void reload()
@@ -171,8 +171,8 @@ function useCatalogCourseRequest(slug: string | undefined) {
   return { data, loading, error, reload }
 }
 
-function useCatalogProgramRequest(slug: string | undefined) {
-  const initial = slug ? ((getCachedCatalog<CatalogProgramDetail>(`program:${slug}`)) ?? publishedProgrammeDetail(slug)) : null
+function useCatalogProgramRequest(slug: string | undefined, waitForFresh: boolean) {
+  const initial = slug && !waitForFresh ? ((getCachedCatalog<CatalogProgramDetail>(`program:${slug}`)) ?? publishedProgrammeDetail(slug)) : null
   const [data, setData] = useState<CatalogProgramDetail | null>(initial)
   const [loading, setLoading] = useState(Boolean(slug && !initial))
   const [error, setError] = useState<string | null>(null)
@@ -184,7 +184,7 @@ function useCatalogProgramRequest(slug: string | undefined) {
       return
     }
     const pub = (getCachedCatalog<CatalogProgramDetail>(`program:${slug}`)) ?? publishedProgrammeDetail(slug)
-    if (pub) {
+    if (pub && !waitForFresh) {
       setData(pub)
       setLoading(false)
     } else {
@@ -201,7 +201,7 @@ function useCatalogProgramRequest(slug: string | undefined) {
     } finally {
       setLoading(false)
     }
-  }, [slug])
+  }, [slug, waitForFresh])
 
   useEffect(() => {
     void reload()
@@ -210,12 +210,12 @@ function useCatalogProgramRequest(slug: string | undefined) {
   return { data, loading, error, reload }
 }
 
-export function useCatalogCourse(slug: string | undefined) {
-  const state = useCatalogCourseRequest(slug)
+export function useCatalogCourse(slug: string | undefined, waitForFresh = false) {
+  const state = useCatalogCourseRequest(slug, waitForFresh)
   return withDetailFallback(state, slug && state.error ? publishedCourseDetail(slug) : null)
 }
 
-export function useCatalogProgram(slug: string | undefined) {
-  const state = useCatalogProgramRequest(slug)
+export function useCatalogProgram(slug: string | undefined, waitForFresh = false) {
+  const state = useCatalogProgramRequest(slug, waitForFresh)
   return withDetailFallback(state, slug && state.error ? publishedProgrammeDetail(slug) : null)
 }
