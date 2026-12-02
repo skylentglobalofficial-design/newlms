@@ -1,12 +1,78 @@
-.public-sql { width:min(60rem,92%); margin:2.5rem auto; color:#201a32; }
-.public-sql h1 { font-size:clamp(2rem,5vw,3.5rem); line-height:1.08; margin:.6rem 0; }
-.public-sql section { padding:clamp(1rem,3vw,1.75rem); border:1px solid #dbd3eb; border-radius:1rem; margin:1.25rem 0; background:#faf9fd; }
-.public-sql textarea { width:100%; box-sizing:border-box; min-height:18rem; margin:.8rem 0; padding:1rem; background:#241d35; color:white; border-radius:.6rem; font: .95rem/1.5 ui-monospace,monospace; resize:vertical; }
-.public-sql .sql-tools { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; }
-.public-sql label { font-weight:700; margin-right:auto; }
-.public-sql button { padding:.65rem 1rem; border:1px solid #a899be; border-radius:.5rem; cursor:pointer; }
-.public-sql a { color:#49328b; text-decoration:underline; }
-.public-sql .sql-scroll { overflow-x:auto; }
-.public-sql table { width:100%; border-collapse:collapse; }
-.public-sql th,.public-sql td { text-align:left; border-bottom:1px solid #ddd6e9; padding:.55rem; }
-.public-sql :focus-visible { outline:3px solid #8861d9; outline-offset:2px; }
+.public-sql {
+  width: min(72rem, 92%);
+  margin: clamp(1.75rem, 5vw, 3.75rem) auto;
+  color: #201a32;
+}
+
+.public-sql__intro { max-width: 55rem; }
+.public-sql__intro h1 { font-size: clamp(2rem, 4.4vw, 3.25rem); margin: .4rem 0 .75rem; }
+.public-sql__intro p { max-width: 64ch; margin: 0; }
+.public-sql__label { font-size: .875rem; font-weight: 700; color: #49328b; }
+
+.public-sql__brief {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  background: #f6f3fc;
+  border-inline-start: 3px solid #5142b5;
+  border-radius: .45rem;
+}
+
+.public-sql__brief ol { margin: .45rem 0 0; padding-inline-start: 1.3rem; list-style: decimal; }
+.public-sql__brief li + li { margin-top: .25rem; }
+.public-sql__brief code, .public-sql__hint code {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace !important;
+  font-size: .9em;
+}
+
+.public-sql__workspace { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.public-sql__panel { min-width: 0; padding: clamp(.85rem, 2vw, 1.35rem); background: #fff; border: 1px solid #ddd6e9; border-radius: .85rem; }
+.public-sql__panel-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.public-sql h2 { margin: 0; font-size: 1.15rem; }
+.public-sql a { color: #49328b; text-decoration: underline; text-underline-offset: .18em; }
+
+.skylent-public-canvas .public-sql textarea.public-sql__editor {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 16rem;
+  padding: .9rem;
+  border: 1px solid #463d59;
+  border-radius: .55rem;
+  background: #241d35;
+  color: #f7f3ff;
+  caret-color: #fff;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace !important;
+  font-size: .9rem;
+  line-height: 1.55;
+  resize: vertical;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+
+.public-sql__actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .8rem; }
+.public-sql__actions button { min-height: 2.75rem; }
+.public-sql__actions button:disabled { opacity: .65; cursor: not-allowed; }
+.public-sql__secondary { padding: .55rem .85rem; border: 1px solid #c9c0d7; border-radius: .5rem; color: #37285f; background: #fff; }
+.public-sql__hint { margin-top: .85rem; padding-top: .75rem; border-top: 1px solid #e9e4f0; }
+.public-sql summary { cursor: pointer; color: #49328b; font-weight: 600; }
+.public-sql__hint p { margin: .55rem 0 0; }
+.public-sql__status, .public-sql__next { margin: .65rem 0; }
+.public-sql__error { background: #fff3f3; color: #9a212a; padding: .65rem .75rem; border-radius: .45rem; overflow-wrap: anywhere; }
+.public-sql__comparison { padding: .8rem; background: #f6f3fc; border-radius: .55rem; }
+.public-sql__comparison h3, .public-sql__result-label { font-size: 1rem; margin: 0; }
+.public-sql__comparison dl { display: flex; flex-wrap: wrap; gap: .8rem 1.75rem; margin: .55rem 0 0; }
+.public-sql__comparison dt { font-size: .82rem; }
+.public-sql__comparison dd { margin: 0; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.public-sql__result-label { margin-top: .85rem; }
+.public-sql__table-scroll { max-height: 19rem; overflow: auto; margin-top: .35rem; }
+.public-sql table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.public-sql th, .public-sql td { text-align: left; border-bottom: 1px solid #e7e0ee; padding: .55rem .5rem; }
+.public-sql th { background: #f6f3fc; }
+.public-sql__return { margin-top: 1.25rem; }
+.public-sql :focus-visible { outline: 3px solid #6f47d6; outline-offset: 3px; }
+.public-sql__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 48rem) {
+  .public-sql__workspace { grid-template-columns: minmax(0, 1fr); }
+  .skylent-public-canvas .public-sql textarea.public-sql__editor { min-height: 14rem; font-size: 1rem; }
+}
