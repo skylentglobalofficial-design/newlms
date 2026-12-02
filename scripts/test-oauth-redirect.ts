@@ -142,7 +142,7 @@ try {
   const loginPage = readFileSync(new URL("../src/pages/LoginPage.tsx", import.meta.url), "utf8")
   assert(/const returnTo = sanitizeReturnTo\(redirectState\?\.returnTo\)/.test(loginPage), "Login navigates only a sanitized return path")
   assert(/navigate\(returnTo\)/.test(loginPage), "Login uses the sanitized return variable")
-  assert(loginPage.includes("sanitizeReturnTo(new URLSearchParams(location.search).get('returnTo'))"), "Login reads the sanitized checkout return from the URL")
+  assert(loginPage.includes("sanitizeReturnTo(searchParams.get('returnTo'))"), "Login reads the sanitized checkout return from the URL")
   assert(loginPage.includes("checkoutReturn?.startsWith('/checkout?')"), "Normal sign-in accepts only a checkout URL fallback")
   assert(!/navigate\(redirectState\?\.returnTo\)/.test(loginPage), "Login must not navigate the raw return path")
   assert(!/navigate\(redirectState\.returnTo\)/.test(loginPage), "Login must not navigate an unsanitized return field")
