@@ -15,6 +15,11 @@
 .inx-brief__contact a { color: #493292; text-decoration: underline; }
 .inx .inx-week { color: #493292; font-weight: 700; }
 .inx .inx-note { margin-top: 16px; }
+.inx-rubric { margin-top: 20px; padding: 16px 18px; border: 1px solid hsl(var(--site-border)); border-radius: 12px; }
+.inx-rubric summary { cursor: pointer; font-weight: 650; color: hsl(var(--site-ink)); }
+.inx-rubric p { margin: 12px 0; }
+.inx-rubric ul { margin: 0; padding-inline-start: 20px; }
+.inx-rubric li + li { margin-top: 6px; }
 .inx .inx-provides { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .inx .inx-provides li { display: grid; align-content: start; gap: 6px; padding: 20px 18px; border: 1px solid hsl(var(--site-border)); border-top: 3px solid hsl(var(--site-deep)); border-radius: 14px; }
 .inx .inx-provides b { font-size: 16.5px; color: hsl(var(--site-ink)); }

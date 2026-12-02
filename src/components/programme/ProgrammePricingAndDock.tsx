@@ -148,7 +148,7 @@ export default function ProgrammePricingAndDock({
                             color: "#ffffff",
                           }}
                         >
-                          Full Job Assistance
+                          {tier.shortBadge}
                         </span>
                       ) : (
                         <span
@@ -161,7 +161,7 @@ export default function ProgrammePricingAndDock({
                             color: "#5142b5",
                           }}
                         >
-                          {tier.shortBadge || "Recorded + Live SkyLab"}
+                          {tier.shortBadge}
                         </span>
                       )}
                     </div>

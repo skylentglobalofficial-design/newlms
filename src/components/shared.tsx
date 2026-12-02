@@ -344,7 +344,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                             color: "#ffffff",
                           }}
                         >
-                          Recommended
+                          {tier.shortBadge}
                         </span>
                       ) : (
                         <span
@@ -357,7 +357,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                             color: tier.includesCareerOS ? "#5142b5" : "#475569",
                           }}
                         >
-                          {tier.shortBadge || "Recorded + Live SkyLab"}
+                          {tier.shortBadge}
                         </span>
                       )}
                     </div>

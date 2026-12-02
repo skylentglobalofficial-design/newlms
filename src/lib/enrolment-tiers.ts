@@ -70,7 +70,7 @@ export function buildSkylentTiersForPrice(_baseCoursePrice: number, slug?: strin
     {
       id: "certificate",
       name: "Skill Course Plan",
-      shortBadge: "Recorded + Live SkyLab",
+      shortBadge: "Self-paced learning",
       tagline: "Self-paced course with browser practice",
       audience: "For learners who want guided practice and project work",
       price: certPrice,
@@ -79,23 +79,22 @@ export function buildSkylentTiersForPrice(_baseCoursePrice: number, slug?: strin
       includesLiveClasses: false,
       includesJobAssistance: false,
       features: [
-        "Complete recorded lessons & live SkyLab workspaces",
-        "Hands-on capstone project & verifiable certificate",
-        "Live SkyLab case studies & rubric feedback included",
-        "Check the course page for included lessons, labs and assessments.",
+        "Self-paced course lessons",
+        "Practice and project work listed in the syllabus",
+        "Verifiable course certificate when eligible",
       ],
     },
     {
       id: "flagship",
-      name: "Job Assistance Program",
-      shortBadge: "Full Job Assistance",
+      name: "Pro Programme",
+      shortBadge: "Courses and projects",
       tagline: "Structured study and practical projects",
       audience: "For learners building skills for a defined role",
       price: flagshipPrice,
       mrp: 19999,
       includesCareerOS: true,
-      includesLiveClasses: true,
-      includesJobAssistance: true,
+      includesLiveClasses: false,
+      includesJobAssistance: false,
       popular: true,
       features: [
         "Self-paced lessons and practical work",
@@ -166,9 +165,9 @@ export function tierLabelFor(tier: SkylentTierId): string {
     case "certificate":
       return "Skill Course Plan"
     case "flagship":
-      return "Job Assistance Program"
+      return "Pro Programme"
     default:
-      return "Job Assistance Program"
+      return "Pro Programme"
   }
 }
 
