@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
+import { EnrollmentModal } from '../components/shared'
 import { AuthDashboardShell } from '../components/AuthDashboardShell'
 import { LEARNER_NAV, LearnerNavIcon, learnerNavId } from '../components/learner/learner-nav'
 import { useAuth } from '../context/AuthContext'
@@ -70,7 +71,6 @@ type DashboardExploreCourse = {
   duration: string
   modulesCount: number
   lessonsCount: number
-  price: number
   image: string
   labBadge: string
   skills: string[]
@@ -87,7 +87,6 @@ const EXPLORE_CATALOGUE: DashboardExploreCourse[] = [
     duration: '12 Weeks · Recorded + SkyLab',
     modulesCount: 5,
     lessonsCount: 15,
-    price: 1499,
     image: analyticsVisual,
     labBadge: 'Northwind SQL Lab (166 Rows)',
     skills: ['SQL Joins & CTEs', 'Cohort Retention', 'Margin & Discount Audit', 'Executive Reporting'],
@@ -108,7 +107,6 @@ const EXPLORE_CATALOGUE: DashboardExploreCourse[] = [
     duration: '12 Weeks · Recorded + SkyLab',
     modulesCount: 5,
     lessonsCount: 15,
-    price: 1499,
     image: productVisual,
     labBadge: 'Harbor Desk PRD Studio',
     skills: ['PRD Authoring', 'Funnel Diagnostics', 'RICE & Sprint Triage', 'Stakeholder Alignment'],
@@ -129,7 +127,6 @@ const EXPLORE_CATALOGUE: DashboardExploreCourse[] = [
     duration: '10 Weeks · Recorded + SkyLab',
     modulesCount: 5,
     lessonsCount: 15,
-    price: 1499,
     image: sqlVisual,
     labBadge: 'In-Browser Python Pipeline Lab',
     skills: ['Python Data Structures', 'Generators & Streams', 'Webhook Deduplication', 'Automated Testing'],
@@ -150,7 +147,6 @@ const EXPLORE_CATALOGUE: DashboardExploreCourse[] = [
     duration: '16 Weeks · Recorded + SkyLab',
     modulesCount: 5,
     lessonsCount: 15,
-    price: 1499,
     image: scienceVisual,
     labBadge: 'SQL + Python Dual Sandbox',
     skills: ['Feature Engineering', 'Churn Classification', 'Precision-Recall Tradeoffs', 'A/B Experimentation'],
@@ -171,7 +167,6 @@ const EXPLORE_CATALOGUE: DashboardExploreCourse[] = [
     duration: '12 Weeks · Recorded + SkyLab',
     modulesCount: 5,
     lessonsCount: 15,
-    price: 1499,
     image: aiVisual,
     labBadge: 'Grounded RAG & Eval Studio',
     skills: ['Chunking & Embeddings', 'Hybrid Retrieval', 'Hallucination Guardrails', 'Golden-Set Evals'],
@@ -192,7 +187,6 @@ const EXPLORE_CATALOGUE: DashboardExploreCourse[] = [
     duration: '16 Weeks · Recorded + SkyLab',
     modulesCount: 5,
     lessonsCount: 15,
-    price: 1499,
     image: webVisual,
     labBadge: 'Full-Stack Ledger Architecture Lab',
     skills: ['React & TypeScript', 'Node & Express APIs', 'PostgreSQL ACID Transactions', 'Auth & Security'],
@@ -670,203 +664,6 @@ function LearnerProfileSettingsSection() {
   )
 }
 
-function SelectYourPlanPortalModal({
-  course,
-  onClose,
-  onSelectPlan,
-}: {
-  course: DashboardExploreCourse
-  onClose: () => void
-  onSelectPlan: (tier: 'certificate' | 'professional' | 'flagship', price: number) => void
-}) {
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
-
-  if (typeof document === 'undefined') return null
-
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Select Your Plan for ${course.title}`}
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 99999,
-        background: 'rgba(15, 23, 42, 0.72)',
-        backdropFilter: 'blur(6px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 'clamp(12px, 2.5vw, 28px)',
-        overflowY: 'auto',
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          background: '#ffffff',
-          borderRadius: 20,
-          width: '100%',
-          maxWidth: 1020,
-          maxHeight: '92vh',
-          overflowY: 'auto',
-          padding: 'clamp(20px, 3vw, 32px)',
-          boxShadow: '0 32px 80px -16px rgba(15, 23, 42, 0.45)',
-          border: '1px solid #e2e8f0',
-          fontFamily: 'var(--font-body)',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, marginBottom: 22 }}>
-          <div>
-            <span style={{ fontSize: 11.5, fontWeight: 600, color: '#5142b5', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              {course.title}
-            </span>
-            <h2 style={{ margin: '4px 0 0', fontSize: 'clamp(22px, 2.6vw, 28px)', color: '#0f172a', fontFamily: 'var(--font-display)' }}>
-              Select Your Plan
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            style={{
-              padding: '8px 14px',
-              borderRadius: 10,
-              border: '1px solid #cbd5e1',
-              background: '#f8fafc',
-              color: '#0f172a',
-              fontSize: 13,
-              fontWeight: 700,
-              cursor: 'pointer',
-              flexShrink: 0,
-            }}
-          >
-            ✕ Close
-          </button>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-            gap: 18,
-            alignItems: 'stretch',
-          }}
-        >
-          {/* Plan 1: Certification + 2-Month Complimentary Internship (₹1,499) */}
-          <div
-            style={{
-              borderRadius: 16,
-              border: '1px solid #e2e8f0',
-              borderTop: '4px solid #5142b5',
-              background: '#ffffff',
-              padding: '24px 22px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                <strong style={{ fontSize: 18, color: '#0f172a' }}>SkyLab Practice Studio</strong>
-                <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#f5f3ff', color: '#5142b5' }}>
-                  Recorded + Live SkyLab
-                </span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 16 }}>
-                <strong style={{ fontSize: 28, color: '#0f172a' }}>₹1,499</strong>
-                <span style={{ fontSize: 14, color: '#94a3b8', textDecoration: 'line-through' }}>₹2,999</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => onSelectPlan('certificate', 1499)}
-                style={{
-                  width: '100%',
-                  padding: '12px 16px',
-                  borderRadius: 10,
-                  border: '1px solid #ddd6fe',
-                  background: '#ede9fe',
-                  color: '#4c1d95',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  marginBottom: 18,
-                }}
-              >
-                Choose Plan
-              </button>
-              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10, fontSize: 13, color: '#334155', lineHeight: 1.5 }}>
-                <li>✓ Complete recorded lessons &amp; live SkyLab workspaces</li>
-                <li>✓ Hands-on capstone project &amp; verified certificate</li>
-                <li style={{ color: "#dc2626" }}>✕ No Job Assistance, Mock Interviews, or Live Mentor Classes (Included only in ₹11,999 Pro Program)</li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Plan 2: Job Assistance Career Program (₹11,999) */}
-          <div
-            style={{
-              borderRadius: 16,
-              border: '1.5px solid #4c1d95',
-              background: 'linear-gradient(160deg, #3b0764 0%, #4c1d95 50%, #5b21b6 100%)',
-              color: '#ffffff',
-              padding: '24px 22px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              boxShadow: '0 18px 40px -16px rgba(76, 29, 149, 0.45)',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                <strong style={{ fontSize: 18, color: '#ffffff' }}>Job Assistance Program</strong>
-                <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.18)', color: '#ffffff' }}>
-                  Full Job Assistance
-                </span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 16 }}>
-                <strong style={{ fontSize: 28, color: '#ffffff' }}>₹11,999</strong>
-                <span style={{ fontSize: 14, color: '#cbd5e1', textDecoration: 'line-through' }}>₹19,999</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => onSelectPlan('flagship', 11999)}
-                style={{
-                  width: '100%',
-                  padding: '12px 16px',
-                  borderRadius: 10,
-                  border: 'none',
-                  background: '#ffffff',
-                  color: '#0f172a',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  marginBottom: 18,
-                }}
-              >
-                Choose Plan
-              </button>
-              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10, fontSize: 13, color: '#f1f5f9', lineHeight: 1.5 }}>
-                <li>✓ Everything in Skill Course · Recorded + Live SkyLab Plan</li>
-                <li>✓ Dedicated Job Assistance, recruiter job board &amp; referrals</li>
-                <li>✓ 1-on-1 mock interviews, resume &amp; LinkedIn profile review</li>
-                <li>✓ Live weekend mentor sessions &amp; priority project feedback</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>,
-    document.body,
-  )
-}
-
 export default function DashboardStudentPage() {
   const { user, ready } = useAuth()
   const { workspace, course, loading, error, reload } = useLmsDashboard()
@@ -1036,10 +833,18 @@ export default function DashboardStudentPage() {
     }
   }
 
-  function handleSelectPlanAndCheckout(target: DashboardExploreCourse, tier: 'certificate' | 'professional' | 'flagship', price: number) {
-    setCheckoutTarget(null)
-    navigate(`/checkout?kind=course&slug=${encodeURIComponent(target.slug)}&tier=${tier}&price=${price}&from=dashboard`)
-  }
+  const checkoutModal = checkoutTarget ? createPortal(
+    <EnrollmentModal
+      item={{
+        kind: 'course',
+        slug: checkoutTarget.slug,
+        title: checkoutTarget.title,
+        enrollable: true,
+      }}
+      onClose={() => setCheckoutTarget(null)}
+    />,
+    document.body,
+  ) : null
 
   const crumbSection =
     studentTab === 'profile'
@@ -1251,15 +1056,6 @@ export default function DashboardStudentPage() {
               <p style={{ margin: '0 0 18px', fontSize: 14.5, lineHeight: 1.6, color: '#cbd5e1' }}>
                 {selectedExploreDetail.subtitle}
               </p>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 18 }}>
-                <strong style={{ fontSize: 28, color: '#ffffff' }}>From ₹{selectedExploreDetail.price.toLocaleString('en-IN')}</strong>
-                <span style={{ fontSize: 14, color: '#94a3b8', textDecoration: 'line-through' }}>
-                  ₹{(selectedExploreDetail.price * 2).toLocaleString('en-IN')}
-                </span>
-                <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#dcfce7', color: '#166534' }}>
-                  {/full-stack|data-science|data science|generative/i.test(`${selectedExploreDetail.slug || ''} ${selectedExploreDetail.title || ''}`) ? "Pro Program \u00b7 Job Assistance" : "Skill Course \u00b7 Recorded + Live SkyLab"} Plans
-                </span>
-              </div>
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 <button
                   type="button"
@@ -1275,7 +1071,7 @@ export default function DashboardStudentPage() {
                     cursor: 'pointer',
                   }}
                 >
-                  Select Plan &amp; Enroll →
+                  Check availability and price →
                 </button>
               </div>
             </div>
@@ -1506,14 +1302,6 @@ export default function DashboardStudentPage() {
                       gap: 10,
                     }}
                   >
-                    <div>
-                      <strong style={{ fontSize: 17, color: '#0f172a', display: 'block' }}>
-                        From ₹{item.price.toLocaleString('en-IN')}
-                      </strong>
-                      <span style={{ fontSize: 11, color: '#5142b5', fontWeight: 700 }}>
-                        Recorded + Live SkyLab · Premium · Pro
-                      </span>
-                    </div>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button
                         type="button"
@@ -1561,7 +1349,7 @@ export default function DashboardStudentPage() {
                             cursor: 'pointer',
                           }}
                         >
-                          Enroll Now
+                          Check offer
                         </button>
                       )}
                     </div>
@@ -1890,13 +1678,7 @@ export default function DashboardStudentPage() {
             exploreProgrammesSection
           )}
         </div>
-        {checkoutTarget ? (
-          <SelectYourPlanPortalModal
-            course={checkoutTarget}
-            onClose={() => setCheckoutTarget(null)}
-            onSelectPlan={(tier, price) => handleSelectPlanAndCheckout(checkoutTarget, tier, price)}
-          />
-        ) : null}
+        {checkoutModal}
       </AuthDashboardShell>
     )
   }
@@ -2254,13 +2036,7 @@ export default function DashboardStudentPage() {
         {studentTab === 'profile' ? <LearnerProfileSettingsSection /> : null}
       </div>
 
-      {checkoutTarget ? (
-        <SelectYourPlanPortalModal
-          course={checkoutTarget}
-          onClose={() => setCheckoutTarget(null)}
-          onSelectPlan={(tier, price) => handleSelectPlanAndCheckout(checkoutTarget, tier, price)}
-        />
-      ) : null}
+      {checkoutModal}
     </AuthDashboardShell>
   )
 }
