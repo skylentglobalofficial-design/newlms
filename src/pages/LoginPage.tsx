@@ -134,7 +134,11 @@ export default function LoginPage() {
   const [googleAvailable, setGoogleAvailable] = useState<boolean | null>(null)
   const [oauthHandled, setOauthHandled] = useState(false)
 
-  const redirectState = (location.state ?? null) as LoginRedirectState | null
+  const locationRedirect = (location.state ?? null) as LoginRedirectState | null
+  const checkoutReturn = sanitizeReturnTo(new URLSearchParams(location.search).get('returnTo'))
+  const redirectState = locationRedirect ?? (
+    checkoutReturn?.startsWith('/checkout?') ? { returnTo: checkoutReturn } : null
+  )
 
   // Live 30s countdown timer for OTP resend
   useEffect(() => {
