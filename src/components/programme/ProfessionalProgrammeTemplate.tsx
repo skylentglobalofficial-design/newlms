@@ -1,3 +1,5 @@
+import { rupees } from "./programme-content"
+import { usePublicOffer } from "../../hooks/usePublicOffer"
 /**
  * Authored programme page (structured EdTech Programme layout for all 6 tracks).
  */
@@ -213,6 +215,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
   const verified = confirmed && !courseUnconfirmed
   const canEnrol = verified && truth.enrollable && !truth.comingLater
   const canStartTrack = canEnrol
+  const currentOffer = usePublicOffer("program", program.slug, canStartTrack)
 
   const enrolChip = !verified ? (
     <TruthChip state="development" label={STATUS_NOT_CONFIRMED} />
@@ -418,8 +421,13 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
               ) : null}
 
               <div className="pp-hero__actions-wrap">
+                {canStartTrack && <p role="status" className="pp-note">
+                  {currentOffer.status === "open" ? `Programme fee ${rupees(currentOffer.price)}` :
+                    currentOffer.status === "loading" ? "Checking the programme fee…" : "The current fee could not be confirmed."}
+                </p>}
                 <div className="pp-actions">
-                  {isDataAnalytics ? <Link className="sk-btn sk-btn-primary" to={guestLabHref}>Try the SQL lab</Link> : primaryAction}
+                  {primaryAction}
+                  {isDataAnalytics && <Link className="sk-btn sk-btn-secondary" to={guestLabHref}>Try the SQL lab</Link>}
                   <a className="sk-btn sk-btn-secondary" href="#pp-curriculum">
                     View Full Syllabus ({moduleCount || 5} Modules)
                   </a>

@@ -7,6 +7,8 @@ export type CatalogCourseSummary = {
   slug: string
   title: string
   authoredInApp?: boolean
+  enrollable?: boolean
+  outcome?: string
   /** Legacy presentation alias used by course listing surfaces. */
   description?: string
   category: string
@@ -140,6 +142,7 @@ export function mapCatalogCourseDetail(course: Record<string, unknown>): Catalog
     slug: asString(course.slug),
     title: asString(course.title),
     authoredInApp: course.authoredInApp === true,
+    enrollable: typeof course.enrollable === 'boolean' ? course.enrollable : undefined,
     category: asString(course.category),
     level: asString(course.level),
     duration: asString(course.duration),

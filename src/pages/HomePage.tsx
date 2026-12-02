@@ -3,8 +3,9 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"
 import { PageShell } from "@/components/shared"
 import { homeCataloguePhase } from "@/lib/catalogue-availability"
-import { useCatalogPrograms } from "@/hooks/useCatalog"
+import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
 import {
+  homeRows,
   HomeExploreLinks,
   HomeHero,
   HomeProgrammes,
@@ -37,19 +38,22 @@ export default function HomePage() {
   }, [ready, user, params, navigate])
 
   const catalog = useCatalogPrograms()
-  const catalogue = homeCataloguePhase(catalog.loading, catalog.offline)
+  const courses = useCatalogCourses()
+  const catalogue = homeCataloguePhase(catalog.loading || courses.loading, catalog.offline || courses.offline)
+  const rows = homeRows(catalog.data ?? [], courses.data ?? [])
+  const subjects = [...new Set(rows.map(row => row.subject))]
 
   return (
     <PageShell aurora={false}>
       <div className="site-light hm-page hx-page hx-page--home" style={{ background: "#ffffff" }}>
         {/* Section 1: Product-led hero */}
-        <HomeHero />
+        <HomeHero subjects={subjects} />
 
         <HomeProgrammes
-          programmes={catalog.data ?? []}
+          rows={rows}
           loading={catalogue === "loading"}
           confirmed={catalogue === "confirmed"}
-          onRetry={() => void catalog.reload()}
+          onRetry={() => { void catalog.reload(); void courses.reload() }}
         />
 
         <section className="hx-proof" aria-labelledby="home-practice-title">

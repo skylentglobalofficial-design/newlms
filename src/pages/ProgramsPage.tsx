@@ -6,7 +6,7 @@ import { ThreePillarShowcase } from "../components/programme/ThreePillarShowcase
  * see useCatalogPrograms). Readiness uses programmeTruth, the same helper as the programme page.
  * Nothing here states a fee, a learner count, or a placement outcome.
  */
-import { useEffect, useMemo, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import { ArrowRight } from "../components/skylent/primitives"
@@ -15,15 +15,13 @@ import { programmeTruth, type ProgrammeTruth } from "../components/programme/pro
 import { programs as publishedProgrammes } from "../data"
 import { useCatalogCourses, useCatalogPrograms } from "../hooks/useCatalog"
 import CatalogueDetailPanel, {
-  catalogueDetailPath,
   isPlainCatalogueClick,
-  readCatalogueSelection,
-  type CatalogueSelection,
 } from "../components/programme/CatalogueDetailPanel"
 import { STATUS_NOT_CONFIRMED } from "../components/programme/CatalogueNotice"
 import type { CatalogCourseSummary, CatalogProgramSummary } from "../lib/catalog-api"
 import { AVAILABILITY_UNKNOWN, programmesIndexIntro, publicCatalogueState, publicCatalogueStatus } from "../lib/catalogue-availability"
 import { catalogueProgrammeIsOpen, isPublicProgrammeIndexRow } from "../lib/programme-catalogue"
+import { catalogueDetailPath, programmeSubject, readCatalogueSelection, standalonePublishedCourses, type CatalogueSelection } from "../lib/learner-discovery"
 import { programmeDiscoveryFor } from "../lib/programme-discovery"
 import analyticsVisual from "@/assets/site/home/program-analytics-800.webp"
 import productVisual from "@/assets/site/home/program-product-800.webp"
@@ -171,7 +169,7 @@ function outcomeFor(slug: string): string {
   return publishedProgrammes.find((program) => program.slug === slug)?.outcome ?? ""
 }
 
-function toRow(program: CatalogProgramSummary): Row | null {
+function toRow(program: CatalogProgramSummary, courses: readonly CatalogCourseSummary[]): Row | null {
   if (!isPublicProgrammeIndexRow(program)) return null
   const kind = kindOf(program)
   if (!kind) return null
@@ -182,7 +180,7 @@ function toRow(program: CatalogProgramSummary): Row | null {
   const title = face?.title || discovery?.courseTitle || program.name
   const role = face?.role || "Structured skill pathway"
   const line = face?.line || content?.cardLine || program.desc || "Interactive lessons, browser labs, and graded project work."
-  const category = face?.category || KIND_COPY[kind].label
+  const category = programmeSubject(program, courses)
   const image = face?.image || analyticsVisual
   const alt = face?.alt || `${title} workspace preview`
   const meta = face?.meta || "5 modules · 15 lessons · 1 capstone"
@@ -241,7 +239,6 @@ function CatalogueCardLink({ selection, openDetails, children }: {
 }
 
 function ProgrammeCard({ row, confirmed, openDetails }: { row: Row; confirmed: boolean; openDetails: OpenDetails }) {
-  const open = confirmed && presentedOpen(row)
   const isPro = row.kind === "professional"
   return (
     <li className="pgx-card">
@@ -263,7 +260,7 @@ function ProgrammeCard({ row, confirmed, openDetails }: { row: Row; confirmed: b
             {row.skills.map(skill => <span key={skill} className="pgx-skill-tag">{skill}</span>)}
           </span>
           <span className="pgx-card__footer">
-            {open ? <strong>₹1,499</strong> : <span>{row.truth.state === "live" ? "₹1,499 listed" : "Explore the outline"}</span>}
+            <span>{row.program.duration}</span>
             <span className="pgx-card__go">View details <ArrowRight /></span>
           </span>
         </span>
@@ -272,16 +269,17 @@ function ProgrammeCard({ row, confirmed, openDetails }: { row: Row; confirmed: b
   )
 }
 
-function PublishedCourseCard({ course, openDetails }: { course: CatalogCourseSummary; openDetails: OpenDetails }) {
+function PublishedCourseCard({ course, confirmed, openDetails }: { course: CatalogCourseSummary; confirmed: boolean; openDetails: OpenDetails }) {
   const modules = `${course.moduleCount} ${course.moduleCount === 1 ? "module" : "modules"}`
   const lessons = `${course.lessonCount} ${course.lessonCount === 1 ? "lesson" : "lessons"}`
   return (
     <li className="pgx-card">
       <CatalogueCardLink selection={{ kind: "course", slug: course.slug }} openDetails={openDetails}>
         <span className="pgx-card__body">
-          <span className="pgx-card__kicker">{course.category} · {course.level}</span>
+          <span className="pgx-card__kicker">Skill course · {course.category} · {course.level}</span>
+          <span>{publicCatalogueStatus(publicCatalogueState(confirmed, course.enrollable === true))}</span>
           <strong className="pgx-card__title">{course.title}</strong>
-          {course.description && <span className="pgx-card__line">{course.description}</span>}
+          {(course.outcome || course.description) && <span className="pgx-card__line">{course.outcome || course.description}</span>}
           <span className="pgx-card__footer">
             <span>{modules} · {lessons}</span>
             <span className="pgx-card__go">View course <ArrowRight /></span>
@@ -292,6 +290,17 @@ function PublishedCourseCard({ course, openDetails }: { course: CatalogCourseSum
   )
 }
 
+const previousPreviewKey = "skylent:last-catalogue-preview"
+const comparisonSeenKey = "skylent:comparison-seen"
+
+function readVisitValue(key: string) {
+  try { return sessionStorage.getItem(key) } catch { return null }
+}
+
+function saveVisitValue(key: string, value: string) {
+  try { sessionStorage.setItem(key, value) } catch { /* Keep state within this catalogue page. */ }
+}
+
 export default function ProgramsPage() {
   const catalog = useCatalogPrograms()
   const courses = useCatalogCourses()
@@ -299,8 +308,23 @@ export default function ProgramsPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const preview = readCatalogueSelection(params.get("preview"))
+  const [previousPreview, setPreviousPreview] = useState<string | null>(() => readVisitValue(previousPreviewKey))
+  const [comparisonSeen, setComparisonSeen] = useState(() => readVisitValue(comparisonSeenKey) === "1")
+  const [comparison, setComparison] = useState<readonly [CatalogueSelection, CatalogueSelection] | null>(null)
+
 
   function openDetails(selection: CatalogueSelection) {
+    const current = `${selection.kind}/${selection.slug}`
+    const previous = readCatalogueSelection(previousPreview)
+    const showComparison = previous && previousPreview !== current && !comparisonSeen
+    setComparison(showComparison ? [previous, selection] : null)
+    if (showComparison) {
+      setComparisonSeen(true)
+      saveVisitValue(comparisonSeenKey, "1")
+    }
+    setPreviousPreview(current)
+    saveVisitValue(previousPreviewKey, current)
+
     const next = new URLSearchParams(params)
     next.set("preview", `${selection.kind}/${selection.slug}`)
     navigate({ search: `?${next}`, hash: location.hash }, { state: { fromCatalogue: true } })
@@ -348,9 +372,8 @@ export default function ProgramsPage() {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" })
   }, [catalog.loading])
 
-  const rows = useMemo(() => (catalog.data ?? []).map(toRow).filter((row): row is Row => row !== null), [catalog.data])
-  const representedCourses = new Set(rows.filter(presentedOpen).flatMap(({ program }) => [program.slug, ...program.linkedCourseSlugs]))
-  const publishedCourses = (courses.data ?? []).filter(course => course.authoredInApp === true && !representedCourses.has(course.slug))
+  const rows = useMemo(() => (catalog.data ?? []).map(programme => toRow(programme, courses.data ?? [])).filter((row): row is Row => row !== null), [catalog.data, courses.data])
+  const publishedCourses = standalonePublishedCourses(rows.map(row => row.program), courses.data ?? [])
   const categories = ["All", ...new Set([...rows.map(row => row.category), ...publishedCourses.map(course => course.category)])]
   const catalogueKnown = !catalog.offline && !catalog.loading
   const needle = query.trim().toLowerCase()
@@ -372,7 +395,7 @@ export default function ProgramsPage() {
 
   const shownCourses = publishedCourses.filter(course => kind !== "professional"
     && (category === "All" || course.category === category)
-    && terms.every(term => `${course.title} ${course.category} ${course.level} ${course.description ?? ""}`.toLowerCase().includes(term)))
+    && terms.every(term => `${course.title} ${course.category} ${course.level} ${course.description ?? ""} ${course.outcome ?? ""}`.toLowerCase().includes(term)))
   const shownCount = shown.length + shownCourses.length
 
   const confirmed = !catalog.offline
@@ -493,7 +516,7 @@ export default function ProgramsPage() {
                     {shown.map((row) => (
                       <ProgrammeCard key={`programme:${row.program.slug}`} row={row} confirmed={!catalog.offline} openDetails={openDetails} />
                     ))}
-                    {shownCourses.map(course => <PublishedCourseCard key={`course:${course.slug}`} course={course} openDetails={openDetails} />)}
+                    {shownCourses.map(course => <PublishedCourseCard key={`course:${course.slug}`} course={course} confirmed={!courses.offline && !courses.loading} openDetails={openDetails} />)}
                   </ul>
                 </div>
               </section>
@@ -502,7 +525,7 @@ export default function ProgramsPage() {
         )}
 
       </div>
-      {preview && <CatalogueDetailPanel key={params.get("preview")} selection={preview} onClose={closeDetails} />}
+      {preview && <CatalogueDetailPanel key={params.get("preview")} selection={preview} comparison={comparison?.[1].kind === preview.kind && comparison[1].slug === preview.slug ? comparison : null} onClose={closeDetails} />}
     </PageShell>
   )
 }

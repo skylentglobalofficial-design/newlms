@@ -92,3 +92,18 @@
     animation: none;
   }
 }
+
+.catalogue-detail-panel__comparison {
+  margin: 1rem;
+  padding: 1rem;
+  border: 1px solid #dcd5ed;
+  border-radius: .7rem;
+  background: #faf8ff;
+  color: #201638;
+}
+.catalogue-detail-panel__compare-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
+.catalogue-detail-panel__compare-actions button { padding: .4rem .65rem; border: 1px solid #aa9ac9; border-radius: .4rem; background: #fff; color: #3b2868; }
+.catalogue-detail-panel__compare-actions button[aria-pressed="true"] { background: #452f86; color: #fff; }
+.catalogue-detail-panel__comparison dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.catalogue-detail-panel__comparison dt { font-weight: 600; }
+.catalogue-detail-panel__comparison dd { margin: .35rem 0 0; }

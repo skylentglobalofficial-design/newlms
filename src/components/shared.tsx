@@ -486,7 +486,7 @@ type PublicNavGroup = { label: string; to: string; tagline: string; match: reado
 
 const PUBLIC_NAV: readonly PublicNavGroup[] = [
   { label: 'Courses', to: '/courses', tagline: 'Browse courses and programmes', match: ['/programmes', '/programs', '/courses', '/skills', '/course'] },
-  { label: 'For Colleges', to: '/institutions', tagline: 'Explore the Campus Lab Pack', match: ['/institutions'] },
+  { label: 'About', to: '/about', tagline: 'About Skylent and college partnerships', match: ['/about', '/institutions'] },
   { label: 'Verify', to: '/verify', tagline: 'Check an issued credential', match: ['/verify'] },
 ]
 

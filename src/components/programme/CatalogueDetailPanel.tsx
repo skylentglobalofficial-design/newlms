@@ -1,34 +1,22 @@
+import { catalogueDetailPath, type CatalogueSelection } from "../../lib/learner-discovery"
 import { lazy, Suspense, useEffect, useRef, type MouseEvent } from "react"
 import { Link } from "react-router-dom"
+import CatalogueComparison from "./CatalogueComparison"
 import { ProgrammeSkeleton } from "./ProgrammeStates"
 import "./CatalogueDetailPanel.css"
 
 const CourseDetail = lazy(() => import("../../pages/CourseDetailPage").then(({ CourseDetailContent }) => ({ default: CourseDetailContent })))
 const ProgramDetail = lazy(() => import("../../pages/ProgramPage").then(({ ProgramDetailContent }) => ({ default: ProgramDetailContent })))
 
-export type CatalogueSelection = {
-  kind: "course" | "program"
-  slug: string
-}
-
-export function catalogueDetailPath({ kind, slug }: CatalogueSelection) {
-  return `/${kind === "course" ? "course" : "courses"}/${encodeURIComponent(slug)}`
-}
-
-export function readCatalogueSelection(value: string | null): CatalogueSelection | null {
-  const match = /^(course|program)\/([a-z0-9][a-z0-9_-]*)$/.exec(value ?? "")
-  if (!match) return null
-  return { kind: match[1] === "course" ? "course" : "program", slug: match[2] }
-}
-
 export function isPlainCatalogueClick(event: MouseEvent) {
   return event.button === 0 && !event.defaultPrevented
     && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey
 }
 
-export default function CatalogueDetailPanel({ selection, onClose }: {
+export default function CatalogueDetailPanel({ selection, onClose, comparison }: {
   selection: CatalogueSelection
   onClose: () => void
+  comparison: readonly [CatalogueSelection, CatalogueSelection] | null
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
@@ -93,6 +81,7 @@ export default function CatalogueDetailPanel({ selection, onClose }: {
         <Link to={catalogueDetailPath(selection)} className="catalogue-detail-panel__link">Open full page</Link>
       </div>
       <div className="catalogue-detail-panel__content">
+        {comparison && <CatalogueComparison pair={comparison} />}
         <Suspense fallback={<ProgrammeSkeleton />}>
           <Detail slug={selection.slug} preview />
         </Suspense>

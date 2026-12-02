@@ -326,7 +326,7 @@ async function main() {
   const homePageSrc = readFileSync(resolve(process.cwd(), "src/pages/HomePage.tsx"), "utf8")
   const repolishSrc = readFileSync(resolve(process.cwd(), "src/pages/home/Repolish.tsx"), "utf8")
   assert(
-    homePageSrc.includes("onRetry={() => void catalog.reload()}") && repolishSrc.includes("onRetry?: () => void"),
+    homePageSrc.includes("void catalog.reload()") && homePageSrc.includes("void courses.reload()") && repolishSrc.includes("onClick={onRetry}"),
     "HomePage.tsx and Repolish.tsx must wire a retry action when programme availability cannot be confirmed",
   )
 
@@ -808,9 +808,10 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   )
   assert(
     repolishUpdated.includes("Master real skills.") &&
-      repolishUpdated.includes('to="/institutions">Explore the Campus Lab Pack</Link>') &&
+      repolishUpdated.includes('action="/courses"') &&
+      readFileSync(resolve(process.cwd(), "src/pages/AboutPage.tsx"), "utf8").includes('to: "/institutions"') &&
       repolishUpdated.includes('to="/path">Help me choose</Link>'),
-    "Homepage keeps the Skylent headline and links to the college offer and path finder",
+    "Homepage keeps the Skylent headline and search. About keeps the college offer",
   )
   assert(
     eduUpdated.includes("University &amp; Institutional Pathways") &&
@@ -934,7 +935,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
       courseDetailSrc.includes("cat-rubric-strip") &&
       courseDetailSrc.includes("Graded Capstone Project Studio") &&
       progListingSrc.includes("Start the linked Recorded + SkyLab course immediately") &&
-      repolishUpdated.includes("<ProgrammeGroup rows={ordered} confirmed={confirmed} />") &&
+      repolishUpdated.includes("standalonePublishedCourses(publicProgrammes, courses)") && repolishUpdated.includes("open for enrolment</p>") &&
       repolishUpdated.includes("ZeroLoginInteractiveTryout") &&
       homeCssSrc.includes(".hx-page--home .hxw-ws") &&
       readFileSync(resolve(process.cwd(), "src/pages/ProgramsPage.tsx"), "utf8").includes('id="live-courses"') &&

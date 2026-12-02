@@ -82,6 +82,7 @@ async function main() {
       slug: `builder-${suffix}`,
       description: "A draft created through the curriculum API.",
       category: "Test",
+      outcomes: ["Write a one-page proposal."],
     },
   })
   assert(created.response.status === 201, `create course failed ${created.response.status} ${JSON.stringify(created.data)}`)
@@ -159,6 +160,7 @@ async function main() {
   const publicList = await request(new Map(), "/catalog/courses")
   const listEntry = publicList.data.data.find((course: { slug: string }) => course.slug === publicDetail.slug)
   assert(listEntry?.authoredInApp === true && listEntry.moduleCount === 2, "Published course is discoverable with builder metadata")
+  assert(listEntry.enrollable === true && listEntry.outcome === "Write a one-page proposal.", "Discovery uses the published outcome and enrolment policy")
   const unpublished = await request(adminJar, `/admin/curriculum/courses/${courseId}/unpublish`, { method: "POST", csrf: true, body: {} })
   assert(unpublished.response.ok, "Revert to draft must succeed")
   const publicListAfter = await request(new Map(), "/catalog/courses")

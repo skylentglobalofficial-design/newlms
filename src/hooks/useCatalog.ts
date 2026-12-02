@@ -67,10 +67,11 @@ function useCatalogResource<T>(key: string, loader: () => Promise<T>, initialFal
     const cached = getCachedCatalog<T>(key)
     return cached ?? initialFallback()
   })
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const reload = useCallback(async () => {
+    setLoading(true)
     setError(null)
     try {
       const fresh = await loader()
