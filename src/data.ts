@@ -474,7 +474,7 @@ export const programs: Program[] = [
     format: 'Self-paced',
     cert: 'Professional Certificate',
     outcome: 'Data Analyst / BI Developer',
-    desc: 'Advertised as an 8-month analytics pathway with Gen AI. The live LMS today is the Data Analytics course (spreadsheets, SQL, dashboards, Northwind capstone). Python and Gen AI modules are not teachable here yet.',
+    desc: 'Learn spreadsheets, SQL, and dashboards, then write a revenue recommendation from the Northwind sales dataset.',
     upcomingBatch: '1 September 2026',
     programType: 'PROFESSIONAL',
     level: 'Intermediate',

@@ -5,7 +5,6 @@ import { PageShell } from "@/components/shared"
 import { homeCataloguePhase } from "@/lib/catalogue-availability"
 import { useCatalogPrograms } from "@/hooks/useCatalog"
 import {
-  confirmedOpenTitles,
   HomeExploreLinks,
   HomeHero,
   HomeProgrammes,
@@ -44,10 +43,7 @@ export default function HomePage() {
     <PageShell aurora={false}>
       <div className="site-light hm-page hx-page hx-page--home" style={{ background: "#ffffff" }}>
         {/* Section 1: Product-led hero */}
-        <HomeHero
-          catalogue={catalogue}
-          openTitles={catalogue === "confirmed" ? confirmedOpenTitles(catalog.data ?? []) : []}
-        />
+        <HomeHero />
 
         <HomeProgrammes
           programmes={catalog.data ?? []}

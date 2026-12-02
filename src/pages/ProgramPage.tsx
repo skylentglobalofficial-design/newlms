@@ -22,7 +22,6 @@ function Shell({ children }: { children: ReactNode }) {
   )
 }
 
-const stripGenAi = (s?: string) => (s || "").replace(/\s+with\s+Gen\s*AI/gi, "")
 
 export default function ProgramPage() {
   const { slug: paramSlug } = useParams()
@@ -168,7 +167,7 @@ export default function ProgramPage() {
           item={{
             kind: "program",
             slug: program.slug,
-            title: stripGenAi(program.name),
+            title: program.name,
             price: lowestProgramPrice(program) ?? 0,
             enrollmentStatus: program.enrollmentStatus ?? undefined,
             enrollable,

@@ -109,8 +109,8 @@ check(/https:\/\/skylent\.live/.test(appSource) && /rel="canonical"|link\.rel = 
 
 // 6. The homepage leads with a labelled lab preview. Lower sections keep lightweight photography.
 const homeHero = files.home.slice(files.home.indexOf("export function HomeHero("), files.home.indexOf("export function HomeTrust("))
-check(/Lab preview/.test(homeHero) && /NORTHWIND_CATEGORY_SQL_EXCERPT/.test(homeHero), "Hero shows a labelled SQL preview from the course example")
-check(/<Link[^>]+to="\/labs\/northwind">Open SQL lab<\/Link>/.test(homeHero), "Hero links from the sample output to browser labs")
+check(/Do returns change the sales report/.test(homeHero) && !/<table|<pre/.test(homeHero), "Hero shows the work brief without revealing the lab answer")
+check(homeHero.includes('className="sk-btn sk-btn-primary" to="/labs/northwind?task=returns">Try the SQL lab'), "Hero’s primary action opens the actual returns task")
 check(!/<img\b/.test(homeHero), "The product hero does not load a photograph")
 check(!/\.jpg/.test(files.home), "Homepage must not import the original JPEG photographs")
 const homePhotos = [...files.home.matchAll(/<img\b[^>]*>/g)].map(([image]) => image)

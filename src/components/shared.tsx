@@ -9,16 +9,10 @@ import {
 } from '../lib/catalog-api'
 import { fulfillCatalogEnrollment, learnPathForWorkspace } from '../lib/catalog-enrollment'
 import type { UserRole } from '../context/AuthContext'
-import {
-  MATURITY_LABEL,
-  type MegaNavGroup,
-  type MegaNavItem,
-  type NavMark,
-} from '../lib/product-architecture'
 import { C, T } from '../tokens'
 import { PublicCanvas, useAuroraTheme } from './foundation'
 import { getDomainAccent, type AuroraThemeId } from '../aurora-themes'
-import { ArrowRight, TruthChip, type JourneyStage, type TruthState } from './skylent/primitives'
+import { ArrowRight, type JourneyStage } from './skylent/primitives'
 import SiteAssistant from './skylent/SiteAssistant'
 import { InstallAppPrompt } from './skylent/InstallAppPrompt'
 import { TermsConsent } from './legal/TermsConsent'
@@ -493,79 +487,14 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
   )
 }
 
-/* ── Public navigation ─────────────────────────────────────────────────────────
-   One header for every public page: wordmark, four destinations, sign in and the
-   path action. Each destination keeps its dropdown of real routes; below 1000px
-   the destinations and search move into the menu sheet. */
+type PublicNavGroup = { label: string; to: string; tagline: string; match: readonly string[] }
 
-type PublicNavGroup = MegaNavGroup & { to: string; match: readonly string[] }
-
-/* Repolish: four destinations with short menus, plus a plain Institutions link.
-   Education lists degrees only (UG and PG, online and on campus); programmes split into
-   certification and professional; labs live inside programmes rather than in the menu. */
 const PUBLIC_NAV: readonly PublicNavGroup[] = [
-  {
-    label: 'Courses',
-    to: '/courses',
-    tagline: 'SKILL COURSES & PRO CAREER PROGRAMS',
-    match: ['/programmes', '/programs', '/courses', '/skills'],
-    items: [],
-    sections: [
-      {
-        heading: 'SKILL COURSES (₹1,499 · 6–8 WEEKS)',
-        items: [
-          { label: 'Data Analytics', sub: 'SQL, Excel & BI dashboards with real business projects.', to: '/courses/data-analytics-pro' },
-          { label: 'Product Management', sub: 'User research, product strategy & engineering PRDs.', to: '/courses/product-management' },
-          { label: 'Python & Automation', sub: 'Python 3, data automation & backend workflows.', to: '/courses/python-programming' },
-          { label: 'Explore Skill Courses →', sub: 'Focused recorded lessons + live SkyLab case studies.', to: '/courses?type=certification' },
-        ],
-      },
-      {
-        heading: 'PRO PROGRAMS (₹11,999)',
-        items: [
-          { label: 'Full-Stack Web Development', sub: 'React, TypeScript, Node APIs & PostgreSQL apps.', to: '/courses/full-stack' },
-          { label: 'Data Science & AI', sub: 'SQL analytics, Python pipelines & predictive models.', to: '/courses/data-science-ai' },
-          { label: 'Generative AI', sub: 'RAG assistants, prompt evals & production workflows.', to: '/courses/generative-ai-program' },
-          { label: 'Explore Pro Programs →', sub: 'Compare professional programme outlines and availability.', to: '/courses?type=professional' },
-        ],
-      },
-    ],
-  },
-  { label: 'SkyLab', to: '/labs/northwind', tagline: 'Practise SQL in your browser', match: ['/labs'], items: [] },
-  { label: 'Verify', to: '/verify', tagline: 'Check an issued credential', match: ['/verify'], items: [] },
-  {
-    label: 'Degrees',
-    to: '/education',
-    tagline: 'Undergraduate & Postgraduate Degree Pathways',
-    match: ['/education', '/exams'],
-    items: [
-      { label: 'Undergraduate (UG)', sub: 'BCA, BBA, B.Sc & B.Tech degree pathways (Online & Campus).', to: '/education?level=ug' },
-      { label: 'Postgraduate (PG)', sub: 'MCA, MBA & M.Sc postgraduate specialisations.', to: '/education?level=pg' },
-    ],
-  },
-  {
-    label: 'For Colleges',
-    to: '/institutions',
-    tagline: 'Campus Lab Pack and college workspace',
-    match: ['/institutions'],
-    items: [],
-  },
-  {
-    label: 'About Us',
-    to: '/about',
-    tagline: 'Who we are, verified credentials, and institutional partnerships',
-    match: ['/about', '/stories', '/blog', '/contact', '/terms', '/privacy', '/employers'],
-    items: [
-      { label: 'About Skylent', sub: 'Our mission, SkyLab learning approach, and Bhubaneswar HQ.', to: '/about' },
-      { label: 'For Employers', sub: 'Verify an issued credential or request early access.', to: '/employers' },
-      { label: 'Contact', sub: 'Ask a question or reach support@skylent.live.', to: '/contact' },
-    ],
-  },
+  { label: 'Courses', to: '/courses', tagline: 'Browse courses and programmes', match: ['/programmes', '/programs', '/courses', '/skills', '/course'] },
+  { label: 'Try a Lab', to: '/labs/northwind?task=returns', tagline: 'Run SQL in your browser', match: ['/labs'] },
+  { label: 'For Colleges', to: '/institutions', tagline: 'Explore the Campus Lab Pack', match: ['/institutions'] },
+  { label: 'Verify', to: '/verify', tagline: 'Check an issued credential', match: ['/verify'] },
 ]
-
-function groupHasMenu(group: PublicNavGroup): boolean {
-  return group.items.length > 0 || Boolean(group.sections?.length)
-}
 
 function underRoute(pathname: string, base: string): boolean {
   return pathname === base || pathname.startsWith(`${base}/`)
@@ -573,12 +502,6 @@ function underRoute(pathname: string, base: string): boolean {
 
 function groupIsCurrent(group: PublicNavGroup, pathname: string): boolean {
   return group.match.some((base) => underRoute(pathname, base))
-}
-
-function navLinkIsCurrent(to: string, pathname: string): boolean {
-  if (pathname === to) return true
-  if (to === '/') return false
-  return pathname.startsWith(`${to}/`)
 }
 
 /** Stage of the public journey a route belongs to. Routes outside the journey have no current stage. */
@@ -656,43 +579,8 @@ function groupedHints(hints: SearchEntry[]): [string, SearchEntry[]][] {
 }
 
 /** Nav availability marks use the shared truth chips, so the header stays inside the frozen palette. */
-const NAV_MARK_STATE: Record<NavMark, TruthState> = {
-  live: 'live',
-  coming_soon: 'soon',
-  direction: 'development',
-  demo: 'illustrative',
-}
-
-function NavMarkChip({ mark }: { mark?: NavMark }) {
-  if (!mark) return null
-  return <TruthChip state={NAV_MARK_STATE[mark]} label={MATURITY_LABEL[mark]} />
-}
-
-function NavMenuItem({ item, pathname, onNavigate }: { item: MegaNavItem; pathname: string; onNavigate?: () => void }) {
-  const current = navLinkIsCurrent(item.to, pathname)
-  return (
-    <Link to={item.to} className="skn-menu__item" aria-current={current ? 'page' : undefined} onClick={onNavigate}>
-      <span className="skn-menu__row">
-        <span className="skn-menu__label">{item.label}</span>
-        <NavMarkChip mark={item.mark} />
-      </span>
-      <span className="skn-menu__sub">{item.sub}</span>
-    </Link>
-  )
-}
-
-function Chevron({ open }: { open: boolean }) {
-  return (
-    <svg className={`skn-chevron${open ? ' is-open' : ''}`} width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M1 1l4 4 4-4" />
-    </svg>
-  )
-}
-
 export function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [activeMenu, setActiveMenu] = useState<string | null>(null)
-  const [mobileExpandedGroup, setMobileExpandedGroup] = useState<string | null>(null)
   const [accountOpen, setAccountOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
@@ -721,17 +609,10 @@ export function Nav() {
 
   useEffect(() => {
     setMenuOpen(false)
-    setActiveMenu(null)
-    setMobileExpandedGroup(null)
     setAccountOpen(false)
     setSearchOpen(false)
   }, [location.pathname])
 
-  useEffect(() => {
-    if (!menuOpen) return
-    const activeGroup = PUBLIC_NAV.find((group) => groupIsCurrent(group, location.pathname))
-    setMobileExpandedGroup(activeGroup?.label ?? null)
-  }, [menuOpen, location.pathname])
 
   useEffect(() => {
     if (menuOpen) {
@@ -787,7 +668,6 @@ export function Nav() {
   useEffect(() => {
     function onEscape(e: KeyboardEvent) {
       if (e.key !== 'Escape') return
-      setActiveMenu(null)
       setAccountOpen(false)
       setSearchOpen(false)
       if (menuOpen) {
@@ -802,7 +682,6 @@ export function Nav() {
   useEffect(() => {
     function onPointer(e: MouseEvent) {
       if (!navRef.current?.contains(e.target as Node)) {
-        setActiveMenu(null)
         setAccountOpen(false)
         setSearchOpen(false)
       }
@@ -856,60 +735,13 @@ export function Nav() {
         </div>
 
         <ul className="skn__links">
-          {PUBLIC_NAV.map((group) => {
-            const open = activeMenu === group.label
-            const menuId = `nav-menu-${group.label.toLowerCase().replace(/\s+/g, '-')}`
-            const current = groupIsCurrent(group, location.pathname)
-            return (
-              <li
-                key={group.label}
-                className="skn__group"
-                onBlurCapture={(e) => {
-                  const next = e.relatedTarget as Node | null
-                  if (!e.currentTarget.contains(next)) setActiveMenu((active) => (active === group.label ? null : active))
-                }}
-              >
-                <Link to={group.to} className="skn__link" aria-current={current ? 'page' : undefined}>
-                  {group.label}
-                </Link>
-                {groupHasMenu(group) ? (<>
-                <button
-                  type="button"
-                  className="skn__toggle"
-                  aria-expanded={open}
-                  aria-controls={menuId}
-                  aria-label={`${group.label} menu`}
-                  onClick={() => {
-                    setAccountOpen(false)
-                    setSearchOpen(false)
-                    setActiveMenu(open ? null : group.label)
-                  }}
-                >
-                  <Chevron open={open} />
-                </button>
-                {open ? (
-                  <div id={menuId} className={`skn-menu${group.sections?.length ? ' skn-menu--sections' : ''}`} role="group" aria-label={group.label}>
-                    <p className="skn-menu__tagline">{group.tagline}</p>
-                    {group.sections?.length ? (
-                      <div className="skn-menu__sections">
-                        {group.sections.map((section) => (
-                          <div key={section.heading}>
-                            <p className="skn-menu__heading">{section.heading}</p>
-                            {section.items.map((item) => (
-                              <NavMenuItem key={item.to + item.label} item={item} pathname={location.pathname} />
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      group.items.map((item) => <NavMenuItem key={item.to + item.label} item={item} pathname={location.pathname} />)
-                    )}
-                  </div>
-                ) : null}
-                </>) : null}
-              </li>
-            )
-          })}
+          {PUBLIC_NAV.map((group) => (
+            <li key={group.label} className="skn__group">
+              <Link to={group.to} className="skn__link" aria-current={groupIsCurrent(group, location.pathname) ? 'page' : undefined}>
+                {group.label}
+              </Link>
+            </li>
+          ))}
         </ul>
 
         <div className="skn__actions">
@@ -921,7 +753,6 @@ export function Nav() {
               aria-expanded={searchOpen}
               aria-controls="nav-search-panel"
               onClick={() => {
-                setActiveMenu(null)
                 setAccountOpen(false)
                 setSearchOpen((isOpen) => !isOpen)
                 window.setTimeout(() => searchRef.current?.focus(), 0)
@@ -973,7 +804,6 @@ export function Nav() {
                 aria-controls="nav-account-menu"
                 aria-label={`Account menu${user.name ? `, ${user.name}` : ''}`}
                 onClick={() => {
-                  setActiveMenu(null)
                   setSearchOpen(false)
                   setAccountOpen((isOpen) => !isOpen)
                 }}
@@ -1026,7 +856,6 @@ export function Nav() {
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => {
               setAccountOpen(false)
-              setActiveMenu(null)
               setSearchOpen(false)
               setMenuOpen((isOpen) => !isOpen)
             }}
@@ -1070,41 +899,14 @@ export function Nav() {
           ) : null}
 
           <ul className="skn-sheet__groups">
-            {PUBLIC_NAV.map((group) => {
-              const expanded = mobileExpandedGroup === group.label
-              const current = groupIsCurrent(group, location.pathname)
-              const panelId = `mobile-nav-panel-${group.label.toLowerCase().replace(/\s+/g, '-')}`
-              const items = [...group.items, ...(group.sections ?? []).flatMap((section) => section.items.map((item) => ({ ...item, label: `${section.heading.replace(/ \(.*\)$/, '')} · ${item.label}` })))].filter((item) => item.to !== group.to)
-              return (
-                <li key={group.label} className="skn-sheet__group">
-                  <div className="skn-sheet__row">
-                    <Link to={group.to} className="skn-sheet__hub" aria-current={current ? 'page' : undefined} onClick={closeSheet}>
-                      <span className="skn-sheet__label">{group.label}</span>
-                      <span className="skn-sheet__tagline">{group.tagline}</span>
-                    </Link>
-                    {items.length ? (
-                    <button
-                      type="button"
-                      className="skn-sheet__toggle"
-                      aria-expanded={expanded}
-                      aria-controls={panelId}
-                      aria-label={`${group.label} pages`}
-                      onClick={() => setMobileExpandedGroup(expanded ? null : group.label)}
-                    >
-                      <Chevron open={expanded} />
-                    </button>
-                    ) : null}
-                  </div>
-                  {expanded && items.length ? (
-                    <div id={panelId} className="skn-sheet__panel">
-                      {items.map((item) => (
-                        <NavMenuItem key={`${group.label}-${item.label}`} item={item} pathname={location.pathname} onNavigate={closeSheet} />
-                      ))}
-                    </div>
-                  ) : null}
-                </li>
-              )
-            })}
+            {PUBLIC_NAV.map((group) => (
+              <li key={group.label} className="skn-sheet__group">
+                <Link to={group.to} className="skn-sheet__hub" aria-current={groupIsCurrent(group, location.pathname) ? 'page' : undefined} onClick={closeSheet}>
+                  <span className="skn-sheet__label">{group.label}</span>
+                  <span className="skn-sheet__tagline">{group.tagline}</span>
+                </Link>
+              </li>
+            ))}
           </ul>
 
           <div className="skn-sheet__actions">

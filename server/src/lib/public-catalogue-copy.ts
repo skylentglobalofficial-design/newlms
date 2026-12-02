@@ -17,6 +17,7 @@ type CourseCopy = {
 }
 
 type ProgrammeCopy = {
+  name?: string
   desc: string
   format: string
   taughtModuleCount?: number
@@ -118,7 +119,8 @@ export const PUBLIC_COURSE_COPY: Record<string, CourseCopy> = {
 
 export const PUBLIC_PROGRAMME_COPY: Record<string, ProgrammeCopy> = {
   "data-analytics-pro": {
-    desc: "Advertised as an 8-month analytics pathway with Gen AI. The live LMS today is the Data Analytics course (spreadsheets, SQL, dashboards, Northwind capstone). Python and Gen AI modules are not teachable here yet.",
+    name: "Data Analytics",
+    desc: "Learn spreadsheets, SQL, and dashboards, then write a revenue recommendation from the Northwind sales dataset.",
     format: "Self-paced",
     taughtModuleCount: 5,
   },
@@ -163,6 +165,10 @@ export function overlayPublicCourse<T extends CourseRow>(course: T): T {
   }
 }
 
+export function publicProgrammeName(slug: string, name: string): string {
+  return PUBLIC_PROGRAMME_COPY[slug]?.name ?? name
+}
+
 export function overlayPublicProgramme<T extends ProgrammeRow>(program: T): T {
   const copy = PUBLIC_PROGRAMME_COPY[program.slug]
   const links = program.linkedCourseSlugs
@@ -177,6 +183,7 @@ export function overlayPublicProgramme<T extends ProgrammeRow>(program: T): T {
   if (!copy) return { ...program, moduleCount }
   return {
     ...program,
+    ...(copy.name ? { name: copy.name } : {}),
     desc: copy.desc,
     format: copy.format,
     moduleCount,

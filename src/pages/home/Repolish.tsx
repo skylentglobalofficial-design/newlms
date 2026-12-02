@@ -8,13 +8,13 @@
  *     and Crisp Pure White Skill Pills (#ffffff with #0f172a ink).
  */
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { ArrowRight } from "@/components/skylent/primitives"
 import { Reveal } from "@/components/skylent/Reveal"
 import { SkylentBot } from "@/components/skylent/SiteAssistant"
 import { HARBOR, NORTHWIND, NORTHWIND_CATEGORY_SQL_EXCERPT, authoredProgrammeContent, rupees, type AuthoredProgrammeContent } from "@/components/programme/programme-content"
 import { programmeTruth } from "@/components/programme/programme-truth"
-import { AVAILABILITY_UNKNOWN, CATALOGUE_CHECKING, homepageProgrammeLead, programmesIndexIntro, publicCatalogueState, publicCatalogueStatus } from "@/lib/catalogue-availability"
+import { AVAILABILITY_UNKNOWN, homepageProgrammeLead, publicCatalogueState, publicCatalogueStatus } from "@/lib/catalogue-availability"
 import { catalogueProgrammeIsOpen, isPublicProgrammeIndexRow } from "@/lib/programme-catalogue"
 import { programmeDiscoveryFor } from "@/lib/programme-discovery"
 import type { CatalogProgramSummary } from "@/lib/catalog-api"
@@ -55,21 +55,7 @@ function OfferingIcon({ type }: { type: string }) {
 const HERO_H1_L1 = "Master real skills."
 const HERO_H1_L2 = "Prove your work."
 
-export function HomeHero({
-  catalogue = "confirmed",
-  openTitles = [],
-}: {
-  catalogue?: "loading" | "confirmed" | "unknown"
-  openTitles?: readonly string[]
-}) {
-  const [query, setQuery] = useState("")
-  const navigate = useNavigate()
-  const availability = catalogue === "loading"
-    ? CATALOGUE_CHECKING
-    : catalogue === "unknown"
-      ? AVAILABILITY_UNKNOWN
-      : programmesIndexIntro(true, openTitles)
-
+export function HomeHero() {
   return (
     <section aria-labelledby="hx-hero-title" className="hx-product-hero">
       <div className="sky-container hx-product-hero__grid">
@@ -81,44 +67,22 @@ export function HomeHero({
             Learn through browser labs, work on business cases, and build projects you can show.
           </p>
           <div className="hx-product-hero__actions">
-            <Link className="sk-btn sk-btn-primary" to="/courses">Explore courses</Link>
-            <Link className="hx-product-hero__help" to="/path">Help me choose</Link>
-            <Link className="hx-product-hero__mobile-lab sk-btn sk-btn-secondary" to="/labs/northwind">Try the free SQL lab</Link>
+            <Link className="sk-btn sk-btn-primary" to="/labs/northwind?task=returns">Try the SQL lab</Link>
+            <Link className="sk-btn sk-btn-secondary" to="/courses">Explore courses</Link>
           </div>
-          <p className="hx-sr" aria-live="polite">{availability}</p>
-          <form className="hx-product-hero__search" role="search" aria-label="Search courses" onSubmit={event => {
-            event.preventDefault()
-            navigate(query.trim() ? "/courses?q=" + encodeURIComponent(query.trim()) : "/courses")
-          }}>
-            <input className="hx-product-hero__input" aria-label="Search courses" type="search" placeholder="Search courses" value={query} onChange={event => setQuery(event.target.value)} />
-            <button className="hx-product-hero__submit" type="submit">Search</button>
-          </form>
-
+          <p className="hx-product-hero__access">Free SQL practice · No sign-in</p>
         </div>
         <div className="hx-product-hero__preview" aria-labelledby="hx-product-preview-title">
           <div className="hx-product-hero__preview-top">
-            <strong>SkyLab SQL Studio</strong>
-            <span>Lab preview</span>
+            <strong>Northwind sales</strong>
+            <span>SkyLab SQL exercise</span>
           </div>
           <div className="hx-product-hero__preview-body">
-            <h2 id="hx-product-preview-title">Which category earned the most?</h2>
-            <p>Use SQL on the Northwind practice dataset to compare sales after discounts and returns.</p>
-            <table>
-              <thead><tr><th scope="col">Category</th><th scope="col">Net revenue</th></tr></thead>
-              <tbody>
-                {NORTHWIND.categories.slice(0, 3).map((row) => (
-                  <tr key={row.name}><td>{row.name}</td><td>{rupees(row.value)}</td></tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="hx-product-hero__lab-actions">
-              <Link className="sk-btn sk-btn-primary" to="/labs/northwind">Open SQL lab</Link>
-              <span>Free · No sign-in</span>
-            </div>
-            <details className="hx-product-hero__query">
-              <summary>See the query excerpt</summary>
-              <pre><code>{NORTHWIND_CATEGORY_SQL_EXCERPT}</code></pre>
-            </details>
+            <h2 id="hx-product-preview-title">Do returns change the sales report?</h2>
+            <ol>
+              <li>Run the query with returns included.</li>
+              <li>Exclude returns and compare revenue by category.</li>
+            </ol>
           </div>
         </div>
       </div>
@@ -757,16 +721,6 @@ function ProgrammeGroup({ rows, confirmed }: { rows: HomeRow[]; confirmed: boole
       </ul>
     </div>
   )
-}
-
-export function confirmedOpenTitles(programmes: CatalogProgramSummary[]): string[] {
-  const rows = homeRows(programmes)
-    .filter((row) => FOCUS_SLUGS.slice(0, 2).includes(row.program.slug as (typeof FOCUS_SLUGS)[number]))
-    .sort((a, b) => FOCUS_SLUGS.indexOf(a.program.slug as (typeof FOCUS_SLUGS)[number]) - FOCUS_SLUGS.indexOf(b.program.slug as (typeof FOCUS_SLUGS)[number]))
-  // The homepage's two featured programme names are a paired claim: show neither
-  // unless both are confirmed open and backed by live authored learning paths.
-  if (rows.length !== 2 || rows.some((row) => !row.open)) return []
-  return rows.map((row) => FOCUS_FACE[row.program.slug]?.title || row.title)
 }
 
 export function HomeProgrammes({ programmes, loading, confirmed, onRetry }: { programmes: CatalogProgramSummary[]; loading: boolean; confirmed: boolean; onRetry?: () => void }) {
@@ -1460,6 +1414,7 @@ export function HomeSystems() {
 export function HomeExploreLinks() {
   return (
     <div className="sky-container hx-explore-links" aria-label="More ways to learn">
+      <Link to="/path">Help me choose</Link>
       <Link to="/events">Workshops &amp; events</Link>
       <Link to="/education">Degree pathways</Link>
     </div>

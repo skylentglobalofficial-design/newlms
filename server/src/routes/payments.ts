@@ -1,3 +1,4 @@
+import { publicProgrammeName } from "../lib/public-catalogue-copy.js"
 import { randomUUID } from "node:crypto"
 import { Router } from "express"
 import { z } from "zod"
@@ -639,7 +640,7 @@ async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Prom
   if (!program || program.enrollmentStatus !== "OPEN" || !program.programCourses.length) return null
   const courses = program.programCourses.map(({ course }) => course)
   if (!courses.every(courseIsEnrolable)) return null
-  return { title: program.name, tier, price, courses, programId: program.id }
+  return { title: publicProgrammeName(targetSlug, program.name), tier, price, courses, programId: program.id }
 }
 
 paymentsRouter.get("/offer", async (req, res) => {

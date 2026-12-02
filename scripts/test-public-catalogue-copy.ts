@@ -80,6 +80,15 @@ const pmProgramme = programs.find((program) => program.slug === "product-managem
 const sqlProgramme = programs.find((program) => program.slug === "sql-certificate")
 assert(daProgramme && pmProgramme && sqlProgramme, "Programme records missing")
 
+const staleAnalytics = {
+  ...daProgramme, name: "Data Analytics with Gen AI", moduleCount: 14, linkedCourseSlugs: ["data-analytics"],
+}
+const currentAnalytics = overlayPublicProgramme(staleAnalytics)
+assert(currentAnalytics.name === daProgramme.name, "A legacy programme row must publish the same title as the course card")
+assert(currentAnalytics.desc === daProgramme.desc, "The public offer must describe the Northwind course")
+assert(staleAnalytics.name === "Data Analytics with Gen AI", "Publishing public copy must preserve the stored programme name")
+assert(overlayPublicProgramme({ ...staleAnalytics, slug: "product-management" }).name === staleAnalytics.name, "Other programme names stay as stored")
+
 const pmShown = effectiveProgrammePublicFacts({
   slug: "product-management",
   desc: "Develop product thinking through live case studies and mentorship.",

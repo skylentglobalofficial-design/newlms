@@ -280,6 +280,7 @@ export default function ProgramsPage() {
 
   const rows = useMemo(() => (catalog.data ?? []).map(toRow).filter((row): row is Row => row !== null), [catalog.data])
   const categories = useMemo(() => ["All", ...Array.from(new Set(rows.map((row) => row.category)))], [rows])
+  const catalogueKnown = !catalog.offline && !catalog.loading
   const needle = query.trim().toLowerCase()
   const terms = needle.split(/\s+/).filter(Boolean)
   const shown = rows
@@ -289,6 +290,7 @@ export default function ProgramsPage() {
       return terms.every(term => row.search.includes(term))
     })
     .sort((a, b) => {
+      if (catalogueKnown && presentedOpen(a) !== presentedOpen(b)) return presentedOpen(a) ? -1 : 1
       const rank = (slug: string) => {
         const index = PROGRAMME_ORDER.indexOf(slug as (typeof PROGRAMME_ORDER)[number])
         return index === -1 ? PROGRAMME_ORDER.length : index
@@ -297,7 +299,6 @@ export default function ProgramsPage() {
     })
 
   const confirmed = !catalog.offline
-  const catalogueKnown = confirmed && !catalog.loading
   const openTitles = catalogueKnown
     ? rows.filter((row) => presentedOpen(row)).map((row) => row.title)
     : []
