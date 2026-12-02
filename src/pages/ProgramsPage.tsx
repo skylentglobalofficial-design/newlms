@@ -19,9 +19,9 @@ import CatalogueDetailPanel, {
 } from "../components/programme/CatalogueDetailPanel"
 import { STATUS_NOT_CONFIRMED } from "../components/programme/CatalogueNotice"
 import type { CatalogCourseSummary, CatalogProgramSummary } from "../lib/catalog-api"
-import { AVAILABILITY_UNKNOWN, programmesIndexIntro, publicCatalogueState, publicCatalogueStatus } from "../lib/catalogue-availability"
+import { AVAILABILITY_UNKNOWN, homeCataloguePhase, publicCatalogueState, publicCatalogueStatus } from "../lib/catalogue-availability"
 import { catalogueProgrammeIsOpen, isPublicProgrammeIndexRow } from "../lib/programme-catalogue"
-import { catalogueDetailPath, programmeSubject, readCatalogueSelection, standalonePublishedCourses, type CatalogueSelection } from "../lib/learner-discovery"
+import { catalogueCourseType, catalogueDetailPath, catalogueSubjectLabel, programmeStudyDuration, programmeSubject, readCatalogueSelection, standalonePublishedCourses, type CatalogueSelection } from "../lib/learner-discovery"
 import { programmeDiscoveryFor } from "../lib/programme-discovery"
 import analyticsVisual from "@/assets/site/home/program-analytics-800.webp"
 import productVisual from "@/assets/site/home/program-product-800.webp"
@@ -153,25 +153,13 @@ const KIND_COPY: Record<Kind, { title: string; lead: string; label: string }> = 
 }
 
 
-function kindOf(program: CatalogProgramSummary): Kind | null {
-  const slugKey = (program.slug || "").toLowerCase()
-  const SKILL_SLUGS = ["data-analytics-pro", "data-analytics", "product-management", "python-programming", "sql-for-business-analytics"]
-  const PRO_SLUGS = ["full-stack", "full-stack-web", "data-science-ai", "generative-ai-program", "generative-ai"]
-  if (SKILL_SLUGS.includes(slugKey)) return "certification"
-  if (PRO_SLUGS.includes(slugKey)) return "professional"
-  const type = program.programType.toUpperCase()
-  if (type === "CERTIFICATE") return "certification"
-  if (type === "PROFESSIONAL" || !type) return "professional"
-  return null
-}
-
 function outcomeFor(slug: string): string {
   return publishedProgrammes.find((program) => program.slug === slug)?.outcome ?? ""
 }
 
 function toRow(program: CatalogProgramSummary, courses: readonly CatalogCourseSummary[]): Row | null {
   if (!isPublicProgrammeIndexRow(program)) return null
-  const kind = kindOf(program)
+  const kind = catalogueCourseType(program)
   if (!kind) return null
   const truth = programmeTruth(program)
   const face = CARD_FACE[program.slug]
@@ -239,7 +227,7 @@ function CatalogueCardLink({ selection, openDetails, children }: {
 }
 
 function ProgrammeCard({ row, confirmed, openDetails }: { row: Row; confirmed: boolean; openDetails: OpenDetails }) {
-  const isPro = row.kind === "professional"
+  const duration = programmeStudyDuration(row.program)
   return (
     <li className="pgx-card">
       <CatalogueCardLink selection={{ kind: "program", slug: row.program.slug }} openDetails={openDetails}>
@@ -250,7 +238,7 @@ function ProgrammeCard({ row, confirmed, openDetails }: { row: Row; confirmed: b
           </span>
         </span>
         <span className="pgx-card__body">
-          <span className="pgx-card__kicker">{isPro ? "Pro Program · 4–6 months" : "Skill Course · 6–8 weeks"}</span>
+          <span className="pgx-card__kicker">{row.kind === "professional" ? "Pro Programme" : "Skill Course"}</span>
           <strong className="pgx-card__title">{row.title}</strong>
           <span className="pgx-card__line">{row.truth.state === "live" ? row.line
             : row.program.slug === "sql-certificate" ? "Explore the SQL outline and try the Northwind browser lab."
@@ -260,7 +248,7 @@ function ProgrammeCard({ row, confirmed, openDetails }: { row: Row; confirmed: b
             {row.skills.map(skill => <span key={skill} className="pgx-skill-tag">{skill}</span>)}
           </span>
           <span className="pgx-card__footer">
-            <span>{row.program.duration}</span>
+            <span>{duration}</span>
             <span className="pgx-card__go">View details <ArrowRight /></span>
           </span>
         </span>
@@ -276,12 +264,12 @@ function PublishedCourseCard({ course, confirmed, openDetails }: { course: Catal
     <li className="pgx-card">
       <CatalogueCardLink selection={{ kind: "course", slug: course.slug }} openDetails={openDetails}>
         <span className="pgx-card__body">
-          <span className="pgx-card__kicker">Skill course · {course.category} · {course.level}</span>
+          <span className="pgx-card__kicker">Skill course · {catalogueSubjectLabel(course.category)} · {course.level}</span>
           <span>{publicCatalogueStatus(publicCatalogueState(confirmed, course.enrollable === true))}</span>
           <strong className="pgx-card__title">{course.title}</strong>
           {(course.outcome || course.description) && <span className="pgx-card__line">{course.outcome || course.description}</span>}
           <span className="pgx-card__footer">
-            <span>{modules} · {lessons}</span>
+            <span>{[course.duration, modules, lessons].filter(Boolean).join(" · ")}</span>
             <span className="pgx-card__go">View course <ArrowRight /></span>
           </span>
         </span>
@@ -353,7 +341,8 @@ export default function ProgramsPage() {
       return next
     }, { replace: true })
   }
-  const category = params.get("subject") || "All"
+  const subject = params.get("subject")
+  const category = subject ? catalogueSubjectLabel(subject) : "All"
 
   function setFilter(name: string, value: string) {
     setParams(current => {
@@ -374,8 +363,9 @@ export default function ProgramsPage() {
 
   const rows = useMemo(() => (catalog.data ?? []).map(programme => toRow(programme, courses.data ?? [])).filter((row): row is Row => row !== null), [catalog.data, courses.data])
   const publishedCourses = standalonePublishedCourses(rows.map(row => row.program), courses.data ?? [])
-  const categories = ["All", ...new Set([...rows.map(row => row.category), ...publishedCourses.map(course => course.category)])]
-  const catalogueKnown = !catalog.offline && !catalog.loading
+  const categories = ["All", ...new Set([...rows.map(row => row.category), ...publishedCourses.map(course => catalogueSubjectLabel(course.category))])]
+  const phase = homeCataloguePhase(catalog.loading || courses.loading, catalog.offline || courses.offline)
+  const catalogueKnown = phase === "confirmed"
   const needle = query.trim().toLowerCase()
   const terms = needle.split(/\s+/).filter(Boolean)
   const shown = rows
@@ -394,15 +384,11 @@ export default function ProgramsPage() {
     })
 
   const shownCourses = publishedCourses.filter(course => kind !== "professional"
-    && (category === "All" || course.category === category)
-    && terms.every(term => `${course.title} ${course.category} ${course.level} ${course.description ?? ""} ${course.outcome ?? ""}`.toLowerCase().includes(term)))
+    && (category === "All" || catalogueSubjectLabel(course.category) === category)
+    && terms.every(term => `${course.title} ${course.category} ${catalogueSubjectLabel(course.category)} ${course.level} ${course.description ?? ""} ${course.outcome ?? ""}`.toLowerCase().includes(term)))
   const shownCount = shown.length + shownCourses.length
 
-  const confirmed = !catalog.offline
-  const openTitles = catalogueKnown
-    ? rows.filter((row) => presentedOpen(row)).map((row) => row.title)
-    : []
-  const intro = catalog.loading ? "Checking which programmes are open." : programmesIndexIntro(catalogueKnown, openTitles)
+  const openCount = shown.filter(presentedOpen).length + shownCourses.filter(course => course.enrollable === true).length
   const filtersActive = Boolean(needle) || kind !== "all" || category !== "All"
 
   function clearFilters() {
@@ -421,10 +407,9 @@ export default function ProgramsPage() {
             <div className="pgx-intro__inner">
               <h1 id="pgx-title">Find your next course.</h1>
               <p className="pgx-lede">Browse Skill Courses and Pro Programme outlines. Open a course to see its lessons and availability.</p>
-              <p className="pgx-sr">{intro}</p>
             </div>
             <label className="pgx-search">
-              <span className="pgx-sr">Search programmes</span>
+              <span className="pgx-sr">Search courses</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <line x1="20" y1="20" x2="16.5" y2="16.5" />
@@ -465,7 +450,7 @@ export default function ProgramsPage() {
           </div>
         </section>
 
-        {catalog.loading ? (
+        {phase === "loading" ? (
           <div className="sky-container pgx-loading" aria-busy="true" aria-label="Loading programmes">
             {[0, 1, 2].map((i) => (
               <div key={i} className="pgx-skel" aria-hidden="true">
@@ -475,24 +460,24 @@ export default function ProgramsPage() {
               </div>
             ))}
           </div>
-        ) : rows.length === 0 && publishedCourses.length === 0 ? (
+        ) : catalogueKnown && rows.length === 0 && publishedCourses.length === 0 ? (
           <div className="sky-container pgx-empty">
             <p className="pgx-empty__title">No programmes are published yet.</p>
             <p>New programmes appear here as soon as they are added to the catalogue.</p>
           </div>
         ) : (
           <div id="catalogue">
-            {catalog.offline ? (
+            {phase === "unknown" ? (
               <div className="sky-container">
                 <p className="pgx-offline" role="status">
                   <strong>{STATUS_NOT_CONFIRMED}.</strong> This list could not be checked with the Skylent catalogue just now, so availability is not confirmed. You can browse programmes;{" "}
-                  <button type="button" onClick={() => void catalog.reload()}>try again</button> before enrolling.
+                  <button type="button" onClick={() => { void catalog.reload(); void courses.reload() }}>try again</button> before enrolling.
                 </p>
               </div>
             ) : null}
             {shownCount === 0 ? (
               <div className="sky-container pgx-empty">
-                <p className="pgx-empty__title">No programme matches that search.</p>
+                <p className="pgx-empty__title">No courses match your filters.</p>
                 <button type="button" className="sk-btn sk-btn-secondary" onClick={clearFilters}>
                   Clear filters
                 </button>
@@ -503,20 +488,18 @@ export default function ProgramsPage() {
                   <header className="pgx-section__head">
                     <div>
                       <h2 id="pgx-professional">
-                        {confirmed ? "Courses" : "Availability could not be confirmed"}
+                        Courses
                       </h2>
                     </div>
                     <p>
-                      {confirmed
-                        ? `${shownCount} ${shownCount === 1 ? "course" : "courses"}`
-                        : AVAILABILITY_UNKNOWN}
+                      {catalogueKnown ? `${shownCount} listed · ${openCount} open for enrolment` : AVAILABILITY_UNKNOWN}
                     </p>
                   </header>
                   <ul className="pgx-grid">
                     {shown.map((row) => (
-                      <ProgrammeCard key={`programme:${row.program.slug}`} row={row} confirmed={!catalog.offline} openDetails={openDetails} />
+                      <ProgrammeCard key={`programme:${row.program.slug}`} row={row} confirmed={catalogueKnown} openDetails={openDetails} />
                     ))}
-                    {shownCourses.map(course => <PublishedCourseCard key={`course:${course.slug}`} course={course} confirmed={!courses.offline && !courses.loading} openDetails={openDetails} />)}
+                    {shownCourses.map(course => <PublishedCourseCard key={`course:${course.slug}`} course={course} confirmed={catalogueKnown} openDetails={openDetails} />)}
                   </ul>
                 </div>
               </section>

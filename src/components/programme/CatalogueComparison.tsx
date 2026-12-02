@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useCatalogCourse, useCatalogProgram } from "../../hooks/useCatalog"
 import { usePublicOffer } from "../../hooks/usePublicOffer"
 import { catalogueProgrammeIsOpen } from "../../lib/programme-catalogue"
-import { catalogueDetailPath, type CatalogueSelection } from "../../lib/learner-discovery"
+import { catalogueDetailPath, programmeStudyDuration, type CatalogueSelection } from "../../lib/learner-discovery"
 import { Link } from "react-router-dom"
 
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 })
@@ -13,10 +13,12 @@ function useComparisonFacts(selection: CatalogueSelection, enabled: boolean) {
   const isCourse = selection.kind === "course"
   const available = isCourse ? course.data?.enrollable === true && !course.offline :
     Boolean(programme.data && !programme.offline && catalogueProgrammeIsOpen(programme.data))
+  const loading = isCourse ? course.loading : programme.loading
   const offer = usePublicOffer(selection.kind, selection.slug, enabled && available)
   return {
     title: course.data?.title || programme.data?.name || "",
-    duration: course.data?.duration || programme.data?.duration || "Not published",
+    loading,
+    duration: course.data?.duration || (programme.data && programmeStudyDuration(programme.data)) || "Not published",
     work: course.data?.outcomes[0] || course.data?.desc || programme.data?.desc || "Not published",
     price: offer.status === "open" ? offer.price : undefined,
     fee: offer.status === "open" ? money.format(offer.price) :
@@ -68,7 +70,7 @@ export default function CatalogueComparison({ pair }: {
                 ))}
               </dl>
             </>
-          ) : <p role="status">Checking the published course details…</p>}
+          ) : <p role="status">{left.loading || right.loading ? "Checking the published course details…" : "The selected course details are unavailable."}</p>}
         </>
       )}
     </section>
