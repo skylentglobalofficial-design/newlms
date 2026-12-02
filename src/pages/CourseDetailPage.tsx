@@ -1,5 +1,5 @@
 /* A certificate for this course is issued when every lesson in it is complete. */
-import { useEffect, useState } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { EnrollmentModal, PageShell } from "../components/shared"
 import {
@@ -25,6 +25,7 @@ import { TruthChip } from "../components/skylent/primitives"
 import { SyllabusDownloadButton } from "../components/skylent/EdTechVisuals"
 import { HarborDeskPlate, NorthwindLabPlate } from "../components/programme/ProgrammeArtefacts"
 import TrackInteractiveSandbox from "../components/labs/TrackInteractiveSandbox"
+import { ProgrammeSkeleton } from "../components/programme/ProgrammeStates"
 import CatalogueNotice, {
   STATUS_NOT_CONFIRMED,
 } from "../components/programme/CatalogueNotice"
@@ -75,21 +76,30 @@ function downloadRevisionCheatSheet(slug: string, title: string) {
 
 export default function CourseDetailPage() {
   const { slug } = useParams()
+  return <CourseDetailContent key={slug} slug={slug} />
+}
+
+function CoursePageShell({ children, preview }: { children: ReactNode; preview: boolean }) {
+  return preview ? <>{children}</> : <PageShell aurora={false}>{children}</PageShell>
+}
+
+export function CourseDetailContent({ slug, preview = false }: { slug?: string; preview?: boolean }) {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const catalog = useCatalogCourse(slug)
+  const catalog = useCatalogCourse(slug, preview)
   const [enrollOpen, setEnrollOpen] = useState(false)
   const paymentStatus = searchParams.get("payment")
 
   useEffect(() => {
     const title = catalog.data?.title
-    if (title) document.title = `${title} · Skylent`
-  }, [catalog.data])
+    if (!preview && title) document.title = `${title} · Skylent`
+  }, [catalog.data, preview])
 
   if (catalog.loading) {
+    if (preview) return <ProgrammeSkeleton />
     return (
-      <PageShell aurora={false}>
+      <CoursePageShell preview={preview}>
         <div className="cat-page">
           <section className="cat-hero">
             <div className="cat-rail">
@@ -101,13 +111,13 @@ export default function CourseDetailPage() {
             </div>
           </section>
         </div>
-      </PageShell>
+      </CoursePageShell>
     )
   }
 
   if (catalog.error) {
     return (
-      <PageShell aurora={false}>
+      <CoursePageShell preview={preview}>
         <div className="cat-page">
           <section className="cat-hero">
             <div className="cat-rail">
@@ -135,14 +145,14 @@ export default function CourseDetailPage() {
             </div>
           </section>
         </div>
-      </PageShell>
+      </CoursePageShell>
     )
   }
 
   const course = catalog.data
   if (!course) {
     return (
-      <PageShell aurora={false}>
+      <CoursePageShell preview={preview}>
         <div className="cat-page">
           <section className="cat-hero">
             <div className="cat-rail">
@@ -153,14 +163,14 @@ export default function CourseDetailPage() {
             </div>
           </section>
         </div>
-      </PageShell>
+      </CoursePageShell>
     )
   }
 
   if (course.authoredInApp && !isAuthoredCourse(course.slug) && course.slug !== "python-programming") {
     const enrollable = !catalog.offline
     return (
-      <PageShell aurora={false}>
+      <CoursePageShell preview={preview}>
         <div className="cat-page">
           <section className="cat-hero">
             <div className="cat-rail">
@@ -181,7 +191,7 @@ export default function CourseDetailPage() {
           </section>
           {enrollOpen && <EnrollmentModal item={{ kind: "course", slug: course.slug, title: course.title, enrollable }} onClose={() => setEnrollOpen(false)} />}
         </div>
-      </PageShell>
+      </CoursePageShell>
     )
   }
 
@@ -246,7 +256,7 @@ export default function CourseDetailPage() {
   }
 
   return (
-    <PageShell aurora={false}>
+    <CoursePageShell preview={preview}>
       <div className="cat-page">
         <section className="cat-hero">
           <div className="cat-rail">
@@ -743,7 +753,7 @@ export default function CourseDetailPage() {
           themeId="professional"
         />
       ) : null}
-    </PageShell>
+    </CoursePageShell>
   )
 }
 

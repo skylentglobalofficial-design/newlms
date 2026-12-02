@@ -1,0 +1,94 @@
+.catalogue-detail-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-inline-start: 1px solid var(--skylent-color-line, #e3e0eb);
+  border-radius: 20px 0 0 20px;
+  width: min(calc(100% - 3rem), 76rem);
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  contain: layout;
+  background: var(--skylent-color-paper, #fff);
+  color: var(--skylent-color-ink, #15171a);
+  box-shadow: -20px 0 68px #160d3733;
+}
+
+.catalogue-detail-panel[open] {
+  display: flex;
+  flex-direction: column;
+  animation: catalogue-detail-enter 260ms cubic-bezier(.2, .75, .3, 1) both;
+}
+
+.catalogue-detail-panel::backdrop {
+  background: #16132975;
+}
+
+.catalogue-detail-panel__header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) clamp(12px, 3vw, 28px) 8px;
+  border-bottom: 1px solid var(--skylent-color-line, #e3e0eb);
+  background: var(--skylent-color-paper, #fff);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.catalogue-detail-panel__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--skylent-color-line, #e3e0eb);
+  border-radius: 12px;
+  background: var(--skylent-color-paper, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+
+.catalogue-detail-panel__close:hover {
+  background: #f4f0ff;
+}
+
+.catalogue-detail-panel__link {
+  margin-inline-start: auto;
+  padding: 9px 0;
+  color: #5142b5;
+  text-underline-offset: .2em;
+}
+
+.catalogue-detail-panel__content {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.catalogue-detail-panel__content .cat-enrol-bar {
+  top: 0;
+}
+
+@keyframes catalogue-detail-enter {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@media (max-width: 700px) {
+  .catalogue-detail-panel {
+    width: 100%;
+    border: none;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogue-detail-panel[open] {
+    animation: none;
+  }
+}

@@ -6,14 +6,20 @@ import { ThreePillarShowcase } from "../components/programme/ThreePillarShowcase
  * see useCatalogPrograms). Readiness uses programmeTruth, the same helper as the programme page.
  * Nothing here states a fee, a learner count, or a placement outcome.
  */
-import { useEffect, useMemo, useState } from "react"
-import { Link, useSearchParams } from "react-router-dom"
+import { useEffect, useMemo, type ReactNode } from "react"
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import { ArrowRight } from "../components/skylent/primitives"
 import { authoredProgrammeContent } from "../components/programme/programme-content"
 import { programmeTruth, type ProgrammeTruth } from "../components/programme/programme-truth"
 import { programs as publishedProgrammes } from "../data"
 import { useCatalogCourses, useCatalogPrograms } from "../hooks/useCatalog"
+import CatalogueDetailPanel, {
+  catalogueDetailPath,
+  isPlainCatalogueClick,
+  readCatalogueSelection,
+  type CatalogueSelection,
+} from "../components/programme/CatalogueDetailPanel"
 import { STATUS_NOT_CONFIRMED } from "../components/programme/CatalogueNotice"
 import type { CatalogCourseSummary, CatalogProgramSummary } from "../lib/catalog-api"
 import { AVAILABILITY_UNKNOWN, programmesIndexIntro, publicCatalogueState, publicCatalogueStatus } from "../lib/catalogue-availability"
@@ -210,13 +216,36 @@ function statusText(row: Row, confirmed: boolean): string {
   return row.truth.linked.some((course) => course.authored) ? "Linked courses" : "Programme listing"
 }
 
-function ProgrammeCard({ row, confirmed }: { row: Row; confirmed: boolean }) {
-  const to = `/courses/${row.program.slug}`
+type OpenDetails = (selection: CatalogueSelection) => void
+
+function CatalogueCardLink({ selection, openDetails, children }: {
+  selection: CatalogueSelection
+  openDetails: OpenDetails
+  children: ReactNode
+}) {
+  return (
+    <Link
+      to={catalogueDetailPath(selection)}
+      className="pgx-card__link"
+      aria-haspopup="dialog"
+      data-clear-launcher
+      onClick={(event) => {
+        if (!isPlainCatalogueClick(event)) return
+        event.preventDefault()
+        openDetails(selection)
+      }}
+    >
+      {children}
+    </Link>
+  )
+}
+
+function ProgrammeCard({ row, confirmed, openDetails }: { row: Row; confirmed: boolean; openDetails: OpenDetails }) {
   const open = confirmed && presentedOpen(row)
   const isPro = row.kind === "professional"
   return (
     <li className="pgx-card">
-      <Link to={to} className="pgx-card__link" data-clear-launcher>
+      <CatalogueCardLink selection={{ kind: "program", slug: row.program.slug }} openDetails={openDetails}>
         <span className="pgx-card__media">
           <img src={row.image} alt="" width={800} height={500} loading="lazy" decoding="async" />
           <span className={confirmed && presentedOpen(row) ? "pgx-status pgx-status--open" : "pgx-status"}>
@@ -238,17 +267,17 @@ function ProgrammeCard({ row, confirmed }: { row: Row; confirmed: boolean }) {
             <span className="pgx-card__go">View details <ArrowRight /></span>
           </span>
         </span>
-      </Link>
+      </CatalogueCardLink>
     </li>
   )
 }
 
-function PublishedCourseCard({ course }: { course: CatalogCourseSummary }) {
+function PublishedCourseCard({ course, openDetails }: { course: CatalogCourseSummary; openDetails: OpenDetails }) {
   const modules = `${course.moduleCount} ${course.moduleCount === 1 ? "module" : "modules"}`
   const lessons = `${course.lessonCount} ${course.lessonCount === 1 ? "lesson" : "lessons"}`
   return (
     <li className="pgx-card">
-      <Link to={`/course/${course.slug}`} className="pgx-card__link" data-clear-launcher>
+      <CatalogueCardLink selection={{ kind: "course", slug: course.slug }} openDetails={openDetails}>
         <span className="pgx-card__body">
           <span className="pgx-card__kicker">{course.category} · {course.level}</span>
           <strong className="pgx-card__title">{course.title}</strong>
@@ -258,7 +287,7 @@ function PublishedCourseCard({ course }: { course: CatalogCourseSummary }) {
             <span className="pgx-card__go">View course <ArrowRight /></span>
           </span>
         </span>
-      </Link>
+      </CatalogueCardLink>
     </li>
   )
 }
@@ -267,6 +296,26 @@ export default function ProgramsPage() {
   const catalog = useCatalogPrograms()
   const courses = useCatalogCourses()
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const preview = readCatalogueSelection(params.get("preview"))
+
+  function openDetails(selection: CatalogueSelection) {
+    const next = new URLSearchParams(params)
+    next.set("preview", `${selection.kind}/${selection.slug}`)
+    navigate({ search: `?${next}`, hash: location.hash }, { state: { fromCatalogue: true } })
+  }
+
+  function closeDetails() {
+    if (location.state?.fromCatalogue) {
+      navigate(-1)
+      return
+    }
+    const next = new URLSearchParams(params)
+    next.delete("preview")
+    navigate({ search: next.size ? `?${next}` : "", hash: location.hash }, { replace: true })
+  }
+
   const urlQuery = params.get("q") ?? ""
   const query = urlQuery
   const urlKind = params.get("type")
@@ -442,9 +491,9 @@ export default function ProgramsPage() {
                   </header>
                   <ul className="pgx-grid">
                     {shown.map((row) => (
-                      <ProgrammeCard key={`programme:${row.program.slug}`} row={row} confirmed={!catalog.offline} />
+                      <ProgrammeCard key={`programme:${row.program.slug}`} row={row} confirmed={!catalog.offline} openDetails={openDetails} />
                     ))}
-                    {shownCourses.map(course => <PublishedCourseCard key={`course:${course.slug}`} course={course} />)}
+                    {shownCourses.map(course => <PublishedCourseCard key={`course:${course.slug}`} course={course} openDetails={openDetails} />)}
                   </ul>
                 </div>
               </section>
@@ -453,6 +502,7 @@ export default function ProgramsPage() {
         )}
 
       </div>
+      {preview && <CatalogueDetailPanel key={params.get("preview")} selection={preview} onClose={closeDetails} />}
     </PageShell>
   )
 }
