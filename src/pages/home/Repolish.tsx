@@ -24,6 +24,7 @@ import { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
 import { courseFacts } from "./course-facts"
 import { useWalkthrough } from "./useWalkthrough"
 import photoClass from "@/assets/site/home/hero-classroom-960.webp"
+import photoStudySmall from "@/assets/site/home/learn-together-480.webp"
 import photoCampusPg from "@/assets/site/home/degree-management-960.webp"
 import { STATUS_NOT_CONFIRMED } from "../../components/programme/CatalogueNotice"
 
@@ -63,7 +64,7 @@ export function HomeHero() {
             {HERO_H1_L1} <span>{HERO_H1_L2}</span>
           </h1>
           <p className="hx-product-hero__lead">
-            Analyse data, make product decisions and build work you can share. Practise in SkyLab and learn how your work is assessed.
+            Learn a subject by working through it. Write your first SQL analysis, or turn a customer problem into a product brief.
           </p>
           <div className="hx-product-hero__actions">
             <a className="sk-btn sk-btn-primary" href="#programmes">Explore courses <ArrowRight /></a>
@@ -71,36 +72,15 @@ export function HomeHero() {
           </div>
         </div>
 
-        <figure className="hx-showcase" aria-labelledby="hx-showcase-title">
-          <figcaption className="hx-showcase__bar">
-            <strong>SkyLab</strong>
-            <span>Skylent course sample</span>
+        <figure className="hx-study-photo">
+          <img src={photoCampusPg} srcSet={`${photoStudySmall} 480w, ${photoCampusPg} 960w`}
+            sizes="(max-width: 800px) 94vw, 48vw" width={960} height={640}
+            fetchPriority="high" alt="Two learners discussing their notes together outdoors" />
+          <figcaption>
+            <span>Inside a Data Analytics lesson</span>
+            <strong>Which products sold best after returns?</strong>
+            <Link to="/labs/sql-practice?task=returns">See the SQL exercise <ArrowRight /></Link>
           </figcaption>
-          <div className="hx-showcase__content">
-            <h2 id="hx-showcase-title">Retail Sales Review</h2>
-            <p>How do returns change what you recommend to the sales team?</p>
-            <div className="hx-showcase__result">
-              <div className="hx-showcase__result-head">
-                <span>Net revenue by category</span>
-                <span>Returns excluded</span>
-              </div>
-              <div className="hx-showcase__rows">
-                {NORTHWIND.categories.map(({ name, value }) => (
-                  <div className="hx-showcase__row" key={name}>
-                    <span>{name}</span>
-                    <span className="hx-showcase__track" aria-hidden="true">
-                      <span style={{ width: `${value / NORTHWIND.categories[0].value * 100}%` }} />
-                    </span>
-                    <strong>{rupees(value)}</strong>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="hx-showcase__footer">
-              <p><strong>Deliverable</strong> A SQL analysis and a written recommendation.</p>
-              <Link to="/labs/sql-practice?task=returns">Open SQL case <ArrowRight /></Link>
-            </div>
-          </div>
         </figure>
       </div>
     </section>

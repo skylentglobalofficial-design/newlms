@@ -120,8 +120,8 @@ check(/https:\/\/skylent\.live/.test(appSource) && /rel="canonical"|link\.rel = 
 // 6. The homepage presents an authored exercise with clear learner and college routes.
 const homeHero = files.home.slice(files.home.indexOf("export function HomeHero("), files.home.indexOf("export function HomeTrust("))
 check(homeHero.includes('href="#programmes"') && homeHero.includes('to="/institutions"'), "Homepage opens programmes and the campus offer")
-check(homeHero.includes("Skylent course sample") && homeHero.includes("NORTHWIND.categories.map") && homeHero.includes("/labs/sql-practice?task=returns"), "Homepage presents the actual exercise results and links to the matching task")
-check(!/<img\b/.test(homeHero), "The product hero does not load a photograph")
+check(homeHero.includes("/labs/sql-practice?task=returns") && homeHero.includes("Inside a Data Analytics lesson"), "Homepage pairs a lesson question with its exercise")
+check(homeHero.includes("srcSet=") && homeHero.includes("sizes=") && homeHero.includes('fetchPriority="high"'), "Hero supplies a responsive, priority learner photograph")
 check(!/\.jpg/.test(files.home), "Homepage must not import the original JPEG photographs")
 const homePhotos = [...files.home.matchAll(/<img\b[^>]*>/g)].map(([image]) => image)
 check(homePhotos.some((image) => /loading="lazy"/.test(image)), "Below-the-fold homepage photographs stay lazy")
