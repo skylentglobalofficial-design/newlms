@@ -41,13 +41,12 @@ export default function HomePage() {
   const courses = useCatalogCourses()
   const catalogue = homeCataloguePhase(catalog.loading || courses.loading, catalog.offline || courses.offline)
   const rows = homeRows(catalog.data ?? [], courses.data ?? [])
-  const subjects = [...new Set(rows.map(row => row.subject))]
 
   return (
     <PageShell aurora={false}>
       <div className="site-light hm-page hx-page hx-page--home" style={{ background: "#ffffff" }}>
         {/* Section 1: Product-led hero */}
-        <HomeHero subjects={subjects} />
+        <HomeHero />
 
         <HomeProgrammes
           rows={rows}
@@ -56,26 +55,19 @@ export default function HomePage() {
           onRetry={() => { void catalog.reload(); void courses.reload() }}
         />
 
-        <section className="hx-proof" aria-labelledby="home-practice-title">
-          <div className="sky-container">
-            <h2 id="home-practice-title" className="hx-h2 hx-h2--sm">Course projects and certificates</h2>
-            <ol className="hx-proof__steps">
-              <li>
-                <h3>Analyse sales</h3>
-                <p>Write a SQL query and use the results to recommend how sales should be reported.</p>
-                <Link to="/courses/data-analytics-pro">See Data Analytics</Link>
-              </li>
-              <li>
-                <h3>Prioritise a product change</h3>
-                <p>Investigate a support backlog and write a specification for the change you recommend.</p>
-                <Link to="/courses/product-management">See Product Management</Link>
-              </li>
-              <li>
-                <h3>Check an issued certificate</h3>
-                <p>Verify completion and see assessed work when it is attached to the record.</p>
-                <Link to="/verify">Verify a credential</Link>
-              </li>
-            </ol>
+        <section className="hx-campus" aria-labelledby="home-campus-title">
+          <div className="sky-container hx-campus__inner">
+            <div>
+              <p className="hx-campus__label">For college departments</p>
+              <h2 id="home-campus-title">Skylent Campus Lab Pack</h2>
+              <p>Run a four-week SQL pilot. Students submit a business recommendation, faculty assess it with an agreed rubric, and the department gets a cohort summary.</p>
+              <Link className="sk-btn sk-btn-primary" to="/institutions">Explore the campus pilot</Link>
+            </div>
+            <dl className="hx-campus__workflow">
+              <div><dt>Student</dt><dd>Submit SQL, results and a recommendation</dd></div>
+              <div><dt>Faculty</dt><dd>Review the work against a rubric</dd></div>
+              <div><dt>Department</dt><dd>Track submissions, reviews and reattempts</dd></div>
+            </dl>
           </div>
         </section>
 
