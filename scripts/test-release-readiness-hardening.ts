@@ -808,10 +808,10 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   )
   assert(
     repolishUpdated.includes("Master real skills.") &&
-      repolishUpdated.includes('action="/courses"') &&
+      repolishUpdated.includes('href="#programmes"') && repolishUpdated.includes('to="/institutions"') &&
       readFileSync(resolve(process.cwd(), "src/pages/AboutPage.tsx"), "utf8").includes('to: "/institutions"') &&
       repolishUpdated.includes('to="/path">Help me choose</Link>'),
-    "Homepage keeps the Skylent headline and search. About keeps the college offer",
+    "Homepage keeps the Skylent headline and links to course discovery and the college offer",
   )
   assert(
     eduUpdated.includes("University &amp; Institutional Pathways") &&
