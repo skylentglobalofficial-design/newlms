@@ -34,7 +34,7 @@ const TERMS: Section[] = [
     id: "enrolment",
     title: "Enrolment, pricing, payments and refunds",
     body: [
-      "Visitors can try the public Northwind SQL lab without payment. Skylent lists Skill Courses at ₹1,499 and Pro Programmes at ₹11,999. Availability, included learning and the final price are shown for each offer before payment. Scheduled workshops display their price on the event page. Workshop Coins are platform credit.",
+      "Visitors can try the public Retail Sales SQL lab without payment. Skylent lists Skill Courses at ₹1,499 and Pro Programmes at ₹11,999. Availability, included learning and the final price are shown for each offer before payment. Scheduled workshops display their price on the event page. Workshop Coins are platform credit.",
       "Payments are processed securely in Indian Rupees (INR) via PayU India (supporting UPI, Debit/Credit Cards, NetBanking, and EMI). Official discount codes require Admin authorization before they can be redeemed on the Order Details (/checkout) page.",
       "Refund policy: If you request a refund within 7 calendar days of purchase and have completed less than 20% of the course lessons without claiming a certificate, you may email support@skylent.live with your PayU transaction ID for a full refund to your original payment method within 5–7 business days.",
       "Degree pathway disclosures: UG and PG degree listings on /education are proposed university articulation pathways. Skylent does not independently award degrees or NEP/ABC credits; degree admission, curriculum approval, and degree conferral rest solely with a UGC/AICTE-authorised Partner Higher Education Institution (HEI) once confirmed.",

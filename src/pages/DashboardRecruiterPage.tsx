@@ -533,8 +533,8 @@ export default function DashboardRecruiterPage() {
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {[
-                'Data Analytics · Northwind Commercial Review',
-                'Product Management · Harbor Desk Product Case',
+                'Data Analytics · Retail Sales Review',
+                'Product Management · Operations Inbox Product Case',
                 'Python · Settlement Pipeline & Anomaly Audit',
                 'Data Science & AI · Out-of-Time Churn Validation',
                 'Generative AI · Enterprise Policy RAG Evaluation',

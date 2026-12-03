@@ -126,7 +126,7 @@ function CareerOSWorkspace() {
                 <span aria-hidden="true"> →</span>
               </Link>
             </div>
-            <p className="hp-cos-project-title">Harbor Desk</p>
+            <p className="hp-cos-project-title">Operations Inbox</p>
             <p className="hp-cos-project-meta">Product Management · Case project</p>
             <p className="hp-cos-project-file">harbor-desk-case.md</p>
           </div>

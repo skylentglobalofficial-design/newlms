@@ -121,7 +121,7 @@ async function main() {
   })
   assert(created.response.status === 201, `create failed ${JSON.stringify(created.data)}`)
   const project = created.data.data
-  assert(project.title === "Northwind Commercial Review", "title")
+  assert(project.title === "Retail Sales Review", "title")
   assert(project.status === "not_started", "fresh status")
   assert(project.progress.complete === 0 && project.progress.total === 6, "task count")
   assert(!JSON.stringify(project.brief).includes("347,072"), "brief must not contain the answer")

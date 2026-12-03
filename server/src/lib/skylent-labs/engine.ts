@@ -47,7 +47,7 @@ export function buildDatasetPreview(): LabDatasetPreview {
   return {
     filename: NORTHWIND_SALES_FILE,
     description:
-      "180 order lines for fictional Northwind Retail, January–June 2026. Totals in this lab are calculated from the file, not typed into the page.",
+      "180 order lines for a fictional retailer, January–June 2026. Totals in this lab are calculated from the file, not typed into the page.",
     totalRows: rows.length,
     columns: headers.map((name) => ({
       name,

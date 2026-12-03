@@ -4,7 +4,7 @@ These files are generated for the Skylent Data Analytics course. They do not con
 
 ## northwind_sales.csv
 
-- 180 order lines for a fictional retailer, **Northwind Retail**, Jan–Jun 2026.
+- 180 order lines for a fictional retailer, **the retailer**, Jan–Jun 2026.
 - `channel` is `store` or `online` (order number divisible by 3 → online).
 - Revenue formula used in the course:
 

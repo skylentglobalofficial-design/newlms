@@ -4,7 +4,7 @@ import {
   MAX_SQL_QUERY_CHARS,
   MAX_SQL_RESULT_ROWS,
   NORTHWIND_SQL_DIALECT,
-  NORTHWIND_SQL_TABLE,
+  RETAIL_SALES_TABLE,
   SQL_OPERATION,
   SQL_TIMEOUT_MS,
 } from "./sql/limits.js"
@@ -31,10 +31,10 @@ export const NORTHWIND_LAB_DEF = {
   courseSlug: DATA_ANALYTICS_COURSE,
   courseTitle: "Data Analytics",
   labSlug: NORTHWIND_LAB,
-  labTitle: "Northwind Lab",
+  labTitle: "SkyLab SQL Practice",
   dataset: NORTHWIND_SALES_FILE,
   disclaimer:
-    "This is a fictional Northwind Retail extract written for the course. It is not real company data, not a certificate, and not a job credential.",
+    "This is a fictional retailer extract written for the course. It is not real company data, not a certificate, and not a job credential.",
   operations: LAB_OPERATIONS,
 } as const
 
@@ -55,7 +55,7 @@ export function operationMeta(operation: string) {
 export function sqlWorkspaceMeta(): LabWorkspace["sql"] {
   return {
     dialect: NORTHWIND_SQL_DIALECT,
-    table: NORTHWIND_SQL_TABLE,
+    table: RETAIL_SALES_TABLE,
     columns: [],
     examples: NORTHWIND_SQL_EXAMPLES.map((example) => ({ ...example })),
     prompts: [...NORTHWIND_SQL_PROMPTS],

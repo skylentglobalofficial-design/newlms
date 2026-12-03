@@ -47,7 +47,7 @@ const EXAMPLE_REFERENCES = [
   {
     n: "03",
     name: "A management master's pathway",
-    focus: "Postgraduate MBA / Product Leadership track featuring Harbor Desk executive case studios and Boardroom Cold Call evaluations.",
+    focus: "Postgraduate MBA / Product Leadership track featuring Operations Inbox executive case studios and Boardroom Cold Call evaluations.",
   },
 ] as const
 
@@ -130,7 +130,7 @@ export default function UniversitiesPage() {
               <span className="pe-royal-badge">ENV A → ENV B → ENV C PROGRESSION</span>
               <h3 style={{ margin: 0, fontSize: 18, color: "#0F172A" }}>Work Assignment Exchange &amp; Internships</h3>
               <p style={{ margin: 0, fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>
-                Learners progress from synthetic enterprise simulations (Northwind, Harbor Desk) to faculty-scoped MSME, startup, and NGO fieldwork projects aligned with UGC 2024 internship guidelines.
+                Learners progress from synthetic enterprise simulations (Retail Sales, Operations Inbox) to faculty-scoped MSME, startup, and NGO fieldwork projects aligned with UGC 2024 internship guidelines.
               </p>
             </article>
             <article className="pe-royal-card">

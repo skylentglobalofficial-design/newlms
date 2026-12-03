@@ -27,7 +27,7 @@ function HarborDeskArtifact() {
   return (
     <div className="hp-proj-desk is-harbor" aria-hidden="true">
       <div className="hp-proj-desk-bar">
-        <span>Harbor Desk</span>
+        <span>Operations Inbox</span>
         <em>Case project</em>
       </div>
       <div className="hp-proj-desk-body">
@@ -60,7 +60,7 @@ function NorthwindArtifact() {
   return (
     <div className="hp-proj-desk is-wind" aria-hidden="true">
       <div className="hp-proj-desk-bar">
-        <span>Northwind</span>
+        <span>Retail Sales</span>
         <em>Analytics project</em>
       </div>
       <div className="hp-proj-wind-tabs">
@@ -153,7 +153,7 @@ export default function SkylentHomeProjects() {
               <div className="hp-proj-card-copy">
                 <p className="hp-proj-idx">01</p>
                 <p className="hp-proj-kind">Case project</p>
-                <h4 id="home-harbor-title">Harbor Desk</h4>
+                <h4 id="home-harbor-title">Operations Inbox</h4>
                 <p className="hp-proj-meta">Product Management · Case project</p>
                 <p className="hp-proj-blurb">
                   Late inbound has no owner before open. The bet is a weekend exception queue, specified for review.
@@ -167,7 +167,7 @@ export default function SkylentHomeProjects() {
                 </Link>
               </div>
               <HarborDeskArtifact />
-              <ul className="hp-proj-skills" aria-label="Skills marked by the Harbor Desk case">
+              <ul className="hp-proj-skills" aria-label="Skills marked by the Retail Operations Case">
                 {HARBOR_SKILLS.map((skill) => (
                   <li key={skill}>{skill}</li>
                 ))}
@@ -178,10 +178,10 @@ export default function SkylentHomeProjects() {
               <div className="hp-proj-card-copy">
                 <p className="hp-proj-idx">02</p>
                 <p className="hp-proj-kind">Analytics project</p>
-                <h4 id="home-northwind-title">Northwind</h4>
+                <h4 id="home-northwind-title">Retail Sales</h4>
                 <p className="hp-proj-meta">Data Analytics · Commercial review</p>
                 <p className="hp-proj-blurb">
-                  A commercial read of a fictional Northwind sales extract — finding, why it matters, one
+                  A commercial read of a fictional retail sales extract — finding, why it matters, one
                   recommendation.
                 </p>
                 <p className="hp-proj-file">
@@ -193,7 +193,7 @@ export default function SkylentHomeProjects() {
                 </Link>
               </div>
               <NorthwindArtifact />
-              <ul className="hp-proj-skills" aria-label="Skills marked by the Northwind review">
+              <ul className="hp-proj-skills" aria-label="Skills marked by the Retail Sales review">
                 {NORTHWIND_SKILLS.map((skill) => (
                   <li key={skill}>{skill}</li>
                 ))}

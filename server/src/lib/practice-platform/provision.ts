@@ -110,7 +110,7 @@ export function provisionCourse(syllabus: CourseSyllabus, adapters: readonly Wor
 function learnerNoteForUnbound(adapterId: string, syllabus: CourseSyllabus): string {
   if (adapterId === "sql-lab") {
     return syllabus.courseSlug === "sql-certificate"
-      ? "No SQL lab is attached to this certificate. Northwind Lab belongs to Data Analytics."
+      ? "No SQL lab is attached to this certificate. SkyLab SQL Practice belongs to Data Analytics."
       : "No SQL lab is approved for this course. An existing course lab is not reused."
   }
   if (adapterId === "case-studio") return "No authored case is approved for this course."
@@ -136,10 +136,10 @@ export function validateManifest(manifest: WorkspaceManifest): string[] {
   }
   if (manifest.status === "not_configured" && manifest.href) errors.push("An unconfigured course must not publish a route.")
   if (manifest.href && manifest.href.includes("northwind") && manifest.courseSlug !== "data-analytics") {
-    errors.push("Northwind Lab cannot be attached to another course.")
+    errors.push("SkyLab SQL Practice cannot be attached to another course.")
   }
   if (manifest.href && manifest.href.includes("harbor-desk") && manifest.courseSlug !== "product-management") {
-    errors.push("Harbor Desk cannot be attached to another course.")
+    errors.push("Operations Inbox cannot be attached to another course.")
   }
   return errors
 }

@@ -170,7 +170,7 @@ export default function SkylentHomeProgrammeDepth() {
             {programme.capstone ? (
               <li>
                 <MetaIcon name="capstone" />
-                Harbor Desk capstone
+                Operations Inbox capstone
               </li>
             ) : null}
             <li>

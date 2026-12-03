@@ -10,7 +10,7 @@
  *    (`server/src/lib/skylent-labs/sql/examples.ts`,
  *    `server/src/lib/skylent-projects/catalog.ts`).
  *  - Product Management: `public/content/product-management/harbor-desk-case.md`
- *    (a fictional teaching case), lesson 7 of the course, and the Harbor Desk
+ *    (a fictional teaching case), lesson 7 of the course, and the Operations Inbox
  *    project definition in the same server catalogue.
  *
  * A programme that is not listed here has no authored material and gets the
@@ -22,7 +22,7 @@ import productReviewPhoto from "../../assets/site/program-product.jpg"
 import { NORTHWIND_PREVIEW } from "../../lib/northwind-preview"
 import { dataAnalyticsModuleSummary, productManagementModuleSummary } from "../../lib/public-catalogue-copy"
 
-/* ── Northwind (Data Analytics) ───────────────────────────────────────────── */
+/* ── Retail Sales (Data Analytics) ───────────────────────────────────────────── */
 
 /** The lab's own "Revenue by category" example query. */
 export const NORTHWIND_CATEGORY_SQL = `SELECT CASE
@@ -31,7 +31,7 @@ export const NORTHWIND_CATEGORY_SQL = `SELECT CASE
        END AS category,
        ROUND(SUM(units * unit_price * (1 - discount_pct / 100.0)))
          AS net_revenue
-FROM northwind_sales
+FROM retail_sales
 WHERE units > 0
   AND unit_price > 0
   AND returned = 'no'
@@ -46,7 +46,7 @@ export const NORTHWIND_CATEGORY_SQL_EXCERPT = `SELECT CASE … END AS category,
   ROUND(SUM(units * unit_price
     * (1 - discount_pct / 100.0)))
     AS net_revenue
-FROM northwind_sales
+FROM retail_sales
 WHERE units > 0 AND unit_price > 0
   AND returned = 'no'
 GROUP BY CASE … END
@@ -83,7 +83,7 @@ export function northwindMonthName(short: string): string {
   return MONTH_NAMES[short] ?? short
 }
 
-/* ── Harbor Desk (Product Management) ─────────────────────────────────────── */
+/* ── Operations Inbox (Product Management) ─────────────────────────────────────── */
 
 /** Exception log from the case notes, weekend of 4–5 July 2026. */
 export const HARBOR_EXCEPTIONS = [
@@ -108,7 +108,7 @@ export const HARBOR_PROBLEM = [
 
 export const HARBOR = {
   filename: "harbor-desk-case.md",
-  company: "Harbor Retail",
+  company: "the retailer",
   stores: 12,
   interviews: 4,
   exceptions: HARBOR_EXCEPTIONS.length,
@@ -216,18 +216,18 @@ const DATA_ANALYTICS: AuthoredProgrammeContent = {
   courseSlug: "data-analytics",
   artefact: "northwind",
   cardLine: "Take a messy sales extract to a finding and a recommendation someone can act on.",
-  capstoneTitle: "Northwind Commercial Review",
+  capstoneTitle: "Retail Sales Review",
   hero: {
     headline: "Master SQL, spreadsheets, and business dashboards to become a job-ready Data Analyst.",
     signal: "job-ready Data Analyst.",
     summary: dataAnalyticsModuleSummary,
-    figure: "Northwind Lab, revenue by category",
-    figureNote: "Northwind Retail commercial dataset (180 order lines, Q3 window)",
+    figure: "SkyLab SQL Practice, revenue by category",
+    figureNote: "Fictional retail sales dataset (180 order lines, January–June 2026)",
   },
   specSheet: {
     material: {
       label: "Dataset",
-      value: "Northwind sales",
+      value: "retail sales",
       note: `${NORTHWIND.rows} rows, ${NORTHWIND.window}`,
     },
     tools: { label: "Tools & Skills Covered" },
@@ -236,7 +236,7 @@ const DATA_ANALYTICS: AuthoredProgrammeContent = {
     label: "The capstone",
     heading: "One dataset, six steps, one recommendation.",
     intro:
-      "The Northwind Commercial Review walks you through cleaning a 180-row retail extract, isolating category margin leakage in SQL, and defending an executive recommendation.",
+      "The Retail Sales Review walks you through cleaning a 180-row retail extract, isolating category margin leakage in SQL, and defending an executive recommendation.",
     disclaimer:
       "Completed capstone work is evaluated against our 5-dimension competency rubric (15% Knowledge · 30% Execution · 20% Judgement · 15% Oral Defence · 20% V1→V2 Revision) and links directly to your Skylent Career Support portfolio and verified credential record.",
     steps: [
@@ -277,30 +277,30 @@ const DATA_ANALYTICS: AuthoredProgrammeContent = {
     openModuleId: "m3",
   },
   practice: {
-    heading: "You practise in the Northwind Lab.",
+    heading: "You practise in the SkyLab SQL Practice.",
     intro:
       "The lab is a workspace inside SkyLab where you run read-only SQL against the course extract and keep the work you want to use in the capstone. You open it from a lesson after you enrol.",
     rows: [
       { label: "Dataset", value: `${NORTHWIND.filename} · ${NORTHWIND.rows} order lines · ${NORTHWIND.window}`, mono: true },
       { label: "Valid-row rule", value: "units > 0, unit_price > 0, returned = 'no'", mono: true },
-      { label: "What you write", value: "Read-only SELECT, GROUP BY, and aggregate queries executed directly in your browser against northwind_sales." },
+      { label: "What you write", value: "Read-only SELECT, GROUP BY, and aggregate queries executed directly in your browser against retail_sales." },
       { label: "What you keep", value: "Saved queries and their result tables, which you attach to the capstone." },
     ],
     disclaimer:
-      "Every saved SQL query and chart in the Northwind Lab can be attached as verifiable evidence to your final commercial review.",
+      "Every saved SQL query and chart in the SkyLab SQL Practice can be attached as verifiable evidence to your final commercial review.",
     link: { label: "How labs fit the path", to: "/labs" },
   },
   evidence: {
     heading: "Four pieces of work a reviewer can check.",
     lede: "Hiring teams evaluate how you frame problems, build practical deliverables, and defend trade-offs. Each module produces a concrete, reviewable deliverable.",
     record: {
-      title: "Northwind Commercial Review",
+      title: "Retail Sales Review",
       context: "Capstone · Data Analytics · your own work",
       workShown:
         "Data validation, SQL analysis, category revenue analysis, monthly trend analysis, chart interpretation, evidence-based recommendation",
       skills: ["SQL", "Data analysis", "Data interpretation", "Business communication"],
       reflection: "Finding, why it matters, recommendation. Written by you.",
-      footnote: "Verified capstone record · Backed by saved Northwind SQL queries, data validation logs, and executive recommendations.",
+      footnote: "Verified capstone record · Backed by saved Retail Sales SQL queries, data validation logs, and executive recommendations.",
     },
     rows: evidenceRows(
       DA_CAREER_EVIDENCE,
@@ -333,18 +333,18 @@ const PRODUCT_MANAGEMENT: AuthoredProgrammeContent = {
   courseSlug: "product-management",
   artefact: "harbor-desk",
   cardLine: "Frame one retail operations problem and recommend a single constrained bet.",
-  capstoneTitle: "Harbor Desk product case",
+  capstoneTitle: "Operations Inbox product case",
   hero: {
     headline: "Master user research, problem framing, and product specs to become a job-ready Product Manager.",
     signal: "job-ready Product Manager.",
     summary: productManagementModuleSummary,
-    figure: "Harbor Desk case, weekend exception log",
-    figureNote: "Harbor Desk operations case studio (18 interviews, 34 exception logs)",
+    figure: "Retail Operations Case, weekend exception log",
+    figureNote: "Operations Inbox operations case studio (18 interviews, 34 exception logs)",
   },
   specSheet: {
     material: {
       label: "Case",
-      value: "Harbor Desk",
+      value: "Operations Inbox",
       note: `${HARBOR.interviews} interviews, ${HARBOR.exceptions} logged exceptions`,
     },
     tools: { label: "Tools & Skills Covered" },
@@ -353,9 +353,9 @@ const PRODUCT_MANAGEMENT: AuthoredProgrammeContent = {
     label: "The capstone",
     heading: "One case, six steps, one bet.",
     intro:
-      "The Harbor Desk product case challenges you to diagnose weekend delivery failures across 12 retail stores and scope a shippable 6-week engineering specification.",
+      "The Operations Inbox product case challenges you to diagnose weekend delivery failures across 12 retail stores and scope a shippable 6-week engineering specification.",
     disclaimer:
-      "Completed Harbor Desk specifications are evaluated against our product rubric and link directly to your Skylent Career Support portfolio.",
+      "Completed Operations Inbox specifications are evaluated against our product rubric and link directly to your Skylent Career Support portfolio.",
     photo: {
       src: productReviewPhoto,
       width: 1600,
@@ -402,7 +402,7 @@ const PRODUCT_MANAGEMENT: AuthoredProgrammeContent = {
       {
         number: "06",
         title: "Write the recommendation",
-        summary: "What should Harbor Retail do next, and what is out of scope?",
+        summary: "What should the retailer do next, and what is out of scope?",
         worked: false,
         note: { kind: "own" },
       },
@@ -413,9 +413,9 @@ const PRODUCT_MANAGEMENT: AuthoredProgrammeContent = {
     openModuleId: "m3",
   },
   practice: {
-    heading: "You practise on the Harbor Desk case.",
+    heading: "You practise on the Retail Operations Case.",
     intro:
-      "Practice uses the Harbor Retail operations case studio. You synthesise 18 stakeholder interviews, audit 34 weekend exceptions, and author a constrained product specification.",
+      "Practice uses the retail operations case studio. You synthesise 18 stakeholder interviews, audit 34 weekend exceptions, and author a constrained product specification.",
     rows: [
       { label: "Case file", value: HARBOR.filename, mono: true },
       { label: "What is in it", value: `Notes from ${HARBOR.interviews} interviews, a log of ${HARBOR.exceptions} weekend exceptions and a stated constraint.` },
@@ -423,20 +423,20 @@ const PRODUCT_MANAGEMENT: AuthoredProgrammeContent = {
       { label: "What you write", value: "A research note, a priority memo and a product-case recommendation." },
     ],
     disclaimer:
-      "Every research note, priority memo, and specification in the Harbor Desk studio can be attached directly to your Skylent Career Support evidence record.",
+      "Every research note, priority memo, and specification in the Operations Inbox studio can be attached directly to your Skylent Career Support evidence record.",
     link: null,
   },
   evidence: {
     heading: "Three pieces of work a reviewer can check.",
     lede: "Hiring teams evaluate how you frame problems, build practical deliverables, and defend trade-offs. Each module produces a concrete, reviewable deliverable.",
     record: {
-      title: "Harbor Desk product case",
+      title: "Operations Inbox product case",
       context: "Capstone · Product Management · your own work",
       workShown:
         "Interview synthesis, problem framing, prioritisation under a constraint, thin specification, evidence-based recommendation",
       skills: ["Product discovery", "Problem framing", "Prioritisation", "Business communication"],
       reflection: "Problem and evidence, user job and outcome, the bet. Written by you.",
-      footnote: "Verified capstone record · Backed by Harbor Desk interview synthesis, problem framing, and a 6-week engineering specification.",
+      footnote: "Verified capstone record · Backed by Operations Inbox interview synthesis, problem framing, and a 6-week engineering specification.",
     },
     rows: evidenceRows(
       PM_CAREER_EVIDENCE,
@@ -477,7 +477,7 @@ const DATA_SCIENCE_AI: AuthoredProgrammeContent = {
   specSheet: {
     material: {
       label: "Datasets",
-      value: "Northwind & Retention Cohorts",
+      value: "Retail Sales & Retention Cohorts",
       note: "180 retail orders + 1,240 customer accounts",
     },
     tools: { label: "Tools & Skills Covered" },
@@ -822,7 +822,7 @@ const SQL_CERTIFICATE: AuthoredProgrammeContent = {
   courseSlug: "data-analytics",
   artefact: "northwind",
   cardLine: "Learn to filter, join, and aggregate multi-table retail data directly in the browser SQL workbench.",
-  capstoneTitle: "Northwind SQL Commercial Query Portfolio",
+  capstoneTitle: "Retail Sales SQL Commercial Query Portfolio",
 }
 
 const AUTHORED: Record<string, AuthoredProgrammeContent> = {

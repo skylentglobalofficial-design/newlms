@@ -139,7 +139,7 @@ function skillsFor(ctx: PathRecommendationContext): RoadmapPhase {
         [
           "User evidence: write interview or survey questions that avoid leading answers.",
           programmes.includes("product-management")
-            ? "Use Product Management programme modules for spec and trade-off practice on the Harbor Desk case."
+            ? "Use Product Management programme modules for spec and trade-off practice on the Retail Operations Case."
             : "Study one public product teardown; document decisions you disagree with.",
           ctx.gaps.includes("Communication") ? "Practice one-page briefs: context, decision, rationale." : "Estimate impact vs effort for three ideas; kill two.",
           gapNote(ctx),
@@ -280,7 +280,7 @@ function buildFor(ctx: PathRecommendationContext): RoadmapPhase {
     case "data_analytics":
       return phase(
         "Build",
-        "One analysis artifact tied to a decision — your Northwind-style proof.",
+        "One analysis artifact tied to a decision — your retail analysis work sample.",
         [
           "Dashboard or memo answering one business question with defensible numbers.",
           "Include data lineage: source, transforms, caveats.",

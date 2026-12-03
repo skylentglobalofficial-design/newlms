@@ -40,7 +40,7 @@ export default function SkylentOsShowcase({ wide = false }: { wide?: boolean }) 
           {product ? (
             <div className="hp-show-float is-project">
               <ProductFrame brand="SkyLab" title="" meta="Your project" compact>
-                <p className="hp-show-case-kicker">Harbor Desk</p>
+                <p className="hp-show-case-kicker">Operations Inbox</p>
                 <p className="hp-show-case-title">{product.workTitle}</p>
               </ProductFrame>
             </div>

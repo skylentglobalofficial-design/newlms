@@ -104,9 +104,9 @@ export function ResultCard() {
     <div
       className="hm-plate hm-result"
       role="img"
-      aria-label={`Northwind Lab result. ${top.name} leads with ${formatInr(top.value)}, ${share}% of ${netRevenueLabel} valid net revenue, from ${validRows} of ${rows} valid rows.`}
+      aria-label={`SkyLab SQL Practice result. ${top.name} leads with ${formatInr(top.value)}, ${share}% of ${netRevenueLabel} valid net revenue, from ${validRows} of ${rows} valid rows.`}
     >
-      <div className="hm-art-label">Northwind Lab · result</div>
+      <div className="hm-art-label">SkyLab SQL Practice · result</div>
       <div className="hm-result__figure">{formatInr(top.value)}</div>
       <div className="hm-result__what">
         {top.name}, {share}% of {netRevenueLabel} valid net revenue

@@ -31,7 +31,7 @@ export const CANONICAL_COURSE_MODULES: Record<string, CanonicalModule[]> = {
       lessons: [
         { id: "l4", title: "Spreadsheet tables, types, and filters", nodeType: CurriculumNodeType.NOTES, duration: "45 min" },
         { id: "l5", title: "Pivots, charts, and month-over-month", nodeType: CurriculumNodeType.NOTES, duration: "50 min" },
-        { id: "l6", title: "Spreadsheet analysis — Northwind Q1–Q2", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "3 hr" },
+        { id: "l6", title: "Spreadsheet analysis — Retail Sales Q1–Q2", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "3 hr" },
       ],
     },
     {
@@ -49,15 +49,15 @@ export const CANONICAL_COURSE_MODULES: Record<string, CanonicalModule[]> = {
       lessons: [
         { id: "l10", title: "Dashboards that answer one question", nodeType: CurriculumNodeType.NOTES, duration: "45 min" },
         { id: "l11", title: "Measures, dimensions, and calculated fields", nodeType: CurriculumNodeType.NOTES, duration: "45 min" },
-        { id: "l12", title: "Dashboard — one question Northwind can act on", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "4 hr" },
+        { id: "l12", title: "Dashboard — one question the retailer can act on", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "4 hr" },
       ],
     },
     {
       id: "m5",
       title: "Applied projects and capstone",
       lessons: [
-        { id: "l13", title: "SQL analysis — Northwind sales", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "3 hr" },
-        { id: "l14", title: "Capstone — Northwind commercial review", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "8 hr" },
+        { id: "l13", title: "SQL analysis — retail sales", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "3 hr" },
+        { id: "l14", title: "Capstone — Retail Sales Review", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "8 hr" },
         { id: "l15", title: "Final check", nodeType: CurriculumNodeType.QUIZ, duration: "25 min" },
       ],
     },
@@ -78,7 +78,7 @@ export const CANONICAL_COURSE_MODULES: Record<string, CanonicalModule[]> = {
       lessons: [
         { id: "l4", title: "Talking to users without leading them", nodeType: CurriculumNodeType.NOTES, duration: "45 min" },
         { id: "l5", title: "Evidence, not opinions", nodeType: CurriculumNodeType.NOTES, duration: "45 min" },
-        { id: "l6", title: "Research note — Harbor Desk interviews", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "3 hr" },
+        { id: "l6", title: "Research note — Operations Inbox interviews", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "3 hr" },
       ],
     },
     {
@@ -96,7 +96,7 @@ export const CANONICAL_COURSE_MODULES: Record<string, CanonicalModule[]> = {
       lessons: [
         { id: "l10", title: "Opportunity versus solution", nodeType: CurriculumNodeType.NOTES, duration: "45 min" },
         { id: "l11", title: "Choosing one bet", nodeType: CurriculumNodeType.NOTES, duration: "45 min" },
-        { id: "l12", title: "Priority memo — Harbor Desk", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "3 hr" },
+        { id: "l12", title: "Priority memo — Operations Inbox", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "3 hr" },
       ],
     },
     {
@@ -104,7 +104,7 @@ export const CANONICAL_COURSE_MODULES: Record<string, CanonicalModule[]> = {
       title: "Specification and product case",
       lessons: [
         { id: "l13", title: "Writing a specification someone can build", nodeType: CurriculumNodeType.NOTES, duration: "50 min" },
-        { id: "l14", title: "Capstone — Harbor Desk product case", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "6 hr" },
+        { id: "l14", title: "Capstone — Operations Inbox product case", nodeType: CurriculumNodeType.ASSIGNMENT, duration: "6 hr" },
         { id: "l15", title: "Final check", nodeType: CurriculumNodeType.QUIZ, duration: "25 min" },
       ],
     },

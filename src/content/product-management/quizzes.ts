@@ -21,12 +21,12 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
     questions: [
       {
         id: 'pm-l3-q1',
-        prompt: 'A store lead says: “Build us a shared inbox.” Why is that a weak product brief for Harbor Desk?',
+        prompt: 'A store lead says: “Build us a shared inbox.” Why is that a weak product brief for Operations Inbox?',
         options: [
           'Because inboxes cannot be used in retail',
           'Because it is a solution, not a statement of who is struggling and what “better” would look like',
           'Because you must write SQL before you can define a product problem',
-          'Because Harbor Retail has no stores',
+          'Because the retailer has no stores',
         ],
         correctIndex: 1,
         explanation:
@@ -38,7 +38,7 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
         id: 'pm-l3-q2',
         prompt: 'Which statement is an outcome rather than an output?',
         options: [
-          'We shipped Harbor Desk v1 on Friday',
+          'We shipped Operations Inbox v1 on Friday',
           'We added @mentions and file upload',
           'Weekend delivery failures are owned before the customer messages a cashier',
           'The backlog has 40 tickets',
@@ -53,20 +53,20 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
         id: 'pm-l3-q3',
         prompt: 'This course trains you to make which kind of decision?',
         options: [
-          'Which neural network Harbor Retail should train',
-          'Which Northwind category has the highest net revenue',
+          'Which neural network the retailer should train',
+          'Which Retail Sales category has the highest net revenue',
           'Which problem is worth one constrained engineering bet, and what you will not build',
           'Which certificate the learner should receive',
         ],
         correctIndex: 2,
         explanation:
-          'Lesson 1: product work here is choosing a problem and a bet under a constraint. ML, Northwind revenue, and certificates are out of scope.',
+          'Lesson 1: product work here is choosing a problem and a bet under a constraint. ML, Retail Sales revenue, and certificates are out of scope.',
         lessonId: 'l1',
         moduleId: 'm1',
       },
       {
         id: 'pm-l3-q4',
-        prompt: 'Priya wants late trucks handled before 07:00. Arun wants “Gmail for stores.” What should you do first?',
+        prompt: 'Priya wants late trucks handled before 07:00. Arun wants “A shared inbox for stores.” What should you do first?',
         options: [
           'Start the Gmail clone because HQ asked for it',
           'Keep both as features on one roadmap so nobody is unhappy',
@@ -81,9 +81,9 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
       },
       {
         id: 'pm-l3-q5',
-        prompt: 'Which claim can this Harbor Desk case actually support?',
+        prompt: 'Which claim can this Retail Operations Case actually support?',
         options: [
-          'Harbor Desk will increase revenue by 12%',
+          'Operations Inbox will increase revenue by 12%',
           'Weekend exceptions currently scatter across WhatsApp, email, walkie, and nowhere',
           'Missing SKUs are proven to be the top problem',
           'Learners who finish will be hired as PMs',
@@ -105,9 +105,9 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
         prompt: 'Which problem statement is testable next month?',
         options: [
           'Stores need better communication',
-          'Harbor Retail should be more customer-centric',
+          'the retailer should be more customer-centric',
           'On weekends, customer delivery failures at Anna Nagar have no written owner, so Meena is messaged ad hoc',
-          'We should build AI into Harbor Desk',
+          'We should build AI into Operations Inbox',
         ],
         correctIndex: 2,
         explanation:
@@ -132,7 +132,7 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
       },
       {
         id: 'pm-l9-q3',
-        prompt: 'Which is a legitimate non-goal for a six-week Harbor Desk bet?',
+        prompt: 'Which is a legitimate non-goal for a six-week Operations Inbox bet?',
         options: [
           'Do not replace the warehouse system',
           'Do not talk to any store',
@@ -152,11 +152,11 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
           'Copy Gmail’s feature list into a PRD',
           'Treat it as the problem statement',
           'Park it as a solution candidate and rewrite the problem from store jobs and the exception log',
-          'Add Northwind revenue to justify Gmail',
+          'Add Retail Sales revenue to justify Gmail',
         ],
         correctIndex: 2,
         explanation:
-          'Solution-shaped briefs get rewritten. Northwind is a different course and does not belong in this case.',
+          'Solution-shaped briefs get rewritten. Retail Sales is a different course and does not belong in this case.',
         lessonId: 'l7',
         moduleId: 'm3',
       },
@@ -171,7 +171,7 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
         ],
         correctIndex: 1,
         explanation:
-          'Lesson 5/8: missing evidence is a gap, not a number you invent. SQL on Northwind does not answer a Harbor Desk SKU question.',
+          'Lesson 5/8: missing evidence is a gap, not a number you invent. SQL on Retail Sales does not answer a Operations Inbox SKU question.',
         lessonId: 'l8',
         moduleId: 'm3',
       },
@@ -200,14 +200,14 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
         id: 'pm-l15-q2',
         prompt: 'Opportunity versus solution: the opportunity in this case is closest to:',
         options: [
-          'Harbor Desk, the shared inbox brand',
+          'Operations Inbox, the shared inbox brand',
           'Weekend exceptions that currently have no reliable owner',
           'WhatsApp as a platform strategy',
           'A Power BI dashboard of store sales',
         ],
         correctIndex: 1,
         explanation:
-          'Lesson 10: the opportunity is the job/pain. Harbor Desk is a solution candidate. Sales dashboards belong to Data Analytics.',
+          'Lesson 10: the opportunity is the job/pain. The operations inbox is a solution candidate. Sales dashboards belong to Data Analytics.',
         lessonId: 'l10',
         moduleId: 'm4',
       },
@@ -231,7 +231,7 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
         prompt: 'You completed every lesson checkbox. What is still missing if you never submitted the product case?',
         options: [
           'Nothing — progress percent is competence',
-          'A demonstrated work sample: evidence, frame, one bet, spec, and a four-week check on Harbor Desk',
+          'A demonstrated work sample: evidence, frame, one bet, spec, and a four-week check on Operations Inbox',
           'A Skylent certificate',
           'Automatic TalentBridge project creation',
         ],
@@ -243,7 +243,7 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
       },
       {
         id: 'pm-l15-q5',
-        prompt: 'Why does this course not open Northwind Lab?',
+        prompt: 'Why does this course not open SkyLab SQL Practice?',
         options: [
           'Because labs are fake',
           'Because the subject is product judgement on an operations case, not SQL on a sales extract',
@@ -252,7 +252,7 @@ export const PM_QUIZZES: Record<string, PmQuizBank> = {
         ],
         correctIndex: 1,
         explanation:
-          'Labs are specialised. Northwind Lab stays with Data Analytics. This course’s artifact is a written product case.',
+          'Labs are specialised. SkyLab SQL Practice stays with Data Analytics. This course’s artifact is a written product case.',
         lessonId: 'l1',
         moduleId: 'm1',
       },

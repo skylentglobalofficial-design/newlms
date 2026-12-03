@@ -29,7 +29,7 @@ export const PRACTICE_CAPABILITIES: readonly PracticeCapability[] = [
   {
     id: "case.harbor-desk",
     available: true,
-    detail: "Harbor Desk notes are approved for the Product Management course only.",
+    detail: "Operations Inbox notes are approved for the Product Management course only.",
   },
   {
     id: "runtime.python",

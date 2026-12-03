@@ -2,8 +2,8 @@
  * Domain artefacts for programme tiles: the work of the discipline, drawn in HTML.
  *
  * Real artefacts use authored course content only:
- *  - Northwind: figures from src/lib/northwind-preview.ts, SQL from Data Analytics lesson 7.
- *  - Harbor Desk: the accepted problem statement from Product Management lesson 7.
+ *  - Retail Sales: figures from src/lib/northwind-preview.ts, SQL from Data Analytics lesson 7.
+ *  - Operations Inbox: the accepted problem statement from Product Management lesson 7.
  * Programmes without authored lessons get an ILLUSTRATIVE artefact (chip set by the tile)
  * or a plain sheet of the facts the catalogue returned.
  */
@@ -73,7 +73,7 @@ export function NorthwindArtefact() {
   )
 }
 
-/** Product Management: the accepted problem statement from the Harbor Desk case. */
+/** Product Management: the accepted problem statement from the Retail Operations Case. */
 export function HarborDeskArtefact() {
   const rows = [
     ["When", "a weekend delivery fails"],
@@ -84,7 +84,7 @@ export function HarborDeskArtefact() {
     <div className="hm-card hm-hd">
       <div className="hm-art-label hm-hd__head">
         <span>Problem statement</span>
-        <span>Harbor Desk case</span>
+        <span>Retail Operations Case</span>
       </div>
       <dl className="hm-hd__rows">
         {rows.map(([label, value]) => (

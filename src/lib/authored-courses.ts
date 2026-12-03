@@ -8,14 +8,14 @@
  * enrolment, LearnerProject unique on (userId, projectType), Skylent Career Support
  * evidence FK, intent matching on catalogue rows.
  *
- * Data Analytics-specific (keep): Northwind Lab, SQL engine, chart adapter,
- * northwind CSVs, DA lesson text, Northwind Commercial Review lab-backed
- * tasks, DA AI Northwind facts.
+ * Data Analytics-specific (keep): SkyLab SQL Practice, SQL engine, chart adapter,
+ * northwind CSVs, DA lesson text, Retail Sales Review lab-backed
+ * tasks, DA AI Retail Sales facts.
  *
  * Extracted here: which courses have authored teaching content. Product copy,
  * lab/project entry points, and lesson bodies live in per-course packs.
  *
- * Remain DA-specific: Lab runtime and Northwind evidence rules.
+ * Remain DA-specific: Lab runtime and Retail Sales evidence rules.
  *
  * Minimum proof of reuse: Product Management runs through the same LMS
  * without a second LMS implementation and without a Lab.

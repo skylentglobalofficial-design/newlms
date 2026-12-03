@@ -25,7 +25,7 @@ const TRACK_QUIZ_BANKS: Record<string, ServerQuizQuestion[]> = {
       explanation: "Outputs are features shipped; outcomes measure how the user's job actually got easier or more reliable.",
     },
     {
-      question: "In a usable product brief for Harbor Desk, who is the primary user?",
+      question: "In a usable product brief for Operations Inbox, who is the primary user?",
       options: ["The business as a whole.","A concrete role in the case (such as a store lead or operations coordinator handling morning exceptions).","A generic fictional persona named Arun invented outside the case.","Only the company CEO who signs off on budgets."],
       correctIndex: 1,
       explanation: "Naming a real role from the case keeps problem framing grounded in actual workflow constraints.",

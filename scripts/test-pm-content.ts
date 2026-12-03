@@ -44,7 +44,7 @@ for (const id of PM_TEACHING_LESSON_IDS) {
     assert(body.includes(heading), `${id} missing ${heading}`)
   }
   assert(body.length > 1500, `${id} teaching body is still too thin`)
-  assert(/Harbor/i.test(body), `${id} should use the Harbor Desk case`)
+  assert(/operations inbox|retail operations|the retailer/i.test(body), `${id} should use the Harbor Desk case`)
   assert(!/northwind_sales|SELECT net_revenue/i.test(body), `${id} must not copy Data Analytics SQL`)
 }
 

@@ -50,11 +50,11 @@ assert(lessonPracticeLink("product-management", "l14")?.href.includes("task=reco
 
 for (const row of UNBUILT_PRACTICE) {
   const note = practiceNoteForProgramme(row.slug)
-  assert(!/northwind lab belongs/i.test(note) || row.slug === "sql-certificate", "Only the SQL certificate names Northwind, and only to refuse it")
+  assert(!/skylab sql practice belongs/i.test(note) || row.slug === "sql-certificate", "Only the SQL certificate names Northwind, and only to refuse it")
   assert(!note.includes("/os/labs"), `${row.slug} must not link a lab`)
   assert(lessonPracticeLink(row.slug, "l1") === null, `${row.slug} has no lesson practice link`)
 }
-assert(practiceNoteForProgramme("sql-certificate").includes("Northwind Lab belongs to Data Analytics"), "SQL certificate must not claim the Data Analytics lab")
+assert(practiceNoteForProgramme("sql-certificate").includes("SkyLab SQL Practice belongs to Data Analytics"), "SQL certificate must not claim the Data Analytics lab")
 assert(practiceNoteForProgramme("full-stack").includes("No HTML"), "Full stack states that no playground exists")
 assert(practiceNoteForProgramme("unknown-programme").includes("does not use another programme"), "Unknown programmes do not inherit a lab")
 

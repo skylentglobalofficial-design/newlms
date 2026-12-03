@@ -127,7 +127,7 @@ export function historyForPolicy(history: ChatTurn[], policy: AcademicPolicy): C
   return history.filter((turn) => turn.role === "user").slice(-4)
 }
 
-/** True when an answer written during an open assessment states a withheld Northwind result. */
+/** True when an answer written during an open assessment states a withheld Retail Sales result. */
 export function answerLeaksWithheldResult(answer: string, original: LessonAiContext, policy: AcademicPolicy): boolean {
   if (policy !== "open_quiz" && policy !== "open_assignment") return false
   const nw = original.northwind

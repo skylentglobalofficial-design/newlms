@@ -35,7 +35,7 @@ export const STARTER_ELIXIR_CASE_STUDIES: readonly StarterElixirResource[] = [
   {
     slug: "northwind-discount-leakage-case",
     kind: "case_study",
-    title: "Northwind Margin & Discount Leakage Case Study",
+    title: "Retail Sales Margin & Discount Leakage Case Study",
     summary: "SQL & commercial margin investigation: uncover why high-volume categories lose net revenue to promotional discounting.",
     elixirPrice: 49,
     courseSlug: "data-analytics",
@@ -44,7 +44,7 @@ export const STARTER_ELIXIR_CASE_STUDIES: readonly StarterElixirResource[] = [
   {
     slug: "harbor-desk-weekend-triage-case",
     kind: "case_study",
-    title: "Harbor Desk Weekend Exception Queue PRD Case",
+    title: "Operations Inbox Weekend Exception Queue PRD Case",
     summary: "Product scoping & board memo case: scope a 2-engineer, 6-week solution for 9 retail stores hitting weekend support bottlenecks.",
     elixirPrice: 49,
     courseSlug: "product-management",

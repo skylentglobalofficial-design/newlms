@@ -51,8 +51,8 @@ export const courses: Course[] = [
     reviews: 0,
     price: 4999,
     originalPrice: 9999,
-    desc: 'Learn spreadsheet analysis, SQL, data cleaning, dashboards, and business interpretation on a synthetic Northwind dataset.',
-    longDesc: 'A written, practice-first Data Analytics course. You analyse a synthetic Northwind Retail extract in spreadsheets and SQL, clean known quality issues, build a one-question dashboard, and finish with a commercial-review capstone you can show as a work sample. There is no video stream, no live classroom, no Python or machine learning, and no job or placement claim. Enrollment in this environment does not collect payment.',
+    desc: 'Learn spreadsheet analysis, SQL, data cleaning, dashboards, and business interpretation on a synthetic Retail Sales dataset.',
+    longDesc: 'A written, practice-first Data Analytics course. You analyse a synthetic the retailer extract in spreadsheets and SQL, clean known quality issues, build a one-question dashboard, and finish with a commercial-review capstone you can show as a work sample. There is no video stream, no live classroom, no Python or machine learning, and no job or placement claim. Enrollment in this environment does not collect payment.',
     outcomes: [
       'Build and analyse structured datasets in spreadsheets',
       'Write practical SQL queries against business tables',
@@ -70,7 +70,7 @@ export const courses: Course[] = [
       { id: 'm2', title: 'Spreadsheet analysis', lessons: [
         { id: 'l4', title: 'Spreadsheet tables, types, and filters', type: 'notes', duration: '45 min', completed: false },
         { id: 'l5', title: 'Pivots, charts, and month-over-month', type: 'notes', duration: '50 min', completed: false },
-        { id: 'l6', title: 'Spreadsheet analysis — Northwind Q1–Q2', type: 'assignment', duration: '3 hr', completed: false },
+        { id: 'l6', title: 'Spreadsheet analysis — Retail Sales Q1–Q2', type: 'assignment', duration: '3 hr', completed: false },
       ]},
       { id: 'm3', title: 'SQL for Analysis', lessons: [
         { id: 'l7', title: 'SQL SELECT, WHERE, and aggregates', type: 'notes', duration: '50 min', completed: false },
@@ -80,11 +80,11 @@ export const courses: Course[] = [
       { id: 'm4', title: 'Dashboards', lessons: [
         { id: 'l10', title: 'Dashboards that answer one question', type: 'notes', duration: '45 min', completed: false },
         { id: 'l11', title: 'Measures, dimensions, and calculated fields', type: 'notes', duration: '45 min', completed: false },
-        { id: 'l12', title: 'Dashboard — one question Northwind can act on', type: 'assignment', duration: '4 hr', completed: false },
+        { id: 'l12', title: 'Dashboard — one question the retailer can act on', type: 'assignment', duration: '4 hr', completed: false },
       ]},
       { id: 'm5', title: 'Applied projects and capstone', lessons: [
-        { id: 'l13', title: 'SQL analysis — Northwind sales', type: 'assignment', duration: '3 hr', completed: false },
-        { id: 'l14', title: 'Capstone — Northwind commercial review', type: 'assignment', duration: '8 hr', completed: false },
+        { id: 'l13', title: 'SQL analysis — retail sales', type: 'assignment', duration: '3 hr', completed: false },
+        { id: 'l14', title: 'Capstone — Retail Sales Review', type: 'assignment', duration: '8 hr', completed: false },
         { id: 'l15', title: 'Final check', type: 'quiz', duration: '25 min', completed: false },
       ]},
     ],
@@ -187,8 +187,8 @@ export const courses: Course[] = [
     reviews: 0,
     price: 6999,
     originalPrice: 14999,
-    desc: 'Learn product thinking, user evidence, problem framing, prioritisation, and specification on a fictional Harbor Retail operations case.',
-    longDesc: 'A written, practice-first Product Management course. You work a fictional Harbor Retail operations problem — messy store communication, missed exceptions, and a proposed shared inbox called Harbor Desk. You interview from case notes, frame a testable problem, choose one bet under constraints, and finish with a product-case recommendation. There is no video stream, no live classroom, no coding lab, no SQL, and no job or placement claim. Enrollment in this environment does not collect payment.',
+    desc: 'Learn product thinking, user evidence, problem framing, prioritisation, and specification on a fictional retail operations case.',
+    longDesc: 'A written, practice-first Product Management course. You work a fictional retail operations problem — messy store communication, missed exceptions, and a proposed shared operations inbox. You interview from case notes, frame a testable problem, choose one bet under constraints, and finish with a product-case recommendation. There is no video stream, no live classroom, no coding lab, no SQL, and no job or placement claim. Enrollment in this environment does not collect payment.',
     outcomes: [
       'Frame a product problem with evidence, not opinions',
       'Turn user interviews into jobs, constraints, and non-goals',
@@ -210,7 +210,7 @@ export const courses: Course[] = [
       { id: 'm2', title: 'Users and evidence', lessons: [
         { id: 'l4', title: 'Talking to users without leading them', type: 'notes', duration: '45 min', completed: false },
         { id: 'l5', title: 'Evidence, not opinions', type: 'notes', duration: '45 min', completed: false },
-        { id: 'l6', title: 'Research note — Harbor Desk interviews', type: 'assignment', duration: '3 hr', completed: false },
+        { id: 'l6', title: 'Research note — Operations Inbox interviews', type: 'assignment', duration: '3 hr', completed: false },
       ]},
       { id: 'm3', title: 'Framing', lessons: [
         { id: 'l7', title: 'Problem statements that can be tested', type: 'notes', duration: '45 min', completed: false },
@@ -220,11 +220,11 @@ export const courses: Course[] = [
       { id: 'm4', title: 'Prioritisation', lessons: [
         { id: 'l10', title: 'Opportunity versus solution', type: 'notes', duration: '45 min', completed: false },
         { id: 'l11', title: 'Choosing one bet', type: 'notes', duration: '45 min', completed: false },
-        { id: 'l12', title: 'Priority memo — Harbor Desk', type: 'assignment', duration: '3 hr', completed: false },
+        { id: 'l12', title: 'Priority memo — Operations Inbox', type: 'assignment', duration: '3 hr', completed: false },
       ]},
       { id: 'm5', title: 'Specification and product case', lessons: [
         { id: 'l13', title: 'Writing a specification someone can build', type: 'notes', duration: '50 min', completed: false },
-        { id: 'l14', title: 'Capstone — Harbor Desk product case', type: 'assignment', duration: '6 hr', completed: false },
+        { id: 'l14', title: 'Capstone — Operations Inbox product case', type: 'assignment', duration: '6 hr', completed: false },
         { id: 'l15', title: 'Final check', type: 'quiz', duration: '25 min', completed: false },
       ]},
     ],
@@ -474,7 +474,7 @@ export const programs: Program[] = [
     format: 'Self-paced',
     cert: 'Professional Certificate',
     outcome: 'Data Analyst / BI Developer',
-    desc: 'Learn spreadsheets, SQL, and dashboards, then write a revenue recommendation from the Northwind sales dataset.',
+    desc: 'Learn spreadsheets, SQL, and dashboards, then write a revenue recommendation from the retail sales dataset.',
     upcomingBatch: '1 September 2026',
     programType: 'PROFESSIONAL',
     level: 'Intermediate',
@@ -1012,7 +1012,7 @@ What we can explain is why the Data Analytics programme is built the way it is.
 
 **Spreadsheets are treated as real analysis tooling.** Much commercial analysis happens in a spreadsheet before it ever reaches a dashboard. The programme treats that as a skill rather than a step people are expected to already know.
 
-**The dataset is built like commercial data, not a tutorial dataset.** Northwind is synthetic, but it has customers, orders, suppliers, discounts, and the kind of untidiness a tutorial dataset removes. That is the point — cleaning and reconciling the data is part of the work, not a preamble to it.
+**The dataset is built like commercial data, not a tutorial dataset.** Retail Sales is synthetic, but it has customers, orders, suppliers, discounts, and the kind of untidiness a tutorial dataset removes. That is the point — cleaning and reconciling the data is part of the work, not a preamble to it.
 
 **The output is an argument, not a chart.** The capstone is a commercial review: what the data says, what you would do about it, and what you are still uncertain about. Producing a dashboard that looks finished is easier than defending what it means.
 

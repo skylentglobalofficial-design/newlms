@@ -67,7 +67,7 @@ export const UNBUILT_PRACTICE: readonly UnbuiltPractice[] = [
   {
     slug: "sql-certificate",
     title: "SQL for Business Analytics",
-    note: "No SQL lab is attached to this certificate. Northwind Lab belongs to Data Analytics.",
+    note: "No SQL lab is attached to this certificate. SkyLab SQL Practice belongs to Data Analytics.",
   },
 ]
 

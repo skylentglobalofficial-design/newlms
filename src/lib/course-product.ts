@@ -63,13 +63,13 @@ const DATA_ANALYTICS_PROFILE: CourseProductProfile = {
   tools: ["PostgreSQL & SQL", "Microsoft Excel & Google Sheets", "BI Dashboards & KPIs", "Cohort & Margin Analysis"],
   prerequisite: "None. A spreadsheet or a text editor is enough.",
   datasets: [
-    { filename: "northwind_sales.csv", href: "/content/data-analytics/northwind_sales.csv", detail: "180 order lines for fictional Northwind Retail, January–June 2026." },
+    { filename: "northwind_sales.csv", href: "/content/data-analytics/northwind_sales.csv", detail: "180 order lines for a fictional retailer, January–June 2026." },
     { filename: "northwind_hr.csv", href: "/content/data-analytics/northwind_hr.csv", detail: "56 staff rows used where the briefs ask for a companion HR extract." },
   ],
   learningSteps: [
     { label: "Learning", detail: "Interactive written lessons, worked examples, and English + Hinglish study notes in SkyLab." },
     { label: "Practice", detail: "Short checks after a block of lessons." },
-    { label: "Assignment", detail: "Applied spreadsheet, SQL, and dashboard work on Northwind." },
+    { label: "Assignment", detail: "Applied spreadsheet, SQL, and dashboard work on Retail Sales." },
     { label: "Capstone", detail: "A commercial review you keep as a work sample." },
   ],
   faq: [
@@ -81,10 +81,10 @@ const DATA_ANALYTICS_PROFILE: CourseProductProfile = {
     SHARED_FAQ_CERT,
     {
       q: "What do I actually work on?",
-      a: "A synthetic Northwind Retail dataset: spreadsheet analysis, SQL, data cleaning, a one-question dashboard, and a commercial-review capstone.",
+      a: "A synthetic the retailer dataset: spreadsheet analysis, SQL, data cleaning, a one-question dashboard, and a commercial-review capstone.",
     },
   ],
-  practiceIntro: "Practice runs directly in the browser SQL workbench on the 166-row Northwind Retail dataset.",
+  practiceIntro: "Practice runs directly in the browser SQL workbench on the 166-row the retailer dataset.",
   visual: "northwind",
   lab: {
     label: "Open Lab",
@@ -94,7 +94,7 @@ const DATA_ANALYTICS_PROFILE: CourseProductProfile = {
   project: {
     label: "Open project",
     href: "/os/projects/data-analytics/northwind-commercial-review",
-    note: "Northwind Commercial Review — use lab work to write a commercial summary.",
+    note: "Retail Sales Review — use lab work to write a commercial summary.",
   },
   labOmission: null,
   afterEnrol: "SkyLab opens Data Analytics at the first lesson.",
@@ -109,40 +109,40 @@ const PRODUCT_MANAGEMENT_PROFILE: CourseProductProfile = {
     {
       filename: "harbor-desk-case.md",
       href: "/content/product-management/harbor-desk-case.md",
-      detail: "Fictional Harbor Retail operations case: interview notes, exception log, and constraints. Not a sales dataset and not Northwind.",
+      detail: "Fictional retail operations case: interview notes, exception log, and constraints. Not a sales dataset and not Retail Sales.",
     },
   ],
   learningSteps: [
     { label: "Learning", detail: "Interactive written lessons, worked examples, and English + Hinglish study notes in SkyLab." },
     { label: "Practice", detail: "Short checks after a block of lessons." },
-    { label: "Assignment", detail: "Research notes, a priority memo, and a product-case recommendation on Harbor Desk." },
+    { label: "Assignment", detail: "Research notes, a priority memo, and a product-case recommendation on Operations Inbox." },
     { label: "Capstone", detail: "A product case you can keep as a work sample." },
   ],
   faq: [
     {
       q: "Are there videos or live classes?",
-      a: "Each module combines structured lessons, Harbor Desk case exercises, and graded PRD briefs in SkyLab, with live weekend mentor sessions included in the Pro Plan.",
+      a: "Each module combines structured lessons, Retail Operations Case exercises, and graded PRD briefs in SkyLab, with live weekend mentor sessions included in the Pro Plan.",
     },
     SHARED_FAQ_PAYMENT,
     SHARED_FAQ_CERT,
     {
       q: "Is there a coding lab?",
-      a: "No. This course is problem framing, evidence, prioritisation, and specification. Northwind Lab belongs to Data Analytics. There is no Python or browser sandbox here.",
+      a: "No. This course is problem framing, evidence, prioritisation, and specification. SkyLab SQL Practice belongs to Data Analytics. There is no Python or browser sandbox here.",
     },
     {
       q: "What do I actually work on?",
-      a: "Harbor Desk — a fictional shared inbox for Harbor Retail store operations. You write a research note, a priority memo, and a product-case recommendation. There is no SQL and no dashboard assignment.",
+      a: "Operations Inbox — a fictional shared inbox for the retailer store operations. You write a research note, a priority memo, and a product-case recommendation. There is no SQL and no dashboard assignment.",
     },
   ],
-  practiceIntro: "Practice uses the Harbor Retail operations case studio — user interview synthesis, problem framing, and PRD specification.",
+  practiceIntro: "Practice uses the retail operations case studio — user interview synthesis, problem framing, and PRD specification.",
   visual: "harbor-desk",
   lab: null,
   project: {
     label: "Open product case",
     href: "/os/projects/product-management/harbor-desk-case",
-    note: "Harbor Desk product case — a written recommendation, not a SQL lab.",
+    note: "Operations Inbox product case — a written recommendation, not a SQL lab.",
   },
-  labOmission: "This course does not use Northwind Lab. Practice is the Harbor Desk case: interview notes, an exception log, and a written product case saved in the project workspace.",
+  labOmission: "This course does not use SkyLab SQL Practice. Practice is the Retail Operations Case: interview notes, an exception log, and a written product case saved in the project workspace.",
   afterEnrol: "SkyLab opens Product Management at the first lesson.",
   ctaTitle: "Start Product Management",
 }

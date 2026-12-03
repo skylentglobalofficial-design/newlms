@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs"
+import { CoursePublicationStatus } from "@prisma/client"
+import { courseIsEnrolable } from "../server/src/lib/course-publication.ts"
 import { courses, programs } from "../src/data.ts"
 import {
   AUTHORED_COURSE_SLUG,
@@ -161,12 +163,14 @@ assert(
     /program\.programCourses\.every\(\(link\) => courseIsEnrolable\(link\.course\)\)/.test(lmsRoutes),
   "A new programme enrolment requires an approved authored programme and every linked course to be enrolable",
 )
-const publication = readFileSync(new URL("../server/src/lib/course-publication.ts", import.meta.url), "utf8")
-assert(
-  /publicationStatus !== CoursePublicationStatus\.PUBLISHED/.test(publication) &&
-    /isAuthoredCourse\(course\.slug\) \|\| course\.authoredInApp/.test(publication),
-  "Enrolment stays closed for drafts and for courses that are neither authored nor published from the builder",
-)
+const builderOffer = {
+  slug: "builder-course", authoredInApp: true, publicationStatus: CoursePublicationStatus.PUBLISHED,
+  desc: "Prepare a report and explain the recommendation.",
+}
+assert(courseIsEnrolable(builderOffer), "A published builder course with public copy can enrol")
+assert(!courseIsEnrolable({ ...builderOffer, desc: "No" }), "Previously published placeholders cannot enrol")
+assert(!courseIsEnrolable({ ...builderOffer, publicationStatus: CoursePublicationStatus.DRAFT }), "Drafts cannot enrol")
+assert(!courseIsEnrolable({ ...builderOffer, authoredInApp: false }), "Unknown courses cannot enrol")
 assert(
   lmsRoutes.indexOf("if (existing)") !== -1 &&
     lmsRoutes.indexOf("if (existing)") < lmsRoutes.indexOf("isAuthoredProgramme(program.slug)"),
@@ -225,7 +229,7 @@ assert(/offline \? publishedProgrammeSummaries\(\) : state\.data/.test(catalogHo
 assert(/availability is not confirmed/.test(programsIndex), "API failure must not look like a confirmed catalogue")
 assert(
   // Offline wording is the shared "Status not confirmed" label (components/programme/CatalogueNotice.tsx).
-  /confirmed \? "Open for enrolment" : STATUS_NOT_CONFIRMED/.test(programsIndex) && /confirmed=\{!catalog\.offline\}/.test(programsIndex),
+  /confirmed \? "Open for enrolment" : STATUS_NOT_CONFIRMED/.test(programsIndex) && /confirmed=\{catalogueKnown\}/.test(programsIndex) && /catalogueKnown = phase === "confirmed"/.test(programsIndex),
   "API failure must not claim a programme is open for enrolment",
 )
 assert(/rows\.length === 0/.test(programsIndex) && /No programmes are published yet/.test(programsIndex), "Successful empty [] has its own empty-catalogue state")

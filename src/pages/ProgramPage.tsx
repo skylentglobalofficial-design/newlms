@@ -119,12 +119,12 @@ export function ProgramDetailContent({ slug, preview = false }: { slug?: string;
       <div className="site-light">
         <ProgrammeMessage title={program.name} actions={
           <>
-            {sql ? <Link className="sk-btn sk-btn-primary" to="/labs/northwind">Try the free SQL lab</Link> : null}
+            {sql ? <Link className="sk-btn sk-btn-primary" to="/labs/sql-practice">Try the free SQL lab</Link> : null}
             <Link className="sk-btn sk-btn-secondary" to="/courses">Browse courses</Link>
           </>
         }>
           <p>{sql
-            ? "Explore business SQL in the Northwind lab. This certificate programme has no standalone enrolment."
+            ? "Explore business SQL in the Retail Sales lab. This certificate programme has no standalone enrolment."
             : "Explore the linked learning materials below. Enrolment in this programme has not opened."}</p>
           {authoredLinked.length ? (
             <ul>{authoredLinked.map(item => <li key={item.slug}><Link to={item.to}>{item.title}</Link></li>)}</ul>

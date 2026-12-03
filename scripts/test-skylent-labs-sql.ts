@@ -95,6 +95,9 @@ function expectRejected(sql: string, label: string) {
 
 async function main() {
   console.log("1. Validator rejects unsafe and unsupported SQL")
+  const retailRows = await runNorthwindSql("SELECT COUNT(*) FROM retail_sales")
+  const legacyRows = await runNorthwindSql("SELECT COUNT(*) FROM northwind_sales")
+  assert(JSON.stringify(retailRows.rows) === JSON.stringify(legacyRows.rows), "Saved queries keep access to the same rows under the legacy table name")
   const blocked = [
     ["INSERT INTO northwind_sales VALUES (1)", "INSERT"],
     ["UPDATE northwind_sales SET units = 0", "UPDATE"],
@@ -244,8 +247,8 @@ WHERE units > 0 AND unit_price > 0 AND returned = 'no'`)
 
   const workspace = await request(jar, "/labs/data-analytics/northwind?lesson=l1")
   assert(workspace.response.ok, `workspace failed: ${JSON.stringify(workspace.data)}`)
-  assert(workspace.data.data.sql.dialect === "Northwind SQL", "dialect")
-  assert(workspace.data.data.sql.table === "northwind_sales", "table")
+  assert(workspace.data.data.sql.dialect === "Retail Sales SQL", "dialect")
+  assert(workspace.data.data.sql.table === "retail_sales", "table")
   assert(workspace.data.data.operations.some((row: { id: string }) => row.id === VALID_NET_REVENUE), "guided operation remains")
 
   const before = await request(jar, "/lms/courses/data-analytics")
@@ -293,7 +296,7 @@ WHERE units > 0 AND unit_price > 0 AND returned = 'no'`)
 
   const opened = await request(jar, `/labs/data-analytics/northwind/work/${savedId}`)
   assert(opened.response.ok, "reopen SQL work")
-  assert(opened.data.data.query.includes("northwind_sales"), "reopened query")
+  assert(opened.data.data.query === run.data.data.query, "Reopened work preserves the recorded SQL")
   assert(Number(opened.data.data.result.rows[0][0]) === 166, "reopened SQL result recomputed")
 
   const after = await request(jar, "/lms/courses/data-analytics")

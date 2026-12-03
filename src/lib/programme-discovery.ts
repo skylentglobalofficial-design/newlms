@@ -140,7 +140,7 @@ export const PROGRAMME_WORK_SURFACES = [
   },
   {
     id: "lab",
-    label: "Northwind Lab",
+    label: "SkyLab SQL Practice",
     detail: "A real in-browser SQL workspace for Data Analytics. Product Management does not use it.",
     learnerOnly: true,
   },

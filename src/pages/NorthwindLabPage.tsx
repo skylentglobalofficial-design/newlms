@@ -292,7 +292,7 @@ export default function NorthwindLabPage() {
     return (
       <div className="lab-shell">
         <div className="lab-empty">
-          <div className="os-state-skeleton" role="status" aria-label="Loading the Northwind lab">
+          <div className="os-state-skeleton" role="status" aria-label="Loading the Retail Sales lab">
             <span className="os-skeleton" style={{ width: "30%" }} />
             <span className="os-skeleton" style={{ height: 28, width: "70%" }} />
             <span className="os-skeleton" />
@@ -377,7 +377,7 @@ export default function NorthwindLabPage() {
     >
     <div className="lab-shell" style={{ minHeight: "auto" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "12px 18px", background: "#ffffff", borderBottom: "1px solid #e2e8f0", flexWrap: "wrap" }}>
-        <strong>{workspace.labTitle} ({workspace.dataset.filename})</strong>
+        <strong>{workspace.labTitle}</strong>
         <div style={{ display: "flex", gap: 8 }}>
           <Link className="os-btn os-btn-ghost" style={{ minHeight: 36, fontSize: 12.5 }} to={northwindProjectPath()}>
             Project Studio →
@@ -395,7 +395,7 @@ export default function NorthwindLabPage() {
           <strong>{workspace.lesson?.lessonTitle ?? "Data Analytics"}</strong>
         </p>
         <p>
-          Dataset: <strong>{workspace.dataset.filename}</strong>
+          Dataset: <strong>Retail sales dataset</strong>
         </p>
         <TruthChip state="sample" label="Fictional dataset" />
       </div>
@@ -412,7 +412,7 @@ export default function NorthwindLabPage() {
         <div className={`lab-grid${mode === "sql" ? " lab-grid-sql" : ""}`}>
           <aside className="lab-rail">
             <p className="os-eyebrow">Dataset</p>
-            <h2>{workspace.dataset.filename}</h2>
+            <h2>Retail sales dataset</h2>
             <p className="lab-filename">{workspace.dataset.totalRows} order lines</p>
             <p>{workspace.dataset.description}</p>
             <div className="lab-schema">
@@ -459,7 +459,7 @@ export default function NorthwindLabPage() {
                 className={mode === "sql" ? "is-active" : undefined}
                 onClick={() => setMode("sql")}
               >
-                Northwind SQL
+                Retail Sales SQL
               </button>
             </div>
 
@@ -500,7 +500,7 @@ export default function NorthwindLabPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   onKeyDown={onEditorKeyDown}
-                  placeholder={"SELECT category, SUM(units)\nFROM northwind_sales\nGROUP BY category;"}
+                  placeholder={"SELECT category, SUM(units)\nFROM retail_sales\nGROUP BY category;"}
                   disabled={busy !== null}
                 />
                 <div className="lab-sql-actions">
@@ -683,7 +683,7 @@ export default function NorthwindLabPage() {
                   </div>
                 </div>
               ) : (
-                <p>Run a SELECT to inspect rows calculated from northwind_sales.</p>
+                <p>Run a SELECT to inspect rows calculated from retail_sales.</p>
               )
             ) : null}
 

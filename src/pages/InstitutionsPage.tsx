@@ -6,7 +6,7 @@ import "./AboutRepolish.css"
 import "./InstitutionsRepolish.css"
 
 const PILOT_WEEKS = [
-  { title: "Read the data", text: "Inspect Northwind sales and use SQL to check what each row represents." },
+  { title: "Read the data", text: "Inspect retail sales and use SQL to check what each row represents." },
   { title: "Calculate net revenue", text: "Compare sales by category and explain how you handled discounts and returns." },
   { title: "Submit a recommendation", text: "Hand in a query and short business recommendation with supporting results." },
   { title: "Review the work", text: "Apply the agreed rubric, give feedback, and review results with the department." },
@@ -30,10 +30,10 @@ export default function InstitutionsPage() {
               </div>
             </div>
             <div className="inx-brief" aria-labelledby="inx-brief-title">
-              <p className="inx-brief__label">Northwind SQL case</p>
+              <p className="inx-brief__label">Retail Sales SQL case</p>
               <h2 id="inx-brief-title">Would you change the revenue report after accounting for returns?</h2>
               <p>Try the same browser lab a student uses to investigate the question.</p>
-              <Link className="sk-btn sk-btn-secondary" to="/labs/northwind?task=returns&from=college">Try the SQL lab</Link>
+              <Link className="sk-btn sk-btn-secondary" to="/labs/sql-practice?task=returns&from=college">Try the SQL lab</Link>
             </div>
           </div>
         </section>
@@ -62,7 +62,7 @@ export default function InstitutionsPage() {
               <li><b>Cohort summary</b><span>Submission, review and reattempt status. Agree on the reporting format during pilot setup.</span></li>
             </ul>
             <details className="inx-rubric">
-              <summary>See what faculty would review for the Northwind task</summary>
+              <summary>See what faculty would review for the Retail Sales task</summary>
               <p>Students submit their SQL, the revenue totals with and without returns, and a short recommendation.</p>
               <ul>
                 <li><strong>Query accuracy.</strong> Compare the same categories and filters in both results.</li>

@@ -15,15 +15,15 @@ type SandboxPreset = {
 }
 
 const NORTHWIND_PRESET: SandboxPreset = {
-  badge: "Interactive Northwind SQL & Margin Workbench",
-  title: "Northwind Retail Sales Query & Valid-Row Auditor (180 Raw → 166 Valid Rows)",
+  badge: "Interactive Retail Sales SQL & Margin Workbench",
+  title: "the retailer Sales Query & Valid-Row Auditor (180 Raw → 166 Valid Rows)",
   subtitle: "Run SQL filters and category aggregations on northwind_sales.csv right inside your Project Studio.",
-  sampleLabel: "SQL query on northwind_sales (180 order lines · Jan–Jun 2026)",
+  sampleLabel: "SQL query on retail_sales (180 order lines · Jan–Jun 2026)",
   defaultInput: [
     "SELECT category,",
     "  COUNT(*) AS valid_orders,",
     "  ROUND(SUM(units * unit_price * (1 - discount_pct / 100.0))) AS net_revenue_inr",
-    "FROM northwind_sales",
+    "FROM retail_sales",
     "WHERE units >0 AND unit_price >0 AND returned = 'no'",
     "GROUP BY category",
     "ORDER BY net_revenue_inr DESC;",
@@ -31,7 +31,7 @@ const NORTHWIND_PRESET: SandboxPreset = {
   evaluate(input: string) {
     const q = input.toLowerCase()
     const hasSelect = q.includes("select")
-    const hasFrom = q.includes("northwind_sales")
+    const hasFrom = q.includes("retail_sales")
     const filtersReturned = /returned\s*=\s*'no'|returned\s*!=\s*'yes'/i.test(input)
     const filtersPositive = /units\s*>\s*0|unit_price\s*>\s*0/i.test(input)
     const hasDiscount = /discount_pct|discount/i.test(input)
@@ -40,14 +40,14 @@ const NORTHWIND_PRESET: SandboxPreset = {
     if (!hasSelect || !hasFrom) {
       return {
         passed: false,
-        headline: "Query must SELECT from northwind_sales.",
+        headline: "Query must SELECT from retail_sales.",
         metrics: [
           { label: "Raw Rows", value: "180" },
           { label: "Valid Rows", value: "0" },
           { label: "Status", value: "Syntax Error" },
         ],
         diagnostics: [
-          "✗ Include SELECT ... FROM northwind_sales in your query.",
+          "✗ Include SELECT ... FROM retail_sales in your query.",
         ],
       }
     }
@@ -86,8 +86,8 @@ const NORTHWIND_PRESET: SandboxPreset = {
 }
 
 const HARBOR_DESK_PRESET: SandboxPreset = {
-  badge: "Interactive Harbor Desk PRD & Store Exception Triage Studio",
-  title: "Harbor Retail Store Exception & 6-Week Engineering Bet Validator",
+  badge: "Interactive Operations Inbox PRD & Store Exception Triage Studio",
+  title: "the retailer Store Exception & 6-Week Engineering Bet Validator",
   subtitle: "Filter 18 store-manager interviews across 12 stores, isolate the delivery-exception root cause, and validate a 2-engineer, 6-week PRD scope.",
   sampleLabel: "PRD scope & exception filter config (JSON)",
   defaultInput: JSON.stringify(
@@ -114,7 +114,7 @@ const HARBOR_DESK_PRESET: SandboxPreset = {
       const diagnostics = [
         withinConstraint
           ? `✓ Scope respects engineering constraint (${eng} engineers × ${weeks} weeks).`
-          : `✗ Scope exceeds Harbor Retail constraint (must fit <= 2 engineers and <= 6 weeks, got ${eng} eng / ${weeks} wks).`,
+          : `✗ Scope exceeds the retailer constraint (must fit <= 2 engineers and <= 6 weeks, got ${eng} eng / ${weeks} wks).`,
         hasNonGoals
           ? `✓ Explicit non-goals defined (${nonGoals.length} out-of-scope items locked).`
           : "✗ PRD is missing explicit non-goals to prevent scope creep.",

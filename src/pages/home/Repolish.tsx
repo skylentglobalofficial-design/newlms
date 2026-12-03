@@ -342,7 +342,7 @@ GROUP BY category;`}
   }
 
   if (stage === 3) {
-    const title = content?.capstoneTitle ?? facts?.capstoneTitle ?? "Northwind Commercial Review"
+    const title = content?.capstoneTitle ?? facts?.capstoneTitle ?? "Retail Sales Review"
     return (
       <div className="hx-canvas" style={{ padding: "8px 4px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
@@ -385,7 +385,7 @@ GROUP BY category;`}
             Step 5 · Shareable Certificate &amp; Portfolio
           </span>
           <h3 style={{ margin: "4px 0 0", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>
-            {record?.title ?? "Northwind Commercial Review"} · Verified Certificate
+            {record?.title ?? "Retail Sales Review"} · Verified Certificate
           </h3>
         </div>
         <span style={{ padding: "5px 12px", borderRadius: 999, background: "#ecfdf5", border: "1px solid #a7f3d0", color: "#047857", fontSize: 12.5, fontWeight: 600 }}>
@@ -537,7 +537,7 @@ const LMS_BEATS = [2600, 2600, 2600, 2600, 2600] as const
 export function ZeroLoginInteractiveTryout() {
   return (
     <div className="hx-sr" aria-hidden="true">
-      <span>01 · Live Northwind SQL Lab</span>
+      <span>01 · Live SkyLab SQL Practice</span>
       <span>02 · 60-Second Case Cold Call</span>
     </div>
   )
@@ -653,7 +653,7 @@ function ProgrammeArtefact({ artefact }: { artefact: AuthoredProgrammeContent["a
     const max = NORTHWIND.categories[0].value
     return (
       <span className="hx-art" aria-hidden="true">
-        <span className="hx-art__file">Northwind Retail · sales extract</span>
+        <span className="hx-art__file">the retailer · sales extract</span>
         <span className="hx-art__bars">
           {NORTHWIND.categories.map((row) => (
             <span key={row.name} className="hx-art__bar">
@@ -670,7 +670,7 @@ function ProgrammeArtefact({ artefact }: { artefact: AuthoredProgrammeContent["a
   }
   return (
     <span className="hx-art" aria-hidden="true">
-      <span className="hx-art__file">Harbor Retail · operations case</span>
+      <span className="hx-art__file">the retailer · operations case</span>
       <span className="hx-art__rows">
         {[
           ["Company", HARBOR.company],
@@ -837,7 +837,7 @@ export function CareerJourney({ eyebrow = "TalentBridge", showLink = true }: { e
               From your first lesson <em>to your first application.</em>
             </h2>
           </div>
-          <p className="hx-head__aside">See how your completed lessons, SQL queries, and Harbor Desk briefs turn into verifiable portfolio evidence.</p>
+          <p className="hx-head__aside">See how your completed lessons, SQL queries, and Operations Inbox briefs turn into verifiable portfolio evidence.</p>
         </Reveal>
         <div className="hx-journey__grid" {...walk.regionProps}>
           <div className="hx-journey__nav">
@@ -914,7 +914,7 @@ function HomeCareerPlate({ step }: { step: JourneyKey }) {
   const content = authoredProgrammeContent(DA_SLUG)
   const facts = courseFacts()
   const programme = facts?.title ?? "Data Analytics"
-  const capstone = content?.capstoneTitle ?? facts?.capstoneTitle ?? "Northwind Commercial Review"
+  const capstone = content?.capstoneTitle ?? facts?.capstoneTitle ?? "Retail Sales Review"
 
   if (step === "enrol") {
     return (
@@ -1053,7 +1053,7 @@ function HomeCareerPlate({ step }: { step: JourneyKey }) {
         <div className="hx-royal-plate__metrics">
           <div>
             <span>Verified Projects</span>
-            <strong>Northwind &amp; Harbor Desk</strong>
+            <strong>Retail Sales &amp; Operations Inbox</strong>
           </div>
           <div>
             <span>Skill Match Engine</span>
@@ -1190,7 +1190,7 @@ const AI_DEMO_SCENARIOS = [
     id: "debug",
     tabLabel: "Debug SQL & Code",
     badge: "Live Code & Query Debugger",
-    studentQ: "Why is my Northwind category revenue total showing ₹9,40,000 instead of ₹8,12,020 when I run SUM(units * unit_price)?",
+    studentQ: "Why is my Retail Sales category revenue total showing ₹9,40,000 instead of ₹8,12,020 when I run SUM(units * unit_price)?",
     coachTitle: "Interactive Lab Check · Line-by-Line Bug Catch",
     coachReply: "Check two filters: (1) apply (1 - discount_pct / 100.0), and (2) add WHERE returned = 'no' AND units > 0 to exclude the 14 returned rows.",
     takeaway: "Always check row hygiene (returned = 'no') before aggregating revenue.",
@@ -1515,8 +1515,8 @@ export function HomeInstitutionalArchitecture() {
         {activeTab === "envA" ? (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
             {[
-              ["01 · Northwind Commerce", "Data & Decision Sciences", "Revenue leakage, returns, pricing tiers, and SQL business intelligence (Live Now)."],
-              ["02 · Harbor Desk SaaS", "Business & Product Management", "Customer retention, SLA incident prioritisation, and executive PRDs (Live Now)."],
+              ["01 · Retail Sales Commerce", "Data & Decision Sciences", "Revenue leakage, returns, pricing tiers, and SQL business intelligence (Live Now)."],
+              ["02 · Operations Inbox SaaS", "Business & Product Management", "Customer retention, SLA incident prioritisation, and executive PRDs (Live Now)."],
               ["03 · FinGrid UPI Switch", "Financial Operations Simulation", "Simulated payment reconciliation, webhook retry deduplication, and risk controls."],
               ["04 · BazaarKart Logistics", "Industry & Supply Chain", "Delivery delay root-cause analysis, route efficiency, and warehouse SLA tracking."],
               ["05 · PulseAI", "AI & Evaluation Lab", "RAG reliability, prompt evaluation rubrics, data hygiene, and hallucination checks."],

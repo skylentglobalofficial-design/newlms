@@ -114,7 +114,7 @@ function NorthwindExercise({ returnsTask, fromCollege }: { returnsTask: boolean;
       <header className="public-sql__intro">
         <p className="public-sql__label">SkyLab / Data Analytics</p>
         <h1>{returnsTask ? "What changes when you exclude returns?" : "Which category earned the most?"}</h1>
-        <p>Northwind’s sales team needs revenue by product category. Run the query on its practice dataset and see how counting returns changes the report.</p>
+        <p>The retailer’s sales team needs revenue by product category. Run the query on its practice dataset and see how counting returns changes the report.</p>
       </header>
 
       <section className="public-sql__brief" aria-labelledby="sql-task">
@@ -174,7 +174,7 @@ function NorthwindExercise({ returnsTask, fromCollege }: { returnsTask: boolean;
             <h2 id="sql-results-title">Query results</h2>
           </div>
           <p className="public-sql__status" role="status">
-            {busy ? "Running SQL on the Northwind dataset…" : error && latest ? "Showing the last successful result." : resultStatus}
+            {busy ? "Running SQL on the Retail Sales dataset…" : error && latest ? "Showing the last successful result." : resultStatus}
           </p>
           {error && <p className="public-sql__error" role="alert">{error}</p>}
           {latest && (

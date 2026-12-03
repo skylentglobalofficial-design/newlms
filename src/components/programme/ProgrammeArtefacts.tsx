@@ -1,8 +1,8 @@
 /**
  * Discipline artefacts for the programme pages, drawn in HTML.
  *
- * Two are real course material: the Northwind Lab query with its result
- * (Data Analytics) and the Harbor Desk exception log with the lesson 7 problem
+ * Two are real course material: the SkyLab SQL Practice query with its result
+ * (Data Analytics) and the Operations Inbox exception log with the lesson 7 problem
  * statement (Product Management). The rest are ILLUSTRATIVE and are always
  * shown with that chip: they describe the discipline, not a course that exists.
  */
@@ -43,7 +43,7 @@ function SqlCode({ sql }: { sql: string }) {
   return <>{parts}</>
 }
 
-/* ── Northwind: category chart ────────────────────────────────────────────── */
+/* ── Retail Sales: category chart ────────────────────────────────────────────── */
 
 const CATEGORY_MAX = NORTHWIND.categories[0].value
 
@@ -107,7 +107,7 @@ export function NorthwindTrend() {
 
 /* ── Hero plates (real course material) ───────────────────────────────────── */
 
-/** The Northwind Lab: the lab's own category query, its result and the chart. */
+/** The SkyLab SQL Practice: the lab's own category query, its result and the chart. */
 export function NorthwindLabPlate() {
   return (
     <div className="pa-lab">
@@ -129,7 +129,7 @@ export function NorthwindLabPlate() {
 
       <div className="pa-lab__code">
         <div className="pa-lab__codehead">
-          <span>Northwind SQL · northwind_sales</span>
+          <span>Retail Sales SQL · retail_sales</span>
           <span>Read-only SELECT</span>
         </div>
         <pre className="sky-workbench pa-lab__sql" tabIndex={0} aria-label="The lab's revenue by category query">
@@ -181,7 +181,7 @@ export function NorthwindLabPlate() {
   )
 }
 
-/** The Harbor Desk case: the weekend exception log and the lesson 7 problem statement. */
+/** The Retail Operations Case: the weekend exception log and the lesson 7 problem statement. */
 export function HarborDeskPlate() {
   const ids = HARBOR_EXCEPTIONS.filter((row) => row.delivery).map((row) => row.id)
   return (
@@ -204,7 +204,7 @@ export function HarborDeskPlate() {
           <span className="sky-label">Exception log · weekend of {HARBOR.weekend}</span>
           <span className="sky-label">Written down after the fact</span>
         </div>
-        <div className="pa-scroll" tabIndex={0} role="group" aria-label="Harbor Desk weekend exception log">
+        <div className="pa-scroll" tabIndex={0} role="group" aria-label="Operations Inbox weekend exception log">
           <table className="pa-table pa-case__table">
             <thead>
               <tr>
@@ -274,7 +274,7 @@ function NorthwindThumb() {
   return (
     <div className="pa-thumb pa-thumb--split">
       <div className="pa-thumb__code">
-        <p className="pa-thumb__label">Northwind SQL · excerpt</p>
+        <p className="pa-thumb__label">Retail Sales SQL · excerpt</p>
         <pre className="pa-thumb__pre">
           <SqlCode sql={NORTHWIND_CATEGORY_SQL_EXCERPT} />
         </pre>
@@ -295,7 +295,7 @@ function HarborThumb() {
     <div className="pa-thumb pa-thumb--sheet">
       <p className="pa-thumb__label pa-thumb__label--row">
         <span>Problem statement</span>
-        <span>Harbor Desk case</span>
+        <span>Retail Operations Case</span>
       </p>
       <dl className="pa-problem">
         {HARBOR_PROBLEM.map((row) => (
@@ -435,8 +435,8 @@ type ThumbEntry = { illustrative: boolean; caption: string; render: () => ReactN
 
 /** Keyed by programme slug. An unknown slug gets the plain catalogue record. */
 const THUMBS: Record<string, ThumbEntry> = {
-  "data-analytics-pro": { illustrative: false, caption: "Northwind Lab, from the course", render: () => <NorthwindThumb /> },
-  "product-management": { illustrative: false, caption: "Harbor Desk case, from the course", render: () => <HarborThumb /> },
+  "data-analytics-pro": { illustrative: false, caption: "SkyLab SQL Practice, from the course", render: () => <NorthwindThumb /> },
+  "product-management": { illustrative: false, caption: "Retail Operations Case, from the course", render: () => <HarborThumb /> },
   "full-stack": { illustrative: true, caption: "A form and its markup", render: () => <MarkupThumb /> },
   "generative-ai-program": { illustrative: true, caption: "A retrieval workflow", render: () => <WorkflowThumb /> },
   "data-science-ai": { illustrative: true, caption: "A data split in a notebook", render: () => <NotebookThumb /> },

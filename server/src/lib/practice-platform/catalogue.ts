@@ -35,7 +35,7 @@ export const CATALOGUE_SYLLABI: readonly CourseSyllabus[] = [
       { id: "l6", title: "Research note", type: "assignment", exercise: "case" },
       { id: "l7", title: "Problem statements", type: "notes", exercise: "case" },
       { id: "l12", title: "Priority memo", type: "assignment", exercise: "case" },
-      { id: "l14", title: "Harbor Desk product case", type: "assignment", exercise: "case" },
+      { id: "l14", title: "Operations Inbox product case", type: "assignment", exercise: "case" },
     ],
   },
   {

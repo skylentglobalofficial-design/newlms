@@ -606,7 +606,7 @@ const orderOffer = z.object({
 
 type PaymentTarget = z.infer<typeof paymentTargetSchema>
 type OrderOffer = z.infer<typeof orderOffer>
-const courseFields = { id: true, slug: true, title: true, price: true, publicationStatus: true, authoredInApp: true } as const
+const courseFields = { id: true, slug: true, title: true, price: true, desc: true, publicationStatus: true, authoredInApp: true } as const
 const PRO_COURSE_SLUGS = new Set(["full-stack-web", "data-science-ai", "generative-ai"])
 
 async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Promise<OrderOffer | null> {

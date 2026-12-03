@@ -167,7 +167,7 @@ function AcademicPipeline({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 14 }}>
         {[
           ['15 Hrs · Guided Notes', 'First-Principles Reading & Concept Checks'],
-          ['20 Hrs · Browser Labs', 'Northwind SQL, Python ETL & RAG Sandboxes'],
+          ['20 Hrs · Browser Labs', 'Retail Sales SQL, Python ETL & RAG Sandboxes'],
           ['15 Hrs · Capstone', '6-Task Applied Project Studio'],
           ['10 Hrs · Red-Line & Defence', 'V1 → V2 Faculty Review & Cold Call'],
         ].map(([k, v]) => (

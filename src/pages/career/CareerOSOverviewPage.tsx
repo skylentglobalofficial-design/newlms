@@ -506,7 +506,7 @@ export default function CareerOSOverviewPage({ onEnrolled }: { onEnrolled?: () =
     {
       title: "60-Sec Role Intro",
       script:
-        "\"Hi, I'm a final-year analyst trained in SQL and cohort diagnostics. In my Northwind audit, I isolated 14 invalid rows and uncovered a 15% discount margin leak across ₹8.12L in sales.\"",
+        "\"Hi, I'm a final-year analyst trained in SQL and cohort diagnostics. In my Retail Sales audit, I isolated 14 invalid rows and uncovered a 15% discount margin leak across ₹8.12L in sales.\"",
     },
     {
       title: "STAR Bug Story",

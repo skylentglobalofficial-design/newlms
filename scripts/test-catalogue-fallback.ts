@@ -120,7 +120,7 @@ check(/https:\/\/skylent\.live/.test(appSource) && /rel="canonical"|link\.rel = 
 // 6. The homepage makes learner discovery the first action. Lower sections keep lightweight photography.
 const homeHero = files.home.slice(files.home.indexOf("export function HomeHero("), files.home.indexOf("export function HomeTrust("))
 check(homeHero.includes('action="/courses"') && homeHero.includes('name="q"'), "Homepage submits a catalogue query")
-check(homeHero.includes("Browse subjects") && !homeHero.includes("/labs/northwind"), "Homepage exposes subjects and keeps the lab on the relevant course")
+check(homeHero.includes("Browse subjects") && !homeHero.includes("/labs/sql-practice") && !homeHero.includes("/labs/northwind"), "Homepage exposes subjects and keeps the lab on the relevant course")
 check(!/<img\b/.test(homeHero), "The product hero does not load a photograph")
 check(!/\.jpg/.test(files.home), "Homepage must not import the original JPEG photographs")
 const homePhotos = [...files.home.matchAll(/<img\b[^>]*>/g)].map(([image]) => image)

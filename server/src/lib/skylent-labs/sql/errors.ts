@@ -44,7 +44,7 @@ export function learnerSqlMessage(error: unknown): { code: NorthwindSqlError["co
   }
 
   if (/readonly|attempt to write/i.test(raw)) {
-    return { code: "unsupported", message: "Northwind SQL is read-only." }
+    return { code: "unsupported", message: "Retail Sales SQL is read-only." }
   }
 
   if (/parser|syntax|expected |incomplete input|unrecognized/i.test(lowered)) {

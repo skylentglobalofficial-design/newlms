@@ -296,7 +296,7 @@ async function main() {
   })
   record(
     "30 career OS from real project",
-    career.response.status === 201 && career.data?.data?.title === "Northwind Commercial Review" && !JSON.stringify(career.data).includes("Invented skill"),
+    career.response.status === 201 && career.data?.data?.title === "Retail Sales Review" && !JSON.stringify(career.data).includes("Invented skill"),
     `status ${career.response.status}`,
   )
   const careerList = await request(sessionJar, "/career/projects")

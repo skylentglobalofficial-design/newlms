@@ -25,9 +25,9 @@ type ProgrammeCopy = {
 
 export const PUBLIC_COURSE_COPY: Record<string, CourseCopy> = {
   "data-analytics": {
-    desc: "Learn spreadsheet analysis, SQL, data cleaning, dashboards, and business interpretation on a synthetic Northwind dataset.",
+    desc: "Learn spreadsheet analysis, SQL, data cleaning, dashboards, and business interpretation on a synthetic Retail Sales dataset.",
     longDesc:
-      "A written, practice-first Data Analytics course. You analyse a synthetic Northwind Retail extract in spreadsheets and SQL, clean known quality issues, build a one-question dashboard, and finish with a commercial-review capstone you can show as a work sample. There is no video stream, no live classroom, no Python or machine learning, and no job or placement claim. Enrollment in this environment does not collect payment.",
+      "A written, practice-first Data Analytics course. You analyse a synthetic the retailer extract in spreadsheets and SQL, clean known quality issues, build a one-question dashboard, and finish with a commercial-review capstone you can show as a work sample. There is no video stream, no live classroom, no Python or machine learning, and no job or placement claim. Enrollment in this environment does not collect payment.",
     outcomes: [
       "Build and analyse structured datasets in spreadsheets",
       "Write practical SQL queries against business tables",
@@ -44,9 +44,9 @@ export const PUBLIC_COURSE_COPY: Record<string, CourseCopy> = {
     mode: "Recorded + SkyLab",
   },
   "product-management": {
-    desc: "Learn product thinking, user evidence, problem framing, prioritisation, and specification on a fictional Harbor Retail operations case.",
+    desc: "Learn product thinking, user evidence, problem framing, prioritisation, and specification on a fictional retail operations case.",
     longDesc:
-      "A written, practice-first Product Management course. You work a fictional Harbor Retail operations problem — messy store communication, missed exceptions, and a proposed shared inbox called Harbor Desk. You interview from case notes, frame a testable problem, choose one bet under constraints, and finish with a product-case recommendation. There is no video stream, no live classroom, no coding lab, no SQL, and no job or placement claim. Enrollment in this environment does not collect payment.",
+      "A written, practice-first Product Management course. You work a fictional retail operations problem — messy store communication, missed exceptions, and a proposed shared operations inbox. You interview from case notes, frame a testable problem, choose one bet under constraints, and finish with a product-case recommendation. There is no video stream, no live classroom, no coding lab, no SQL, and no job or placement claim. Enrollment in this environment does not collect payment.",
     outcomes: [
       "Frame a product problem with evidence, not opinions",
       "Turn user interviews into jobs, constraints, and non-goals",
@@ -120,7 +120,7 @@ export const PUBLIC_COURSE_COPY: Record<string, CourseCopy> = {
 export const PUBLIC_PROGRAMME_COPY: Record<string, ProgrammeCopy> = {
   "data-analytics-pro": {
     name: "Data Analytics",
-    desc: "Learn spreadsheets, SQL, and dashboards, then write a revenue recommendation from the Northwind sales dataset.",
+    desc: "Learn spreadsheets, SQL, and dashboards, then write a revenue recommendation from the retail sales dataset.",
     format: "Self-paced",
     taughtModuleCount: 5,
   },

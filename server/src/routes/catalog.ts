@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { prisma } from '../lib/prisma.js'
 import { readSchemaCapabilities } from '../lib/schema-capabilities.js'
 import { overlayPublicCourse, overlayPublicProgramme, PUBLIC_COURSE_COPY } from '../lib/public-catalogue-copy.js'
-import { courseIsEnrolable } from '../lib/course-publication.js'
+import { courseIsEnrolable, hasPublicCourseDescription } from '../lib/course-publication.js'
 import { ensureCanonicalCourseCurriculumSynced } from '../lib/canonical-curriculum-sync.js'
 
 const router = Router()
@@ -206,12 +206,12 @@ router.get('/courses', async (_request, response, next) => {
     })
 
     response.json({
-      data: courses.map((course) => ({
+      data: courses.filter((course) => !course.authoredInApp || hasPublicCourseDescription(course.desc)).map((course) => ({
         slug: course.slug,
         title: course.title,
         authoredInApp: course.authoredInApp === true,
         enrollable: publication && courseIsEnrolable({
-          slug: course.slug, publicationStatus: course.publicationStatus!, authoredInApp: course.authoredInApp === true,
+          slug: course.slug, publicationStatus: course.publicationStatus!, authoredInApp: course.authoredInApp === true, desc: course.desc,
         }),
         category: course.category,
         level: course.level,
@@ -299,7 +299,8 @@ router.get('/courses/:slug', async (request, response, next) => {
         ...curriculumInclude,
       },
     })
-    if (!course || (publication && course.publicationStatus !== 'PUBLISHED')) {
+    if (!course || (publication && (course.publicationStatus !== 'PUBLISHED'
+      || (course.authoredInApp && !hasPublicCourseDescription(course.desc))))) {
       if (parsed.data.slug === 'data-science-ai') {
         response.json({ data: DATA_SCIENCE_AI_CATALOG_FALLBACK })
         return
@@ -321,7 +322,7 @@ router.get('/courses/:slug', async (request, response, next) => {
         title: course.title,
         authoredInApp: course.authoredInApp === true,
         enrollable: publication && courseIsEnrolable({
-          slug: course.slug, publicationStatus: course.publicationStatus!, authoredInApp: course.authoredInApp === true,
+          slug: course.slug, publicationStatus: course.publicationStatus!, authoredInApp: course.authoredInApp === true, desc: course.desc,
         }),
         category: course.category,
         level: course.level,

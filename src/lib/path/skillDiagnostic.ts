@@ -50,7 +50,7 @@ export const SKILL_DIAGNOSTIC_QUESTIONS: readonly DiagnosticQuestion[] = [
     id: "q-pm-triage",
     domain: "product",
     domainLabel: "Product Management & Scoping",
-    prompt: "Harbor Retail has 9 weekend delivery exceptions per week across 12 stores, and 3 go unlogged in WhatsApp threads. You have 2 engineers for 6 weeks and cannot replace their ERP. What is your highest-leverage bet?",
+    prompt: "the retailer has 9 weekend delivery exceptions per week across 12 stores, and 3 go unlogged in WhatsApp threads. You have 2 engineers for 6 weeks and cannot replace their ERP. What is your highest-leverage bet?",
     codeOrContext: "Constraint: 2 engineers · 6 weeks · No ERP replacement · Goal: Eliminate unlogged weekend exceptions",
     options: [
       {
@@ -164,7 +164,7 @@ export function evaluateSkillDiagnostic(answers: Record<string, string>): Diagno
         "Join grain & commercial SQL validation gap detected — start with Data Analytics (Module 3: SQL Joins & Data-Quality Checks).",
       recommendedCourse: {
         slug: "data-analytics",
-        title: "Data Analytics (Northwind SQL Lab)",
+        title: "Data Analytics (SkyLab SQL Practice)",
         startModule: "Module 3 · SQL Joins, CTEs & Grain Audits",
         href: "/courses/data-analytics",
       },
@@ -180,10 +180,10 @@ export function evaluateSkillDiagnostic(answers: Record<string, string>): Diagno
       readinessTier,
       strongestDomain: "Data Analytics & SQL",
       gapSummary:
-        "Constrained product scoping & PRD trade-off gap detected — start with Product Management (Harbor Desk Case).",
+        "Constrained product scoping & PRD trade-off gap detected — start with Product Management (Operations Inbox Case).",
       recommendedCourse: {
         slug: "product-management",
-        title: "Product Management (Harbor Desk Case)",
+        title: "Product Management (Operations Inbox Case)",
         startModule: "Module 4 · Choosing One Bet Under Constraints",
         href: "/courses/product-management",
       },
