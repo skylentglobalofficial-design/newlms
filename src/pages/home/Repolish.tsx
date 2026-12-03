@@ -54,7 +54,7 @@ function OfferingIcon({ type }: { type: string }) {
 const HERO_H1_L1 = "Master real skills."
 const HERO_H1_L2 = "Prove your work."
 
-export function HomeHero({ subjects }: { subjects: readonly string[] }) {
+export function HomeHero() {
   return (
     <section aria-labelledby="hx-hero-title" className="hx-product-hero">
       <div className="sky-container hx-product-hero__grid">
@@ -62,25 +62,46 @@ export function HomeHero({ subjects }: { subjects: readonly string[] }) {
           <h1 id="hx-hero-title">
             {HERO_H1_L1} <span>{HERO_H1_L2}</span>
           </h1>
-          <p className="hx-product-hero__lead">Learn through practical tasks and build work you can show.</p>
+          <p className="hx-product-hero__lead">
+            Analyse data, make product decisions and build work you can share. Practise in SkyLab and learn how your work is assessed.
+          </p>
+          <div className="hx-product-hero__actions">
+            <a className="sk-btn sk-btn-primary" href="#programmes">Explore courses <ArrowRight /></a>
+            <Link className="hx-product-hero__college" to="/institutions">For colleges <ArrowRight /></Link>
+          </div>
         </div>
-        <div className="hx-discovery">
-          <form action="/courses" className="hx-discovery__search">
-            <label htmlFor="home-course-search">Find a course</label>
-            <div>
-              <input type="search" id="home-course-search" name="q" placeholder="Search by skill or course" />
-              <button className="sk-btn sk-btn-primary" type="submit">Search</button>
+
+        <figure className="hx-showcase" aria-labelledby="hx-showcase-title">
+          <figcaption className="hx-showcase__bar">
+            <strong>SkyLab</strong>
+            <span>Skylent course sample</span>
+          </figcaption>
+          <div className="hx-showcase__content">
+            <h2 id="hx-showcase-title">Retail Sales Review</h2>
+            <p>How do returns change what you recommend to the sales team?</p>
+            <div className="hx-showcase__result">
+              <div className="hx-showcase__result-head">
+                <span>Net revenue by category</span>
+                <span>Returns excluded</span>
+              </div>
+              <div className="hx-showcase__rows">
+                {NORTHWIND.categories.map(({ name, value }) => (
+                  <div className="hx-showcase__row" key={name}>
+                    <span>{name}</span>
+                    <span className="hx-showcase__track" aria-hidden="true">
+                      <span style={{ width: `${value / NORTHWIND.categories[0].value * 100}%` }} />
+                    </span>
+                    <strong>{rupees(value)}</strong>
+                  </div>
+                ))}
+              </div>
             </div>
-          </form>
-          {subjects.length > 0 && (
-            <ul className="hx-discovery__subjects" aria-label="Browse subjects">
-              {subjects.slice(0, 6).map(subject => (
-                <li key={subject}><Link to={`/courses?${new URLSearchParams({ subject })}`}>{subject}</Link></li>
-              ))}
-            </ul>
-          )}
-          <Link to="/courses" className="hx-more">Browse all courses</Link>
-        </div>
+            <div className="hx-showcase__footer">
+              <p><strong>Deliverable</strong> A SQL analysis and a written recommendation.</p>
+              <Link to="/labs/sql-practice?task=returns">Open SQL case <ArrowRight /></Link>
+            </div>
+          </div>
+        </figure>
       </div>
     </section>
   )
@@ -650,32 +671,28 @@ export function homeRows(programmes: CatalogProgramSummary[], courses: CatalogCo
 
 function ProgrammeArtefact({ artefact }: { artefact: AuthoredProgrammeContent["artefact"] }) {
   if (artefact === "northwind") {
-    const max = NORTHWIND.categories[0].value
     return (
       <span className="hx-art" aria-hidden="true">
-        <span className="hx-art__file">the retailer · sales extract</span>
-        <span className="hx-art__bars">
-          {NORTHWIND.categories.map((row) => (
-            <span key={row.name} className="hx-art__bar">
-              <span className="hx-art__name">{row.name}</span>
-              <span className="hx-art__fill"><span style={{ width: `${Math.round((row.value / max) * 100)}%` }} /></span>
-            </span>
-          ))}
+        <span className="hx-art__file">Sales data quality check</span>
+        <span className="hx-art__rows">
+          <span className="hx-art__kv">Source rows <b>{NORTHWIND.rows}</b></span>
+          <span className="hx-art__kv">Ready to analyse <b>{NORTHWIND.validRows}</b></span>
         </span>
-        <span className="hx-art__foot">
-          {NORTHWIND.rows} order lines · {NORTHWIND.window}
+        <span className="hx-art__fill">
+          <span style={{ width: `${NORTHWIND.validRows / NORTHWIND.rows * 100}%` }} />
         </span>
+        <span className="hx-art__foot">{NORTHWIND.excludedRows} rows excluded by the validity rules</span>
       </span>
     )
   }
   return (
     <span className="hx-art" aria-hidden="true">
-      <span className="hx-art__file">the retailer · operations case</span>
+      <span className="hx-art__file">Retail operations brief</span>
       <span className="hx-art__rows">
         {[
-          ["Company", HARBOR.company],
+          ["Exceptions logged", String(HARBOR.exceptions)],
           ["Stores", String(HARBOR.stores)],
-          ["Interviews", String(HARBOR.interviews)],
+          ["Interview notes", String(HARBOR.interviews)],
           ["Constraint", HARBOR.constraint],
         ].map(([k, v]) => (
           <span key={k} className="hx-art__kv">
@@ -684,7 +701,7 @@ function ProgrammeArtefact({ artefact }: { artefact: AuthoredProgrammeContent["a
           </span>
         ))}
       </span>
-      <span className="hx-art__foot">18 interviews · 34 logged exceptions · 6-week scope</span>
+      <span className="hx-art__foot">Decide what the store team should build first</span>
     </span>
   )
 }
@@ -695,14 +712,14 @@ export function HomeProgrammes({ rows, loading, confirmed, onRetry }: {
   confirmed: boolean
   onRetry: () => void
 }) {
-  const openCount = rows.filter(row => row.open).length
+  const openRows = rows.filter(row => row.open)
   return (
     <section id="programmes" className="hx-programmes" aria-labelledby="hx-programmes-title">
       <div className="sky-container">
         <div className="hx-head">
           <div>
-            <h2 id="hx-programmes-title" className="hx-h2">Explore the catalogue</h2>
-            {confirmed && <p className="hx-programmes__lead">{rows.length} listed · {openCount} open for enrolment</p>}
+            <h2 id="hx-programmes-title" className="hx-h2">Choose what you want to build</h2>
+            {confirmed && <p className="hx-programmes__lead">{openRows.length} open for enrolment</p>}
           </div>
           <Link className="hx-more" to="/courses">Browse all courses</Link>
         </div>
@@ -713,12 +730,15 @@ export function HomeProgrammes({ rows, loading, confirmed, onRetry }: {
                 <strong>{STATUS_NOT_CONFIRMED}.</strong> {AVAILABILITY_UNKNOWN} <button type="button" onClick={onRetry}>Try again</button>
               </p>
             )}
-            <ul className="hx-focus" aria-label="Courses and programmes">
-              {rows.slice(0, 6).map(row => {
+            {confirmed && openRows.length === 0 && <p>Explore the course outlines while enrolment is closed.</p>}
+            <ul className="hx-focus" aria-label="Featured courses">
+              {(confirmed ? openRows : rows).slice(0, 2).map(row => {
                 const state = publicCatalogueState(confirmed, row.open)
+                const artefact = authoredProgrammeContent(row.slug)?.artefact
                 return (
                   <li key={row.key}>
                     <Link to={row.href} className="hx-focus__card" data-clear-launcher>
+                      {(artefact === "northwind" || artefact === "harbor-desk") && <ProgrammeArtefact artefact={artefact} />}
                       <span className="hx-focus__body">
                         <span className={state === "open" ? "hx-focus__status is-open" : "hx-focus__status"}>{publicCatalogueStatus(state)}</span>
                         <span className="hx-focus__title">{row.title}</span>
