@@ -3,7 +3,7 @@ import { dirname, join } from "node:path"
 import initSqlJs from "sql.js"
 import { NORTHWIND_SALES_FILE } from "../catalog.js"
 import { inferColumnType, loadSalesRows } from "../dataset.js"
-import { EXPENSIVE_QUERY_MESSAGE, MAX_SQL_RESULT_COLS, MAX_SQL_RESULT_ROWS, MAX_SQL_STORED_PREVIEW_ROWS, NORTHWIND_SQL_DIALECT, NORTHWIND_SQL_TABLE, SQL_HEAP_LIMIT_BYTES, SQL_OPERATION, SQL_TIMEOUT_MS } from "./limits.js"
+import { EXPENSIVE_QUERY_MESSAGE, MAX_SQL_RESULT_COLS, MAX_SQL_RESULT_ROWS, MAX_SQL_STORED_PREVIEW_ROWS, NORTHWIND_SQL_DIALECT, NORTHWIND_SQL_TABLE, RETAIL_SALES_TABLE, SQL_HEAP_LIMIT_BYTES, SQL_OPERATION, SQL_TIMEOUT_MS } from "./limits.js"
 import { learnerSqlMessage, NorthwindSqlError } from "./errors.js"
 import { validateNorthwindSql } from "./validate.js"
 import { buildLabChart } from "./chart.js"
@@ -60,6 +60,7 @@ async function getSeed(): Promise<Uint8Array> {
       insert.run(headers.map((name, index) => cellValue(row[name] ?? "", types[index] ?? "text")))
     }
     insert.free()
+    db.run(`CREATE VIEW ${RETAIL_SALES_TABLE} AS SELECT * FROM ${NORTHWIND_SQL_TABLE}`)
     seedBytes = db.export()
     return seedBytes
   } finally {
@@ -79,7 +80,7 @@ function applyReadOnlyGuards(db: Database) {
 function serializeValue(value: SqlValue): string | number | null {
   if (value == null) return null
   if (value instanceof Uint8Array) {
-    throw new NorthwindSqlError("unsupported", "Binary results are not available in Northwind SQL.")
+    throw new NorthwindSqlError("unsupported", "Binary results are not available in Retail Sales SQL.")
   }
   if (typeof value === "number") {
     if (!Number.isFinite(value)) return null
@@ -146,7 +147,7 @@ export async function runNorthwindSql(input: string): Promise<LabSqlRunResult> {
       operationLabel: NORTHWIND_SQL_DIALECT,
       dataset: NORTHWIND_SALES_FILE,
       dialect: NORTHWIND_SQL_DIALECT,
-      table: NORTHWIND_SQL_TABLE,
+      table: RETAIL_SALES_TABLE,
       query: sql,
       ...executed,
       chart: buildLabChart(executed.columns, executed.rows),
@@ -160,7 +161,7 @@ export function northwindSqlSchema() {
   const { headers, rows } = loadSalesRows()
   return {
     dialect: NORTHWIND_SQL_DIALECT,
-    table: NORTHWIND_SQL_TABLE,
+    table: RETAIL_SALES_TABLE,
     columns: headers.map((name) => ({
       name,
       type: inferColumnType(rows.map((row) => row[name] ?? "")),

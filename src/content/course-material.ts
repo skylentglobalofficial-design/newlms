@@ -29,7 +29,7 @@ export type CourseLessonContent = {
 }
 
 const HARBOR_CASE: LessonResource = {
-  filename: "harbor-desk-case.md",
+  filename: "retail_operations_case.md",
   href: "/content/product-management/harbor-desk-case.md",
 }
 
@@ -54,7 +54,8 @@ export function getCourseLessonContent(courseSlug: string | undefined, lessonId:
       body,
       assignment: getDaAssignment(lessonId),
       datasets: DATA_ANALYTICS_DATASETS.filter((row) => row.usedIn.includes(lessonId)).map((row) => ({
-        filename: row.filename,
+        filename: row.filename === "northwind_sales.csv" ? "retail_sales.csv" :
+          row.filename === "northwind_hr.csv" ? "staff_data.csv" : row.filename,
         href: row.href,
       })),
     }

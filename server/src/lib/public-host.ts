@@ -54,9 +54,10 @@ const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: ke
   "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
   "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting.", image: "study" },
   "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },
-  "/courses/data-analytics-pro": { title: "Data Analytics · Skylent", desc: "Explore the SQL and spreadsheet curriculum and investigate sales in the Northwind practice lab." },
+  "/courses/data-analytics-pro": { title: "Data Analytics · Skylent", desc: "Explore the SQL and spreadsheet curriculum and investigate sales in the SkyLab SQL practice." },
   "/courses/product-management": { title: "Product Management · Skylent", desc: "Explore the product curriculum, practise prioritisation and build a product specification." },
-  "/labs/northwind": { title: "Free Northwind SQL Lab · Skylent", desc: "Write and run SQL against a practice sales dataset in your browser." },
+  "/labs/sql-practice": { title: "SkyLab SQL Practice · Skylent", desc: "Write and run SQL against a practice sales dataset in your browser." },
+  "/labs/northwind": { title: "Free SkyLab SQL Practice · Skylent", desc: "Write and run SQL against a practice sales dataset in your browser." },
 }
 
 /**

@@ -80,7 +80,7 @@ const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*"
  */
 export function mapAssistantPath(path: string | null): { to: string; label: string } | null {
   if (!path) return null
-  if (path === "/labs/northwind") return { to: path, label: "Try the free SQL exercise" }
+  if (path === "/labs/sql-practice" || path === "/labs/northwind") return { to: "/labs/sql-practice", label: "Try the free SQL exercise" }
   const clean = path.split(/[?#]/)[0].replace(/\/+$/, "") || "/"
   let to = clean
   if (clean === "/programs") to = "/programmes"

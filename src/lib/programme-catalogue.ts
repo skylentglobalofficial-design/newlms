@@ -128,7 +128,7 @@ export function partitionCatalogPrograms(catalogue: CatalogProgramSummary[]): {
 
 export function programmeBuildLine(row: ProgrammeDiscoveryCard): string {
   if (row.visual === "northwind") {
-    return row.capstone ? `Northwind Lab, then ${row.capstone}` : "Northwind Lab"
+    return row.capstone ? `SkyLab SQL Practice, then ${row.capstone}` : "SkyLab SQL Practice"
   }
   return row.capstone ?? "A written product case"
 }

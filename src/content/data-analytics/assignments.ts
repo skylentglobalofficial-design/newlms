@@ -28,9 +28,9 @@ const pasteNote =
 export const DA_ASSIGNMENTS: Record<string, AssignmentBrief> = {
   l6: {
     id: 'l6',
-    title: 'Spreadsheet analysis — Northwind Q1–Q2 sales',
+    title: 'Spreadsheet analysis — Retail Sales Q1–Q2 sales',
     scenario:
-      'You are the first analyst at Northwind Retail, a fictional 2026 store network. The commercial lead wants to know which categories and regions actually made money after discounts and returns — not just which rows exist in the export.',
+      'You are the first analyst at the retailer, a fictional 2026 store network. The commercial lead wants to know which categories and regions actually made money after discounts and returns — not just which rows exist in the export.',
     objective:
       'Clean the sales table, compute net revenue, and answer three business questions in a spreadsheet.',
     datasetHref: '/content/data-analytics/northwind_sales.csv',
@@ -91,7 +91,7 @@ export const DA_ASSIGNMENTS: Record<string, AssignmentBrief> = {
   },
   l12: {
     id: 'l12',
-    title: 'Dashboard — one question Northwind can act on',
+    title: 'Dashboard — one question the retailer can act on',
     scenario:
       'The operations lead will look at your dashboard for sixty seconds in a stand-up. They will not read a 12-page slide deck. You must pick one question the sales file can answer and design for that question.',
     objective:
@@ -151,7 +151,7 @@ export const DA_ASSIGNMENTS: Record<string, AssignmentBrief> = {
   },
   l13: {
     id: 'l13',
-    title: 'SQL analysis — Northwind sales questions',
+    title: 'SQL analysis — retail sales questions',
     scenario:
       'Finance asked for a reproducible SQL notebook, not a screenshot of a pivot. They want queries they can re-run when July lands.',
     objective:
@@ -212,9 +212,9 @@ export const DA_ASSIGNMENTS: Record<string, AssignmentBrief> = {
   },
   l14: {
     id: 'l14',
-    title: 'Capstone — Northwind commercial review (Jan–Jun 2026)',
+    title: 'Capstone — Retail Sales Review (Jan–Jun 2026)',
     scenario:
-      'Northwind’s managing director wants a 10-minute commercial review covering sales performance and whether the people structure (HR export) shows concentration risk. You are the analyst. There is no data-science team behind you. You must clean, analyse, visualise, and recommend — then produce a document you could show a hiring manager as a work sample. This is not a job offer and not a placement programme.',
+      'Retail Sales’s managing director wants a 10-minute commercial review covering sales performance and whether the people structure (HR export) shows concentration risk. You are the analyst. There is no data-science team behind you. You must clean, analyse, visualise, and recommend — then produce a document you could show a hiring manager as a work sample. This is not a job offer and not a placement programme.',
     objective:
       'Deliver an end-to-end analyst pack: cleaning, spreadsheet and SQL evidence, a dashboard, findings, and recommendations.',
     datasetHref: '/content/data-analytics/northwind_sales.csv',

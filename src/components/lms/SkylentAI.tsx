@@ -101,8 +101,8 @@ export function hinglishIntuitionPromptFor(courseSlug: string, lessonTitle?: str
 
 function caseChipFor(courseSlug: string, caseLabel?: string | null): string | null {
   if (caseLabel) return caseLabel
-  if (courseSlug === "data-analytics") return "Northwind dataset"
-  if (courseSlug === "product-management") return "Harbor Desk case"
+  if (courseSlug === "data-analytics") return "Retail Sales dataset"
+  if (courseSlug === "product-management") return "Retail Operations Case"
   if (courseSlug === "python-programming") return "Python ETL audit log"
   if (courseSlug === "data-science-ai") return "Churn cohort dataset"
   if (courseSlug === "generative-ai") return "Enterprise RAG corpus"
@@ -169,7 +169,7 @@ function buildSmartLessonAnswer(
     return {
       answer:
         courseSlug === "data-analytics"
-          ? "```sql\nSELECT category, ROUND(SUM(units * unit_price * (1 - discount_pct/100.0))) AS net_rev\nFROM northwind_sales\nWHERE units > 0 AND unit_price > 0 AND returned = 'no'\nGROUP BY category;\n```"
+          ? "```sql\nSELECT category, ROUND(SUM(units * unit_price * (1 - discount_pct/100.0))) AS net_rev\nFROM retail_sales\nWHERE units > 0 AND unit_price > 0 AND returned = 'no'\nGROUP BY category;\n```"
           : `• **Case (${caseName}):** Apply ${concepts}\n• **Output:** ${output}`,
       basedOn: lessonTitle,
       related: `${caseName} · Example`,

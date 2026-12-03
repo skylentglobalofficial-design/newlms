@@ -199,7 +199,7 @@ export async function hydrateProjectLabEvidence(
       dataset: work.dataset,
       operation: work.operation,
       operationLabel: work.operationLabel,
-      source: work.operation === SQL_OPERATION ? "Northwind SQL Lab Work" : "Northwind Lab Work",
+      source: work.operation === SQL_OPERATION ? "SkyLab SQL Practice Work" : "SkyLab SQL Practice Work",
       rowCount: sql?.rowCount ?? null,
       chartable: Boolean(sql?.chart.chartable),
       chartType: sql?.chart.chartable ? sql.chart.type : null,

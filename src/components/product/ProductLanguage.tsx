@@ -229,7 +229,7 @@ export function CourseProductVisual({
 const WORKFLOW_STAGES = [
   { id: "learn", label: "Learn", lesson: "Spreadsheet tables, types, and filters" },
   { id: "practise", label: "Practise", lesson: "Spreadsheet analysis check" },
-  { id: "project", label: "Project", lesson: "Northwind commercial review" },
+  { id: "project", label: "Project", lesson: "Retail Sales Review" },
   { id: "evidence", label: "Evidence", lesson: "Work sample you keep" },
 ] as const
 
@@ -447,12 +447,12 @@ export function CourseWorkspacePreview({
             </p>
           </div>
           {visual === "harbor-desk" ? (
-            <div className="pl-ws-extract" aria-label="Harbor Desk case">
+            <div className="pl-ws-extract" aria-label="Retail Operations Case">
               <p className="pl-kicker">harbor-desk-case.md</p>
               <HarborDeskBoard compact />
             </div>
           ) : (
-            <div className="pl-ws-extract" aria-label="Northwind extract">
+            <div className="pl-ws-extract" aria-label="Retail Sales extract">
               <p className="pl-kicker">{NW.filename}</p>
               <div className="pl-stat-row">
                 <VisualStat label="Valid rows" value={String(NW.validRows)} />
@@ -496,7 +496,7 @@ export function CourseThumb({
       ) : authored ? (
         <>
           <div className="pl-thumb-kpis">
-            <b>Northwind extract</b>
+            <b>Retail Sales extract</b>
             <span>SQL · {NW.filename}</span>
           </div>
           <Spark mini />
@@ -607,14 +607,14 @@ export function CareerKeepEmpty({
         <CourseThumb authored visual="northwind" />
         <div>
           <strong>Data Analytics</strong>
-          <p>Northwind commercial review — kept from the capstone when you add it.</p>
+          <p>Retail Sales Review — kept from the capstone when you add it.</p>
         </div>
       </article>
       <article className="cos-empty-row">
         <CourseThumb authored visual="harbor-desk" />
         <div>
           <strong>Product Management</strong>
-          <p>Harbor Desk product case — kept from the product case when you add it.</p>
+          <p>Operations Inbox product case — kept from the product case when you add it.</p>
         </div>
       </article>
       <h2>{heading}</h2>
@@ -678,7 +678,7 @@ export type ColdCallScenario = {
 
 export const COLD_CALL_SCENARIOS: Record<string, ColdCallScenario> = {
   "data-analytics": {
-    kicker: "Case Cold Call · Northwind Commercial Review",
+    kicker: "Case Cold Call · Retail Sales Review",
     prompt: "Before writing your SQL query: Which metric isolates margin erosion from promotional discounting without being skewed by order volume?",
     options: [
       {
@@ -696,7 +696,7 @@ export const COLD_CALL_SCENARIOS: Record<string, ColdCallScenario> = {
     ],
   },
   "product-management": {
-    kicker: "Case Cold Call · Harbor Desk Product Spec",
+    kicker: "Case Cold Call · Operations Inbox Product Spec",
     prompt: "With 2 engineers and a 6-week constraint, 9 of 12 stores hit weekend exception bottlenecks. Which bet do you scope first?",
     options: [
       {

@@ -88,12 +88,12 @@ const EXPLORE_CATALOGUE: DashboardExploreCourse[] = [
     modulesCount: 5,
     lessonsCount: 15,
     image: analyticsVisual,
-    labBadge: 'Northwind SQL Lab (166 Rows)',
+    labBadge: 'SkyLab SQL Practice (166 Rows)',
     skills: ['SQL Joins & CTEs', 'Cohort Retention', 'Margin & Discount Audit', 'Executive Reporting'],
     syllabusModules: [
       'Module 01: Commercial Metrics, Grain & Revenue Hygiene',
       'Module 02: Multi-Table SQL Joins, Aggregations & Window Functions',
-      'Module 03: Discount Leakage & Margin Diagnostics on Northwind',
+      'Module 03: Discount Leakage & Margin Diagnostics on Retail Sales',
       'Module 04: Customer Retention Cohorts & Churn Decomposition',
       'Module 05: Graded Commercial Capstone & Boardroom Defense',
     ],
@@ -108,14 +108,14 @@ const EXPLORE_CATALOGUE: DashboardExploreCourse[] = [
     modulesCount: 5,
     lessonsCount: 15,
     image: productVisual,
-    labBadge: 'Harbor Desk PRD Studio',
+    labBadge: 'Operations Inbox PRD Studio',
     skills: ['PRD Authoring', 'Funnel Diagnostics', 'RICE & Sprint Triage', 'Stakeholder Alignment'],
     syllabusModules: [
       'Module 01: Problem Framing & Activation Funnel Diagnostics',
       'Module 02: User Research Synthesis & Root-Cause Evidence',
       'Module 03: Engineering Scope, Trade-Offs & Guardrail Metrics',
       'Module 04: Writing a Defensible 6-Week Product Requirement Doc',
-      'Module 05: Harbor Desk Onboarding Capstone & Executive Review',
+      'Module 05: Operations Inbox Onboarding Capstone & Executive Review',
     ],
   },
   {
@@ -1759,7 +1759,7 @@ export default function DashboardStudentPage() {
           return (
             <div className="sh-row" id="student-practice">
               <div className="sh-row-main">
-                <strong>Northwind SQL Lab</strong>
+                <strong>SkyLab SQL Practice</strong>
                 <span className="sh-note">{environment.honesty}</span>
               </div>
               <Link className="os-link sh-row-link" to={sqlLabHref}>
@@ -1772,7 +1772,7 @@ export default function DashboardStudentPage() {
           return (
             <div className="sh-row" id="student-practice">
               <div className="sh-row-main">
-                <strong>Harbor Desk PRD Studio</strong>
+                <strong>Operations Inbox PRD Studio</strong>
                 <span className="sh-note">{environment.honesty}</span>
               </div>
               <Link className="os-link sh-row-link" to={environment.href}>

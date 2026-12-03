@@ -79,7 +79,7 @@ export const DA_QUIZZES: Record<string, DaQuizBank> = {
         ],
         correctIndex: 2,
         explanation:
-          'The Northwind briefs use units × unit_price × (1 − discount_pct/100) on valid rows. Summing price alone double-counts nothing useful.',
+          'The Retail Sales briefs use units × unit_price × (1 − discount_pct/100) on valid rows. Summing price alone double-counts nothing useful.',
         lessonId: 'l1',
         moduleId: 'm1',
       },
@@ -181,7 +181,7 @@ export const DA_QUIZZES: Record<string, DaQuizBank> = {
         ],
         correctIndex: 1,
         explanation:
-          'Lesson 8: keep the rows and label the missing dimension. Deleting them hides two Northwind orders.',
+          'Lesson 8: keep the rows and label the missing dimension. Deleting them hides two Retail Sales orders.',
         lessonId: 'l8',
         moduleId: 'm3',
       },
@@ -261,7 +261,7 @@ export const DA_QUIZZES: Record<string, DaQuizBank> = {
           'You completed every lesson checkbox. What is still missing if you never submitted the capstone memo?',
         options: [
           'Nothing — progress percent is competence',
-          'A demonstrated work sample: cleaning, analysis, visual, and recommendations on Northwind',
+          'A demonstrated work sample: cleaning, analysis, visual, and recommendations on Retail Sales',
           'A Skylent certificate',
           'Automatic TalentBridge project creation',
         ],

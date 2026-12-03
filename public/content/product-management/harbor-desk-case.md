@@ -1,14 +1,14 @@
-# Harbor Desk case notes
+# Retail Operations Case notes
 
-Fictional teaching case for Skylent Product Management. **Not** Northwind. **Not** a real company. **Not** a sales dataset.
+Fictional teaching case for Skylent Product Management. **Not** Retail Sales. **Not** a real company. **Not** a sales dataset.
 
 ## Company
 
-**Harbor Retail** runs **12 grocery and general stores** in Chennai, Coimbatore, and Madurai. Store teams currently coordinate exceptions (late supplier trucks, missing SKUs, weekend delivery failures, staff no-shows) across **WhatsApp groups, email, and walkie**.
+**the retailer** runs **12 grocery and general stores** in Chennai, Coimbatore, and Madurai. Store teams currently coordinate exceptions (late supplier trucks, missing SKUs, weekend delivery failures, staff no-shows) across **WhatsApp groups, email, and walkie**.
 
-**Harbor Desk** is a *proposed* product: a shared inbox for store operations so an exception has one place to live.
+**Operations Inbox** is a *proposed* product: a shared inbox for store operations so an exception has one place to live.
 
-There is no live product. You are not analysing revenue. You are deciding whether Harbor Desk is the right bet.
+There is no live product. You are not analysing revenue. You are deciding whether The operations inbox is the right bet.
 
 ## Constraint (given)
 
@@ -50,7 +50,7 @@ Interviews were 25 minutes each. These are condensed notes, not transcripts. Quo
 - On Monday he dumps WhatsApp screenshots into a spreadsheet to see what broke.
 - “I cannot tell you how many weekend exceptions we had. I can tell you how many stores complained loudly.”
 - Tried to mandate email-only. Stores ignored it.
-- Engineering asked him for “requirements for Harbor Desk.” He sent: “like Gmail but for stores.”
+- Engineering asked him for “requirements for Operations Inbox.” He sent: “a shared inbox for stores.”
 - Constraint he repeats: two engineers, six weeks, do not touch warehouse software.
 - He believes missing SKUs are a merchandising problem, not an inbox problem. He has **no count** of missing-SKU frequency vs delivery failures.
 
@@ -81,7 +81,7 @@ You **can** argue from:
 You **cannot** honestly claim:
 
 - Revenue impact (no sales file)
-- That Harbor Desk will be loved (no prototype test)
+- That Operations Inbox will be loved (no prototype test)
 - That missing SKUs are the top problem (Arun has no count)
 - Headcount or hiring outcomes
 

@@ -20,6 +20,7 @@ self.onmessage = async ({ data }: MessageEvent<{ sql: string; csvUrl: string }>)
       try {
         for (const row of rows) insert.run(row.map(v => v === "" ? null : v))
       } finally { insert.free() }
+      db.run("CREATE VIEW retail_sales AS SELECT * FROM northwind_sales")
       db.run("PRAGMA hard_heap_limit=16777216")
       db.run("PRAGMA query_only=ON")
       const statements = db.iterateStatements(data.sql)

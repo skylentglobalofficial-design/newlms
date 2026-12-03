@@ -80,7 +80,7 @@ function feature(def: FeatureDef): ProductFeature {
  * (Readiness) → Opportunities → Next step. Verified against the backend:
  * - /career/profile (target role, education, experience, links, self-entered skills): live.
  * - Required skills per role, gaps, readiness: no model or endpoint exists.
- * - /lms/* and the Northwind lab: live in the flagship course.
+ * - /lms/* and the Retail Sales lab: live in the flagship course.
  * - /projects and /career/projects (learner projects and the records added to Skylent Career Support): exist,
  *   not released as a finished evidence product.
  * - /certificates/issue, /mine, /verify/:code: exist, not yet checked in production.
@@ -225,7 +225,7 @@ export const LEARNING_FEATURES: readonly ProductFeature[] = [
   }),
   feature({
     id: "lab",
-    label: "Northwind Lab",
+    label: "SkyLab SQL Practice",
     summary: "The Data Analytics lab: run queries on the course dataset and save your work.",
     route: "/os/labs/data-analytics/northwind",
     capability: "lessons",
@@ -289,7 +289,7 @@ export const LESSON_AI = {
     { label: "Course, module and lesson", detail: "Titles and the lesson type." },
     { label: "Lesson objective and concepts", detail: "From the authored course." },
     { label: "Lesson text", detail: "The body of the lesson you have open." },
-    { label: "Case facts", detail: "The fictional case attached to the course: Northwind for Data Analytics, Harbor Desk for Product Management." },
+    { label: "Case facts", detail: "The fictional case attached to the course: Retail Sales for Data Analytics, Operations Inbox for Product Management." },
   ],
   /** Context the server never attaches. */
   notReceived: ["Your progress", "Your projects and evidence", "Your career profile"],

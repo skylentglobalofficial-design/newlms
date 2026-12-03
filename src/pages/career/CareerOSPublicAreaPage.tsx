@@ -25,8 +25,8 @@ const AREA_PREVIEW_ITEMS: Record<
     kicker: "Projects & Evidence Preview",
     headline: "Every capstone and applied brief you complete in SkyLab, organised as proof of work.",
     bullets: [
-      "Northwind SQL Audit: 166-row revenue and promotional margin analysis with executive memo.",
-      "Harbor Desk PRD Studio: 6-week engineering scope, user interview synthesis, and acceptance criteria.",
+      "Retail Sales SQL Audit: 166-row revenue and promotional margin analysis with executive memo.",
+      "Operations Inbox PRD Studio: 6-week engineering scope, user interview synthesis, and acceptance criteria.",
       "Code & Architecture Dossiers: Python ETL validation suites and Grounded RAG evaluation benchmarks.",
     ],
   },

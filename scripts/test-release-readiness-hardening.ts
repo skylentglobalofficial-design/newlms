@@ -107,15 +107,15 @@ async function main() {
   )
 
   assert(
-    courseIsEnrolable({ slug: "data-analytics", publicationStatus: "PUBLISHED" as never, authoredInApp: false }) === true,
+    courseIsEnrolable({ slug: "data-analytics", publicationStatus: "PUBLISHED" as never, authoredInApp: false, desc: "Study applied analytics." }) === true,
     "published authored course must be enrolable",
   )
   assert(
-    courseIsEnrolable({ slug: "data-analytics", publicationStatus: "DRAFT" as never, authoredInApp: false }) === false,
+    courseIsEnrolable({ slug: "data-analytics", publicationStatus: "DRAFT" as never, authoredInApp: false, desc: "Study applied analytics." }) === false,
     "draft course must not be enrolable",
   )
   assert(
-    courseIsEnrolable({ slug: "custom-course", publicationStatus: "PUBLISHED" as never, authoredInApp: true }) === true,
+    courseIsEnrolable({ slug: "custom-course", publicationStatus: "PUBLISHED" as never, authoredInApp: true, desc: "Write a one-page proposal." }) === true,
     "published authoredInApp course must be enrolable",
   )
 
@@ -1029,8 +1029,8 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   const verifyPageP13 = readFileSync(resolve(process.cwd(), "src/pages/VerifyPage.tsx"), "utf8")
   const studentPageP14 = readFileSync(resolve(process.cwd(), "src/pages/DashboardStudentPage.tsx"), "utf8")
   assert(
-    institutionsP11.includes('to="/labs/northwind?task=returns&from=college"') &&
-      programmeP11.includes('const guestLabHref = "/labs/northwind?task=returns"') &&
+    institutionsP11.includes('to="/labs/sql-practice?task=returns&from=college"') &&
+      programmeP11.includes('const guestLabHref = "/labs/sql-practice?task=returns"') &&
       pathPageP12.includes("90-Second Live Skill Diagnostic") &&
       verifyPageP13.includes("verifyCertificate(code, controller.signal)") && !verifyPageP13.includes("EXEMPLAR_DOSSIERS") &&
       verifyPageP13.includes("Share Verified Dossier on LinkedIn") &&

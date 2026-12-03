@@ -4,7 +4,7 @@ export const NORTHWIND_SQL_EXAMPLES = [
     label: "Valid rows",
     summary: "Count order lines with positive units, positive price, and returned = no.",
     sql: `SELECT COUNT(*) AS valid_rows
-FROM northwind_sales
+FROM retail_sales
 WHERE units > 0
   AND unit_price > 0
   AND returned = 'no'`,
@@ -18,7 +18,7 @@ WHERE units > 0
          ELSE category
        END AS category,
        ROUND(SUM(units * unit_price * (1 - discount_pct / 100.0))) AS net_revenue
-FROM northwind_sales
+FROM retail_sales
 WHERE units > 0
   AND unit_price > 0
   AND returned = 'no'
@@ -34,7 +34,7 @@ ORDER BY net_revenue DESC`,
     summary: "Valid net revenue by month from order_date.",
     sql: `SELECT substr(order_date, 1, 7) AS month,
        ROUND(SUM(units * unit_price * (1 - discount_pct / 100.0))) AS net_revenue
-FROM northwind_sales
+FROM retail_sales
 WHERE units > 0
   AND unit_price > 0
   AND returned = 'no'

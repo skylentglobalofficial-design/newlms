@@ -21,7 +21,7 @@ const SYSTEM_CHAIN = [
 
 function HarborEvidenceWorkspace({ active }: { active: boolean }) {
   return (
-    <div className={active ? "hp-ev-work is-in" : "hp-ev-work"} aria-label="Harbor Desk project case">
+    <div className={active ? "hp-ev-work is-in" : "hp-ev-work"} aria-label="Operations Inbox project case">
       <header className="hp-ev-work-bar">
         <p className="hp-ev-brand">SkyLab</p>
         <p className="hp-ev-work-kicker">Project case</p>
@@ -29,13 +29,13 @@ function HarborEvidenceWorkspace({ active }: { active: boolean }) {
 
       <div className="hp-ev-work-body">
         <p className="hp-ev-title" id="home-ev-case-title">
-          Harbor Desk
+          Operations Inbox
         </p>
 
         <figure className="hp-ev-artifact">
           <img
             src={HARBOR_DESK_PROJECT_IMAGE}
-            alt="Harbor Desk weekend exception queue, a product-case artifact"
+            alt="Operations Inbox weekend exception queue, a product-case artifact"
           />
         </figure>
 
@@ -123,7 +123,7 @@ export default function SkylentHomeEvidence() {
               </li>
             ))}
           </ol>
-          <p className="hp-ev-specimen-label">Evidence in practice — Harbor Desk</p>
+          <p className="hp-ev-specimen-label">Evidence in practice — Operations Inbox</p>
         </header>
 
         <HarborEvidenceWorkspace active={inView} />

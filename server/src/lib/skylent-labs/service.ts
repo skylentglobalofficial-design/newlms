@@ -218,7 +218,7 @@ export async function saveLabWork(options: {
         labSlug: options.labSlug,
         dataset: NORTHWIND_SALES_FILE,
         operation: SQL_OPERATION,
-        title: "Northwind SQL",
+        title: "Retail Sales SQL",
         lessonKey: options.lessonKey || null,
         input: {
           operation: SQL_OPERATION,
@@ -243,7 +243,7 @@ export async function saveLabWork(options: {
 
   const result = await executeLabOperation(options)
   const meta = operationMeta(options.operation)
-  const title = "Northwind revenue check"
+  const title = "Retail Sales revenue check"
   const created = await prisma.labWork.create({
     data: {
       userId: options.userId,

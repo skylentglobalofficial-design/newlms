@@ -75,7 +75,7 @@ export function demonstratedStatement(kind: PathEvidenceKind, action: PathPhaseE
     case "quiz_passed":
       return "Passed a Skylent course check on the linked lesson."
     case "lab_completed":
-      return "Saved work in the Northwind lab on Skylent."
+      return "Saved work in the Retail Sales lab on Skylent."
     case "project_completed":
       return "Completed all tasks on the linked Skylent learner project."
     case "project_artifact":

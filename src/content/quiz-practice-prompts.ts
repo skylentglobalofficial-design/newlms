@@ -7,7 +7,7 @@ const PRACTICE_PROMPTS: Record<string, Record<string, string>> = {
     l3: 'A store lead asks: “Are we doing well?” Why is that a weak analytics question for northwind_sales.csv?',
   },
   [PRODUCT_MANAGEMENT_SLUG]: {
-    l3: 'A store lead says: “Build us a shared inbox.” Why is that a weak product brief for Harbor Desk?',
+    l3: 'A store lead says: “Build us a shared inbox.” Why is that a weak product brief for Operations Inbox?',
   },
 }
 

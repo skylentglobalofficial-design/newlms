@@ -205,7 +205,7 @@ async function main() {
   })
   assert(linked.response.status === 201, `link failed ${JSON.stringify(linked.data)}`)
   const careerId = linked.data.data.id as string
-  assert(linked.data.data.title === "Northwind Commercial Review", "title from source")
+  assert(linked.data.data.title === "Retail Sales Review", "title from source")
   assert(linked.data.data.reflection.finding === FINDING, "reflection from source, not client")
   assert(!linked.data.data.skills.includes("Python"), "no inflated skills")
   assert(
@@ -244,7 +244,7 @@ async function main() {
     "monthly evidence",
   )
   assert(
-    detail.data.data.evidence.every((item: { source: string }) => item.source.includes("Northwind")),
+    detail.data.data.evidence.every((item: { source: string }) => item.source.includes("SkyLab SQL Practice") || item.source.includes("Retail Sales SQL")),
     "evidence has source",
   )
   const payload = JSON.stringify(detail.data.data)

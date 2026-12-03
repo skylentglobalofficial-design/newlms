@@ -13,8 +13,8 @@ const PRODUCTS = [
   },
   {
     title: "Browser labs",
-    text: "Try the Northwind sales dataset. Write a SQL query and run it in your browser.",
-    to: "/labs/northwind",
+    text: "Try the retail sales dataset. Write a SQL query and run it in your browser.",
+    to: "/labs/sql-practice",
   },
   {
     title: "Campus Lab Pack",
@@ -43,7 +43,7 @@ export default function AboutPage() {
                 Skylent helps students build skills through lessons, browser labs and projects. We work with colleges to bring practical tasks and faculty review into their skill programmes.
               </p>
               <div className="hx-hero__actions abx-actions">
-                <Link className="sk-btn sk-btn-primary hx-btn" to="/labs/northwind">
+                <Link className="sk-btn sk-btn-primary hx-btn" to="/labs/sql-practice">
                   Try the SQL lab
                 </Link>
                 <Link className="sk-btn sk-btn-secondary hx-btn" to="/institutions">

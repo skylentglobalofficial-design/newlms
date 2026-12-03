@@ -273,7 +273,7 @@ async function main() {
   assert(!formatted.includes("Valid-row SQL"), "l1 formatted context must omit SQL")
   assert(!formatted.includes("northwind_hr.csv"), "l1 formatted context must omit HR")
   assert(formatted.length < 8_000, "l1 context should stay compact")
-  assert(readDaLessonBody("l1").includes("Northwind Retail"), "lesson body should be read from disk")
+  assert(readDaLessonBody("l1").includes("fictional retailer"), "lesson body should be read from disk")
   const pmContext = buildLessonAiContext({
     courseSlug: "product-management",
     courseTitle: "Product Management",
@@ -284,15 +284,15 @@ async function main() {
   })
   assert(pmContext.authored, "Product Management l1 should be authored")
   assert(pmContext.northwind === null, "Product Management must not attach Northwind facts")
-  assert(pmContext.harbor?.company === "Harbor Retail", "PM should attach Harbor facts")
+  assert(pmContext.harbor?.company === "the retailer", "PM should attach Harbor facts")
   assert(pmContext.harbor?.stores === HARBOR_FACTS.stores, "Harbor store count")
-  assert(pmContext.caseLabel === "Harbor Desk case", "PM case chip")
-  assert(context.caseLabel === "Northwind dataset", "DA case chip")
+  assert(pmContext.caseLabel === "Retail Operations Case", "PM case chip")
+  assert(context.caseLabel === "Retail Sales dataset", "DA case chip")
   assert(context.harbor === null, "DA must not attach Harbor facts")
   assert(pmContext.datasets.some((row) => row.filename === "harbor-desk-case.md"), "Harbor Desk case attached")
-  assert(/Harbor/i.test(pmContext.excerpt), "PM excerpt should teach Harbor Desk")
+  assert(/retail operations|operations inbox/i.test(pmContext.excerpt), "PM excerpt should teach Harbor Desk")
   assert(!/northwind_sales|₹812,020/i.test(pmContext.excerpt), "PM excerpt must not leak Northwind")
-  assert(!/Harbor Desk|Harbor Retail|Priya/i.test(context.excerpt), "DA excerpt must not leak Harbor Desk")
+  assert(!/Retail Operations Case|Operations Inbox|Priya/i.test(context.excerpt), "DA excerpt must not leak Harbor Desk")
   assert(!/HD-09/.test(formatLessonContext(pmContext)), "PM context must not dump the full exception log")
   assert(formatLessonContext(pmContext).length < 8_000, "PM l1 context should stay compact")
   assert(pmContext.excerpt.length <= AI_EXCERPT_LIMIT + 80, "excerpt cap")
@@ -300,7 +300,7 @@ async function main() {
   assert(!JSON.stringify(context).includes("correctIndex"), "DA context must not include quiz keys")
   assert(!JSON.stringify(context).includes(DA_QUIZZES.l3.questions[0].id), "DA l1 must not include quiz bank ids")
   assert(!JSON.stringify(pmContext).includes(PM_QUIZZES.l3.questions[0].id), "PM l1 must not include quiz bank ids")
-  assert(readAuthoredLessonBody("product-management", "l1").includes("Harbor Retail"), "PM lesson body should be read from disk")
+  assert(readAuthoredLessonBody("product-management", "l1").includes("retailer"), "PM lesson body should be read from disk")
   assert(PM_AI_META.length === PM_LESSON_META.length, "PM AI meta length")
   const sqlLesson = buildLessonAiContext({
     courseSlug: "data-analytics",
@@ -887,19 +887,19 @@ async function main() {
   assert(/product management|choosing a problem|constrained bet/i.test(pmExplain), "PM explain stays on the lesson")
   assert(!/northwind_sales|₹812,020|166 valid|NW-10001/i.test(pmExplain), "PM explain must not leak Northwind facts")
   const pmExample = groundedAnswer(pmL1Input({ action: "example" }))
-  assert(/Priya|Harbor|Gmail for stores/i.test(pmExample), "PM example uses Harbor Desk")
+  assert(/Priya|Retail Operations Case|shared inbox/i.test(pmExample), "PM example uses Harbor Desk")
   assert(!/NW-10001|northwind_sales/i.test(pmExample), "PM example must not use Northwind rows")
   const pmQuiz = groundedAnswer(pmL1Input({ action: "quiz" }))
   assert(/good at product|Reply in your own words/i.test(pmQuiz), "PM quiz should ask from the lesson")
   assert(!/not a user, a job, or a constraint/i.test(pmQuiz), "PM quiz must not reveal the answer immediately")
   const pmPractice = groundedAnswer(pmL1Input({ action: "practice" }))
-  assert(/four sentences|problem statement|Harbor/i.test(pmPractice), "PM practice stays on Harbor Desk")
+  assert(/four sentences|problem statement|operations inbox/i.test(pmPractice), "PM practice stays on Harbor Desk")
   assert(!/If you could paste them into a Data Analytics/i.test(pmPractice), "PM practice must not dump the expected result")
   const pmAsk = groundedAnswer(pmL1Input({ action: "ask", question: "What is a product problem?" }))
-  assert(/user|job|Gmail for stores/i.test(pmAsk), "PM free-form stays on product problems")
+  assert(/user|job|shared inbox/i.test(pmAsk), "PM free-form stays on product problems")
   assert(!/northwind_sales|₹812,020|166 valid|valid-row rule/i.test(pmAsk), "PM free-form must not leak DA")
   const pmHarbor = groundedAnswer(pmL1Input({ action: "ask", question: "Explain this Harbor Desk example." }))
-  assert(/Priya|Arun|Gmail/i.test(pmHarbor), "Harbor Desk question stays on the case")
+  assert(/Priya|Arun|shared inbox/i.test(pmHarbor), "Harbor Desk question stays on the case")
   const pmAnother = groundedAnswer(pmL1Input({ action: "ask", question: "Give me another example." }))
   assert(/Meena/i.test(pmAnother), "PM another example uses Meena")
   const pmOff = groundedAnswer(pmL1Input({ action: "ask", question: "How do I make a website?" }))
@@ -916,7 +916,7 @@ async function main() {
   assert(!daKey.includes(DA_QUIZZES.l3.questions[0].explanation), "DA answer-key response must not dump quiz explanations")
 
   const daExplain = groundedAnswer(l1Input({ action: "explain" }))
-  assert(!/Harbor Desk|Harbor Retail|Priya/i.test(daExplain), "DA explain must not leak Harbor Desk")
+  assert(!/Retail Operations Case|Operations Inbox|Priya/i.test(daExplain), "DA explain must not leak Harbor Desk")
   const returned = groundedAnswer(l1Input({ action: "ask", question: "Why are returned rows excluded?" }))
   assert(/returned = no|valid-row rule/i.test(returned), "returned-row question stays on the rule")
   assert(pickRelated(l1Input().context, "Why are returned rows excluded?", "ask") === "valid-row rule", "DA related concept")
@@ -945,7 +945,7 @@ async function main() {
   assert(!("unavailable" in pmResult), "PM lesson-grounded should answer")
   if (!("unavailable" in pmResult)) {
     assert(pmResult.basedOn === "What product management is for", "PM basedOn")
-    assert(pmResult.caseLabel === "Harbor Desk case", "PM caseLabel on result")
+    assert(pmResult.caseLabel === "Retail Operations Case", "PM caseLabel on result")
     assert(!/northwind/i.test(pmResult.answer), "PM service answer must not leak Northwind")
   }
 
@@ -1002,8 +1002,8 @@ async function main() {
     assert(poison.data.data.basedOn === "What is Data Analytics?", "alias basedOn")
     assert(/units × unit_price|₹812,020/i.test(poison.data.data.answer), "alias answer stays on the lesson")
     assert(!/Phobos|valid rows are 12/i.test(poison.data.data.answer), "client lessonContent must be ignored")
-    assert(poison.data.data.caseLabel === "Northwind dataset", "alias returns caseLabel")
-    assert(!/Harbor Desk/i.test(poison.data.data.answer), "DA alias must not leak Harbor")
+    assert(poison.data.data.caseLabel === "Retail Sales dataset", "alias returns caseLabel")
+    assert(!/Retail Operations Case|Operations Inbox/i.test(poison.data.data.answer), "DA alias must not leak Harbor")
 
     const pmJar = new Map<string, string>()
     await signupAndEnroll(pmJar)
@@ -1020,8 +1020,8 @@ async function main() {
     })
     assert(pmHttp.response.ok, `PM alias explain failed: ${JSON.stringify(pmHttp.data)}`)
     assert(pmHttp.data.data.basedOn === "What product management is for", "PM HTTP basedOn")
-    assert(pmHttp.data.data.caseLabel === "Harbor Desk case", "PM HTTP caseLabel")
-    assert(/product|Harbor/i.test(pmHttp.data.data.answer), "PM HTTP stays on the lesson")
+    assert(pmHttp.data.data.caseLabel === "Retail Operations Case", "PM HTTP caseLabel")
+    assert(/product|retail operations/i.test(pmHttp.data.data.answer), "PM HTTP stays on the lesson")
     assert(!/northwind_sales|₹812,020|166 valid/i.test(pmHttp.data.data.answer), "PM HTTP must not leak Northwind")
 
     const pmModes = ["example", "quiz", "practice"] as const

@@ -94,7 +94,7 @@ function keywordHits(excerpt: string, question: string, context: LessonAiContext
       if (phrase && lower.includes(phrase)) score += 3
       if (context.northwind && /166 valid rows|valid-row rule|units > 0/.test(lower)) score += 4
       if (context.northwind && /net_revenue =/.test(lower)) score += 4
-      if (context.harbor && /harbor desk|harbor retail|problem vs solution|job/.test(lower)) score += 4
+      if (context.harbor && /harbor desk|harbor retail|retail operations|operations inbox|problem vs solution|job/.test(lower)) score += 4
       return { block: trimmed, score }
     })
     .filter((row) => row.score >= Math.min(2, terms.length) && row.block.length > 40)
@@ -107,7 +107,7 @@ function offTopicAnswer(question: string, context: LessonAiContext): string {
   const lessonTitle = context.lessonTitle
   if (/capital of france/i.test(question)) {
     const here = context.harbor
-      ? `This lesson is about choosing a product problem from the Harbor Desk case.`
+      ? `This lesson is about choosing a product problem from the Retail Operations Case.`
       : context.northwind
         ? `This lesson is about defensible totals from northwind_sales.csv.`
         : `This lesson is “${lessonTitle}”.`
@@ -115,7 +115,7 @@ function offTopicAnswer(question: string, context: LessonAiContext): string {
   }
   if (/website|html|css|javascript/i.test(question)) {
     const here = context.harbor
-      ? `Here we are learning to frame a Harbor Desk product problem.`
+      ? `Here we are learning to frame a Operations Inbox product problem.`
       : context.northwind
         ? `Here we are learning to compute defensible net revenue from a dirty sales extract.`
         : `Stay with “${lessonTitle}”.`
@@ -148,7 +148,7 @@ function daFacts(context: LessonAiContext): string {
 
 function pmFacts(context: LessonAiContext): string {
   if (!context.harbor) return ""
-  return `Harbor Desk is a proposed shared inbox for ${context.harbor.company} (${context.harbor.stores} stores). The case notes ${context.harbor.interviews} interviews and ${context.harbor.weekendExceptions} weekend exceptions. Constraint: ${context.harbor.constraint}.`
+  return `The operations inbox is a proposed shared inbox for ${context.harbor.company} (${context.harbor.stores} stores). The case notes ${context.harbor.interviews} interviews and ${context.harbor.weekendExceptions} weekend exceptions. Constraint: ${context.harbor.constraint}.`
 }
 
 export function groundedAnswer(input: AiAskInput): string {
@@ -212,8 +212,8 @@ export function groundedAnswer(input: AiAskInput): string {
       return `Valid net revenue in this extract is ${context.northwind.netRevenueLabel}, using only the ${context.northwind.validRows} valid rows in ${context.northwind.window}.`
     }
 
-    if (/dataset|northwind_sales|what does this (file|extract|csv)/i.test(question)) {
-      return `This lesson uses ${context.northwind.filename}: ${context.northwind.rows} order lines for Northwind Retail, ${context.northwind.window}. After the valid-row rule you should count ${context.northwind.validRows} valid rows and ${context.northwind.netRevenueLabel} valid net revenue.`
+    if (/dataset|retail_sales|northwind_sales|what does this (file|extract|csv)/i.test(question)) {
+      return `This lesson uses ${context.northwind.filename}: ${context.northwind.rows} order lines for the retailer, ${context.northwind.window}. After the valid-row rule you should count ${context.northwind.validRows} valid rows and ${context.northwind.netRevenueLabel} valid net revenue.`
     }
 
     if (/descriptive|diagnostic|predictive/i.test(question)) {
@@ -231,25 +231,25 @@ export function groundedAnswer(input: AiAskInput): string {
 
   if (!quizPending && !practicePending && context.harbor) {
     if (/what is a product problem|product problem/i.test(question)) {
-      return "In this lesson, a product problem names who is struggling, in what situation, and what “better” would look like — without naming the UI. “Gmail for stores” is a solution. The Harbor Desk case starts earlier: whose weekend exception still has no owner."
+      return "In this lesson, a product problem names who is struggling, in what situation, and what “better” would look like — without naming the UI. “a shared inbox for stores” is a solution. The Retail Operations Case starts earlier: whose weekend exception still has no owner."
     }
 
     if (/outcome vs output|output and outcome|difference between (an )?outcome|what is an outcome|what is a product (outcome|output)/i.test(question)) {
-      return "Output is what the team shipped. Outcome is the change in the user’s world. Shipping Harbor Desk v1 is output. “Weekend failures have a written owner before Monday 10:00” is an outcome."
+      return "Output is what the team shipped. Outcome is the change in the user’s world. Shipping Operations Inbox v1 is output. “Weekend failures have a written owner before Monday 10:00” is an outcome."
     }
 
-    if (/harbor desk example|explain this harbor|what is harbor desk|harbor retail/i.test(question)) {
+    if (/harbor desk example|explain this harbor|what is harbor desk|harbor retail|retail operations case|operations inbox/i.test(question)) {
       const example = section(excerpt, "Worked example")
       if (example) return simplify(example).slice(0, 1400)
-      return `Harbor Desk is a proposed shared inbox for ${context.harbor.company}, not a live product and not a sales file. HQ asked for “Gmail for stores.” That sentence is a solution. Your job starts with who is failing at what.${pmFacts(context)}`
+      return `The operations inbox is a proposed shared inbox for ${context.harbor.company}, not a live product and not a sales file. HQ asked for “A shared inbox for stores.” That sentence is a solution. Your job starts with who is failing at what.${pmFacts(context)}`
     }
 
     if (/another (example|harbor)|give me another|show another/i.test(question)) {
-      return "Another Harbor Desk rewrite from this lesson: Meena (cashier, Anna Nagar) needs a place to put a failed delivery so the customer is not her personal WhatsApp. That is a job. “Build an inbox” is still a solution. Do not invent extra interviews."
+      return "Another Operations Inbox rewrite from this lesson: Meena (cashier, Anna Nagar) needs a place to put a failed delivery so the customer is not her personal WhatsApp. That is a job. “Build an inbox” is still a solution. Do not invent extra interviews."
     }
 
     if (/gmail for stores|shared inbox/i.test(question)) {
-      return "“Gmail for stores” is a solution. This lesson asks you to name the user, the job, and an outcome first. Priya wants the late truck to be someone’s job before the fridge is empty — that is closer to a product problem than an inbox."
+      return "“a shared inbox for stores” is a solution. This lesson asks you to name the user, the job, and an outcome first. Priya wants the late truck to be someone’s job before the fridge is empty — that is closer to a product problem than an inbox."
     }
   }
 
@@ -272,7 +272,7 @@ export function groundedAnswer(input: AiAskInput): string {
       return `Use ${context.northwind.filename}. Net revenue on a valid row is units × unit_price × (1 − discount_pct/100). NW-10001 in the lesson is 1 × 2199 × 1.00 = 2199. Do not invent extra rows.`
     }
     if (context.harbor) {
-      return `Use the Harbor Desk case. Arun asked for “Gmail for stores.” A product rewrite names Priya at T. Nagar, 06:30, inbound trucks: make a late milk truck someone’s job before the fridge is empty. Constraint: ${context.harbor.constraint}. Do not invent extra interviews.`
+      return `Use the Retail Operations Case. Arun asked for “A shared inbox for stores.” A product rewrite names Priya at T. Nagar, 06:30, inbound trucks: make a late milk truck someone’s job before the fridge is empty. Constraint: ${context.harbor.constraint}. Do not invent extra interviews.`
     }
     return `Use the worked example in “${context.lessonTitle}”. I will not invent a different dataset.`
   }
@@ -288,7 +288,7 @@ export function groundedAnswer(input: AiAskInput): string {
     }
     if (prompt) return `${simplify(prompt)}\n\nReply in your own words. I will not reveal the answer until you try.`
     if (context.harbor) {
-      return "From this lesson only: whose problem is this course asking you to choose, and why is “Gmail for stores” not that problem yet? Reply, then I will coach."
+      return "From this lesson only: whose problem is this course asking you to choose, and why is “a shared inbox for stores” not that problem yet? Reply, then I will coach."
     }
     return `From this lesson only: what is the valid-row rule, and why does it exist? Reply, then I will coach.`
   }
@@ -304,7 +304,7 @@ export function groundedAnswer(input: AiAskInput): string {
       return `${simplify(practice).slice(0, 1200)}\n\nDo not look up the expected result yet. Try the first item, then come back.`
     }
     if (context.harbor) {
-      return `Practice: from the Harbor Desk case, write one problem statement that identifies the affected user and the outcome. Constraint: ${context.harbor.constraint}. I will not write the graded case for you.\n\nDo not look up the expected result yet. Try the first sentence, then come back.`
+      return `Practice: from the Retail Operations Case, write one problem statement that identifies the affected user and the outcome. Constraint: ${context.harbor.constraint}. I will not write the graded case for you.\n\nDo not look up the expected result yet. Try the first sentence, then come back.`
     }
     return context.practicalOutput
       ? `Practice: produce this from the lesson — ${context.practicalOutput}. I will not do the graded write-up for you.\n\nDo not look up the expected result yet. Try the first item, then come back.`
@@ -317,7 +317,7 @@ export function groundedAnswer(input: AiAskInput): string {
 
   if (/certificate|live class|instructor|placement|job guarantee/i.test(question)) {
     return context.harbor
-      ? "That is not something this lesson (or this Skylent pilot) claims. This course does not issue a certificate, run live classes, or guarantee a job. Stay with the lesson: choosing a problem from the Harbor Desk case."
+      ? "That is not something this lesson (or this Skylent pilot) claims. This course does not issue a certificate, run live classes, or guarantee a job. Stay with the lesson: choosing a problem from the Retail Operations Case."
       : "That is not something this lesson (or this Skylent pilot) claims. This course does not issue a certificate, run live classes, or guarantee a job. Stay with the lesson: defensible totals from the extract you have."
   }
 

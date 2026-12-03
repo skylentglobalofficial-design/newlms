@@ -151,6 +151,17 @@ async function main() {
   })
   assert(assignedLecture.response.status === 201, `Assigned teacher lecture failed ${assignedLecture.response.status}`)
 
+  const placeholder = await request(adminJar, `/admin/curriculum/courses/${courseId}`, {
+    method: "PATCH", csrf: true, body: { description: "No" },
+  })
+  assert(placeholder.response.ok, "Placeholder copy can be saved in a draft")
+  const blocked = await request(adminJar, `/admin/curriculum/courses/${courseId}/publish`, { method: "POST", csrf: true, body: {} })
+  assert(blocked.response.status === 400, "Placeholder copy must block publication")
+  const repaired = await request(adminJar, `/admin/curriculum/courses/${courseId}`, {
+    method: "PATCH", csrf: true, body: { description: "Write and review a one-page proposal.", outcomes: ["Write a one-page proposal."] },
+  })
+  assert(repaired.response.ok, "Admin can supply meaningful public copy")
+
   const published = await request(adminJar, `/admin/curriculum/courses/${courseId}/publish`, { method: "POST", csrf: true, body: {} })
   assert(published.response.status === 200 && published.data.data.publicationStatus === "PUBLISHED", "publish failed")
   const visible = await fetch(`${API_BASE}/catalog/courses/${created.data.data.slug}`)
@@ -161,6 +172,19 @@ async function main() {
   const listEntry = publicList.data.data.find((course: { slug: string }) => course.slug === publicDetail.slug)
   assert(listEntry?.authoredInApp === true && listEntry.moduleCount === 2, "Published course is discoverable with builder metadata")
   assert(listEntry.enrollable === true && listEntry.outcome === "Write a one-page proposal.", "Discovery uses the published outcome and enrolment policy")
+  // Simulate a pre-existing published placeholder without changing publication or enrolments.
+  await prisma.userEnrollment.create({ data: { userId: student.userId, courseId, status: "active" } })
+  await prisma.course.update({ where: { id: courseId }, data: { desc: "No" } })
+  const placeholderList = await request(new Map(), "/catalog/courses")
+  const placeholderDetail = await request(new Map(), `/catalog/courses/${publicDetail.slug}`)
+  const placeholderOffer = await request(new Map(), `/payments/offer?targetKind=course&targetSlug=${publicDetail.slug}`)
+  assert(!placeholderList.data.data.some((course: { slug: string }) => course.slug === publicDetail.slug), "A previously published placeholder must be absent from discovery")
+  assert(placeholderDetail.response.status === 404, "A previously published placeholder must have no public detail")
+  assert(placeholderOffer.response.status === 404, "A previously published placeholder must have no new paid offer")
+  assert((await prisma.course.findUniqueOrThrow({ where: { id: courseId } })).publicationStatus === "PUBLISHED", "The public guard must not change stored publication state")
+
+  const existingAccess = await request(student.jar, `/lms/courses/${publicDetail.slug}`)
+  assert(existingAccess.response.ok, "Previously enrolled learners retain workspace access")
   const unpublished = await request(adminJar, `/admin/curriculum/courses/${courseId}/unpublish`, { method: "POST", csrf: true, body: {} })
   assert(unpublished.response.ok, "Revert to draft must succeed")
   const publicListAfter = await request(new Map(), "/catalog/courses")

@@ -141,7 +141,7 @@ export function evaluateWorkspace(syllabus: CourseSyllabus, config: WorkspaceCon
         href: null,
         lessonIds: [],
         reasons: ["Add the case title, the case notes, and at least one lesson before this workspace can be approved."],
-        learnerNote: "The case studio needs its own notes and lesson association. Harbor Desk is not reused.",
+        learnerNote: "The case studio needs its own notes and lesson association. The operations inbox is not reused.",
       }
     }
     return {
@@ -170,7 +170,7 @@ export function evaluateWorkspace(syllabus: CourseSyllabus, config: WorkspaceCon
         href: null,
         datasetId: null,
         lessonIds: [],
-        reasons: ["This course has no executable dataset of its own. Northwind is not assigned as a fallback."],
+        reasons: ["This course has no executable dataset of its own. Retail Sales is not assigned as a fallback."],
         learnerNote: "No SQL lab is approved for this course. An existing course lab is not reused.",
       }
     }

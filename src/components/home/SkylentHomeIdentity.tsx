@@ -198,7 +198,7 @@ export default function SkylentHomeIdentity() {
               </div>
               <div className="hp-id-project-body">
                 <div className="hp-id-project-copy">
-                  <p className="hp-id-project-name">Harbor Desk</p>
+                  <p className="hp-id-project-name">Operations Inbox</p>
                   <p className="hp-id-project-meta">Product Management · Case project</p>
                   <p className="hp-id-blurb">
                     Late inbound has no owner before open. The work is a weekend exception queue, specified for
@@ -222,7 +222,7 @@ export default function SkylentHomeIdentity() {
                   <li key={skill}>{skill}</li>
                 ))}
               </ul>
-              <p className="hp-id-note">Marked by the Harbor Desk case — not a score.</p>
+              <p className="hp-id-note">Marked by the Retail Operations Case — not a score.</p>
             </section>
 
             <section className="hp-id-learn" aria-labelledby="home-id-learn-label">

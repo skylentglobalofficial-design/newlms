@@ -247,16 +247,16 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
   const workspaceAccess = useProgrammeWorkspaceAccess(program.slug)
   const practiceHref = practiceWorkspaceHref(content.artefact)
   const isDataAnalytics = program.slug === "data-analytics-pro"
-  const guestLabHref = "/labs/northwind?task=returns"
+  const guestLabHref = "/labs/sql-practice?task=returns"
   const practiceCopy = content.artefact === "northwind"
-    ? "Northwind is the course’s retail practice dataset. Enrolled learners write and execute real SQL queries in the live lab to conduct an end-to-end commercial review."
+    ? "Retail Sales is the course’s retail practice dataset. Enrolled learners write and execute real SQL queries in the live lab to conduct an end-to-end commercial review."
     : content.artefact === "data-science"
       ? "Combine SQL revenue cohort analysis with Python ETL validation and churn modelling on real commercial extracts."
       : content.artefact === "full-stack"
         ? "Architect an idempotent payment settlement ledger with React state boundaries, Express REST APIs, and PostgreSQL row-level locking."
         : content.artefact === "genai-rag"
           ? "Design an enterprise Grounded RAG pipeline with hybrid retrieval, citation gates, and prompt guardrails."
-          : "Harbor Desk is an applied operations case study. You conduct user research, frame the operational problem, and write a constrained product specification."
+          : "The operations inbox is an applied operations case study. You conduct user research, frame the operational problem, and write a constrained product specification."
   const trackMeta = TRACK_ROLE_METADATA[program.slug] ?? TRACK_ROLE_METADATA[content.courseSlug] ?? TRACK_ROLE_METADATA["data-analytics"]
 
   const toolPills = (profile?.tools && profile.tools.length > 0 ? profile.tools : content.evidence.record.skills).slice(0, 5)
@@ -342,9 +342,31 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
 
               <p className="pp-lede" style={{ fontSize: 17, color: "#334155", lineHeight: 1.6, marginBottom: 14 }}>
                 {isDataAnalytics
-                  ? "Use spreadsheets and SQL to analyse Northwind sales and write a revenue recommendation."
+                  ? "Use spreadsheets and SQL to analyse retail sales and write a revenue recommendation."
                   : <SignalText text={content.hero.headline} signal={content.hero.signal} />}
               </p>
+              <div className="pp-hero__actions-wrap">
+                {canStartTrack && <p role="status" className="pp-note">
+                  {currentOffer.status === "open" ? `Programme fee ${rupees(currentOffer.price)}` :
+                    currentOffer.status === "loading" ? "Checking the programme fee…" : "The current fee could not be confirmed."}
+                </p>}
+                <div className="pp-actions">
+                  {primaryAction}
+                  {isDataAnalytics && <Link className="sk-btn sk-btn-secondary" to={guestLabHref}>Try the SQL lab</Link>}
+                  <a className="sk-btn sk-btn-secondary" href="#pp-curriculum">
+                    View Full Syllabus ({moduleCount || 5} Modules)
+                  </a>
+                  <SyllabusDownloadButton courseSlug={content.courseSlug} title={program.name} />
+                </div>
+                <p className="pp-note">
+                  {!verified
+                    ? `${confirmed && courseUnconfirmed ? `${STATUS_NOT_CONFIRMED}. Enrolment is paused until the catalogue can be checked. ` : ""}${afterEnrol}`
+                    : isDataAnalytics
+                      ? "The guest lab is free. Enrol for the full course and Retail Sales capstone."
+                      : "Instant access to Module 1, browser labs, and a publicly verifiable Skylent portfolio."}
+                </p>
+              </div>
+
               <span className="hx-sr" style={{ display: "none" }}>{content.hero.summary(moduleCount)}</span>
 
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 18 }}>
@@ -386,14 +408,14 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                 <div className="pp-metric-card" style={{ borderTop: "3px solid #5142b5" }}>
                   <span className="pp-metric-card__label">Hands-On Projects</span>
                   <strong className="pp-metric-card__val">
-                    {assignmentCount > 0 ? `${assignmentCount} Projects` : "3 Projects"} + 1 Capstone
+                    {content.evidence.rows.length > 0 ? plural(content.evidence.rows.length, "project") : "Practical work"}
                   </strong>
-                  <span className="pp-metric-card__sub">In-browser practice labs</span>
+                  <span className="pp-metric-card__sub">{content.evidence.rows.some(row => row.capstone) ? "Including the final capstone" : "In-browser practice"}</span>
                 </div>
                 <div className="pp-metric-card" style={{ borderTop: "3px solid #5142b5" }}>
                   <span className="pp-metric-card__label">Certification</span>
                   <strong className="pp-metric-card__val">Verified Certificate</strong>
-                  <span className="pp-metric-card__sub">Shareable on LinkedIn &amp; Resume</span>
+                  <span className="pp-metric-card__sub">Shareable on your résumé</span>
                 </div>
               </div>
 
@@ -421,27 +443,6 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                 </div>
               ) : null}
 
-              <div className="pp-hero__actions-wrap">
-                {canStartTrack && <p role="status" className="pp-note">
-                  {currentOffer.status === "open" ? `Programme fee ${rupees(currentOffer.price)}` :
-                    currentOffer.status === "loading" ? "Checking the programme fee…" : "The current fee could not be confirmed."}
-                </p>}
-                <div className="pp-actions">
-                  {primaryAction}
-                  {isDataAnalytics && <Link className="sk-btn sk-btn-secondary" to={guestLabHref}>Try the SQL lab</Link>}
-                  <a className="sk-btn sk-btn-secondary" href="#pp-curriculum">
-                    View Full Syllabus ({moduleCount || 5} Modules)
-                  </a>
-                  <SyllabusDownloadButton courseSlug={content.courseSlug} title={program.name} />
-                </div>
-                <p className="pp-note">
-                  {!verified
-                    ? `${confirmed && courseUnconfirmed ? `${STATUS_NOT_CONFIRMED}. Enrolment is paused until the catalogue can be checked. ` : ""}${afterEnrol}`
-                    : isDataAnalytics
-                      ? "The guest lab is free. Enrol for the full course and Northwind capstone."
-                      : "Instant access to Module 1, browser labs, and a publicly verifiable Skylent portfolio."}
-                </p>
-              </div>
             </div>
 
             {/* Right Column: Clean EdTech Course Preview & 2-Plan Enrolment Card */}
@@ -519,7 +520,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                     </li>
                     <li>
                       <span aria-hidden="true">✓</span>
-                      <span>{isDataAnalytics ? "SQL analysis and a written Northwind revenue recommendation" : <><strong>Graded Capstone Project</strong> with hands-on projects</>}</span>
+                      <span>{isDataAnalytics ? "SQL analysis and a written Retail Sales revenue recommendation" : <><strong>Graded Capstone Project</strong> with hands-on projects</>}</span>
                     </li>
                     {!isDataAnalytics && <li>
                       <span aria-hidden="true">✓</span>
@@ -746,7 +747,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                     </span>
                   </div>
                   <h4 style={{ margin: 0, fontSize: 17.5, fontWeight: 700, color: "#0f172a" }}>
-                    {shortTitle(lessonTitle(row.lessonId)).replace(/^Project\s*\d+:\s*/i, "")}
+                    {row.capstone ? content.capstoneTitle : shortTitle(lessonTitle(row.lessonId)).replace(/^Project\s*\d+:\s*/i, "")}
                   </h4>
                   <p style={{ margin: 0, fontSize: 14, color: "#475569", lineHeight: 1.55 }}>
                     {row.produce}
@@ -771,7 +772,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                         {row.capstone ? (
                           <span className="pp-evtable__cap">
                             <span aria-hidden="true" />
-                            {shortTitle(lessonTitle(row.lessonId))}
+                            {content.capstoneTitle}
                           </span>
                         ) : (
                           shortTitle(lessonTitle(row.lessonId))

@@ -47,7 +47,7 @@ const WORK_STEPS = [
   {
     title: "Build",
     kind: "build" as const,
-    copy: "A project against material that already exists: Harbor Desk or the Northwind extract.",
+    copy: "A project against material that already exists: Operations Inbox or the Retail Sales extract.",
   },
   {
     title: "Keep",
@@ -77,7 +77,7 @@ export default function StoriesPage() {
               <span>behind learning.</span>
             </h1>
             <p className="pe-lead">
-              Every Skylent graduate story is anchored in verifiable proof of work — audited Northwind SQL queries, Harbor Desk product specifications, and cryptographic (-PGM) credentials rather than generic quotes.
+              Every Skylent graduate story is anchored in verifiable proof of work — audited Retail Sales SQL queries, Operations Inbox product specifications, and cryptographic (-PGM) credentials rather than generic quotes.
             </p>
             <p className="pe-note">
               Explore how learners progress from their first module to a verified TalentBridge portfolio below.
@@ -114,7 +114,7 @@ export default function StoriesPage() {
           <div className="pe-royal-grid">
             <article className="pe-royal-card">
               <span className="pe-royal-badge">SAMPLE BENCHMARK · SKL-2026-DA-00142</span>
-              <h3 style={{ margin: 0, fontSize: 18.5, color: "#0F172A" }}>Env A · Northwind Commerce Revenue Leakage Audit</h3>
+              <h3 style={{ margin: 0, fontSize: 18.5, color: "#0F172A" }}>Env A · Retail Sales Commerce Revenue Leakage Audit</h3>
               <p style={{ margin: 0, fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>
                 <strong>5-Dimension Rubric:</strong>Execution (30%) + Judgement (20%) + V1→V2 Revision (20%).<br />
                 <strong>Sample V1 → V2 Revision:</strong>Excluded returned orders and tiered discount rows before computing Q3 gross margin.
@@ -125,7 +125,7 @@ export default function StoriesPage() {
             </article>
             <article className="pe-royal-card">
               <span className="pe-royal-badge">SAMPLE BENCHMARK · SKL-2026-PM-00089</span>
-              <h3 style={{ margin: 0, fontSize: 18.5, color: "#0F172A" }}>Env A · Harbor Desk SaaS Incident Triage &amp; PRD</h3>
+              <h3 style={{ margin: 0, fontSize: 18.5, color: "#0F172A" }}>Env A · Operations Inbox SaaS Incident Triage &amp; PRD</h3>
               <p style={{ margin: 0, fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>
                 <strong>5-Dimension Rubric:</strong>Oral Defence (15%) + Stakeholder Trade-Off Judgement (20%).<br />
                 <strong>Sample V1 → V2 Revision:</strong>Scoped out custom SSO to protect the 2-engineer reliability sprint constraint.
@@ -216,7 +216,7 @@ export default function StoriesPage() {
             The work first. The story later.
           </h2>
           <p className="pe-lead">
-            Every graduate record is backed by live programme work inside SkyLab: the Northwind SQL Lab, Harbor Desk PRD Studio, and TalentBridge.
+            Every graduate record is backed by live programme work inside SkyLab: the SkyLab SQL Practice, Operations Inbox PRD Studio, and TalentBridge.
           </p>
 
           {live.length >0 ? (

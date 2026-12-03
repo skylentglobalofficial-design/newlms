@@ -51,9 +51,9 @@ export default function HarborDeskStudio() {
   return (
     <section className="harbor-studio" aria-labelledby="harbor-studio-title">
       <p className="os-eyebrow">Case materials</p>
-      <h2 id="harbor-studio-title">Harbor Desk, weekend of {HARBOR.weekend}</h2>
+      <h2 id="harbor-studio-title">Operations Inbox, weekend of {HARBOR.weekend}</h2>
       <p className="harbor-studio__note">
-        These notes are the fictional Harbor Retail case. Filtering the log does not run a query, and the case has no revenue figure.
+        These notes are the fictional the retailer case. Filtering the log does not run a query, and the case has no revenue figure.
       </p>
       <dl className="harbor-studio__facts">
         <div>

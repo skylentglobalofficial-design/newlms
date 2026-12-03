@@ -27,17 +27,17 @@ const LAUNCH_TRACKS = [
   {
     badge: "TRACK 01 · DATA ANALYTICS",
     fee: "Workshop topic",
-    title: "Northwind SQL Margin & Cohort Live Workshop",
+    title: "Retail Sales SQL Margin & Cohort Live Workshop",
     desc: "Practise multi-table SQL joins, revenue analysis, and business reporting live in your browser.",
-    lab: "Northwind SQL Lab · Zero Setup",
+    lab: "SkyLab SQL Practice · Zero Setup",
     to: "/courses/data-analytics",
   },
   {
     badge: "TRACK 02 · PRODUCT MANAGEMENT",
     fee: "Workshop topic",
-    title: "Harbor Desk Product Scoping & PRD Triage Workshop",
+    title: "Operations Inbox Product Scoping & PRD Triage Workshop",
     desc: "Synthesise 18 store-manager interviews, frame the weekend exception bottleneck, and scope a 6-week bet for a 2-engineer squad.",
-    lab: "Harbor Desk PRD Studio",
+    lab: "Operations Inbox PRD Studio",
     to: "/courses/product-management",
   },
   {
@@ -54,14 +54,14 @@ const CASE_STORE_ITEMS = [
   {
     coins: "Live Lab",
     kind: "Case study · Data Analytics",
-    title: "Northwind Margin & Discount Leakage Case Study",
+    title: "Retail Sales Margin & Discount Leakage Case Study",
     desc: "Full SQL solution queries, cohort margin breakdown tables, and exemplar executive memo.",
     to: "/dashboard/student",
   },
   {
     coins: "Live Lab",
     kind: "Case study · Product Management",
-    title: "Harbor Desk Weekend Exception Queue PRD Case",
+    title: "Operations Inbox Weekend Exception Queue PRD Case",
     desc: "Complete 18-interview synthesis matrix, trade-off rubric, and 6-week engineering PRD.",
     to: "/dashboard/student",
   },

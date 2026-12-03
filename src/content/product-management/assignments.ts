@@ -9,9 +9,9 @@ const caseName = 'harbor-desk-case.md'
 export const PM_ASSIGNMENTS: Record<string, AssignmentBrief> = {
   l6: {
     id: 'l6',
-    title: 'Research note — Harbor Desk interviews',
+    title: 'Research note — Operations Inbox interviews',
     scenario:
-      'You are the first product person asked to look at Harbor Desk. HQ wants “Gmail for stores.” You have case notes from Priya, Arun, Meena, and Karthik, plus a weekend exception log. You do not have a prototype, a revenue file, or permission to run a lab.',
+      'You are the first product person asked to look at Operations Inbox. HQ wants “A shared inbox for stores.” You have case notes from Priya, Arun, Meena, and Karthik, plus a weekend exception log. You do not have a prototype, a revenue file, or permission to run a lab.',
     objective:
       'Write a research note that a sceptical engineer could read: who you heard, what they do today, labelled quotes, jobs, and what you still do not know.',
     caseHref,
@@ -42,7 +42,7 @@ export const PM_ASSIGNMENTS: Record<string, AssignmentBrief> = {
       {
         criterion: 'Jobs are not features',
         weight: '25%',
-        description: 'Priya’s job is not “use Harbor Desk.”',
+        description: 'Priya’s job is not “use Operations Inbox.”',
       },
       {
         criterion: 'The log is used',
@@ -72,11 +72,11 @@ export const PM_ASSIGNMENTS: Record<string, AssignmentBrief> = {
   },
   l12: {
     id: 'l12',
-    title: 'Priority memo — Harbor Desk',
+    title: 'Priority memo — Operations Inbox',
     scenario:
       'Karthik has six weeks and will not build Gmail. Arun still wants Gmail. You must send a one-page memo that chooses one bet and names what you are not building. You may use your research note.',
     objective:
-      'Recommend one Harbor Desk bet under the stated constraint. Score alternatives. State non-goals.',
+      'Recommend one Operations Inbox bet under the stated constraint. Score alternatives. State non-goals.',
     caseHref,
     caseName,
     instructions: [
@@ -100,7 +100,7 @@ export const PM_ASSIGNMENTS: Record<string, AssignmentBrief> = {
       {
         criterion: 'Opportunity ≠ solution',
         weight: '25%',
-        description: 'The opportunity is a job or pain, not “Harbor Desk.”',
+        description: 'The opportunity is a job or pain, not “Operations Inbox.”',
       },
       {
         criterion: 'Constraint is respected',
@@ -120,7 +120,7 @@ export const PM_ASSIGNMENTS: Record<string, AssignmentBrief> = {
     ],
     commonMistakes: [
       'Picking all three options as a “phase plan” so you never cut.',
-      'Using Northwind revenue to justify the bet.',
+      'Using Retail Sales revenue to justify the bet.',
       'Promising mobile offline and SLA timers in v1.',
       'Calling process-only “not product work” as if that makes it invalid.',
     ],
@@ -134,9 +134,9 @@ export const PM_ASSIGNMENTS: Record<string, AssignmentBrief> = {
   },
   l14: {
     id: 'l14',
-    title: 'Capstone — Harbor Desk product case',
+    title: 'Capstone — Operations Inbox product case',
     scenario:
-      'A hiring manager (or a sceptical engineering lead) will read this without you in the room. They have never seen Northwind. They want to know what you would build, why, and how you would know in four weeks.',
+      'A hiring manager (or a sceptical engineering lead) will read this without you in the room. They have never seen Retail Sales. They want to know what you would build, why, and how you would know in four weeks.',
     objective:
       'Produce an end-to-end product case: evidence, frame, one bet, thin spec, and a four-week check.',
     caseHref,

@@ -46,7 +46,7 @@ assert(generative?.adapterId === "prompt-lab" && generative.status === "pending_
 const certificate = bySlug("sql-certificate")
 assert(certificate?.adapterId === "sql-lab" && certificate.status === "needs_review", "SQL certificate is reviewed rather than pointed at Northwind")
 assert(certificate?.href === null, "SQL certificate has no lab route")
-assert(certificate?.learnerNote.includes("Northwind Lab belongs to Data Analytics"), "SQL certificate refuses the Data Analytics lab")
+assert(certificate?.learnerNote.includes("SkyLab SQL Practice belongs to Data Analytics"), "SQL certificate refuses the Data Analytics lab")
 
 const empty = provisionCourse({ courseSlug: "empty-course", title: "Empty", outcomes: [], tools: [], lessons: [] })
 assert(empty.status === "not_configured" && empty.href === null, "An empty syllabus is not configured")
@@ -84,7 +84,7 @@ assert(validateManifest(retail).length === 0, "Review manifest is valid")
 const brokenPublished = validateManifest({ ...analytics!, version: 2 as 1, href: "/os/labs/data-analytics/northwind" })
 assert(brokenPublished.some((error) => error.includes("version")), "A different manifest version is rejected")
 const stolen = validateManifest({ ...analytics!, courseSlug: "sql-certificate" })
-assert(stolen.some((error) => error.includes("Northwind")), "Validation rejects attaching Northwind to another course")
+assert(stolen.some((error) => error.includes("SkyLab SQL Practice")), "Validation rejects attaching Northwind to another course")
 
 const sheetAdapter: WorkspaceAdapter = {
   id: "spreadsheet-lab",

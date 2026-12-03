@@ -79,7 +79,7 @@ const CARD_FACE: Record<
     image: analyticsVisual,
     alt: "Analytics charts and notebook on a desk.",
     meta: "5 modules · 15 lessons · 1 graded capstone",
-    labBadge: "Northwind SQL Lab · 166 Rows",
+    labBadge: "SkyLab SQL Practice · 166 Rows",
     skills: ["SQL Joins & CTEs", "Spreadsheets", "Margin Audit"],
   },
   "product-management": {
@@ -90,7 +90,7 @@ const CARD_FACE: Record<
     image: productVisual,
     alt: "Product working session around a table.",
     meta: "5 modules · 15 lessons · 1 graded capstone",
-    labBadge: "Harbor Desk PRD Studio",
+    labBadge: "Operations Inbox PRD Studio",
     skills: ["PRD Scoping", "User Research", "Feature Triage"],
   },
   "data-science-ai": {
@@ -241,7 +241,7 @@ function ProgrammeCard({ row, confirmed, openDetails }: { row: Row; confirmed: b
           <span className="pgx-card__kicker">{row.kind === "professional" ? "Pro Programme" : "Skill Course"}</span>
           <strong className="pgx-card__title">{row.title}</strong>
           <span className="pgx-card__line">{row.truth.state === "live" ? row.line
-            : row.program.slug === "sql-certificate" ? "Explore the SQL outline and try the Northwind browser lab."
+            : row.program.slug === "sql-certificate" ? "Explore the SQL outline and try the SkyLab SQL practice."
             : row.truth.linked.some(course => course.authored) ? `Linked learning: ${row.truth.linked.map(course => course.title).join(" and ")}.`
             : "View the published programme outline."}</span>
           <span className="pgx-skill-tags">

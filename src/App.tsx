@@ -308,6 +308,7 @@ function AppRoutes() {
         <Route path="/institutions" element={<InstitutionsPage />} />
         <Route path="/employers" element={<EmployersPage />} />
         <Route path="/universities" element={<UniversitiesPage />} />
+        <Route path="/labs/sql-practice" element={<PublicSqlPage />} />
         <Route path="/labs/northwind" element={<PublicSqlPage />} />
         <Route path="/labs" element={<LabsPage />} />
         <Route path="/os" element={<OSPage />} />

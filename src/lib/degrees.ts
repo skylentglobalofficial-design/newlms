@@ -125,7 +125,7 @@ const STATIC_DEGREE_ENRICHMENT: Record<string, Partial<Degree>> = {
     curriculum: [
       {
         label: "Year 1 (Sem 1–2)",
-        subjects: ["Programming Foundations in Python", "Discrete Mathematics & Linear Algebra", "Relational Databases & Northwind SQL Lab", "Web Fundamentals & Git Workflows"],
+        subjects: ["Programming Foundations in Python", "Discrete Mathematics & Linear Algebra", "Relational Databases & SkyLab SQL Practice", "Web Fundamentals & Git Workflows"],
         teaching: "Classroom lectures + weekly graded SkyLab SQL & Python labs",
       },
       {
@@ -144,8 +144,8 @@ const STATIC_DEGREE_ENRICHMENT: Record<string, Partial<Degree>> = {
         teaching: "Mentored industry capstone + external architecture defense",
       },
     ],
-    tools: ["Python 3 & Pytest", "PostgreSQL & Northwind SQL", "React 18 & TypeScript", "Node.js & Express", "Grounded RAG & LLM Eval Suite"],
-    labs: ["Northwind SQL Revenue Lab", "Python ETL Pipeline Validator", "Full-Stack Idempotent Ledger Sandbox", "GenAI RAG Evaluation Studio"],
+    tools: ["Python 3 & Pytest", "PostgreSQL & Retail Sales SQL", "React 18 & TypeScript", "Node.js & Express", "Grounded RAG & LLM Eval Suite"],
+    labs: ["Retail Sales SQL Revenue Lab", "Python ETL Pipeline Validator", "Full-Stack Idempotent Ledger Sandbox", "GenAI RAG Evaluation Studio"],
     projects: ["End-to-End Transactional Ledger API", "Enterprise Grounded RAG Assistant", "Production ETL & Data Quality Suite"],
     assessments: ["University Semester Examinations (60%)", "Continuous SkyLab Lab & Capstone Defense (40%)"],
     skills: ["Full-Stack TypeScript", "SQL & PostgreSQL", "Python Automation", "System Design", "Grounded RAG"],
@@ -164,12 +164,12 @@ const STATIC_DEGREE_ENRICHMENT: Record<string, Partial<Degree>> = {
     curriculum: [
       {
         label: "Year 1 (Sem 1–2)",
-        subjects: ["Business Economics & Financial Accounting", "Spreadsheet Modelling & Data Hygiene", "Commercial SQL Analytics (Northwind 166-Row Dataset)", "Business Communication & Structured Memos"],
-        teaching: "Interactive readings + live Northwind SQL & spreadsheet labs",
+        subjects: ["Business Economics & Financial Accounting", "Spreadsheet Modelling & Data Hygiene", "Commercial SQL Analytics (Retail Sales 166-Row Dataset)", "Business Communication & Structured Memos"],
+        teaching: "Interactive readings + live Retail Sales SQL & spreadsheet labs",
       },
       {
         label: "Year 2 (Sem 3–4)",
-        subjects: ["Product Operations & Customer Discovery", "Harbor Desk Triage & PRD Specification Studio", "Marketing Analytics, Cohort Retention & Funnel Metrics", "Corporate Finance & Unit Economics"],
+        subjects: ["Product Operations & Customer Discovery", "Operations Inbox Triage & PRD Specification Studio", "Marketing Analytics, Cohort Retention & Funnel Metrics", "Corporate Finance & Unit Economics"],
         teaching: "Case-method tutorials + graded PRD & commercial review briefs",
       },
       {
@@ -178,9 +178,9 @@ const STATIC_DEGREE_ENRICHMENT: Record<string, Partial<Degree>> = {
         teaching: "Graded capstone dossier + live panel defense",
       },
     ],
-    tools: ["Northwind SQL Lab", "Spreadsheets & Cohort Models", "Harbor Desk PRD Studio", "BI Dashboards & Metrics"],
-    labs: ["Northwind Commercial Margin Lab", "Harbor Desk Weekend Triage Studio"],
-    projects: ["Northwind Q3 Commercial Review Memo", "Harbor Desk 6-Week Engineering Scope PRD"],
+    tools: ["SkyLab SQL Practice", "Spreadsheets & Cohort Models", "Operations Inbox PRD Studio", "BI Dashboards & Metrics"],
+    labs: ["Retail Sales Commercial Margin Lab", "Operations Inbox Weekend Triage Studio"],
+    projects: ["Retail Sales Q3 Commercial Review Memo", "Operations Inbox 6-Week Engineering Scope PRD"],
     assessments: ["Online Proctored Semester Exams (60%)", "Graded Case Briefs, SQL Labs & Cold Calls (40%)"],
     skills: ["Commercial SQL", "Unit Economics", "PRD Scoping", "Cohort Analysis", "Executive Memos"],
     careerRoles: ["Business Analyst", "Associate Product Manager (APM)", "Growth & Operations Analyst", "Revenue Operations Associate"],
@@ -198,8 +198,8 @@ const STATIC_DEGREE_ENRICHMENT: Record<string, Partial<Degree>> = {
     curriculum: [
       {
         label: "Semester 1",
-        subjects: ["Quantitative Decision Analysis & SQL for Leaders", "Managerial Economics & Financial Statements", "Customer Discovery & Problem Framing (Harbor Desk)", "Organisational Leadership & Executive Communication"],
-        teaching: "Live case seminars + Northwind SQL & Harbor Desk studios",
+        subjects: ["Quantitative Decision Analysis & SQL for Leaders", "Managerial Economics & Financial Statements", "Customer Discovery & Problem Framing (Operations Inbox)", "Organisational Leadership & Executive Communication"],
+        teaching: "Live case seminars + Retail Sales SQL & Operations Inbox studios",
       },
       {
         label: "Semester 2",
@@ -217,8 +217,8 @@ const STATIC_DEGREE_ENRICHMENT: Record<string, Partial<Degree>> = {
         teaching: "1-on-1 faculty mentorship + graded executive dossier",
       },
     ],
-    tools: ["Harbor Desk PRD Studio", "Northwind SQL & Cohort Analytics", "GenAI Evaluation Rubrics", "Unit Economics Models"],
-    labs: ["Harbor Desk Operations Case Studio", "Northwind Executive Revenue Audit"],
+    tools: ["Operations Inbox PRD Studio", "Retail Sales SQL & Cohort Analytics", "GenAI Evaluation Rubrics", "Unit Economics Models"],
+    labs: ["Operations Inbox Operations Case Studio", "Retail Sales Executive Revenue Audit"],
     projects: ["6-Week Engineering-Constrained PRD", "Boardroom P&L & Margin Recovery Plan"],
     assessments: ["Semester Case Examinations (50%)", "Applied PRDs, SQL Audits & Cold Call Defense (50%)"],
     skills: ["Product Strategy", "P&L & Unit Economics", "SQL Decision Analytics", "Executive Cold Call Defense", "AI Product Scoping"],

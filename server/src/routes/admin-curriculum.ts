@@ -1,4 +1,5 @@
 import crypto from "node:crypto"
+import { hasPublicCourseDescription } from "../lib/course-publication.js"
 import { Router } from "express"
 import { z } from "zod"
 import { CoursePublicationStatus, CurriculumNodeType, RoleName } from "@prisma/client"
@@ -634,6 +635,9 @@ adminCurriculumRouter.post("/courses/:courseId/publish", ...guards, async (req: 
   try {
     const course = await loadCourse(params.data.courseId)
     if (!course) return res.status(404).json({ error: "Course not found" })
+    if (optionalField<boolean>(course, "authoredInApp") && !hasPublicCourseDescription(course.desc)) {
+      return res.status(400).json({ error: "Add a course description before publishing." })
+    }
     const lectures = course.curriculum.reduce((sum, module) => sum + module.nodes.length, 0)
     if (course.curriculum.length === 0 || lectures === 0) {
       return res.status(400).json({ error: "Publish needs at least one module and one lecture" })

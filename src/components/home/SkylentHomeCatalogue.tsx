@@ -31,7 +31,7 @@ const ECOSYSTEM = [
   {
     id: "code" as const,
     title: "Labs",
-    copy: "Hands-on environments such as the Northwind SQL lab.",
+    copy: "Hands-on environments such as the Retail Sales SQL lab.",
     to: "/labs",
   },
   {
@@ -122,7 +122,7 @@ function HarborCaseSpecimen() {
     <div className="hp-cat-specimen" aria-hidden="true">
       <p className="hp-cat-specimen-file">
         <span>harbor-desk-case.md</span>
-        <span>Harbor Retail</span>
+        <span>the retailer</span>
       </p>
       <blockquote className="hp-cat-quote">
         <p>“I need someone at HQ who is actually looking before 7am.”</p>
@@ -178,7 +178,7 @@ export default function SkylentHomeCatalogue() {
             </p>
             <div className="hp-cat-feature-foot">
               <ul className="hp-cat-tags">
-                <li>Harbor Desk case</li>
+                <li>Retail Operations Case</li>
                 <li>Evidence</li>
                 <li>Specification</li>
               </ul>

@@ -25,7 +25,7 @@ const STAGES = [
   {
     id: "practice",
     title: "Practice",
-    copy: "Checks and written briefs against the Harbor Desk case.",
+    copy: "Checks and written briefs against the Retail Operations Case.",
     mark: "Exercises",
     kind: "practice",
   },
@@ -39,8 +39,8 @@ const STAGES = [
   {
     id: "capstone",
     title: "Capstone",
-    copy: "The Harbor Desk product case — a specification someone could implement.",
-    mark: "Harbor Desk",
+    copy: "The Operations Inbox product case — a specification someone could implement.",
+    mark: "Operations Inbox",
     kind: "capstone",
   },
   {
@@ -119,7 +119,7 @@ function StageGlyph({ kind }: { kind: (typeof STAGES)[number]["kind"] }) {
     return (
       <div className="hp-path-glyph is-capstone" aria-hidden="true">
         <div className="hp-path-harbor">
-          <p>Harbor Desk</p>
+          <p>Operations Inbox</p>
           <ul>
             {HARBOR_ISSUES.map((issue) => (
               <li key={issue}>{issue}</li>

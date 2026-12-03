@@ -17,7 +17,7 @@ const DEFAULT_FAQS = [
   },
   {
     q: "Can I use the lab in my browser?",
-    a: "The Northwind SQL lab runs in your browser. Check the course syllabus for its other tools and requirements.",
+    a: "The Retail Sales SQL lab runs in your browser. Check the course syllabus for its other tools and requirements.",
   },
   {
     q: "How do I get help if I am stuck on a lesson or lab?",

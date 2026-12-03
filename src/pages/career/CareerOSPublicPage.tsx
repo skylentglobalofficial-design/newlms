@@ -52,14 +52,14 @@ const CARD_META: Record<
     code: "05 · Lab Work",
     tag: "Saved Lab Work",
     previewLabel: "IN-BROWSER STUDIO SNAPSHOTS",
-    previewValue: "Saved Northwind SQL Queries · Harbor Desk Triage Notes · Pytest Logs",
+    previewValue: "Saved Retail Sales SQL Queries · Operations Inbox Triage Notes · Pytest Logs",
     svgPath: "M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 13H6v-2h6v2zm6-4H6v-2h12v2zm0-4H6V7h12v2z",
   },
   projects: {
     code: "06 · Capstone Projects",
     tag: "5-Dimension Rubric",
     previewLabel: "FACULTY-REVIEWED DELIVERABLES",
-    previewValue: "Northwind Commercial Review · Harbor Desk 6-Week PRD · V1→V2 Revision",
+    previewValue: "Retail Sales Review · Operations Inbox 6-Week PRD · V1→V2 Revision",
     svgPath: "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z",
   },
   evidence: {
@@ -183,7 +183,7 @@ export default function CareerOSPublicPage() {
               <div className="cpx-dossier-preview__top">
                 <div>
                   <span className="cpx-dossier-preview__eyebrow">Illustrative portfolio</span>
-                  <strong>Northwind Commercial Margin &amp; SQL Audit</strong>
+                  <strong>Retail Sales Commercial Margin &amp; SQL Audit</strong>
                 </div>
                 <span className="cpx-dossier-preview__badge">Illustrative artefact</span>
               </div>
@@ -204,7 +204,7 @@ export default function CareerOSPublicPage() {
               <div className="cpx-dossier-preview__rows">
                 <div>
                   <span>ATTACHED LAB EVIDENCE</span>
-                  <p>166 validated Northwind order rows · Category discount leakage SQL query · 3-point executive memo</p>
+                  <p>166 validated Retail Sales order rows · Category discount leakage SQL query · 3-point executive memo</p>
                 </div>
                 <div>
                   <span>VERIFIED SKILLS UNLOCKED</span>

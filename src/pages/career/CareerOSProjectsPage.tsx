@@ -60,11 +60,11 @@ export default function CareerOSProjectsPage() {
             <ul className="cos-keep__list">
               <li>
                 <strong>Data Analytics</strong>
-                <span>Northwind commercial review — kept from the capstone when you add it.</span>
+                <span>Retail Sales Review — kept from the capstone when you add it.</span>
               </li>
               <li>
                 <strong>Product Management</strong>
-                <span>Harbor Desk product case — kept from the product case when you add it.</span>
+                <span>Operations Inbox product case — kept from the product case when you add it.</span>
               </li>
             </ul>
             <p className="cos-keep__note">Work samples from Data Analytics and Product Management appear here when you add them from a completed project. Nothing is invented.</p>

@@ -26,7 +26,7 @@ const NOTES = [
 
 const SQL_PLACEHOLDER = [
   "SELECT category, SUM(units)",
-  "FROM northwind_sales",
+  "FROM retail_sales",
   "GROUP BY category;",
 ] as const
 
@@ -34,7 +34,7 @@ const NUMERIC = new Set(["units", "unit_price", "discount_pct", "cost_per_unit"]
 const DATE = new Set(["order_date"])
 
 const SALES = DATA_ANALYTICS_DATASETS.find((item) => item.filename === "northwind_sales.csv")
-const TABLE = "northwind_sales"
+const TABLE = "retail_sales"
 const COLUMNS = (SALES?.columns ?? []).map((column) => ({
   name: column.name,
   type: DATE.has(column.name) ? "date" : NUMERIC.has(column.name) ? "number" : "text",
@@ -117,7 +117,7 @@ export default function SkylentHomeLabs() {
         <article className="hp-lab-board" aria-labelledby="home-labs-board-title">
           <header className="hp-lab-board-head">
             <div>
-              <p className="hp-lab-board-kicker">Northwind SQL Lab</p>
+              <p className="hp-lab-board-kicker">SkyLab SQL Practice</p>
               <h3 id="home-labs-board-title">Write a query against this dataset.</h3>
               <p>Read-only SELECT on <code>{TABLE}</code>. Opened from Data Analytics — not a separate catalogue.</p>
             </div>
@@ -208,7 +208,7 @@ export default function SkylentHomeLabs() {
                     </li>
                   ))}
                 </ul>
-                <p className="hp-lab-read-foot">The same three fields used in the Northwind commercial review.</p>
+                <p className="hp-lab-read-foot">The same three fields used in the Retail Sales Review.</p>
               </section>
             </div>
           </div>

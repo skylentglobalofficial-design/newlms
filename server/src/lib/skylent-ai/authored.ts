@@ -17,16 +17,16 @@ export const NORTHWIND_FACTS = {
   sql: "SELECT ROUND(SUM(units * unit_price * (1.0 - discount_pct / 100.0)), 0) AS net_revenue\nFROM sales\nWHERE units > 0 AND unit_price > 0 AND returned = 'no';",
 } as const
 
-/** Compact Harbor Desk facts — not the full case file. Do not invent beyond these. */
+/** Compact Operations Inbox facts — not the full case file. Do not invent beyond these. */
 export const HARBOR_FACTS = {
   filename: "harbor-desk-case.md",
-  company: "Harbor Retail",
+  company: "the retailer",
   stores: 12,
   interviews: 4,
   weekendExceptions: 9,
   unlogged: 3,
   constraint: "2 engineers, 6 weeks, no warehouse system, no ERP replacement",
-  note: "Fictional Harbor Retail operations case. Not a sales extract. Do not invent interviews, users, or statistics.",
+  note: "Fictional retail operations case. Not a sales extract. Do not invent interviews, users, or statistics.",
 } as const
 
 export const AI_EXCERPT_LIMIT = 4500
@@ -53,7 +53,7 @@ export const DA_AI_META: AuthoredMeta[] = [
     objective: "Distinguish descriptive work from speculation and compute defensible net revenue from a dirty sales extract.",
     whyItMatters: "If you cannot say what was measured, you cannot brief a decision-maker.",
     concepts: ["descriptive vs diagnostic vs forecast", "net revenue formula", "valid-row rule", "quality issues"],
-    practicalOutput: "Formula, valid-row rule, and a one-sentence Northwind total with the rule stated.",
+    practicalOutput: "Formula, valid-row rule, and a one-sentence Retail Sales total with the rule stated.",
     assessment: "Knowledge check in the lesson; foundations quiz on l3.",
   },
   {
@@ -63,7 +63,7 @@ export const DA_AI_META: AuthoredMeta[] = [
     kind: "notes",
     objective: "Rewrite a vague ask into metric, window, segment, and limitation.",
     whyItMatters: "Dashboards fail when the question does not fit the columns.",
-    concepts: ["question template", "what Northwind can and cannot answer"],
+    concepts: ["question template", "what Retail Sales can and cannot answer"],
     practicalOutput: "Four rewritten requests, including one refusal.",
     assessment: "Knowledge check; l3 quiz.",
   },
@@ -72,7 +72,7 @@ export const DA_AI_META: AuthoredMeta[] = [
     moduleId: "m1",
     title: "Foundations check",
     kind: "quiz",
-    objective: "Prove you can choose a measurable question and the Northwind revenue formula.",
+    objective: "Prove you can choose a measurable question and the Retail Sales revenue formula.",
     whyItMatters: "Later briefs assume this vocabulary.",
     concepts: ["scenario questions on lessons 1–2"],
     practicalOutput: "Quiz attempt (all five correct).",
@@ -103,7 +103,7 @@ export const DA_AI_META: AuthoredMeta[] = [
   {
     id: "l6",
     moduleId: "m2",
-    title: "Spreadsheet analysis — Northwind Q1–Q2",
+    title: "Spreadsheet analysis — Retail Sales Q1–Q2",
     kind: "assignment",
     objective: "Clean the sales extract and answer three commercial questions in a spreadsheet.",
     whyItMatters: "This is the first work sample: cleaning log + tables + recommendations.",
@@ -169,7 +169,7 @@ export const DA_AI_META: AuthoredMeta[] = [
   {
     id: "l12",
     moduleId: "m4",
-    title: "Dashboard — one question Northwind can act on",
+    title: "Dashboard — one question the retailer can act on",
     kind: "assignment",
     objective: "Submit a one-screen dashboard with insight box and visible cleaning rules.",
     whyItMatters: "Portfolio screenshot a hiring manager can read without a walkthrough.",
@@ -180,7 +180,7 @@ export const DA_AI_META: AuthoredMeta[] = [
   {
     id: "l13",
     moduleId: "m5",
-    title: "SQL analysis — Northwind sales",
+    title: "SQL analysis — retail sales",
     kind: "assignment",
     objective: "Answer four sales questions with re-runnable SQL and commercial interpretation.",
     whyItMatters: "Reproducible queries are the analyst artifact, not a pivot screenshot.",
@@ -191,7 +191,7 @@ export const DA_AI_META: AuthoredMeta[] = [
   {
     id: "l14",
     moduleId: "m5",
-    title: "Capstone — Northwind commercial review",
+    title: "Capstone — Retail Sales Review",
     kind: "assignment",
     objective: "Produce an end-to-end memo a hiring manager could read: clean, analyse, visualise, recommend.",
     whyItMatters: "Progress percent is not competence. This memo is the work sample.",
@@ -221,7 +221,7 @@ export const DA_DATASETS: Array<{
   {
     filename: "northwind_sales.csv",
     rows: 180,
-    notes: "Jan–Jun 2026 Northwind Retail sales extract.",
+    notes: "Jan–Jun 2026 the retailer sales extract.",
     usedIn: ["l1", "l2", "l4", "l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12", "l13", "l14", "l15"],
   },
   {
@@ -264,19 +264,19 @@ export function compactLessonExcerpt(body: string): string {
 
 export const PM_AI_META: AuthoredMeta[] = [
   { id: "l1", moduleId: "m1", title: "What product management is for", kind: "notes", objective: "Separate product work from delivery theatre: name the decision a PM is paid to make.", whyItMatters: "If you cannot say whose problem you are choosing, you will ship activity instead of a product.", concepts: ["problem vs solution", "outcome vs output"], practicalOutput: "One sentence: the decision this course trains, and one thing it does not claim.", assessment: "Knowledge check; l3 quiz." },
-  { id: "l2", moduleId: "m1", title: "Problems, users, and outcomes", kind: "notes", objective: "Rewrite a vague request into user, job, outcome, and constraint using Harbor Desk.", whyItMatters: "Teams argue about features when they have not agreed who is struggling.", concepts: ["user", "job-to-be-done", "outcome", "constraint"], practicalOutput: "Four rewritten asks, including one refusal.", assessment: "Knowledge check; l3 quiz." },
+  { id: "l2", moduleId: "m1", title: "Problems, users, and outcomes", kind: "notes", objective: "Rewrite a vague request into user, job, outcome, and constraint using Operations Inbox.", whyItMatters: "Teams argue about features when they have not agreed who is struggling.", concepts: ["user", "job-to-be-done", "outcome", "constraint"], practicalOutput: "Four rewritten asks, including one refusal.", assessment: "Knowledge check; l3 quiz." },
   { id: "l3", moduleId: "m1", title: "Product thinking check", kind: "quiz", objective: "Prove you can tell a problem from a solution and an outcome from an output.", whyItMatters: "Later briefs assume this vocabulary.", concepts: ["scenario questions"], practicalOutput: "Quiz attempt (all five correct).", assessment: "5 MCQs." },
   { id: "l4", moduleId: "m2", title: "Talking to users without leading them", kind: "notes", objective: "Turn a leading question into a past-behaviour question and extract a usable quote.", whyItMatters: "Past behaviour is evidence. Hypothetical product love is not.", concepts: ["past behaviour", "leading questions"], practicalOutput: "Two rewritten questions and one labelled quote.", assessment: "Assignment l6." },
-  { id: "l5", moduleId: "m2", title: "Evidence, not opinions", kind: "notes", objective: "Sort Harbor Desk notes into observation, inference, and opinion.", whyItMatters: "A backlog of opinions is not discovery.", concepts: ["observation", "inference", "opinion", "gap"], practicalOutput: "A three-column sort and one explicit gap.", assessment: "Assignment l6." },
-  { id: "l6", moduleId: "m2", title: "Research note — Harbor Desk interviews", kind: "assignment", objective: "Write a research note: who you heard, jobs, quotes, unknowns.", whyItMatters: "Evidence before a recommendation.", concepts: ["interview synthesis"], practicalOutput: "Research note.", assessment: "Rubric. No faculty grading." },
-  { id: "l7", moduleId: "m3", title: "Problem statements that can be tested", kind: "notes", objective: "Write a problem statement with user, context, pain, and a next-month check.", whyItMatters: "Unfalsifiable slogans cannot guide a bet.", concepts: ["testable problem"], practicalOutput: "One Harbor Desk problem statement.", assessment: "l9 quiz." },
+  { id: "l5", moduleId: "m2", title: "Evidence, not opinions", kind: "notes", objective: "Sort Operations Inbox notes into observation, inference, and opinion.", whyItMatters: "A backlog of opinions is not discovery.", concepts: ["observation", "inference", "opinion", "gap"], practicalOutput: "A three-column sort and one explicit gap.", assessment: "Assignment l6." },
+  { id: "l6", moduleId: "m2", title: "Research note — Operations Inbox interviews", kind: "assignment", objective: "Write a research note: who you heard, jobs, quotes, unknowns.", whyItMatters: "Evidence before a recommendation.", concepts: ["interview synthesis"], practicalOutput: "Research note.", assessment: "Rubric. No faculty grading." },
+  { id: "l7", moduleId: "m3", title: "Problem statements that can be tested", kind: "notes", objective: "Write a problem statement with user, context, pain, and a next-month check.", whyItMatters: "Unfalsifiable slogans cannot guide a bet.", concepts: ["testable problem"], practicalOutput: "One Operations Inbox problem statement.", assessment: "l9 quiz." },
   { id: "l8", moduleId: "m3", title: "Jobs, constraints, and non-goals", kind: "notes", objective: "Name the job, the hard constraint, and three non-goals.", whyItMatters: "Without non-goals every adjacent request becomes the product.", concepts: ["job story", "constraint", "non-goal"], practicalOutput: "Job + constraint + three non-goals.", assessment: "l9 quiz." },
   { id: "l9", moduleId: "m3", title: "Framing check", kind: "quiz", objective: "Prove you can reject a solution-shaped brief.", whyItMatters: "The priority memo assumes you can hold the frame.", concepts: ["framing"], practicalOutput: "Quiz attempt.", assessment: "5 MCQs." },
-  { id: "l10", moduleId: "m4", title: "Opportunity versus solution", kind: "notes", objective: "Split Harbor Desk into opportunity and solution, plus two alternatives.", whyItMatters: "An inbox is one bet, not the job.", concepts: ["opportunity", "solution"], practicalOutput: "One opportunity, Harbor Desk, two alternatives.", assessment: "Assignment l12." },
+  { id: "l10", moduleId: "m4", title: "Opportunity versus solution", kind: "notes", objective: "Split Operations Inbox into opportunity and solution, plus two alternatives.", whyItMatters: "An inbox is one bet, not the job.", concepts: ["opportunity", "solution"], practicalOutput: "One opportunity, Operations Inbox, two alternatives.", assessment: "Assignment l12." },
   { id: "l11", moduleId: "m4", title: "Choosing one bet", kind: "notes", objective: "Score three options against reach, evidence, and effort, then cut.", whyItMatters: "Two engineers and six weeks cannot build an ERP.", concepts: ["reach", "effort", "kill criteria"], practicalOutput: "Score table and one-sentence bet.", assessment: "Assignment l12." },
-  { id: "l12", moduleId: "m4", title: "Priority memo — Harbor Desk", kind: "assignment", objective: "Recommend one bet under the stated constraint.", whyItMatters: "A decision, not a feature list.", concepts: ["prioritisation"], practicalOutput: "One-page memo.", assessment: "Rubric." },
+  { id: "l12", moduleId: "m4", title: "Priority memo — Operations Inbox", kind: "assignment", objective: "Recommend one bet under the stated constraint.", whyItMatters: "A decision, not a feature list.", concepts: ["prioritisation"], practicalOutput: "One-page memo.", assessment: "Rubric." },
   { id: "l13", moduleId: "m5", title: "Writing a specification someone can build", kind: "notes", objective: "Write a thin spec: trigger, happy path, one edge, out of scope.", whyItMatters: "Ambiguity becomes whatever engineering invents on Thursday.", concepts: ["spec", "acceptance"], practicalOutput: "One-screen spec.", assessment: "Capstone l14." },
-  { id: "l14", moduleId: "m5", title: "Capstone — Harbor Desk product case", kind: "assignment", objective: "Produce an end-to-end product case.", whyItMatters: "Progress percent is not competence.", concepts: ["product case"], practicalOutput: "Product-case memo.", assessment: "Capstone rubric." },
+  { id: "l14", moduleId: "m5", title: "Capstone — Operations Inbox product case", kind: "assignment", objective: "Produce an end-to-end product case.", whyItMatters: "Progress percent is not competence.", concepts: ["product case"], practicalOutput: "Product-case memo.", assessment: "Capstone rubric." },
   { id: "l15", moduleId: "m5", title: "Final check", kind: "quiz", objective: "Check judgement on evidence, framing, scope, and honesty.", whyItMatters: "The last quiz should not be trivia.", concepts: ["scenario questions"], practicalOutput: "Quiz attempt.", assessment: "5 MCQs." },
 ]
 
@@ -323,7 +323,7 @@ export function buildLessonAiContext(input: {
           notes: item.notes,
         }))
       : isPm
-        ? [{ filename: "harbor-desk-case.md", rows: 9, notes: "Fictional Harbor Retail operations case. Not a sales extract." }]
+        ? [{ filename: "harbor-desk-case.md", rows: 9, notes: "Fictional retail operations case. Not a sales extract." }]
         : [],
     northwind: isDa
       ? {
@@ -350,7 +350,7 @@ export function buildLessonAiContext(input: {
           note: HARBOR_FACTS.note,
         }
       : null,
-    caseLabel: isDa ? "Northwind dataset" : isPm ? "Harbor Desk case" : null,
+    caseLabel: isDa ? "Retail Sales dataset" : isPm ? "Retail Operations Case" : null,
     excerpt,
   }
 }

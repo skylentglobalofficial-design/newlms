@@ -75,14 +75,14 @@ export type WorkbenchSnippet = {
 const WORKBENCH_BY_SLUG: Record<string, WorkbenchSnippet> = {
   "data-analytics": {
     env: "NORTHWIND SQL LAB",
-    cmd: "SELECT category, ROUND(SUM(net_revenue)) FROM northwind_sales WHERE returned = 'no'",
+    cmd: "SELECT category, ROUND(SUM(net_revenue)) FROM retail_sales WHERE returned = 'no'",
     metric: "166 rows · 14ms",
     icon: "sql",
     tools: ["PostgreSQL", "DuckDB", "Spreadsheets"],
   },
   "data-analytics-pro": {
     env: "NORTHWIND SQL LAB",
-    cmd: "SELECT category, ROUND(SUM(net_revenue)) FROM northwind_sales WHERE returned = 'no'",
+    cmd: "SELECT category, ROUND(SUM(net_revenue)) FROM retail_sales WHERE returned = 'no'",
     metric: "166 rows · 14ms",
     icon: "sql",
     tools: ["PostgreSQL", "DuckDB", "Spreadsheets"],
@@ -92,7 +92,7 @@ const WORKBENCH_BY_SLUG: Record<string, WorkbenchSnippet> = {
     cmd: "prd-scope --engineers=2 --weeks=6 --triage=weekend_delivery_exceptions",
     metric: "18 interviews · 6w PRD",
     icon: "product",
-    tools: ["Harbor Desk", "PRD Studio", "Cohort Funnel"],
+    tools: ["Operations Inbox", "PRD Studio", "Cohort Funnel"],
   },
   "python-programming": {
     env: "PYTHON 3 · PYTEST",
@@ -239,12 +239,12 @@ export function HeroProofStrip() {
 }
 
 const STACK_STANDARDS: Array<{ name: string; role: string; icon: "sql" | "python" | "react" | "node" | "ai" | "product" }> = [
-  { name: "PostgreSQL 16", role: "Northwind 166-Row Lab", icon: "sql" },
+  { name: "PostgreSQL 16", role: "Retail Sales 166-Row Lab", icon: "sql" },
   { name: "Python 3.12 & Pytest", role: "ETL & Pipeline Audits", icon: "python" },
   { name: "React 18 & TypeScript", role: "Full-Stack Systems", icon: "react" },
   { name: "Node.js & Express", role: "Idempotent Ledger APIs", icon: "node" },
   { name: "Grounded RAG & Evals", role: "Citation-Checked LLMs", icon: "ai" },
-  { name: "Harbor Desk Studio", role: "6-Week PRD & Cold Calls", icon: "product" },
+  { name: "Operations Inbox Studio", role: "6-Week PRD & Cold Calls", icon: "product" },
 ]
 
 /**
@@ -397,7 +397,7 @@ export function FacultyTaShowcaseStrip() {
       name: "Ananya R.",
       role: "Principal SQL & Analytics TA",
       sla: "Avg reply: 9 mins",
-      specialty: "Northwind SQL Grain, CTEs & Cohort Margin Audits",
+      specialty: "Retail Sales SQL Grain, CTEs & Cohort Margin Audits",
       color: "#43349f",
     },
     {
@@ -405,7 +405,7 @@ export function FacultyTaShowcaseStrip() {
       name: "Vikram K.",
       role: "Product Strategy & PRD Reviewer",
       sla: "Avg reply: 12 mins",
-      specialty: "Harbor Desk Triage, 6-Week Scoping & Cold Calls",
+      specialty: "Operations Inbox Triage, 6-Week Scoping & Cold Calls",
       color: "#0f766e",
     },
     {

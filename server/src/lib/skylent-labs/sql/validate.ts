@@ -5,12 +5,14 @@ import {
   MAX_SQL_QUERY_CHARS,
   MAX_SQL_RESULT_ROWS,
   NORTHWIND_SQL_TABLE,
+  RETAIL_SALES_TABLE,
   UNSUPPORTED_SQL_MESSAGE,
 } from "./limits.js"
 import { NorthwindSqlError } from "./errors.js"
 
 const { Parser } = SqlParser
 const parser = new Parser()
+const SALES_TABLES = new Set([RETAIL_SALES_TABLE, NORTHWIND_SQL_TABLE])
 const PARSER_OPT = { database: "Sqlite" as const }
 
 const FORBIDDEN_LEADING = new Set([
@@ -254,56 +256,56 @@ function walk(node: unknown, ctx: { selectCount: number }): void {
   const type = typeof row.type === "string" ? row.type.toLowerCase() : ""
 
   if (type && FORBIDDEN_NODE_TYPES.has(type)) {
-    throw new NorthwindSqlError("unsupported", "That statement is not allowed in Northwind SQL.")
+    throw new NorthwindSqlError("unsupported", "That statement is not allowed in Retail Sales SQL.")
   }
 
   if (type === "select") {
     ctx.selectCount += 1
     if (row.with != null) {
-      throw new NorthwindSqlError("unsupported", "WITH queries are not available in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "WITH queries are not available in Retail Sales SQL.")
     }
     if (typeof row.set_op === "string" && row.set_op) {
-      throw new NorthwindSqlError("unsupported", "UNION and set operators are not available in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "UNION and set operators are not available in Retail Sales SQL.")
     }
     if (row._next) {
-      throw new NorthwindSqlError("unsupported", "UNION and set operators are not available in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "UNION and set operators are not available in Retail Sales SQL.")
     }
     if (row.window) {
-      throw new NorthwindSqlError("unsupported", "Window functions are not available in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "Window functions are not available in Retail Sales SQL.")
     }
     if (row.for_update) {
       throw new NorthwindSqlError("unsupported", UNSUPPORTED_SQL_MESSAGE)
     }
     if (row.into) {
-      throw new NorthwindSqlError("unsupported", "That statement is not allowed in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "That statement is not allowed in Retail Sales SQL.")
     }
 
     const from = row.from
     if (from == null) {
-      throw new NorthwindSqlError("unsupported", "Northwind SQL queries must SELECT FROM northwind_sales.")
+      throw new NorthwindSqlError("unsupported", "Retail Sales SQL queries must SELECT FROM retail_sales.")
     }
     const fromList = Array.isArray(from) ? from : [from]
     if (fromList.length !== 1) {
-      throw new NorthwindSqlError("unsupported", "Joins are not available in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "Joins are not available in Retail Sales SQL.")
     }
     const fromRow = asRecord(fromList[0])
     if (!fromRow) {
       throw new NorthwindSqlError("unsupported", UNSUPPORTED_SQL_MESSAGE)
     }
     if (fromRow.join || fromRow.type === "dual") {
-      throw new NorthwindSqlError("unsupported", "Joins are not available in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "Joins are not available in Retail Sales SQL.")
     }
     if (fromRow.db) {
-      throw new NorthwindSqlError("unsupported", "This lab only queries northwind_sales.")
+      throw new NorthwindSqlError("unsupported", "This lab only queries retail_sales.")
     }
     const table = tableName(fromRow)
     const derived = asRecord(fromRow.expr)?.ast
     if (table) {
-      if (table.toLowerCase() !== NORTHWIND_SQL_TABLE) {
-        throw new NorthwindSqlError("unsupported", "This lab only queries northwind_sales.")
+      if (!SALES_TABLES.has(table.toLowerCase())) {
+        throw new NorthwindSqlError("unsupported", "This lab only queries retail_sales.")
       }
     } else if (!derived) {
-      throw new NorthwindSqlError("unsupported", "Northwind SQL queries must SELECT FROM northwind_sales.")
+      throw new NorthwindSqlError("unsupported", "Retail Sales SQL queries must SELECT FROM retail_sales.")
     }
 
     const limits = collectLimitValues(row.limit)
@@ -317,19 +319,19 @@ function walk(node: unknown, ctx: { selectCount: number }): void {
     const upper = name.toUpperCase()
     const lower = name.toLowerCase()
     if (name.includes(".") || name.includes("::")) {
-      throw new NorthwindSqlError("unsupported", "That function is not available in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "That function is not available in Retail Sales SQL.")
     }
     const allowed = type === "aggr_func" ? ALLOWED_AGGR.has(upper) : ALLOWED_FUNCS.has(lower) || ALLOWED_AGGR.has(upper)
     if (!allowed) {
-      throw new NorthwindSqlError("unsupported", "That function is not available in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "That function is not available in Retail Sales SQL.")
     }
     if (row.over != null) {
-      throw new NorthwindSqlError("unsupported", "Window functions are not available in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "Window functions are not available in Retail Sales SQL.")
     }
   }
 
   if (type === "cast" && !isAllowedCast(row)) {
-    throw new NorthwindSqlError("unsupported", "That type conversion is not available in Northwind SQL.")
+    throw new NorthwindSqlError("unsupported", "That type conversion is not available in Retail Sales SQL.")
   }
 
   if (typeof row.operator === "string") {
@@ -342,20 +344,20 @@ function walk(node: unknown, ctx: { selectCount: number }): void {
 
   if (typeof row.table === "string" && row.table) {
     const table = tableName(row)
-    if (table && table.toLowerCase() !== NORTHWIND_SQL_TABLE) {
+    if (table && !SALES_TABLES.has(table.toLowerCase())) {
       const looksPhysical =
         table.toLowerCase().startsWith("sqlite_") ||
         table.includes(".") ||
         table.includes("/") ||
         table.includes("\\")
       if (looksPhysical) {
-        throw new NorthwindSqlError("unsupported", "This lab only queries northwind_sales.")
+        throw new NorthwindSqlError("unsupported", "This lab only queries retail_sales.")
       }
     }
   }
 
   if (typeof row.db === "string" && row.db) {
-    throw new NorthwindSqlError("unsupported", "This lab only queries northwind_sales.")
+    throw new NorthwindSqlError("unsupported", "This lab only queries retail_sales.")
   }
 
   for (const [key, value] of Object.entries(row)) {
@@ -391,11 +393,11 @@ function assertOnlyNorthwindTables(node: unknown): void {
 
   visit(node)
   if (!tables.length) {
-    throw new NorthwindSqlError("unsupported", "Northwind SQL queries must SELECT FROM northwind_sales.")
+    throw new NorthwindSqlError("unsupported", "Retail Sales SQL queries must SELECT FROM retail_sales.")
   }
   for (const table of tables) {
-    if (table !== NORTHWIND_SQL_TABLE) {
-      throw new NorthwindSqlError("unsupported", "This lab only queries northwind_sales.")
+    if (!SALES_TABLES.has(table)) {
+      throw new NorthwindSqlError("unsupported", "This lab only queries retail_sales.")
     }
   }
 }
@@ -418,7 +420,7 @@ export function validateNorthwindSql(input: string): string {
   }
   if (keyword !== "SELECT") {
     if (FORBIDDEN_LEADING.has(keyword)) {
-      throw new NorthwindSqlError("unsupported", "That statement is not allowed in Northwind SQL.")
+      throw new NorthwindSqlError("unsupported", "That statement is not allowed in Retail Sales SQL.")
     }
     throw new NorthwindSqlError("unsupported", UNSUPPORTED_SQL_MESSAGE)
   }
@@ -439,7 +441,7 @@ export function validateNorthwindSql(input: string): string {
 
   const root = asRecord(ast)
   if (!root || root.type !== "select") {
-    throw new NorthwindSqlError("unsupported", "That statement is not allowed in Northwind SQL.")
+    throw new NorthwindSqlError("unsupported", "That statement is not allowed in Retail Sales SQL.")
   }
 
   const ctx = { selectCount: 0 }
