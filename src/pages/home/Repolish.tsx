@@ -24,7 +24,8 @@ import { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
 import { courseFacts } from "./course-facts"
 import { useWalkthrough } from "./useWalkthrough"
 import photoClass from "@/assets/site/home/hero-classroom-960.webp"
-import photoStudySmall from "@/assets/site/home/learn-together-480.webp"
+import analysisSmall from "@/assets/site/home/hero-analysis-480.webp"
+import analysisPhoto from "@/assets/site/home/program-analytics-800.webp"
 import photoCampusPg from "@/assets/site/home/degree-management-960.webp"
 import { STATUS_NOT_CONFIRMED } from "../../components/programme/CatalogueNotice"
 
@@ -64,18 +65,18 @@ export function HomeHero() {
             {HERO_H1_L1} <span>{HERO_H1_L2}</span>
           </h1>
           <p className="hx-product-hero__lead">
-            Learn a subject by working through it. Write your first SQL analysis, or turn a customer problem into a product brief.
+            Build a project you can bring to an interview. Learn the tools, practise making decisions and show how you reached your answer.
           </p>
           <div className="hx-product-hero__actions">
-            <a className="sk-btn sk-btn-primary" href="#programmes">Explore courses <ArrowRight /></a>
-            <Link className="hx-product-hero__college" to="/institutions">For colleges <ArrowRight /></Link>
+            <a className="sk-btn sk-btn-primary" href="#programmes">Explore programmes <ArrowRight /></a>
+            <Link className="hx-product-hero__secondary" to="/education">Explore degrees <ArrowRight /></Link>
           </div>
         </div>
 
         <figure className="hx-study-photo">
-          <img src={photoCampusPg} srcSet={`${photoStudySmall} 480w, ${photoCampusPg} 960w`}
-            sizes="(max-width: 800px) 94vw, 48vw" width={960} height={640}
-            fetchPriority="high" alt="Two learners discussing their notes together outdoors" />
+          <img src={analysisPhoto} srcSet={`${analysisSmall} 480w, ${analysisPhoto} 800w`}
+            sizes="(max-width: 800px) 92vw, (max-width: 1280px) 48vw, 620px" width={800} height={530}
+            fetchPriority="high" alt="A learner comparing printed charts and writing notes beside a laptop" />
           <figcaption>
             <span>Inside a Data Analytics lesson</span>
             <strong>Which products sold best after returns?</strong>
@@ -693,15 +694,20 @@ export function HomeProgrammes({ rows, loading, confirmed, onRetry }: {
   onRetry: () => void
 }) {
   const openRows = rows.filter(row => row.open)
+  const [page, setPage] = useState(0)
+  const pageSize = 2
+  const pages = Math.ceil(rows.length / pageSize)
+  const current = Math.min(page, Math.max(0, pages - 1))
+  const visible = rows.slice(current * pageSize, (current + 1) * pageSize)
   return (
     <section id="programmes" className="hx-programmes" aria-labelledby="hx-programmes-title">
       <div className="sky-container">
         <div className="hx-head">
           <div>
-            <h2 id="hx-programmes-title" className="hx-h2">Choose what you want to build</h2>
-            {confirmed && <p className="hx-programmes__lead">{openRows.length} open for enrolment</p>}
+            <h2 id="hx-programmes-title" className="hx-h2">What will you build?</h2>
+            {confirmed && <p className="hx-programmes__lead">{rows.length} listed · {openRows.length} open for enrolment</p>}
           </div>
-          <Link className="hx-more" to="/courses">Browse all courses</Link>
+          <Link className="hx-more" to="/courses">Browse all programmes</Link>
         </div>
         {loading ? <p role="status">Checking the catalogue…</p> : (
           <>
@@ -710,9 +716,9 @@ export function HomeProgrammes({ rows, loading, confirmed, onRetry }: {
                 <strong>{STATUS_NOT_CONFIRMED}.</strong> {AVAILABILITY_UNKNOWN} <button type="button" onClick={onRetry}>Try again</button>
               </p>
             )}
-            {confirmed && openRows.length === 0 && <p>Explore the course outlines while enrolment is closed.</p>}
+            {confirmed && !rows.length && <p>New programmes will appear here when published.</p>}
             <ul className="hx-focus" aria-label="Featured courses">
-              {(confirmed ? openRows : rows).slice(0, 2).map(row => {
+              {visible.map(row => {
                 const state = publicCatalogueState(confirmed, row.open)
                 const artefact = authoredProgrammeContent(row.slug)?.artefact
                 return (
@@ -731,6 +737,13 @@ export function HomeProgrammes({ rows, loading, confirmed, onRetry }: {
                 )
               })}
             </ul>
+            {pages > 1 && (
+              <div className="hx-page-controls" aria-label="Programme pages" role="group">
+                <button type="button" onClick={() => setPage(current - 1)} disabled={current === 0} aria-label="Previous programmes">←</button>
+                <span aria-live="polite">Page {current + 1} of {pages}</span>
+                <button type="button" onClick={() => setPage(current + 1)} disabled={current + 1 >= pages} aria-label="Next programmes">→</button>
+              </div>
+            )}
           </>
         )}
       </div>
@@ -746,22 +759,24 @@ const DEGREE_DOORS = [
 ] as const
 
 export function HomeDegrees() {
-  const { degrees } = useDegreeCatalogue()
+  const { degrees, settled, unavailable, reload } = useDegreeCatalogue()
   return (
     <section id="degrees" className="hx-degrees" aria-labelledby="hx-degrees-title">
       <div className="sky-container">
         <Reveal className="hx-head" stagger>
           <div data-reveal-group>
-            <p className="hx-eyebrow hx-eyebrow--dark">University &amp; Institutional Pathways</p>
+            <p className="hx-eyebrow hx-eyebrow--dark">Degree pathways</p>
             <h2 id="hx-degrees-title" className="hx-h2">
-              Undergraduate and postgraduate pathways
+              Plan your next degree.
             </h2>
           </div>
-          <p className="hx-head__aside">Academic curriculum tracks built for university articulation and autonomous campus integration. Partner institutions confer the degree while Skylent powers the applied lab and TalentBridge stack.</p>
+          <p className="hx-head__aside">Explore undergraduate and postgraduate options. Check each listing for its institution, study mode and admissions information.</p>
         </Reveal>
+        {!settled && <p role="status">Checking degree listings…</p>}
+        {settled && unavailable && <p role="status">Degree availability could not be confirmed. <button type="button" onClick={reload}>Try again</button></p>}
         <ul className="hx-doors">
           {DEGREE_DOORS.map((door) => {
-            const items = degrees.filter((degree) => degree.level === door.level)
+            const items = settled && !unavailable ? degrees.filter((degree) => degree.level === door.level) : []
             const areas = [...new Set(items.map((degree) => degree.discipline))]
             const modes = [...new Set(items.map((degree) => deliveryModeLabel(degree.deliveryMode)))]
             const plannedOnly = items.every((degree) => degree.sample)
@@ -770,7 +785,7 @@ export function HomeDegrees() {
                 <Link to={`/education?level=${door.param}`} className="hx-door">
                   <span className="hx-door__media">
                     <img src={door.img} alt={door.alt} width={door.width} height={door.height} loading="lazy" decoding="async" />
-                    <span className="hx-door__tag">{plannedOnly ? "Institutional Pathway · Register Interest" : "Includes a published degree"}</span>
+                    <span className="hx-door__tag">{!items.length ? "Explore pathway" : plannedOnly ? "Planned study areas" : "Published degree listings"}</span>
                   </span>
                   <span className="hx-door__body">
                     <span className="hx-door__title">
@@ -780,7 +795,7 @@ export function HomeDegrees() {
                     <span className="hx-door__rows">
                       {areas.length ? (
                         <span className="hx-door__row">
-                          <span className="hx-door__k">Planned areas</span>
+                          <span className="hx-door__k">{plannedOnly ? "Planned areas" : "Study areas"}</span>
                           <span>{areas.join(", ")}</span>
                         </span>
                       ) : null}
@@ -796,7 +811,7 @@ export function HomeDegrees() {
                       ) : null}
                     </span>
                     <span className="hx-door__go">
-                      {plannedOnly ? `See planned ${door.name.toLowerCase()} areas` : `Explore ${door.name.toLowerCase()} degrees`}
+                      {`Explore ${door.name.toLowerCase()} degrees`}
                       <ArrowRight />
                     </span>
                   </span>
