@@ -24,7 +24,7 @@
 .hx-page .hx-product-hero h1 {
   margin: 0;
   color: var(--home-paper);
-  font-size: clamp(2.75rem, 5.2vw, 5.25rem);
+  font-size: clamp(2.45rem, 4.5vw, 4.75rem);
   line-height: 1.03;
   letter-spacing: -.06em;
 }
@@ -131,17 +131,18 @@
 .hx-case-sheet summary { cursor: pointer; padding-block: 10px; font-weight: 650; color: var(--home-purple); }
 .hx-coursework .hx-case-sheet { padding: clamp(18px, 3vw, 38px); }
 
-.hx-page--home :is(.hx-product-hero h1, .hx-h2, .hx-editorial h2, .hx-coursework h2, .hx-campus h2) {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 400;
-  letter-spacing: -.045em;
+/* Scope the editorial type to the home against the global important type reset. */
+.hx-page--home :is(.hx-product-hero h1, .hx-product-hero h1 span, .hx-h2, .hx-editorial h2, .hx-coursework h2, .hx-campus h2) {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -.045em !important;
 }
 .hx-page--home :is(.hx-product-hero, .hx-campus) .sk-btn-primary {
-  background: var(--home-lavender);
-  color: var(--home-plum);
+  background: var(--home-lavender) !important;
+  color: var(--home-plum) !important;
   border-color: transparent;
 }
-.hx-page--home :is(.hx-product-hero, .hx-campus) .sk-btn-primary:hover { background: #f1defe; }
+.hx-page--home :is(.hx-product-hero, .hx-campus) .sk-btn-primary:hover { background: #f1defe !important; }
 .hx-page--home .hx-product-hero__secondary { color: var(--home-lavender); }
 .hx-page--home :is(.hx-product-hero, .hx-campus) :focus-visible { outline: 3px solid var(--home-lavender); outline-offset: 3px; }
 .hx-page--home .hx-study-photo img { height: clamp(190px, 24vw, 350px); object-fit: cover; }
