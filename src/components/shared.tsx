@@ -485,7 +485,8 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
 type PublicNavGroup = { label: string; to: string; tagline: string; match: readonly string[] }
 
 const PUBLIC_NAV: readonly PublicNavGroup[] = [
-  { label: 'Courses', to: '/courses', tagline: 'Browse courses and programmes', match: ['/programmes', '/programs', '/courses', '/skills', '/course'] },
+  { label: 'Programmes', to: '/courses', tagline: 'Browse courses and programmes', match: ['/programmes', '/programs', '/courses', '/skills', '/course'] },
+  { label: 'Degrees', to: '/education', tagline: 'Undergraduate and postgraduate pathways', match: ['/education'] },
   { label: 'About', to: '/about', tagline: 'About Skylent and college partnerships', match: ['/about', '/institutions'] },
   { label: 'Verify', to: '/verify', tagline: 'Check an issued credential', match: ['/verify'] },
 ]
