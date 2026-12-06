@@ -128,7 +128,7 @@ if (typeof window !== "undefined" && !(window as any).__skylentMasterQaInstalled
     let node: Text | null;
     while ((node = walker.nextNode() as Text | null)) {
       const val = node.nodeValue || "";
-      if (/Data Analytics/i.test(val)) {
+      if (/Data Analytics/i.test(val) && !node.parentElement?.closest(".hx-product-hero")) {
         node.nodeValue = val.replace(/Data Analytics/gi, "Data Analytics");
       }
       if (/6 CAREER TRACKS WITH BROWSER LABS AND A 2-MONTH FREE INTERNSHIP/i.test(val)) {
