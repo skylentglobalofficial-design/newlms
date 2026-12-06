@@ -60,7 +60,7 @@ export function HomeHero() {
           <p className="hx-product-hero__category">Project-based learning</p>
           <h1 id="hx-hero-title">Show what <span>you can build.</span></h1>
           <p className="hx-product-hero__lead">
-            Build a portfolio project in data analytics or product management. Bring it to your next interview.
+            Start with a project brief. Take your finished work to your next interview and show how you solved the problem.
           </p>
           <div className="hx-product-hero__actions">
             <Link className="hx-product-hero__primary" to="/courses">
