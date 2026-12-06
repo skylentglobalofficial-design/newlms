@@ -24,8 +24,7 @@ import { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
 import { courseFacts } from "./course-facts"
 import { useWalkthrough } from "./useWalkthrough"
 import photoClass from "@/assets/site/home/hero-classroom-960.webp"
-import analysisSmall from "@/assets/site/home/hero-analysis-480.webp"
-import analysisPhoto from "@/assets/site/home/program-analytics-800.webp"
+import heroPlane from "@/assets/site/home/hero-paper-plane.webp"
 import photoCampusPg from "@/assets/site/home/degree-management-960.webp"
 import { STATUS_NOT_CONFIRMED } from "../../components/programme/CatalogueNotice"
 
@@ -53,35 +52,28 @@ function OfferingIcon({ type }: { type: string }) {
   }
 }
 
-const HERO_H1_L1 = "Master real skills."
-const HERO_H1_L2 = "Prove your work."
-
 export function HomeHero() {
   return (
-    <section aria-labelledby="hx-hero-title" className="hx-product-hero">
-      <div className="sky-container hx-product-hero__grid">
-        <div className="hx-product-hero__copy">
-          <h1 id="hx-hero-title">
-            {HERO_H1_L1} <span>{HERO_H1_L2}</span>
-          </h1>
+    <section className="hx-product-hero" aria-labelledby="hx-hero-title">
+      <div className="hx-product-hero__grid">
+        <div>
+          <p className="hx-product-hero__category">Project-based learning</p>
+          <h1 id="hx-hero-title">Show what <span>you can build.</span></h1>
           <p className="hx-product-hero__lead">
-            Build a project you can bring to an interview. Learn the tools, practise making decisions and show how you reached your answer.
+            Build a portfolio project in data analytics or product management. Bring it to your next interview.
           </p>
           <div className="hx-product-hero__actions">
-            <a className="sk-btn sk-btn-primary" href="#programmes">Explore programmes <ArrowRight /></a>
-            <Link className="hx-product-hero__secondary" to="/education">Explore degrees <ArrowRight /></Link>
+            <Link className="hx-product-hero__primary" to="/courses">
+              Explore programmes <span aria-hidden="true">→</span>
+            </Link>
+            <Link className="hx-product-hero__secondary" to="/courses/product-management#pp-stage">
+              See a project brief
+            </Link>
           </div>
         </div>
-
-        <figure className="hx-study-photo">
-          <img src={analysisPhoto} srcSet={`${analysisSmall} 480w, ${analysisPhoto} 800w`}
-            sizes="(max-width: 800px) 92vw, (max-width: 1280px) 48vw, 620px" width={800} height={530}
-            fetchPriority="high" alt="A learner comparing printed charts and writing notes beside a laptop" />
-          <figcaption>
-            <span>Inside a Data Analytics lesson</span>
-            <strong>Which products sold best after returns?</strong>
-            <Link to="/labs/sql-practice?task=returns">See the SQL exercise <ArrowRight /></Link>
-          </figcaption>
+        <figure className="hx-product-hero__art">
+          <img src={heroPlane} width={1200} height={800} fetchPriority="high"
+            alt="A blank notebook page curls into a violet paper plane." />
         </figure>
       </div>
     </section>
