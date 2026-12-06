@@ -807,8 +807,8 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     "server/src/routes/lms.ts must expose GET /api/v1/lms/doubts/mine for learner doubt notifications",
   )
   assert(
-    repolishUpdated.includes("Master real skills.") &&
-      repolishUpdated.includes('href="#programmes"') && repolishUpdated.includes('to="/institutions"') &&
+    repolishUpdated.includes("Show what <span>you can build.</span>") &&
+      repolishUpdated.includes('to="/courses"') && repolishUpdated.includes('to="/institutions"') &&
       readFileSync(resolve(process.cwd(), "src/pages/AboutPage.tsx"), "utf8").includes('to: "/institutions"') &&
       repolishUpdated.includes('to="/path">Help me choose</Link>'),
     "Homepage keeps the Skylent headline and links to course discovery and the college offer",
