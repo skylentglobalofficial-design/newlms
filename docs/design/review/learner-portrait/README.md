@@ -2,9 +2,9 @@
 
 ## Current portrait
 
-The hero uses an original generated portrait of an adult Indian woman in a violet sweater holding a laptop. Her head and gaze face screen-left toward the desktop headline. See the [asset provenance](../../homepage-photo-provenance.md).
+The hero uses a real stock photograph by Ravi Roshan: a smiling woman in a blue floral dress, looking screen-left toward the desktop headline. The Pexels source, free commercial-use licence and future model-shoot replacement notes are recorded in the [asset provenance](../../homepage-photo-provenance.md).
 
-The image is a locally served, transparent 1024 × 1536 WebP. Its CSS framing keeps the portrait within the organic violet shape. Both feature cards remain independent links: **Project-led Learning** targets SkyLab and **AI-powered Learning** targets SkyAI.
+The image is a locally served, transparent 990 × 1160 WebP. CSS centres the photograph at its natural aspect ratio, gives the hair a small top clearance, and softens the lower-right clipping corner to protect the extended hand. Both feature cards remain independent links: **Project-led Learning** targets SkyLab and **AI-powered Learning** targets SkyAI.
 
 ## Desktop composition
 
@@ -16,12 +16,18 @@ The optional announcement sits above the logo and navigation. Its default config
 
 ## Review this revision
 
-The portrait was introduced in [PR #248](https://github.com/skylentglobalofficial-design/newlms/pull/248). The first-screen height follow-up is on `skylent/fit-homepage-hero`; use its current Hostinger preview for this revision. Check the face, laptop and hands, both feature cards, and the primary course action. The current release-gate run on the pull request records automated validation for its commit; it does not contain browser viewport tests.
+The first-screen height budget was introduced in [PR #249](https://github.com/skylentglobalofficial-design/newlms/pull/249). The real-stock-photo and sitewide drag follow-up is [PR #250](https://github.com/skylentglobalofficial-design/newlms/pull/250); use its current preview for this revision. Check the face, both hands, feature cards, and the primary course action. The current release-gate run records automated validation for its commit; it does not contain browser viewport tests.
 
 Review desktop at 1366 × 768, 1280 × 720 and 1440 × 900, with the announcement hidden and with a confirmed announcement configured. The hero should begin at the header's bottom and end at the viewport bottom, with both actions and the portrait cards inside it. Verify a wrapped announcement and dismissal also update this clearance. On a phone, verify readable natural scrolling and a menu that begins below the complete header.
 
-**Explore courses** opens `/courses`. **Watch overview** opens the existing overview dialog. The portrait's source asset and its internal crop are unchanged by the height follow-up.
+**Explore courses** opens `/courses`. **Watch overview** opens the existing overview dialog.
+
+## Sitewide native dragging
+
+The shared entry point installs `src/lib/native-drag-guard.ts` before rendering React. Native image, link and selected-text drag previews are prevented across public and signed-in routes. Normal text selection, copying, clicks, context menus and incoming file-drop events remain available. Image selection is disabled through `src/styles/native-drag.css`.
+
+Intentional application drag sources can opt in with `draggable="true"`; the nearest explicit `draggable` boundary controls the handler and image styles. A nearer `draggable="false"` boundary blocks a nested control or asset. The homepage portrait is explicitly non-draggable.
 
 ## Earlier captures
 
-The [desktop capture (1280 × 800)](desktop.jpg) and [mobile capture (390 × 844)](mobile.jpg) in this directory show the previous stock portrait against a seeded review database. They are historical layout references and do not show the generated portrait in the current revision. Use the current PR preview for visual acceptance.
+The [desktop capture (1280 × 800)](desktop.jpg) and [mobile capture (390 × 844)](mobile.jpg) predate the current first-screen height budget and portrait framing. They are historical references, not captures of this revision. Use the current PR preview for visual acceptance.

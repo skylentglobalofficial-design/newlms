@@ -1,0 +1,18 @@
+/* Image interaction only: normal text stays selectable and copyable. */
+img {
+  -webkit-user-drag: var(--sk-image-drag, none);
+  -webkit-user-select: var(--sk-image-select, none);
+  user-select: var(--sk-image-select, none);
+}
+
+/* Inheritance preserves intentional app drag sources, including nested images.
+   A nearer explicit false/true boundary wins without disabling links or drop zones. */
+[draggable="true" i] {
+  --sk-image-drag: auto;
+  --sk-image-select: auto;
+}
+[draggable="false" i] {
+  --sk-image-drag: none;
+  --sk-image-select: none;
+}
+

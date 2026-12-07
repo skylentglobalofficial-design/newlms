@@ -2,10 +2,14 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import { installNativeAppBridge } from './lib/native-app-bridge'
+import { installNativeDragGuard } from './lib/native-drag-guard'
 import './index.css'
 import './skylent-public.css'
+import './styles/native-drag.css'
 
 installNativeAppBridge()
+const removeNativeDragGuard = installNativeDragGuard()
+import.meta.hot?.dispose(removeNativeDragGuard)
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -359,3 +363,4 @@ if (typeof window !== "undefined" && !(window as any).__skylentV140RouteSplit) {
     }
   }, 250);
 }
+
