@@ -264,3 +264,12 @@
 @media(max-width:700px){.sk-ecosystem .pe-browser-grid{grid-template-columns:minmax(0,1fr);gap:14px}.sk-ecosystem .pe-path-tab{min-height:60px;font-size:.8rem}.sk-ecosystem .pe-path-title{font-size:.83rem;overflow-wrap:anywhere}.se-hero-grid{grid-template-columns:1fr;min-height:0;padding-block:34px 23px;gap:15px}.se-hero-copy h1{font-size:clamp(2.45rem,8.6vw,3.6rem);margin-bottom:14px}.se-hero-copy>p{margin-bottom:18px}.se-meta{margin-top:19px;gap:15px}.se-hero .se-hero-grid{grid-template-columns:minmax(0,1fr);padding-block:24px;gap:24px}.se-hero .se-hero-copy h1{font-size:clamp(2.25rem,7.8vw,3.5rem)}.se-hero-photo{width:100%;max-width:410px;justify-self:center}.se-heading{align-items:flex-start}.se-degree-grid{grid-template-columns:1fr}.se-lab-grid{padding:10px}.se-lab-tabs{gap:4px}.se-lab-tabs button{font-size:.73rem}.se-project-copy,.se-project-screen{padding:17px}.se-orbit{min-height:170px;gap:5px}.se-orbit button{font-size:.72rem;padding:7px 5px;flex-direction:column;gap:4px;text-align:center;overflow-wrap:anywhere}.se-ai-main{padding:17px 13px}.se-product-head{padding:13px}.se-product-head .se-btn{padding:8px 11px}.se-degree-hero img{max-height:300px}}
 @media(max-width:380px){.se-orbit{grid-template-columns:minmax(0,1fr) minmax(60px,.8fr) minmax(0,1fr)}.se-bar-group{font-size:.66rem;grid-template-columns:minmax(52px,.8fr) minmax(30px,1fr) auto}.se-stats{gap:8px}.se-stats>div{padding:10px}}
 @media(prefers-reduced-motion:reduce){:where(.sk-ecosystem,.se-embedded) *{scroll-behavior:auto!important}}
+
+/* A single printed-marker accent preserves authored headline text and line wrapping. */
+.skylent-public-canvas .se-hero .se-hero-copy h1 span {
+  color:var(--sk-public-ink,#20251d);
+  background:linear-gradient(transparent 58%,var(--sk-public-highlight,#e1e8a7) 58%,var(--sk-public-highlight,#e1e8a7) 94%,transparent 94%);
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+/* Purple indicates AI; the surrounding cards and all primary actions stay olive. */
+.skylent-public-canvas .se-portrait-card:has(.se-square [data-ai-accent]) .se-square {color:var(--sk-public-innovation);background:var(--sk-public-innovation-tint)}
