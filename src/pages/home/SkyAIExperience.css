@@ -6,7 +6,7 @@
 .sai-demo__layout{display:grid;grid-template-columns:205px minmax(0,1fr);align-items:stretch;min-width:0}
 .sai-demo__tabs{padding:22px 12px;border-right:1px solid var(--se-line);background:var(--sk-public-wash,#fcfbfe);display:flex;flex-direction:column;gap:6px;min-width:0}
 .sai-demo__tabs button{position:relative;display:flex;align-items:flex-start;gap:10px;text-align:left;min-width:0;width:100%;padding:13px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--se-muted);cursor:pointer;line-height:1.4}
-.sai-demo__tabs button>.sai-demo__icon{margin-top:1px;color:var(--sk-public-brand,#8253d0);width:20px;height:20px}
+.sai-demo__tabs button>.sai-demo__icon{margin-top:1px;color:var(--sk-public-innovation,#4c326b);width:20px;height:20px}
 .sai-demo__tabs button span{min-width:0;display:grid;gap:4px}
 .sai-demo__tabs b{font-size:14px;font-weight:650;color:var(--se-ink);overflow-wrap:anywhere}
 .sai-demo__tabs small{font-size:13px;color:var(--se-muted);font-weight:400}
@@ -92,3 +92,7 @@
 @media(max-width:760px){.sai-demo__layout{display:block}.sai-demo__tabs{flex-direction:row;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;border-right:0;border-bottom:1px solid var(--se-line);padding:11px 13px;scroll-padding-inline:13px}.sai-demo__tabs button{flex:none;width:auto;align-items:center;justify-content:center;white-space:nowrap;gap:8px;padding:11px 13px;min-height:46px}.sai-demo__tabs button>.sai-demo__icon{margin:0}.sai-demo__tabs b{font-size:14px;overflow-wrap:normal}.sai-demo__tabs small{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.sai-demo__panel{min-height:0;padding:23px 20px}.sai-demo__purpose{margin-bottom:20px}.sai-demo__purpose>img{width:66px;height:63px}.sai-demo__purpose h3{font-size:24px}.sai-demo__disclosure{align-items:flex-start;flex-wrap:wrap;padding:15px 20px}.sai-demo__disclosure p{flex:1 1 200px}.sai-demo__disclosure>.se-btn{margin-left:29px}}
 @media(max-width:440px){.sai-demo__panel{padding:21px 17px}.sai-demo__purpose{gap:12px}.sai-demo__purpose>img{width:52px;height:50px}.sai-demo__purpose h3{font-size:23px}.sai-demo__purpose p{font-size:14px}.sai-demo__choices{gap:6px}.sai-demo__choices button{flex:1;padding-inline:10px;text-align:center}.sai-demo__response{padding:16px}.sai-demo__question p,.sai-demo__response p,.sai-demo__example-prompt{font-size:14px}.sai-demo__prompt-grid{grid-template-columns:minmax(0,1fr)}.sai-demo__prompt-grid>button{padding:17px}.sai-demo__progress{gap:13px;padding:15px}.sai-demo__ring{width:67px;height:67px}.sai-demo__focus-list>div{gap:11px}.sai-demo__note-actions{gap:8px 16px}.sai-demo__disclosure{padding-inline:17px}}
 @media(prefers-reduced-motion:reduce){.sai-demo *{transition:none!important;scroll-behavior:auto!important}}
+
+/* Secondary innovation accents only: primary CTA and selection surfaces remain olive. */
+.skylent-public-canvas .sai-demo :is(.sai-demo__sample-label,.sai-demo__response-label,.sai-demo__prompt-grid>button>.sai-demo__icon,.sai-demo__disclosure>.sai-demo__icon){color:var(--sk-public-innovation,#4c326b)}
+.skylent-public-canvas .sai-demo__tabs button[aria-selected=true]>.sai-demo__icon{color:var(--sk-public-innovation,#4c326b)}
