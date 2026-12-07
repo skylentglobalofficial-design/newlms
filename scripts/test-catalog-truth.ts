@@ -164,7 +164,8 @@ assert(/isPublicProgrammeIndexRow/.test(cardRows), "The catalogue retains the pu
 assert(!/CARD_FACE|publishedProgrammes|programmeDiscoveryFor/.test(programsIndex + cardRows), "Editor metadata is not overridden by card marketing maps")
 assert(/catalog\.offline/.test(programsIndex) && /!confirmed/.test(cardView), "Unconfirmed records never claim that enrolment is open")
 assert(/const offline = !state\.loading && Boolean\(state\.error\)/.test(catalogHook), "Fallback records are marked offline after request failure")
-assert(/offline \? publishedProgrammeSummaries\(\) : state\.data/.test(catalogHook), "Successful programme results remain authoritative")
+assert(/useCatalogResource\("programs:list", fetchCatalogPrograms, programmePublications\)/.test(catalogHook) && !/publishedProgrammeSummaries|publishedProgrammeDetail/.test(catalogHook), "Programme visibility is confirmed by the API without resurrecting hidden seed records")
+assert(/useCatalogResource\("courses:list", fetchCatalogCourses, coursePublications\)/.test(catalogHook) && !/publishedCourseSummaries|publishedCourseDetail|sessionStorage/.test(catalogHook), "Courses also require current published API data; withdrawn seed or session rows never reappear")
 assert(!/mergeCourseSummaries/.test(catalogHook), "Successful course results do not resurrect removed static records")
 assert(/No courses are published yet/.test(programsIndex) && /No courses match these filters/.test(programsIndex), "Empty catalogue and filter miss remain distinct")
 

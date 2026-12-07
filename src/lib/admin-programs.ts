@@ -1,6 +1,7 @@
 import { apiV1 } from "./api-base"
 import { ensureCsrfToken } from "./auth-api"
 import { parseApiJson } from "./http"
+import { notifyPublicCatalogueChange } from "./catalogue-updates"
 
 export const ADMIN_PROGRAM_TYPES = ["SCHOOLING", "UNDERGRADUATE", "POSTGRADUATE", "EXAM_PREP", "WEBINAR", "CERTIFICATE", "PROFESSIONAL"] as const
 export type AdminProgramType = typeof ADMIN_PROGRAM_TYPES[number]
@@ -9,11 +10,11 @@ export type ProgramMetadataInput = {
   name: string; desc: string; outcome: string; duration: string; format: string; cert: string; level: string;
   programType: AdminProgramType; whoIsItFor: string[]; whatYouWillLearn: string[]; learningExperience: string[];
   examPattern: string | null; examSections: string[]; enrollmentStatus: AdminProgramAvailability | null;
-  upcomingBatch: string; careerSupport: boolean | null; linkedCourseIds: string[];
+  upcomingBatch: string; careerSupport: boolean | null; linkedCourseIds: string[]; catalogueVisible: boolean;
 }
 export type AdminProgramSummary = {
   id: string; slug: string; name: string; programType: AdminProgramType;
-  enrollmentStatus: AdminProgramAvailability | null; updatedAt: string; linkedCourseCount: number;
+  enrollmentStatus: AdminProgramAvailability | null; updatedAt: string; linkedCourseCount: number; catalogueVisible: boolean;
 }
 export type AdminProgramCourse = { id: string; slug: string; title: string; publicationStatus: "PUBLISHED" | "DRAFT" }
 export type AdminProgramOutline = {
@@ -48,20 +49,26 @@ async function request<T>(path: string, method = "GET", body?: unknown): Promise
 export function listAdminPrograms() { return request<AdminProgramSummary[]>("") }
 export function listAdminProgramCourses() { return request<AdminProgramCourse[]>("/courses") }
 export function getAdminProgram(id: string) { return request<AdminProgram>("/" + encodeURIComponent(id)) }
-export function createAdminProgram(content: ProgramMetadataInput & { slug: string }) { return request<AdminProgram>("", "POST", content) }
-export function updateAdminProgram(id: string, content: ProgramMetadataInput, expectedUpdatedAt: string) {
-  return request<AdminProgram>("/" + encodeURIComponent(id), "PUT", { ...content, expectedUpdatedAt })
+export async function createAdminProgram(content: ProgramMetadataInput & { slug: string }) {
+  const program = await request<AdminProgram>("", "POST", content)
+  notifyPublicCatalogueChange("programs")
+  return program
+}
+export async function updateAdminProgram(id: string, content: ProgramMetadataInput, expectedUpdatedAt: string) {
+  const program = await request<AdminProgram>("/" + encodeURIComponent(id), "PUT", { ...content, expectedUpdatedAt })
+  notifyPublicCatalogueChange("programs")
+  return program
 }
 export function newProgramMetadata(): ProgramMetadataInput {
   return {
     name: "", desc: "", outcome: "", duration: "", format: "", cert: "", level: "",
     programType: "PROFESSIONAL", whoIsItFor: [], whatYouWillLearn: [], learningExperience: [],
-    examPattern: null, examSections: [], enrollmentStatus: "COMING_SOON", upcomingBatch: "", careerSupport: null, linkedCourseIds: [],
+    examPattern: null, examSections: [], enrollmentStatus: "COMING_SOON", upcomingBatch: "", careerSupport: null, linkedCourseIds: [], catalogueVisible: true,
   }
 }
 export function programMetadata(program: AdminProgram): ProgramMetadataInput {
   const { name, desc, outcome, duration, format, cert, level, programType, whoIsItFor, whatYouWillLearn,
     learningExperience, examPattern, examSections, enrollmentStatus, upcomingBatch, careerSupport, linkedCourseIds } = program
   return { name, desc, outcome, duration, format, cert, level, programType, whoIsItFor, whatYouWillLearn,
-    learningExperience, examPattern, examSections, enrollmentStatus, upcomingBatch, careerSupport, linkedCourseIds }
+    learningExperience, examPattern, examSections, enrollmentStatus, upcomingBatch, careerSupport, linkedCourseIds, catalogueVisible: program.catalogueVisible !== false }
 }

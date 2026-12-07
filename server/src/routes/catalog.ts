@@ -6,6 +6,7 @@ import { readSchemaCapabilities } from '../lib/schema-capabilities.js'
 import { overlayPublicCourse, overlayPublicProgramme } from '../lib/public-catalogue-copy.js'
 import { downloadFile, StorageServiceError } from '../lib/storage.js'
 import { courseIsEnrolable, hasPublicCourseDescription } from '../lib/course-publication.js'
+import { programIsCatalogueVisible, readProgramCatalogueVisibility } from '../lib/program-catalogue-visibility.js'
 
 const router = Router()
 
@@ -115,6 +116,7 @@ function withProgramFacts<
 }
 
 router.get('/courses', async (_request, response, next) => {
+  response.setHeader('Cache-Control', 'no-store')
   try {
     const publication = (await readSchemaCapabilities()).coursePublication
     const courses = await prisma.course.findMany({
@@ -165,19 +167,22 @@ router.get('/courses', async (_request, response, next) => {
 })
 
 router.get('/programs', async (_request, response, next) => {
+  response.setHeader('Cache-Control', 'no-store')
   try {
     const publication = (await readSchemaCapabilities()).coursePublication
     const programs = await prisma.program.findMany({
       orderBy: { name: 'asc' },
       include: { pricing: true, ...programCourseInclude(publication) },
     })
-    response.json({ data: programs.map(withProgramFacts) })
+    const visibility = await readProgramCatalogueVisibility(prisma, programs.map((program) => program.id))
+    response.json({ data: programs.filter((program) => visibility.get(program.id) === true).map(withProgramFacts) })
   } catch (error) {
     next(error)
   }
 })
 
 router.get('/programs/:slug', async (request, response, next) => {
+  response.setHeader('Cache-Control', 'no-store')
   const parsed = slugParamSchema.safeParse(request.params)
   if (!parsed.success) {
     response.status(400).json({ error: 'Invalid slug' })
@@ -191,7 +196,7 @@ router.get('/programs/:slug', async (request, response, next) => {
       // The programme's published outline is separate from linked taught modules.
       include: { pricing: true, ...curriculumInclude, ...programCourseInclude(publication) },
     })
-    if (!program) {
+    if (!program || !await programIsCatalogueVisible(prisma, program.id)) {
       response.status(404).json({ error: 'Program not found' })
       return
     }
@@ -202,6 +207,7 @@ router.get('/programs/:slug', async (request, response, next) => {
 })
 
 router.get('/courses/:slug', async (request, response, next) => {
+  response.setHeader('Cache-Control', 'no-store')
   const parsed = slugParamSchema.safeParse(request.params)
   if (!parsed.success) {
     response.status(400).json({ error: 'Invalid slug' })

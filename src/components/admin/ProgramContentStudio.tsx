@@ -93,7 +93,7 @@ export default function ProgramContentStudio() {
       const metadata = cleanMetadata(draft)
       const result = saved ? await updateAdminProgram(saved.id, metadata, saved.updatedAt) : await createAdminProgram({ ...metadata, slug })
       setSaved(result); setDraft(programMetadata(result)); setSlug(result.slug)
-      setMessage("Programme content saved. Public catalogue pages use these fields and linked published courses.")
+      setMessage(result.catalogueVisible ? "Programme saved and shown in the public catalogue." : "Programme saved and hidden from the public catalogue. Existing learners keep access.")
       try { await loadLists() } catch { setMessage("Programme saved. Reload this editor to refresh the programme list.") }
     } catch (cause) { report(cause) } finally { setSaving(false) }
   }
@@ -101,16 +101,16 @@ export default function ProgramContentStudio() {
 
   return <section className="ps-studio" aria-labelledby="ps-title">
     <header className="ps-heading"><div><p className="ps-eyebrow">Catalogue management</p><h2 id="ps-title">Programme content</h2><p>Manage programme descriptions, learning information and the courses included in each pathway.</p></div><Link to="/courses?type=professional" target="_blank" rel="noreferrer">View catalogue ↗</Link></header>
-    <p className="ps-note">New programmes appear in the public catalogue when created. Their default availability is Coming soon. Setting Open does not activate checkout for a new programme: a supported programme path and an active offer are still required.</p>
+    <p className="ps-note">Use Show in public catalogue to publish or hide a listing. Hiding stops new programme enrolments; existing learners keep access. Linked courses keep their own publication status. Setting Open still requires a supported programme path and an active offer.</p>
     {error && <div className="ps-error" role="alert"><p>{error}</p>{issues.length > 0 && <ul>{issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul>}</div>}
     {message && <p className="ps-success" role="status">{message}</p>}
-    <div className="ps-toolbar"><label className="ps-field"><span>Existing programme</span><select value={saved?.id ?? ""} disabled={loading || saving || dirty || !ready} onChange={(event) => void selectProgram(event.target.value)}><option value="">Choose a programme</option>{programs.map((program) => <option value={program.id} key={program.id}>{program.name}</option>)}</select></label>
+    <div className="ps-toolbar"><label className="ps-field"><span>Existing programme</span><select value={saved?.id ?? ""} disabled={loading || saving || dirty || !ready} onChange={(event) => void selectProgram(event.target.value)}><option value="">Choose a programme</option>{programs.map((program) => <option value={program.id} key={program.id}>{program.name}{program.catalogueVisible === false ? " · Hidden" : ""}</option>)}</select></label>
       <button type="button" onClick={createDraft} disabled={loading || saving || dirty || !ready}>New programme</button>
       <button type="button" disabled={loading || saving} onClick={() => { if (saved) void selectProgram(saved.id); else { setDraft(null); setSlug(""); void initialize() } }}>{dirty ? "Discard edits" : "Reload"}</button>
     </div>
     {loading ? <p role="status">Loading programme content…</p> : !ready ? <button type="button" onClick={() => void initialize()}>Try again</button> : !draft ? <p className="ps-empty">Choose an existing programme or create a new one.</p> : <form noValidate onSubmit={(event) => void submit(event)}>
       <fieldset disabled={saving} className="ps-form">
-        <section className="ps-card"><h3>Public listing</h3><div className="ps-grid">
+        <section className="ps-card"><h3>Public listing</h3><label className="ps-visibility"><input type="checkbox" checked={draft.catalogueVisible} onChange={(event) => edit("catalogueVisible", event.target.checked)} /><span><strong>Show in public catalogue</strong><small>Uncheck to hide this programme from the homepage, catalogue and new enrolments. This preserves courses and learner progress.</small></span></label><div className="ps-grid">
           <Field label="Programme name" value={draft.name} onChange={(value) => edit("name", value)} maxLength={180} required />
           {saved ? <label className="ps-field"><span>Permanent slug</span><input value={slug} readOnly /><small>The saved slug is kept stable for existing links.</small></label> : <Field label="Slug" value={slug} onChange={setSlug} maxLength={100} required hint="Lowercase words separated by dashes; cannot change after creation." />}
           <label className="ps-field"><span>Programme type</span><select value={draft.programType} onChange={(event) => edit("programType", event.target.value as AdminProgramType)}>{ADMIN_PROGRAM_TYPES.map((type) => <option value={type} key={type}>{typeLabel(type)}</option>)}</select></label>

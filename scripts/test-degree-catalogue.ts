@@ -1,5 +1,6 @@
 import { catalogueOrSamples, degreeDocumentFrom, degreeFromPublicRow, degreesFromPublicPayload, mergeDegreeCatalogues, safeDegreeUrl } from "../src/lib/degree-catalogue.ts"
 import { getDegree, listDegrees, type Degree } from "../src/lib/degrees.ts"
+import { homepageDegreeState } from "../src/lib/homepage-degrees.ts"
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message)
@@ -111,5 +112,18 @@ for (const unsafe of ["javascript:alert(1)", "data:image/svg+xml,x", "//example.
 }
 assert(safeDegreeUrl("https://example.com/image.webp") === "https://example.com/image.webp", "HTTPS media is accepted")
 assert(degreeDocumentFrom({ content: { heroAsset: { src: "javascript:alert(1)", alt: "Unsafe" } } }).content.heroAsset === undefined, "Unsafe stored imagery cannot render")
+
+assert(homepageDegreeState([], false, false).phase === "loading", "Initial degree request has a loading skeleton")
+assert(homepageDegreeState([], true, false).phase === "hidden", "No published degrees removes the entire homepage section")
+assert(homepageDegreeState(published, true, true).phase === "hidden", "A failed request cannot expose stale degree cards")
+const postgraduate: Degree = { ...published[0], slug: "published-masters", title: "MSc Computing", level: "POSTGRADUATE" }
+const firstPublication = homepageDegreeState([postgraduate], true, false)
+assert(firstPublication.phase === "ready" && firstPublication.selectedLevel === "POSTGRADUATE", "A first postgraduate publication automatically selects its available level")
+assert(firstPublication.items[0]?.slug === postgraduate.slug, "A newly published degree becomes visible without changing homepage content")
+const bothLevels = homepageDegreeState([...published, postgraduate], true, false, "POSTGRADUATE")
+assert(bothLevels.levels.length === 2 && bothLevels.items[0]?.slug === postgraduate.slug, "A valid visitor level choice is preserved")
+const withdrawnLevel = homepageDegreeState(published, true, false, "POSTGRADUATE")
+assert(withdrawnLevel.selectedLevel === "UNDERGRADUATE" && withdrawnLevel.items.length > 0, "Withdrawing the selected level falls back to a published level")
+assert(homepageDegreeState([], true, false, "POSTGRADUATE").phase === "hidden", "Archiving the final degree hides the section again")
 
 console.log("Degree catalogue checks passed.")

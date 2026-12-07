@@ -61,9 +61,75 @@ const aiPreviewSchema = z.object({
 })
 export const sitePreviewSchema = z.object({ labPreview: labPreviewSchema, aiPreview: aiPreviewSchema }).strict()
 
+export const OVERVIEW_ICONS = ["book", "lab", "ai", "chart", "people", "degree", "layers"] as const
+export const LAB_KINDS = ["web", "sql", "python", "ml", "c", "cpp", "other"] as const
+export const AI_FEATURE_KEYS = ["chat", "workspace", "insights", "prompts", "notes"] as const
+const platformOverviewSchema = z.object({
+  title: text(160, 1), description: text(600),
+  steps: z.array(z.object({ id, title: text(100, 1), description: text(500, 1), href: safeUrl, icon: z.enum(OVERVIEW_ICONS) }).strict()).min(1).max(8),
+}).strict()
+const labCatalogueSchema = z.object({
+  label: text(120, 1), description: text(600),
+  entries: z.array(z.object({
+    id, name: text(100, 1), description: text(600, 1), technologies: z.array(text(40, 1)).max(8),
+    status: z.enum(["available", "planned"]), href: safeUrl.optional(), kind: z.enum(LAB_KINDS),
+  }).strict().superRefine((value, ctx) => {
+    if (value.status === "available" && !value.href) ctx.addIssue({ code: "custom", path: ["href"], message: "An available lab needs its working destination" })
+  })).max(24),
+}).strict()
+const aiFeatureSchema = z.object({ title: text(100, 1), description: text(600, 1), example: text(600, 1) }).strict()
+const aiFeaturesSchema = z.object({ chat: aiFeatureSchema, workspace: aiFeatureSchema, insights: aiFeatureSchema, prompts: aiFeatureSchema, notes: aiFeatureSchema }).strict()
+const testimonialsSchema = z.object({
+  eyebrow: text(80), title: text(160, 1), description: text(600),
+  entries: z.array(z.object({
+    id, name: text(100, 1), role: text(140), course: text(160), quote: text(1600, 1),
+    image: imageSchema.nullable(), sourceUrl: safeUrl.optional(), published: z.boolean(), consentConfirmed: z.boolean(),
+  }).strict().superRefine((value, ctx) => {
+    if (value.published && !value.consentConfirmed) ctx.addIssue({ code: "custom", path: ["consentConfirmed"], message: "Confirm permission before publishing this learner story" })
+  })).max(24),
+}).strict()
+
+const DEFAULT_PLATFORM_OVERVIEW: z.infer<typeof platformOverviewSchema> = {
+  title: "A clear path from learning to building.",
+  description: "Choose a course, practise in SkyLab and use SkyAI to make sense of what you learn.",
+  steps: [
+    { id: "learn", title: "Learn with a clear path", description: "Explore a course's outcomes, curriculum and projects before choosing your next step.", href: "/courses", icon: "book" },
+    { id: "practise", title: "Put it into practice", description: "Explore SkyLab workspaces for code, data and project exercises, with more labs on the way.", href: "/#skylab", icon: "lab" },
+    { id: "understand", title: "Get help as you learn", description: "See how SkyAI explains concepts, organises practice and helps you reflect on your work.", href: "/#skyai", icon: "ai" },
+    { id: "build", title: "Build and explain your work", description: "Turn exercises into projects and present the decisions behind your result.", href: "/os", icon: "layers" },
+  ],
+}
+const DEFAULT_LAB_CATALOGUE: z.infer<typeof labCatalogueSchema> = {
+  label: "Choose your workspace",
+  description: "Explore the available practice labs and see which workspaces are planned next.",
+  entries: [
+    { id: "web-development", name: "Web development", description: "Bring page structure, styling and browser interactions together in one planned workspace.", technologies: ["HTML", "CSS", "JavaScript"], status: "planned", kind: "web" },
+    { id: "sql", name: "SQL", description: "Query a sample dataset, compare results and explain what the data shows.", technologies: ["Queries", "Joins", "Aggregations"], status: "available", href: "/labs/sql-practice", kind: "sql" },
+    { id: "python", name: "Python", description: "Explore guided pipeline checks, inspect records and practise reasoning about Python workflows.", technologies: ["Python", "Data checks", "Automation"], status: "available", href: "/labs?track=python-programming", kind: "python" },
+    { id: "machine-learning", name: "Machine learning", description: "Explore a guided cohort exercise about feature leakage, validation splits and model evaluation.", technologies: ["Cohorts", "Validation", "Evaluation"], status: "available", href: "/labs?track=data-science-ai", kind: "ml" },
+    { id: "c", name: "C", description: "A planned workspace for practising fundamentals, memory and problem solving in C.", technologies: ["C", "Fundamentals"], status: "planned", kind: "c" },
+    { id: "cpp", name: "C++", description: "A planned workspace for practising objects, data structures and algorithms in C++.", technologies: ["C++", "Data structures"], status: "planned", kind: "cpp" },
+  ],
+}
+const DEFAULT_AI_FEATURES: z.infer<typeof aiFeaturesSchema> = {
+  chat: { title: "Chat", description: "Ask about a concept, get a clearer explanation and check your understanding with a follow-up question.", example: "Explain WHERE and HAVING with a simple example." },
+  workspace: { title: "Workspace", description: "Turn a learning goal into a small plan, then connect your reading, practice and project work.", example: "Help me plan a short practice session on filtering and grouping data." },
+  insights: { title: "Skill insights", description: "Review learning activity and completed work to decide which topic deserves more practice.", example: "What should I review next after this lesson?" },
+  prompts: { title: "Prompt library", description: "Start with a useful question for explaining, summarising, practising or planning your learning.", example: "Give me a question that helps me explain this concept in my own words." },
+  notes: { title: "My notes", description: "Capture an explanation in your own words and keep questions ready for your next study session.", example: "Write down one takeaway and one question to revisit." },
+}
+const DEFAULT_TESTIMONIALS: z.infer<typeof testimonialsSchema> = {
+  eyebrow: "Learner stories", title: "Learning, in their own words.", description: "Experiences shared by learners, with their permission.", entries: [],
+}
+function freshDefault<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T }
 
 export const siteContentSchema = z.object({
   ...sitePreviewSchema.shape,
+  // Missing additions hydrate legacy v1 publications; intentionally empty lists stay empty.
+  platformOverview: platformOverviewSchema.default(() => freshDefault(DEFAULT_PLATFORM_OVERVIEW)),
+  labCatalogue: labCatalogueSchema.default(() => freshDefault(DEFAULT_LAB_CATALOGUE)),
+  aiFeatures: aiFeaturesSchema.default(() => freshDefault(DEFAULT_AI_FEATURES)),
+  testimonials: testimonialsSchema.default(() => freshDefault(DEFAULT_TESTIMONIALS)),
   version: z.literal(1),
   brand: z.object({ name: text(60, 1), tagline: text(200) }).strict(),
   navigation: z.array(z.object({ id, label: text(60, 1), href: safeUrl }).strict()).min(1).max(8),
@@ -96,8 +162,10 @@ export const siteContentSchema = z.object({
     entries: z.array(z.object({ id, name: text(100, 1), src: imageUrl, href: safeUrl.optional() }).strict()).max(12),
   }).strict(),
 }).strict().superRefine((value, ctx) => {
-  for (const key of ["navigation", "mentors", "companyLogos"] as const) {
-    const rows = key === "navigation" ? value.navigation : key === "mentors" ? value.mentors.cards : value.companyLogos.entries
+  for (const [key, rows] of [
+    ["navigation", value.navigation], ["mentors", value.mentors.cards], ["companyLogos", value.companyLogos.entries],
+    ["platformOverview.steps", value.platformOverview.steps], ["labCatalogue.entries", value.labCatalogue.entries], ["testimonials.entries", value.testimonials.entries],
+  ] as const) {
     if (new Set(rows.map((row) => row.id)).size !== rows.length) {
       ctx.addIssue({ code: "custom", path: [key], message: "Each item must have a unique ID" })
     }
@@ -107,12 +175,19 @@ export const siteContentSchema = z.object({
 export type SiteContent = z.infer<typeof siteContentSchema>
 export type SiteContentAction = SiteContent["hero"]["primaryAction"]
 export type SiteContentImage = SiteContent["hero"]["image"]
+export type SiteLabEntry = SiteContent["labCatalogue"]["entries"][number]
+export type SiteTestimonial = SiteContent["testimonials"]["entries"][number]
+export type AiFeatureKey = typeof AI_FEATURE_KEYS[number]
 export type SiteSectionKey = typeof SITE_SECTION_KEYS[number]
 export type SiteSection = SiteContent["sections"][SiteSectionKey]
 export type SiteContentSnapshot = { content: SiteContent; updatedAt: string | null; source: "published" | "default" }
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   version: 1,
+  platformOverview: DEFAULT_PLATFORM_OVERVIEW,
+  labCatalogue: DEFAULT_LAB_CATALOGUE,
+  aiFeatures: DEFAULT_AI_FEATURES,
+  testimonials: DEFAULT_TESTIMONIALS,
   brand: { name: "Skylent", tagline: "Build real skills. Prove your work." },
   navigation: [
     { id: "courses", label: "Courses", href: "/courses" },
@@ -137,12 +212,12 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   sections: {
     courses: { eyebrow: "Find your path", title: "Find your next learning path.", description: "Explore courses and professional programmes. Open a listing to compare outcomes, curriculum and enrolment.", visible: true, order: 10 },
     degrees: { eyebrow: "Degrees", title: "Build your academic future.", description: "Explore undergraduate and postgraduate degree pathways.", visible: true, order: 20 },
-    skylab: { eyebrow: "Build · experiment · showcase", title: "Meet SkyLab.", description: "Turn your ideas into a project you can build, present and explain.", visible: true, order: 30 },
+    skylab: { eyebrow: "Build · experiment · showcase", title: "One space. Many ways to build.", description: "Practise code, explore data and turn your learning into projects. Choose a workspace to see what you can build.", visible: true, order: 30 },
     skyai: { eyebrow: "Your learning companion", title: "Meet SkyAI.", description: "Personalised learning support, built around what you are learning.", visible: true, order: 40 },
-    mentors: { eyebrow: "The people behind learning", title: "Support at each step.", description: "Explore how guidance and feedback fit into your learning path.", visible: true, order: 50 },
+    mentors: { eyebrow: "Keep moving forward", title: "A little guidance. A clearer next step.", description: "Explore how guidance and feedback fit into your learning path.", visible: true, order: 50 },
   },
   mentors: {
-    note: "Mentor availability varies by programme. Verified profiles and testimonials will appear when available.",
+    note: "Mentor availability and support depend on your programme. Check the course details for what is included.",
     cards: [
       { id: "subject-specialists", name: "Subject specialists", role: "", bio: "Ask about concepts behind your coursework.", image: null, link: null },
       { id: "project-reviewers", name: "Project reviewers", role: "", bio: "Use feedback to improve your decisions and evidence.", image: null, link: null },
@@ -150,7 +225,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     ],
   },
   closing: {
-    eyebrow: "", title: "Ready to build what's next?", description: "Start by finding a learning path that fits your goals.",
+    eyebrow: "", title: "Your next step starts here.", description: "Find a course that fits your goals and see what you can build.",
     primaryAction: { label: "Explore courses", href: "/courses" }, secondaryAction: null,
   },
   footer: {
@@ -191,6 +266,19 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
 
 export function defaultSiteContentSnapshot(): SiteContentSnapshot {
   return { content: siteContentSchema.parse(DEFAULT_SITE_CONTENT), updatedAt: null, source: "default" }
+}
+
+export function publicSiteContentSnapshot(snapshot: SiteContentSnapshot): SiteContentSnapshot {
+  return {
+    ...snapshot,
+    content: {
+      ...snapshot.content,
+      testimonials: {
+        ...snapshot.content.testimonials,
+        entries: snapshot.content.testimonials.entries.filter((entry) => entry.published && entry.consentConfirmed),
+      },
+    },
+  }
 }
 
 // This module has no Prisma import, so validation and persistence contracts can be tested without a database.

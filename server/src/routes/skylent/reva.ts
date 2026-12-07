@@ -6,6 +6,7 @@ import { parseCookies, hashSessionToken, SESSION_COOKIE } from "../../lib/auth.j
 import { REVA_IDENTITY_REPLY, REVA_IDENTITY_RULE, isIdentityQuestion } from "../../lib/reva-identity.js"
 import { isDatabaseUnavailableError, isMissingSchemaError } from "../../lib/schema-capabilities.js"
 import { readProviderTimeoutMs } from "../../lib/skylent-ai/service.js"
+import { readProgramCatalogueVisibility } from "../../lib/program-catalogue-visibility.js"
 
 /**
  * Site assistant. The legacy path stays `/api/v1/reva/chat`.
@@ -134,11 +135,12 @@ revaRouter.post("/chat", limit, async (req, res) => {
 
     const programmes = await prisma.program.findMany({
       where: { programType: { in: ["PROFESSIONAL", "CERTIFICATE"] } },
-      select: { slug: true, name: true, duration: true, level: true, pricing: { select: { name: true, price: true } } },
+      select: { id: true, slug: true, name: true, duration: true, level: true, pricing: { select: { name: true, price: true } } },
       orderBy: { name: "asc" },
       take: 80,
     })
-    const catalogue = programmes.map(programme => ({
+    const visibility = await readProgramCatalogueVisibility(prisma, programmes.map(programme => programme.id))
+    const catalogue = programmes.filter(programme => visibility.get(programme.id) === true).map(programme => ({
       title: programme.name,
       path: `/programmes/${programme.slug}`,
       duration: programme.duration,

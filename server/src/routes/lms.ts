@@ -13,6 +13,7 @@ import {
 import { buildPendingAttachmentRecord } from "../lib/assignment-attachments.js"
 import { isAuthoredProgramme } from "../lib/authored-courses.js"
 import { courseIsEnrolable } from "../lib/course-publication.js"
+import { programIsCatalogueVisible, ProgramCatalogueVisibilityUnavailable } from "../lib/program-catalogue-visibility.js"
 import { readConsent, recordPolicyAcceptance } from "../lib/policy.js"
 import { answersInOptionRange, QuizAttemptThrottled, QuizMaxAttemptsExceeded, recordScoredQuizAttempt } from "../lib/quiz-attempts.js"
 import { awardCourseEnrolmentElixir, awardVerifiedLearning } from "../lib/elixir.js"
@@ -48,7 +49,7 @@ import {
 export const lmsRouter = Router()
 
 function sendLmsFailure(res: import("express").Response, error: unknown, fallback: string) {
-  if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
+  if (isMissingSchemaError(error) || isDatabaseUnavailableError(error) || error instanceof ProgramCatalogueVisibilityUnavailable) {
     return res.status(503).json({ error: `${fallback} right now.`, code: "unavailable" })
   }
   console.error(fallback, error instanceof Error ? error.name : "unknown")
@@ -266,6 +267,9 @@ lmsRouter.post("/enrollments", requireAuth, requireCsrf, async (req: Authenticat
       }
 
       // New programme enrolments only. An existing row above still reopens its workspace.
+      if (!await programIsCatalogueVisible(prisma, program.id)) {
+        return res.status(404).json({ error: "Program not found" })
+      }
       const hasAuthoredCourse = program.programCourses.some((link) => courseIsEnrolable(link.course))
       if (!hasAuthoredCourse) {
         return res.status(400).json({ error: "Program has no authored courses available for enrollment" })
@@ -352,6 +356,9 @@ lmsRouter.post("/enrollments", requireAuth, requireCsrf, async (req: Authenticat
     const workspace = await buildCourseWorkspace({ ...enrollment, course })
     return res.status(201).json({ data: await attachProgramWorkspace(userId, workspace, null, course.id) })
   } catch (error) {
+    if (error instanceof ProgramCatalogueVisibilityUnavailable) {
+      return res.status(503).json({ error: "Programme availability could not be checked. Try again shortly.", code: "unavailable" })
+    }
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
       console.error("Enrolment blocked: policy storage could not be checked:", error instanceof Error ? error.name : "schema check failed")
       return res.status(503).json(unavailableBody(UNAVAILABLE_MESSAGES.enrolment))
@@ -458,6 +465,7 @@ lmsRouter.get("/programs/:slug/access", async (req, res) => {
 
     const auth = await attachAuth(req as AuthenticatedRequest)
     if (!auth) {
+      if (!await programIsCatalogueVisible(prisma, program.id)) return res.status(404).json({ error: "Program not found" })
       return res.json({
         data: {
           authenticated: false,
@@ -470,6 +478,7 @@ lmsRouter.get("/programs/:slug/access", async (req, res) => {
 
     const workspace = await buildProgramWorkspace(auth.user.id, program)
     if (!workspace) {
+      if (!await programIsCatalogueVisible(prisma, program.id)) return res.status(404).json({ error: "Program not found" })
       return res.json({
         data: {
           authenticated: true,

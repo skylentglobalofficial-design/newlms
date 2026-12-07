@@ -1,10 +1,10 @@
 /**
- * The published programme list, used only when GET /catalog/programs cannot be reached.
+ * Legacy seed-shaped catalogue fixtures retained for compatibility checks.
  *
  * These are the same records prisma/seed.ts writes into the catalogue (src/data.ts plus the
  * programme-to-course links in catalog-maturity.ts), mapped to the API's summary shape. They are
- * not sample rows: they are what the API returns when it is up. Enrolment still goes through
- * the API, so nothing here can enrol anyone on its own.
+ * not sample rows. Public catalogue hooks do not render these as an offline fallback:
+ * publication and visibility must be confirmed by the current API response.
  */
 import { courses, programs } from "../data"
 import {

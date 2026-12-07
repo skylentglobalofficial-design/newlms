@@ -87,7 +87,7 @@ export type CatalogProgramDetail = CatalogProgramSummary & {
 const API_BASE = `${apiV1()}/catalog`
 
 async function catalogFetch<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`)
+  const response = await fetch(`${API_BASE}${path}`, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(15_000) })
   return parseApiJson<T>(response)
 }
 
@@ -138,7 +138,7 @@ export async function fetchCatalogCourses(): Promise<CatalogCourseSummary[]> {
 }
 
 export async function fetchCatalogCourse(slug: string): Promise<CatalogCourseDetail | null> {
-  const response = await fetch(`${API_BASE}/courses/${slug}`)
+  const response = await fetch(`${API_BASE}/courses/${slug}`, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(15_000) })
   if (response.status === 404) return null
   const result = await parseApiJson<{ data: Record<string, unknown> }>(response)
   const payload = asRecord(result.data)
@@ -180,7 +180,7 @@ export async function fetchCatalogPrograms(): Promise<CatalogProgramSummary[]> {
 }
 
 export async function fetchCatalogProgram(slug: string): Promise<CatalogProgramDetail | null> {
-  const response = await fetch(`${API_BASE}/programs/${slug}`)
+  const response = await fetch(`${API_BASE}/programs/${slug}`, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(15_000) })
   if (response.status === 404) return null
   const result = await parseApiJson<{ data: Record<string, unknown> }>(response)
   const payload = asRecord(result.data)

@@ -5,7 +5,7 @@ import { requireRoles } from "../lib/roles.js"
 import { recordAdminAudit } from "../lib/admin-audit.js"
 import { prisma } from "../lib/prisma.js"
 import {
-  PUBLIC_SITE_CONTENT_KEY, SiteContentConflictError, readSiteContent, siteContentSchema, writeSiteContent,
+  PUBLIC_SITE_CONTENT_KEY, SiteContentConflictError, publicSiteContentSnapshot, readSiteContent, siteContentSchema, writeSiteContent,
 } from "../lib/public-site-content.js"
 
 export const siteContentRouter = Router()
@@ -19,7 +19,7 @@ const publishSchema = z.object({
 siteContentRouter.get("/", async (_req, res) => {
   res.setHeader("Cache-Control", "no-store")
   try {
-    return res.json({ data: await readSiteContent(prisma) })
+    return res.json({ data: publicSiteContentSnapshot(await readSiteContent(prisma)) })
   } catch {
     return res.status(503).json({ error: "Website content is temporarily unavailable.", code: "SITE_CONTENT_UNAVAILABLE" })
   }

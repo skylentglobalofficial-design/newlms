@@ -8,10 +8,15 @@ import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
 import { useSiteContent } from "@/hooks/useSiteContent"
 import { SITE_SECTION_KEYS } from "@/lib/site-content"
 import { homeRows, HomeProgrammes } from "./home/Repolish"
-import { ApprovedHero, ApprovedDegrees, SkyLabShowcase, SkyAIShowcase, ApprovedMentors, ApprovedClosing } from "./home/ApprovedEcosystem"
+import { ApprovedHero, ApprovedMentors, ApprovedClosing } from "./home/ApprovedEcosystem"
+import HomepageDegrees from "./home/HomepageDegrees"
+import { HomeLabExplorer } from "./home/HomeLabExplorer"
+import { SkyAIExperience } from "./home/SkyAIExperience"
+import { HomeTestimonials } from "./home/HomeTestimonials"
 import "./HomePage.v2.css"
 import "./HomeRepolish.css"
 import "./home/ApprovedEcosystem.css"
+import "./home/HomePolish.css"
 
 export default function HomePage() {
   const { user, ready } = useAuth()
@@ -47,9 +52,9 @@ export default function HomePage() {
     courses: <HomeProgrammes rows={rows} degreeCatalogue={degreeCatalogue}
       loading={catalogue === "loading"} confirmed={catalogue === "confirmed"}
       onRetry={() => { void catalog.reload(); void courses.reload() }} />,
-    degrees: <ApprovedDegrees {...degreeCatalogue} />,
-    skylab: <SkyLabShowcase />,
-    skyai: <SkyAIShowcase />,
+    degrees: <HomepageDegrees {...degreeCatalogue} />,
+    skylab: <HomeLabExplorer />,
+    skyai: <SkyAIExperience />,
     mentors: <ApprovedMentors />,
   }
 
@@ -60,6 +65,7 @@ export default function HomePage() {
         {SITE_SECTION_KEYS.filter(key => content.sections[key].visible)
           .sort((a,b) => content.sections[a].order-content.sections[b].order)
           .map(key => <Fragment key={key}>{sections[key]}</Fragment>)}
+        <HomeTestimonials />
         <ApprovedClosing />
       </div>
     </PageShell>

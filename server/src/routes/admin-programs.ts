@@ -6,6 +6,7 @@ import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth
 import { requireRoles } from "../lib/roles.js"
 import { recordAdminAudit } from "../lib/admin-audit.js"
 import { markProgramCatalogueManaged } from "../lib/program-course-links.js"
+import { programIsCatalogueVisible, readProgramCatalogueVisibility, saveProgramCatalogueVisibility } from "../lib/program-catalogue-visibility.js"
 
 export const adminProgramsRouter = Router()
 const readGuards = [requireAuth, requireRoles("superadmin")] as const
@@ -22,6 +23,7 @@ const programFields = {
   examSections: z.array(plainText(400, 1)).max(30),
   enrollmentStatus: z.enum(["OPEN", "WAITLIST", "COMING_SOON"]).nullable(), upcomingBatch: plainText(240),
   careerSupport: z.boolean().nullable(),
+  catalogueVisible: z.boolean().optional(),
   linkedCourseIds: z.array(uuid).max(40).refine((values) => new Set(values).size === values.length, "Each course can be linked once"),
 }
 export const createProgramSchema = z.object({
@@ -47,10 +49,11 @@ const programInclude = {
 } satisfies Prisma.ProgramInclude
 
 type LoadedProgram = Prisma.ProgramGetPayload<{ include: typeof programInclude }>
-function serializeProgram(program: LoadedProgram) {
+function serializeProgram(program: LoadedProgram, catalogueVisible: boolean) {
   const { programCourses, curriculum, ...metadata } = program
   return {
     ...metadata,
+    catalogueVisible,
     updatedAt: program.updatedAt.toISOString(),
     linkedCourseIds: programCourses.map((link) => link.courseId),
     linkedCourses: programCourses.map((link) => ({ ...link.course, sortOrder: link.sortOrder })),
@@ -78,7 +81,7 @@ async function saveLinks(tx: Prisma.TransactionClient, programId: string, course
 
 /** Transaction includes the optimistic revision, selected links and persistent backfill opt-out. */
 export async function updateProgramContent(database: typeof prisma, id: string, input: z.infer<typeof updateProgramSchema>) {
-  const { expectedUpdatedAt, linkedCourseIds, ...metadata } = input
+  const { expectedUpdatedAt, linkedCourseIds, catalogueVisible, ...metadata } = input
   return database.$transaction(async (tx) => {
     const changed = await tx.program.updateMany({
       where: { id, updatedAt: new Date(expectedUpdatedAt) },
@@ -90,20 +93,24 @@ export async function updateProgramContent(database: typeof prisma, id: string, 
         exists ? "This programme changed in another session. Reload before saving again." : "Programme not found.")
     }
     await saveLinks(tx, id, linkedCourseIds)
+    // An older editor omitting this field must not unhide a withdrawn listing.
+    const visible = catalogueVisible ?? await programIsCatalogueVisible(tx, id)
+    if (catalogueVisible !== undefined) await saveProgramCatalogueVisibility(tx, id, visible)
     const program = await tx.program.findUnique({ where: { id }, include: programInclude })
     if (!program) throw new ProgramEditError(404, "PROGRAM_NOT_FOUND", "Programme not found.")
-    return serializeProgram(program)
+    return serializeProgram(program, visible)
   })
 }
 
 export async function createProgramContent(database: typeof prisma, input: z.infer<typeof createProgramSchema>) {
-  const { linkedCourseIds, ...metadata } = input
+  const { linkedCourseIds, catalogueVisible = true, ...metadata } = input
   return database.$transaction(async (tx) => {
     const created = await tx.program.create({ data: { ...metadata, moduleCount: 0, projectCount: 0 } })
     await saveLinks(tx, created.id, linkedCourseIds)
+    await saveProgramCatalogueVisibility(tx, created.id, catalogueVisible)
     const program = await tx.program.findUnique({ where: { id: created.id }, include: programInclude })
     if (!program) throw new Error("Created programme could not be loaded")
-    return serializeProgram(program)
+    return serializeProgram(program, catalogueVisible)
   })
 }
 
@@ -123,7 +130,8 @@ adminProgramsRouter.get("/", ...readGuards, async (_req, res) => {
       orderBy: { updatedAt: "desc" }, take: 500,
       select: { id: true, slug: true, name: true, programType: true, enrollmentStatus: true, updatedAt: true, _count: { select: { programCourses: true } } },
     })
-    return res.json({ data: programs.map(({ _count, ...program }) => ({ ...program, linkedCourseCount: _count.programCourses })) })
+    const visibility = await readProgramCatalogueVisibility(prisma, programs.map((program) => program.id))
+    return res.json({ data: programs.map(({ _count, ...program }) => ({ ...program, catalogueVisible: visibility.get(program.id) === true, linkedCourseCount: _count.programCourses })) })
   } catch (error) { return sendError(res, error, "load") }
 })
 
@@ -145,7 +153,7 @@ adminProgramsRouter.get("/:id", ...readGuards, async (req, res) => {
   try {
     const program = await prisma.program.findUnique({ where: { id: id.data }, include: programInclude })
     if (!program) return res.status(404).json({ error: "Programme not found." })
-    return res.json({ data: serializeProgram(program) })
+    return res.json({ data: serializeProgram(program, await programIsCatalogueVisible(prisma, program.id)) })
   } catch (error) { return sendError(res, error, "load") }
 })
 
