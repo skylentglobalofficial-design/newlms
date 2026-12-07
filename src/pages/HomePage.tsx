@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext"
 import { PageShell } from "@/components/shared"
 import { homeCataloguePhase } from "@/lib/catalogue-availability"
 import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
-import { homeRows, HomeProgrammes } from "./home/Repolish"
+import { homeRows, HomeExploreLinks, HomeProgrammes } from "./home/Repolish"
 import { ApprovedHero, ApprovedDegrees, SkyLabShowcase, SkyAIShowcase, ApprovedMentors } from "./home/ApprovedEcosystem"
 import "./HomePage.v2.css"
 import "./HomeRepolish.css"
@@ -48,6 +48,7 @@ export default function HomePage() {
         <HomeProgrammes rows={rows} degreeCatalogue={degreeCatalogue}
           loading={catalogue === "loading"} confirmed={catalogue === "confirmed"}
           onRetry={() => { void catalog.reload(); void courses.reload() }} />
+        <HomeExploreLinks />
         <ApprovedDegrees {...degreeCatalogue} />
         <SkyLabShowcase />
         <SkyAIShowcase />

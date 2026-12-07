@@ -94,6 +94,8 @@
 /* Reuse the real catalogue; approved Scaler-style interaction, not copied copy or data. */
 .sk-ecosystem .sk-explorer{--ink:#171333;--muted:#68647c;--violet:#6c36dd;--line:#e6e0ee;padding-block:clamp(38px,6vw,76px)}
 .sk-ecosystem .pe-wrap{width:min(1200px,calc(100% - clamp(32px,8vw,96px)))}
+.sk-ecosystem .hx-explore-links{display:flex;flex-wrap:wrap;gap:8px 24px;width:min(1200px,calc(100% - clamp(32px,8vw,96px)));max-width:none;padding:0 0 28px}
+.sk-ecosystem .hx-explore-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--se-deep);font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .sk-ecosystem .pe-intro h2{font-size:clamp(2rem,3.2vw,2.8rem);font-weight:740;letter-spacing:-.045em}
 .sk-ecosystem .pe-intro h2 em{font-family:inherit;font-style:normal;font-weight:inherit;color:var(--se-violet)}
 .sk-ecosystem .pe-path-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:7px;border:1px solid var(--se-line);border-radius:8px;background:#f1ecf7}

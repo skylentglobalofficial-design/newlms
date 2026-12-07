@@ -1,11 +1,9 @@
+import { deepStrictEqual, strictEqual } from "node:assert"
 import { readFileSync } from "node:fs"
+import { LEARNER_NAV, learnerNavId } from "../src/components/learner/learner-nav.tsx"
 
 const dashboard = readFileSync(
   new URL("../src/pages/DashboardStudentPage.tsx", import.meta.url),
-  "utf8",
-)
-const navSource = readFileSync(
-  new URL("../src/components/learner/learner-nav.tsx", import.meta.url),
   "utf8",
 )
 const careerShell = readFileSync(
@@ -13,25 +11,29 @@ const careerShell = readFileSync(
   "utf8",
 )
 
-const navBlock = navSource.match(
-  /export const LEARNER_NAV: AuthNavItem\[\] = \[(.*?)\n\]/s,
-)
-if (!navBlock) throw new Error("Learner navigation block not found")
-
-const labels = [...navBlock[1].matchAll(/label: "([^"]+)"/g)].map(
-  (match) => match[1],
-)
+// SkyLab keeps the existing projects ID/deep link; SkyAI adds its own destination.
 const expected = [
-  "Dashboard",
-  "My Courses",
-  "Projects",
-  "Explore Programmes",
-  "Career OS",
+  { id: "dashboard", label: "Dashboard", href: "/dashboard/student" },
+  { id: "my-courses", label: "My Courses", href: "/dashboard/student#sh-my-learning" },
+  { id: "projects", label: "SkyLab", href: "/dashboard/student#student-projects" },
+  { id: "explore-programmes", label: "Explore Programmes", href: "/dashboard/student#explore-programmes" },
+  { id: "skyai", label: "SkyAI", href: "/dashboard/student#skyai" },
+  { id: "career-os", label: "Career OS", href: "/career-os" },
 ]
 
-if (JSON.stringify(labels) !== JSON.stringify(expected)) {
-  throw new Error(`Unexpected learner nav labels: ${labels.join(" | ")}`)
+deepStrictEqual(
+  LEARNER_NAV.map(({ id, label, href }) => ({ id, label, href })),
+  expected,
+  "Learner navigation must preserve the ecosystem labels and destinations",
+)
+
+for (const { id, href } of expected) {
+  const { pathname, hash } = new URL(href, "https://skylent.example")
+  strictEqual(learnerNavId(pathname, hash), id, `${href} should select ${id}`)
 }
+
+strictEqual(learnerNavId("/career-os/projects", "#skyai"), "career-os", "Career OS subroutes must retain their active navigation")
+strictEqual(learnerNavId("/dashboard/student", "#unknown"), "dashboard", "Unknown dashboard hashes must fall back to Dashboard")
 
 if (
   !dashboard.includes("LEARNER_NAV") ||
