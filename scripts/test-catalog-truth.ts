@@ -232,7 +232,7 @@ assert(
   /confirmed \? "Open for enrolment" : STATUS_NOT_CONFIRMED/.test(programsIndex) && /confirmed=\{catalogueKnown\}/.test(programsIndex) && /catalogueKnown = phase === "confirmed"/.test(programsIndex),
   "API failure must not claim a programme is open for enrolment",
 )
-assert(/rows\.length === 0/.test(programsIndex) && /No programmes are published yet/.test(programsIndex), "Successful empty [] has its own empty-catalogue state")
+assert(/rows\.length === 0/.test(programsIndex) && /No courses are published yet/.test(programsIndex), "Successful empty [] has its own empty-catalogue state")
 assert(!/No programmes found|No programmes match/.test(programsIndex), "Error and empty copy must not use a filter-miss phrase")
 for (const line of programsIndex.split("\n").filter((row) => /moduleCount\s*>\s*0/.test(row))) {
   assert(/!live &&/.test(line), "moduleCount > 0 must not make a programme ready on the index")

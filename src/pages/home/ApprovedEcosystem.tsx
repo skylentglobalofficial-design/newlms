@@ -34,8 +34,8 @@ export function ApprovedHero(){
     <div className="se-wrap se-hero-grid">
       <div className="se-hero-copy">
         <h1 id="se-title">Learn. Build.<br/>Innovate with <span>Skylent.</span></h1>
-        <p>Industry-relevant programmes, AI-powered learning, and hands-on innovation — all in one platform.</p>
-        <div className="se-actions"><Action to="/programmes">Explore programmes</Action><button className="se-btn se-outline" type="button" onClick={()=>dialog.current?.showModal()}><Icon name="play"/> Watch overview</button></div>
+        <p>Industry-relevant courses, AI-powered learning, and hands-on innovation — all in one platform.</p>
+        <div className="se-actions"><Action to="/courses">Explore courses</Action><button className="se-btn se-outline" type="button" onClick={()=>dialog.current?.showModal()}><Icon name="play"/> Watch overview</button></div>
         <div className="se-meta"><span><Icon name="check"/> Practical learning</span><span><Icon name="check"/> Project-led experience</span>{PUBLIC_LEARNER_METRIC&&<span><Icon name="people"/> {PUBLIC_LEARNER_METRIC.count.toLocaleString("en-IN")}+ active learners</span>}</div>
       </div>
       <figure className="se-hero-photo">
@@ -43,7 +43,7 @@ export function ApprovedHero(){
         <figcaption>Photo by <a href="https://unsplash.com/photos/woman-working-at-a-desk-with-laptop-and-notebook-WuPSL5Tacos" target="_blank" rel="noreferrer">Julio Lopez / Unsplash</a></figcaption>
       </figure>
     </div>
-    <dialog ref={dialog} className="se-dialog" aria-labelledby="se-overview-title"><div className="se-dialog-head"><h2 id="se-overview-title">The Skylent learning ecosystem</h2><button className="se-btn se-outline" onClick={()=>dialog.current?.close()} type="button" autoFocus>Close</button></div><p>Choose a learning path, practise, and keep your work together.</p>{([["Programmes","/programmes","book"],["Degree pathways","#degrees","degree"],["SkyLab","#skylab","lab"],["SkyAI","#skyai","ai"],["Learner dashboard","/dashboard/student","people"]] as const).map(([label,to,icon])=><Link className="se-overview-row" key={to} to={to} onClick={()=>dialog.current?.close()}><Icon name={icon}/>{label}<Icon name="arrow"/></Link>)}</dialog>
+    <dialog ref={dialog} className="se-dialog" aria-labelledby="se-overview-title"><div className="se-dialog-head"><h2 id="se-overview-title">The Skylent learning ecosystem</h2><button className="se-btn se-outline" onClick={()=>dialog.current?.close()} type="button" autoFocus>Close</button></div><p>Choose a learning path, practise, and keep your work together.</p>{([["Courses","/courses","book"],["Degree pathways","#degrees","degree"],["SkyLab","#skylab","lab"],["SkyAI","#skyai","ai"],["Learner dashboard","/dashboard/student","people"]] as const).map(([label,to,icon])=><Link className="se-overview-row" key={to} to={to} onClick={()=>dialog.current?.close()}><Icon name={icon}/>{label}<Icon name="arrow"/></Link>)}</dialog>
   </section>
 }
 
@@ -121,5 +121,5 @@ export function SkyAIShowcase({embedded=false,resumeHref,progress}:{embedded?:bo
   </div></section>
 }
 export function ApprovedMentors(){
-  return <><section id="mentors" className="se-section"><div className="se-wrap"><SectionTitle eyebrow="The people behind learning" title="Support at each step." description="Explore how guidance and feedback fit into your learning path."/><div className="se-degree-grid">{([["Subject specialists","Ask about concepts behind your coursework.","book"],["Project reviewers","Use feedback to improve your decisions and evidence.","note"],["Learning guidance","Find a path and decide what to work on next.","target"]] as const).map(([title,desc,icon])=><article className="se-card se-mentor" key={title}><span className="se-square"><Icon name={icon}/></span><h3>{title}</h3><p>{desc}</p></article>)}</div><p className="se-note">Mentor availability varies by programme. Verified profiles and testimonials will appear when available.</p></div></section><section className="se-close"><div className="se-wrap"><div><h2>Ready to build what's next?</h2><p>Start by finding a learning path that fits your goals.</p></div><Action to="/programmes" outline>Explore programmes</Action></div></section></>
+  return <><section id="mentors" className="se-section"><div className="se-wrap"><SectionTitle eyebrow="The people behind learning" title="Support at each step." description="Explore how guidance and feedback fit into your learning path."/><div className="se-degree-grid">{([["Subject specialists","Ask about concepts behind your coursework.","book"],["Project reviewers","Use feedback to improve your decisions and evidence.","note"],["Learning guidance","Find a path and decide what to work on next.","target"]] as const).map(([title,desc,icon])=><article className="se-card se-mentor" key={title}><span className="se-square"><Icon name={icon}/></span><h3>{title}</h3><p>{desc}</p></article>)}</div><p className="se-note">Mentor availability varies by programme. Verified profiles and testimonials will appear when available.</p></div></section><section className="se-close"><div className="se-wrap"><div><h2>Ready to build what's next?</h2><p>Start by finding a learning path that fits your goals.</p></div><Action to="/courses" outline>Explore courses</Action></div></section></>
 }

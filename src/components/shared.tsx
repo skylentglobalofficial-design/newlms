@@ -485,7 +485,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
 type PublicNavGroup = { label: string; to: string; tagline: string; match: readonly string[] }
 
 const PUBLIC_NAV: readonly PublicNavGroup[] = [
-  { label: 'Programmes', to: '/programmes', tagline: 'Browse courses and programmes', match: ['/programmes', '/programs', '/courses', '/skills', '/course'] },
+  { label: 'Courses', to: '/courses', tagline: 'Browse all courses', match: ['/programmes', '/programs', '/courses', '/skills', '/course'] },
   { label: 'Degrees', to: '/education', tagline: 'Undergraduate and postgraduate pathways', match: ['/education'] },
   { label: 'About', to: '/about', tagline: 'About Skylent and college partnerships', match: ['/about', '/institutions'] },
   { label: 'Verify', to: '/verify', tagline: 'Check an issued credential', match: ['/verify'] },
@@ -536,7 +536,7 @@ const SEARCH_INDEX: readonly SearchEntry[] = [
   { label: 'Generative AI & LLM Systems', to: '/courses/generative-ai-program', group: 'Courses', keywords: 'genai llm rag embeddings agents prompt engineering' },
   { label: 'Full Stack Web Engineering', to: '/courses/full-stack', group: 'Courses', keywords: 'full stack web react node express postgres typescript' },
   { label: 'Workshops & Elixir Case Store', to: '/events', group: 'Explore', keywords: 'workshop webinar elixir coins case study cashback' },
-  { label: 'All programmes', to: '/programmes', group: 'Programmes', keywords: 'courses certification professional' },
+  { label: 'All courses', to: '/courses', group: 'Courses', keywords: 'all courses programmes certification professional catalogue' },
   { label: 'Certification programmes', to: '/programmes#certification', group: 'Programmes', keywords: 'certificate short' },
   { label: 'Professional programmes', to: '/programmes#professional', group: 'Programmes', keywords: 'capstone career' },
   { label: 'Undergraduate degrees', to: '/education?level=ug', group: 'Degrees', keywords: 'ug bachelor degree' },
@@ -560,7 +560,7 @@ function searchSuggestionsFor(query: string): SearchEntry[] {
 function searchPathFor(query: string) {
   const q = query.trim()
   const first = searchSuggestionsFor(q)[0]
-  return first ? first.to : `/programmes?q=${encodeURIComponent(q)}`
+  return first ? first.to : `/courses?q=${encodeURIComponent(q)}`
 }
 
 function groupedHints(hints: SearchEntry[]): [string, SearchEntry[]][] {
@@ -588,7 +588,7 @@ export function Nav() {
   const location = useLocation()
   const { user, logout } = useAuth()
   const navGroups: readonly PublicNavGroup[] = location.pathname === '/' ? [
-    { label: 'Programmes', to: '/programmes', tagline: 'Browse all courses and programmes', match: [] },
+    { label: 'Courses', to: '/courses', tagline: 'Browse all courses', match: [] },
     { label: 'Degrees', to: '/education', tagline: 'Undergraduate and postgraduate pathways', match: ['/education'] },
     { label: 'SkyLab', to: '/#skylab', tagline: 'Explore projects and labs', match: [] },
     { label: 'SkyAI', to: '/#skyai', tagline: 'Meet your learning companion', match: [] },
@@ -788,7 +788,7 @@ export function Nav() {
                     </div>
                   ))
                 ) : (
-                  <p className="skn-search__empty">No match in the menu. Press Enter to search programmes.</p>
+                  <p className="skn-search__empty">No match in the menu. Press Enter to search courses.</p>
                 )}
               </form>
             ) : null}
