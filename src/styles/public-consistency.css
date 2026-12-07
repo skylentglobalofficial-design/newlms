@@ -1,27 +1,31 @@
-/* Mature public palette: one muted violet action colour and neutral surfaces.
-   Scoped to the public canvas and entry form; signed-in themes and status colours are unchanged. */
+/* Approved Skylent identity: Heritage Olive, paper, charcoal, selective book highlighter.
+   Imperial Purple is an innovation accent, not the primary action colour.
+   Scoped to the public canvas and entry form; semantic status colours remain separate. */
 .skylent-public-canvas,.entry {
-  --sk-public-brand:#4c326b;
-  --sk-public-hover:#39244f;
-  --sk-public-focus:#765e93;
-  --sk-public-ink:#211e26;
-  --sk-public-muted:#5f6068;
-  --sk-public-wash:#f6f6f7;
-  --sk-public-tint:#ebe9ef;
-  --sk-public-line:#e3e3e6;
-  --sk-public-strong-line:#c9c6ce;
-  --sk-public-art:#d7d4de;
-  --sk-public-subtle:#f1f0f2;
-  --sk-public-shadow:#211e2614;
-  --sk-public-shadow-light:#211e260b;
-  --sk-public-shadow-strong:#211e2625;
-  --sk-public-backdrop:#211e2673;
+  --sk-public-brand:#454e32;
+  --sk-public-innovation:#4c326b;
+  --sk-public-innovation-tint:#f0edf3;
+  --sk-public-highlight:#e1e8a7;
+  --sk-public-hover:#353f2c;
+  --sk-public-focus:#68764a;
+  --sk-public-ink:#20251d;
+  --sk-public-muted:#5a6253;
+  --sk-public-wash:#fafaf7;
+  --sk-public-tint:#eef0e7;
+  --sk-public-line:#e0e3d8;
+  --sk-public-strong-line:#c5cbb9;
+  --sk-public-art:#e0e5d7;
+  --sk-public-subtle:#f1f2ec;
+  --sk-public-shadow:#20251d14;
+  --sk-public-shadow-light:#20251d0b;
+  --sk-public-shadow-strong:#20251d25;
+  --sk-public-backdrop:#20251d73;
   --sk-public-cover-analytics-ink:#505c73;
   --sk-public-cover-analytics-wash:#e6ebf1;
   --sk-public-cover-software-ink:#466477;
   --sk-public-cover-software-wash:#e4edf0;
-  --sk-public-cover-ai-ink:#624a78;
-  --sk-public-cover-ai-wash:#e9e5ec;
+  --sk-public-cover-ai-ink:#4c326b;
+  --sk-public-cover-ai-wash:#f0edf3;
   --sk-public-cover-business-ink:#6b6155;
   --sk-public-cover-business-wash:#eeeae5;
   --sk-public-cover-marketing-ink:#795c54;
@@ -30,17 +34,17 @@
   --sk-public-cover-finance-wash:#dcf0eb;
   --sk-public-cover-design-ink:#66556e;
   --sk-public-cover-design-wash:#ebe8ef;
-  --sk-public-brand-hsl:267.368 36.306% 30.784%;
-  --sk-public-hover-hsl:269.302 37.391% 22.549%;
-  --sk-public-focus-hsl:267.170 21.992% 47.255%;
-  --sk-public-ink-hsl:262.500 11.765% 13.333%;
-  --sk-public-muted-hsl:233.333 4.523% 39.020%;
-  --sk-public-wash-hsl:240.000 5.882% 96.667%;
-  --sk-public-tint-hsl:260.000 15.789% 92.549%;
-  --sk-public-line-hsl:240.000 5.660% 89.608%;
-  --sk-public-strong-line-hsl:262.500 7.547% 79.216%;
-  --sk-public-art-hsl:258.000 13.158% 85.098%;
-  --sk-public-subtle-hsl:270.000 7.143% 94.510%;
+  --sk-public-brand-hsl:79.286 21.875% 25.098%;
+  --sk-public-hover-hsl:91.579 17.757% 20.980%;
+  --sk-public-focus-hsl:79.091 22.917% 37.647%;
+  --sk-public-ink-hsl:97.500 12.121% 12.941%;
+  --sk-public-muted-hsl:92.000 8.287% 35.490%;
+  --sk-public-wash-hsl:60.000 23.077% 97.451%;
+  --sk-public-tint-hsl:73.333 23.077% 92.353%;
+  --sk-public-line-hsl:76.364 16.418% 86.863%;
+  --sk-public-strong-line-hsl:80.000 14.754% 76.078%;
+  --sk-public-art-hsl:81.429 21.212% 87.059%;
+  --sk-public-subtle-hsl:70.000 18.750% 93.725%;
 }
 
 /* A shared public shell keeps the reference palette and spacing across routes. */
