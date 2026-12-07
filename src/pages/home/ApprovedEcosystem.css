@@ -28,23 +28,35 @@
 .se-meta span{display:inline-flex;align-items:center;gap:6px}.se-meta .se-icon{color:var(--se-violet)}
 .se-hero .se-meta{margin-top:24px;gap:10px 22px}
 .se-hero-photo { margin:0; min-width:0; width:100%; max-width:520px; justify-self:end; }
-/* Give the desktop portrait the same visual weight and breathing room as the reference. */
+/* Budget the first desktop screen for the complete header and the hero together.
+   A minimum height (not a fixed height or clipping) preserves readable content
+   when a short viewport or enlarged text needs more room. */
 @media (min-width:961px) {
+  .se-hero {
+    --se-hero-viewport:100vh;
+    --se-hero-room:max(0px,calc(var(--se-hero-viewport) - var(--site-header-h,var(--nav-h,64px)) - 1px));
+    --se-hero-inset:clamp(20px,calc(var(--se-hero-viewport) * .042),48px);
+  }
+  @supports (height:100svh) {
+    .se-hero { --se-hero-viewport:100svh; }
+  }
   .se-hero .se-hero-grid {
-    padding-block:clamp(40px,4.5vw,72px);
+    box-sizing:border-box;
+    min-height:var(--se-hero-room);
+    padding-block:var(--se-hero-inset);
   }
   .se-hero .se-hero-copy h1 {
-    font-size:clamp(2.5rem,4.55vw,4.4rem);
+    font-size:clamp(2.5rem,min(4.55vw,calc(var(--se-hero-viewport) * .08)),4.4rem);
     font-weight:750!important;
     letter-spacing:-.045em!important;
     line-height:1.1!important;
-    margin-bottom:28px;
+    margin-bottom:clamp(16px,calc(var(--se-hero-viewport) * .03),28px);
   }
   .se-hero .se-hero-copy>p {
     max-width:47ch;
     font-size:clamp(1rem,1.5vw,1.25rem);
     line-height:1.65;
-    margin-bottom:32px;
+    margin-bottom:clamp(20px,calc(var(--se-hero-viewport) * .04),32px);
   }
   .se-hero .se-actions { gap:14px; }
   .se-hero .se-hero-copy .se-btn {
@@ -53,12 +65,12 @@
     font-size:1rem;
   }
   .se-hero .se-meta {
-    margin-top:clamp(56px,6.5vw,96px);
+    margin-top:clamp(28px,calc(var(--se-hero-room) * .095),96px);
     gap:12px 24px;
     font-size:.875rem;
   }
   .se-hero .se-hero-photo {
-    width:calc(100% + clamp(48px,5.6vw,80px));
+    width:min(calc(100% + clamp(48px,5.6vw,80px)),max(200px,calc((var(--se-hero-room) - var(--se-hero-inset) - var(--se-hero-inset)) * .92)));
     max-width:620px;
   }
   .se-hero .se-portrait-stage { aspect-ratio:.92; }
@@ -95,7 +107,7 @@
 }
 .se-square{display:grid;place-items:center;width:38px;height:38px;flex:none;color:var(--se-deep);background:#eee6fc;border-radius:7px}
 .se-square .se-icon{width:22px;height:22px}
-.se-section{padding-block:clamp(38px,6vw,76px);scroll-margin-top:88px}.se-wash{background:var(--se-wash);border-block:1px solid var(--se-line)}
+.se-section{padding-block:clamp(38px,6vw,76px);scroll-margin-top:calc(var(--site-header-h,var(--nav-h,64px)) + 24px)}.se-wash{background:var(--se-wash);border-block:1px solid var(--se-line)}
 .se-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
 .se-eyebrow{color:var(--se-deep);font-size:.74rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase;margin:0}
 .se-heading h2{font-size:clamp(2rem,3.2vw,2.8rem);margin:10px 0 8px;font-weight:740;letter-spacing:-.045em;line-height:1.12;color:var(--se-ink)}

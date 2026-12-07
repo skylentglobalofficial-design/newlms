@@ -272,6 +272,64 @@ body:has(.skylent-public-canvas) {
   border-radius: 4px;
 }
 
+
+/* Optional homepage announcement, above the shared navigation row. */
+.skylent-public-canvas .skn-announcement {
+  background: hsl(var(--site-deep));
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.skylent-public-canvas .skn-announcement__inner {
+  position: relative;
+  width: 100%;
+  max-width: var(--sk-container);
+  min-height: 36px;
+  margin-inline: auto;
+  padding: 7px max(var(--sk-gutter), 44px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.skylent-public-canvas .skn-announcement__message {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.skylent-public-canvas .skn .skn-announcement__link {
+  /* The legacy /programmes link rule is also important; preserve contrast here. */
+  color: #fff !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.skylent-public-canvas .skn-announcement__close {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.skylent-public-canvas .skn-announcement__close:hover {
+  background: rgb(255 255 255 / 14%);
+}
+.skylent-public-canvas .skn .skn-announcement :is(a, button):focus-visible {
+  outline-color: #fff;
+}
+
 /* Wordmark (header and footer) */
 .skylent-public-canvas :is(.skn__mark, .skf__mark) {
   display: inline-flex;
@@ -672,7 +730,7 @@ body:has(.skylent-public-canvas) {
 /* Menu sheet (below 1000px) */
 .skylent-public-canvas .skn-sheet {
   position: fixed;
-  inset: var(--nav-h) 0 0 0;
+  inset: var(--site-header-h, var(--nav-h)) 0 0 0;
   z-index: 250;
   box-sizing: border-box;
   padding: 10px var(--sk-gutter) 36px;
@@ -873,7 +931,7 @@ body:has(.skylent-public-canvas) {
    directly under it.
    --------------------------------------------------------------------- */
 .skylent-public-canvas .sk-shell-locator {
-  padding-top: var(--nav-h);
+  padding-top: var(--site-header-h, var(--nav-h));
   background: hsl(var(--site-white));
 }
 .skylent-public-canvas .sk-shell-locator + .skylent-public-main {
@@ -1121,7 +1179,7 @@ body:has(.skylent-public-canvas) {
 @media (max-width: 640px) {
   .skn-popover {
     position: fixed !important;
-    top: calc(var(--nav-h, 64px) + 8px) !important;
+    top: calc(var(--site-header-h, var(--nav-h, 64px)) + 8px) !important;
     left: 12px !important;
     right: 12px !important;
     width: auto !important;
@@ -1139,11 +1197,11 @@ body:has(.skylent-public-canvas) {
 }
 
 .skylent-public-canvas .sk-shell-locator {
-  padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
+  padding-top: var(--site-header-h, calc(var(--nav-h) + env(safe-area-inset-top, 0px)));
 }
 
 .skylent-public-canvas .skn-sheet {
-  inset: calc(var(--nav-h) + env(safe-area-inset-top, 0px)) 0 0 0;
+  inset: var(--site-header-h, calc(var(--nav-h) + env(safe-area-inset-top, 0px))) 0 0 0;
 }
 
 .skylent-public-canvas .skn__back-btn {
@@ -1427,7 +1485,7 @@ html[data-native-app="true"] .skylent-site-nav.skn {
 
 @media (max-width: 900px) {
   .skylent-public-canvas .sk-shell-locator {
-    padding-top: 52px !important;
+    padding-top: var(--site-header-h, 52px) !important;
   }
 }
 
@@ -1647,3 +1705,4 @@ html[data-native-app="true"] .skylent-site-nav.skn {
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), 0 16px 32px -12px rgba(15, 23, 42, 0.1) !important;
   transform: translateY(-2px) !important;
 }
+
