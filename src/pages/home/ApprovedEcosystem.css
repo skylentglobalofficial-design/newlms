@@ -89,6 +89,11 @@
   position:absolute; left:4%; bottom:-16%; height:116%; width:auto; max-width:92%;
   object-fit:contain; object-position:left bottom; display:block;
 }
+.se-hero .se-portrait-art img {
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-user-drag:none;
+}
 .se-portrait-rays { position:absolute; left:7%; top:12%; width:10%; color:var(--se-violet); pointer-events:none; }
 .se-portrait-card {
   position:absolute; right:0; display:inline-flex; align-items:center; gap:8px;
