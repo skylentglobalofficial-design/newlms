@@ -41,8 +41,8 @@ export function ApprovedHero(){
       <figure className="se-hero-photo">
         <div className="se-portrait-stage">
           <div className="se-portrait-art">
-            <img src="/images/skylent-learner-portrait.webp" width="990" height="1160"
-              alt="A smiling woman in a blue floral dress looking to the left" fetchPriority="high" decoding="async" />
+            <img src="/images/skylent-learner-portrait-v2.webp" width="1024" height="1536"
+              alt="A smiling woman in a purple sweater holding a laptop and looking toward the headline" fetchPriority="high" decoding="async" />
           </div>
           <svg className="se-portrait-rays" viewBox="0 0 50 42" aria-hidden="true">
             <path d="m4 34 13 1 M12 15l12 8 M32 4l5 13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
@@ -54,8 +54,6 @@ export function ApprovedHero(){
             <span className="se-square"><Icon name="ai" /></span><span>AI-powered<br />Learning</span>
           </a>
         </div>
-        <figcaption>Photo by <a href="https://www.pexels.com/photo/portrait-of-a-young-woman-in-a-blue-floral-dress-sitting-on-the-ground-15613220/"
-          target="_blank" rel="noreferrer">Ravi Roshan / Pexels</a></figcaption>
       </figure>
     </div>
     <dialog ref={dialog} className="se-dialog" aria-labelledby="se-overview-title"><div className="se-dialog-head"><h2 id="se-overview-title">The Skylent learning ecosystem</h2><button className="se-btn se-outline" onClick={()=>dialog.current?.close()} type="button" autoFocus>Close</button></div><p>Choose a learning path, practise, and keep your work together.</p>{([["Courses","/courses","book"],["Degree pathways","#degrees","degree"],["SkyLab","#skylab","lab"],["SkyAI","#skyai","ai"],["Learner dashboard","/dashboard/student","people"]] as const).map(([label,to,icon])=><Link className="se-overview-row" key={to} to={to} onClick={()=>dialog.current?.close()}><Icon name={icon}/>{label}<Icon name="arrow"/></Link>)}</dialog>

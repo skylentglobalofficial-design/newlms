@@ -1,13 +1,17 @@
-# Homepage learner photograph
+# Homepage learner portrait
 
-Ravi Roshan photographed the woman in the blue floral dress in Patna, Bihar, India. In the original photograph she smiles and looks toward the left of the frame. On the desktop homepage her gaze leads toward the Skylent headline.
+The homepage uses original AI-generated illustrative artwork created for Skylent on 7 December 2026 with ChatGPT image generation.
 
-| Detail | Source |
-| --- | --- |
-| Photograph | [Portrait of a young woman in a blue floral dress sitting on the ground, by Ravi Roshan](https://www.pexels.com/photo/portrait-of-a-young-woman-in-a-blue-floral-dress-sitting-on-the-ground-15613220/) |
-| Shoot | The photographer’s listing places the shoot in Patna, Bihar, India. |
-| Licence | [Pexels License](https://www.pexels.com/license/), checked 7 December 2026. The visible credit links to the original photograph. |
-| Source file | [Original photograph, 3456 × 5184](https://images.pexels.com/photos/15613220/pexels-photo-15613220.jpeg) |
-| Homepage asset | `public/images/skylent-learner-portrait.webp`, 990 × 1160, transparent WebP. |
+## Creative brief
 
-The edit isolates the subject from the park background and crops below her resting arm. The crop preserves the photographer’s orientation, expression and colours. CSS places the image against the violet shape. The two floating cards remain independent links.
+A beautiful adult Indian woman, approximately 24 years old, with a natural smile and dark wavy hair, wearing a deep-violet sweater and holding an unbranded silver laptop. Her head and gaze turn toward screen-left, facing the desktop headline. The original image has a transparent background; CSS supplies the violet shape and the two floating feature cards remain separate links.
+
+## Delivered asset
+
+- Path: `public/images/skylent-learner-portrait-v2.webp`.
+- Intrinsic dimensions: 1024 × 1536 pixels.
+- Original: transparent RGBA PNG generated for this change.
+- Delivery: WebP encoding with alpha preserved. The delivered asset is served locally; no external image request is needed.
+- Framing: CSS displays the head, arms and laptop and clips the lower-body portion inside the hero shape.
+
+This is illustrative brand artwork, not a photograph of an enrolled learner or a testimonial. The previous Ravi Roshan / Pexels credit does not apply to this new asset and has been removed from the homepage.
