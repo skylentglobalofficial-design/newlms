@@ -1,12 +1,57 @@
+/* Mature public palette: one muted violet action colour and neutral surfaces.
+   Scoped to the public canvas and entry form; signed-in themes and status colours are unchanged. */
+.skylent-public-canvas,.entry {
+  --sk-public-brand:#4c326b;
+  --sk-public-hover:#39244f;
+  --sk-public-focus:#765e93;
+  --sk-public-ink:#211e26;
+  --sk-public-muted:#5f6068;
+  --sk-public-wash:#f6f6f7;
+  --sk-public-tint:#ebe9ef;
+  --sk-public-line:#e3e3e6;
+  --sk-public-strong-line:#c9c6ce;
+  --sk-public-art:#d7d4de;
+  --sk-public-subtle:#f1f0f2;
+  --sk-public-shadow:#211e2614;
+  --sk-public-shadow-light:#211e260b;
+  --sk-public-shadow-strong:#211e2625;
+  --sk-public-backdrop:#211e2673;
+  --sk-public-cover-analytics-ink:#505c73;
+  --sk-public-cover-analytics-wash:#e6ebf1;
+  --sk-public-cover-software-ink:#466477;
+  --sk-public-cover-software-wash:#e4edf0;
+  --sk-public-cover-ai-ink:#624a78;
+  --sk-public-cover-ai-wash:#e9e5ec;
+  --sk-public-cover-business-ink:#6b6155;
+  --sk-public-cover-business-wash:#eeeae5;
+  --sk-public-cover-marketing-ink:#795c54;
+  --sk-public-cover-marketing-wash:#efe9e5;
+  --sk-public-cover-finance-ink:#397e76;
+  --sk-public-cover-finance-wash:#dcf0eb;
+  --sk-public-cover-design-ink:#66556e;
+  --sk-public-cover-design-wash:#ebe8ef;
+  --sk-public-brand-hsl:267.368 36.306% 30.784%;
+  --sk-public-hover-hsl:269.302 37.391% 22.549%;
+  --sk-public-focus-hsl:267.170 21.992% 47.255%;
+  --sk-public-ink-hsl:262.500 11.765% 13.333%;
+  --sk-public-muted-hsl:233.333 4.523% 39.020%;
+  --sk-public-wash-hsl:240.000 5.882% 96.667%;
+  --sk-public-tint-hsl:260.000 15.789% 92.549%;
+  --sk-public-line-hsl:240.000 5.660% 89.608%;
+  --sk-public-strong-line-hsl:262.500 7.547% 79.216%;
+  --sk-public-art-hsl:258.000 13.158% 85.098%;
+  --sk-public-subtle-hsl:270.000 7.143% 94.510%;
+}
+
 /* A shared public shell keeps the reference palette and spacing across routes. */
 .skylent-public-canvas {
   --sk-public-rail:min(1360px,calc(100% - clamp(40px,10vw,192px)));
-  --se-violet:#6c36dd;
-  --se-deep:#5122be;
-  --se-ink:#171333;
-  --se-muted:#68647c;
-  --se-wash:#f6f2fd;
-  --se-line:#e6e0ee;
+  --se-violet:var(--sk-public-brand,#6c36dd);
+  --se-deep:var(--sk-public-hover,#5122be);
+  --se-ink:var(--sk-public-ink,#171333);
+  --se-muted:var(--sk-public-muted,#68647c);
+  --se-wash:var(--sk-public-wash,#f6f2fd);
+  --se-line:var(--sk-public-line,#e6e0ee);
 }
 .skylent-public-canvas .skn .skn__bar,
 .skylent-public-canvas .skf__top,
@@ -17,7 +62,7 @@
   padding-inline:0!important;
 }
 .skylent-public-canvas :is(.skn__mark,.skf__mark) {
-  color:#171333!important;
+  color:var(--sk-public-ink,#171333)!important;
   font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   font-size:26px;
   font-weight:750;
@@ -25,30 +70,30 @@
   text-transform:none!important;
 }
 .skylent-public-canvas :is(.skn__cta,.sk-btn-primary,.cat-btn-primary) {
-  background:#6c36dd!important;
-  border-color:#6c36dd!important;
+  background:var(--sk-public-brand,#6c36dd)!important;
+  border-color:var(--sk-public-brand,#6c36dd)!important;
   color:#fff!important;
   border-radius:9px;
-  box-shadow:0 5px 14px #5122be14!important;
+  box-shadow:0 5px 14px var(--sk-public-shadow,#5122be14)!important;
   filter:none;
   font-weight:650;
 }
 .skylent-public-canvas :is(.skn__cta,.sk-btn-primary,.cat-btn-primary):hover {
-  background:#5122be!important;
-  border-color:#5122be!important;
+  background:var(--sk-public-hover,#5122be)!important;
+  border-color:var(--sk-public-hover,#5122be)!important;
 }
 .skylent-public-canvas .sia .sia-launcher {
   width:48px;height:48px;min-height:48px;padding:6px;
-  justify-content:center;background:#5122be;border-color:#5122be;
-  box-shadow:0 6px 20px #5122be25;
+  justify-content:center;background:var(--sk-public-hover,#5122be);border-color:var(--sk-public-hover,#5122be);
+  box-shadow:0 6px 20px var(--sk-public-shadow-strong,#5122be25);
 }
-.skylent-public-canvas .sia .sia-launcher:hover {background:#6c36dd}
+.skylent-public-canvas .sia .sia-launcher:hover {background:var(--sk-public-brand,#6c36dd)}
 .skylent-public-canvas .sia .sia-launcher__label {
   position:absolute;width:1px;height:1px;overflow:hidden;
   clip:rect(0 0 0 0);white-space:nowrap;
 }
 .skylent-public-canvas :is(a,button,input,select,textarea):focus-visible {
-  outline:3px solid #9467ed;outline-offset:3px;
+  outline:3px solid var(--sk-public-focus,#9467ed);outline-offset:3px;
 }
 .skylent-public-canvas .se-company-published {
   display:flex;align-items:center;flex-wrap:wrap;gap:18px 24px;
@@ -67,23 +112,23 @@
 .skylent-public-canvas .se-mentor .se-btn {justify-self:start;margin-top:auto}
 .skylent-public-canvas .se-lab-intro {
   padding:clamp(40px,6vw,72px) 0 32px;
-  background:linear-gradient(115deg,#faf7ff,#f6f2fd);
-  border-bottom:1px solid #e6e0ee;
+  background:var(--sk-public-wash,linear-gradient(115deg,#faf7ff,#f6f2fd));
+  border-bottom:1px solid var(--sk-public-line,#e6e0ee);
 }
 .skylent-public-canvas .se-lab-intro h1 {
-  max-width:20ch;margin:8px 0 16px;color:#171333;
+  max-width:20ch;margin:8px 0 16px;color:var(--sk-public-ink,#171333);
   font-size:clamp(2.25rem,4vw,3.5rem);line-height:1.12;letter-spacing:-.045em;
 }
-.skylent-public-canvas .se-lab-intro p:not(.se-eyebrow) {max-width:64ch;color:#68647c}
+.skylent-public-canvas .se-lab-intro p:not(.se-eyebrow) {max-width:64ch;color:var(--sk-public-muted,#68647c)}
 .skylent-public-canvas .se-lab-intro .se-actions {margin-top:24px}
 .skylent-public-canvas .se-lab-page>.se-embedded {padding-block:32px 0}
 .skylent-public-canvas .se-lab-page>.se-embedded>.se-wrap {width:var(--sk-public-rail)}
 .skylent-public-canvas .se-lab-disclosure {padding-block:18px 48px}
 .entry .entry-submit {
-  background:#6c36dd;border-color:#6c36dd;border-radius:9px;
-  box-shadow:0 5px 14px #5122be14;
+  background:var(--sk-public-brand,#6c36dd);border-color:var(--sk-public-brand,#6c36dd);border-radius:9px;
+  box-shadow:0 5px 14px var(--sk-public-shadow,#5122be14);
 }
-.entry .entry-submit:hover:not(:disabled) {background:#5122be;border-color:#5122be}
+.entry .entry-submit:hover:not(:disabled) {background:var(--sk-public-hover,#5122be);border-color:var(--sk-public-hover,#5122be)}
 @media(max-width:768px) {
   .skylent-public-canvas {--sk-public-rail:calc(100% - 40px)}
   .skylent-public-canvas :is(.skn__mark,.skf__mark) {font-size:22px!important}
