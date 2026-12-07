@@ -40,8 +40,10 @@ export function ApprovedHero(){
       </div>
       <figure className="se-hero-photo">
         <div className="se-portrait-stage">
-          <img src="/images/skylent-learner-portrait.webp" width="792" height="1150"
-            alt="A smiling learner facing the camera with a laptop in her arms" fetchPriority="high" decoding="async" />
+          <div className="se-portrait-art">
+            <img src="/images/skylent-learner-portrait.webp" width="999" height="1160"
+              alt="A smiling woman holding a tablet in both hands" fetchPriority="high" decoding="async" />
+          </div>
           <svg className="se-portrait-rays" viewBox="0 0 50 42" aria-hidden="true">
             <path d="m4 34 13 1 M12 15l12 8 M32 4l5 13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
           </svg>
@@ -52,8 +54,8 @@ export function ApprovedHero(){
             <span className="se-square"><Icon name="ai" /></span><span>AI-powered<br />Learning</span>
           </a>
         </div>
-        <figcaption>Photo by <a href="https://www.pexels.com/photo/smiling-young-woman-with-laptop-5538009/"
-          target="_blank" rel="noreferrer">Zen Chung / Pexels</a></figcaption>
+        <figcaption>Photo by <a href="https://unsplash.com/photos/FxcI2ZnFmRg"
+          target="_blank" rel="noreferrer">Sushmita Nag / Unsplash</a></figcaption>
       </figure>
     </div>
     <dialog ref={dialog} className="se-dialog" aria-labelledby="se-overview-title"><div className="se-dialog-head"><h2 id="se-overview-title">The Skylent learning ecosystem</h2><button className="se-btn se-outline" onClick={()=>dialog.current?.close()} type="button" autoFocus>Close</button></div><p>Choose a learning path, practise, and keep your work together.</p>{([["Courses","/courses","book"],["Degree pathways","#degrees","degree"],["SkyLab","#skylab","lab"],["SkyAI","#skyai","ai"],["Learner dashboard","/dashboard/student","people"]] as const).map(([label,to,icon])=><Link className="se-overview-row" key={to} to={to} onClick={()=>dialog.current?.close()}><Icon name={icon}/>{label}<Icon name="arrow"/></Link>)}</dialog>

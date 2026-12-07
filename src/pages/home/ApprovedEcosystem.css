@@ -27,18 +27,22 @@
 .se-meta{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;gap:22px;color:var(--se-muted);font-size:.84rem}
 .se-meta span{display:inline-flex;align-items:center;gap:6px}.se-meta .se-icon{color:var(--se-violet)}
 .se-hero .se-meta{margin-top:24px;gap:10px 22px}
-.se-hero-photo { margin:0; min-width:0; width:100%; max-width:535px; justify-self:end; }
-.se-portrait-stage { position:relative; isolation:isolate; aspect-ratio:1.3; }
-.se-portrait-stage::before {
-  content:""; position:absolute; z-index:-1; inset:4% 3% 0 3%;
-  border-radius:81% 12% 38% 13% / 77% 13% 80% 12%;
-  background:linear-gradient(145deg,var(--se-lavender) 22%,var(--se-mid));
+.se-hero-photo { margin:0; min-width:0; width:100%; max-width:520px; justify-self:end; }
+.se-portrait-stage { position:relative; isolation:isolate; aspect-ratio:1.15; }
+.se-portrait-art {
+  position:absolute; inset:0 4% 0 1%; overflow:hidden;
+  border-radius:0 0 41% 16% / 0 0 34% 11%;
 }
-.se-portrait-stage > img {
-  position:absolute; height:98%; width:auto; max-width:72%; object-fit:contain;
-  left:17%; bottom:0; display:block; border-radius:0 0 15% 12% / 0 0 7% 6%;
+.se-portrait-art::before {
+  content:""; position:absolute; inset:2% 0 0;
+  border-radius:91% 11% 39% 15% / 84% 8% 77% 11%;
+  background:linear-gradient(145deg,var(--se-lavender) 25%,var(--se-mid));
 }
-.se-portrait-rays { position:absolute; left:17%; top:9%; width:10%; color:var(--se-violet); pointer-events:none; }
+.se-portrait-art img {
+  position:absolute; left:6%; bottom:0; height:96%; width:auto; max-width:84%;
+  object-fit:contain; object-position:left bottom; display:block;
+}
+.se-portrait-rays { position:absolute; left:7%; top:12%; width:10%; color:var(--se-violet); pointer-events:none; }
 .se-portrait-card {
   position:absolute; right:0; display:inline-flex; align-items:center; gap:8px;
   min-height:44px; padding:8px clamp(8px,1vw,14px); border:1px solid var(--se-line);
@@ -49,8 +53,11 @@
 .se-portrait-card:hover { border-color:var(--se-mid); color:var(--se-deep); }
 .se-portrait-card .se-square { width:28px; height:28px; }
 .se-portrait-card .se-icon { width:18px; height:18px; }
-.se-portrait-project { top:27%; }
-.se-portrait-ai { bottom:14%; right:3%; }
+.se-portrait-project { top:28%; }
+.se-portrait-ai { bottom:5%; right:2%; }
+@media (min-width:701px) and (max-width:960px) {
+  .se-portrait-project { top:40%; }
+}
 .se-hero-photo figcaption { margin-top:7px; text-align:right; color:var(--se-muted); font-size:.75rem; line-height:1.4; }
 .se-hero-photo figcaption a { color:inherit; text-underline-offset:3px; }
 .se-square{display:grid;place-items:center;width:38px;height:38px;flex:none;color:var(--se-deep);background:#eee6fc;border-radius:7px}

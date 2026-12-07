@@ -2,7 +2,7 @@
 
 Open the [desktop capture (1280 × 800)](desktop.jpg) and [mobile capture (390 × 844)](mobile.jpg) to review the learner, the violet shape and the two feature cards. Both captures show the compiled homepage connected to a seeded review database.
 
-The hero uses [Zen Chung’s licensed portrait](../../homepage-photo-provenance.md). Select **Project-led Learning** to scroll to SkyLab or **AI-powered Learning** to scroll to SkyAI. **Explore courses** opens the catalogue at `/courses`. **Watch overview** opens the existing overview dialog.
+The hero uses [Sushmita Nag’s licensed Kolkata portrait](../../homepage-photo-provenance.md). The static waist-up crop keeps the face above the cards and the tablet visible across the responsive layout. Select **Project-led Learning** to scroll to SkyLab or **AI-powered Learning** to scroll to SkyAI. **Explore courses** opens the catalogue at `/courses`. **Watch overview** opens the existing overview dialog.
 
 ## Verification
 
