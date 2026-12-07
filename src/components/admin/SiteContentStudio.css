@@ -31,6 +31,7 @@
 .sc-inline{display:flex;align-items:center;gap:26px}
 .sc-inline .sc-field{max-width:130px}
 .sc-item{border:1px solid #e8e0ef;border-radius:10px;background:#fcfaff;padding:16px;display:grid;gap:13px}
+.sc-state{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 8px;border-radius:20px;background:#eee6fa;color:#643ba1;font-size:10px;font-weight:650;letter-spacing:.03em}
 .sc-item-actions{display:flex;gap:7px;justify-content:flex-end}
 .sc-link-row{padding:12px 0;border-top:1px solid var(--sc-line);display:grid;gap:8px}
 .sc-preview{margin-top:10px;border-radius:12px;background:linear-gradient(120deg,#f8f3ff,#f0e5ff);padding:24px}

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { rupees } from "@/components/programme/programme-content"
 import { degreePath, deliveryModeLabel, type Degree } from "@/lib/degrees"
 import type { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
@@ -19,17 +19,19 @@ const paths: Record<IconName, string> = {
   layers:"m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5",
   degree:"m2 9 10-5 10 5-10 5zm4 2v5c4 3 8 3 12 0v-5m4-2v7",
 }
-function Icon({name}: {name: IconName}) {
+export function Icon({name}: {name: IconName}) {
   return <svg className="se-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]} /></svg>
 }
-function SectionTitle({eyebrow,title,description,action}: {eyebrow:string;title:ReactNode;description:string;action?:ReactNode}) {
+export function SectionTitle({eyebrow,title,description,action}: {eyebrow:string;title:ReactNode;description:string;action?:ReactNode}) {
   return <header className="se-heading"><div><p className="se-eyebrow">{eyebrow}</p><h2>{title}</h2><p>{description}</p></div>{action}</header>
 }
-function Action({to,children,outline=false}: {to:string;children:ReactNode;outline?:boolean}) {
+export function Action({to,children,outline=false}: {to:string;children:ReactNode;outline?:boolean}) {
   return <Link className={"se-btn "+(outline?"se-outline":"se-primary")} to={to}>{children}<Icon name="arrow"/></Link>
 }
 export function ApprovedHero(){
   const dialog=useRef<HTMLDialogElement>(null)
+  const location=useLocation()
+  const publicPreview=new URLSearchParams(location.search).get("public")==="1"
   const { content } = useSiteContent()
   const { hero, companyLogos } = content
   return <section className="se-hero" id="hero" aria-labelledby="se-title">
@@ -70,7 +72,17 @@ export function ApprovedHero(){
         </div>
       </figure>
     </div>
-    <dialog id="platform-overview" ref={dialog} className="se-dialog" aria-labelledby="se-overview-title"><div className="se-dialog-head"><h2 id="se-overview-title">{content.brand.name} · platform overview</h2><button className="se-btn se-outline" onClick={()=>dialog.current?.close()} type="button" autoFocus>Close</button></div><p>{content.brand.tagline}</p>{content.navigation.map(item=><Link className="se-overview-row" key={item.id} to={item.href} onClick={()=>dialog.current?.close()}><Icon name="layers"/>{item.label}<Icon name="arrow"/></Link>)}</dialog>
+    <dialog id="platform-overview" ref={dialog} className="se-dialog se-platform-tour" aria-labelledby="se-overview-title" aria-describedby="se-overview-description" onClick={event=>{
+      if(event.target!==event.currentTarget)return
+      const bounds=event.currentTarget.getBoundingClientRect()
+      if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.current?.close()
+    }}>
+      <div className="se-dialog-head"><div><p className="se-eyebrow">{content.brand.name} · Platform overview</p><h2 id="se-overview-title">{content.platformOverview.title}</h2></div><button className="se-tour-close" aria-label="Close platform overview" onClick={()=>dialog.current?.close()} type="button" autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+      <p id="se-overview-description">{content.platformOverview.description}</p>
+      <div className="se-tour-grid">{content.platformOverview.steps.map((step,index)=><Link className="se-tour-step" key={step.id} to={publicPreview&&step.href.startsWith("/#")?"/?public=1"+step.href.slice(1):step.href} onClick={()=>dialog.current?.close()}>
+        <div className="se-tour-step-top"><span className="se-square"><Icon name={step.icon}/></span><span>{String(index+1).padStart(2,"0")}</span></div><h3>{step.title}</h3><p>{step.description}</p><span className="se-tour-step-link">Explore <Icon name="arrow"/></span>
+      </Link>)}</div>
+    </dialog>
   </section>
 }
 
@@ -160,14 +172,15 @@ export function SkyAIShowcase({embedded=false,resumeHref,progress}:{embedded?:bo
 export function ApprovedMentors(){
   const {content}=useSiteContent()
   const section=content.sections.mentors
-  return <section id="mentors" className="se-section"><div className="se-wrap"><SectionTitle eyebrow={section.eyebrow} title={section.title} description={section.description}/><div className="se-degree-grid se-mentor-grid">{content.mentors.cards.map((card,index)=><article className="se-card se-mentor" key={card.id}>
+  if(!content.mentors.cards.length)return null
+  return <section id="mentors" className="se-section se-guidance"><div className="se-wrap se-guidance-layout"><div><SectionTitle eyebrow={section.eyebrow} title={section.title} description={section.description}/>{content.mentors.note&&<p className="se-note se-guidance-note">{content.mentors.note}</p>}</div><div className="se-guidance-list">{content.mentors.cards.map((card,index)=><article className="se-guidance-card" key={card.id}>
     {card.image?<img className="se-mentor-photo" src={card.image.src} alt={card.image.alt} loading="lazy" draggable={false}/>:<span className="se-square"><Icon name={(["book","note","target"] as const)[index%3]}/></span>}
-    <h3>{card.name}</h3>{card.role&&<p className="se-note">{card.role}</p>}<p>{card.bio}</p>{card.link&&<Action to={card.link.href} outline>{card.link.label}</Action>}
-  </article>)}</div>{content.mentors.note&&<p className="se-note">{content.mentors.note}</p>}</div></section>
+    <div><h3>{card.name}</h3>{card.role&&<p className="se-note">{card.role}</p>}<p>{card.bio}</p>{card.link&&<Action to={card.link.href} outline>{card.link.label}</Action>}</div>
+  </article>)}</div></div></section>
 }
 
 export function ApprovedClosing(){
   const {content}=useSiteContent()
   const closing=content.closing
-  return <section className="se-close"><div className="se-wrap"><div>{closing.eyebrow&&<p className="se-eyebrow">{closing.eyebrow}</p>}<h2>{closing.title}</h2><p>{closing.description}</p></div><div className="se-actions"><Action to={closing.primaryAction.href} outline>{closing.primaryAction.label}</Action>{closing.secondaryAction&&<Action to={closing.secondaryAction.href} outline>{closing.secondaryAction.label}</Action>}</div></div></section>
+  return <section className="se-close se-close-refined"><div className="se-wrap"><div className="se-close-panel"><div>{closing.eyebrow&&<p className="se-eyebrow">{closing.eyebrow}</p>}<h2>{closing.title}</h2><p>{closing.description}</p></div><div className="se-actions"><Action to={closing.primaryAction.href}>{closing.primaryAction.label}</Action>{closing.secondaryAction&&<Action to={closing.secondaryAction.href} outline>{closing.secondaryAction.label}</Action>}</div></div></div></section>
 }

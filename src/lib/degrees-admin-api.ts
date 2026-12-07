@@ -2,6 +2,7 @@ import { apiV1 } from "./api-base"
 import { ensureCsrfToken } from "./auth-api"
 import { parseApiJson } from "./http"
 import type { DegreeLevel, DeliveryMode } from "./degrees"
+import { notifyPublicCatalogueChange } from "./catalogue-updates"
 
 export type DegreePublicationStatus = "DRAFT" | "PUBLISHED" | "COMING_SOON" | "ARCHIVED"
 export type DegreeInstitutionRecord = {
@@ -58,10 +59,13 @@ async function writeDegreeResource<T>(path: string, method: "POST" | "PATCH", bo
   if (!payload?.data) throw new Error("The server did not confirm the saved record.")
   return payload.data
 }
-export function saveDegreeRecord(input: DegreeWriteInput, existingSlug?: string, expectedUpdatedAt?: string): Promise<AdminDegreeRecord> {
-  if (!existingSlug) return writeDegreeResource("/admin", "POST", input)
+export async function saveDegreeRecord(input: DegreeWriteInput, existingSlug?: string, expectedUpdatedAt?: string): Promise<AdminDegreeRecord> {
   const { slug: _slug, ...body } = input
-  return writeDegreeResource("/admin/" + encodeURIComponent(existingSlug), "PATCH", { ...body, expectedUpdatedAt })
+  const saved = existingSlug
+    ? await writeDegreeResource<AdminDegreeRecord>("/admin/" + encodeURIComponent(existingSlug), "PATCH", { ...body, expectedUpdatedAt })
+    : await writeDegreeResource<AdminDegreeRecord>("/admin", "POST", input)
+  notifyPublicCatalogueChange("degrees")
+  return saved
 }
 export function createDegreeInstitution(input: {
   slug: string; name: string; awardingBody?: string; city?: string; country?: string

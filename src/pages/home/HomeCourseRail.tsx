@@ -53,7 +53,7 @@ export default function HomeCourseRail({ rows, loading, confirmed, onRetry }: { 
             {rows.map(row => <li key={row.key}><CatalogueCourseCard row={row} confirmed={confirmed} onOpen={preview.open} /></li>)}
           </ul>
           <div className="home-course-rail__controls"><p aria-live="polite" aria-atomic="true">{position.first}–{position.last} <span>of {rows.length}</span></p><div><button type="button" aria-label="Previous courses" disabled={position.start} onClick={() => move(-1)} data-clear-launcher><CourseArrow direction="left" /></button><button type="button" aria-label="Next courses" disabled={position.end} onClick={() => move(1)} data-clear-launcher><CourseArrow /></button></div></div>
-        </> : <p className="home-course-rail__empty">No courses are published yet. Please check back soon.</p>}
+        </> : confirmed ? <p className="home-course-rail__empty">No courses are published yet. Please check back soon.</p> : null}
       </>}
     </div>
     {preview.selection ? <CatalogueDetailPanel key={`${preview.selection.kind}/${preview.selection.slug}`} selection={preview.selection} comparison={null} onClose={preview.close} /> : null}

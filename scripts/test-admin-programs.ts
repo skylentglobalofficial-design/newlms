@@ -6,9 +6,13 @@
 import assert from "node:assert/strict"
 process.env.DATABASE_URL = "postgresql://program_test:program_test@127.0.0.1:1/program_test"
 const [{ adminProgramsRouter, createProgramSchema, updateProgramSchema, createProgramContent, updateProgramContent, ProgramEditError },
-  { backfillProgramCourseLinks, PROGRAM_CATALOG_MANAGED_PREFIX }, { prisma }, { requireAuth, requireCsrf }] = await Promise.all([
+  { backfillProgramCourseLinks, PROGRAM_CATALOG_MANAGED_PREFIX }, { prisma }, { requireAuth, requireCsrf },
+  { PROGRAM_CATALOGUE_VISIBILITY_PREFIX, readProgramCatalogueVisibility, programIsCatalogueVisible },
+  { default: catalogRouter }, { paymentsRouter }, { lmsRouter }] = await Promise.all([
   import("../server/src/routes/admin-programs.ts"), import("../server/src/lib/program-course-links.ts"),
   import("../server/src/lib/prisma.ts"), import("../server/src/lib/auth.ts"),
+  import("../server/src/lib/program-catalogue-visibility.ts"), import("../server/src/routes/catalog.ts"),
+  import("../server/src/routes/payments.ts"), import("../server/src/routes/lms.ts"),
 ])
 
 const p1 = "10000000-0000-4000-8000-000000000001"
@@ -23,7 +27,7 @@ const metadata = {
   name: "Programme", desc: "Learn with published course material.", outcome: "Explain your work.",
   duration: "12 weeks", format: "Online", cert: "Programme certificate", level: "Foundation", programType: "PROFESSIONAL" as const,
   whoIsItFor: ["New learners"], whatYouWillLearn: ["SQL"], learningExperience: ["Guided practice"],
-  examPattern: null, examSections: [], enrollmentStatus: "COMING_SOON" as const, upcomingBatch: "", careerSupport: null,
+  examPattern: null, examSections: [], enrollmentStatus: "COMING_SOON" as "COMING_SOON" | "OPEN", upcomingBatch: "", careerSupport: null,
 }
 const input = (ids: string[], revision = initialRevision.toISOString()) => ({ ...metadata, linkedCourseIds: ids, expectedUpdatedAt: revision })
 assert(updateProgramSchema.safeParse(input([c1])).success)
@@ -34,6 +38,8 @@ assert(!updateProgramSchema.safeParse({ ...input([c1]), expectedUpdatedAt: undef
 assert(!updateProgramSchema.safeParse(input([c1, c1])).success)
 assert(!updateProgramSchema.safeParse({ ...input([c1]), desc: "<script>bad</script>" }).success)
 assert(!createProgramSchema.safeParse({ ...metadata, linkedCourseIds: [], slug: "../programme" }).success)
+assert(updateProgramSchema.safeParse({ ...input([c1]), catalogueVisible: false }).success)
+assert(!updateProgramSchema.safeParse({ ...input([c1]), catalogueVisible: "false" }).success)
 
 type Row = typeof metadata & { id: string; slug: string; updatedAt: Date; createdAt: Date; moduleCount: number; projectCount: number }
 type LinkRow = { id: string; programId: string; courseId: string; sortOrder: number }
@@ -42,14 +48,15 @@ let programs = new Map<string, Row>([
   [p2, { ...metadata, id: p2, slug: "data-science-ai", updatedAt: initialRevision, createdAt: initialRevision, moduleCount: 2, projectCount: 1 }],
 ])
 const courses = new Map([
-  [c1, { id: c1, slug: "data-analytics", title: "Data Analytics", publicationStatus: "PUBLISHED" }],
-  [c2, { id: c2, slug: "python-programming", title: "Python", publicationStatus: "PUBLISHED" }],
-  [c3, { id: c3, slug: "product-management", title: "Product Management", publicationStatus: "PUBLISHED" }],
+  [c1, { id: c1, slug: "data-analytics", title: "Data Analytics", publicationStatus: "PUBLISHED", authoredInApp: false, desc: "Learn analytics.", category: "Data", curriculum: [] }],
+  [c2, { id: c2, slug: "python-programming", title: "Python", publicationStatus: "PUBLISHED", authoredInApp: false, desc: "Learn Python.", category: "Data", curriculum: [] }],
+  [c3, { id: c3, slug: "product-management", title: "Product Management", publicationStatus: "PUBLISHED", authoredInApp: false, desc: "Learn product decisions.", category: "Product", curriculum: [] }],
 ])
 let links = new Map<string, LinkRow>()
 let markers = new Map<string, string>()
 let tableExists = false
 let failMarker = false
+let failVisibilityWrite = false
 let txCount = 0
 let auditCount = 0
 let linkSequence = 0
@@ -63,9 +70,9 @@ const tx = {
   program: {
     async findUnique(args: any) {
       const value = args.where.id ? programs.get(args.where.id) : [...programs.values()].find((program) => program.slug === args.where.slug)
-      return value ? args.include ? loaded(value) : structuredClone(value) : null
+      return value ? args.include || args.select?.programCourses ? loaded(value) : structuredClone(value) : null
     },
-    async findMany() { return [...programs.values()].map((program) => ({ ...program, _count: { programCourses: [...links.values()].filter((link) => link.programId === program.id).length } })) },
+    async findMany(args: any = {}) { return [...programs.values()].map((program) => ({ ...(args.include ? loaded(program) : program), _count: { programCourses: [...links.values()].filter((link) => link.programId === program.id).length } })) },
     async updateMany(args: any) {
       const current = programs.get(args.where.id)
       if (!current || current.updatedAt.toISOString() !== args.where.updatedAt.toISOString()) return { count: 0 }
@@ -102,14 +109,21 @@ const tx = {
   async $queryRawUnsafe(sql: string, ...values: unknown[]) {
     if (sql.includes("to_regclass")) return [{ present: tableExists }]
     if (sql.includes('FROM "Program"')) { lockLog.push(String(values[0])); return programs.has(String(values[0])) ? [{ id: values[0] }] : [] }
+    if (sql.includes('WHERE "key" = ANY($1::text[])')) {
+      const keys = values[0] as string[]
+      assert(keys.every((key) => key.startsWith(PROGRAM_CATALOGUE_VISIBILITY_PREFIX)), "Visibility lookup cannot read unrelated runtime settings")
+      return keys.filter((key) => markers.has(key)).map((key) => ({ key, value: markers.get(key) }))
+    }
+    if (sql.includes('WHERE "key" IN (\'price_overrides\'')) return []
     assert(sql.includes('WHERE "key" = $1'), "Only parameterized managed-key reads are allowed")
     return markers.has(String(values[0])) ? [{ key: values[0] }] : []
   },
   async $executeRawUnsafe(sql: string, ...values: unknown[]) {
     if (sql.startsWith("CREATE TABLE")) { tableExists = true; return 0 }
     if (failMarker) throw new Error("marker storage unavailable")
+    if (failVisibilityWrite && String(values[0]).startsWith(PROGRAM_CATALOGUE_VISIBILITY_PREFIX)) throw new Error("visibility storage unavailable")
     assert(sql.includes("VALUES ($1, $2, NOW())"))
-    assert(String(values[0]).startsWith(PROGRAM_CATALOG_MANAGED_PREFIX))
+    assert([PROGRAM_CATALOG_MANAGED_PREFIX, PROGRAM_CATALOGUE_VISIBILITY_PREFIX].some((prefix) => String(values[0]).startsWith(prefix)))
     markers.set(String(values[0]), String(values[1])); return 1
   },
 }
@@ -121,6 +135,9 @@ const database = {
     try { return await run(tx) } catch (error) { ({ programs, links, markers, tableExists } = before); throw error }
   },
 } as unknown as typeof prisma
+
+assert.equal(await programIsCatalogueVisible(database, p1), true, "Legacy programmes remain visible without the optional settings table")
+assert.equal((await readProgramCatalogueVisibility(database, [])).size, 0)
 
 // Legacy installations still receive the default links without a settings table.
 await backfillProgramCourseLinks(database)
@@ -162,6 +179,17 @@ assert.equal(created.enrollmentStatus, "COMING_SOON")
 assert.equal(created.moduleCount, 0)
 assert(markers.has(PROGRAM_CATALOG_MANAGED_PREFIX + created.id))
 assert.deepEqual(created.linkedCourseIds, [c1])
+assert.equal(created.catalogueVisible, true, "Existing create clients keep their default public visibility")
+const privateDraft = await createProgramContent(database, { ...metadata, slug: "private-programme", linkedCourseIds: [], catalogueVisible: false })
+assert.equal(privateDraft.catalogueVisible, false, "A new programme can be kept out of the public catalogue")
+assert.equal(await programIsCatalogueVisible(database, privateDraft.id), false)
+const hiddenEdit = await updateProgramContent(database, privateDraft.id, { ...input([], privateDraft.updatedAt), name: "Private edited title" })
+assert.equal(hiddenEdit.catalogueVisible, false, "An older client omitting visibility cannot unhide a programme")
+const beforeVisibilityFailure = structuredClone({ programs, links, markers })
+failVisibilityWrite = true
+await assert.rejects(updateProgramContent(database, privateDraft.id, { ...input([c1], hiddenEdit.updatedAt), catalogueVisible: true }), /visibility storage unavailable/)
+assert.deepEqual({ programs, links, markers }, beforeVisibilityFailure, "Visibility write failure rolls back metadata, links and revision together")
+failVisibilityWrite = false
 
 // Exercise the actual route middleware and handlers. Authentication success is seeded at its existing boundary.
 const client = prisma as any
@@ -169,6 +197,9 @@ client.$transaction = database.$transaction
 client.program.findUnique = tx.program.findUnique
 client.program.findMany = tx.program.findMany
 client.course.findMany = tx.course.findMany
+client.$queryRawUnsafe = tx.$queryRawUnsafe
+client.$executeRawUnsafe = tx.$executeRawUnsafe
+client.$queryRaw = async () => [{ table_name: "Course", column_name: "publicationStatus" }]
 client.adminAuditLog.create = async () => { auditCount += 1; return {} }
 type Handler = (req: any, res: any, next: () => void) => unknown
 const handlers = (method: string, path: string): Handler[] => {
@@ -215,5 +246,63 @@ failMarker = true
 assert.equal((await request(put, "ADMIN", true, input([], saved.payload.data.updatedAt), true)).status, 503)
 assert.equal(auditCount, 1, "Failed saves cannot audit success")
 failMarker = false
+
+// Public catalogue and both new-enrolment entry points enforce the same hide setting.
+const hidden = await updateProgramContent(database, p1, { ...input([c1], saved.payload.data.updatedAt), enrollmentStatus: "OPEN", catalogueVisible: false })
+assert.equal(hidden.catalogueVisible, false)
+const visibilityKey = PROGRAM_CATALOGUE_VISIBILITY_PREFIX + p1
+markers.set("unrelated_private_setting", "not readable by the public catalogue")
+type PublicResult = { status: number; payload: any; failure: unknown }
+async function callRoute(router: any, method: string, path: string, req: any): Promise<PublicResult> {
+  const route = router.stack.find((layer: any) => layer.route?.path === path && layer.route.methods[method])?.route
+  assert(route)
+  const result: PublicResult = { status: 200, payload: null, failure: null }
+  const response = {
+    status(status: number) { result.status = status; return response },
+    setHeader() {}, set() { return response },
+    json(value: unknown) { result.payload = value; return response },
+  }
+  await route.stack.at(-1).handle(req, response, (error: unknown) => { result.failure = error })
+  return result
+}
+const catalogueRequest = () => callRoute(catalogRouter, "get", "/programs", {})
+const detailRequest = () => callRoute(catalogRouter, "get", "/programs/:slug", { params: { slug: "data-analytics-pro" } })
+const offerRequest = () => callRoute(paymentsRouter, "get", "/offer", { query: { targetKind: "program", targetSlug: "data-analytics-pro" } })
+let existingEnrollment = false
+client.userEnrollment.findUnique = async () => existingEnrollment ? { id: "existing-enrolment", status: "active", certificateEligible: false, certificateStatus: "not_started", lastAccessedNodeId: null } : null
+client.userEnrollment.findFirst = client.userEnrollment.findUnique
+client.session.findUnique = async () => ({ id: "test-session", expiresAt: new Date(Date.now() + 60_000), user: { id: "existing-learner", roles: [] } })
+client.lessonProgress.findMany = async () => []
+client.quizAttempt.findMany = async () => []
+client.assignmentProgress.findMany = async () => []
+const enrolRequest = () => callRoute(lmsRouter, "post", "/enrollments", { body: { programSlug: "data-analytics-pro" }, auth: { user: { id: "existing-learner" } } })
+const accessRequest = (signedIn: boolean) => callRoute(lmsRouter, "get", "/programs/:slug/access", {
+  params: { slug: "data-analytics-pro" }, headers: { cookie: signedIn ? "sid=test-session-token" : "" }, get() { return undefined },
+})
+const publicList = await catalogueRequest()
+assert.equal(publicList.failure, null)
+assert(!publicList.payload.data.some((program: any) => program.id === p1 || program.id === privateDraft.id), "Hidden programmes are removed from the shared home/course catalogue")
+assert.equal((await detailRequest()).status, 404, "A copied programme detail URL stays hidden")
+assert.equal((await offerRequest()).status, 404, "A copied checkout URL cannot obtain a hidden programme offer")
+assert.equal((await enrolRequest()).status, 404, "The direct enrolment API cannot bypass catalogue hiding")
+assert.equal((await accessRequest(false)).status, 404, "Anonymous access checks cannot distinguish a hidden programme")
+assert.equal((await accessRequest(true)).status, 404, "Non-enrolled access checks cannot expose a hidden programme name")
+existingEnrollment = true
+assert.equal((await enrolRequest()).status, 200, "An existing learner can still reopen the hidden programme")
+assert.equal((await accessRequest(true)).payload.data.canAccess, true, "An enrolled learner can still check access to the hidden programme")
+const visible = await updateProgramContent(database, p1, { ...input([c1], hidden.updatedAt), enrollmentStatus: "OPEN", catalogueVisible: true })
+assert.equal(visible.catalogueVisible, true)
+assert((await catalogueRequest()).payload.data.some((program: any) => program.id === p1), "Unhiding restores the same record")
+assert.equal((await detailRequest()).status, 200)
+assert.equal((await offerRequest()).status, 200)
+markers.set(visibilityKey, "broken-json")
+assert((await catalogueRequest()).failure instanceof Error, "Unreadable visibility cannot silently show withdrawn records")
+assert.equal((await offerRequest()).status, 503, "Purchase fails closed when visibility cannot be checked")
+assert.equal((await enrolRequest()).status, 200, "A visibility-store failure does not affect an existing learner")
+assert.equal((await accessRequest(true)).payload.data.canAccess, true, "Existing programme access does not depend on public visibility storage")
+existingEnrollment = false
+assert.equal((await enrolRequest()).status, 503, "Visibility failure cannot grant a new free enrolment")
+markers.set(visibilityKey, JSON.stringify({ visible: true }))
+assert.deepEqual(learnerProgress, { nodeId: "node-keep", completedAt: "2026-12-01" }, "Hide and restore keep learner progress intact")
 await prisma.$disconnect()
-console.log("admin-programs: schema, auth, CSRF, optimistic edits, transactional rollback and managed-link restart checks passed")
+console.log("admin-programs: auth, CSRF, optimistic edits, rollback, managed links, public visibility, offer gating and existing learner access passed")

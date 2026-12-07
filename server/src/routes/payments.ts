@@ -9,6 +9,7 @@ import { prisma } from "../lib/prisma.js"
 import { readConsent, recordPolicyAcceptance } from "../lib/policy.js"
 import { isAuthoredProgramme } from "../lib/authored-courses.js"
 import { courseIsEnrolable } from "../lib/course-publication.js"
+import { programIsCatalogueVisible } from "../lib/program-catalogue-visibility.js"
 import { DEFAULT_WORKSHOP_FEE_RUPEES, awardCourseEnrolmentElixir, awardWorkshopRegistrationCashback } from "../lib/elixir.js"
 import { EventRegistrationStatus } from "@prisma/client"
 import { isDatabaseUnavailableError, isMissingSchemaError } from "../lib/schema-capabilities.js"
@@ -638,6 +639,7 @@ async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Prom
     } },
   })
   if (!program || program.enrollmentStatus !== "OPEN" || !program.programCourses.length) return null
+  if (!await programIsCatalogueVisible(prisma, program.id)) return null
   const courses = program.programCourses.map(({ course }) => course)
   if (!courses.every(courseIsEnrolable)) return null
   return { title: publicProgrammeName(targetSlug, program.name), tier, price, courses, programId: program.id }

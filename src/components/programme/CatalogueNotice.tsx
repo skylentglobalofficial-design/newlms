@@ -1,6 +1,5 @@
 /**
- * Shown when a catalogue request failed and the page is drawing on the published catalogue
- * records instead (src/lib/catalogue-fallback.ts), or could not load part of its data.
+ * Shown when a page could not confirm part of its current catalogue data.
  * It says the status is not confirmed, that enrolment is paused, and offers a retry.
  */
 export const STATUS_NOT_CONFIRMED = "Status not confirmed"

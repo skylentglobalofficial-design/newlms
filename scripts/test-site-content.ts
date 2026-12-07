@@ -7,7 +7,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import {
   DEFAULT_SITE_CONTENT, PUBLIC_SITE_CONTENT_KEY, SiteContentConflictError,
-  defaultSiteContentSnapshot, isSafeSiteContentUrl, readSiteContent, siteContentSchema, writeSiteContent,
+  defaultSiteContentSnapshot, isSafeSiteContentUrl, publicSiteContentSnapshot, readSiteContent, siteContentSchema, writeSiteContent,
   type SiteContentDatabase,
 } from "../server/src/lib/public-site-content.ts"
 
@@ -22,7 +22,57 @@ assert.equal(
 assert.deepEqual(siteContentSchema.parse(DEFAULT_SITE_CONTENT), DEFAULT_SITE_CONTENT)
 assert.equal(DEFAULT_SITE_CONTENT.announcement, null)
 assert.equal(DEFAULT_SITE_CONTENT.companyLogos.entries.length, 0)
+assert.equal(DEFAULT_SITE_CONTENT.testimonials.entries.length, 0, "New sites must not invent learner reviews")
 assert(!DEFAULT_SITE_CONTENT.footer.columns.some((column) => column.links.some((link) => /₹/.test(link.label))))
+
+// A pre-extension publication hydrates new fields without replacing deliberately authored content.
+const legacy = clone(DEFAULT_SITE_CONTENT) as Record<string, any>
+for (const key of ["platformOverview", "labCatalogue", "aiFeatures", "testimonials"]) delete legacy[key]
+legacy.hero.line1 = "Our published headline"
+legacy.sections.skylab.description = "An intentionally customised description."
+legacy.labPreview.title = "Our own project sample"
+const hydrated = siteContentSchema.parse(legacy)
+assert.equal(hydrated.hero.line1, legacy.hero.line1)
+assert.equal(hydrated.sections.skylab.description, legacy.sections.skylab.description)
+assert.equal(hydrated.labPreview.title, legacy.labPreview.title)
+assert.deepEqual(hydrated.labCatalogue, DEFAULT_SITE_CONTENT.labCatalogue)
+assert.deepEqual(hydrated.aiFeatures, DEFAULT_SITE_CONTENT.aiFeatures)
+assert.deepEqual(hydrated.testimonials.entries, [])
+hydrated.labCatalogue.entries[0].name = "Unsaved local edit"
+assert.equal(DEFAULT_SITE_CONTENT.labCatalogue.entries[0].name, "Web development", "Hydration must not let one editor mutate defaults for another")
+const emptyCollections = clone(DEFAULT_SITE_CONTENT)
+emptyCollections.labCatalogue.entries = []
+assert.deepEqual(siteContentSchema.parse(emptyCollections).labCatalogue.entries, [], "An intentionally cleared catalogue must stay empty")
+
+const noDestination = clone(DEFAULT_SITE_CONTENT)
+delete noDestination.labCatalogue.entries.find((entry) => entry.status === "available")!.href
+assert(!siteContentSchema.safeParse(noDestination).success, "An available lab requires a destination")
+const duplicateLab = clone(DEFAULT_SITE_CONTENT)
+duplicateLab.labCatalogue.entries[1].id = duplicateLab.labCatalogue.entries[0].id
+assert(!siteContentSchema.safeParse(duplicateLab).success)
+const duplicateStep = clone(DEFAULT_SITE_CONTENT)
+duplicateStep.platformOverview.steps[1].id = duplicateStep.platformOverview.steps[0].id
+assert(!siteContentSchema.safeParse(duplicateStep).success)
+const unsafeLab = clone(DEFAULT_SITE_CONTENT)
+unsafeLab.labCatalogue.entries[1].href = "javascript:alert(1)"
+assert(!siteContentSchema.safeParse(unsafeLab).success)
+const emptyFeature = clone(DEFAULT_SITE_CONTENT)
+emptyFeature.aiFeatures.notes.description = ""
+assert(!siteContentSchema.safeParse(emptyFeature).success)
+const drafts = clone(DEFAULT_SITE_CONTENT)
+drafts.testimonials.entries = [
+  { id: "draft-story", name: "Private draft learner", role: "", course: "Example course", quote: "Draft text awaiting permission.", image: null, published: false, consentConfirmed: false },
+  { id: "approved-story", name: "Consenting learner", role: "Student", course: "Example course", quote: "A supplied test review.", image: null, published: true, consentConfirmed: true },
+]
+assert(siteContentSchema.safeParse(drafts).success)
+const noPermission = clone(drafts); noPermission.testimonials.entries[0].published = true
+assert(!siteContentSchema.safeParse(noPermission).success, "Consent must be confirmed before publication")
+const duplicateStory = clone(drafts); duplicateStory.testimonials.entries[1].id = duplicateStory.testimonials.entries[0].id
+assert(!siteContentSchema.safeParse(duplicateStory).success)
+const projected = publicSiteContentSnapshot({ content: drafts, source: "published", updatedAt: "2026-12-07T15:00:00.000Z" })
+assert.deepEqual(projected.content.testimonials.entries.map((entry) => entry.id), ["approved-story"])
+assert.equal(drafts.testimonials.entries.length, 2, "Public projection cannot remove the administrator's saved draft")
+assert(!JSON.stringify(projected).includes("Private draft learner"), "Draft story details cannot be returned to public callers")
 
 for (const href of ["/courses", "/courses?type=professional", "/#skyai", "#platform-overview", "https://images.example.test/portrait.webp"]) {
   assert(isSafeSiteContentUrl(href), "Expected allowed URL: " + href)
@@ -56,6 +106,7 @@ assert(!siteContentSchema.safeParse(noCorrect).success)
 const noChoices = clone(DEFAULT_SITE_CONTENT); noChoices.aiPreview.choices = []
 assert(!siteContentSchema.safeParse(noChoices).success)
 const richText = clone(DEFAULT_SITE_CONTENT); richText.hero.description = 'Learn "SQL", build projects — नई शुरुआत 🎓'
+richText.testimonials.entries = drafts.testimonials.entries
 assert.equal(siteContentSchema.parse(JSON.parse(JSON.stringify(richText))).hero.description, richText.hero.description)
 
 type Row = { value: string; updatedAt: Date }
@@ -119,6 +170,14 @@ const missingTable: SiteContentDatabase = {
   async $queryRawUnsafe() { throw { code: "P2010", meta: { code: "42P01" } } },
 }
 assert.deepEqual(await readSiteContent(missingTable), defaultSiteContentSnapshot())
+const legacyStore: SiteContentDatabase = {
+  ...database,
+  async $queryRawUnsafe<T>() { return [{ value: JSON.stringify(legacy), updatedAt: new Date("2026-12-07T14:00:00.000Z") }] as T },
+}
+const legacySnapshot = await readSiteContent(legacyStore)
+assert.equal(legacySnapshot.source, "published")
+assert.equal(legacySnapshot.content.hero.line1, legacy.hero.line1)
+assert.deepEqual(legacySnapshot.content.labCatalogue, DEFAULT_SITE_CONTENT.labCatalogue)
 const corruptStore: SiteContentDatabase = {
   ...database,
   async $queryRawUnsafe<T>() { return [{ value: '{"version":99}', updatedAt: new Date() }] as T },
@@ -204,6 +263,11 @@ assert.equal(auditWrites, 1, "Failed persistence cannot record a successful publ
 failure = "read"
 assert.equal((await request(routeStack("get", "/"), null, false)).status, 503)
 failure = null
-assert.equal((await request(routeStack("get", "/"), null, false)).status, 200)
+const publicRead = await request(routeStack("get", "/"), null, false)
+assert.equal(publicRead.status, 200)
+assert.deepEqual(publicRead.payload.data.content.testimonials.entries.map((entry: { id: string }) => entry.id), ["approved-story"])
+const adminStories = await request(adminRead, "ADMIN", false, undefined, true)
+assert.equal(adminStories.payload.data.content.testimonials.entries.length, 2, "Admin GET retains both the public story and unpublished draft")
+assert(!JSON.stringify(publicRead.payload).includes("Private draft learner"))
 await prisma.$disconnect()
-console.log("site-content: validation, serialization, fixed-key storage, conflict, auth, CSRF and failure checks passed")
+console.log("site-content: legacy hydration, lab/feature/story validation, public draft filtering, storage, conflict, auth, CSRF and failure checks passed")

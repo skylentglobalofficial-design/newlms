@@ -1,6 +1,6 @@
 /**
- * Offline catalogue fallback: the published records must match what the seeded API returns, and every
- * page that can draw on them must say the status is not confirmed and keep enrolment closed.
+ * Legacy catalogue fixture integrity and public availability gates. Public pages now
+ * require fresh API results; seed fixtures cannot restore withdrawn listings offline.
  * Run: npx tsx scripts/test-catalogue-fallback.ts (no database needed).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs"
@@ -60,9 +60,10 @@ for (const course of publishedCourseSummaries()) {
 check(publishedProgrammeDetail("not-a-real-slug") === null, "Unknown programme slug must stay not found")
 check(publishedCourseDetail("not-a-real-slug") === null, "Unknown course slug must stay not found")
 
-// 3. Fallback is used only when a request failed; a 404 keeps the not-found state.
+// 3. Public hooks never restore seed/cache records; a 404 keeps the not-found state.
 const hook = read("src/hooks/useCatalog.ts")
-check(/const offline = !state\.loading && Boolean\(state\.error\) && fallback !== null/.test(hook), "Detail fallback only on a failed request")
+check(!/catalogue-fallback|sessionStorage|publishedCourseDetail|publishedProgrammeDetail/.test(hook), "Public lists and details cannot resurrect withdrawn seed/cache content")
+check(/setResult\(\{ key, data: null \}\)/.test(hook) && /if \(id !== requestId.current\) return/.test(hook), "Failed and superseded requests cannot expose stale catalogue data")
 const catalogApi = read("src/lib/catalog-api.ts")
 check((catalogApi.match(/if \(response\.status === 404\) return null/g) ?? []).length >= 2, "404 must resolve to not found, not to the fallback")
 
