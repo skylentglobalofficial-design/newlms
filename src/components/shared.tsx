@@ -485,7 +485,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
 type PublicNavGroup = { label: string; to: string; tagline: string; match: readonly string[] }
 
 const PUBLIC_NAV: readonly PublicNavGroup[] = [
-  { label: 'Programmes', to: '/courses', tagline: 'Browse courses and programmes', match: ['/programmes', '/programs', '/courses', '/skills', '/course'] },
+  { label: 'Programmes', to: '/programmes', tagline: 'Browse courses and programmes', match: ['/programmes', '/programs', '/courses', '/skills', '/course'] },
   { label: 'Degrees', to: '/education', tagline: 'Undergraduate and postgraduate pathways', match: ['/education'] },
   { label: 'About', to: '/about', tagline: 'About Skylent and college partnerships', match: ['/about', '/institutions'] },
   { label: 'Verify', to: '/verify', tagline: 'Check an issued credential', match: ['/verify'] },
@@ -588,7 +588,7 @@ export function Nav() {
   const location = useLocation()
   const { user, logout } = useAuth()
   const navGroups: readonly PublicNavGroup[] = location.pathname === '/' ? [
-    { label: 'Programmes', to: '/#programmes', tagline: 'Explore programmes on this page', match: [] },
+    { label: 'Programmes', to: '/programmes', tagline: 'Browse all courses and programmes', match: [] },
     { label: 'Degrees', to: '/education', tagline: 'Undergraduate and postgraduate pathways', match: ['/education'] },
     { label: 'SkyLab', to: '/#skylab', tagline: 'Explore projects and labs', match: [] },
     { label: 'SkyAI', to: '/#skyai', tagline: 'Meet your learning companion', match: [] },
@@ -714,7 +714,7 @@ export function Nav() {
   const closeSheet = () => setMenuOpen(false)
 
   return (
-    <nav ref={navRef} className="skylent-site-nav skn" aria-label="Primary">
+    <nav ref={navRef} className={`skylent-site-nav skn${location.pathname === '/' ? ' skn--home' : ''}`} aria-label="Primary">
       <div className="skn__bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {!['/', '/programmes', '/events', '/workshops', '/labs'].includes(location.pathname) ? (
