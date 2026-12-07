@@ -5,9 +5,8 @@
    do not render this wrapper, so they keep the dark product tokens in
    styles/design-system.css.
 
-   Palette: light-first violet identity, Oct 2026:
-   paper #FFFFFF, ink #171717, action #5142B5, hover #43349F,
-   deep navy #10263D / #183750 for compact product chrome, AI mark #6657E8.
+   Palette: neutral public surfaces and restrained violet actions.
+   Shared public colour tokens are maintained in styles/public-consistency.css.
    ===================================================================== */
 
 html,
@@ -35,30 +34,30 @@ body:has(.skylent-public-canvas) {
   /* Light-first violet tokens, redeclared here so the public shell matches src/skylent-site.css. */
   --site-paper: 0 0% 100%;
   --site-white: 0 0% 100%;
-  --site-soft: 252 40% 97.5%;
-  --site-raised: 252 28% 93%;
-  --site-border: 220 14% 90%;
-  --site-border-strong: 252 30% 85.5%;
-  --site-ink: 0 0% 9%;
+  --site-soft: var(--sk-public-wash-hsl,252 40% 97.5%);
+  --site-raised: var(--sk-public-tint-hsl,252 28% 93%);
+  --site-border: var(--sk-public-line-hsl,220 14% 90%);
+  --site-border-strong: var(--sk-public-strong-line-hsl,252 30% 85.5%);
+  --site-ink: var(--sk-public-ink-hsl,0 0% 9%);
   --site-navy: 210 60% 20%;
-  --site-deep: 252 42% 48%;
-  --site-ocean: 252 48% 44%;
-  --site-highlight: 249 76% 62%;
-  --site-soft-blue: 252 100% 96%;
-  --site-light-blue: 252 62% 87.5%;
-  --site-orange: 252 42% 48%;
-  --site-warm: 252 42% 48%;
-  --site-muted: 227 16% 41%;
+  --site-deep: var(--sk-public-brand-hsl,252 42% 48%);
+  --site-ocean: var(--sk-public-hover-hsl,252 48% 44%);
+  --site-highlight: var(--sk-public-focus-hsl,249 76% 62%);
+  --site-soft-blue: var(--sk-public-tint-hsl,252 100% 96%);
+  --site-light-blue: var(--sk-public-art-hsl,252 62% 87.5%);
+  --site-orange: var(--sk-public-brand-hsl,252 42% 48%);
+  --site-warm: var(--sk-public-brand-hsl,252 42% 48%);
+  --site-muted: var(--sk-public-muted-hsl,227 16% 41%);
   --site-dim: 220 9% 46%;
-  --site-proof: 252 40% 97.5%;
-  --site-proof-2: 252 38% 95%;
-  --site-proof-line: 252 30% 90%;
+  --site-proof: var(--sk-public-wash-hsl,252 40% 97.5%);
+  --site-proof-2: var(--sk-public-subtle-hsl,252 38% 95%);
+  --site-proof-line: var(--sk-public-line-hsl,252 30% 90%);
 
   --skylent-surface-paper: #ffffff;
   --skylent-surface-cream: #ffffff;
-  --skylent-surface-cream-warm: #f7f6fc;
-  --skylent-surface-soft: #f7f6fc;
-  --skylent-surface-sand: #eae6ff;
+  --skylent-surface-cream-warm: var(--sk-public-wash,#f7f6fc);
+  --skylent-surface-soft: var(--sk-public-wash,#f7f6fc);
+  --skylent-surface-sand: var(--sk-public-tint,#eae6ff);
   --skylent-surface-elevated: #ffffff;
   --skylent-surface-inverse: #10263d;
 
@@ -88,7 +87,7 @@ body:has(.skylent-public-canvas) {
   /* Accent — violet for actions, links, focus and state */
   --skylent-color-accent: hsl(var(--site-deep));
   --skylent-color-accent-hover: hsl(var(--site-ocean));
-  --skylent-color-accent-text: #43349f;
+  --skylent-color-accent-text: var(--sk-public-hover,#43349f);
   --skylent-color-accent-soft: hsl(var(--site-soft-blue) / 0.55);
   --skylent-color-accent-border: hsl(var(--site-light-blue));
   --skylent-color-accent-strong: hsl(var(--site-ocean));
@@ -1304,7 +1303,7 @@ html[data-native-app="true"] .skylent-mobile-tabbar {
 }
 
 .skylent-mobile-tabbar__item.is-active {
-  color: #5142b5;
+  color: var(--sk-public-brand,#5142b5);
   font-weight: 600;
 }
 
@@ -1385,8 +1384,8 @@ html[data-native-app="true"] .skylent-site-nav.skn {
   }
 
   .skylent-mobile-tabbar__item.is-active {
-    background: #f3f0ff;
-    color: #5142b5;
+    background: var(--sk-public-wash,#f3f0ff);
+    color: var(--sk-public-brand,#5142b5);
     font-weight: 600;
   }
 }
@@ -1515,8 +1514,8 @@ html[data-native-app="true"] .skylent-site-nav.skn {
     min-height: 34px !important;
     padding: 0 14px !important;
     border-radius: 999px !important;
-    background: #5142b5 !important;
-    border: 1px solid #5142b5 !important;
+    background: var(--sk-public-brand,#5142b5) !important;
+    border: 1px solid var(--sk-public-brand,#5142b5) !important;
     color: #ffffff !important;
     font-size: 12.5px !important;
     font-weight: 600 !important;
@@ -1637,7 +1636,7 @@ html[data-native-app="true"] .skylent-site-nav.skn {
 .pgx .pgx-royal-step__code,
 .pgx .pgx-close__eyebrow,
 .hx-royal-ai-card__who {
-  color: #5142b5 !important;
+  color: var(--sk-public-brand,#5142b5) !important;
 }
 
 .hx-royal-card__badge,
@@ -1679,7 +1678,7 @@ html[data-native-app="true"] .skylent-site-nav.skn {
 }
 
 .hx-royal-card__cta {
-  color: #5142b5 !important;
+  color: var(--sk-public-brand,#5142b5) !important;
 }
 
 /* ── V93 Meaningful Brand Refinement (Clean Hairline Borders, Refined Typography, Zero AI Card Stripes) ── */
