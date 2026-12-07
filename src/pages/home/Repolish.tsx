@@ -13,22 +13,16 @@ import { ArrowRight } from "@/components/skylent/primitives"
 import { Reveal } from "@/components/skylent/Reveal"
 import { SkylentBot } from "@/components/skylent/SiteAssistant"
 import { NORTHWIND, NORTHWIND_CATEGORY_SQL_EXCERPT, authoredProgrammeContent, rupees } from "@/components/programme/programme-content"
-import { programmeTruth } from "@/components/programme/programme-truth"
-import { AVAILABILITY_UNKNOWN, publicCatalogueState, publicCatalogueStatus } from "@/lib/catalogue-availability"
-import { catalogueProgrammeIsOpen, isPublicProgrammeIndexRow } from "@/lib/programme-catalogue"
-import { programmeDiscoveryFor } from "@/lib/programme-discovery"
 import type { CatalogCourseSummary, CatalogProgramSummary } from "@/lib/catalog-api"
-import { catalogueCourseType, catalogueSubjectLabel, programmeStudyDuration, programmeSubject, standalonePublishedCourses } from "@/lib/learner-discovery"
 import { deliveryModeLabel } from "@/lib/degrees"
 import type { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
-import { ProgrammeExplorer } from "./ProgrammeExplorer"
-import { degreeItem, programmeOutlines, type ExplorerItem } from "./explorer-catalogue"
+import HomeCourseRail from "./HomeCourseRail"
+import { catalogueCardRows, type CatalogueCardRow } from "../../components/programme/catalogue-presentation"
 import { courseFacts } from "./course-facts"
 import { useWalkthrough } from "./useWalkthrough"
 import photoClass from "@/assets/site/home/hero-classroom-960.webp"
 import heroPlane from "@/assets/site/home/hero-paper-plane.webp"
 import photoCampusPg from "@/assets/site/home/degree-management-960.webp"
-import { STATUS_NOT_CONFIRMED } from "../../components/programme/CatalogueNotice"
 
 const JOURNEY_STEPS: Array<{ n: string; title: string; text: string }> = [
   { n: "01", title: "Discover", text: "Choose a programme that matches your goal and current level." },
@@ -610,77 +604,20 @@ export function InsideProgramme() {
 
 /* ── Programmes ───────────────────────────────────────────────────────── */
 
-type HomeRow = {
-  key: string
-  slug: string
-  href: string
-  title: string
-  subject: string
-  level: string
-  line: string
-  type: "Skill Course" | "Pro Programme"
-  duration: string
-  open: boolean
-}
+type HomeRow = CatalogueCardRow
 
 export function homeRows(programmes: CatalogProgramSummary[], courses: CatalogCourseSummary[]): HomeRow[] {
-  const publicProgrammes = programmes.filter(isPublicProgrammeIndexRow)
-  const rows: HomeRow[] = publicProgrammes.map(program => {
-    const open = catalogueProgrammeIsOpen(program) && programmeTruth(program).state === "live"
-    const content = open ? authoredProgrammeContent(program.slug) : null
-    const discovery = open ? programmeDiscoveryFor(program.slug) : null
-    return {
-      key: `program:${program.slug}`, slug: program.slug, href: `/courses/${program.slug}`,
-      open, title: discovery?.courseTitle || program.name, line: content?.cardLine || program.desc,
-      subject: programmeSubject(program, courses), level: program.level,
-      type: catalogueCourseType(program) === "certification" ? "Skill Course" : "Pro Programme",
-      duration: programmeStudyDuration(program),
-    }
-  })
-  const standalone = standalonePublishedCourses(publicProgrammes, courses).map((course): HomeRow => ({
-    key: `course:${course.slug}`, slug: course.slug, href: `/course/${course.slug}`, title: course.title,
-    open: course.enrollable === true, line: course.outcome || course.description || "",
-    subject: catalogueSubjectLabel(course.category), level: course.level, type: "Skill Course", duration: course.duration,
-  }))
-  const uniqueRows = new Map([...rows, ...standalone].map(row => [row.key, row]))
-  return [...uniqueRows.values()].sort((a, b) => Number(b.open) - Number(a.open)
-    || Number(b.key === "program:data-analytics-pro") - Number(a.key === "program:data-analytics-pro"))
+  return catalogueCardRows(programmes, courses)
 }
 
-export function HomeProgrammes({ rows, loading, confirmed, onRetry, degreeCatalogue }: {
+export function HomeProgrammes({ rows, loading, confirmed, onRetry }: {
   rows: HomeRow[]
   loading: boolean
   confirmed: boolean
   onRetry: () => void
-  degreeCatalogue: ReturnType<typeof useDegreeCatalogue>
+  degreeCatalogue?: ReturnType<typeof useDegreeCatalogue>
 }) {
-  const items = rows.map((row): ExplorerItem => {
-    const isProgramme = row.key.startsWith("program:")
-    const family = row.type === "Skill Course" ? "courses" : "professional"
-    const state = publicCatalogueState(confirmed, row.open)
-    const outline = isProgramme ? programmeOutlines[row.slug] : undefined
-    const caseKind = row.slug === "data-analytics-pro" ? "sales" : row.slug === "product-management" ? "product" : undefined
-    return {
-      id: isProgramme ? row.slug : row.key, family, title: row.title, href: row.href,
-      summary: outline?.summary ?? row.line,
-      facts: [row.type === "Skill Course" ? "Skill course" : "Professional programme", row.duration, row.level].filter(Boolean),
-      status: state === "unknown" ? STATUS_NOT_CONFIRMED : publicCatalogueStatus(state),
-      open: state === "open", topics: outline?.topics ?? [row.subject].filter(Boolean),
-      caseKind: isProgramme ? caseKind : undefined,
-    }
-  })
-  const { degrees, settled, unavailable, reload } = degreeCatalogue
-  const catalogueNotice = loading ? <p role="status">Checking the catalogue…</p> : !confirmed && (
-    <p role="status">{AVAILABILITY_UNKNOWN} <button type="button" onClick={onRetry}>Try again</button></p>
-  )
-  const degreeNotice = !settled ? <p role="status">Checking degree listings…</p> : unavailable && (
-    <p role="status">Degree availability could not be confirmed. <button type="button" onClick={reload}>Try again</button></p>
-  )
-  return <ProgrammeExplorer items={[...items, ...degrees.map(degree => degreeItem(degree, !unavailable))]}
-    notices={{ courses: catalogueNotice, professional: catalogueNotice, degrees: degreeNotice }}
-    loading={{ courses: loading, professional: loading, degrees: !settled }}
-    courseTotals={<>{confirmed && <p>{rows.length} course and programme listings · {rows.filter(row => row.open).length} open for enrolment</p>}</>}
-  />
+  return <HomeCourseRail rows={rows} loading={loading} confirmed={confirmed} onRetry={onRetry} />
 }
 
 /* ── Degrees: two primary doors, UG and PG ───────────────────────────────── */

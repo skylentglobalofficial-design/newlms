@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { useNavigate, useLocation, Link, type NavigateFunction } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useSiteContent } from '../hooks/useSiteContent'
 import type { AuthUser, UserRole } from '../context/AuthContext'
 import { cataloguePathForTarget, fulfillCatalogEnrollment, learnPathForWorkspace, type CatalogEnrollTarget, type LoginRedirectState } from '../lib/catalog-enrollment'
 import { takeEnrolConsent } from '../lib/policy'
@@ -93,6 +94,7 @@ function mergeRedirectState(
 }
 
 export default function LoginPage() {
+  const {content} = useSiteContent()
   const { login, signup, loginWithEmailOtp, refreshSession, loginDemo, user, ready } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -442,21 +444,20 @@ export default function LoginPage() {
   return (
     <div className="entry">
       <div className="entry-top">
-        <Link className="entry-back" to="/">← Back to Skylent</Link>
+        <Link className="entry-back" to="/">← Back to {content.brand.name}</Link>
       </div>
 
       <main className="entry-main">
         <div className="entry-col">
           <div style={{ textAlign: 'center', marginBottom: 10 }}>
-            <Link className="entry-mark" to="/programmes" aria-label="Skylent home" style={{ margin: 0, display: "inline-flex", alignItems: "center", gap: 12, textDecoration: "none", textTransform: "none", letterSpacing: "normal" }}>
+            <Link className="entry-mark" to="/" aria-label={`${content.brand.name} home`} style={{ margin: 0, display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none", textTransform: "none", letterSpacing: "normal" }}>
               <img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={42} height={42} style={{ width: 42, height: 42, objectFit: "contain", display: "block", flexShrink: 0 }} />
-              <span style={{ width: 1.5, height: 34, background: "#1e1b4b", opacity: 0.85, flexShrink: 0 }} aria-hidden="true" />
               <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left" }}>
-                <span style={{ fontSize: 22, fontWeight: 700, letterSpacing: "0.06em", color: "#1e1b4b", lineHeight: 1.05 }}>
-                  SKYLENT<sup style={{ fontSize: 9, fontWeight: 700, letterSpacing: 0, marginLeft: 2 }}>TM</sup>
+                <span style={{ fontSize: 26, fontWeight: 750, letterSpacing: "-0.04em", color: "#171333", lineHeight: 1.05 }}>
+                  {content.brand.name}
                 </span>
                 <span style={{ fontSize: 11, fontWeight: 600, color: "#312e81", letterSpacing: "-0.01em", lineHeight: 1.25, marginTop: 2 }}>
-                  <strong style={{ color: "#4338ca", fontWeight: 700 }}>Build real skills.</strong> Prove your work.
+                  {content.brand.tagline}
                 </span>
               </span>
             </Link>

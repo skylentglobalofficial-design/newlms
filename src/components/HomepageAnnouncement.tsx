@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { HOMEPAGE_ANNOUNCEMENT, isHomepageAnnouncementActive } from '../lib/homepage-announcement'
+import { isHomepageAnnouncementActive } from '../lib/homepage-announcement'
+import { useSiteContent } from '../hooks/useSiteContent'
 
 export function HomepageAnnouncement() {
-  const announcement = HOMEPAGE_ANNOUNCEMENT
+  const {content} = useSiteContent()
+  const announcement = content.announcement
   const storageKey = announcement ? `skylent:announcement:${announcement.id}:dismissed` : ''
-  const [dismissed, setDismissed] = useState(() => {
-    if (!storageKey) return false
-    try { return window.sessionStorage.getItem(storageKey) === '1' } catch { return false }
-  })
+  const [dismissedKey, setDismissedKey] = useState('')
   const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    setNow(Date.now())
+    try { setDismissedKey(storageKey && window.sessionStorage.getItem(storageKey) === '1' ? storageKey : '') }
+    catch { setDismissedKey('') }
+  }, [storageKey, announcement?.startsAt, announcement?.endsAt])
 
   useEffect(() => {
     if (!announcement) return
@@ -35,7 +40,7 @@ export function HomepageAnnouncement() {
     }
   }, [announcement])
 
-  if (dismissed || !isHomepageAnnouncementActive(announcement, now)) return null
+  if ((storageKey && dismissedKey === storageKey) || !isHomepageAnnouncementActive(announcement, now)) return null
 
   return (
     <aside className="skn-announcement" aria-label="Announcement">
@@ -54,7 +59,7 @@ export function HomepageAnnouncement() {
             onClick={event => {
               try { window.sessionStorage.setItem(storageKey, '1') } catch {}
               event.currentTarget.closest('.skn')?.querySelector<HTMLAnchorElement>('.skn__mark')?.focus({ preventScroll: true })
-              setDismissed(true)
+              setDismissedKey(storageKey)
             }}
           >
             <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -66,4 +71,3 @@ export function HomepageAnnouncement() {
     </aside>
   )
 }
-

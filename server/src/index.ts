@@ -45,6 +45,8 @@ import { eventsRouter } from "./routes/events.js"
 import { degreesRouter } from "./routes/degrees.js"
 import { paymentsRouter } from "./routes/payments.js"
 import { capabilityRouter } from "./routes/capability.js"
+import { siteContentRouter } from "./routes/site-content.js"
+import { adminProgramsRouter } from "./routes/admin-programs.js"
 
 assertProductionEnv()
 
@@ -75,6 +77,7 @@ app.use("/api/v1/auth/login", authCredentialsRateLimit)
 app.use("/api/v1/auth/signup", authCredentialsRateLimit)
 app.use("/api/v1/health", healthRouter)
 app.use("/api/v1/catalog", catalogRouter)
+app.use("/api/v1/site-content", siteContentRouter)
 app.use("/api/v1/auth", authRouter)
 app.use("/api/v1/lms", skylentAiRouter)
 app.use("/api/v1/lms/projects", projectsRouter)
@@ -87,6 +90,7 @@ app.use("/api/v1/lms", lmsMaterialsRouter)
 app.use("/api/v1/career", careerRouter)
 app.use("/api/v1/career-rise", careerRiseRouter)
 app.use("/api/v1/admin/curriculum", adminCurriculumRouter)
+app.use("/api/v1/admin/programs", adminProgramsRouter)
 app.use("/api/v1/admin", adminRouter)
 app.use("/api/v1/admin", adminPlatformRouter)
 app.use("/api/v1/elixir", elixirRouter)

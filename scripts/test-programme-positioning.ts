@@ -4,6 +4,8 @@
  */
 import { readFileSync } from "node:fs"
 import { programmeTruth } from "../src/components/programme/programme-truth"
+import { catalogueCardRows } from "../src/components/programme/catalogue-presentation"
+import { mapCatalogCourseDetail, mapCatalogProgramDetail } from "../src/lib/catalog-api"
 import { parseProgramAccess } from "../src/lib/lms-api"
 import {
   AVAILABILITY_UNKNOWN,
@@ -29,6 +31,8 @@ const template = readFileSync(new URL("../src/components/programme/ProfessionalP
 const home = readFileSync(new URL("../src/pages/home/Repolish.tsx", import.meta.url), "utf8")
 const homePage = readFileSync(new URL("../src/pages/HomePage.tsx", import.meta.url), "utf8")
 const programmes = readFileSync(new URL("../src/pages/ProgramsPage.tsx", import.meta.url), "utf8")
+const rail = readFileSync(new URL("../src/pages/home/HomeCourseRail.tsx", import.meta.url), "utf8")
+const card = readFileSync(new URL("../src/components/programme/CatalogueCourseCard.tsx", import.meta.url), "utf8")
 const accessClient = readFileSync(new URL("../src/lib/lms-api.ts", import.meta.url), "utf8")
 const enrolment = readFileSync(new URL("../server/src/lib/lms.ts", import.meta.url), "utf8")
 const labs = readFileSync(new URL("../server/src/lib/skylent-labs/service.ts", import.meta.url), "utf8")
@@ -147,22 +151,28 @@ assert(homeCataloguePhase(true, true) === "loading", "Loading takes priority ove
 assert(homeCataloguePhase(false, true) === "unknown", "A failed catalogue request is unknown")
 assert(homeCataloguePhase(false, false) === "confirmed", "A successful catalogue request is confirmed")
 
-assert(home.includes("standalonePublishedCourses(publicProgrammes, courses)"), "Homepage includes standalone published courses")
-assert(home.includes("publicCatalogueState(confirmed, row.open)"), "Homepage badges reflect the confirmed availability")
-assert(home.includes("{confirmed &&") && home.includes("open for enrolment</p>"), "Homepage only displays enrolment totals once confirmed")
-assert(home.includes("AVAILABILITY_UNKNOWN") && home.includes("Checking the catalogue"), "Homepage distinguishes failure from loading")
-assert(homePage.includes("homeCataloguePhase(catalog.loading || courses.loading, catalog.offline || courses.offline)"), "Homepage waits for programme and standalone course data")
+// The home rail and catalogue use the same backend-driven presentation model.
+const editedCourse = mapCatalogCourseDetail({ slug: "new-course", title: "Editor’s new course", desc: "Published course summary", description: "Published course summary", category: "Design", level: "Beginner", duration: "6 weeks", mode: "Recorded", authoredInApp: true, enrollable: true, curriculum: [] })
+const editedProgram = mapCatalogProgramDetail({ slug: "data-analytics-pro", name: "Edited programme", desc: "Published programme summary", duration: "10 weeks", format: "Recorded", level: "Intermediate", programType: "PROFESSIONAL", enrollmentStatus: "OPEN", linkedCourseSlugs: ["data-analytics"], pricing: [] })
+const displayed = catalogueCardRows([editedProgram], [editedCourse])
+assert(displayed.some(row => row.selection.kind === "course" && row.slug === editedCourse.slug), "Standalone published courses remain discoverable")
+assert(displayed.some(row => row.title === editedProgram.name && row.duration === editedProgram.duration && row.type === "Pro Programme"), "Published API title, duration and type win over legacy slug overrides")
+assert(!catalogueCardRows([{ ...editedProgram, enrollmentStatus: "coming_soon" }], [])[0].open, "A coming-soon record never becomes open from its outline")
+assert(home.includes("catalogueCardRows(programmes, courses)") && home.includes("<HomeCourseRail"), "Home delegates to the shared catalogue model and manual rail")
+assert(card.includes('!confirmed ? "Availability unconfirmed"') && card.includes("confirmed && row.open"), "Cards never label an unconfirmed course as open")
+assert(rail.includes("loading ?") && rail.includes("!confirmed") && rail.includes("onClick={onRetry}"), "Homepage distinguishes loading, unavailable status and retry")
+assert(homePage.includes("homeCataloguePhase(catalog.loading || courses.loading, catalog.offline || courses.offline)"), "Homepage waits for both catalogue responses")
 assert(homePage.includes('confirmed={catalogue === "confirmed"}'), "Homepage never confirms a loading or failed catalogue")
-assert(programmes.includes("homeCataloguePhase(catalog.loading || courses.loading, catalog.offline || courses.offline)"), "Catalogue waits for both list requests")
-assert(programmes.includes("confirmed={catalogueKnown}") && programmes.includes("open for enrolment` : AVAILABILITY_UNKNOWN"), "Catalogue availability and totals follow the request state")
+assert(programmes.includes("catalog.loading || courses.loading") && programmes.includes("!loading && !catalog.offline && !courses.offline"), "Catalogue waits for both responses before confirming availability")
+assert(programmes.includes("confirmed ? <span>{filtered.filter(row => row.open).length}"), "Catalogue enrolment totals require confirmed availability")
 
-assert(programmeStudyDuration({ slug: "data-analytics-pro", duration: "8 months" }) === "8 weeks", "Data Analytics keeps the published eight-week study plan")
-assert(programmeStudyDuration({ slug: "product-management", duration: "5 months" }) === "8 weeks", "Product Management keeps the published eight-week study plan")
-assert(programmeStudyDuration({ slug: "new-programme", duration: " 7 weeks " }) === "7 weeks", "New programmes keep their published duration")
-assert(catalogueCourseType({ slug: "data-analytics-pro", programType: "PROFESSIONAL" }) === "certification", "The flagship Skill offer has the same type across surfaces")
-assert(catalogueCourseType({ slug: "full-stack", programType: "PROFESSIONAL" }) === "professional", "A Pro Programme keeps its published offer type")
-assert(catalogueSubjectLabel(" DM ") === "Digital Marketing" && catalogueSubjectLabel("Finance") === "Finance", "Known abbreviations expand without affecting other subjects")
-assert(home.includes("programmeStudyDuration(program)") && programmes.includes("programmeStudyDuration(row.program)") && template.includes("programmeStudyDuration(program)"), "Homepage, catalogue and detail share the same study duration")
+// Existing non-public legacy helpers keep their compatibility contract.
+assert(programmeStudyDuration({ slug: "data-analytics-pro", duration: "8 months" }) === "8 weeks", "Legacy analytics duration helper stays compatible")
+assert(programmeStudyDuration({ slug: "product-management", duration: "5 months" }) === "8 weeks", "Legacy product duration helper stays compatible")
+assert(programmeStudyDuration({ slug: "new-programme", duration: " 7 weeks " }) === "7 weeks", "New legacy helper entries preserve the stored duration")
+assert(catalogueCourseType({ slug: "data-analytics-pro", programType: "PROFESSIONAL" }) === "certification", "Legacy flagship type helper stays compatible")
+assert(catalogueCourseType({ slug: "full-stack", programType: "PROFESSIONAL" }) === "professional", "Legacy programme type helper stays compatible")
+assert(catalogueSubjectLabel(" DM ") === "Digital Marketing" && catalogueSubjectLabel("Finance") === "Finance", "Known abbreviations expand without changing other subjects")
 
 assert(
   JSON.stringify(LIVE_PROGRAMME_SLUGS) === JSON.stringify(["product-management", "data-analytics-pro"]),

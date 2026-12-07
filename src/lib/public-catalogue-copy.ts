@@ -1,16 +1,13 @@
 /**
  * Public copy the catalogue pages are allowed to show.
  *
- * Authored courses and the three programmes below keep the verified text in
- * src/data.ts. A stale catalogue row (Python, Power BI, live classes, a
- * brochure module count) must not replace it. Other programmes keep the API
- * text. Prices, enrolment status, and course links are not touched.
+ * Published catalogue records are authoritative. Static records are reserved
+ * for the explicitly offline fallback; they never override an editor’s fields.
+ * Prices, enrolment status and course links are not changed here.
  */
 import type { Course } from "../data"
-import { programs } from "../data"
 import { numberWord } from "../components/programme/programme-truth"
 import type { CatalogCurriculumModule, CatalogProgramSummary } from "./catalog-api"
-import { courseBySlug, courseLessonStats, isAuthoredCourse } from "./catalog-maturity"
 
 /** Spelled count plus a singular noun when the count is one: "One module", "Five modules". */
 export function modulePhrase(count: number): string {
@@ -40,10 +37,6 @@ export function pythonProgrammingModuleSummary(moduleCount: number): string {
   return `${modulePhrase(moduleCount)} on core Python engineering, stream processing, object-oriented architecture, and production automation testing.`
 }
 
-const HONEST_PROGRAMME_SLUGS = ["data-analytics-pro", "product-management", "sql-certificate"] as const
-
-const LIVE_FORMAT = /live classes|live \+/i
-
 export type PublicCourseFields = {
   slug: string
   desc: string
@@ -60,55 +53,23 @@ export type PublicProgrammeFields = {
   taughtModuleCount: number
 }
 
-/** Authored courses use the static course record. Other courses keep the API fields. */
+/** The published API record is authoritative, including intentionally empty fields. */
 export function effectiveAuthoredCourseCopy<T extends PublicCourseFields>(course: T): T {
-  if (!isAuthoredCourse(course.slug)) return course
-  const source = courseBySlug(course.slug)
-  if (!source) return course
-  return {
-    ...course,
-    desc: source.desc,
-    longDesc: source.longDesc,
-    outcomes: [...source.outcomes],
-    forWhom: [...source.forWhom],
-    mode: source.mode,
-  }
+  return course
 }
 
 /**
- * Taught modules are the linked authored course's modules.
- * A programme with no linked course contributes none — brochure curriculum is not teaching.
- * A programme that also links a non-authored course keeps the API count, which is the
- * linked-course total and not the brochure.
+ * The API supplies the actual linked-course module total.
+ * A programme with no linked course contributes none; its outline is not a taught count.
  */
 export function effectiveProgrammePublicFacts(
   program: Pick<CatalogProgramSummary, "slug" | "desc" | "format" | "moduleCount" | "linkedCourseSlugs">,
 ): PublicProgrammeFields {
-  const source = programs.find((item) => item.slug === program.slug)
   const links = program.linkedCourseSlugs
-  const authoredLinks = links.filter((slug) => isAuthoredCourse(slug))
-  const fullyAuthored = links.length > 0 && authoredLinks.length === links.length
-  const taughtModuleCount = fullyAuthored
-    ? authoredLinks.reduce((sum, slug) => {
-        const course = courseBySlug(slug)
-        return sum + (course ? courseLessonStats(course).moduleCount : 0)
-      }, 0)
-    : links.length === 0
-      ? 0
-      : program.moduleCount
-
-  const replaceCopy = Boolean(source && (HONEST_PROGRAMME_SLUGS as readonly string[]).includes(program.slug))
-  const staticFormatIsHonest = Boolean(source && !LIVE_FORMAT.test(source.format))
-  const format =
-    source && (replaceCopy || (LIVE_FORMAT.test(program.format) && staticFormatIsHonest))
-      ? source.format
-      : program.format
-  const desc = replaceCopy && source ? source.desc : program.desc
-
-  return { desc, format, taughtModuleCount }
+  return { desc: program.desc, format: program.format, taughtModuleCount: links.length ? program.moduleCount : 0 }
 }
 
-/** The outline the programme page prints for an authored course. Not the API curriculum. */
+/** Explicit offline/legacy fallback only; published pages use their API curriculum. */
 export function authoredCourseCurriculum(course: Course): CatalogCurriculumModule[] {
   return course.modules.map((module, order) => ({
     sourceId: module.id,

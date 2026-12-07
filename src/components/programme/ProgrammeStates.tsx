@@ -1,60 +1,12 @@
-/** Loading, not-found and error states for the programme detail page. */
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
-import "./ProfessionalProgrammeTemplate.css"
+import CourseArrow from "./CourseArrow"
+import "./PublicLearningDetail.css"
 
-function Crumb() {
-  return (
-    <nav className="sky-label pp-crumb" aria-label="Breadcrumb">
-      <Link to="/programmes">Programmes</Link>
-    </nav>
-  )
-}
-
-/** Skeleton in the shape of the hero and the navy stage. */
 export function ProgrammeSkeleton() {
-  return (
-    <div className="pp-page" aria-busy="true">
-      <section className="sky-container pp-hero">
-        <Crumb />
-        <h1 className="pp-sr">Loading this programme</h1>
-        <div className="pp-skel" aria-hidden="true">
-          <span className="sky-skeleton pp-skel-h" style={{ width: "58%" }} />
-          <span className="sky-skeleton pp-skel-h" style={{ width: "44%" }} />
-          <span className="sky-skeleton" style={{ width: "38%", marginTop: 18 }} />
-          <span className="sky-skeleton" style={{ width: "30%" }} />
-          <span className="sky-skeleton pp-skel-btn" />
-        </div>
-      </section>
-      <div className="sky-stage sky-band-navy pp-stage" aria-hidden="true">
-        <div className="sky-container pp-stage__inner">
-          <div className="pp-skel-plate" />
-        </div>
-      </div>
-    </div>
-  )
+  return <div className="pld pld-state" aria-busy="true" role="status"><div className="pld-container"><span className="pld-label">Loading course details</span><div className="pld-state__skeleton" aria-hidden="true"><span/><span/><span/><span/></div></div></div>
 }
 
-/** A plain sentence and one way out. Used for an unknown slug and for a failed request. */
-export function ProgrammeMessage({
-  title,
-  children,
-  actions,
-  alert = false,
-}: {
-  title: string
-  children: ReactNode
-  actions: ReactNode
-  alert?: boolean
-}) {
-  return (
-    <div className="pp-page">
-      <section className="sky-container pp-message" role={alert ? "alert" : undefined}>
-        <Crumb />
-        <h1 className="pp-h1">{title}</h1>
-        <p className="pp-lede">{children}</p>
-        <div className="pp-actions">{actions}</div>
-      </section>
-    </div>
-  )
+export function ProgrammeMessage({ title, children, actions, alert = false }: { title: string; children: ReactNode; actions: ReactNode; alert?: boolean }) {
+  return <div className="pld pld-state"><section className="pld-container" role={alert ? "alert" : undefined}><Link className="pld-back" to="/courses"><CourseArrow direction="left" /> All courses</Link><h1>{title}</h1><div className="pld-state__copy">{children}</div><div className="pld-state__actions">{actions}</div></section></div>
 }

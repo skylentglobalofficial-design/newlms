@@ -1,90 +1,120 @@
-import type { Degree, DegreeLevel, DegreeStatus, DeliveryMode } from "./degrees"
-import { listDegrees } from "./degrees"
+import type { Degree, DegreeAsset, DegreeCurriculumDocument, DegreeLevel, DegreePageContent, DegreeSection, DeliveryMode } from "./degrees"
 
-/**
- * Public catalogue rows from GET /api/v1/degrees.
- * Only published rows with the fields the page already understands are kept.
- * An empty or unreadable response leaves the sample listings in place.
- */
-export type PublicDegreePayload = {
-  data?: unknown
-}
-
+export type PublicDegreePayload = { data?: unknown }
 const LEVELS = new Set<DegreeLevel>(["UNDERGRADUATE", "POSTGRADUATE"])
 const MODES = new Set<DeliveryMode>(["ONLINE", "CAMPUS"])
 
+function recordFrom(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {}
+}
+function textFrom(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined
+}
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && Boolean(item.trim())).map(item => item.trim()) : []
+}
+
+/** Only same-site paths and HTTPS assets are rendered from editable content. */
+export function safeDegreeUrl(value: unknown): string | undefined {
+  const text = textFrom(value)
+  if (!text || text.length > 2000 || /[\s\\<>\u0000-\u001f\u007f]/.test(text)) return undefined
+  if (/%(?:0[0-9a-f]|1[0-9a-f]|7f|5c)/i.test(text)) return undefined
+  if (text.startsWith("/") && !text.startsWith("//") && !/^\/%2f/i.test(text)) return text
+  try {
+    const url = new URL(text)
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : undefined
+  } catch { return undefined }
+}
+export function degreeAssetFrom(value: unknown): DegreeAsset | undefined {
+  const row = recordFrom(value)
+  const src = safeDegreeUrl(row.src)
+  const alt = textFrom(row.alt)
+  if (!src || !alt) return undefined
+  return { src, alt, caption: textFrom(row.caption), standIn: row.standIn !== false }
+}
+
+/** Reads both the historical stage array and the versioned authoring document. */
+export function degreeDocumentFrom(value: unknown): DegreeCurriculumDocument {
+  const document = recordFrom(value)
+  const rawStages = Array.isArray(value) ? value : Array.isArray(document.stages) ? document.stages : []
+  const stages = rawStages.flatMap(value => {
+    const stage = recordFrom(value)
+    const label = textFrom(stage.label)
+    const subjects = stringList(stage.subjects)
+    return label && subjects.length ? [{ label, subjects, teaching: textFrom(stage.teaching) }] : []
+  })
+  const rawContent = recordFrom(document.content)
+  const sectionTitles: DegreePageContent["sectionTitles"] = {}
+  const rawTitles = recordFrom(rawContent.sectionTitles)
+  for (const key of ["overview", "curriculum", "outcomes", "admissions"] as DegreeSection[]) {
+    const title = textFrom(rawTitles[key])
+    if (title) sectionTitles[key] = title
+  }
+  return {
+    schemaVersion: 1,
+    stages,
+    content: {
+      heroAsset: degreeAssetFrom(rawContent.heroAsset),
+      overview: textFrom(rawContent.overview),
+      outcomes: stringList(rawContent.outcomes),
+      admissions: textFrom(rawContent.admissions),
+      brochureUrl: safeDegreeUrl(rawContent.brochureUrl),
+      enquiryLabel: textFrom(rawContent.enquiryLabel),
+      brochureLabel: textFrom(rawContent.brochureLabel),
+      sectionTitles,
+    },
+  }
+}
+
+export function degreeFromPublicRow(value: unknown): Degree | null {
+  const row = recordFrom(value)
+  if (row.status !== "PUBLISHED") return null
+  const slug = textFrom(row.slug)
+  const title = textFrom(row.title)
+  const discipline = textFrom(row.discipline)
+  if (!slug || !title || !discipline || typeof row.sample !== "boolean") return null
+  if (!LEVELS.has(row.level as DegreeLevel) || !MODES.has(row.deliveryMode as DeliveryMode)) return null
+  const document = degreeDocumentFrom(row.curriculum)
+  const institution = recordFrom(row.institution)
+  const institutionName = textFrom(institution.name)
+  const city = textFrom(institution.city)
+  return {
+    slug, title, discipline,
+    deliveryMode: row.deliveryMode as DeliveryMode,
+    programmeType: "DEGREE",
+    level: row.level as DegreeLevel,
+    status: row.sample ? "coming_soon" : "open",
+    sample: row.sample,
+    description: textFrom(row.description),
+    duration: textFrom(row.duration),
+    eligibility: textFrom(row.eligibility),
+    intake: textFrom(row.intake),
+    tuitionFee: textFrom(row.tuitionFee),
+    skills: stringList(row.skills),
+    careerRoles: stringList(row.careerRoles),
+    curriculum: document.stages,
+    content: document.content,
+    heroAsset: document.content.heroAsset ?? degreeAssetFrom(row.heroAsset),
+    institution: institutionName ? {
+      name: institutionName,
+      slug: textFrom(institution.slug),
+      awardingBody: textFrom(institution.awardingBody),
+      verified: institution.verified === true,
+    } : undefined,
+    location: city ? { city, country: textFrom(institution.country) } : undefined,
+  }
+}
 export function degreesFromPublicPayload(payload: unknown): Degree[] {
-  if (!payload || typeof payload !== "object" || !("data" in payload)) return []
-  const data = (payload as PublicDegreePayload).data
+  const data = recordFrom(payload).data
   if (!Array.isArray(data)) return []
-  return data.flatMap((row) => {
+  return data.flatMap(row => {
     const degree = degreeFromPublicRow(row)
     return degree ? [degree] : []
   })
 }
 
-export function mergeDegreeCatalogues(samples: readonly Degree[], published: readonly Degree[]): Degree[] {
-  if (!published.length) return [...samples]
-  const bySlug = new Map(published.map((degree) => [degree.slug, degree]))
-  const merged = samples.map((degree) => bySlug.get(degree.slug) ?? degree)
-  const seen = new Set(samples.map((degree) => degree.slug))
-  for (const degree of published) {
-    if (!seen.has(degree.slug)) merged.push(degree)
-  }
-  return merged
+/** Published API results are authoritative, including an intentionally empty catalogue. */
+export function mergeDegreeCatalogues(_samples: readonly Degree[], published: readonly Degree[]): Degree[] {
+  return [...published]
 }
-
-export function degreeFromPublicRow(row: unknown): Degree | null {
-  if (!row || typeof row !== "object") return null
-  const record = row as Record<string, unknown>
-  if (record.status !== "PUBLISHED") return null
-  if (typeof record.slug !== "string" || typeof record.title !== "string") return null
-  if (typeof record.discipline !== "string" || typeof record.sample !== "boolean") return null
-  if (!LEVELS.has(record.level as DegreeLevel) || !MODES.has(record.deliveryMode as DeliveryMode)) return null
-
-  const degree: Degree = {
-    slug: record.slug,
-    title: record.title,
-    deliveryMode: record.deliveryMode as DeliveryMode,
-    programmeType: "DEGREE",
-    level: record.level as DegreeLevel,
-    discipline: record.discipline,
-    status: "open" satisfies DegreeStatus,
-    sample: record.sample,
-  }
-  if (typeof record.eligibility === "string" && record.eligibility.trim()) degree.eligibility = record.eligibility
-  if (Array.isArray(record.curriculum)) {
-    const curriculum = record.curriculum.flatMap(stage => {
-      if (!stage || typeof stage !== "object" || typeof stage.label !== "string" || !stage.label.trim()) return []
-      const subjects = stringList(stage.subjects)
-      return subjects.length ? [{ label: stage.label, subjects }] : []
-    })
-    if (curriculum.length) degree.curriculum = curriculum
-  }
-  const institution = institutionFrom(record.institution)
-  if (institution) degree.institution = institution
-  if (typeof record.duration === "string" && record.duration.trim()) degree.duration = record.duration
-  if (typeof record.intake === "string" && record.intake.trim()) degree.intake = record.intake
-  const skills = stringList(record.skills)
-  if (skills.length) degree.skills = skills
-  const roles = stringList(record.careerRoles)
-  if (roles.length) degree.careerRoles = roles
-  return degree
-}
-
-function institutionFrom(value: unknown): Degree["institution"] | null {
-  if (!value || typeof value !== "object") return null
-  const name = (value as { name?: unknown }).name
-  if (typeof name !== "string" || !name.trim()) return null
-  const awardingBody = (value as { awardingBody?: unknown }).awardingBody
-  return { name, ...(typeof awardingBody === "string" && awardingBody.trim() ? { awardingBody } : {}) }
-}
-
-function stringList(value: unknown): string[] {
-  if (!Array.isArray(value)) return []
-  return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
-}
-
-export function catalogueOrSamples(published: readonly Degree[]): Degree[] {
-  return mergeDegreeCatalogues(listDegrees(), published)
-}
+export function catalogueOrSamples(published: readonly Degree[]): Degree[] { return [...published] }
