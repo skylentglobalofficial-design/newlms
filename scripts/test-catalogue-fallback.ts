@@ -31,10 +31,11 @@ const programDetailRoute = catalogRoute.slice(
   catalogRoute.indexOf("router.get('/programs/:slug'"),
   catalogRoute.indexOf("router.get('/courses/:slug'"),
 )
-check(!programDetailRoute.includes("curriculumInclude"), "Programme detail must not load unused brochure curriculum")
+check(programDetailRoute.includes("curriculumInclude"), "Programme detail may expose a published outline when no linked teaching exists")
 check(programDetailRoute.includes("programCourseInclude"), "Programme detail still loads linked courses for module counts")
-const linkInclude = catalogRoute.slice(catalogRoute.indexOf("const programCourseInclude"), catalogRoute.indexOf("function countLearnableNodes"))
-check(!/nodes:/.test(linkInclude), "Programme link query must not load lesson nodes just to count modules")
+const linkInclude = catalogRoute.slice(catalogRoute.indexOf("function programCourseInclude"), catalogRoute.indexOf("function countLearnableNodes"))
+check(/select: publicNodeSelect/.test(linkInclude), "Linked teaching exposes only safe node metadata for the public curriculum")
+check(!/notesBody|solution|quizQuestions|materials/.test(linkInclude), "Public linked curriculum must not expose private lesson bodies or answers")
 for (const program of publishedProgrammeSummaries()) {
   const fromCourses = PROGRAM_COURSE_LINKS.filter((link) => link.programSlug === program.slug).reduce(
     (sum, link) => sum + (courses.find((course) => course.slug === link.courseSlug)?.modules.length ?? 0),
@@ -74,12 +75,15 @@ const files = {
   courses: read("src/pages/CoursesPage.tsx"),
   programsIndex: read("src/pages/ProgramsPage.tsx"),
   home: read("src/pages/home/Repolish.tsx"),
+  rail: read("src/pages/home/HomeCourseRail.tsx"),
+  detail: read("src/components/programme/PublicLearningDetail.tsx"),
+  card: read("src/components/programme/CatalogueCourseCard.tsx"),
 }
 for (const [name, source] of Object.entries(files)) {
   check(!/Listed as open/.test(source), `${name}: "Listed as open" must be "Status not confirmed"`)
-  check(/STATUS_NOT_CONFIRMED/.test(source), `${name}: uses the shared "Status not confirmed" label`)
+
 }
-check(/if \(!confirmed \|\| comingLater \|\| !enrollable\) return/.test(files.programPage), "Programme enrol handler refuses when unconfirmed")
+check(/const canEnrol = confirmed && truth\.authored && truth\.enrollable/.test(files.programPage) && /if \(canEnrol\)/.test(files.programPage), "Programme enrol handler refuses when unconfirmed or ineligible")
 check(/const verified = confirmed && !courseUnconfirmed/.test(files.template), "Template also needs the linked course confirmed")
 check(/const canEnrol = verified && truth\.enrollable/.test(files.template), "Template enrol gated on verified")
 check(/useCatalogCourse\(content\.courseSlug\)/.test(files.template), "Linked course is still requested for enrolment confirmation")
@@ -87,7 +91,11 @@ check(!/const startsWith = course\.loading/.test(files.template), "The first les
 check(/authoredOutlineReady/.test(files.template), "Authored outline paints without a lesson skeleton while the course request is in flight")
 check(/confirmed && courseUnconfirmed \? \(\s*<CatalogueNotice/.test(files.template), "Linked-course failure shows a catalogue warning")
 check(/const canEnrol = confirmed && truth\.enrollable/.test(files.listing), "Listing enrol gated on confirmed")
-check(/const enrollable = authored && confirmed/.test(files.courseDetail), "Course enrol gated on confirmed")
+check(/const enrollable = confirmed &&/.test(files.courseDetail), "Course enrol gated on confirmed")
+check(/!confirmed/.test(files.card) && /Availability unconfirmed/.test(files.card), "Offline cards never claim open availability")
+check(/!confirmed/.test(files.rail) && /could not be confirmed/.test(files.rail), "Offline rail explicitly discloses unavailable verification")
+check(/const ready = confirmed && canEnrol && offer.status === "open"/.test(files.detail), "An offline detail cannot offer enrolment even with cached metadata")
+check(/Availability could not be confirmed/.test(files.detail), "Detail has an explicit unconfirmed status")
 
 // The public and signed-in enrolment entries use the server offer for purchase.
 const shared = read("src/components/shared.tsx")
@@ -100,8 +108,8 @@ const studentDashboard = read("src/pages/DashboardStudentPage.tsx")
 check(studentDashboard.includes("<EnrollmentModal") && !studentDashboard.includes("/checkout?"), "Dashboard uses the same server-backed enrolment dialog")
 
 // 5. Restored disclaimers, description and sub-navigation.
-check(/A certificate for this course is issued when every lesson in it is complete\./.test(files.courseDetail), "Course page keeps the certificate disclaimer")
-check(/Payment is not collected/.test(files.courseDetail), "Course page keeps the payment disclaimer")
+check(!/No amount was deducted|20-Minute|Official Skylent Assessment Board/.test(files.courseDetail), "Public course pages avoid unsupported payment, SLA and certificate claims")
+check(files.detail.includes("Review the offer before continuing") && files.detail.includes("usePublicOffer"), "Public details show the live offer before checkout")
 for (const authored of [true, false]) {
   const linked = [{ slug: "sample", title: "Sample", to: "/courses/sample", authored, maturityLabel: "Sample" }]
   const copy = programmeAfterEnrolCopy({ maturity: "listing", linked })

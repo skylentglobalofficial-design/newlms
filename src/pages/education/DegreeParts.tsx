@@ -289,10 +289,9 @@ export function DegreeNotFound() {
     <DegreeShell>
       <section className="sky-container dg-missing">
         <DegreeCrumb />
-        <h1 className="dg-h1">This degree route is not listed.</h1>
+        <h1 className="dg-h1">This degree is not available.</h1>
         <p className="dg-lead">
-          This degree pathway URL was not found in the active catalogue. You can explore all undergraduate and postgraduate pathways below, or
-          listing does not exist.
+          Explore the current degree catalogue to find available pathways.
         </p>
         <div className="dg-actions">
           <Link to="/education" className="sk-btn sk-btn-primary">

@@ -75,6 +75,8 @@
     "test:password-reset": "tsx scripts/test-password-reset-security.ts",
     "test:password-reset-http": "tsx scripts/test-password-reset-http.ts",
     "test:degrees-auth": "tsx scripts/test-degrees-authorization.ts",
+    "test:site-content": "tsx scripts/test-site-content.ts",
+    "test:admin-programs": "tsx scripts/test-admin-programs.ts",
     "test:storage": "tsx scripts/test-storage-validation.ts",
     "test:data-isolation": "tsx scripts/test-data-isolation.ts",
     "bootstrap:superadmin": "tsx scripts/bootstrap-superadmin.ts",

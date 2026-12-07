@@ -98,10 +98,30 @@ const degreeCreateSchema = z.object({
   sample: z.boolean().default(true),
 })
 
-const degreeUpdateSchema = degreeCreateSchema.partial().omit({ slug: true })
+const degreeUpdateSchema = degreeCreateSchema.partial().omit({ slug: true }).extend({
+  // Optional for existing clients; the content editor uses it to prevent lost updates.
+  expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
+})
 
 const adminGuards = [requireAuth, requireRoles("superadmin"), requireCsrf] as const
 const adminReadGuards = [requireAuth, requireRoles("superadmin")] as const
+
+/** Presentation stays in the existing curriculum JSON; legacy arrays have no hero asset. */
+function publishedHeroAsset(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null
+  const content = (value as { content?: unknown }).content
+  if (!content || typeof content !== "object" || Array.isArray(content)) return null
+  const asset = (content as { heroAsset?: unknown }).heroAsset
+  if (!asset || typeof asset !== "object" || Array.isArray(asset)) return null
+  const image = asset as Record<string, unknown>
+  if (typeof image.src !== "string" || typeof image.alt !== "string") return null
+  return {
+    src: image.src,
+    alt: image.alt,
+    ...(typeof image.caption === "string" ? { caption: image.caption } : {}),
+    standIn: image.standIn !== false,
+  }
+}
 
 function mapPublicDegree(d: {
   slug: string
@@ -111,6 +131,8 @@ function mapPublicDegree(d: {
   discipline: string
   status: DegreeStatus
   duration: string | null
+  description: string | null
+  curriculum: unknown
   tuitionFee: string | null
   intake: string | null
   skills: string[]
@@ -131,6 +153,8 @@ function mapPublicDegree(d: {
     discipline: d.discipline,
     status: d.status,
     duration: d.duration,
+    description: d.description,
+    heroAsset: publishedHeroAsset(d.curriculum),
     tuitionFee: d.tuitionFee,
     intake: d.intake,
     skills: d.skills,
@@ -471,6 +495,7 @@ degreesRouter.post("/admin", ...adminGuards, async (req: AuthenticatedRequest, r
 })
 
 degreesRouter.patch("/admin/:slug", ...adminGuards, async (req: AuthenticatedRequest, res, next) => {
+  let expectedUpdatedAt: string | undefined
   try {
     const slugParsed = slugSchema.safeParse(req.params.slug)
     if (!slugParsed.success) {
@@ -482,7 +507,8 @@ degreesRouter.patch("/admin/:slug", ...adminGuards, async (req: AuthenticatedReq
       return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() })
     }
 
-    const { institutionSlug, ...degreeData } = parsed.data
+    const { institutionSlug, expectedUpdatedAt: expected, ...degreeData } = parsed.data
+    expectedUpdatedAt = expected
     const updateData: Record<string, unknown> = { ...degreeData }
 
     if (institutionSlug !== undefined) {
@@ -501,13 +527,16 @@ degreesRouter.patch("/admin/:slug", ...adminGuards, async (req: AuthenticatedReq
     }
 
     const degree = await prisma.degree.update({
-      where: { slug: slugParsed.data },
+      where: { slug: slugParsed.data, ...(expectedUpdatedAt ? { updatedAt: new Date(expectedUpdatedAt) } : {}) },
       data: updateData,
       include: { institution: { select: { slug: true, name: true } } },
     })
     res.json({ data: degree })
   } catch (error: unknown) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2025") {
+      if (expectedUpdatedAt) {
+        return res.status(409).json({ error: "This degree changed or was removed. Reload the catalogue and select it again before saving." })
+      }
       return res.status(404).json({ error: "Degree not found" })
     }
     next(error)

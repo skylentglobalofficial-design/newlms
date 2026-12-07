@@ -1,12 +1,8 @@
 /**
- * Public catalogue fields served even when the database still holds older brochure text.
- *
- * Lockstep with src/data.ts for the authored courses and for
- * data-analytics-pro, product-management, and sql-certificate.
- * scripts/test-public-catalogue-copy.ts fails if these strings drift.
- * Enrolment status, prices, and course links are not rewritten here.
+ * Legacy fallback copy retained for seeded/offline consumers.
+ * Published DB fields are authoritative; adapters below do not replace them.
+ * Enrolment status, prices and course links are never rewritten here.
  */
-import { isAuthoredCourse } from "./authored-courses.js"
 
 type CourseCopy = {
   desc: string
@@ -153,39 +149,14 @@ type ProgrammeRow = {
 }
 
 export function overlayPublicCourse<T extends CourseRow>(course: T): T {
-  const copy = PUBLIC_COURSE_COPY[course.slug]
-  if (!copy) return course
-  return {
-    ...course,
-    desc: copy.desc,
-    longDesc: copy.longDesc,
-    outcomes: [...copy.outcomes],
-    forWhom: [...copy.forWhom],
-    mode: copy.mode,
-  }
+  return course
 }
 
-export function publicProgrammeName(slug: string, name: string): string {
-  return PUBLIC_PROGRAMME_COPY[slug]?.name ?? name
+export function publicProgrammeName(_slug: string, name: string): string {
+  return name
 }
 
 export function overlayPublicProgramme<T extends ProgrammeRow>(program: T): T {
-  const copy = PUBLIC_PROGRAMME_COPY[program.slug]
   const links = program.linkedCourseSlugs
-  let moduleCount = links.length === 0 ? 0 : program.moduleCount
-  if (
-    links.length > 0 &&
-    copy?.taughtModuleCount != null &&
-    links.every((slug) => isAuthoredCourse(slug))
-  ) {
-    moduleCount = copy.taughtModuleCount
-  }
-  if (!copy) return { ...program, moduleCount }
-  return {
-    ...program,
-    ...(copy.name ? { name: copy.name } : {}),
-    desc: copy.desc,
-    format: copy.format,
-    moduleCount,
-  }
+  return { ...program, moduleCount: links.length === 0 ? 0 : program.moduleCount }
 }

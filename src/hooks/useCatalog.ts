@@ -47,21 +47,6 @@ function setCachedCatalog<T>(key: string, value: T): void {
   }
 }
 
-function mergeCourseSummaries(
-  apiRows: CatalogCourseSummary[],
-  fallbackRows: CatalogCourseSummary[],
-): CatalogCourseSummary[] {
-  const bySlug = new Map<string, CatalogCourseSummary>()
-  for (const row of fallbackRows) {
-    bySlug.set(row.slug, row)
-  }
-  for (const row of apiRows) {
-    const existing = bySlug.get(row.slug)
-    bySlug.set(row.slug, existing ? { ...existing, ...row } : row)
-  }
-  return Array.from(bySlug.values())
-}
-
 function useCatalogResource<T>(key: string, loader: () => Promise<T>, initialFallback: () => T): CatalogState<T> {
   const [data, setData] = useState<T | null>(() => {
     const cached = getCachedCatalog<T>(key)
@@ -92,15 +77,11 @@ function useCatalogResource<T>(key: string, loader: () => Promise<T>, initialFal
 }
 
 /**
- * Courses for /courses. Renders instantaneously in 0ms from published data while refreshing silently,
- * and always guarantees all 6 flagship courses are present alongside any custom DB-authored courses.
+ * Successful API results are authoritative, including an intentionally empty catalogue.
+ * Published fallback records are shown only while loading or after a failed request.
  */
 export function useCatalogCourses() {
-  const loadMergedCourses = useCallback(async () => {
-    const apiCourses = await fetchCatalogCourses()
-    return mergeCourseSummaries(apiCourses, publishedCourseSummaries())
-  }, [])
-  const state = useCatalogResource("courses:list", loadMergedCourses, publishedCourseSummaries)
+  const state = useCatalogResource("courses:list", fetchCatalogCourses, publishedCourseSummaries)
   const offline = !state.loading && Boolean(state.error)
   const data = offline ? publishedCourseSummaries() : state.data
   return { ...state, data, error: null as string | null, offline, requestError: state.error }
@@ -136,7 +117,7 @@ export function useCatalogPrograms() {
 function useCatalogCourseRequest(slug: string | undefined, waitForFresh: boolean) {
   const initial = slug && !waitForFresh ? ((getCachedCatalog<CatalogCourseDetail>(`course:${slug}`)) ?? publishedCourseDetail(slug)) : null
   const [data, setData] = useState<CatalogCourseDetail | null>(initial)
-  const [loading, setLoading] = useState(Boolean(slug && !initial))
+  const [loading, setLoading] = useState(Boolean(slug))
   const [error, setError] = useState<string | null>(null)
 
   const reload = useCallback(async () => {
@@ -148,10 +129,8 @@ function useCatalogCourseRequest(slug: string | undefined, waitForFresh: boolean
     const pub = (getCachedCatalog<CatalogCourseDetail>(`course:${slug}`)) ?? publishedCourseDetail(slug)
     if (pub && !waitForFresh) {
       setData(pub)
-      setLoading(false)
-    } else {
-      setLoading(true)
     }
+    setLoading(true)
     setError(null)
     try {
       const fresh = await fetchCatalogCourse(slug)
@@ -175,7 +154,7 @@ function useCatalogCourseRequest(slug: string | undefined, waitForFresh: boolean
 function useCatalogProgramRequest(slug: string | undefined, waitForFresh: boolean) {
   const initial = slug && !waitForFresh ? ((getCachedCatalog<CatalogProgramDetail>(`program:${slug}`)) ?? publishedProgrammeDetail(slug)) : null
   const [data, setData] = useState<CatalogProgramDetail | null>(initial)
-  const [loading, setLoading] = useState(Boolean(slug && !initial))
+  const [loading, setLoading] = useState(Boolean(slug))
   const [error, setError] = useState<string | null>(null)
 
   const reload = useCallback(async () => {
@@ -187,10 +166,8 @@ function useCatalogProgramRequest(slug: string | undefined, waitForFresh: boolea
     const pub = (getCachedCatalog<CatalogProgramDetail>(`program:${slug}`)) ?? publishedProgrammeDetail(slug)
     if (pub && !waitForFresh) {
       setData(pub)
-      setLoading(false)
-    } else {
-      setLoading(true)
     }
+    setLoading(true)
     setError(null)
     try {
       const fresh = await fetchCatalogProgram(slug)

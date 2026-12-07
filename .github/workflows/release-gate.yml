@@ -135,6 +135,8 @@ jobs:
           npx tsx scripts/test-quiz-attempts-comprehensive.ts
           npm run test:password-reset
           npm run test:degrees-auth
+          npm run test:site-content
+          npm run test:admin-programs
           npm run test:events
           npx tsx scripts/test-events-comprehensive.ts
           npx tsx scripts/test-grading-authorization.ts

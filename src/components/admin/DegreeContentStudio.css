@@ -1,0 +1,56 @@
+.dcs { color:#211936; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.dcs * { box-sizing:border-box; }
+.dcs-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:22px; }
+.dcs .dcs-eyebrow { color:#8054bd; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin:0 0 7px; }
+.dcs h2 { margin:0; font-size:26px; line-height:1.3; letter-spacing:-.025em; }
+.dcs-header p:last-child { font-size:13px; line-height:1.6; color:#74697f; margin:8px 0 0; }
+.dcs-button { border:1px solid #dcd3e8; background:#fff; color:#4c3a63; border-radius:8px; min-height:40px; padding:9px 14px; font-size:12px; font-weight:650; cursor:pointer; }
+.dcs-button--primary { color:#fff; background:#6c36dd; border-color:#6c36dd; }
+.dcs-button--quiet { color:#826275; background:#faf6f8; }
+.dcs button:disabled { opacity:.5; cursor:not-allowed; }
+.dcs-layout { display:grid; grid-template-columns:minmax(210px,270px) minmax(0,1fr); gap:20px; align-items:start; }
+.dcs-library { background:#f7f3fc; border:1px solid #e6ddf0; padding:16px; border-radius:12px; }
+.dcs-library ul { list-style:none; margin:16px 0 0; padding:0; display:grid; gap:7px; max-height:650px; overflow:auto; }
+.dcs-library li button { width:100%; text-align:left; display:flex; flex-direction:column; gap:7px; border:1px solid #e8e0ef; border-radius:8px; padding:12px; background:#fff; color:#30223e; cursor:pointer; }
+.dcs-library li button.is-active { border-color:#8f63ce; box-shadow:0 0 0 1px #8f63ce; background:#fcfaff; }
+.dcs-library li strong { font-size:13px; line-height:1.4; }
+.dcs-library li span { font-size:10px; color:#8a7c97; line-height:1.4; }
+.dcs-editor { min-width:0; border:1px solid #e6ddf0; border-radius:12px; padding:22px; background:#fff; }
+.dcs-editor-title { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-bottom:24px; }
+.dcs-editor h3 { font-size:18px; line-height:1.4; margin:0; color:#30223e; }
+.dcs-editor-title>span { font-size:11px; color:#8a769f; }
+.dcs-editor-title>a { color:#6c36dd; font-size:12px; margin-left:auto; }
+.dcs-fieldset { padding:0; margin:0; min-width:0; border:0; }
+.dcs-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px 16px; }
+.dcs-field { display:flex; flex-direction:column; gap:7px; min-width:0; font-size:12px; color:#61506f; }
+.dcs-field>span { font-weight:650; }
+.dcs-field--wide { grid-column:1/-1; }
+.dcs-field input,.dcs-field textarea,.dcs-field select { width:100%; border:1px solid #ddd4e8; border-radius:7px; background:#fff; color:#2e203c; padding:10px 11px; font:400 13px/1.5 system-ui,sans-serif; min-height:41px; }
+.dcs-field textarea { resize:vertical; }
+.dcs-field input:disabled { background:#f7f3fb; color:#887793; }
+.dcs-field small,.dcs .dcs-hint { font-size:11px; line-height:1.6; color:#8d7c9a; margin:0; }
+.dcs .dcs-check { display:flex; gap:10px; align-items:flex-start; font-size:12px; line-height:1.6; color:#70607f; }
+.dcs-check input { width:16px; height:16px; margin-top:3px; accent-color:#6c36dd; flex:none; }
+.dcs .dcs-group { border-top:1px solid #ece4f3; margin-top:26px; padding-top:0; }
+.dcs-group>summary { padding:18px 0; color:#4a305f; font-size:14px; font-weight:700; cursor:pointer; }
+.dcs-group .dcs-fields { padding-top:4px; }
+.dcs-stages { display:grid; gap:16px; }
+.dcs-stage { display:grid; gap:13px; padding:16px; background:#faf7fe; border:1px solid #e9e0f2; border-radius:10px; }
+.dcs-stage__head { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:12px; color:#6f4a95; }
+.dcs-stage__head>div { display:flex; gap:5px; }
+.dcs-stage__head button { border:1px solid #dfd1eb; background:#fff; color:#74538f; border-radius:5px; padding:5px 9px; font-size:11px; cursor:pointer; }
+.dcs-stages>.dcs-button { justify-self:start; }
+.dcs-actions { margin-top:26px; border-top:1px solid #ece4f3; padding-top:18px; }
+.dcs-actions>p { color:#877493; font-size:11px; line-height:1.6; margin:0 0 13px; }
+.dcs-actions>div { display:flex; flex-wrap:wrap; gap:8px; }
+.dcs .dcs-muted { color:#8c7b99; font-size:12px; line-height:1.65; }
+.dcs-alert { background:#fff1f2; color:#a33448; border:1px solid #f0cbd2; padding:13px 16px; border-radius:9px; margin-bottom:17px; font-size:13px; line-height:1.6; }
+.dcs-alert button { font:inherit; text-decoration:underline; background:none; border:0; color:inherit; cursor:pointer; padding-left:7px; }
+.dcs-success { background:#f0faf5; color:#276445; border:1px solid #cbe8d8; padding:13px 16px; border-radius:9px; margin-bottom:17px; font-size:13px; line-height:1.6; }
+.dcs-institution { margin-top:22px; padding-top:18px; border-top:1px solid #ece4f3; }
+.dcs-link-button { border:0; background:none; color:#7547b7; padding:4px 0; font-weight:650; font-size:12px; cursor:pointer; }
+.dcs-institution form { margin-top:15px; padding:18px; background:#faf7fe; border-radius:8px; }
+.dcs-institution form>.dcs-fieldset>.dcs-button { margin-top:18px; }
+.dcs :is(input,textarea,select,button,summary,a):focus-visible { outline:3px solid #bea2e7; outline-offset:3px; }
+@media(max-width:1000px) { .dcs-layout { grid-template-columns:1fr; } .dcs-library ul { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:260px; } }
+@media(max-width:600px) { .dcs-fields { grid-template-columns:1fr; } .dcs-editor { padding:16px; } .dcs-library ul { grid-template-columns:1fr; } .dcs-actions>div { flex-direction:column; } .dcs-actions .dcs-button { width:100%; } }

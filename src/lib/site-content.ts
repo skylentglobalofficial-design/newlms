@@ -1,0 +1,227 @@
+import { z } from "zod"
+
+// Mirrored contract: scripts/test-site-content.ts checks browser/server defaults and validation.
+const text = (max: number, min = 0) => z.string().trim().min(min).max(max)
+  .refine((value) => !/[<>\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value), "Use plain text without HTML")
+
+export function isSafeSiteContentUrl(value: string): boolean {
+  if (!value || value.length > 1500 || /[\s\\<>\u0000-\u001f\u007f]/.test(value)) return false
+  // Reject encoded controls and browser-normalized slash/backslash URL tricks.
+  if (/%(?:0[0-9a-f]|1[0-9a-f]|7f|5c)/i.test(value)) return false
+  if (value.startsWith("#")) return /^#[a-zA-Z][a-zA-Z0-9_:.-]*$/.test(value)
+  if (value.startsWith("/")) return !value.startsWith("//") && !/^\/%2f/i.test(value)
+  try {
+    const url = new URL(value)
+    return url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
+
+const safeUrl = z.string().trim().max(1500).refine(isSafeSiteContentUrl, "Use an HTTPS URL, a site path starting with /, or a #section")
+const imageUrl = safeUrl.refine((value) => !value.startsWith("#"), "Use an image path or HTTPS image URL")
+const id = z.string().trim().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes")
+const actionSchema = z.object({ label: text(80, 1), href: safeUrl }).strict()
+const imageSchema = z.object({ src: imageUrl, alt: text(240, 1) }).strict()
+const sectionSchema = z.object({
+  eyebrow: text(80), title: text(160, 1), description: text(600), visible: z.boolean(), order: z.number().int().min(0).max(100),
+}).strict()
+const timestamp = z.string().datetime({ offset: true })
+
+export const siteAnnouncementSchema = z.object({
+  id, message: text(280, 1), cta: actionSchema.optional(),
+  startsAt: timestamp.optional(), endsAt: timestamp.optional(), dismissible: z.boolean().optional(),
+}).strict().superRefine((value, ctx) => {
+  if (value.startsAt && value.endsAt && Date.parse(value.endsAt) <= Date.parse(value.startsAt)) {
+    ctx.addIssue({ code: "custom", path: ["endsAt"], message: "End time must be after the start time" })
+  }
+})
+
+export const SITE_SECTION_KEYS = ["courses", "degrees", "skylab", "skyai", "mentors"] as const
+
+const labPreviewSchema = z.object({
+  title: text(160, 1), description: text(600, 1), tags: z.array(text(80, 1)).max(8), action: actionSchema,
+  chartTitle: text(160, 1), chartCaption: text(300),
+  chartRows: z.array(z.object({ name: text(80, 1), value: z.number().finite().min(0).max(1_000_000_000_000) }).strict()).min(1).max(12),
+  slides: z.array(z.object({ label: text(80, 1), title: text(180, 1), body: text(800, 1) }).strict()).min(1).max(12),
+  feedback: z.array(z.object({ title: text(140, 1), body: text(600, 1) }).strict()).max(8),
+}).strict()
+const aiPreviewSchema = z.object({
+  intro: text(300, 1), placeholder: text(120, 1), conceptTitle: text(160, 1), concept: text(1800, 1),
+  summary: text(1800, 1), question: text(300, 1),
+  choices: z.array(z.object({ label: text(160, 1), correct: z.boolean() }).strict()).min(1).max(6),
+  planSteps: z.array(text(300, 1)).min(1).max(12),
+}).strict().superRefine((value, ctx) => {
+  if (value.choices.filter((choice) => choice.correct).length !== 1) {
+    ctx.addIssue({ code: "custom", path: ["choices"], message: "Choose exactly one correct answer" })
+  }
+  if (new Set(value.choices.map((choice) => choice.label)).size !== value.choices.length) {
+    ctx.addIssue({ code: "custom", path: ["choices"], message: "Each answer label must be unique" })
+  }
+})
+export const sitePreviewSchema = z.object({ labPreview: labPreviewSchema, aiPreview: aiPreviewSchema }).strict()
+
+
+export const siteContentSchema = z.object({
+  ...sitePreviewSchema.shape,
+  version: z.literal(1),
+  brand: z.object({ name: text(60, 1), tagline: text(200) }).strict(),
+  navigation: z.array(z.object({ id, label: text(60, 1), href: safeUrl }).strict()).min(1).max(8),
+  hero: z.object({
+    line1: text(80, 1), line2: text(80), accent: text(60), description: text(500, 1),
+    image: imageSchema, primaryAction: actionSchema, secondaryAction: actionSchema.nullable(),
+    featureCards: z.array(z.object({ label: text(80, 1), href: safeUrl, icon: z.enum(["lab", "ai"]) }).strict()).max(2),
+  }).strict(),
+  announcement: siteAnnouncementSchema.nullable(),
+  sections: z.object({
+    courses: sectionSchema, degrees: sectionSchema, skylab: sectionSchema, skyai: sectionSchema, mentors: sectionSchema,
+  }).strict(),
+  mentors: z.object({
+    note: text(600),
+    cards: z.array(z.object({
+      id, name: text(100, 1), role: text(140), bio: text(600),
+      image: imageSchema.nullable(), link: actionSchema.nullable(),
+    }).strict()).max(12),
+  }).strict(),
+  closing: z.object({
+    eyebrow: text(80), title: text(160, 1), description: text(600),
+    primaryAction: actionSchema, secondaryAction: actionSchema.nullable(),
+  }).strict(),
+  footer: z.object({
+    description: text(400), copyright: text(200), supportEmail: z.string().trim().email().max(160), address: text(300),
+    columns: z.array(z.object({ title: text(80, 1), links: z.array(actionSchema).min(1).max(10) }).strict()).max(6),
+  }).strict(),
+  companyLogos: z.object({
+    label: text(120), emptyLabel: text(120),
+    entries: z.array(z.object({ id, name: text(100, 1), src: imageUrl, href: safeUrl.optional() }).strict()).max(12),
+  }).strict(),
+}).strict().superRefine((value, ctx) => {
+  for (const key of ["navigation", "mentors", "companyLogos"] as const) {
+    const rows = key === "navigation" ? value.navigation : key === "mentors" ? value.mentors.cards : value.companyLogos.entries
+    if (new Set(rows.map((row) => row.id)).size !== rows.length) {
+      ctx.addIssue({ code: "custom", path: [key], message: "Each item must have a unique ID" })
+    }
+  }
+})
+
+export type SiteContent = z.infer<typeof siteContentSchema>
+export type SiteContentAction = SiteContent["hero"]["primaryAction"]
+export type SiteContentImage = SiteContent["hero"]["image"]
+export type SiteSectionKey = typeof SITE_SECTION_KEYS[number]
+export type SiteSection = SiteContent["sections"][SiteSectionKey]
+export type SiteContentSnapshot = { content: SiteContent; updatedAt: string | null; source: "published" | "default" }
+
+export const DEFAULT_SITE_CONTENT: SiteContent = {
+  version: 1,
+  brand: { name: "Skylent", tagline: "Build real skills. Prove your work." },
+  navigation: [
+    { id: "courses", label: "Courses", href: "/courses" },
+    { id: "degrees", label: "Degrees", href: "/education" },
+    { id: "skylab", label: "SkyLab", href: "/#skylab" },
+    { id: "skyai", label: "SkyAI", href: "/#skyai" },
+    { id: "mentors", label: "Mentors", href: "/#mentors" },
+  ],
+  hero: {
+    line1: "Learn. Build.", line2: "Innovate with", accent: "Skylent.",
+    description: "Industry-relevant courses, AI-powered learning, and hands-on innovation — all in one platform.",
+    image: { src: "/images/skylent-learner-portrait-v2.webp", alt: "A smiling woman in a purple sweater holding a laptop and looking toward the headline" },
+    primaryAction: { label: "Explore courses", href: "/courses" },
+    secondaryAction: { label: "Platform overview", href: "#platform-overview" },
+    featureCards: [
+      { label: "Project-led Learning", href: "/#skylab", icon: "lab" },
+      { label: "AI-powered Learning", href: "/#skyai", icon: "ai" },
+    ],
+  },
+  // Publish a real campaign in Website Content when its dates, message and destination are confirmed.
+  announcement: null,
+  sections: {
+    courses: { eyebrow: "Find your path", title: "Find your next learning path.", description: "Explore courses and professional programmes. Open a listing to compare outcomes, curriculum and enrolment.", visible: true, order: 10 },
+    degrees: { eyebrow: "Degrees", title: "Build your academic future.", description: "Explore undergraduate and postgraduate degree pathways.", visible: true, order: 20 },
+    skylab: { eyebrow: "Build · experiment · showcase", title: "Meet SkyLab.", description: "Turn your ideas into a project you can build, present and explain.", visible: true, order: 30 },
+    skyai: { eyebrow: "Your learning companion", title: "Meet SkyAI.", description: "Personalised learning support, built around what you are learning.", visible: true, order: 40 },
+    mentors: { eyebrow: "The people behind learning", title: "Support at each step.", description: "Explore how guidance and feedback fit into your learning path.", visible: true, order: 50 },
+  },
+  mentors: {
+    note: "Mentor availability varies by programme. Verified profiles and testimonials will appear when available.",
+    cards: [
+      { id: "subject-specialists", name: "Subject specialists", role: "", bio: "Ask about concepts behind your coursework.", image: null, link: null },
+      { id: "project-reviewers", name: "Project reviewers", role: "", bio: "Use feedback to improve your decisions and evidence.", image: null, link: null },
+      { id: "learning-guidance", name: "Learning guidance", role: "", bio: "Find a path and decide what to work on next.", image: null, link: null },
+    ],
+  },
+  closing: {
+    eyebrow: "", title: "Ready to build what's next?", description: "Start by finding a learning path that fits your goals.",
+    primaryAction: { label: "Explore courses", href: "/courses" }, secondaryAction: null,
+  },
+  footer: {
+    description: "Build real skills. Prove your work.", copyright: "© 2026 Skylent Global Pvt. Ltd. All rights reserved.",
+    supportEmail: "support@skylent.live", address: "Patia, Bhubaneswar, Odisha 751024",
+    columns: [
+      { title: "Courses", links: [{ label: "All courses", href: "/courses" }, { label: "Skill Courses", href: "/courses?type=certification" }, { label: "Pro Programmes", href: "/courses?type=professional" }] },
+      { title: "Degrees", links: [{ label: "Undergraduate (UG)", href: "/education?level=ug" }, { label: "Postgraduate (PG)", href: "/education?level=pg" }, { label: "Online & Campus", href: "/education" }] },
+      { title: "Verify & Access", links: [{ label: "Verify a certificate", href: "/verify" }, { label: "Sign in to SkyLab", href: "/login" }, { label: "Create free account", href: "/signup" }] },
+      { title: "Skylent", links: [{ label: "About Us", href: "/about" }, { label: "For Colleges", href: "/institutions" }, { label: "For Employers", href: "/employers" }, { label: "Contact", href: "/contact" }] },
+    ],
+  },
+  companyLogos: { label: "Company logos", emptyLabel: "Coming soon", entries: [] },
+  labPreview: {
+    title: "Retail Sales Review", description: "Turn a fictional retail sales extract into a clear recommendation.",
+    tags: ["Data Analytics", "SQL", "Business evidence"], action: { label: "Try the SQL lab", href: "/labs/sql-practice?task=returns" },
+    chartTitle: "Net revenue by category", chartCaption: "Fictional teaching dataset",
+    chartRows: [{ name: "Electronics", value: 347072 }, { name: "Apparel", value: 179739 }, { name: "Home", value: 155457 }, { name: "Grocery", value: 129752 }],
+    slides: [
+      { label: "Problem", title: "Which category earns the most after returns?", body: "Start with the fictional Retail Sales extract and identify which records are valid." },
+      { label: "Approach", title: "Compare net revenue", body: "Apply discounts, exclude returns and group by category." },
+      { label: "Evidence", title: "Show the result", body: "Explain how the calculation supports your recommendation." },
+      { label: "Next step", title: "Check your assumptions", body: "Compare demand and inventory constraints before making a decision." },
+    ],
+    feedback: [
+      { title: "Example reviewer feedback", body: "Explain why net revenue supports your recommendation." },
+      { title: "Suggested next step", body: "Compare demand and inventory constraints." },
+    ],
+  },
+  aiPreview: {
+    intro: "Your personalised AI study assistant.", placeholder: "Ask SkyAI about your studies…",
+    conceptTitle: "SQL · WHERE and HAVING", concept: "WHERE filters rows before GROUP BY. HAVING filters grouped results after aggregation.",
+    summary: "Filter individual records before grouping; filter aggregate totals after grouping.",
+    question: "Which clause filters grouped totals?", choices: [{ label: "WHERE", correct: false }, { label: "HAVING", correct: true }],
+    planSteps: ["Review filtering and grouping.", "Try the Retail Sales query.", "Explain the output in your own words."],
+  },
+}
+
+export function defaultSiteContentSnapshot(): SiteContentSnapshot {
+  return { content: siteContentSchema.parse(DEFAULT_SITE_CONTENT), updatedAt: null, source: "default" }
+}
+
+import { apiV1 } from "./api-base"
+import { ensureCsrfToken } from "./auth-api"
+import { parseApiJson } from "./http"
+
+const snapshotSchema = z.object({
+  content: siteContentSchema, updatedAt: timestamp.nullable(), source: z.enum(["published", "default"]),
+}).strict()
+export const SITE_CONTENT_PUBLISHED_EVENT = "skylent:site-content-published"
+
+export async function fetchSiteContent(admin = false, signal?: AbortSignal): Promise<SiteContentSnapshot> {
+  const response = await fetch(apiV1() + "/site-content" + (admin ? "/admin" : ""), {
+    credentials: admin ? "include" : "omit", cache: "no-store", signal,
+  })
+  const payload = await parseApiJson<{ data: unknown }>(response)
+  return snapshotSchema.parse(payload.data)
+}
+
+export async function publishSiteContent(content: SiteContent, expectedUpdatedAt: string | null): Promise<SiteContentSnapshot> {
+  const validated = siteContentSchema.parse(content)
+  const token = await ensureCsrfToken()
+  const response = await fetch(apiV1() + "/site-content/admin", {
+    method: "PUT", credentials: "include",
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
+    body: JSON.stringify({ content: validated, expectedUpdatedAt }),
+  })
+  const payload = await parseApiJson<{ data: unknown }>(response)
+  const snapshot = snapshotSchema.parse(payload.data)
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent<SiteContentSnapshot>(SITE_CONTENT_PUBLISHED_EVENT, { detail: snapshot }))
+  }
+  return snapshot
+}

@@ -1,12 +1,14 @@
-import { useEffect } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
+import { Fragment, useEffect } from "react"
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
 import { useAuth } from "@/context/AuthContext"
 import { PageShell } from "@/components/shared"
 import { homeCataloguePhase } from "@/lib/catalogue-availability"
 import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
-import { homeRows, HomeExploreLinks, HomeProgrammes } from "./home/Repolish"
-import { ApprovedHero, ApprovedDegrees, SkyLabShowcase, SkyAIShowcase, ApprovedMentors } from "./home/ApprovedEcosystem"
+import { useSiteContent } from "@/hooks/useSiteContent"
+import { SITE_SECTION_KEYS } from "@/lib/site-content"
+import { homeRows, HomeProgrammes } from "./home/Repolish"
+import { ApprovedHero, ApprovedDegrees, SkyLabShowcase, SkyAIShowcase, ApprovedMentors, ApprovedClosing } from "./home/ApprovedEcosystem"
 import "./HomePage.v2.css"
 import "./HomeRepolish.css"
 import "./home/ApprovedEcosystem.css"
@@ -15,10 +17,12 @@ export default function HomePage() {
   const { user, ready } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  const location = useLocation()
+  const { content } = useSiteContent()
 
   useEffect(() => {
     if (!ready || !user) return
-    if (params.get("public") === "1" || params.get("home") === "1") return
+    if (params.get("public") === "1" || params.get("home") === "1" || location.hash) return
     const target =
       user.role === "admin" || user.role === "superadmin"
         ? "/dashboard/admin"
@@ -32,27 +36,31 @@ export default function HomePage() {
                 ? "/dashboard/organisation"
                 : "/dashboard/student"
     navigate(target, { replace: true })
-  }, [ready, user, params, navigate])
+  }, [ready, user, params, location.hash, navigate])
 
   const degreeCatalogue = useDegreeCatalogue()
   const catalog = useCatalogPrograms()
   const courses = useCatalogCourses()
   const catalogue = homeCataloguePhase(catalog.loading || courses.loading, catalog.offline || courses.offline)
   const rows = homeRows(catalog.data ?? [], courses.data ?? [])
-
+  const sections = {
+    courses: <HomeProgrammes rows={rows} degreeCatalogue={degreeCatalogue}
+      loading={catalogue === "loading"} confirmed={catalogue === "confirmed"}
+      onRetry={() => { void catalog.reload(); void courses.reload() }} />,
+    degrees: <ApprovedDegrees {...degreeCatalogue} />,
+    skylab: <SkyLabShowcase />,
+    skyai: <SkyAIShowcase />,
+    mentors: <ApprovedMentors />,
+  }
 
   return (
     <PageShell aurora={false}>
       <div className="site-light sk-ecosystem">
         <ApprovedHero />
-        <HomeProgrammes rows={rows} degreeCatalogue={degreeCatalogue}
-          loading={catalogue === "loading"} confirmed={catalogue === "confirmed"}
-          onRetry={() => { void catalog.reload(); void courses.reload() }} />
-        <HomeExploreLinks />
-        <ApprovedDegrees {...degreeCatalogue} />
-        <SkyLabShowcase />
-        <SkyAIShowcase />
-        <ApprovedMentors />
+        {SITE_SECTION_KEYS.filter(key => content.sections[key].visible)
+          .sort((a,b) => content.sections[a].order-content.sections[b].order)
+          .map(key => <Fragment key={key}>{sections[key]}</Fragment>)}
+        <ApprovedClosing />
       </div>
     </PageShell>
   )

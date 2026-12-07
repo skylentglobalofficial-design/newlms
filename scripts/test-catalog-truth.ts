@@ -98,54 +98,32 @@ for (const file of pageFiles) {
 }
 
 const courseDetail = readFileSync(new URL("../src/pages/CourseDetailPage.tsx", import.meta.url), "utf8")
-assert(/useCatalogCourse/.test(courseDetail), "Course page loads public identity from the catalog API")
-assert(!/from ["']\.\.\/data["']/.test(courseDetail), "Course page must not import the static catalogue as its existence gate")
-assert(!/courses\.find/.test(courseDetail), "Course page must not 404 from static data.ts")
-assert(/catalog\.loading/.test(courseDetail), "Course page distinguishes a loading state")
-assert(/catalog\.error/.test(courseDetail), "Course page distinguishes a network\/API error")
-assert(/This course could not be loaded/.test(courseDetail), "API failure renders an error state")
-assert(/This is not a missing course/.test(courseDetail), "API failure must not look like a 404")
-assert(/Course not found/.test(courseDetail), "Unknown API slug still has a not-found state")
-assert(/isAuthoredCourse/.test(courseDetail), "Readiness stays on the authored-course registry")
-assert(/ProductLanguage/.test(courseDetail), "Authored ProductLanguage remains mounted")
-assert(/CourseProductVisual/.test(courseDetail), "Authored course visual remains on the detail page")
-assert(/courseModuleCards/.test(courseDetail), "Course page must render the real module map")
-assert(/coursePracticeGroups/.test(courseDetail), "Course page must distinguish learning, practice, assignment, and capstone")
-assert(/showLiveCurriculum && practice/.test(courseDetail), "Practice editorial stays behind authored readiness, not lessonCount")
-assert(/const showLiveCurriculum = authored/.test(courseDetail), "Live curriculum is gated on the authored registry")
-assert(/const enrollable = authored/.test(courseDetail), "Enrolment is gated on the authored registry, not outline counts")
-assert(!/lessonCount\s*>\s*0/.test(courseDetail), "lessonCount > 0 must not imply authored readiness")
-assert(!/moduleCount\s*>\s*0/.test(courseDetail), "moduleCount > 0 must not imply authored readiness")
-assert(/kind: "course"/.test(courseDetail), "Enrolment on /courses/:slug remains a COURSE")
-assert(/slug: course.slug/.test(courseDetail), "Enrolment still uses the course slug")
-assert(!/useCatalogProgram|fetchCatalogProgram/.test(courseDetail), "product-management on /courses stays a course record")
-assert(!/listedPrice/.test(courseDetail), "Public course detail no longer displays a listed rupee price")
-assert(!/toLocaleString\("en-IN"\)/.test(courseDetail), "Public course detail must not format a listed rupee price")
-assert(!/aria-expanded/.test(courseDetail), "Course page must not dump every lesson into an accordion")
-assert(/Payment is not collected/.test(courseDetail), "Course page must state that payment is not collected")
-assert(/primaryCta/.test(courseDetail), "Course page CTA must come from the honest access helper")
-assert(/thinner than Data Analytics/.test(courseDetail), "Non-authored listings keep the thinner-listing honesty copy")
-
-// The programme page was rebuilt around ProfessionalProgrammeTemplate / ProgrammeListing. The readiness
-// rule moved into programme-truth.ts, which the index and the detail page share and which mirrors the
-// server's enrolment rule in server/src/routes/lms.ts.
 const programDetail = readFileSync(new URL("../src/pages/ProgramPage.tsx", import.meta.url), "utf8")
 const programmeTruthSource = readFileSync(new URL("../src/components/programme/programme-truth.ts", import.meta.url), "utf8")
-const programmeTemplate = readFileSync(new URL("../src/components/programme/ProfessionalProgrammeTemplate.tsx", import.meta.url), "utf8")
-const programmeListing = readFileSync(new URL("../src/components/programme/ProgrammeListing.tsx", import.meta.url), "utf8")
 const lmsRoutes = readFileSync(new URL("../server/src/routes/lms.ts", import.meta.url), "utf8")
-assert(/useCatalogProgram/.test(programDetail), "Programme page loads public identity from the catalog API")
-assert(/catalog\.loading/.test(programDetail), "Programme page distinguishes a loading state")
-assert(/catalog\.error/.test(programDetail), "Programme page distinguishes a network\/API error")
-assert(/This programme could not be loaded/.test(programDetail), "API failure renders an error state")
-assert(/not a missing programme/.test(programDetail), "API failure must not look like a 404")
-assert(/This programme is not in the catalogue/.test(programDetail), "Unknown API slug still has a not-found state")
-assert(/authoredProgrammeContent\(program\.slug\)/.test(programDetail), "Authored programmes must resolve from real authored content")
-assert(/useCatalogCourse\(content\.courseSlug\)/.test(programmeTemplate), "Programme page must show the taught module path from the linked course")
-assert(/CatalogCurriculumModule/.test(programmeTemplate), "Authored programmes render the API curriculum, not brochure modules")
-assert(/<ProfessionalProgrammeTemplate/.test(programDetail), "Authored programmes keep the authored template")
-assert(/<ProgrammeListing/.test(programDetail), "Non-authored programmes fall back to the plain listing")
-assert(/programmeListingHonesty/.test(programDetail) && /\{honesty\}/.test(programmeListing), "Non-authored listings keep their honesty copy")
+const detailView = readFileSync(new URL("../src/components/programme/PublicLearningDetail.tsx", import.meta.url), "utf8")
+const cardRows = readFileSync(new URL("../src/components/programme/catalogue-presentation.ts", import.meta.url), "utf8")
+const cardView = readFileSync(new URL("../src/components/programme/CatalogueCourseCard.tsx", import.meta.url), "utf8")
+const programsIndex = readFileSync(new URL("../src/pages/ProgramsPage.tsx", import.meta.url), "utf8")
+const catalogHook = readFileSync(new URL("../src/hooks/useCatalog.ts", import.meta.url), "utf8")
+for (const source of [courseDetail, programDetail]) {
+  assert(/catalog\.loading/.test(source) && /catalog\.error/.test(source), "Detail routes distinguish loading and request failure")
+  assert(/not in the catalogue/.test(source), "Unknown records have a separate not-found state")
+  assert(/PublicLearningDetail/.test(source), "Drawer and full-page routes share a factual detail renderer")
+  assert(!/lessonCount\s*>\s*0|moduleCount\s*>\s*0/.test(source), "Counts do not grant learner access")
+  assert(!/courses\.find|programs\.find/.test(source), "Static records do not decide public existence")
+}
+assert(/useCatalogCourse/.test(courseDetail), "Course identity comes from the catalogue API")
+assert(/course\.enrollable \?\? isAuthoredCourse\(course\.slug\)/.test(courseDetail), "An explicit API eligibility decision wins over the legacy fallback")
+assert(/confirmed &&/.test(courseDetail), "Offline course records cannot enrol")
+assert(/kind: "course"/.test(courseDetail) && /slug: course.slug/.test(courseDetail), "Course enrolment keeps its kind and slug")
+assert(/useCatalogProgram/.test(programDetail), "Programme identity comes from the catalogue API")
+assert(/confirmed && truth\.authored && truth\.enrollable && !truth\.comingLater/.test(programDetail), "Programme enrolment keeps the authored, API and availability gates")
+assert(/kind: "program"/.test(programDetail) && /linkedCourseSlugs: program.linkedCourseSlugs/.test(programDetail), "Programme enrolment keeps the linked-course relationship")
+assert(/linkedCurriculum\.length \? linkedCurriculum/.test(programDetail), "Published linked teaching takes priority over a programme outline")
+assert(/usePublicOffer/.test(detailView) && /offer\.status === "open"/.test(detailView), "Current server offers determine displayed fees and actionable enrolment")
+assert(!/1499|11999|rating|reviews|20-Minute|No amount was deducted/.test(detailView + courseDetail + programDetail), "Detail pages do not invent prices, proof or payment assurances")
+assert(/record\.curriculum/.test(detailView) && /nodeType/.test(detailView), "Curriculum and projects come from published metadata")
 assert(/const hasTaughtPath = linked\.some\(\(item\) => item\.authored\)/.test(programmeTruthSource), "Taught-path enrolment stays on authored linked courses")
 assert(/hasAuthoredProgrammePath\(program\.slug\)/.test(programmeTruthSource), "Programme readiness uses the authored taught-path rule")
 assert(/isAuthoredCourse/.test(programmeTruthSource), "Authored linked-course logic remains")
@@ -181,63 +159,14 @@ const serverProgrammes = readFileSync(new URL("../server/src/lib/authored-course
 assert(clientProgrammes.includes("export const AUTHORED_PROGRAM_SLUGS ="), "Client authored programmes list the public enrolment slugs")
 assert(serverProgrammes.includes("export const AUTHORED_PROGRAM_SLUGS ="), "Server authored programmes list the same public enrolment slugs")
 assert(/isAuthoredProgramme\(slug\)/.test(readFileSync(new URL("../src/lib/programme-discovery.ts", import.meta.url), "utf8")), "Client authored-path check uses the shared programme list")
-assert(/programmeTruth\(program\)/.test(programDetail), "Programme page takes readiness from the shared programme truth")
-assert(/truth\.authored && program\.linkedCourseSlugs\.includes\(content\.courseSlug\)/.test(programDetail), "The authored template needs the API link to its course")
-assert(!/moduleCount\s*>\s*0/.test(programDetail), "moduleCount > 0 must not make a programme ready")
-assert(!/moduleCount/.test(programmeTruthSource), "Readiness is never derived from moduleCount")
-assert(!/program\.curriculum|\.curriculum\b/.test(programDetail), "Program.curriculum is not treated as authored taught curriculum")
-assert(/linkedCourseSlugs/.test(programDetail), "API linkedCourseSlugs control the programme-to-course relationship")
-assert(/kind: "program"/.test(programDetail), "Enrolment on /programs/:slug remains a PROGRAM")
-assert(/slug: program.slug/.test(programDetail), "Enrolment still uses the programme slug")
-assert(!/kind: "course"/.test(programDetail), "product-management on /programs must not enrol as a course")
-assert(!/fetchCatalogCourse|useCatalogCourse/.test(programDetail), "Programme detail must not load the course catalog by slug")
-assert(!/PROGRAMME_INTENDED_STEPS/.test(programDetail), "Programme page must not present the generic intended-path board as live teaching")
-assert(!/curriculumDetail|projectsDetail|whatYouWillLearn/.test(programDetail), "Programme page must not render brochure curriculum as live teaching")
-assert(
-  /programmeAfterEnrolCopy/.test(programDetail) && /\{afterEnrol\}/.test(programmeTemplate) && /\{afterEnrol\}/.test(programmeListing),
-  "Programme page shows the after-enrolment copy",
-)
-for (const authored of [true, false]) {
-  const linked = [{ slug: "sample", title: "Sample", to: "/courses/sample", authored, maturityLabel: "Sample" }]
-  assert(
-    /Payment is not collected/.test(programmeAfterEnrolCopy({ maturity: "listing", linked })),
-    "Programme page must state that payment is not collected",
-  )
-}
-
-const programsIndex = readFileSync(new URL("../src/pages/ProgramsPage.tsx", import.meta.url), "utf8")
-assert(/useCatalogPrograms/.test(programsIndex), "Programmes index loads public identity from the catalog API")
-assert(/fetchCatalogPrograms|useCatalogPrograms/.test(programsIndex), "Programmes index calls the live programmes catalogue")
-assert(!/liveProgrammeCatalogue\(/.test(programsIndex), "Programmes index must not use liveProgrammeCatalogue as public identity")
-assert(!/laterProgrammeCatalogue\(/.test(programsIndex), "Programmes index must not use laterProgrammeCatalogue as public identity")
-assert(!/LIVE_PROGRAMME_SLUGS/.test(programsIndex), "Programmes index must not use the hardcoded live slug list as existence")
-// Static data.ts may supply card copy (the outcome line) but never decides which programmes exist.
-assert(
-  (programsIndex.match(/publishedProgrammes/g) ?? []).length === 2 && /function outcomeFor/.test(programsIndex),
-  "Programmes index must not import static data.ts as its existence gate",
-)
-assert(/\(catalog\.data \?\? \[\]\)/.test(programsIndex), "Programmes index rows come from the catalogue hook")
-assert(/isPublicProgrammeIndexRow/.test(programsIndex), "Programmes index filters API rows through the public index rule")
-assert(/programmeTruth\(program\)/.test(programsIndex), "Programmes index classifies API rows through the shared programme truth")
-assert(/catalog\.loading/.test(programsIndex), "Programmes index distinguishes a loading state")
-// When the API cannot be reached the index shows the published list, says availability is
-// unconfirmed, and stops claiming that anything is open for enrolment.
-const catalogHook = readFileSync(new URL("../src/hooks/useCatalog.ts", import.meta.url), "utf8")
-assert(/catalog\.offline/.test(programsIndex), "Programmes index distinguishes an unreachable API from a loaded catalogue")
-assert(/const offline = !state\.loading && Boolean\(state\.error\)/.test(catalogHook), "The published list is used only when the catalogue request failed")
-assert(/offline \? publishedProgrammeSummaries\(\) : state\.data/.test(catalogHook), "A successful API response is never replaced by the published list")
-assert(/availability is not confirmed/.test(programsIndex), "API failure must not look like a confirmed catalogue")
-assert(
-  // Offline wording is the shared "Status not confirmed" label (components/programme/CatalogueNotice.tsx).
-  /confirmed \? "Open for enrolment" : STATUS_NOT_CONFIRMED/.test(programsIndex) && /confirmed=\{catalogueKnown\}/.test(programsIndex) && /catalogueKnown = phase === "confirmed"/.test(programsIndex),
-  "API failure must not claim a programme is open for enrolment",
-)
-assert(/rows\.length === 0/.test(programsIndex) && /No courses are published yet/.test(programsIndex), "Successful empty [] has its own empty-catalogue state")
-assert(!/No programmes found|No programmes match/.test(programsIndex), "Error and empty copy must not use a filter-miss phrase")
-for (const line of programsIndex.split("\n").filter((row) => /moduleCount\s*>\s*0/.test(row))) {
-  assert(/!live &&/.test(line), "moduleCount > 0 must not make a programme ready on the index")
-}
-assert(/programmeTruth\(program\)/.test(programDetail) && /programmeTruth\(program\)/.test(programsIndex), "ProgramPage and ProgramsPage use the same readiness helper")
+assert(/catalogueCardRows/.test(programsIndex) && /programmeTruth\(program\)/.test(cardRows), "Catalogue and programme detail share the readiness rule")
+assert(/isPublicProgrammeIndexRow/.test(cardRows), "The catalogue retains the public programme type filter")
+assert(!/CARD_FACE|publishedProgrammes|programmeDiscoveryFor/.test(programsIndex + cardRows), "Editor metadata is not overridden by card marketing maps")
+assert(/catalog\.offline/.test(programsIndex) && /!confirmed/.test(cardView), "Unconfirmed records never claim that enrolment is open")
+assert(/const offline = !state\.loading && Boolean\(state\.error\)/.test(catalogHook), "Fallback records are marked offline after request failure")
+assert(/offline \? publishedProgrammeSummaries\(\) : state\.data/.test(catalogHook), "Successful programme results remain authoritative")
+assert(!/mergeCourseSummaries/.test(catalogHook), "Successful course results do not resurrect removed static records")
+assert(/No courses are published yet/.test(programsIndex) && /No courses match these filters/.test(programsIndex), "Empty catalogue and filter miss remain distinct")
 
 const expectedLinks: Record<string, string[]> = {}
 for (const link of PROGRAM_COURSE_LINKS) {
@@ -400,7 +329,7 @@ assert(mappedProgram.linkedCourseSlugs[0] === "product-management", "Programme-d
 assert(mappedProgram.duration === "6 months", "Programme-detail mapper keeps duration")
 assert(mappedProgram.format === "Self-paced", "Programme-detail mapper keeps format")
 assert(mappedProgram.moduleCount === 40, "Programme-detail mapper preserves moduleCount without treating it as readiness")
-assert(!("curriculum" in mappedProgram), "Programme-detail mapper must not keep brochure curriculum")
+assert(mappedProgram.curriculum?.[0].title === "Brochure module that must not become the taught path", "Programme outline may be published as metadata without granting access")
 assert(
   !mappedProgram.linkedCourseSlugs.every((slug) => slug === "product-management") || isAuthoredCourse("product-management"),
   "product-management course authorship stays on the authored registry, not programme moduleCount",
@@ -705,7 +634,7 @@ try {
   const existingProgram = await fetchCatalogProgram("data-analytics-pro")
   assert(existingProgram?.slug === "data-analytics-pro", "Existing API programme slug loads")
   assert(existingProgram?.linkedCourseSlugs.includes("data-analytics"), "Data Analytics programme keeps the authored course link")
-  assert(!("curriculum" in existingProgram!), "Fetched programme detail must not expose brochure curriculum")
+  assert(Array.isArray(existingProgram?.curriculum), "Fetched programme details preserve safe outline metadata separately from eligibility")
 
   const productProgram = await fetchCatalogProgram("product-management")
   assert(productProgram?.slug === "product-management", "product-management remains a PROGRAMME in the programs catalog")

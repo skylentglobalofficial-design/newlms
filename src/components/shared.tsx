@@ -3,10 +3,14 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { HeaderWalletAndNotifications } from './learner/HeaderWalletAndNotifications'
 import { HomepageAnnouncement } from './HomepageAnnouncement'
+import { useSiteContent } from '../hooks/useSiteContent'
+import { catalogueCardRows } from './programme/catalogue-presentation'
 import {
   courseEnrollmentMessage,
   programEnrollmentMessage,
   type CatalogEnrollmentStatus,
+  fetchCatalogCourses,
+  fetchCatalogPrograms,
 } from '../lib/catalog-api'
 import { fulfillCatalogEnrollment, learnPathForWorkspace } from '../lib/catalog-enrollment'
 import type { UserRole } from '../context/AuthContext'
@@ -485,18 +489,12 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
 
 type PublicNavGroup = { label: string; to: string; tagline: string; match: readonly string[] }
 
-const PUBLIC_NAV: readonly PublicNavGroup[] = [
-  { label: 'Courses', to: '/courses', tagline: 'Browse all courses', match: ['/programmes', '/programs', '/courses', '/skills', '/course'] },
-  { label: 'Degrees', to: '/education', tagline: 'Undergraduate and postgraduate pathways', match: ['/education'] },
-  { label: 'About', to: '/about', tagline: 'About Skylent and college partnerships', match: ['/about', '/institutions'] },
-  { label: 'Verify', to: '/verify', tagline: 'Check an issued credential', match: ['/verify'] },
-]
-
 function underRoute(pathname: string, base: string): boolean {
   return pathname === base || pathname.startsWith(`${base}/`)
 }
 
-function groupIsCurrent(group: PublicNavGroup, pathname: string): boolean {
+function groupIsCurrent(group: PublicNavGroup, pathname: string, hash = ''): boolean {
+  if (group.to.includes('#')) return group.to === pathname + hash
   return group.match.some((base) => underRoute(pathname, base))
 }
 
@@ -525,21 +523,13 @@ function dashRoute(role: UserRole): string {
   }
 }
 
-/* Search: a small index of real destinations, grouped. "Courses" lists the two courses that can
-   be enrolled today (src/lib/catalog-maturity.ts); nothing is ranked by views or popularity because
-   no such data exists. */
+/* Generic destinations complement the current published catalogue fetched by the search UI. */
 type SearchEntry = { label: string; to: string; group: 'Courses' | 'Programmes' | 'Degrees' | 'Explore'; keywords?: string }
 const SEARCH_INDEX: readonly SearchEntry[] = [
-  { label: 'Data Analytics', to: '/courses/data-analytics-pro', group: 'Courses', keywords: 'sql excel dashboards analyst data northwind' },
-  { label: 'Product Management', to: '/courses/product-management', group: 'Courses', keywords: 'product pm roadmap discovery harbor desk' },
-  { label: 'Python Programming & Automation', to: '/courses/python-programming', group: 'Courses', keywords: 'python coding automation scripts etl pytest' },
-  { label: 'Data Science & AI (Dual Track)', to: '/courses/data-science-ai', group: 'Programmes', keywords: 'data science machine learning python sql analytics' },
-  { label: 'Generative AI & LLM Systems', to: '/courses/generative-ai-program', group: 'Courses', keywords: 'genai llm rag embeddings agents prompt engineering' },
-  { label: 'Full Stack Web Engineering', to: '/courses/full-stack', group: 'Courses', keywords: 'full stack web react node express postgres typescript' },
   { label: 'Workshops & Elixir Case Store', to: '/events', group: 'Explore', keywords: 'workshop webinar elixir coins case study cashback' },
   { label: 'All courses', to: '/courses', group: 'Courses', keywords: 'all courses programmes certification professional catalogue' },
-  { label: 'Certification programmes', to: '/programmes#certification', group: 'Programmes', keywords: 'certificate short' },
-  { label: 'Professional programmes', to: '/programmes#professional', group: 'Programmes', keywords: 'capstone career' },
+  { label: 'Certification programmes', to: '/courses?type=certification', group: 'Programmes', keywords: 'certificate short' },
+  { label: 'Professional programmes', to: '/courses?type=professional', group: 'Programmes', keywords: 'capstone career' },
   { label: 'Undergraduate degrees', to: '/education?level=ug', group: 'Degrees', keywords: 'ug bachelor degree' },
   { label: 'Postgraduate degrees', to: '/education?level=pg', group: 'Degrees', keywords: 'pg postgraduate degree' },
   { label: 'Online degrees', to: '/education?mode=online', group: 'Degrees', keywords: 'distance remote' },
@@ -552,15 +542,15 @@ const SEARCH_INDEX: readonly SearchEntry[] = [
 ]
 const SEARCH_DEFAULT_GROUPS: readonly SearchEntry['group'][] = ['Courses', 'Degrees']
 
-function searchSuggestionsFor(query: string): SearchEntry[] {
+function searchSuggestionsFor(query: string, index: readonly SearchEntry[] = SEARCH_INDEX): SearchEntry[] {
   const q = query.trim().toLowerCase()
-  if (!q) return SEARCH_INDEX.filter((item) => SEARCH_DEFAULT_GROUPS.includes(item.group)).slice(0, 5)
-  return SEARCH_INDEX.filter((item) => `${item.label} ${item.keywords ?? ''}`.toLowerCase().includes(q)).slice(0, 8)
+  if (!q) return index.filter((item) => SEARCH_DEFAULT_GROUPS.includes(item.group)).slice(0, 5)
+  return index.filter((item) => `${item.label} ${item.keywords ?? ''}`.toLowerCase().includes(q)).slice(0, 8)
 }
 
-function searchPathFor(query: string) {
+function searchPathFor(query: string, index: readonly SearchEntry[]) {
   const q = query.trim()
-  const first = searchSuggestionsFor(q)[0]
+  const first = searchSuggestionsFor(q, index)[0]
   return first ? first.to : `/courses?q=${encodeURIComponent(q)}`
 }
 
@@ -576,6 +566,8 @@ function groupedHints(hints: SearchEntry[]): [string, SearchEntry[]][] {
 
 /** Nav availability marks use the shared truth chips, so the header stays inside the frozen palette. */
 export function Nav() {
+  const { content } = useSiteContent()
+  const [catalogueSearch, setCatalogueSearch] = useState<SearchEntry[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -613,13 +605,23 @@ export function Nav() {
     }
   }, [])
 
-  const navGroups: readonly PublicNavGroup[] = location.pathname === '/' ? [
-    { label: 'Courses', to: '/courses', tagline: 'Browse all courses', match: [] },
-    { label: 'Degrees', to: '/education', tagline: 'Undergraduate and postgraduate pathways', match: ['/education'] },
-    { label: 'SkyLab', to: '/#skylab', tagline: 'Explore projects and labs', match: [] },
-    { label: 'SkyAI', to: '/#skyai', tagline: 'Meet your learning companion', match: [] },
-    { label: 'Mentors', to: '/#mentors', tagline: 'Learning guidance and feedback', match: [] },
-  ] : PUBLIC_NAV
+  const navGroups: readonly PublicNavGroup[] = content.navigation.map(item => ({
+    label: item.label, to: item.href, tagline: item.label,
+    match: item.href === '/courses' ? ['/courses', '/course', '/programmes', '/programs']
+      : item.href.startsWith('/') && !item.href.includes('#') ? [item.href.split('?')[0]] : [],
+  }))
+  // Search published catalogue records so newly authored courses are discoverable.
+  useEffect(() => {
+    if (!searchOpen && !menuOpen) return
+    let active = true
+    void Promise.allSettled([fetchCatalogPrograms(), fetchCatalogCourses()]).then(([programs, courses]) => {
+      if (!active) return
+      const rows = catalogueCardRows(programs.status === 'fulfilled' ? programs.value : [], courses.status === 'fulfilled' ? courses.value : [])
+      setCatalogueSearch(rows.map(row => ({label:row.title,to:row.href,group:'Courses',keywords:`${row.line} ${row.subject} ${row.level}`})))
+    })
+    return () => { active = false }
+  }, [searchOpen, menuOpen])
+  const searchIndex = [...catalogueSearch, ...SEARCH_INDEX]
 
   // Primary action: sign up when signed out, back to learning when signed in. Find My Path is no
   // longer a header destination; path discovery happens inside Skylent AI.
@@ -725,7 +727,7 @@ export function Nav() {
     setSearchQuery('')
     setSearchOpen(false)
     setMenuOpen(false)
-    navigate(searchPathFor(q))
+    navigate(searchPathFor(q, searchIndex))
   }
 
   function pickSearchSuggestion(to: string) {
@@ -735,7 +737,7 @@ export function Nav() {
     navigate(to)
   }
 
-  const searchHints = searchSuggestionsFor(searchQuery)
+  const searchHints = searchSuggestionsFor(searchQuery, searchIndex)
   const accountPath = user ? dashRoute(user.role) : '/login'
   const closeSheet = () => setMenuOpen(false)
 
@@ -745,29 +747,16 @@ export function Nav() {
       <nav aria-label="Primary">
       <div className="skn__bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {!['/', '/programmes', '/events', '/workshops', '/labs'].includes(location.pathname) ? (
-            <button
-              type="button"
-              className="skn__back-btn"
-              aria-label="Go back"
-              onClick={() => {
-                if (window.history.length > 1) navigate(-1)
-                else navigate('/')
-              }}
-            >
-              ←
-            </button>
-          ) : null}
-          <Link to="/" className="skn__mark" aria-label="Skylent home" style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
+          <Link to="/" className="skn__mark" aria-label={`${content.brand.name} home`} style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
             <img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={28} height={28} style={{ width: 28, height: 28, objectFit: "contain", display: "block", flexShrink: 0 }} />
-            <span>Skylent</span>
+            <span>{content.brand.name}</span>
           </Link>
         </div>
 
         <ul className="skn__links">
           {navGroups.map((group) => (
             <li key={group.label} className="skn__group">
-              <Link to={group.to} className="skn__link" aria-current={groupIsCurrent(group, location.pathname) ? 'page' : undefined}>
+              <Link to={group.to} className="skn__link" aria-current={groupIsCurrent(group, location.pathname, location.hash) ? 'page' : undefined}>
                 {group.label}
               </Link>
             </li>
@@ -931,7 +920,7 @@ export function Nav() {
           <ul className="skn-sheet__groups">
             {navGroups.map((group) => (
               <li key={group.label} className="skn-sheet__group">
-                <Link to={group.to} className="skn-sheet__hub" aria-current={groupIsCurrent(group, location.pathname) ? 'page' : undefined} onClick={closeSheet}>
+                <Link to={group.to} className="skn-sheet__hub" aria-current={groupIsCurrent(group, location.pathname, location.hash) ? 'page' : undefined} onClick={closeSheet}>
                   <span className="skn-sheet__label">{group.label}</span>
                   <span className="skn-sheet__tagline">{group.tagline}</span>
                 </Link>
@@ -967,7 +956,7 @@ export function Nav() {
             ) : (
               <>
                 <Link to="/events" onClick={closeSheet} className="sk-btn sk-btn-secondary">
-                  ₹99 Workshops &amp; Webinars
+                  Workshops &amp; Webinars
                 </Link>
                 <Link to="/login" onClick={closeSheet} className="sk-btn sk-btn-secondary">
                   Sign in
@@ -982,40 +971,29 @@ export function Nav() {
   )
 }
 
-/* ── Footer ────────────────────────────────────────────────────────────────────
-   Every entry is a route that exists in App.tsx. Legal pages are not published,
-   so the footer says that instead of showing links that go nowhere. */
-
-/* Footer: four short columns of real routes, then the legal line. */
-const FOOTER_COLUMNS: readonly { title: string; links: readonly (readonly [string, string])[] }[] = [
-  { title: 'Courses', links: [['All courses', '/courses'], ['Skill Courses (₹1,499)', '/courses?type=certification'], ['Pro Programmes (₹11,999)', '/courses?type=professional']] },
-  { title: 'Degrees', links: [['Undergraduate (UG)', '/education?level=ug'], ['Postgraduate (PG)', '/education?level=pg'], ['Online & Campus', '/education']] },
-  { title: 'Verify & Access', links: [['Verify a certificate', '/verify'], ['Sign in to SkyLab', '/login'], ['Create free account', '/signup']] },
-  { title: 'Skylent', links: [['About Us', '/about'], ['For Colleges', '/institutions'], ['For Employers', '/employers'], ['Contact', '/contact']] },
-]
-
 export function Footer() {
+  const { content } = useSiteContent()
   return (
     <footer className="skylent-site-footer skf">
       <div className="skf__top">
         <div className="skf__brand">
-          <Link to="/" className="skf__mark" aria-label="Skylent home" style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+          <Link to="/" className="skf__mark" aria-label={`${content.brand.name} home`} style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
             <img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={30} height={30} style={{ width: 30, height: 30, objectFit: "contain", display: "block", flexShrink: 0 }} />
-            <span>Skylent</span>
+            <span>{content.brand.name}</span>
           </Link>
-          <p className="skf__line">Build real skills. Prove your work.</p>
+          <p className="skf__line">{content.footer.description}</p>
           <p style={{ margin: "8px 0 0", fontSize: 12.5, opacity: 0.78 }}>
-            support@skylent.live &middot; Patia, Bhubaneswar, Odisha 751024
+            <a href={`mailto:${content.footer.supportEmail}`}>{content.footer.supportEmail}</a>{content.footer.address && <> &middot; {content.footer.address}</>}
           </p>
         </div>
         <nav aria-label="Footer" className="skf__nav">
-          {FOOTER_COLUMNS.map((column) => (
+          {content.footer.columns.map((column) => (
             <div key={column.title} className="skf__col">
               <h2 className="skf__title">{column.title}</h2>
               <ul className="skf__links">
-                {column.links.map(([label, to]) => (
-                  <li key={to + label}>
-                    <Link to={to}>{label}</Link>
+                {column.links.map(({label, href}) => (
+                  <li key={href + label}>
+                    <Link to={href}>{label}</Link>
                   </li>
                 ))}
               </ul>
@@ -1024,7 +1002,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="skf__meta">
-        <p>© 2026 Skylent Global Pvt. Ltd. All rights reserved.</p>
+        <p>{content.footer.copyright}</p>
         <p className="skf__legal">
           <Link to="/terms">Terms &amp; Conditions</Link>
           <Link to="/privacy">Privacy Policy</Link>
@@ -1216,4 +1194,3 @@ export const globalCSS = `
     * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 `
-

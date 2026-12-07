@@ -8,6 +8,7 @@ export type CatalogCourseSummary = {
   title: string
   authoredInApp?: boolean
   enrollable?: boolean
+  coverUrl?: string
   outcome?: string
   /** Legacy presentation alias used by course listing surfaces. */
   description?: string
@@ -34,6 +35,9 @@ export type CatalogCurriculumModule = {
   sourceId: string | null
   order: number
   title: string
+  description?: string
+  duration?: string
+  topics?: string[]
   nodes: CatalogCurriculumNode[]
 }
 
@@ -68,9 +72,17 @@ export type CatalogProgramSummary = {
   projectCount: number
   linkedCourseSlugs: string[]
   pricing: CatalogPricingTier[]
+  coverUrl?: string
+  whoIsItFor?: string[]
+  whatYouWillLearn?: string[]
+  learningExperience?: string[]
+  outcome?: string
 }
 
-export type CatalogProgramDetail = CatalogProgramSummary
+export type CatalogProgramDetail = CatalogProgramSummary & {
+  curriculum?: CatalogCurriculumModule[]
+  linkedCourses?: Array<{ slug: string; title: string; coverUrl?: string; curriculum: CatalogCurriculumModule[] }>
+}
 
 const API_BASE = `${apiV1()}/catalog`
 
@@ -143,6 +155,7 @@ export function mapCatalogCourseDetail(course: Record<string, unknown>): Catalog
     title: asString(course.title),
     authoredInApp: course.authoredInApp === true,
     enrollable: typeof course.enrollable === 'boolean' ? course.enrollable : undefined,
+    coverUrl: asString(course.coverUrl) || undefined,
     category: asString(course.category),
     level: asString(course.level),
     duration: asString(course.duration),
@@ -179,7 +192,14 @@ export async function fetchCatalogProgram(slug: string): Promise<CatalogProgramD
 }
 
 export function mapCatalogProgramDetail(program: Record<string, unknown>): CatalogProgramDetail {
-  return mapProgramSummary(program)
+  return {
+    ...mapProgramSummary(program),
+    curriculum: mapCurriculum(program.curriculum),
+    linkedCourses: Array.isArray(program.linkedCourses) ? program.linkedCourses.map(value => {
+      const course = asRecord(value) ?? {}
+      return { slug: asString(course.slug), title: asString(course.title), coverUrl: asString(course.coverUrl) || undefined, curriculum: mapCurriculum(course.curriculum) }
+    }).filter(course => course.slug && course.title) : [],
+  }
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -211,6 +231,9 @@ function mapCurriculum(value: unknown): CatalogCurriculumModule[] {
       sourceId: typeof module.sourceId === "string" ? module.sourceId : null,
       order: typeof module.order === "number" ? module.order : index,
       title: asString(module.title),
+      description: asString(module.description),
+      duration: asString(module.duration),
+      topics: asStringArray(module.topics),
       nodes,
     }
   })
@@ -236,6 +259,8 @@ function mapProgramSummary(program: Record<string, unknown>): CatalogProgramSumm
   return {
     slug: String(program.slug),
     name: String(program.name),
+    category: asString(program.category) || undefined,
+    coverUrl: asString(program.coverUrl) || undefined,
     enrollmentStatus: normalizeEnrollmentStatus(
       typeof program.enrollmentStatus === "string" ? program.enrollmentStatus : null,
     ),
@@ -247,6 +272,10 @@ function mapProgramSummary(program: Record<string, unknown>): CatalogProgramSumm
     moduleCount: typeof program.moduleCount === "number" ? program.moduleCount : 0,
     projectCount: typeof program.projectCount === "number" ? program.projectCount : 0,
     linkedCourseSlugs,
+    whoIsItFor: asStringArray(program.whoIsItFor),
+    whatYouWillLearn: asStringArray(program.whatYouWillLearn),
+    learningExperience: asStringArray(program.learningExperience),
+    outcome: asString(program.outcome),
     pricing: pricing.map((tier) => {
       const row = tier as Record<string, unknown>
       return {

@@ -1,6 +1,5 @@
-import { AdminCatalogLockStudio } from "../components/admin/AdminCatalogLockStudio";
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { C, T } from '../tokens'
 import { AuthDashboardShell, type AuthNavItem } from '../components/AuthDashboardShell'
 import { useRequireRole } from '../hooks/useRequireRole'
@@ -32,10 +31,16 @@ import {
 } from '../lib/admin-api'
 import AdminPlatform from '../components/admin/AdminPlatform'
 import AdminPricingAndCouponsPanel from '../components/admin/AdminPricingAndCouponsPanel'
+import SiteContentStudio from '../components/admin/SiteContentStudio'
+import DegreeContentStudio from '../components/admin/DegreeContentStudio'
+import ProgramContentStudio from '../components/admin/ProgramContentStudio'
 import { CourseAuthoringStudio } from './CourseBuilderPage'
 
 const NAV_ITEMS: AuthNavItem[] = [
   { id: 'overview', label: 'Overview & KPIs', short: 'Home' },
+  { id: 'website', label: 'Website Content', short: 'Website' },
+  { id: 'programmes', label: 'Programme Listings', short: 'Programmes' },
+  { id: 'degrees', label: 'Degree Pathways', short: 'Degrees' },
   { id: 'curriculum', label: 'Course & Lecture Studio', short: 'Builder' },
   { id: 'users', label: 'Users & Roles', short: 'Users' },
   { id: 'orgs', label: 'Colleges & Orgs', short: 'Orgs' },
@@ -1180,13 +1185,27 @@ function AdminLessonMediaSection() {
 export default function DashboardAdminPage() {
   const { user, ready, authorized } = useRequireRole(['superadmin', 'admin'])
   const { user: authUser } = useAuth()
-  const [activeNav, setActiveNav] = useState('overview')
+  const location = useLocation()
+  const navigate = useNavigate()
+  const canPublish = user?.role === 'superadmin'
+  const publishingTabs = ['website', 'programmes', 'degrees']
+  const navItems = NAV_ITEMS.filter(item => canPublish || !publishingTabs.includes(item.id))
+  const requestedTab = location.hash.slice(1)
+  const activeNav = navItems.some(item => item.id === requestedTab) ? requestedTab : 'overview'
+  const setActiveNav = (id: string) => {
+    if (navItems.some(item => item.id === id)) navigate({ pathname: location.pathname, search: location.search, hash: '#' + id }, { replace: true })
+  }
 
   if (!ready || !authorized || !user) return null
 
   const currentUserId = authUser?.id ?? user.id
 
   const MODULE_LAUNCH_CARDS = [
+    ...(canPublish ? [
+      { id: 'website', badge: 'PUBLIC WEBSITE', title: 'Website Content', desc: 'Edit homepage copy, images, navigation, announcements, company logos and sample presentations.' },
+      { id: 'programmes', badge: 'PROGRAMMES', title: 'Programme Listings', desc: 'Add and edit programme details, learning outcomes and linked courses.' },
+      { id: 'degrees', badge: 'DEGREES', title: 'Degree Pathways', desc: 'Create, edit and publish degree pages, curriculum, admissions and imagery.' },
+    ] : []),
     { id: 'curriculum', badge: 'STEP 01 · AUTHORING', title: 'Course, Module & Lecture Studio', desc: 'Create draft courses, structure modules, add Notes/Video/Labs/Quizzes, assign Faculty TAs & publish.' },
     { id: 'users', badge: 'STEP 02 · IDENTITY', title: 'Users & Role Provisioning', desc: 'Search accounts and assign Student, Faculty TA, College/Org, Recruiter, or Superadmin roles.' },
     { id: 'orgs', badge: 'STEP 03 · CAMPUS B2B', title: 'Colleges & Organisations', desc: 'Create isolated College and Enterprise tenants for cohort tracking & CSV reporting.' },
@@ -1199,15 +1218,17 @@ export default function DashboardAdminPage() {
     <AuthDashboardShell
       themeId="superadmin"
       workspaceLabel="Platform"
-      roleLabel="Super Admin"
-      navItems={NAV_ITEMS}
-      bottomNavItems={NAV_ITEMS.filter(n => ['overview', 'curriculum', 'users', 'payments', 'system'].includes(n.id))}
+      roleLabel={canPublish ? "Super Admin" : "Platform Admin"}
+      navItems={navItems}
+      bottomNavItems={navItems.filter(n => ['overview', 'website', 'curriculum', 'payments', 'system'].includes(n.id))}
       activeNav={activeNav}
       onNavChange={setActiveNav}
       renderNavIcon={id => <NavIcon id={id} />}
     >
-      <AdminCatalogLockStudio />
       <div id="admin-overview" style={{ display: 'grid', gap: 20 }}>
+        {canPublish && activeNav === 'website' ? <SiteContentStudio /> : null}
+        {canPublish && activeNav === 'programmes' ? <ProgramContentStudio /> : null}
+        {canPublish && activeNav === 'degrees' ? <DegreeContentStudio /> : null}
         {/* TAB 1: OVERVIEW (Clean Header + Quick Module Cards + Key Metrics) */}
         {activeNav === 'overview' ? (
           <>
