@@ -12,7 +12,7 @@ import { Link } from "react-router-dom"
 import { ArrowRight } from "@/components/skylent/primitives"
 import { Reveal } from "@/components/skylent/Reveal"
 import { SkylentBot } from "@/components/skylent/SiteAssistant"
-import { HARBOR, NORTHWIND, NORTHWIND_CATEGORY_SQL_EXCERPT, authoredProgrammeContent, rupees, type AuthoredProgrammeContent } from "@/components/programme/programme-content"
+import { NORTHWIND, NORTHWIND_CATEGORY_SQL_EXCERPT, authoredProgrammeContent, rupees } from "@/components/programme/programme-content"
 import { programmeTruth } from "@/components/programme/programme-truth"
 import { AVAILABILITY_UNKNOWN, publicCatalogueState, publicCatalogueStatus } from "@/lib/catalogue-availability"
 import { catalogueProgrammeIsOpen, isPublicProgrammeIndexRow } from "@/lib/programme-catalogue"
@@ -20,7 +20,9 @@ import { programmeDiscoveryFor } from "@/lib/programme-discovery"
 import type { CatalogCourseSummary, CatalogProgramSummary } from "@/lib/catalog-api"
 import { catalogueCourseType, catalogueSubjectLabel, programmeStudyDuration, programmeSubject, standalonePublishedCourses } from "@/lib/learner-discovery"
 import { deliveryModeLabel } from "@/lib/degrees"
-import { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
+import type { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
+import { ProgrammeExplorer } from "./ProgrammeExplorer"
+import { degreeItem, programmeOutlines, type ExplorerItem } from "./explorer-catalogue"
 import { courseFacts } from "./course-facts"
 import { useWalkthrough } from "./useWalkthrough"
 import photoClass from "@/assets/site/home/hero-classroom-960.webp"
@@ -614,6 +616,7 @@ type HomeRow = {
   href: string
   title: string
   subject: string
+  level: string
   line: string
   type: "Skill Course" | "Pro Programme"
   duration: string
@@ -629,7 +632,7 @@ export function homeRows(programmes: CatalogProgramSummary[], courses: CatalogCo
     return {
       key: `program:${program.slug}`, slug: program.slug, href: `/courses/${program.slug}`,
       open, title: discovery?.courseTitle || program.name, line: content?.cardLine || program.desc,
-      subject: programmeSubject(program, courses),
+      subject: programmeSubject(program, courses), level: program.level,
       type: catalogueCourseType(program) === "certification" ? "Skill Course" : "Pro Programme",
       duration: programmeStudyDuration(program),
     }
@@ -637,110 +640,47 @@ export function homeRows(programmes: CatalogProgramSummary[], courses: CatalogCo
   const standalone = standalonePublishedCourses(publicProgrammes, courses).map((course): HomeRow => ({
     key: `course:${course.slug}`, slug: course.slug, href: `/course/${course.slug}`, title: course.title,
     open: course.enrollable === true, line: course.outcome || course.description || "",
-    subject: catalogueSubjectLabel(course.category), type: "Skill Course", duration: course.duration,
+    subject: catalogueSubjectLabel(course.category), level: course.level, type: "Skill Course", duration: course.duration,
   }))
-  return [...rows, ...standalone].sort((a, b) => Number(b.open) - Number(a.open))
+  const uniqueRows = new Map([...rows, ...standalone].map(row => [row.key, row]))
+  return [...uniqueRows.values()].sort((a, b) => Number(b.open) - Number(a.open)
+    || Number(b.key === "program:data-analytics-pro") - Number(a.key === "program:data-analytics-pro"))
 }
 
-function ProgrammeArtefact({ artefact }: { artefact: AuthoredProgrammeContent["artefact"] }) {
-  if (artefact === "northwind") {
-    return (
-      <span className="hx-art" aria-hidden="true">
-        <span className="hx-art__file">Sales data quality check</span>
-        <span className="hx-art__rows">
-          <span className="hx-art__kv">Source rows <b>{NORTHWIND.rows}</b></span>
-          <span className="hx-art__kv">Ready to analyse <b>{NORTHWIND.validRows}</b></span>
-        </span>
-        <span className="hx-art__fill">
-          <span style={{ width: `${NORTHWIND.validRows / NORTHWIND.rows * 100}%` }} />
-        </span>
-        <span className="hx-art__foot">{NORTHWIND.excludedRows} rows excluded by the validity rules</span>
-      </span>
-    )
-  }
-  return (
-    <span className="hx-art" aria-hidden="true">
-      <span className="hx-art__file">Retail operations brief</span>
-      <span className="hx-art__rows">
-        {[
-          ["Exceptions logged", String(HARBOR.exceptions)],
-          ["Stores", String(HARBOR.stores)],
-          ["Interview notes", String(HARBOR.interviews)],
-          ["Constraint", HARBOR.constraint],
-        ].map(([k, v]) => (
-          <span key={k} className="hx-art__kv">
-            <span>{k}</span>
-            <b>{v}</b>
-          </span>
-        ))}
-      </span>
-      <span className="hx-art__foot">Decide what the store team should build first</span>
-    </span>
-  )
-}
-
-export function HomeProgrammes({ rows, loading, confirmed, onRetry }: {
+export function HomeProgrammes({ rows, loading, confirmed, onRetry, degreeCatalogue }: {
   rows: HomeRow[]
   loading: boolean
   confirmed: boolean
   onRetry: () => void
+  degreeCatalogue: ReturnType<typeof useDegreeCatalogue>
 }) {
-  const openRows = rows.filter(row => row.open)
-  const [page, setPage] = useState(0)
-  const pageSize = 2
-  const pages = Math.ceil(rows.length / pageSize)
-  const current = Math.min(page, Math.max(0, pages - 1))
-  const visible = rows.slice(current * pageSize, (current + 1) * pageSize)
-  return (
-    <section id="programmes" className="hx-programmes" aria-labelledby="hx-programmes-title">
-      <div className="sky-container">
-        <div className="hx-head">
-          <div>
-            <h2 id="hx-programmes-title" className="hx-h2">What will you build?</h2>
-            {confirmed && <p className="hx-programmes__lead">{rows.length} listed · {openRows.length} open for enrolment</p>}
-          </div>
-          <Link className="hx-more" to="/courses">Browse all programmes</Link>
-        </div>
-        {loading ? <p role="status">Checking the catalogue…</p> : (
-          <>
-            {!confirmed && (
-              <p className="hx-prog-note" role="status">
-                <strong>{STATUS_NOT_CONFIRMED}.</strong> {AVAILABILITY_UNKNOWN} <button type="button" onClick={onRetry}>Try again</button>
-              </p>
-            )}
-            {confirmed && !rows.length && <p>New programmes will appear here when published.</p>}
-            <ul className="hx-focus" aria-label="Featured courses">
-              {visible.map(row => {
-                const state = publicCatalogueState(confirmed, row.open)
-                const artefact = authoredProgrammeContent(row.slug)?.artefact
-                return (
-                  <li key={row.key}>
-                    <Link to={row.href} className="hx-focus__card" data-clear-launcher>
-                      {(artefact === "northwind" || artefact === "harbor-desk") && <ProgrammeArtefact artefact={artefact} />}
-                      <span className="hx-focus__body">
-                        <span className={state === "open" ? "hx-focus__status is-open" : "hx-focus__status"}>{publicCatalogueStatus(state)}</span>
-                        <span className="hx-focus__title">{row.title}</span>
-                        <span className="hx-focus__meta">{[row.type, row.duration].filter(Boolean).join(" · ")}</span>
-                        {row.line && <span className="hx-focus__line">{row.line}</span>}
-                        <span className="hx-focus__go">View details <ArrowRight /></span>
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-            {pages > 1 && (
-              <div className="hx-page-controls" aria-label="Programme pages" role="group">
-                <button type="button" onClick={() => setPage(current - 1)} disabled={current === 0} aria-label="Previous programmes">←</button>
-                <span aria-live="polite">Page {current + 1} of {pages}</span>
-                <button type="button" onClick={() => setPage(current + 1)} disabled={current + 1 >= pages} aria-label="Next programmes">→</button>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    </section>
+  const items = rows.map((row): ExplorerItem => {
+    const isProgramme = row.key.startsWith("program:")
+    const family = row.type === "Skill Course" ? "courses" : "professional"
+    const state = publicCatalogueState(confirmed, row.open)
+    const outline = isProgramme ? programmeOutlines[row.slug] : undefined
+    const caseKind = row.slug === "data-analytics-pro" ? "sales" : row.slug === "product-management" ? "product" : undefined
+    return {
+      id: isProgramme ? row.slug : row.key, family, title: row.title, href: row.href,
+      summary: outline?.summary ?? row.line,
+      facts: [row.type === "Skill Course" ? "Skill course" : "Professional programme", row.duration, row.level].filter(Boolean),
+      status: state === "unknown" ? STATUS_NOT_CONFIRMED : publicCatalogueStatus(state),
+      open: state === "open", topics: outline?.topics ?? [row.subject].filter(Boolean),
+      caseKind: isProgramme ? caseKind : undefined,
+    }
+  })
+  const { degrees, settled, unavailable, reload } = degreeCatalogue
+  const catalogueNotice = loading ? <p role="status">Checking the catalogue…</p> : !confirmed && (
+    <p role="status">{AVAILABILITY_UNKNOWN} <button type="button" onClick={onRetry}>Try again</button></p>
   )
+  const degreeNotice = !settled ? <p role="status">Checking degree listings…</p> : unavailable && (
+    <p role="status">Degree availability could not be confirmed. <button type="button" onClick={reload}>Try again</button></p>
+  )
+  return <ProgrammeExplorer items={[...items, ...degrees.map(degree => degreeItem(degree, !unavailable))]}
+    notices={{ courses: catalogueNotice, professional: catalogueNotice, degrees: degreeNotice }}
+    loading={{ courses: loading, professional: loading, degrees: !settled }}
+    courseTotals={<>{confirmed && <p>{rows.length} course and programme listings · {rows.filter(row => row.open).length} open for enrolment</p>}</>}
+  />
 }
 
 /* ── Degrees: two primary doors, UG and PG ───────────────────────────────── */
@@ -750,8 +690,7 @@ const DEGREE_DOORS = [
   { level: "POSTGRADUATE", name: "Postgraduate", short: "PG", param: "pg", text: "Specialise after a first degree, alongside work or full time.", img: photoCampusPg, width: 960, height: 640, alt: "Two students studying together outdoors on a campus lawn." },
 ] as const
 
-export function HomeDegrees() {
-  const { degrees, settled, unavailable, reload } = useDegreeCatalogue()
+export function HomeDegrees({ degrees, settled, unavailable, reload }: ReturnType<typeof useDegreeCatalogue>) {
   return (
     <section id="degrees" className="hx-degrees" aria-labelledby="hx-degrees-title">
       <div className="sky-container">
