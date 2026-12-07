@@ -7,7 +7,7 @@
 :where(.sk-ecosystem,.se-embedded,.se-degree-hero,.se-stats) :is(h1,h2,h3,h4,p,a,button,input,textarea,select,span,b,strong,small,li,dt,dd){font-family:inherit}
 .sk-ecosystem{background:#fff;line-height:1.5}
 .se-wrap{width:min(1200px,calc(100% - clamp(32px,8vw,96px)));margin-inline:auto;min-width:0}
-.sk-ecosystem,.skn.skn--home{--se-page-width:min(1360px,calc(100% - clamp(40px,10vw,192px)))}
+.sk-ecosystem,.skn.skn--home{--se-page-width:var(--sk-public-rail,min(1360px,calc(100% - clamp(40px,10vw,192px))))}
 .sk-ecosystem :is(.se-wrap,.pe-wrap,.hx-explore-links){width:var(--se-page-width);max-width:none}
 .skn.skn--home .skn__bar{width:var(--se-page-width);max-width:none;padding-inline:0!important}
 .skylent-public-canvas .skn.skn--home .skn__mark{
@@ -43,8 +43,8 @@
 .se-meta{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;gap:22px;color:var(--se-muted);font-size:.84rem}
 .se-meta span{display:inline-flex;align-items:center;gap:6px}.se-meta .se-icon{color:var(--se-violet)}
 .se-company-logos{max-width:440px;margin-top:32px;padding-top:16px;border-top:1px solid var(--se-line)}
-.se-company-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 15px;color:var(--se-muted);font-size:.78rem;font-weight:550;line-height:1.4}
-.se-company-label span{font-size:.72rem;font-weight:400}
+.se-company-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 15px;color:var(--se-muted);font-size:.875rem;font-weight:550;line-height:1.4}
+.se-company-label span{font-size:.8125rem;font-weight:400}
 /* Static, anonymous placeholders: nothing is loading and no brand is implied. */
 .se-company-placeholders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.7vw,24px);padding-bottom:4px}
 .se-logo-placeholder{display:flex;align-items:center;gap:8px;min-width:0;height:24px}
@@ -116,6 +116,35 @@
   object-fit:contain; object-position:left bottom; display:block;
 }
 .se-portrait-rays { position:absolute; left:7%; top:12%; width:10%; color:var(--se-violet); pointer-events:none; }
+/* A genuine photograph keeps its original face and setting. CSS supplies the
+   lavender frame; an admin can switch to a transparent portrait after a shoot. */
+.se-hero-photo--photo .se-portrait-stage::before {
+  content:"";position:absolute;inset:2% 0 1% 0;
+  border-radius:62% 12% 40% 13% / 51% 12% 39% 17%;
+  background:linear-gradient(145deg,#e8dcfc,#b894ef);
+  transform:rotate(4deg);
+}
+.se-hero-photo--photo .se-portrait-art {
+  inset:6% 5% 4% 6%;border:5px solid #ffffffb8;
+  border-radius:40% 12% 36% 12% / 30% 11% 29% 12%;
+  box-shadow:0 18px 48px #5122be16;
+}
+.se-hero-photo--photo .se-portrait-art::before{display:none}
+.se-hero-photo--photo .se-portrait-art img {
+  inset:0;height:100%;width:100%;max-width:none;object-fit:cover;
+}
+.se-hero-photo--photo .se-portrait-rays{left:0;top:9%;transform:rotate(-12deg)}
+.se-hero-photo--photo .se-portrait-project{top:20%;right:-1%}
+.se-hero-photo--photo .se-portrait-ai{bottom:12%;right:0}
+@media(max-width:960px){
+  .se-hero-photo--photo .se-portrait-stage{
+    aspect-ratio:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;
+  }
+  /* Keep the learner's face clear when the photograph becomes a square. */
+  .se-hero-photo--photo .se-portrait-stage .se-portrait-card{
+    position:relative;top:auto;right:auto;bottom:auto;left:auto;min-width:0;z-index:1;
+  }
+}
 .se-portrait-card {
   position:absolute; right:0; display:inline-flex; align-items:center; gap:8px;
   min-height:44px; padding:8px clamp(8px,1vw,14px); border:1px solid var(--se-line);

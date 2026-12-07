@@ -24,6 +24,7 @@
 .sc-field input,.sc-field textarea,.sc-field select{width:100%;min-width:0;border:1px solid #dcd2e8;border-radius:8px;padding:10px 12px;font:inherit;font-weight:400;font-size:14px;color:var(--sc-ink);background:#fff;line-height:1.5}
 .sc-field textarea{resize:vertical;min-height:80px}
 .sc-field textarea.sc-json{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;tab-size:2;min-height:380px}
+.sc-field textarea.sc-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;tab-size:2;min-height:160px;white-space:pre;overflow:auto}
 .sc-field small,.sc-hint{color:#75687e;font-size:12px;line-height:1.5;font-weight:400;margin:0}
 .sc-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .sc-check{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;padding:6px 0}
@@ -32,6 +33,26 @@
 .sc-inline .sc-field{max-width:130px}
 .sc-item{border:1px solid #e8e0ef;border-radius:10px;background:#fcfaff;padding:16px;display:grid;gap:13px}
 .sc-state{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 8px;border-radius:20px;background:#eee6fa;color:#643ba1;font-size:10px;font-weight:650;letter-spacing:.03em}
+.sc-example-editor{min-width:0;border:1px solid #dcd0eb;border-radius:10px;background:#fff}
+.sc-example-editor>summary{padding:14px 16px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.sc-example-body,.sc-example-output{display:grid;gap:14px;min-width:0}
+.sc-example-body{padding:16px}
+.sc-example-body h4{margin:8px 0 0;font-size:14px}
+.sc-subitem{display:grid;gap:12px;border:1px solid var(--sc-line);border-radius:8px;padding:14px;min-width:0;background:#fcfaff}
+.sc-inline-actions{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
+.sc-inline-actions>.sc-field{flex:1 1 240px;max-width:650px}
+.sc-table-scroll{max-width:100%;overflow:auto;border:1px solid var(--sc-line);border-radius:8px}
+.sc-example-table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}
+.sc-example-table th,.sc-example-table td{padding:10px;min-width:180px;border-bottom:1px solid var(--sc-line);vertical-align:top}
+.sc-example-table th{background:#f6f1fb;font-weight:650}
+.sc-example-table th .sc-item-actions{margin-top:8px}
+.sc-example-table input{width:100%;min-width:140px;padding:8px;border:1px solid #dcd2e8;border-radius:7px;font:inherit;line-height:1.5;color:var(--sc-ink);background:white}
+.sc-example-table .sc-item-actions{flex-wrap:nowrap}
+.sc-example-table .sc-item-actions button{font-size:11px;padding:7px;white-space:nowrap}
+.sc-catalogue-order{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px;border:1px solid var(--sc-line);border-radius:8px}
+.sc-catalogue-order strong,.sc-catalogue-order small{display:block;overflow-wrap:anywhere}
+.sc-catalogue-order strong{font-size:14px;font-weight:650}
+.sc-catalogue-order small{font-size:12px;color:#75687e;line-height:1.5;margin-top:4px}
 .sc-item-actions{display:flex;gap:7px;justify-content:flex-end}
 .sc-link-row{padding:12px 0;border-top:1px solid var(--sc-line);display:grid;gap:8px}
 .sc-preview{margin-top:10px;border-radius:12px;background:linear-gradient(120deg,#f8f3ff,#f0e5ff);padding:24px}
@@ -43,5 +64,8 @@
 .sc-error{background:#fff0f1;border:1px solid #e9c3cb;color:#8f253c}
 .sc-error p{margin:0}.sc-error ul{padding-left:22px;margin-bottom:0;overflow-wrap:anywhere}
 .sc-success{background:#eef9f3;border:1px solid #c8e4d1;color:#245b3c}
+.sc-warning{border:1px solid #e9d8a7;border-radius:10px;background:#fffaf0;padding:14px 16px;font-size:13px;line-height:1.5;color:#70521d;overflow-wrap:anywhere}
+.sc-warning p{margin:5px 0}.sc-warning ul{padding-left:20px;margin:8px 0}
 .sc-bottom{border-top:1px solid var(--sc-line);margin-top:22px}
 @media(max-width:680px){.sc-heading,.sc-toolbar{align-items:stretch;flex-direction:column;gap:12px}.sc-heading a{align-self:flex-start}.sc-pair{grid-template-columns:1fr}.sc-group summary{padding:16px}.sc-group-body{padding:14px}.sc-item{padding:12px}.sc-studio{border-radius:14px;padding:16px}.sc-toolbar>div{flex-wrap:wrap}.sc-preview h3{font-size:24px}.sc-item-actions{justify-content:flex-start;flex-wrap:wrap}}
+@media(max-width:680px){.sc-catalogue-order{align-items:stretch;flex-direction:column}.sc-example-body,.sc-subitem{padding:12px}.sc-example-editor>summary{padding:12px}.sc-table-scroll{margin:0;max-width:100%}}

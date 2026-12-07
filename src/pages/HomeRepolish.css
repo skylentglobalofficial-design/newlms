@@ -3752,8 +3752,8 @@ header a[href="/login"].sk-btn-primary:hover,
 
 /* v163.1 hotfix: restore plain Sign in links, fix mid-word card clip, crisp Compare all contrast */
 /* Restore plain-text Sign in links in header & footer */
-footer a[href="/login"],
-header a[href="/login"]:not(.sk-btn-primary):not(.sk-nav-cta) {
+footer a[href="/login"]:not(.se-btn),
+header a[href="/login"]:not(.sk-btn-primary):not(.sk-nav-cta):not(.se-btn) {
   background: transparent !important;
   box-shadow: none !important;
   border-radius: 0 !important;
@@ -3800,10 +3800,10 @@ header a[href="/login"]:not(.sk-btn-primary):not(.sk-nav-cta) {
 .hx-live-courses-grid > li [class*="more"] {
   white-space: nowrap !important;
 }
-footer a[href="/login"] {
+footer a[href="/login"]:not(.se-btn) {
   color: #475569 !important;
 }
-footer a[href="/login"]:hover {
+footer a[href="/login"]:not(.se-btn):hover {
   color: #0f172a !important;
 }
 

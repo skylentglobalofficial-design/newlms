@@ -23,7 +23,7 @@ export default function HomePage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const location = useLocation()
-  const { content } = useSiteContent()
+  const { content, loading: contentLoading } = useSiteContent()
 
   useEffect(() => {
     if (!ready || !user) return
@@ -59,7 +59,10 @@ export default function HomePage() {
   }
 
   return (
-    <PageShell aurora={false}>
+    <PageShell aurora={false} anchorReady={!contentLoading && !catalog.loading && !courses.loading && degreeCatalogue.settled} homeAvailability={{
+      courses: catalogue !== "confirmed" || rows.length > 0,
+      degrees: !degreeCatalogue.settled || (!degreeCatalogue.unavailable && degreeCatalogue.degrees.length > 0),
+    }}>
       <div className="site-light sk-ecosystem">
         <ApprovedHero />
         {SITE_SECTION_KEYS.filter(key => content.sections[key].visible)

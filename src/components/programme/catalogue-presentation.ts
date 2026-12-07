@@ -20,6 +20,61 @@ export type CatalogueCardRow = {
   moduleCount: number
 }
 
+export type CatalogueSubject = { value: string; label: string; count: number }
+export type CatalogueCoverKind = "analytics" | "software" | "ai" | "business" | "marketing" | "finance" | "design" | "learning"
+
+/** Filtering normalises editor whitespace/casing without rewriting the published label. */
+export function catalogueSubjectKey(subject: string): string {
+  return subject.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase()
+}
+
+/** Only subjects represented in the current public response can become discovery controls. */
+export function catalogueSubjects(rows: readonly CatalogueCardRow[]): CatalogueSubject[] {
+  const subjects = new Map<string, CatalogueSubject>()
+  for (const row of rows) {
+    const value = catalogueSubjectKey(row.subject)
+    if (!value) continue
+    const existing = subjects.get(value)
+    if (existing) existing.count += 1
+    else subjects.set(value, { value, label: row.subject.trim().replace(/\s+/g, " "), count: 1 })
+  }
+  return [...subjects.values()].sort((a, b) => a.label.localeCompare(b.label))
+}
+
+export function catalogueMatchesSubject(row: CatalogueCardRow, subject: string): boolean {
+  const key = catalogueSubjectKey(subject)
+  return !key || catalogueSubjectKey(row.subject) === key
+}
+
+/** An editorial order can promote existing rows, never resurrect a withdrawn listing. */
+export function orderCatalogueRows(rows: readonly CatalogueCardRow[], featuredKeys: readonly string[] = []): CatalogueCardRow[] {
+  const available = new Map(rows.map(row => [row.key, row]))
+  const ordered: CatalogueCardRow[] = []
+  for (const key of featuredKeys) {
+    const row = available.get(key)
+    if (!row) continue
+    ordered.push(row)
+    available.delete(key)
+  }
+  return [...ordered, ...available.values()]
+}
+
+/** Original decorative artwork follows the authored subject, then the title when unspecified. */
+export function catalogueCoverKind(row: Pick<CatalogueCardRow, "subject" | "title">): CatalogueCoverKind {
+  function identify(value: string): CatalogueCoverKind | undefined {
+    const text = value.toLowerCase()
+    if (/\b(finance|financial|accounting|investment|banking|economics)\b/.test(text)) return "finance"
+    if (/\b(marketing|campaign|advertising|branding|seo|social media)\b/.test(text)) return "marketing"
+    if (/\b(ai|artificial intelligence|generative|machine learning|deep learning)\b/.test(text)) return "ai"
+    if (/\b(data|analytics|analysis|sql|excel|power bi|tableau|statistics)\b/.test(text)) return "analytics"
+    if (/\b(web|software|engineering|programming|coding|python|javascript|html|css|computer|technology|it|cloud|cybersecurity|devops|full[ -]?stack)\b/.test(text)) return "software"
+    if (/\b(business|management|leadership|entrepreneurship|product|operations)\b/.test(text)) return "business"
+    if (/\b(design|creative|illustration|ux|ui|art)\b/.test(text)) return "design"
+    return undefined
+  }
+  return identify(row.subject) ?? identify(row.title) ?? "learning"
+}
+
 /** Presentation comes from published records; static slug maps never replace an editor's copy. */
 export function catalogueCardRows(programmes: readonly CatalogProgramSummary[], courses: readonly CatalogCourseSummary[]): CatalogueCardRow[] {
   const publicProgrammes = programmes.filter(isPublicProgrammeIndexRow)

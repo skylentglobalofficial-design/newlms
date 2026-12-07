@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs"
 import { courses, workshops, blogPosts } from "../src/data.ts"
 import { authoredCourseCurriculum, curriculumHeading, dataAnalyticsModuleSummary, effectiveAuthoredCourseCopy, effectiveProgrammePublicFacts, modulePhrase, productManagementModuleSummary } from "../src/lib/public-catalogue-copy.ts"
 import { overlayPublicCourse, overlayPublicProgramme, publicProgrammeName } from "../server/src/lib/public-catalogue-copy.ts"
-import { catalogueCardRows } from "../src/components/programme/catalogue-presentation.ts"
+import { catalogueCardRows, catalogueMatchesSubject, catalogueSubjectKey, catalogueSubjects, orderCatalogueRows } from "../src/components/programme/catalogue-presentation.ts"
 import { mapCatalogCourseDetail, mapCatalogProgramDetail } from "../src/lib/catalog-api.ts"
 
 function assert(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message) }
@@ -46,6 +46,31 @@ assert(rows.some(row => row.title === apiCourse.title && row.coverUrl === apiCou
 assert(catalogueCardRows([], []).length === 0, "An empty published catalogue stays empty")
 const closed = catalogueCardRows([{ ...apiProgram, enrollmentStatus: "coming_soon" }], [])
 assert(closed.length === 1 && !closed[0].open, "A published outline does not open enrolment")
+
+// Discovery uses only the supplied published snapshot, including new editor-defined subjects.
+const discoveryRows = catalogueCardRows([], [
+  { ...apiCourse, slug: "campaign-planning", title: "Campaign Planning", category: "Marketing" },
+  { ...apiCourse, slug: "data-intro", title: "Data Introduction", category: " Data   science " },
+  { ...apiCourse, slug: "data-next", title: "Data Next Steps", category: "data science" },
+  { ...apiCourse, slug: "untagged", title: "New Course", category: " " },
+])
+const discovered = catalogueSubjects(discoveryRows)
+assert(discovered.length === 2 && discovered.some(subject => subject.value === "marketing" && subject.count === 1), "Subjects are derived from actual rows, including a newly published nontechnical subject")
+assert(discovered.find(subject => subject.value === "data science")?.count === 2, "Case/whitespace variations do not split a subject into empty or duplicate filters")
+assert(catalogueSubjectKey(" Ｄａｔａ  science ") === "data science", "Copied full-width characters share the same subject key")
+assert(discoveryRows.filter(row => catalogueMatchesSubject(row, " DATA   SCIENCE ")).length === 2, "Homepage and catalogue subject matching accept existing mixed-case URLs")
+assert(discoveryRows.filter(row => catalogueMatchesSubject(row, "")).length === 4, "All subjects retains uncategorised published records")
+assert(discoveryRows.filter(row => catalogueMatchesSubject(row, "Finance")).length === 0, "Unknown subjects do not invent results")
+const afterWithdrawal = discoveryRows.filter(row => row.subject !== "Marketing")
+assert(!catalogueSubjects(afterWithdrawal).some(subject => subject.value === "marketing") && catalogueSubjects([]).length === 0, "Withdrawing the last subject record removes its discovery option; an empty catalogue has none")
+
+const originalDiscoveryKeys = discoveryRows.map(row => row.key)
+const featuredKey = discoveryRows[2].key
+const arranged = orderCatalogueRows(discoveryRows, ["program:withdrawn", featuredKey, featuredKey])
+assert(arranged[0] === discoveryRows[2] && arranged.length === discoveryRows.length, "Featured ordering promotes one live row, ignoring stale and duplicate references")
+assert(arranged.slice(1).every((row, index) => row === discoveryRows.filter(item => item.key !== featuredKey)[index]), "Unfeatured records retain their existing availability/title order and record identity")
+assert(JSON.stringify(discoveryRows.map(row => row.key)) === JSON.stringify(originalDiscoveryKeys), "Editorial ordering cannot mutate the source catalogue")
+assert(orderCatalogueRows([], [featuredKey]).length === 0 && !orderCatalogueRows(afterWithdrawal, ["course:campaign-planning"]).some(row => row.key === "course:campaign-planning"), "Stored featuring cannot resurrect an unpublished course")
 
 assert(modulePhrase(1) === "One module" && modulePhrase(5) === "Five modules", "Module headings handle singular and plural")
 assert(curriculumHeading(1, 1) === "One module, one lesson.", "Curriculum heading handles singular counts")

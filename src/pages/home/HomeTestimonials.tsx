@@ -7,12 +7,12 @@ export function HomeTestimonials() {
   const stories = content.testimonials
   const entries = stories.entries.filter(entry => entry.published && entry.consentConfirmed)
   const track = useRef<HTMLDivElement>(null)
-  const [edges, setEdges] = useState({ previous: false, next: false })
+  const [edges, setEdges] = useState({ previous: false, next: false, overflow: false })
   const ids = entries.map(entry => entry.id).join(",")
   useEffect(() => {
     const node = track.current
     if (!node) return
-    const update = () => setEdges({ previous: node.scrollLeft > 2, next: node.scrollLeft + node.clientWidth < node.scrollWidth - 2 })
+    const update = () => setEdges({ previous: node.scrollLeft > 2, next: node.scrollLeft + node.clientWidth < node.scrollWidth - 2, overflow: node.scrollWidth > node.clientWidth + 2 })
     update()
     node.addEventListener("scroll", update, { passive: true })
     const observer = new ResizeObserver(update)
@@ -27,12 +27,12 @@ export function HomeTestimonials() {
   }
   return <section id="learner-stories" className="se-section home-stories"><div className="se-wrap">
     <SectionTitle eyebrow={stories.eyebrow} title={stories.title} description={stories.description}
-      action={entries.length > 1 ? <div className="home-stories__controls">
+      action={edges.overflow ? <div className="home-stories__controls">
         <button type="button" aria-label="Previous learner stories" disabled={!edges.previous} onClick={() => move(-1)}><span className="home-stories__back"><Icon name="arrow"/></span></button>
         <button type="button" aria-label="Next learner stories" disabled={!edges.next} onClick={() => move(1)}><Icon name="arrow"/></button>
       </div> : undefined}/>
-    <div className="home-stories__track" ref={track} tabIndex={0} role="region" aria-label="Learner stories" onKeyDown={event => {
-      if (event.target !== event.currentTarget || !["ArrowLeft", "ArrowRight"].includes(event.key)) return
+    <div className="home-stories__track" ref={track} tabIndex={edges.overflow ? 0 : undefined} role="region" aria-label="Learner stories" onKeyDown={event => {
+      if (!edges.overflow || event.target !== event.currentTarget || !["ArrowLeft", "ArrowRight"].includes(event.key)) return
       event.preventDefault(); move(event.key === "ArrowRight" ? 1 : -1)
     }}>
       {entries.map(entry => <article className="home-stories__card" key={entry.id}>

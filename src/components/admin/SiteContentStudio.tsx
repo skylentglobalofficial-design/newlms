@@ -1,20 +1,23 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react"
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react"
 import {
-  AI_FEATURE_KEYS, LAB_KINDS, OVERVIEW_ICONS, SITE_SECTION_KEYS, fetchSiteContent, publishSiteContent, siteContentSchema, sitePreviewSchema,
-  type SiteContent, type SiteContentAction, type SiteContentImage, type SiteContentSnapshot,
+  AI_FEATURE_KEYS, AI_PROMPT_ACTIONS, LAB_KINDS, OVERVIEW_ICONS, SITE_SECTION_KEYS, createDefaultLabExample,
+  fetchSiteContent, publishSiteContent, siteContentLinkWarnings, siteContentSchema, sitePreviewSchema,
+  type SiteContent, type SiteContentAction, type SiteContentImage, type SiteContentSnapshot, type SiteLabExample, type SiteLabOutput,
 } from "../../lib/site-content"
+import { useCatalogCourses, useCatalogPrograms } from "../../hooks/useCatalog"
+import { catalogueCardRows } from "../programme/catalogue-presentation"
 import "./SiteContentStudio.css"
 
 type Edit = (change: (draft: SiteContent) => void) => void
 function copy<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T }
 function newId(prefix: string) { return prefix + "-" + Date.now().toString(36) }
-function Field({ label, value, onChange, multiline = false, maxLength = 600, required = false, type = "text", hint }: {
+function Field({ label, value, onChange, multiline = false, maxLength = 600, required = false, type = "text", hint, code = false }: {
   label: string; value: string; onChange: (value: string) => void; multiline?: boolean;
-  maxLength?: number; required?: boolean; type?: "text" | "email"; hint?: string;
+  maxLength?: number; required?: boolean; type?: "text" | "email"; hint?: string; code?: boolean;
 }) {
   return <label className="sc-field"><span>{label}{required ? " *" : ""}</span>
     {multiline
-      ? <textarea value={value} onChange={(event) => onChange(event.target.value)} rows={3} maxLength={maxLength} required={required} />
+      ? <textarea className={code ? "sc-code" : undefined} spellCheck={code ? false : undefined} value={value} onChange={(event) => onChange(event.target.value)} rows={code ? 8 : 3} maxLength={maxLength} required={required} />
       : <input type={type} value={value} onChange={(event) => onChange(event.target.value)} maxLength={maxLength} required={required} />}
     {hint && <small>{hint}</small>}
   </label>
@@ -40,11 +43,11 @@ function ImageFields({ value, onChange, title = "Image" }: { value: SiteContentI
     <Field label={title + " description (alt text)"} value={value.alt} onChange={(alt) => onChange({ ...value, alt })} maxLength={240} required />
   </div>
 }
-function MoveButtons({ index, count, move, remove }: { index: number; count: number; move: (direction: number) => void; remove: () => void }) {
+function MoveButtons({ index, count, move, remove, canRemove = true }: { index: number; count: number; move: (direction: number) => void; remove: () => void; canRemove?: boolean }) {
   return <div className="sc-item-actions">
     <button type="button" disabled={index === 0} onClick={() => move(-1)} aria-label="Move item up">↑ Up</button>
     <button type="button" disabled={index === count - 1} onClick={() => move(1)} aria-label="Move item down">↓ Down</button>
-    <button type="button" className="sc-remove" onClick={remove}>Remove</button>
+    <button type="button" className="sc-remove" disabled={!canRemove} onClick={remove}>Remove</button>
   </div>
 }
 function moveItem<T>(items: T[], index: number, direction: number) {
@@ -73,6 +76,7 @@ function HeroEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
     </div>
     <Field label="Hero description" value={hero.description} onChange={(value) => edit((next) => { next.hero.description = value })} multiline maxLength={500} required />
     <ImageFields value={hero.image} onChange={(value) => edit((next) => { next.hero.image = value })} title="Hero portrait" />
+    <div className="sc-pair"><label className="sc-field"><span>Photo treatment</span><select value={hero.imageTreatment} onChange={(event) => edit((next) => { next.hero.imageTreatment = event.target.value as "cutout" | "photo" })}><option value="photo">Full photograph in a frame</option><option value="cutout">Transparent portrait</option></select></label><label className="sc-field"><span>Vertical photo focus (%)</span><input type="number" min={0} max={100} value={hero.imagePosition} onChange={(event) => edit((next) => { next.hero.imagePosition = Number(event.target.value) })}/><small>0 shows more of the top; 100 shows more of the bottom.</small></label></div>
     <LinkFields value={hero.primaryAction} onChange={(value) => edit((next) => { next.hero.primaryAction = value })} title="Primary action" />
     <OptionalLink value={hero.secondaryAction} onChange={(value) => edit((next) => { next.hero.secondaryAction = value })} title="Secondary action" />
     <p className="sc-hint">Use #platform-overview to open the platform overview dialog. Other destinations open as links.</p>
@@ -105,6 +109,56 @@ function OverviewEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
 }
 
 const labKindLabels: Record<typeof LAB_KINDS[number], string> = { web: "Web development (HTML, CSS, JavaScript)", sql: "SQL", python: "Python", ml: "Machine learning", c: "C", cpp: "C++", other: "Other workspace" }
+const outputLabels: Record<SiteLabOutput["kind"], string> = { text: "Plain output", table: "Results table", steps: "Steps or project brief", "browser-card": "Page card illustration" }
+function blankOutput(kind: SiteLabOutput["kind"]): SiteLabOutput {
+  if (kind === "table") return { kind, columns: ["Column 1", "Column 2"], rows: [["", ""]] }
+  if (kind === "steps") return { kind, items: [{ title: "", description: "" }] }
+  if (kind === "browser-card") return { kind, eyebrow: "", title: "", body: "", actionLabel: "" }
+  return { kind: "text", text: "" }
+}
+function LabOutputEditor({ value, onChange }: { value: SiteLabOutput; onChange: (value: SiteLabOutput) => void }) {
+  const editOutput = (change: (next: SiteLabOutput) => void) => { const next = copy(value); change(next); onChange(next) }
+  return <div className="sc-example-output">
+    <label className="sc-field"><span>Example output format</span><select value={value.kind} onChange={(event) => onChange(blankOutput(event.target.value as SiteLabOutput["kind"]))}>{Object.entries(outputLabels).map(([kind, label]) => <option value={kind} key={kind}>{label}</option>)}</select><small>Changing the format starts a new output. Source files and the task remain unchanged.</small></label>
+    {value.kind === "text" && <Field label="Prepared output" value={value.text} multiline code maxLength={4000} required onChange={(text) => onChange({ ...value, text })} />}
+    {value.kind === "table" && <>
+      <p className="sc-hint">Each row has one cell per column. These are authored example results, not a live query.</p>
+      <div className="sc-table-scroll"><table className="sc-example-table"><thead><tr>{value.columns.map((column, index) => <th key={index} scope="col">
+        <Field label={`Column ${index + 1}`} value={column} maxLength={80} required onChange={(text) => editOutput((next) => { if (next.kind === "table") next.columns[index] = text })} />
+        <MoveButtons index={index} count={value.columns.length} canRemove={value.columns.length > 1} move={(direction) => editOutput((next) => { if (next.kind === "table") { moveItem(next.columns, index, direction); next.rows.forEach((row) => moveItem(row, index, direction)) } })} remove={() => editOutput((next) => { if (next.kind === "table") { next.columns.splice(index, 1); next.rows.forEach((row) => row.splice(index, 1)) } })} />
+      </th>)}<th scope="col">Row order</th></tr></thead><tbody>{value.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, columnIndex) => <td key={columnIndex}><input aria-label={`Row ${rowIndex + 1}, ${value.columns[columnIndex] || `column ${columnIndex + 1}`}`} value={cell} maxLength={200} onChange={(event) => editOutput((next) => { if (next.kind === "table") next.rows[rowIndex][columnIndex] = event.target.value })} /></td>)}<td><MoveButtons index={rowIndex} count={value.rows.length} canRemove={value.rows.length > 1} move={(direction) => editOutput((next) => { if (next.kind === "table") moveItem(next.rows, rowIndex, direction) })} remove={() => editOutput((next) => { if (next.kind === "table") next.rows.splice(rowIndex, 1) })} /></td></tr>)}</tbody></table></div>
+      <div className="sc-inline-actions"><button type="button" disabled={value.columns.length >= 6} onClick={() => editOutput((next) => { if (next.kind === "table") { next.columns.push(`Column ${next.columns.length + 1}`); next.rows.forEach((row) => row.push("")) } })}>Add column</button><button type="button" disabled={value.rows.length >= 12} onClick={() => onChange({ ...value, rows: [...value.rows, value.columns.map(() => "")] })}>Add row</button></div>
+    </>}
+    {value.kind === "steps" && <>
+      {value.items.map((item, index) => <div className="sc-subitem" key={index}><Field label={`Step ${index + 1} title`} value={item.title} maxLength={120} required onChange={(title) => editOutput((next) => { if (next.kind === "steps") next.items[index].title = title })} /><Field label="What this step means" value={item.description} multiline maxLength={400} onChange={(description) => editOutput((next) => { if (next.kind === "steps") next.items[index].description = description })} /><MoveButtons index={index} count={value.items.length} canRemove={value.items.length > 1} move={(direction) => editOutput((next) => { if (next.kind === "steps") moveItem(next.items, index, direction) })} remove={() => editOutput((next) => { if (next.kind === "steps") next.items.splice(index, 1) })} /></div>)}
+      <button type="button" disabled={value.items.length >= 8} onClick={() => onChange({ ...value, items: [...value.items, { title: "", description: "" }] })}>Add output step</button>
+    </>}
+    {value.kind === "browser-card" && <>
+      <Field label="Card eyebrow" value={value.eyebrow} maxLength={80} onChange={(eyebrow) => onChange({ ...value, eyebrow })} />
+      <Field label="Card title" value={value.title} maxLength={160} required onChange={(title) => onChange({ ...value, title })} />
+      <Field label="Card explanation" value={value.body} multiline required onChange={(body) => onChange({ ...value, body })} />
+      <Field label="Illustrative button label" value={value.actionLabel} maxLength={80} hint="This shows a prepared state. It does not create a link or run code." onChange={(actionLabel) => onChange({ ...value, actionLabel })} />
+    </>}
+  </div>
+}
+function LabExampleEditor({ value, edit }: { value: SiteLabExample; edit: (change: (next: SiteLabExample) => void) => void }) {
+  return <details className="sc-example-editor"><summary>Homepage worked example: {value.title || "New example"}</summary><div className="sc-example-body">
+    <p className="sc-hint">This content appears in the homepage SkyLab explorer. Files are literal text; HTML and JavaScript are never executed. Use the output fields to show a prepared result.</p>
+    <Field label="Example title" value={value.title} maxLength={160} required onChange={(title) => edit((next) => { next.title = title })} />
+    <Field label="What the learner should try" value={value.task} multiline required onChange={(task) => edit((next) => { next.task = task })} />
+    <LabOutputEditor value={value.output} onChange={(output) => edit((next) => { next.output = output })} />
+    <Field label="Result caption and context" value={value.caption} multiline maxLength={400} required hint="Identify any illustrative data or assumptions. The public preview also carries a fixed prepared-example disclosure." onChange={(caption) => edit((next) => { next.caption = caption })} />
+    <h4>Source files or starter notes</h4>
+    <p className="sc-hint">Add up to six files. A non-code project brief may have no files; its Starter code control stays hidden.</p>
+    {value.files.map((file, index) => <div className="sc-subitem" key={index}>
+      <Field label={`File ${index + 1} name`} value={file.name} maxLength={80} required onChange={(name) => edit((next) => { next.files[index].name = name })} />
+      <Field label="Source code or notes" value={file.code} multiline code maxLength={8000} required hint="Whitespace and angle brackets are preserved as text." onChange={(code) => edit((next) => { next.files[index].code = code })} />
+      <MoveButtons index={index} count={value.files.length} move={(direction) => edit((next) => moveItem(next.files, index, direction))} remove={() => edit((next) => { next.files.splice(index, 1) })} />
+    </div>)}
+    <button type="button" disabled={value.files.length >= 6} onClick={() => edit((next) => { next.files.push({ name: "", code: "" }) })}>Add example file</button>
+  </div></details>
+}
+
 function LabCatalogueEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
   const catalogue = draft.labCatalogue
   return <Group title="SkyLab workspace catalogue">
@@ -118,9 +172,11 @@ function LabCatalogueEditor({ draft, edit }: { draft: SiteContent; edit: Edit })
       <Field label="Technologies or topics" value={entry.technologies.join(", ")} maxLength={350} hint="Separate up to eight topics with commas." onChange={(value) => edit((next) => { next.labCatalogue.entries[index].technologies = value ? value.split(",").map((topic) => topic.trim()) : [] })} />
       <div className="sc-pair"><label className="sc-field"><span>Workspace type</span><select value={entry.kind} onChange={(event) => edit((next) => { next.labCatalogue.entries[index].kind = event.target.value as typeof LAB_KINDS[number] })}>{LAB_KINDS.map((kind) => <option value={kind} key={kind}>{labKindLabels[kind]}</option>)}</select></label><label className="sc-field"><span>Availability</span><select value={entry.status} onChange={(event) => edit((next) => { next.labCatalogue.entries[index].status = event.target.value as "available" | "planned" })}><option value="planned">Planned</option><option value="available">Available</option></select></label></div>
       <Field label="Workspace destination" value={entry.href ?? ""} maxLength={1500} required={entry.status === "available"} hint="Use the real lab route when it is ready. A new label alone does not enable a lab." onChange={(value) => edit((next) => { if (value) next.labCatalogue.entries[index].href = value; else delete next.labCatalogue.entries[index].href })} />
+      <LabExampleEditor value={entry.example} edit={(change) => edit((next) => change(next.labCatalogue.entries[index].example))} />
+      <div className="sc-inline-actions"><button type="button" onClick={() => edit((next) => { next.labCatalogue.entries[index].example = createDefaultLabExample(entry.kind) })}>Use the {labKindLabels[entry.kind]} starter</button><span className="sc-hint">Replaces this workspace's example in the unsaved draft.</span></div>
       <MoveButtons index={index} count={catalogue.entries.length} move={(direction) => edit((next) => moveItem(next.labCatalogue.entries, index, direction))} remove={() => edit((next) => { next.labCatalogue.entries.splice(index, 1) })} />
     </div>)}
-    <button type="button" disabled={catalogue.entries.length >= 24} onClick={() => edit((next) => { next.labCatalogue.entries.push({ id: newId("lab"), name: "", description: "", technologies: [], status: "planned", kind: "other" }) })}>Add workspace</button>
+    <button type="button" disabled={catalogue.entries.length >= 24} onClick={() => edit((next) => { next.labCatalogue.entries.push({ id: newId("lab"), name: "", description: "", technologies: [], status: "planned", kind: "other", example: createDefaultLabExample("other") }) })}>Add workspace</button>
   </Group>
 }
 
@@ -129,10 +185,67 @@ function AiFeatureEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
     <p className="sc-hint">Explain each homepage tab with a practical purpose and an example prompt. These descriptions do not change the learner AI service.</p>
     {AI_FEATURE_KEYS.map((key) => <div className="sc-item" key={key}>
       <h3>{key === "insights" ? "Skill insights" : key === "prompts" ? "Prompt library" : key === "notes" ? "My notes" : key[0].toUpperCase() + key.slice(1)}</h3>
-      <Field label="Feature title" value={draft.aiFeatures[key].title} maxLength={100} required onChange={(value) => edit((next) => { next.aiFeatures[key].title = value })} />
+      <div className="sc-pair"><Field label="Tab label" value={draft.aiFeatures[key].label} maxLength={40} required onChange={(value) => edit((next) => { next.aiFeatures[key].label = value })} /><Field label="Tab purpose hint" value={draft.aiFeatures[key].hint} maxLength={100} required onChange={(value) => edit((next) => { next.aiFeatures[key].hint = value })} /></div>
+      <Field label="Task heading" value={draft.aiFeatures[key].title} maxLength={100} required onChange={(value) => edit((next) => { next.aiFeatures[key].title = value })} />
       <Field label="What this feature helps with" value={draft.aiFeatures[key].description} multiline required onChange={(value) => edit((next) => { next.aiFeatures[key].description = value })} />
       <Field label="Example question or action" value={draft.aiFeatures[key].example} multiline required onChange={(value) => edit((next) => { next.aiFeatures[key].example = value })} />
     </div>)}
+    <h3>Prompt library cards</h3>
+    <p className="sc-hint">Choose which prepared interaction each card opens. Copy is editable; these actions do not call an AI service.</p>
+    {draft.aiPromptCards.map((card, index) => <div className="sc-item" key={index}>
+      <div className="sc-pair"><Field label="Prompt ID" value={card.id} maxLength={80} required onChange={(value) => edit((next) => { next.aiPromptCards[index].id = value })} /><Field label="Prompt card title" value={card.title} maxLength={100} required onChange={(value) => edit((next) => { next.aiPromptCards[index].title = value })} /></div>
+      <Field label="How this prompt helps" value={card.description} multiline maxLength={300} required onChange={(value) => edit((next) => { next.aiPromptCards[index].description = value })} />
+      <label className="sc-field"><span>Prepared interaction</span><select value={card.action} onChange={(event) => edit((next) => { next.aiPromptCards[index].action = event.target.value as typeof AI_PROMPT_ACTIONS[number] })}>{AI_PROMPT_ACTIONS.map((action) => <option key={action} value={action}>{action === "practice" ? "Practice question" : action === "summary" ? "Summary" : action === "plan" ? "Study plan" : action === "notes" ? "Session note" : "Explanation"}</option>)}</select></label>
+      <MoveButtons index={index} count={draft.aiPromptCards.length} move={(direction) => edit((next) => moveItem(next.aiPromptCards, index, direction))} remove={() => edit((next) => { next.aiPromptCards.splice(index, 1) })} />
+    </div>)}
+    <button type="button" disabled={draft.aiPromptCards.length >= 8} onClick={() => edit((next) => { next.aiPromptCards.push({ id: newId("prompt"), title: "", description: "", action: "explain" }) })}>Add prompt card</button>
+  </Group>
+}
+
+function AiTeachingEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
+  const sample = draft.aiPreview
+  return <Group title="SkyAI prepared teaching example">
+    <p className="sc-hint">Keep the question, explanation, practice choices and plan about the same topic. This is a prepared public example; editing it does not change live AI responses or learner progress.</p>
+    <Field label="Legacy showcase introduction" value={sample.intro} maxLength={300} required hint="Used by the older SkyAI showcase. The current homepage uses the tab descriptions above." onChange={(value) => edit((next) => { next.aiPreview.intro = value })} />
+    <Field label="Legacy showcase question placeholder" value={sample.placeholder} maxLength={120} required hint="Used by the older showcase input. The current homepage displays prepared questions." onChange={(value) => edit((next) => { next.aiPreview.placeholder = value })} />
+    <Field label="Concept title" value={sample.conceptTitle} maxLength={160} required onChange={(value) => edit((next) => { next.aiPreview.conceptTitle = value })} />
+    <Field label="Prepared explanation" value={sample.concept} multiline maxLength={1800} required onChange={(value) => edit((next) => { next.aiPreview.concept = value })} />
+    <Field label="Key takeaway" value={sample.summary} multiline maxLength={1800} required onChange={(value) => edit((next) => { next.aiPreview.summary = value })} />
+    <Field label="Practice question" value={sample.question} multiline maxLength={300} required onChange={(value) => edit((next) => { next.aiPreview.question = value })} />
+    {sample.choices.map((choice, index) => <div className="sc-item" key={index}>
+      <Field label={`Answer ${index + 1}`} value={choice.label} maxLength={160} required onChange={(value) => edit((next) => { next.aiPreview.choices[index].label = value })} />
+      <label className="sc-check"><input type="radio" name="skyai-correct-answer" checked={choice.correct} onChange={() => edit((next) => { next.aiPreview.choices.forEach((item, itemIndex) => { item.correct = itemIndex === index }) })} />Correct answer</label>
+      <MoveButtons index={index} count={sample.choices.length} canRemove={sample.choices.length > 1} move={(direction) => edit((next) => moveItem(next.aiPreview.choices, index, direction))} remove={() => edit((next) => { next.aiPreview.choices.splice(index, 1) })} />
+    </div>)}
+    <button type="button" disabled={sample.choices.length >= 6} onClick={() => edit((next) => { next.aiPreview.choices.push({ label: "", correct: next.aiPreview.choices.length === 0 }) })}>Add practice answer</button>
+    <h3>Example study plan</h3>
+    {sample.planSteps.map((step, index) => <div className="sc-item" key={index}>
+      <Field label={`Study step ${index + 1}`} value={step} multiline maxLength={300} required onChange={(value) => edit((next) => { next.aiPreview.planSteps[index] = value })} />
+      <MoveButtons index={index} count={sample.planSteps.length} canRemove={sample.planSteps.length > 1} move={(direction) => edit((next) => moveItem(next.aiPreview.planSteps, index, direction))} remove={() => edit((next) => { next.aiPreview.planSteps.splice(index, 1) })} />
+    </div>)}
+    <button type="button" disabled={sample.planSteps.length >= 12} onClick={() => edit((next) => { next.aiPreview.planSteps.push("") })}>Add study step</button>
+  </Group>
+}
+
+function CatalogueOrderEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
+  const courses = useCatalogCourses()
+  const programmes = useCatalogPrograms()
+  const rows = useMemo(() => catalogueCardRows(programmes.data ?? [], courses.data ?? []), [programmes.data, courses.data])
+  const [selected, setSelected] = useState("")
+  const featured = draft.cataloguePresentation.featuredKeys
+  const options = rows.filter((row) => !featured.includes(row.key))
+  const loading = courses.loading || programmes.loading
+  const unavailable = courses.offline || programmes.offline
+  return <Group title="Catalogue order">
+    <p className="sc-hint">Choose existing published listings to show first on the homepage and Courses page. Other current listings follow in their normal order. Subjects, cover images and facts still come from the catalogue record.</p>
+    {loading && <p className="sc-hint" role="status">Loading published listings…</p>}
+    {unavailable && <div className="sc-warning"><p>The catalogue could not be confirmed. Saved ordering is preserved; try loading it before adding a listing.</p><button type="button" onClick={() => { void courses.reload(); void programmes.reload() }}>Reload catalogue</button></div>}
+    {featured.map((key, index) => {
+      const row = rows.find((item) => item.key === key)
+      return <div className="sc-catalogue-order" key={key}><div><strong>{row?.title ?? key}</strong><small>{row ? row.type : loading ? "Checking publication…" : unavailable ? "Publication could not be checked" : "Not in the current public catalogue; skipped on the website"}</small></div><MoveButtons index={index} count={featured.length} move={(direction) => edit((next) => moveItem(next.cataloguePresentation.featuredKeys, index, direction))} remove={() => edit((next) => { next.cataloguePresentation.featuredKeys.splice(index, 1) })} /></div>
+    })}
+    {!featured.length && <p className="sc-hint">Using the normal catalogue order.</p>}
+    <div className="sc-inline-actions"><label className="sc-field"><span>Published listing</span><select value={selected} disabled={loading || unavailable || !options.length} onChange={(event) => setSelected(event.target.value)}><option value="">Choose a course or programme</option>{options.map((row) => <option key={row.key} value={row.key}>{row.title} · {row.type}</option>)}</select></label><button type="button" disabled={loading || unavailable || featured.length >= 50 || !options.some((row) => row.key === selected)} onClick={() => { edit((next) => { next.cataloguePresentation.featuredKeys.push(selected) }); setSelected("") }}>Show this listing first</button></div>
   </Group>
 }
 
@@ -169,8 +282,9 @@ export default function SiteContentStudio() {
   const [message, setMessage] = useState("")
   const [issues, setIssues] = useState<string[]>([])
   const [sampleJson, setSampleJson] = useState("")
-  const samples = (content: SiteContent) => JSON.stringify({ labPreview: content.labPreview, aiPreview: content.aiPreview }, null, 2)
+  const samples = (content: SiteContent) => JSON.stringify(content.labPreview, null, 2)
   const dirty = Boolean(draft && saved && (JSON.stringify(draft) !== JSON.stringify(saved.content) || sampleJson !== samples(saved.content)))
+  const linkWarnings = draft ? siteContentLinkWarnings(draft) : []
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setLoading(true); setError(""); setMessage(""); setIssues([])
@@ -205,16 +319,16 @@ export default function SiteContentStudio() {
   async function publish(event: FormEvent) {
     event.preventDefault()
     if (!draft || !saved || saving) return
-    let preview: ReturnType<typeof sitePreviewSchema.parse>
+    let showcase: SiteContent["labPreview"]
     try {
-      preview = sitePreviewSchema.parse(JSON.parse(sampleJson))
+      showcase = sitePreviewSchema.shape.labPreview.parse(JSON.parse(sampleJson))
     } catch (cause) {
-      setError("Check the SkyLab and SkyAI sample JSON before publishing.")
+      setError("Check the /os project showcase JSON before publishing.")
       const problem = cause as { issues?: Array<{ path: PropertyKey[]; message: string }> }
-      setIssues(problem.issues?.map((issue) => issue.path.join(".") + ": " + issue.message) ?? ["The sample content must be valid JSON with labPreview and aiPreview objects."])
+      setIssues(problem.issues?.map((issue) => issue.path.join(".") + ": " + issue.message) ?? ["The project showcase must be a valid JSON object."])
       return
     }
-    const parsed = siteContentSchema.safeParse({ ...draft, ...preview })
+    const parsed = siteContentSchema.safeParse({ ...draft, labPreview: showcase })
     if (!parsed.success) {
       setIssues(parsed.error.issues.map((issue) => issue.path.join(".") + ": " + issue.message))
       setError("Check these fields before publishing.")
@@ -245,6 +359,7 @@ export default function SiteContentStudio() {
         <fieldset className="sc-editable" disabled={saving}>
           <HeroEditor draft={draft} edit={edit} />
           <OverviewEditor draft={draft} edit={edit} />
+          <CatalogueOrderEditor draft={draft} edit={edit} />
           <Group title="Homepage sections and closing action">
             <p className="sc-hint">Smaller order values appear first. Hidden sections are removed from the homepage.</p>
             {SITE_SECTION_KEYS.map((key) => {
@@ -272,9 +387,10 @@ export default function SiteContentStudio() {
           </Group>
           <LabCatalogueEditor draft={draft} edit={edit} />
           <AiFeatureEditor draft={draft} edit={edit} />
-          <Group title="SkyLab and SkyAI sample content (advanced)">
-            <p className="sc-hint">Edit the labelled teaching examples. Keep labPreview and aiPreview as JSON objects. Charts and slides need at least one item; the practice question needs exactly one correct answer. Real learner progress is not changed here.</p>
-            <label className="sc-field"><span>Sample content JSON</span><textarea className="sc-json" rows={22} maxLength={60000} spellCheck={false} value={sampleJson} onChange={(event) => { setSampleJson(event.target.value); setMessage(""); setIssues([]) }} /></label>
+          <AiTeachingEditor draft={draft} edit={edit} />
+          <Group title="Project showcase on /os (advanced)">
+            <p className="sc-hint">This separate legacy presentation controls the chart, slides and feedback on /os. It does not change the homepage SkyLab explorer. Edit homepage tasks, files and outputs inside SkyLab workspace catalogue above. This JSON object contains the labPreview fields only.</p>
+            <label className="sc-field"><span>/os project showcase JSON</span><textarea className="sc-json" rows={22} maxLength={60000} spellCheck={false} value={sampleJson} onChange={(event) => { setSampleJson(event.target.value); setMessage(""); setIssues([]) }} /></label>
           </Group>
           <Group title="Mentor and support cards">
             <Field label="Availability note" value={draft.mentors.note} multiline onChange={(value) => edit((next) => { next.mentors.note = value })} />
@@ -312,6 +428,7 @@ export default function SiteContentStudio() {
             <button type="button" disabled={draft.companyLogos.entries.length >= 12} onClick={() => edit((next) => { next.companyLogos.entries.push({ id: newId("logo"), name: "", src: "" }) })}>Add company logo</button>
           </Group>
         </fieldset>
+        {linkWarnings.length > 0 && <div className="sc-warning" role="status"><strong>Review homepage links</strong><ul>{linkWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul><p>These checks do not block publication. Section visibility can affect where a public link appears or leads.</p></div>}
         <div className="sc-toolbar sc-bottom"><p>Changes are published only after storage confirms the save.</p><button className="sc-publish" type="submit" disabled={saving || (!dirty && saved.source === "published")}>{saving ? "Publishing…" : "Publish changes"}</button></div>
       </form>}
   </section>

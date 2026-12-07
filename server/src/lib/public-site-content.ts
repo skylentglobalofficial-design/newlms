@@ -64,6 +64,102 @@ export const sitePreviewSchema = z.object({ labPreview: labPreviewSchema, aiPrev
 export const OVERVIEW_ICONS = ["book", "lab", "ai", "chart", "people", "degree", "layers"] as const
 export const LAB_KINDS = ["web", "sql", "python", "ml", "c", "cpp", "other"] as const
 export const AI_FEATURE_KEYS = ["chat", "workspace", "insights", "prompts", "notes"] as const
+export const AI_PROMPT_ACTIONS = ["explain", "practice", "summary", "plan", "notes"] as const
+// Sample source is data, not rich HTML. Preserve whitespace and angle brackets so
+// code can be displayed in a React text node; no renderer may execute this value.
+const literalText = (max: number, min = 0) => z.string().max(max)
+  .refine((value) => value.trim().length >= min, "Enter some text")
+  .refine((value) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value), "Remove unsupported control characters")
+const labOutputSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("text"), text: literalText(4000, 1) }).strict(),
+  z.object({ kind: z.literal("table"), columns: z.array(text(80, 1)).min(1).max(6), rows: z.array(z.array(literalText(200)).min(1).max(6)).min(1).max(12) }).strict(),
+  z.object({ kind: z.literal("steps"), items: z.array(z.object({ title: text(120, 1), description: text(400) }).strict()).min(1).max(8) }).strict(),
+  z.object({ kind: z.literal("browser-card"), eyebrow: text(80), title: text(160, 1), body: text(600, 1), actionLabel: text(80) }).strict(),
+]).superRefine((value, ctx) => {
+  if (value.kind !== "table") return
+  if (new Set(value.columns).size !== value.columns.length) ctx.addIssue({ code: "custom", path: ["columns"], message: "Give each column a different heading" })
+  value.rows.forEach((row, index) => {
+    if (row.length !== value.columns.length) ctx.addIssue({ code: "custom", path: ["rows", index], message: "Each row must have one cell for every column" })
+  })
+})
+export const siteLabExampleSchema = z.object({
+  title: text(160, 1), task: text(600, 1),
+  files: z.array(z.object({ name: text(80, 1), code: literalText(8000, 1) }).strict()).max(6),
+  output: labOutputSchema, caption: text(400, 1),
+}).strict().superRefine((value, ctx) => {
+  if (new Set(value.files.map((file) => file.name)).size !== value.files.length) {
+    ctx.addIssue({ code: "custom", path: ["files"], message: "Each example file needs a different name" })
+  }
+})
+export type SiteLabExample = z.infer<typeof siteLabExampleSchema>
+export type SiteLabOutput = SiteLabExample["output"]
+export const DEFAULT_LAB_EXAMPLES: Record<typeof LAB_KINDS[number], SiteLabExample> = {
+  web: {
+    title: "Build a small welcome card", task: "Combine structure, styling and a button interaction in one page.",
+    files: [
+      { name: "index.html", code: '<main class="card">\n  <span>My first project</span>\n  <h1>Make something useful.</h1>\n  <button id="hello">Say hello</button>\n</main>' },
+      { name: "styles.css", code: ".card {\n  padding: 32px;\n  border-radius: 18px;\n  background: #f2eaff;\n}\nbutton { background: #6c36dd; color: white; }" },
+      { name: "script.js", code: 'const button = document.querySelector("#hello");\n\nbutton.addEventListener("click", () => {\n  button.textContent = "Hello, builder!";\n});' },
+    ],
+    output: { kind: "browser-card", eyebrow: "My first project", title: "Make something useful.", body: "An example welcome card after its button is clicked.", actionLabel: "Hello, builder!" },
+    caption: "Prepared visual of a button state. This preview does not run the HTML, CSS or JavaScript.",
+  },
+  sql: {
+    title: "Compare completed sales by category", task: "Filter completed orders, add each category's sales and compare the totals.",
+    files: [{ name: "category_sales.sql", code: "SELECT category,\n       SUM(amount) AS revenue\nFROM orders\nWHERE status = 'completed'\nGROUP BY category\nORDER BY revenue DESC;" }],
+    output: { kind: "table", columns: ["Category", "Revenue"], rows: [["Electronics", "42,000"], ["Home", "18,500"], ["Books", "7,200"]] },
+    caption: "Illustrative output from a small teaching dataset. The query is shown for reading, not executed here.",
+  },
+  python: {
+    title: "Check data before using it", task: "Separate missing values from valid records, then calculate a total you can explain.",
+    files: [{ name: "quality_check.py", code: 'rows = [{"amount": 120}, {"amount": None},\n        {"amount": 80}]\n\nvalid = [r for r in rows if r["amount"] is not None]\ntotal = sum(r["amount"] for r in valid)\nprint(f"Valid rows: {len(valid)} | Total: {total}")' }],
+    output: { kind: "table", columns: ["Check", "Result"], rows: [["Records received", "3"], ["Valid records", "2"], ["Missing amount", "1"], ["Total from valid records", "200"]] },
+    caption: "Prepared explanation of the quality check. The source prints the valid count and total.",
+  },
+  ml: {
+    title: "Plan a fair model evaluation", task: "Separate learning from evaluation and look for mistakes that could make results seem better than they are.",
+    files: [{ name: "validation_notes.py", code: "# A useful model starts with careful evaluation.\n\nsteps = [\n    'Separate training and validation data',\n    'Check for target leakage',\n    'Compare against a simple baseline',\n    'Explain the errors, not just the score',\n]" }],
+    output: { kind: "steps", items: [
+      { title: "Fit on training data", description: "Keep the validation set out of model fitting." },
+      { title: "Check for leakage", description: "Remove information that would not be known when a prediction is made." },
+      { title: "Compare and explain", description: "Use a simple baseline and review which predictions are wrong." },
+    ] },
+    caption: "A prepared evaluation plan, not a trained model or a measured score.",
+  },
+  c: {
+    title: "Add values with a loop", task: "Follow how each value changes a running total.",
+    files: [{ name: "main.c", code: '#include <stdio.h>\n\nint main(void) {\n    int values[] = {2, 4, 6};\n    int total = 0;\n    for (int i = 0; i < 3; i++) total += values[i];\n    printf("Total: %d\\n", total);\n    return 0;\n}' }],
+    output: { kind: "text", text: "Total: 12" }, caption: "Prepared output for the planned C workspace. This preview does not compile code.",
+  },
+  cpp: {
+    title: "Work through a collection", task: "Use a vector and a range-based loop to calculate a total.",
+    files: [{ name: "main.cpp", code: '#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 4, 6};\n    int total = 0;\n    for (int value : values) total += value;\n    std::cout << "Total: " << total;\n}' }],
+    output: { kind: "text", text: "Total: 12" }, caption: "Prepared output for the planned C++ workspace. This preview does not compile code.",
+  },
+  other: {
+    title: "Turn an observation into a project brief", task: "Describe who needs help, what is difficult and how you could check whether an idea helps.", files: [],
+    output: { kind: "steps", items: [
+      { title: "Understand the problem", description: "Name a person, their goal and a specific difficulty." },
+      { title: "Try a small approach", description: "State an assumption and choose a simple way to test it." },
+      { title: "Explain what changed", description: "Show the result and what you would improve next." },
+    ] }, caption: "A prepared project-planning example. Workspace availability is shown separately.",
+  },
+}
+export function createDefaultLabExample(kind: typeof LAB_KINDS[number]): SiteLabExample { return freshDefault(DEFAULT_LAB_EXAMPLES[kind]) }
+const DEFAULT_AI_LABELS = {
+  chat: { label: "Chat", hint: "Understand a concept" },
+  workspace: { label: "Workspace", hint: "Organise your next steps" },
+  insights: { label: "Skill insights", hint: "Find what to practise" },
+  prompts: { label: "Prompt library", hint: "Ask a useful question" },
+  notes: { label: "My notes", hint: "Keep your takeaways" },
+} as const
+const aiPromptCardSchema = z.object({ id, title: text(100, 1), description: text(300, 1), action: z.enum(AI_PROMPT_ACTIONS) }).strict()
+export const DEFAULT_AI_PROMPT_CARDS: z.infer<typeof aiPromptCardSchema>[] = [
+  { id: "explain", title: "Explain it simply", description: "Break a concept into clear, everyday language.", action: "explain" },
+  { id: "practise", title: "Check my understanding", description: "Practise with a question and review the reasoning.", action: "practice" },
+  { id: "summarise", title: "Make a short summary", description: "Pull out the key idea for revision.", action: "summary" },
+  { id: "plan", title: "Plan my next session", description: "Turn a topic into a few achievable study steps.", action: "plan" },
+]
 const platformOverviewSchema = z.object({
   title: text(160, 1), description: text(600),
   steps: z.array(z.object({ id, title: text(100, 1), description: text(500, 1), href: safeUrl, icon: z.enum(OVERVIEW_ICONS) }).strict()).min(1).max(8),
@@ -72,13 +168,20 @@ const labCatalogueSchema = z.object({
   label: text(120, 1), description: text(600),
   entries: z.array(z.object({
     id, name: text(100, 1), description: text(600, 1), technologies: z.array(text(40, 1)).max(8),
-    status: z.enum(["available", "planned"]), href: safeUrl.optional(), kind: z.enum(LAB_KINDS),
+    status: z.enum(["available", "planned"]), href: safeUrl.optional(), kind: z.enum(LAB_KINDS), example: siteLabExampleSchema.optional(),
   }).strict().superRefine((value, ctx) => {
     if (value.status === "available" && !value.href) ctx.addIssue({ code: "custom", path: ["href"], message: "An available lab needs its working destination" })
-  })).max(24),
+  }).transform((value) => ({ ...value, example: value.example ?? createDefaultLabExample(value.kind) }))).max(24),
+}).strict().superRefine((value, ctx) => {
+  if (new TextEncoder().encode(JSON.stringify(value)).byteLength > 250_000) ctx.addIssue({ code: "custom", path: ["entries"], message: "Keep homepage lab examples under 250 KB in total; put longer materials in the course or lab." })
+})
+const aiFeatureSchema = (key: typeof AI_FEATURE_KEYS[number]) => z.object({
+  title: text(100, 1), description: text(600, 1), example: text(600, 1), label: text(40, 1).optional(), hint: text(100, 1).optional(),
+}).strict().transform((value) => ({ ...value, label: value.label ?? DEFAULT_AI_LABELS[key].label, hint: value.hint ?? DEFAULT_AI_LABELS[key].hint }))
+const aiFeaturesSchema = z.object({ chat: aiFeatureSchema("chat"), workspace: aiFeatureSchema("workspace"), insights: aiFeatureSchema("insights"), prompts: aiFeatureSchema("prompts"), notes: aiFeatureSchema("notes") }).strict()
+const cataloguePresentationSchema = z.object({
+  featuredKeys: z.array(z.string().trim().min(1).max(180).regex(/^(course|program):[a-z0-9]+(?:-[a-z0-9]+)*$/, "Choose a published course or programme")).max(50),
 }).strict()
-const aiFeatureSchema = z.object({ title: text(100, 1), description: text(600, 1), example: text(600, 1) }).strict()
-const aiFeaturesSchema = z.object({ chat: aiFeatureSchema, workspace: aiFeatureSchema, insights: aiFeatureSchema, prompts: aiFeatureSchema, notes: aiFeatureSchema }).strict()
 const testimonialsSchema = z.object({
   eyebrow: text(80), title: text(160, 1), description: text(600),
   entries: z.array(z.object({
@@ -103,20 +206,20 @@ const DEFAULT_LAB_CATALOGUE: z.infer<typeof labCatalogueSchema> = {
   label: "Choose your workspace",
   description: "Explore the available practice labs and see which workspaces are planned next.",
   entries: [
-    { id: "web-development", name: "Web development", description: "Bring page structure, styling and browser interactions together in one planned workspace.", technologies: ["HTML", "CSS", "JavaScript"], status: "planned", kind: "web" },
-    { id: "sql", name: "SQL", description: "Query a sample dataset, compare results and explain what the data shows.", technologies: ["Queries", "Joins", "Aggregations"], status: "available", href: "/labs/sql-practice", kind: "sql" },
-    { id: "python", name: "Python", description: "Explore guided pipeline checks, inspect records and practise reasoning about Python workflows.", technologies: ["Python", "Data checks", "Automation"], status: "available", href: "/labs?track=python-programming", kind: "python" },
-    { id: "machine-learning", name: "Machine learning", description: "Explore a guided cohort exercise about feature leakage, validation splits and model evaluation.", technologies: ["Cohorts", "Validation", "Evaluation"], status: "available", href: "/labs?track=data-science-ai", kind: "ml" },
-    { id: "c", name: "C", description: "A planned workspace for practising fundamentals, memory and problem solving in C.", technologies: ["C", "Fundamentals"], status: "planned", kind: "c" },
-    { id: "cpp", name: "C++", description: "A planned workspace for practising objects, data structures and algorithms in C++.", technologies: ["C++", "Data structures"], status: "planned", kind: "cpp" },
+    { id: "web-development", name: "Web development", description: "Bring page structure, styling and browser interactions together in one planned workspace.", technologies: ["HTML", "CSS", "JavaScript"], status: "planned", kind: "web", example: createDefaultLabExample("web") },
+    { id: "sql", name: "SQL", description: "Query a sample dataset, compare results and explain what the data shows.", technologies: ["Queries", "Joins", "Aggregations"], status: "available", href: "/labs/sql-practice", kind: "sql", example: createDefaultLabExample("sql") },
+    { id: "python", name: "Python", description: "Explore guided pipeline checks, inspect records and practise reasoning about Python workflows.", technologies: ["Python", "Data checks", "Automation"], status: "available", href: "/labs?track=python-programming", kind: "python", example: createDefaultLabExample("python") },
+    { id: "machine-learning", name: "Machine learning", description: "Explore a guided cohort exercise about feature leakage, validation splits and model evaluation.", technologies: ["Cohorts", "Validation", "Evaluation"], status: "available", href: "/labs?track=data-science-ai", kind: "ml", example: createDefaultLabExample("ml") },
+    { id: "c", name: "C", description: "A planned workspace for practising fundamentals, memory and problem solving in C.", technologies: ["C", "Fundamentals"], status: "planned", kind: "c", example: createDefaultLabExample("c") },
+    { id: "cpp", name: "C++", description: "A planned workspace for practising objects, data structures and algorithms in C++.", technologies: ["C++", "Data structures"], status: "planned", kind: "cpp", example: createDefaultLabExample("cpp") },
   ],
 }
 const DEFAULT_AI_FEATURES: z.infer<typeof aiFeaturesSchema> = {
-  chat: { title: "Chat", description: "Ask about a concept, get a clearer explanation and check your understanding with a follow-up question.", example: "Explain WHERE and HAVING with a simple example." },
-  workspace: { title: "Workspace", description: "Turn a learning goal into a small plan, then connect your reading, practice and project work.", example: "Help me plan a short practice session on filtering and grouping data." },
-  insights: { title: "Skill insights", description: "Review learning activity and completed work to decide which topic deserves more practice.", example: "What should I review next after this lesson?" },
-  prompts: { title: "Prompt library", description: "Start with a useful question for explaining, summarising, practising or planning your learning.", example: "Give me a question that helps me explain this concept in my own words." },
-  notes: { title: "My notes", description: "Capture an explanation in your own words and keep questions ready for your next study session.", example: "Write down one takeaway and one question to revisit." },
+  chat: { ...DEFAULT_AI_LABELS.chat, title: "Understand a concept", description: "Ask about a concept, get a clearer explanation and check your understanding with a follow-up question.", example: "How is a user problem different from a proposed solution?" },
+  workspace: { ...DEFAULT_AI_LABELS.workspace, title: "Make a small plan", description: "Turn a learning goal into a small plan, then connect your reading, practice and project work.", example: "Help me turn an observation into a clear problem statement and a small test." },
+  insights: { ...DEFAULT_AI_LABELS.insights, title: "Choose what to practise next", description: "Use your practice and reflections to identify a useful next step.", example: "Can I describe the user's difficulty without jumping straight to a feature?" },
+  prompts: { ...DEFAULT_AI_LABELS.prompts, title: "Start with a useful question", description: "Start with a useful question for explaining, summarising, practising or planning your learning.", example: "Choose a starting point, then use the prepared example to see how it helps." },
+  notes: { ...DEFAULT_AI_LABELS.notes, title: "Keep your own takeaway", description: "Capture an explanation in your own words and keep questions ready for your next study session.", example: "Write one problem you noticed, why it matters and a question to investigate." },
 }
 const DEFAULT_TESTIMONIALS: z.infer<typeof testimonialsSchema> = {
   eyebrow: "Learner stories", title: "Learning, in their own words.", description: "Experiences shared by learners, with their permission.", entries: [],
@@ -129,13 +232,16 @@ export const siteContentSchema = z.object({
   platformOverview: platformOverviewSchema.default(() => freshDefault(DEFAULT_PLATFORM_OVERVIEW)),
   labCatalogue: labCatalogueSchema.default(() => freshDefault(DEFAULT_LAB_CATALOGUE)),
   aiFeatures: aiFeaturesSchema.default(() => freshDefault(DEFAULT_AI_FEATURES)),
+  aiPromptCards: z.array(aiPromptCardSchema).max(8).default(() => freshDefault(DEFAULT_AI_PROMPT_CARDS)),
+  cataloguePresentation: cataloguePresentationSchema.default(() => ({ featuredKeys: [] })),
   testimonials: testimonialsSchema.default(() => freshDefault(DEFAULT_TESTIMONIALS)),
   version: z.literal(1),
   brand: z.object({ name: text(60, 1), tagline: text(200) }).strict(),
   navigation: z.array(z.object({ id, label: text(60, 1), href: safeUrl }).strict()).min(1).max(8),
   hero: z.object({
     line1: text(80, 1), line2: text(80), accent: text(60), description: text(500, 1),
-    image: imageSchema, primaryAction: actionSchema, secondaryAction: actionSchema.nullable(),
+    image: imageSchema, imageTreatment: z.enum(["cutout", "photo"]).default("cutout"), imagePosition: z.number().min(0).max(100).default(50),
+    primaryAction: actionSchema, secondaryAction: actionSchema.nullable(),
     featureCards: z.array(z.object({ label: text(80, 1), href: safeUrl, icon: z.enum(["lab", "ai"]) }).strict()).max(2),
   }).strict(),
   announcement: siteAnnouncementSchema.nullable(),
@@ -164,11 +270,14 @@ export const siteContentSchema = z.object({
 }).strict().superRefine((value, ctx) => {
   for (const [key, rows] of [
     ["navigation", value.navigation], ["mentors", value.mentors.cards], ["companyLogos", value.companyLogos.entries],
-    ["platformOverview.steps", value.platformOverview.steps], ["labCatalogue.entries", value.labCatalogue.entries], ["testimonials.entries", value.testimonials.entries],
+    ["platformOverview.steps", value.platformOverview.steps], ["labCatalogue.entries", value.labCatalogue.entries], ["testimonials.entries", value.testimonials.entries], ["aiPromptCards", value.aiPromptCards],
   ] as const) {
     if (new Set(rows.map((row) => row.id)).size !== rows.length) {
       ctx.addIssue({ code: "custom", path: [key], message: "Each item must have a unique ID" })
     }
+  }
+  if (new Set(value.cataloguePresentation.featuredKeys).size !== value.cataloguePresentation.featuredKeys.length) {
+    ctx.addIssue({ code: "custom", path: ["cataloguePresentation", "featuredKeys"], message: "Feature each catalogue record only once" })
   }
 })
 
@@ -182,11 +291,46 @@ export type SiteSectionKey = typeof SITE_SECTION_KEYS[number]
 export type SiteSection = SiteContent["sections"][SiteSectionKey]
 export type SiteContentSnapshot = { content: SiteContent; updatedAt: string | null; source: "published" | "default" }
 
+/** Editorial guidance only. Old publications still hydrate when a section was hidden. */
+export function siteContentLinkWarnings(content: SiteContent): string[] {
+  const links: Array<{ label: string; href: string }> = [
+    ...content.navigation.map((link) => ({ label: `Navigation: ${link.label}`, href: link.href })),
+    { label: "Primary hero action", href: content.hero.primaryAction.href },
+    ...(content.hero.secondaryAction ? [{ label: "Secondary hero action", href: content.hero.secondaryAction.href }] : []),
+    ...content.hero.featureCards.map((link) => ({ label: `Hero card: ${link.label}`, href: link.href })),
+    ...content.platformOverview.steps.map((step) => ({ label: `Overview: ${step.title}`, href: step.href })),
+    ...content.labCatalogue.entries.flatMap((entry) => entry.href ? [{ label: `Workspace: ${entry.name}`, href: entry.href }] : []),
+    ...content.mentors.cards.flatMap((card) => card.link ? [{ label: `Support card: ${card.name}`, href: card.link.href }] : []),
+    ...content.footer.columns.flatMap((column) => column.links.map((link) => ({ label: `Footer: ${link.label}`, href: link.href }))),
+    ...content.companyLogos.entries.flatMap((logo) => logo.href ? [{ label: `Company logo: ${logo.name}`, href: logo.href }] : []),
+    { label: "Closing action", href: content.closing.primaryAction.href },
+    ...(content.closing.secondaryAction ? [{ label: "Secondary closing action", href: content.closing.secondaryAction.href }] : []),
+    ...(content.announcement?.cta ? [{ label: "Announcement", href: content.announcement.cta.href }] : []),
+  ]
+  const sections: Partial<Record<string, SiteSectionKey>> = { courses: "courses", programmes: "courses", degrees: "degrees", skylab: "skylab", skyai: "skyai", mentors: "mentors" }
+  const known = new Set(["hero", "platform-overview", "testimonials", "learner-stories", ...Object.keys(sections)])
+  return links.flatMap((link) => {
+    let anchor = ""
+    if (link.href.startsWith("#")) anchor = link.href.slice(1)
+    else if (link.href.startsWith("/") && !link.href.startsWith("//")) {
+      try { const url = new URL(link.href, "https://site.example"); if (url.pathname === "/") anchor = url.hash.slice(1) } catch { /* URL validation reports malformed input separately. */ }
+    }
+    if (!anchor) return []
+    if (!known.has(anchor)) return [`${link.label}: #${anchor} is not a recognised homepage section. Check the destination.`]
+    const key = sections[anchor]
+    if (key && !content.sections[key].visible) return [`${link.label}: the ${key} section is hidden. Review this link before publishing.`]
+    if ((anchor === "testimonials" || anchor === "learner-stories") && !content.testimonials.entries.some((entry) => entry.published && entry.consentConfirmed)) return [`${link.label}: no learner story is published, so the testimonial section is hidden.`]
+    return []
+  })
+}
+
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   version: 1,
   platformOverview: DEFAULT_PLATFORM_OVERVIEW,
   labCatalogue: DEFAULT_LAB_CATALOGUE,
   aiFeatures: DEFAULT_AI_FEATURES,
+  aiPromptCards: DEFAULT_AI_PROMPT_CARDS,
+  cataloguePresentation: { featuredKeys: [] },
   testimonials: DEFAULT_TESTIMONIALS,
   brand: { name: "Skylent", tagline: "Build real skills. Prove your work." },
   navigation: [
@@ -194,12 +338,13 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     { id: "degrees", label: "Degrees", href: "/education" },
     { id: "skylab", label: "SkyLab", href: "/#skylab" },
     { id: "skyai", label: "SkyAI", href: "/#skyai" },
-    { id: "mentors", label: "Mentors", href: "/#mentors" },
+    { id: "mentors", label: "Learning support", href: "/#mentors" },
   ],
   hero: {
     line1: "Learn. Build.", line2: "Innovate with", accent: "Skylent.",
     description: "Industry-relevant courses, AI-powered learning, and hands-on innovation — all in one platform.",
-    image: { src: "/images/skylent-learner-portrait-v2.webp", alt: "A smiling woman in a purple sweater holding a laptop and looking toward the headline" },
+    image: { src: "/images/skylent-learner-stock.jpg", alt: "A smiling woman studying with a laptop and open notebook" },
+    imageTreatment: "photo", imagePosition: 65,
     primaryAction: { label: "Explore courses", href: "/courses" },
     secondaryAction: { label: "Platform overview", href: "#platform-overview" },
     featureCards: [
@@ -257,10 +402,11 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   },
   aiPreview: {
     intro: "Your personalised AI study assistant.", placeholder: "Ask SkyAI about your studies…",
-    conceptTitle: "SQL · WHERE and HAVING", concept: "WHERE filters rows before GROUP BY. HAVING filters grouped results after aggregation.",
-    summary: "Filter individual records before grouping; filter aggregate totals after grouping.",
-    question: "Which clause filters grouped totals?", choices: [{ label: "WHERE", correct: false }, { label: "HAVING", correct: true }],
-    planSteps: ["Review filtering and grouping.", "Try the Retail Sales query.", "Explain the output in your own words."],
+    conceptTitle: "Start with the problem, then explore solutions",
+    concept: "A problem describes a person's difficulty and why it matters. A solution is one possible way to help. For example, 'new learners cannot tell which task to do next' is a problem; 'add a reminder button' is a proposed solution. First understand the difficulty, then compare ideas and test one small change.",
+    summary: "Name the person, their goal and the difficulty before choosing a feature. Test a small idea against that problem.",
+    question: "Which statement describes a user problem?", choices: [{ label: "Add a reminder button to the dashboard.", correct: false }, { label: "New learners cannot tell which task to do next.", correct: true }],
+    planSteps: ["Describe who needs help and the task they are trying to complete.", "Write the difficulty without naming a feature.", "Suggest two ways to help, then choose a small test."],
   },
 }
 

@@ -1,0 +1,85 @@
+name: Homepage presentation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "server/src/lib/public-site-content.ts"
+      - "scripts/test-homepage-*.ts"
+      - "scripts/test-homepage-browser.mjs"
+      - "scripts/fixtures/homepage/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "index.html"
+      - ".github/workflows/homepage-presentation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "server/src/lib/public-site-content.ts"
+      - "scripts/test-homepage-*.ts"
+      - "scripts/test-homepage-browser.mjs"
+      - "scripts/fixtures/homepage/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "index.html"
+      - ".github/workflows/homepage-presentation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homepage-presentation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      CI: "true"
+      HOMEPAGE_BROWSER_PORT: "4179"
+      HOMEPAGE_ARTIFACT_DIR: artifacts/homepage-presentation
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies and isolated Chromium runner
+        id: install
+        run: |
+          npm ci --ignore-scripts
+          npm install --prefix "$RUNNER_TEMP/homepage-playwright" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          node "$RUNNER_TEMP/homepage-playwright/node_modules/playwright/cli.js" install --with-deps chromium
+          git diff --exit-code -- package.json package-lock.json
+
+      - name: Read-only homepage state and link checks
+        run: |
+          node --import tsx scripts/test-homepage-links.ts
+          node --import tsx scripts/test-homepage-demo-state.ts
+
+      - name: Verify homepage at desktop, tablet and mobile sizes
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          export HOMEPAGE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/homepage-playwright/node_modules/playwright/index.mjs"
+          node --import tsx scripts/test-homepage-browser.mjs
+
+      - name: Preserve screenshots, measurements and Vite log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homepage-presentation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/homepage-presentation/
+          retention-days: 14
+          if-no-files-found: warn

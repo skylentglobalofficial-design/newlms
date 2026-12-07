@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { isHomepageAnnouncementActive } from '../lib/homepage-announcement'
 import { useSiteContent } from '../hooks/useSiteContent'
+import { useHomepageLinkResolver } from '../context/HomepageLinksContext'
 
 export function HomepageAnnouncement() {
   const {content} = useSiteContent()
+  const resolve = useHomepageLinkResolver()
   const announcement = content.announcement
   const storageKey = announcement ? `skylent:announcement:${announcement.id}:dismissed` : ''
   const [dismissedKey, setDismissedKey] = useState('')
@@ -41,13 +43,14 @@ export function HomepageAnnouncement() {
   }, [announcement])
 
   if ((storageKey && dismissedKey === storageKey) || !isHomepageAnnouncementActive(announcement, now)) return null
+  const ctaHref = announcement.cta ? resolve(announcement.cta.href) : null
 
   return (
     <aside className="skn-announcement" aria-label="Announcement">
       <div className="skn-announcement__inner">
         <p className="skn-announcement__message">{announcement.message}</p>
-        {announcement.cta?.label.trim() && announcement.cta.href.trim() ? (
-          <Link className="skn-announcement__link" to={announcement.cta.href}>
+        {announcement.cta?.label.trim() && ctaHref ? (
+          <Link className="skn-announcement__link" to={ctaHref}>
             {announcement.cta.label} <span aria-hidden="true">→</span>
           </Link>
         ) : null}
