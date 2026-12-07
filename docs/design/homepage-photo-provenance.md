@@ -1,15 +1,13 @@
-# Homepage photograph
+# Homepage learner photograph
 
-The homepage uses a real, photographer-created study/workspace photograph instead of the prior illustrative learner portrait.
+The hero uses a stock portrait by Zen Chung. It shows a smiling woman facing the camera and holding a closed laptop. The feature cards link to Skylent product sections. The person is pictured as an illustrative learner.
 
-- Asset: `public/images/skylent-learning-photo.jpg`
-- Photographer: Julio Lopez
-- Source: https://unsplash.com/photos/woman-working-at-a-desk-with-laptop-and-notebook-WuPSL5Tacos
-- Source publication date: 9 October 2025
-- Source camera metadata: Sony ILCE-7M4
-- License: Unsplash License, https://unsplash.com/license
-- License checked: 7 December 2026; the free photo may be used commercially. Attribution is shown beneath the photograph.
-- Downloaded source: https://images.unsplash.com/photo-1759984782024-ff13fd2b97b7?auto=format&fit=crop&fm=jpg&q=85&w=1400
-- Delivered file: 1400 × 933 JPEG, 125,917 bytes. The image is served locally with intrinsic dimensions and its natural aspect ratio, without a runtime stock-photo request.
+| Detail | Source |
+| --- | --- |
+| Photograph | [Smiling young woman with laptop, Pexels photo 5538009](https://www.pexels.com/photo/smiling-young-woman-with-laptop-5538009/) |
+| Photographer and capture | Zen Chung. Pexels records a Sony ILCE-7M3 exposure on 14 September 2020 at 50 mm, f/1.8, 1/2500 s, ISO 250. |
+| Licence | [Pexels License](https://www.pexels.com/license/), checked 7 December 2026. The photographer is credited beneath the portrait. |
+| Source file | [Pexels JPEG rendition](https://images.pexels.com/photos/5538009/pexels-photo-5538009.jpeg?auto=compress&cs=tinysrgb&w=1300), 1300 × 1812. |
+| Shipped file | `public/images/skylent-learner-portrait.webp`, 792 × 1150. |
 
-The model is not identified as a Skylent student, employee, mentor, or endorser. No testimonial or learner metric is associated with this stock photograph.
+The edit crops to the waist, separates the original subject from the brick wall with a foreground mask, softens the mask edge and exports a transparent WebP. Facial features, pose, clothing and laptop come from the photographed subject. CSS draws the violet shape behind her.

@@ -39,8 +39,21 @@ export function ApprovedHero(){
         <div className="se-meta"><span><Icon name="check"/> Practical learning</span><span><Icon name="check"/> Project-led experience</span>{PUBLIC_LEARNER_METRIC&&<span><Icon name="people"/> {PUBLIC_LEARNER_METRIC.count.toLocaleString("en-IN")}+ active learners</span>}</div>
       </div>
       <figure className="se-hero-photo">
-        <img src="/images/skylent-learning-photo.jpg" width="1400" height="933" alt="A person taking notes beside an open laptop in a naturally lit workspace" fetchPriority="high" decoding="async"/>
-        <figcaption>Photo by <a href="https://unsplash.com/photos/woman-working-at-a-desk-with-laptop-and-notebook-WuPSL5Tacos" target="_blank" rel="noreferrer">Julio Lopez / Unsplash</a></figcaption>
+        <div className="se-portrait-stage">
+          <img src="/images/skylent-learner-portrait.webp" width="792" height="1150"
+            alt="A smiling learner facing the camera with a laptop in her arms" fetchPriority="high" decoding="async" />
+          <svg className="se-portrait-rays" viewBox="0 0 50 42" aria-hidden="true">
+            <path d="m4 34 13 1 M12 15l12 8 M32 4l5 13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+          <a className="se-portrait-card se-portrait-project" href="#skylab">
+            <span className="se-square"><Icon name="lab" /></span><span>Project-led<br />Learning</span>
+          </a>
+          <a className="se-portrait-card se-portrait-ai" href="#skyai">
+            <span className="se-square"><Icon name="ai" /></span><span>AI-powered<br />Learning</span>
+          </a>
+        </div>
+        <figcaption>Photo by <a href="https://www.pexels.com/photo/smiling-young-woman-with-laptop-5538009/"
+          target="_blank" rel="noreferrer">Zen Chung / Pexels</a></figcaption>
       </figure>
     </div>
     <dialog ref={dialog} className="se-dialog" aria-labelledby="se-overview-title"><div className="se-dialog-head"><h2 id="se-overview-title">The Skylent learning ecosystem</h2><button className="se-btn se-outline" onClick={()=>dialog.current?.close()} type="button" autoFocus>Close</button></div><p>Choose a learning path, practise, and keep your work together.</p>{([["Courses","/courses","book"],["Degree pathways","#degrees","degree"],["SkyLab","#skylab","lab"],["SkyAI","#skyai","ai"],["Learner dashboard","/dashboard/student","people"]] as const).map(([label,to,icon])=><Link className="se-overview-row" key={to} to={to} onClick={()=>dialog.current?.close()}><Icon name={icon}/>{label}<Icon name="arrow"/></Link>)}</dialog>
