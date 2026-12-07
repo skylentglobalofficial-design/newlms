@@ -3,7 +3,6 @@ import { Link } from "react-router-dom"
 import { NORTHWIND, NORTHWIND_MONTHS, rupees } from "@/components/programme/programme-content"
 import { degreePath, deliveryModeLabel, type Degree } from "@/lib/degrees"
 import type { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
-import { PUBLIC_LEARNER_METRIC } from "./public-learner-metric"
 import "./ApprovedEcosystem.css"
 
 type IconName = "arrow" | "play" | "check" | "lab" | "ai" | "book" | "target" | "chart" | "calendar" | "note" | "people" | "layers" | "degree"
@@ -33,10 +32,19 @@ export function ApprovedHero(){
   return <section className="se-hero" id="hero" aria-labelledby="se-title">
     <div className="se-wrap se-hero-grid">
       <div className="se-hero-copy">
-        <h1 id="se-title">Learn. Build.<br/>Innovate with <span>Skylent.</span></h1>
-        <p>Industry-relevant courses, AI-powered learning, and hands-on innovation — all in one platform.</p>
-        <div className="se-actions"><Action to="/courses">Explore courses</Action><button className="se-btn se-outline" type="button" onClick={()=>dialog.current?.showModal()}><Icon name="play"/> Watch overview</button></div>
-        <div className="se-meta"><span><Icon name="check"/> Practical learning</span><span><Icon name="check"/> Project-led experience</span>{PUBLIC_LEARNER_METRIC&&<span><Icon name="people"/> {PUBLIC_LEARNER_METRIC.count.toLocaleString("en-IN")}+ active learners</span>}</div>
+        <div className="se-hero-message">
+          <h1 id="se-title">Learn. Build.<br/>Innovate with <span>Skylent.</span></h1>
+          <p>Industry-relevant courses, AI-powered learning, and hands-on innovation — all in one platform.</p>
+          <div className="se-actions" data-clear-launcher><Action to="/courses">Explore courses</Action><button className="se-btn se-outline" type="button" onClick={()=>dialog.current?.showModal()}><Icon name="layers"/> Platform overview</button></div>
+        </div>
+        <div className="se-company-logos" role="group" aria-label="Company logo placeholders" data-clear-launcher>
+          <p className="se-company-label">Company logos <span>Coming soon</span></p>
+          {/* Reserved layout only: no company affiliation or learner count is asserted. */}
+          <div className="se-company-placeholders" aria-hidden="true">
+            <span className="se-logo-placeholder"/><span className="se-logo-placeholder"/>
+            <span className="se-logo-placeholder"/><span className="se-logo-placeholder"/>
+          </div>
+        </div>
       </div>
       <figure className="se-hero-photo">
         <div className="se-portrait-stage">
@@ -47,10 +55,10 @@ export function ApprovedHero(){
           <svg className="se-portrait-rays" viewBox="0 0 50 42" aria-hidden="true">
             <path d="m4 34 13 1 M12 15l12 8 M32 4l5 13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
           </svg>
-          <a className="se-portrait-card se-portrait-project" href="#skylab">
+          <a className="se-portrait-card se-portrait-project" href="#skylab" data-clear-launcher>
             <span className="se-square"><Icon name="lab" /></span><span>Project-led<br />Learning</span>
           </a>
-          <a className="se-portrait-card se-portrait-ai" href="#skyai">
+          <a className="se-portrait-card se-portrait-ai" href="#skyai" data-clear-launcher>
             <span className="se-square"><Icon name="ai" /></span><span>AI-powered<br />Learning</span>
           </a>
         </div>
