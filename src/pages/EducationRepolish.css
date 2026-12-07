@@ -48,3 +48,11 @@
   .edx .edx-filters { gap:14px; margin-top:24px; }
   .edx .edx-filters>div { width:100%; }
 }
+
+/* Stable loading placeholders; never imply a published degree. */
+.edx-loading-label{display:block;color:var(--sk-public-muted,#5a6253);font-size:13px;margin-bottom:14px}
+.edx-skeleton{overflow:hidden;border:1px solid var(--sk-public-line,#e0e3d8);border-radius:13px;background:#fff}
+.edx-skeleton>span{display:block;aspect-ratio:2/1;background:var(--sk-public-art,#e0e5d7)}
+.edx-skeleton>div{padding:20px;display:grid;gap:12px}
+.edx-skeleton i{display:block;height:13px;border-radius:5px;background:var(--sk-public-subtle,#f1f2ec)}
+.edx-skeleton i:nth-child(2){width:80%}.edx-skeleton i:last-child{width:50%}
