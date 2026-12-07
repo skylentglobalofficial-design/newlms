@@ -69,6 +69,7 @@
   }
   .se-hero .se-hero-grid {
     box-sizing:border-box;
+    grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
     min-height:0;
     padding-block:var(--se-hero-inset);
   }

@@ -32,4 +32,4 @@ Replace the anonymous skeletons only when approved assets and the exact public r
 
 ## Verification
 
-Pending current-branch release checks and visual inspection of the deployed PR preview. Record the actual viewport sizes and any remaining limitations in the PR handoff; do not treat a successful build as a visual review.
+The pull request's Verification section and CI checks record the tested revision, actual viewport sizes and remaining limitations. Treat those results separately: a successful build is not a visual review. Independent source review also checked narrow-screen feature-card separation, homepage-only styling and the existing launcher-clearance behavior.
