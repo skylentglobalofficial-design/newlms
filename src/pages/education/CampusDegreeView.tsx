@@ -5,12 +5,13 @@
  * particular campus), and every fact the record does not carry reads "Shared in the partner university prospectus".
  */
 import { Link } from "react-router-dom"
-import { ArrowRight, SectionIndex } from "../../components/skylent/primitives"
+import { SectionIndex } from "../../components/skylent/primitives"
 import { Reveal } from "../../components/skylent/Reveal"
 import { degreeLevelName, deliveryModeLabel, type Degree } from "../../lib/degrees"
 import { DegreeEnquiry } from "./DegreeEnquiry"
-import { ClosingBand, DegreeCrumb, DegreeShell, ListingChips, Photo, QuietLink, Unpublished, orUnpublished } from "./DegreeParts"
+import { ClosingBand, DegreeShell, Photo, QuietLink, Unpublished, orUnpublished } from "./DegreeParts"
 import { campusGalleryFor, campusHeroFor } from "./degreeStandIns"
+import { ApprovedDegreeHero } from "./ApprovedDegreeHero"
 
 export default function CampusDegreeView({ degree }: { degree: Degree }) {
   const level = degreeLevelName(degree.level)
@@ -19,54 +20,7 @@ export default function CampusDegreeView({ degree }: { degree: Degree }) {
 
   return (
     <DegreeShell>
-      {/* Title block: the listing, stated plainly */}
-      <section className="sky-container dg-title">
-        <div className="dg-title__row">
-          <div className="dg-title__main">
-            <div className="cine-in cine-in--fade">
-              <DegreeCrumb mode={degree.deliveryMode} level={degree.level} />
-            </div>
-            <div className="dg-chips cine-in cine-in--fade cine-d1">
-              <ListingChips degree={degree} />
-            </div>
-            <h1 className="dg-h1 dg-h1--campus cine-in cine-d1">{degree.title}</h1>
-            <p className="dg-lead cine-in cine-d2">
-              {degree.sample || !degree.institution
-                ? "An in-person university degree pathway enriched with SkyLab execution labs, industry case studies, and TalentBridge portfolio tracking."
-                : "A degree you attend in person, taught on campus by the institution that awards it."}
-            </p>
-            <div className="dg-actions cine-in cine-d3">
-              <Link to="#taught" className="sk-btn sk-btn-primary">
-                View pathway
-                <ArrowRight />
-              </Link>
-              <QuietLink to="#ask">Ask about this degree</QuietLink>
-            </div>
-          </div>
-
-          <dl className="dg-title__facts sky-spec cine-in cine-d4" aria-label="About this listing">
-            <div className="sky-label dg-title__factshead">At a glance</div>
-            <div className="sky-spec__row">
-              <dt className="sky-spec__label">Admissions</dt>
-              <dd className="sky-spec__value">Planned pathway · register interest</dd>
-            </div>
-            <div className="sky-spec__row">
-              <dt className="sky-spec__label">Discipline</dt>
-              <dd className="sky-spec__value">{degree.discipline}</dd>
-            </div>
-            <div className="sky-spec__row">
-              <dt className="sky-spec__label">Awarded by</dt>
-              <dd className="sky-spec__value">{orUnpublished(degree.institution?.awardingBody ?? degree.institution?.name)}</dd>
-            </div>
-
-          </dl>
-        </div>
-      </section>
-
-      {/* Lead photograph: the campus leads */}
-      <div className="sky-container dg-lead-photo cine-in cine-in--plate cine-d5">
-        <Photo asset={hero} eager />
-      </div>
+      <ApprovedDegreeHero degree={degree} overviewAnchor="#taught" />
 
       {/* 01 The degree sheet and the location panel */}
       <Reveal as="section" className="sky-container dg-degree" aria-label="Degree facts and location">

@@ -32,6 +32,7 @@ import aiVisual from '@/assets/site/program-ai.jpg'
 import sqlVisual from '@/assets/site/program-library.jpg'
 import './LearnWorkspace.css'
 import './StudentHome.css'
+import { SkyAIShowcase, SkyLabShowcase } from './home/ApprovedEcosystem'
 
 const CACHE_ENROLLMENTS_KEY = 'skylent_cache_enrollments_v1'
 const CACHE_PROJECTS_KEY = 'skylent_cache_projects_v1'
@@ -368,7 +369,7 @@ function CertificateName() {
 
 type Loaded<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error' }
 type AiAvailability = 'checking' | 'available' | 'unavailable' | 'unknown'
-type StudentTabId = 'overview' | 'courses' | 'explore' | 'projects' | 'certificates' | 'wallet' | 'profile'
+type StudentTabId = 'overview' | 'courses' | 'explore' | 'projects' | 'certificates' | 'wallet' | 'profile' | 'skyai'
 
 function ListError({ what, onRetry }: { what: string; onRetry: () => void }) {
   return (
@@ -675,6 +676,7 @@ export default function DashboardStudentPage() {
     if (hash === '#profile-settings') return 'profile'
     if (hash === '#sh-my-learning') return 'courses'
     if (hash === '#student-projects') return 'projects'
+    if (hash === '#skyai') return 'skyai'
     if (hash === '#explore-programmes') return 'explore'
     return 'overview'
   })
@@ -726,6 +728,7 @@ export default function DashboardStudentPage() {
     if (hash === '#profile-settings') setStudentTab('profile')
     else if (hash === '#sh-my-learning') setStudentTab('courses')
     else if (hash === '#student-projects') setStudentTab('projects')
+    else if (hash === '#skyai') setStudentTab('skyai')
     else if (hash === '#explore-programmes') setStudentTab('explore')
     else if (!hash) setStudentTab('overview')
     previousHash.current = hash
@@ -847,7 +850,7 @@ export default function DashboardStudentPage() {
   ) : null
 
   const crumbSection =
-    studentTab === 'profile'
+    studentTab === 'skyai' ? 'SkyAI' : studentTab === 'profile'
       ? 'My Profile & Settings'
       : studentTab === 'courses'
         ? 'My Courses'
@@ -862,7 +865,7 @@ export default function DashboardStudentPage() {
                 : 'Dashboard'
 
   const effectiveActiveNav =
-    studentTab === 'explore'
+    studentTab === 'skyai' ? 'skyai' : studentTab === 'explore'
       ? 'explore-programmes'
       : studentTab === 'courses'
         ? 'my-courses'
@@ -876,7 +879,7 @@ export default function DashboardStudentPage() {
     workspaceLabel: 'My Courses',
     roleLabel: user?.role === 'superadmin' ? 'Superadmin' : user?.role === 'admin' ? 'Admin' : 'Learner',
     navItems: LEARNER_NAV,
-    bottomNavItems: LEARNER_NAV,
+    bottomNavItems: LEARNER_NAV.filter(item => item.id !== 'explore-programmes'),
     activeNav: effectiveActiveNav,
     onNavChange: (id: string) => {
       setCheckoutTarget(null)
@@ -885,6 +888,7 @@ export default function DashboardStudentPage() {
       if (id === 'dashboard') setStudentTab('overview')
       else if (id === 'my-courses' || id === 'courses') setStudentTab('courses')
       else if (id === 'projects') setStudentTab('projects')
+      else if (id === 'skyai') setStudentTab('skyai')
       else if (id === 'explore-programmes') setStudentTab('explore')
     },
     renderNavIcon: (id: string) => <LearnerNavIcon id={id} />,
@@ -1666,7 +1670,11 @@ export default function DashboardStudentPage() {
     return (
       <AuthDashboardShell {...shell}>
         <div className="sh" id="student-learning">
-          {studentTab === 'profile' ? (
+          {studentTab === 'skyai' ? (
+            <SkyAIShowcase embedded />
+          ) : studentTab === 'projects' ? (
+            <SkyLabShowcase embedded />
+          ) : studentTab === 'profile' ? (
             <LearnerProfileSettingsSection />
           ) : studentTab === 'wallet' ? (
             <section className="sh-card" aria-label="Elixir wallet"><ElixirWalletPanel /></section>
@@ -1870,6 +1878,8 @@ export default function DashboardStudentPage() {
           </div>
         ) : null}
 
+        {studentTab === 'overview' && <div className="se-stats" aria-label="Your current learning activity"><div><b>{progressPct}%</b><span>Current course progress</span></div><div><b>{allMyCourses.length}</b><span>My courses</span></div><div><b>{completedCount} / {totalLessons}</b><span>Lessons completed</span></div><div><b>{checksAttempted} / {totalChecks}</b><span>Checks attempted</span></div></div>}
+        {studentTab === 'skyai' && <SkyAIShowcase embedded resumeHref={resumeHref} progress={progressPct} />}
         {/* Resume Learning Card */}
         {(() => {
           let lastSlug = ''
@@ -2016,6 +2026,7 @@ export default function DashboardStudentPage() {
 
         {studentTab === 'projects' ? (
           <div className="sh-stack">
+            <SkyLabShowcase embedded />
             {projectsSection}
             <CareerRiseCard />
           </div>

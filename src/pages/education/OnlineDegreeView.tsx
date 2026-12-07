@@ -5,23 +5,21 @@
  * Every plate is ILLUSTRATIVE: Skylent has no degree learning environment in production.
  */
 import { Link } from "react-router-dom"
-import { ArrowRight, Plate, SectionIndex, SpecSheet, TruthChip } from "../../components/skylent/primitives"
+import { Plate, SectionIndex, TruthChip } from "../../components/skylent/primitives"
 import { Reveal } from "../../components/skylent/Reveal"
 import { degreeLevelName, deliveryModeLabel, type Degree } from "../../lib/degrees"
 import { DegreeEnquiry } from "./DegreeEnquiry"
 import {
   ClosingBand,
-  DegreeCrumb,
   DegreeShell,
   ILLUSTRATIVE_WEEK,
   LearningWeek,
-  ListingChips,
   Photo,
-  QuietLink,
   Unpublished,
   orUnpublished,
 } from "./DegreeParts"
 import { ONLINE_STAND_IN } from "./degreeStandIns"
+import { ApprovedDegreeHero } from "./ApprovedDegreeHero"
 
 const FORMATS: { name: string; means: string }[] = [
   { name: "Live", means: "Everyone online at a set time." },
@@ -51,47 +49,7 @@ export default function OnlineDegreeView({ degree }: { degree: Degree }) {
 
   return (
     <DegreeShell>
-      {/* Hero: the listing, stated at display scale */}
-      <section className="sky-container dg-hero">
-        <div className="cine-in cine-in--fade">
-          <DegreeCrumb mode={degree.deliveryMode} level={degree.level} />
-        </div>
-        <div className="dg-chips cine-in cine-in--fade cine-d1">
-          <ListingChips degree={degree} />
-        </div>
-        <h1 className="dg-h1 cine-in cine-d1">{degree.title}</h1>
-        <div className="dg-hero__row">
-          <p className="dg-lead cine-in cine-d2">
-            {degree.sample || !degree.institution
-              ? "Designed for learners seeking a structured online degree pathway alongside hands-on SkyLab labs and portfolio projects. Register interest below for partner university intake dates and syllabus details."
-              : "Live sessions, recorded lectures, reading and assessed work all happen in one online learning environment, so the week runs on a laptop and not on a campus."}
-          </p>
-          <div className="dg-actions cine-in cine-d3">
-            <Link to="#week" className="sk-btn sk-btn-primary">
-              View pathway
-              <ArrowRight />
-            </Link>
-            <QuietLink to="#ask">Ask about this degree</QuietLink>
-          </div>
-        </div>
-        <div className="dg-hero__facts cine-in cine-in--fade cine-d4">
-          <SpecSheet
-            className="dg-rail"
-            rows={[
-              { label: "Mode", value: deliveryModeLabel(degree.deliveryMode) },
-              { label: "Level", value: level },
-              {
-                label: "Listing",
-                value: (
-                  <span className="dg-listing">
-                    <span>Planned pathway · register interest</span>
-                  </span>
-                ),
-              },
-            ]}
-          />
-        </div>
-      </section>
+      <ApprovedDegreeHero degree={degree} overviewAnchor="#week" />
 
       {/* The online learning environment, large, on the navy stage; the degree facts beside it */}
       <section className="sky-stage sky-band-navy dg-stage" aria-label="Degree facts">

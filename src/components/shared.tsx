@@ -587,6 +587,13 @@ export function Nav() {
   const navigate = useNavigate()
   const location = useLocation()
   const { user, logout } = useAuth()
+  const navGroups: readonly PublicNavGroup[] = location.pathname === '/' ? [
+    { label: 'Programmes', to: '/#programmes', tagline: 'Explore programmes on this page', match: [] },
+    { label: 'Degrees', to: '/education', tagline: 'Undergraduate and postgraduate pathways', match: ['/education'] },
+    { label: 'SkyLab', to: '/#skylab', tagline: 'Explore projects and labs', match: [] },
+    { label: 'SkyAI', to: '/#skyai', tagline: 'Meet your learning companion', match: [] },
+    { label: 'Mentors', to: '/#mentors', tagline: 'Learning guidance and feedback', match: [] },
+  ] : PUBLIC_NAV
 
   // Primary action: sign up when signed out, back to learning when signed in. Find My Path is no
   // longer a header destination; path discovery happens inside Skylent AI.
@@ -606,7 +613,7 @@ export function Nav() {
     setMenuOpen(false)
     setAccountOpen(false)
     setSearchOpen(false)
-  }, [location.pathname])
+  }, [location.pathname, location.hash])
 
 
   useEffect(() => {
@@ -730,7 +737,7 @@ export function Nav() {
         </div>
 
         <ul className="skn__links">
-          {PUBLIC_NAV.map((group) => (
+          {navGroups.map((group) => (
             <li key={group.label} className="skn__group">
               <Link to={group.to} className="skn__link" aria-current={groupIsCurrent(group, location.pathname) ? 'page' : undefined}>
                 {group.label}
@@ -894,7 +901,7 @@ export function Nav() {
           ) : null}
 
           <ul className="skn-sheet__groups">
-            {PUBLIC_NAV.map((group) => (
+            {navGroups.map((group) => (
               <li key={group.label} className="skn-sheet__group">
                 <Link to={group.to} className="skn-sheet__hub" aria-current={groupIsCurrent(group, location.pathname) ? 'page' : undefined} onClick={closeSheet}>
                   <span className="skn-sheet__label">{group.label}</span>
