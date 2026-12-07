@@ -400,6 +400,7 @@ async function runViewport(viewport) {
       assert.notEqual(treatment.hero.background, "rgba(0, 0, 0, 0)", "The reference primary action must have a filled background")
       assert(parseFloat(treatment.hero.radius) > 0, "The reference primary action must have rounded corners")
       assert.equal(treatment.skyai.background, treatment.hero.background, "A login destination must not remove the shared primary fill")
+      assert.equal(treatment.hero.background, "rgb(76, 50, 107)", "The homepage primary action must use the restrained public brand colour")
       // The hero intentionally uses a slightly larger radius than section actions.
       assert(parseFloat(treatment.skyai.radius) > 0, "A login destination must not reset the section action to square corners")
       return treatment
