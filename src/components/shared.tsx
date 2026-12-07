@@ -5,7 +5,7 @@ import { HeaderWalletAndNotifications } from './learner/HeaderWalletAndNotificat
 import { HomepageAnnouncement } from './HomepageAnnouncement'
 import { useSiteContent } from '../hooks/useSiteContent'
 import { HomepageLinksContext, useHomepageSectionAvailability } from '../context/HomepageLinksContext'
-import { resolveHomepageHref, resolveHomepageLinks, type HomepageSectionAvailability } from '../lib/homepage-links'
+import { HOMEPAGE_OVERVIEW_HASH, resolveHomepageHref, resolveHomepageLinks, type HomepageSectionAvailability } from '../lib/homepage-links'
 import { catalogueCardRows } from './programme/catalogue-presentation'
 import {
   courseEnrollmentMessage,
@@ -608,7 +608,7 @@ export function Nav() {
     }
   }, [])
 
-  const navGroups: readonly PublicNavGroup[] = resolveHomepageLinks(content.navigation, content, homeAvailability).map(item => ({
+  const navGroups: readonly PublicNavGroup[] = resolveHomepageLinks(content.navigation, content, homeAvailability, location.search).map(item => ({
     label: item.label, to: item.href, tagline: item.label,
     match: item.href === '/courses' ? ['/courses', '/course', '/programmes', '/programs']
       : item.href.startsWith('/') && !item.href.includes('#') ? [item.href.split('?')[0]] : [],
@@ -625,7 +625,7 @@ export function Nav() {
     return () => { active = false }
   }, [searchOpen, menuOpen])
   const searchIndex = [...catalogueSearch, ...SEARCH_INDEX].flatMap(item => {
-    const to = resolveHomepageHref(item.to, content, homeAvailability)
+    const to = resolveHomepageHref(item.to, content, homeAvailability, location.search)
     return to ? [{ ...item, to }] : []
   })
 
@@ -979,8 +979,9 @@ export function Nav() {
 
 export function Footer() {
   const { content } = useSiteContent()
+  const location = useLocation()
   const homeAvailability = useHomepageSectionAvailability()
-  const columns = content.footer.columns.map(column => ({ ...column, links: resolveHomepageLinks(column.links, content, homeAvailability) })).filter(column => column.links.length)
+  const columns = content.footer.columns.map(column => ({ ...column, links: resolveHomepageLinks(column.links, content, homeAvailability, location.search) })).filter(column => column.links.length)
   return (
     <footer className="skylent-site-footer skf">
       <div className="skf__top">
@@ -1041,6 +1042,7 @@ export function PageShell({
   const { content } = useSiteContent()
   const autoTheme = useAuroraTheme()
   const scrolledLocation = useRef<string | null>(null)
+  const overviewWasOpen = useRef(false)
   const theme = auroraTheme ?? autoTheme
   const showAurora = aurora ?? false
 
@@ -1058,6 +1060,20 @@ export function PageShell({
     if (!anchorReady) return
     const scrollKey = location.key + location.pathname + location.hash
     if (scrolledLocation.current === scrollKey) return
+    // The overview is a modal route, not a document section. Opening or
+    // dismissing it must not move the page away from its original trigger.
+    if (location.pathname === '/' && location.hash === HOMEPAGE_OVERVIEW_HASH) {
+      overviewWasOpen.current = true
+      scrolledLocation.current = scrollKey
+      return
+    }
+    if (overviewWasOpen.current) {
+      overviewWasOpen.current = false
+      if (location.pathname === '/' && !location.hash) {
+        scrolledLocation.current = scrollKey
+        return
+      }
+    }
     if (location.hash) {
       const rawId = location.hash.replace('#', '')
       const id = rawId === 'courses' ? 'programmes' : rawId === 'testimonials' ? 'learner-stories' : rawId

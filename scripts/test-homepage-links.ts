@@ -9,6 +9,16 @@ assert.equal(resolveHomepageHref("/course/python#curriculum", content), "/course
 assert.equal(resolveHomepageHref("https://example.com/#skyai", content), "https://example.com/#skyai")
 assert.equal(resolveHomepageHref("/#degrees", content, { degrees: false }), "/education")
 assert.equal(resolveHomepageHref("/#programmes", content, { courses: false }), "/courses")
+assert.equal(resolveHomepageHref("#platform-overview", content), "/#platform-overview", "A local dialog link must work from another page")
+assert.equal(resolveHomepageHref("/#platform-overview", content), "/#platform-overview")
+assert.equal(resolveHomepageHref("/?public=1&campaign=welcome#platform-overview", content), "/?public=1&campaign=welcome#platform-overview")
+assert.equal(resolveHomepageHref("#platform-overview", content, {}, "?public=1&subject=design"), "/?public=1#platform-overview", "Overview keeps preview mode without inheriting course filters")
+assert.equal(resolveHomepageHref("/#platform-overview", content, {}, "?home=1"), "/?home=1#platform-overview")
+assert.equal(resolveHomepageHref("/?public=0#platform-overview", content, {}, "?public=1"), "/?public=0#platform-overview", "An explicit destination query wins")
+assert.equal(resolveHomepageHref("/courses", content, {}, "?public=1"), "/courses", "Query inheritance is scoped to the overview")
+assert.equal(resolveHomepageHref("/courses#platform-overview", content, {}, "?public=1"), "/courses#platform-overview", "Other routes retain their own anchors")
+assert.equal(resolveHomepageHref("https://example.com/#platform-overview", content, {}, "?public=1"), "https://example.com/#platform-overview")
+assert.deepEqual(resolveHomepageLinks([{ label: "Overview", href: "#platform-overview" }], content, {}, "?public=1"), [{ label: "Overview", href: "/?public=1#platform-overview" }])
 
 content.sections.skylab.visible = false
 content.sections.skyai.visible = false

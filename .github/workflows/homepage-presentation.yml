@@ -46,7 +46,6 @@ jobs:
       CI: "true"
       HOMEPAGE_BROWSER_PORT: "4179"
       HOMEPAGE_ARTIFACT_DIR: artifacts/homepage-presentation
-      HOMEPAGE_PLAYWRIGHT_MODULE: ${{ runner.temp }}/homepage-playwright/node_modules/playwright/index.mjs
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,7 +71,9 @@ jobs:
 
       - name: Verify homepage at desktop, tablet and mobile sizes
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node --import tsx scripts/test-homepage-browser.mjs
+        run: |
+          export HOMEPAGE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/homepage-playwright/node_modules/playwright/index.mjs"
+          node --import tsx scripts/test-homepage-browser.mjs
 
       - name: Preserve screenshots, measurements and Vite log
         if: always()

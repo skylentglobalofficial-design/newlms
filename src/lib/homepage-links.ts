@@ -1,6 +1,7 @@
 import type { SiteContent } from "./site-content"
 
 export type HomepageSectionAvailability = Partial<Record<"courses" | "degrees" | "skylab" | "skyai" | "mentors" | "testimonials", boolean>>
+export const HOMEPAGE_OVERVIEW_HASH = "#platform-overview"
 
 const anchors = {
   courses: "courses", programmes: "courses", degrees: "degrees",
@@ -17,9 +18,19 @@ export function resolveHomepageHref(
   href: string,
   content: SiteContent,
   available: HomepageSectionAvailability = {},
+  currentSearch = "",
 ): string | null {
   if (!/^(?:#|\/(?:\?[^#]*)?#)/.test(href)) return href
   const url = new URL(href.startsWith("#") ? "/" + href : href, "https://skylent.invalid")
+  if (url.hash === HOMEPAGE_OVERVIEW_HASH) {
+    // A dialog link always reaches the homepage, including from another route.
+    // Preserve only explicit public-preview flags; catalogue filters stay local.
+    const current = new URLSearchParams(currentSearch)
+    for (const key of ["public", "home"]) {
+      if (!url.searchParams.has(key) && current.get(key) === "1") url.searchParams.set(key, "1")
+    }
+    return "/" + url.search + HOMEPAGE_OVERVIEW_HASH
+  }
   const anchor = url.hash.slice(1)
   const section = anchors[anchor as keyof typeof anchors]
   if (!section) return href
@@ -36,10 +47,10 @@ export function resolveHomepageHref(
 }
 
 export function resolveHomepageLinks<T extends { href: string }>(
-  links: readonly T[], content: SiteContent, available?: HomepageSectionAvailability,
+  links: readonly T[], content: SiteContent, available?: HomepageSectionAvailability, currentSearch = "",
 ): T[] {
   return links.flatMap(link => {
-    const href = resolveHomepageHref(link.href, content, available)
+    const href = resolveHomepageHref(link.href, content, available, currentSearch)
     return href ? [{ ...link, href }] : []
   })
 }

@@ -12,7 +12,7 @@ import { createWriteStream } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { createHomepageFixture, FIXTURE_NOTICE } from "./fixtures/homepage/public-homepage.ts"
+import { createHomepageFixture, FIXTURE_NOTICE, OVERVIEW_LINK_LABEL } from "./fixtures/homepage/public-homepage.ts"
 
 const PLAYWRIGHT_VERSION = "1.58.2"
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -34,12 +34,13 @@ let watchdog
 
 // This mode validates synthetic data without starting a browser, server or network request.
 if (process.argv.includes("--validate-fixtures")) {
-  for (const options of [{}, { courseCount: 1, testimonialCount: 1 }, { testimonialCount: 0 }]) {
+  for (const options of [{}, { courseCount: 1, testimonialCount: 1 }, { testimonialCount: 0 }, { includeOverviewLink: true }]) {
     const fixture = createHomepageFixture(options)
     assert(fixture.site.data.content.hero.line1)
     assert.equal(fixture.degrees.data.length, 0)
     assert(fixture.courses.data.every(course => course.slug.startsWith("browser-example-")))
     assert(fixture.site.data.content.testimonials.entries.every(story => story.name.startsWith("Example learner")))
+    if (options.includeOverviewLink) assert(fixture.site.data.content.footer.columns[0].links.some(link => link.label === OVERVIEW_LINK_LABEL && link.href === "#platform-overview"))
   }
   console.log("Synthetic homepage fixtures validate; no server, browser or API was used.")
   process.exit(0)
@@ -232,6 +233,65 @@ async function runViewport(viewport) {
     })
     await screenshot("hero")
     await page.screenshot({ path: resolve(out, `${item.name}-full-page.png`), fullPage: true, animations: "disabled" })
+    await step("Overview hero link opens, closes, reopens, and follows browser Back", async () => {
+      const overview = page.locator("#platform-overview")
+      const opener = page.locator("#hero .se-actions").getByRole("link", { name: fixture.site.data.content.hero.secondaryAction.label, exact: true })
+      const opened = async () => {
+        await page.waitForURL(url => url.pathname === "/" && url.hash === "#platform-overview")
+        await page.waitForFunction(() => document.querySelector("#platform-overview")?.open === true)
+        assert.equal(await overview.evaluate(dialog => dialog.matches(":modal")), true, "Overview must use the native modal dialog")
+      }
+      const closed = async () => {
+        await page.waitForURL(url => url.pathname === "/" && !url.hash)
+        await page.waitForFunction(() => !document.querySelector("#platform-overview")?.open)
+      }
+      await opener.click(); await opened()
+      await screenshot("overview-open")
+      await overview.getByRole("button", { name: "Close platform overview", exact: true }).click()
+      await closed()
+      await opener.click(); await opened()
+      await page.keyboard.press("Escape"); await closed()
+      await opener.click(); await opened()
+      await page.goBack(); await closed()
+      await opener.click(); await opened()
+      await overview.getByRole("button", { name: "Close platform overview", exact: true }).click()
+      await closed()
+    })
+    await step("Direct overview URL preserves the public-preview query when closed", async () => {
+      await page.goto(origin + "/?public=1#platform-overview", { waitUntil: "domcontentloaded" })
+      await page.waitForFunction(() => document.querySelector("#platform-overview")?.open === true)
+      await page.keyboard.press("Escape")
+      await page.waitForURL(url => url.pathname === "/" && url.search === "?public=1" && !url.hash)
+      await page.waitForFunction(() => !document.querySelector("#platform-overview")?.open)
+      const opener = page.locator("#hero .se-actions").getByRole("link", { name: fixture.site.data.content.hero.secondaryAction.label, exact: true })
+      await opener.click()
+      await page.waitForURL(url => url.pathname === "/" && url.search === "?public=1" && url.hash === "#platform-overview")
+      await page.waitForFunction(() => document.querySelector("#platform-overview")?.open === true)
+      await page.locator("#platform-overview").getByRole("button", { name: "Close platform overview", exact: true }).click()
+      await page.waitForURL(url => url.pathname === "/" && url.search === "?public=1" && !url.hash)
+    })
+    const originalSiteFixture = fixture.site
+    try {
+      // Only this test page receives the extra example link. No public CMS is written.
+      fixture.site = createHomepageFixture({ includeOverviewLink: true }).site
+      await step("An overview link from the course page opens the canonical home dialog", async () => {
+        await page.goto(origin + "/courses", { waitUntil: "domcontentloaded" })
+        const crossPageLink = page.locator(".skf__nav").getByRole("link", { name: OVERVIEW_LINK_LABEL, exact: true })
+        await crossPageLink.waitFor({ state: "visible" })
+        assert.equal(await crossPageLink.getAttribute("href"), "/#platform-overview", "A local overview hash must resolve to the homepage from other public routes")
+        await crossPageLink.click()
+        await page.waitForURL(url => url.pathname === "/" && url.hash === "#platform-overview")
+        await page.waitForFunction(() => document.querySelector("#platform-overview")?.open === true)
+        await screenshot("overview-from-courses")
+        await page.goBack()
+        await page.waitForURL(url => url.pathname === "/courses" && !url.hash)
+        await page.waitForFunction(() => !document.querySelector("#platform-overview")?.open)
+      })
+    } finally {
+      fixture.site = originalSiteFixture
+      // Keep the pre-existing layout, carousel and SkyAI checks on the default fixture.
+      await load()
+    }
     await step("Course and testimonial controls match overflow", async () => ({
       courses: await checkArrows(page, ".home-course-rail__track", ".home-course-rail__controls button"),
       stories: await checkArrows(page, ".home-stories__track", ".home-stories__controls button"),

@@ -6,6 +6,7 @@
 import { DEFAULT_SITE_CONTENT, siteContentSchema } from "../../../server/src/lib/public-site-content.ts"
 
 export const FIXTURE_NOTICE = "Synthetic examples for homepage browser verification only. No real accounts, reviews, enrolments or database are used."
+export const OVERVIEW_LINK_LABEL = "Example platform overview"
 
 const examples = [
   ["product-discovery", "Example: Product Discovery", "Product", "Turn an observation into a clear problem statement and a small experiment."],
@@ -16,11 +17,12 @@ const examples = [
   ["design-thinking", "Example: Design Thinking", "Design", "Explore a need, sketch an idea and describe how you would test it."],
 ] as const
 
-export function createHomepageFixture({ courseCount = 6, testimonialCount = 3 } = {}) {
+export function createHomepageFixture({ courseCount = 6, testimonialCount = 3, includeOverviewLink = false } = {}) {
   if (!Number.isInteger(courseCount) || courseCount < 1 || courseCount > examples.length) throw new Error("Use 1–6 synthetic courses")
   if (!Number.isInteger(testimonialCount) || testimonialCount < 0 || testimonialCount > 6) throw new Error("Use 0–6 synthetic testimonials")
   const content = structuredClone(DEFAULT_SITE_CONTENT)
   content.announcement = null
+  if (includeOverviewLink) content.footer.columns[0].links.push({ label: OVERVIEW_LINK_LABEL, href: "#platform-overview" })
   content.testimonials = {
     eyebrow: "Example learner stories",
     title: "Presentation examples, not real reviews.",

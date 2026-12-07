@@ -2,6 +2,7 @@
 
 Date: 7 December 2026. Base: main at `6ff7fac649079ca3a3859e5ce9d318385b9603d0` (PR253).
 Branch: `codex/homepage-audit-followthrough`.
+Review and current checks: https://github.com/skylentglobalofficial-design/newlms/pull/254
 
 ## Purpose
 
@@ -19,6 +20,7 @@ Keep the approved white/lavender direction while completing homepage discovery, 
 - Carousel arrows require actual overflow. Degrees show skeletons only while loading, hide when empty and appear after a degree is published.
 - Hidden-section links use real catalogue routes where appropriate, or disappear when no meaningful destination exists. Navigation, search, footer, announcement, hero and overview share this resolver. Course and story anchors have canonical aliases.
 - Initial hash positioning waits for catalogue layout settlement, respects reduced motion and avoids resnapping after background revalidation.
+- Platform overview links open the same native dialog from the hero, announcements and other public pages. Close, Escape and browser Back keep the URL and dialog state together, including the public-preview query.
 
 ## Admin ownership and compatibility
 
