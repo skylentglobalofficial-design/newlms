@@ -1,0 +1,379 @@
+/**
+ * Read-only browser verification of the actual Vite homepage with intercepted public fixtures.
+ * Run: node --import tsx scripts/test-homepage-browser.mjs
+ * Set HOMEPAGE_PLAYWRIGHT_MODULE to an isolated playwright/index.mjs installation if needed.
+ * No API server, database, authenticated account, real testimonial or production write is used.
+ * Pin verified at https://registry.npmjs.org/playwright/1.58.2; Chromium setup follows
+ * https://playwright.dev/docs/ci. Screenshots are review evidence, not pixel-golden assertions.
+ */
+import assert from "node:assert/strict"
+import { spawn } from "node:child_process"
+import { createWriteStream } from "node:fs"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { dirname, resolve } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import { createHomepageFixture, FIXTURE_NOTICE } from "./fixtures/homepage/public-homepage.ts"
+
+const PLAYWRIGHT_VERSION = "1.58.2"
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const out = resolve(root, process.env.HOMEPAGE_ARTIFACT_DIR || "artifacts/homepage-presentation")
+const port = Number(process.env.HOMEPAGE_BROWSER_PORT || 4179)
+assert(Number.isInteger(port) && port > 1024 && port < 65536, "Use a valid unprivileged loopback port")
+const origin = `http://127.0.0.1:${port}`
+const viewports = [
+  { width: 1366, height: 900 }, { width: 1280, height: 720 },
+  { width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 320, height: 812 },
+]
+const result = { notice: FIXTURE_NOTICE, startedAt: new Date().toISOString(), commit: process.env.GITHUB_SHA || null, playwright: PLAYWRIGHT_VERSION, origin, cases: [], fatalErrors: [] }
+const sleep = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms))
+const message = error => error instanceof Error ? error.message : String(error)
+let browser
+let server
+let serverLog
+let watchdog
+
+// This mode validates synthetic data without starting a browser, server or network request.
+if (process.argv.includes("--validate-fixtures")) {
+  for (const options of [{}, { courseCount: 1, testimonialCount: 1 }, { testimonialCount: 0 }]) {
+    const fixture = createHomepageFixture(options)
+    assert(fixture.site.data.content.hero.line1)
+    assert.equal(fixture.degrees.data.length, 0)
+    assert(fixture.courses.data.every(course => course.slug.startsWith("browser-example-")))
+    assert(fixture.site.data.content.testimonials.entries.every(story => story.name.startsWith("Example learner")))
+  }
+  console.log("Synthetic homepage fixtures validate; no server, browser or API was used.")
+  process.exit(0)
+}
+
+async function writeReport() {
+  await mkdir(out, { recursive: true })
+  result.finishedAt = new Date().toISOString()
+  result.passed = !result.fatalErrors.length && result.cases.length === viewports.length * 3 && result.cases.every(item => item.checks.length > 0 && item.checks.every(check => check.passed))
+  await writeFile(resolve(out, "metrics.json"), JSON.stringify(result, null, 2) + "\n")
+  const lines = ["# Homepage presentation browser report", "", FIXTURE_NOTICE, "", `Playwright: ${PLAYWRIGHT_VERSION}. Origin: ${origin}.`, "", "Screenshots contain only the repository frontend and synthetic public fixtures.", "", "## Checks", ""]
+  for (const item of result.cases) {
+    lines.push(`### ${item.name}`, "")
+    for (const check of item.checks) lines.push(`- ${check.passed ? "PASS" : "FAIL"}: ${check.name}${check.error ? " — " + check.error.replace(/\n/g, " ") : ""}`)
+    lines.push("")
+  }
+  for (const error of result.fatalErrors) lines.push("- FATAL: " + error.replace(/\n/g, " "))
+  lines.push("", "The metrics file includes geometry, before/after hash positions, intercepted API requests and blocked external resources.", "")
+  await writeFile(resolve(out, "report.md"), lines.join("\n"))
+}
+
+async function startVite() {
+  serverLog = createWriteStream(resolve(out, "vite.log"))
+  server = spawn(process.execPath, [resolve(root, "node_modules/vite/bin/vite.js"), "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
+    cwd: root,
+    env: { ...process.env, VITE_API_BASE: "/api/v1", VITE_API_BASE_URL: "/api/v1", VITE_DEMO_MODE: "false", BROWSER: "none" },
+    stdio: ["ignore", "pipe", "pipe"],
+  })
+  let launchError
+  server.on("error", error => { launchError = error })
+  server.stdout.pipe(serverLog, { end: false })
+  server.stderr.pipe(serverLog, { end: false })
+  const deadline = Date.now() + 45_000
+  while (Date.now() < deadline) {
+    if (launchError) throw launchError
+    if (server.exitCode !== null) throw new Error(`Vite exited with ${server.exitCode}; inspect vite.log`)
+    try { if ((await fetch(origin, { signal: AbortSignal.timeout(1500) })).ok) return } catch { /* Wait for this local Vite process only. */ }
+    await sleep(250)
+  }
+  throw new Error("Vite did not become ready within 45 seconds")
+}
+
+function deferred() {
+  let release
+  const promise = new Promise(resolvePromise => { release = resolvePromise })
+  return { promise, release }
+}
+
+async function settle(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    const portrait = document.querySelector(".se-hero-photo img")
+    if (portrait instanceof HTMLImageElement) await portrait.decode().catch(() => {})
+    await new Promise(resolveFrame => requestAnimationFrame(() => requestAnimationFrame(resolveFrame)))
+  })
+}
+
+async function stableScroll(page) {
+  let previous = NaN
+  let stable = 0
+  for (let count = 0; count < 30; count++) {
+    const current = await page.evaluate(() => window.scrollY)
+    stable = Math.abs(current - previous) < .5 ? stable + 1 : 0
+    if (stable >= 3) return
+    previous = current
+    await page.waitForTimeout(80)
+  }
+}
+
+async function geometry(page) {
+  return page.evaluate(() => {
+    const box = selector => {
+      const element = document.querySelector(selector)
+      if (!element) return null
+      const rect = element.getBoundingClientRect()
+      const style = getComputedStyle(element)
+      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height,
+        contentLeft: rect.left + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth),
+        contentRight: rect.right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth) }
+    }
+    return {
+      viewport: { width: innerWidth, height: innerHeight, scrollY },
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+      nav: box(".skn"), navContent: box(".skn__bar"), hero: box("#hero"), heroContent: box(".se-hero-grid"),
+      heroCopy: box(".se-hero-copy"), heroPortrait: box(".se-portrait-stage"), footerContent: box(".skf__top"),
+      skyai: box("#skyai"), skyaiHeading: box("#skyai .se-heading h2"),
+      images: [...document.querySelectorAll("#hero img")].map(image => ({ source: image.getAttribute("src"), loaded: image.complete && image.naturalWidth > 0 })),
+    }
+  })
+}
+
+async function checkArrows(page, selector, controls, expectedNoOverflow = false) {
+  const track = page.locator(selector)
+  const metrics = await track.evaluate(element => ({ clientWidth: element.clientWidth, scrollWidth: element.scrollWidth }))
+  const overflow = metrics.scrollWidth > metrics.clientWidth + 2
+  const buttons = page.locator(controls)
+  await page.waitForFunction(({ selector, controls }) => {
+    const element = document.querySelector(selector)
+    if (!element) return false
+    const overflow = element.scrollWidth > element.clientWidth + 2
+    return document.querySelectorAll(controls).length === (overflow ? 2 : 0)
+  }, { selector, controls })
+  assert.equal(await buttons.count(), overflow ? 2 : 0, "Arrows must follow actual track overflow")
+  if (expectedNoOverflow) assert.equal(overflow, false, "One example card must fit without carousel arrows")
+  return { ...metrics, overflow, arrowCount: await buttons.count() }
+}
+
+async function scenario(viewport, name, fixture, callback, gate) {
+  const item = { name: `${viewport.width}x${viewport.height}-${name}`, viewport, checks: [], apiRequests: [], unexpectedApiRequests: [], blockedExternalResources: [], pageErrors: [] }
+  result.cases.push(item)
+  const context = await browser.newContext({ viewport, locale: "en-IN", timezoneId: "Asia/Kolkata", reducedMotion: "reduce", serviceWorkers: "block" })
+  const page = await context.newPage()
+  page.setDefaultTimeout(7000)
+  page.setDefaultNavigationTimeout(15000)
+  page.on("pageerror", error => item.pageErrors.push(message(error)))
+  await context.route("**/*", async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin !== origin) {
+      item.blockedExternalResources.push({ url: url.href, type: request.resourceType(), method: request.method() })
+      if (url.pathname.startsWith("/api/") || request.method() !== "GET") item.unexpectedApiRequests.push({ path: url.origin + url.pathname, method: request.method() })
+      await route.abort("blockedbyclient")
+      return
+    }
+    if (!url.pathname.startsWith("/api/")) return route.continue()
+    item.apiRequests.push({ path: url.pathname + url.search, method: request.method() })
+    const respond = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body), headers: { "Cache-Control": "no-store" } })
+    if (request.method() !== "GET") {
+      item.unexpectedApiRequests.push({ path: url.pathname, method: request.method() })
+      return respond({ error: "This read-only browser test blocks API mutations" }, 405)
+    }
+    if (url.pathname === "/api/v1/site-content") return respond(fixture.site)
+    if (url.pathname === "/api/v1/catalog/courses") return respond(fixture.courses)
+    if (url.pathname === "/api/v1/catalog/programs") return respond(fixture.programs)
+    if (url.pathname === "/api/v1/degrees") { if (gate) await gate.promise; return respond(fixture.degrees) }
+    if (url.pathname === "/api/v1/auth/me") return respond({ error: "Synthetic anonymous visitor" }, 401)
+    if (["/api/v1/auth/google/status", "/api/v1/reva/status"].includes(url.pathname)) return respond({ data: { available: false } })
+    item.unexpectedApiRequests.push({ path: url.pathname, method: request.method() })
+    return respond({ error: "No synthetic fixture exists for this API request" }, 404)
+  })
+  const step = async (label, operation) => {
+    try { const details = await operation(); item.checks.push({ name: label, passed: true, ...(details === undefined ? {} : { details }) }); return true }
+    catch (error) { item.checks.push({ name: label, passed: false, error: message(error) }); return false }
+  }
+  const screenshot = async label => { await page.screenshot({ path: resolve(out, `${item.name}-${label}.png`), fullPage: false, animations: "disabled" }) }
+  const load = async (hash = "", waitForDegrees = true) => {
+    await page.goto(origin + "/" + hash, { waitUntil: "domcontentloaded" })
+    await page.locator("#hero h1").waitFor({ state: "visible" })
+    await page.waitForFunction(({ courses, stories }) => document.querySelectorAll(".home-course-rail .sk-course-card").length === courses && document.querySelectorAll(".home-stories__card").length === stories, { courses: fixture.courses.data.length, stories: fixture.site.data.content.testimonials.entries.length })
+    if (waitForDegrees) await page.locator(".hp-degrees--loading").waitFor({ state: "detached" })
+    await settle(page)
+  }
+  try {
+    await callback({ page, item, step, screenshot, load })
+    await step("No uncaught page errors or unexpected API traffic", () => {
+      assert.deepEqual(item.pageErrors, [])
+      assert.deepEqual(item.unexpectedApiRequests, [])
+      assert(item.apiRequests.every(request => request.method === "GET"))
+    })
+  } catch (error) { item.checks.push({ name: "Scenario completed", passed: false, error: message(error) }) }
+  finally {
+    gate?.release()
+    try { item.finalGeometry = await geometry(page); await screenshot("last-state") } catch (error) { item.screenshotError = message(error) }
+    await context.close()
+    await writeReport()
+  }
+}
+
+async function runViewport(viewport) {
+  const fixture = createHomepageFixture()
+  await scenario(viewport, "homepage", fixture, async ({ page, item, step, screenshot, load }) => {
+    await load()
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }))
+    await stableScroll(page)
+    item.initialGeometry = await geometry(page)
+    await step("No horizontal document overflow; shared header, hero and footer edges", () => {
+      const g = item.initialGeometry
+      assert(g.scrollWidth <= g.clientWidth + 1, `Document ${g.scrollWidth}px exceeds viewport content ${g.clientWidth}px`)
+      const edges = [g.navContent, g.heroContent, g.footerContent]
+      assert(edges.every(Boolean), "Shared content containers must render")
+      for (const side of ["contentLeft", "contentRight"]) assert(Math.max(...edges.map(edge => edge[side])) - Math.min(...edges.map(edge => edge[side])) <= 3, `${side} must align within 3px: ${edges.map(edge => edge[side]).join(", ")}`)
+      assert(g.images.length > 0 && g.images.every(image => image.loaded), "Hero image must load from the repository")
+      if (viewport.width >= 961) {
+        assert(g.hero.top >= g.nav.bottom - 2, "Hero must begin below the fixed header")
+        assert(g.hero.bottom <= viewport.height + 2, `Default desktop hero ends at ${g.hero.bottom}px, below ${viewport.height}px viewport`)
+        assert(g.heroCopy.bottom <= viewport.height + 2 && g.heroPortrait.bottom <= viewport.height + 2, "Copy, logos and portrait must fit the first desktop screen")
+      }
+      return g
+    })
+    await screenshot("hero")
+    await page.screenshot({ path: resolve(out, `${item.name}-full-page.png`), fullPage: true, animations: "disabled" })
+    await step("Course and testimonial controls match overflow", async () => ({
+      courses: await checkArrows(page, ".home-course-rail__track", ".home-course-rail__controls button"),
+      stories: await checkArrows(page, ".home-stories__track", ".home-stories__controls button"),
+    }))
+    await step("Native image drag is prevented without disabling notes", async () => {
+      const check = await page.evaluate(() => {
+        const images = [document.querySelector(".se-hero-photo img"), document.querySelector(".skn__mark img")]
+        return images.map(image => {
+          if (!image) return { exists: false, prevented: false }
+          const event = new DragEvent("dragstart", { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() })
+          image.dispatchEvent(event)
+          return { exists: true, prevented: event.defaultPrevented, draggable: image.getAttribute("draggable") }
+        })
+      })
+      assert(check.every(image => image.exists && image.prevented), "The document guard must cancel image dragstart")
+      return { method: "Cancelable native DragEvent through the production document guard", images: check }
+    })
+    await step("Lab prepared output and literal starter files", async () => {
+      const lab = page.locator("#skylab")
+      await lab.locator(".home-labs__output").waitFor({ state: "visible" })
+      assert.equal(await lab.locator(".home-labs__code-screen").count(), 0)
+      await lab.getByRole("button", { name: "Starter code", exact: true }).click()
+      assert((await lab.locator("pre code").textContent()).length > 0)
+      await lab.getByRole("button", { name: "Output", exact: true }).click()
+      const planned = fixture.site.data.content.labCatalogue.entries.find(entry => entry.status === "planned")
+      await lab.getByRole("tab").filter({ hasText: planned.name }).click()
+      assert.match(await lab.locator(".home-labs__status").textContent(), /planned/i)
+      assert.equal(await lab.getByRole("link", { name: "Open this lab", exact: true }).count(), 0)
+    })
+    const ai = page.locator("#skyai")
+    const content = fixture.site.data.content
+    const clickTab = async key => { await ai.getByRole("tab", { name: content.aiFeatures[key].label, exact: true }).click(); await settle(page) }
+    for (const key of ["chat", "workspace", "insights", "prompts", "notes"]) await step(`SkyAI ${key} panel has its own purpose`, async () => {
+      await clickTab(key)
+      assert.equal(await ai.getByRole("tab", { name: content.aiFeatures[key].label, exact: true }).getAttribute("aria-selected"), "true")
+      assert.equal(await ai.locator(".sai-demo__purpose h3").textContent(), content.aiFeatures[key].title)
+      assert.equal(await ai.getByRole("tabpanel").count(), 1)
+      const width = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, available: document.documentElement.clientWidth }))
+      assert(width.actual <= width.available + 1, "Changing tabs must not create document overflow")
+      await ai.locator(".sai-demo__product").screenshot({ path: resolve(out, `${item.name}-skyai-${key}.png`), animations: "disabled" })
+    })
+    await step("SkyAI practice, checklist and notes survive an equivalent CMS refresh", async () => {
+      await clickTab("chat")
+      await ai.getByRole("button", { name: "Practise", exact: true }).click()
+      const correct = content.aiPreview.choices.find(choice => choice.correct)
+      await ai.getByRole("button", { name: correct.label, exact: true }).click()
+      assert.match(await ai.locator(".sai-demo__feedback").textContent(), /That's right/)
+      await clickTab("workspace")
+      await ai.getByRole("checkbox").first().check()
+      await clickTab("notes")
+      const note = "Example browser-test note: explain the problem before proposing a solution."
+      await ai.getByRole("textbox", { name: "Your example note" }).fill(note)
+      // Simulates a fresh equivalent public snapshot in memory; never calls a publish/write API.
+      await page.evaluate(snapshot => window.dispatchEvent(new CustomEvent("skylent:site-content-published", { detail: snapshot })), structuredClone(fixture.site.data))
+      await settle(page)
+      assert.equal(await ai.getByRole("textbox", { name: "Your example note" }).inputValue(), note)
+      await clickTab("workspace")
+      assert.equal(await ai.getByRole("checkbox").first().isChecked(), true)
+      await clickTab("chat")
+      assert.equal(await ai.getByRole("button", { name: correct.label, exact: true }).getAttribute("aria-pressed"), "true")
+      await clickTab("insights")
+      assert.equal(await ai.locator(".sai-demo__ring").count(), 0, "Anonymous examples must not invent a personal score")
+      await clickTab("prompts")
+      await ai.locator(".sai-demo__prompt-grid button").first().click()
+      const promptTarget = { explain: "chat", practice: "chat", summary: "chat", plan: "workspace", notes: "notes" }[content.aiPromptCards[0].action]
+      assert.equal(await ai.getByRole("tab", { name: content.aiFeatures[promptTarget].label, exact: true }).getAttribute("aria-selected"), "true")
+      await clickTab("chat")
+      const tab = ai.getByRole("tab", { name: content.aiFeatures.chat.label, exact: true })
+      await tab.focus(); await tab.press("End")
+      assert.equal(await ai.getByRole("tab", { name: content.aiFeatures.notes.label, exact: true }).getAttribute("aria-selected"), "true")
+      await ai.getByRole("tab", { name: content.aiFeatures.notes.label, exact: true }).press("Home")
+      assert.equal(await tab.getAttribute("aria-selected"), "true")
+      assert.equal(await ai.getByRole("link", { name: "Sign in to learn" }).getAttribute("href"), "/login")
+    })
+  })
+  await scenario(viewport, "single-card", createHomepageFixture({ courseCount: 1, testimonialCount: 1 }), async ({ page, step, screenshot, load }) => {
+    await load()
+    await step("Single course and story hide unnecessary arrows", async () => ({
+      courses: await checkArrows(page, ".home-course-rail__track", ".home-course-rail__controls button", true),
+      stories: await checkArrows(page, ".home-stories__track", ".home-stories__controls button", true),
+    }))
+    await page.locator(".home-stories").scrollIntoViewIfNeeded()
+    await screenshot("story-controls")
+  })
+  const gate = deferred()
+  await scenario(viewport, "delayed-empty-degrees-hash", createHomepageFixture(), async ({ page, item, step, screenshot, load }) => {
+    try {
+      await load("#skyai", false)
+      await page.locator(".hp-degrees--loading").waitFor({ state: "visible" })
+      await stableScroll(page)
+      item.anchorBeforeDegreeSettlement = await geometry(page)
+      await screenshot("before-degree-settlement")
+    } finally { gate.release() }
+    await page.locator(".hp-degrees--loading").waitFor({ state: "detached" })
+    await settle(page); await stableScroll(page)
+    item.anchorAfterDegreeSettlement = await geometry(page)
+    await screenshot("after-degree-settlement")
+    await step("Delayed empty degrees leave the SkyAI heading visible below the header", () => {
+      const g = item.anchorAfterDegreeSettlement
+      assert(g.skyaiHeading && g.nav)
+      assert(g.skyaiHeading.top >= g.nav.bottom + 3, `SkyAI heading top ${g.skyaiHeading.top}px is obscured by header bottom ${g.nav.bottom}px`)
+      assert(g.skyaiHeading.bottom <= viewport.height, "SkyAI heading must remain in the viewport after the empty degree section disappears")
+      assert(g.scrollWidth <= g.clientWidth + 1)
+      return { before: item.anchorBeforeDegreeSettlement, after: g }
+    })
+    await step("Unrelated focus refresh does not pull the visitor back to the hash", async () => {
+      await page.evaluate(() => window.scrollBy({ top: 160, behavior: "instant" }))
+      const before = await page.evaluate(() => window.scrollY)
+      const response = page.waitForResponse(reply => new URL(reply.url()).pathname === "/api/v1/degrees")
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")))
+      await response; await settle(page); await stableScroll(page)
+      const after = await page.evaluate(() => window.scrollY)
+      assert(Math.abs(before - after) < 3, `Focus refresh moved scroll from ${before}px to ${after}px`)
+      return { before, after }
+    })
+  }, gate)
+}
+
+try {
+  await mkdir(out, { recursive: true })
+  await writeReport()
+  const moduleUrl = process.env.HOMEPAGE_PLAYWRIGHT_MODULE ? pathToFileURL(resolve(process.env.HOMEPAGE_PLAYWRIGHT_MODULE)).href : import.meta.resolve("playwright")
+  const metadata = JSON.parse(await readFile(new URL("./package.json", moduleUrl), "utf8"))
+  assert.equal(metadata.version, PLAYWRIGHT_VERSION, "Use the same pinned Playwright version as the workflow")
+  const { chromium } = await import(moduleUrl)
+  await startVite()
+  browser = await chromium.launch({ headless: true })
+  await Promise.race([
+    (async () => { for (const viewport of viewports) await runViewport(viewport) })(),
+    new Promise((_, reject) => { watchdog = setTimeout(() => reject(new Error("Homepage browser verification exceeded its five-minute runtime limit")), 300_000) }),
+  ])
+} catch (error) { result.fatalErrors.push(message(error)); console.error(message(error)) }
+finally {
+  clearTimeout(watchdog)
+  if (browser) await browser.close().catch(() => {})
+  if (server && server.exitCode === null) {
+    server.kill("SIGTERM")
+    await Promise.race([new Promise(resolveExit => server.once("exit", resolveExit)), sleep(3000)])
+    if (server.exitCode === null) server.kill("SIGKILL")
+  }
+  serverLog?.end()
+  await writeReport()
+  process.exitCode = result.passed ? 0 : 1
+  console.log(`${result.passed ? "PASS" : "FAIL"}: homepage browser report saved to ${out}`)
+}

@@ -1,52 +1,24 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react"
-import { Link } from "react-router-dom"
 import { useSiteContent } from "@/hooks/useSiteContent"
-import type { SiteLabEntry } from "@/lib/site-content"
-import { Action, Icon, SectionTitle } from "./ApprovedEcosystem"
+import type { SiteLabEntry, SiteLabOutput } from "@/lib/site-content"
+import { Action, Icon } from "./ApprovedEcosystem"
 import "./HomeLabExplorer.css"
 
-type Example = { files: Array<{ name: string; code: string }>; output: string; caption: string }
-// Read-only starter examples. These previews never run user code or claim to be a live runtime.
-const examples: Record<SiteLabEntry["kind"], Example> = {
-  web: {
-    files: [
-      { name: "index.html", code: '<main class="card">\n  <span>My first project</span>\n  <h1>Make something useful.</h1>\n  <button id="hello">Say hello</button>\n</main>' },
-      { name: "styles.css", code: ".card {\n  padding: 32px;\n  border-radius: 18px;\n  background: #f2eaff;\n}\nbutton { background: #6c36dd; color: white; }" },
-      { name: "script.js", code: 'const button = document.querySelector("#hello");\n\nbutton.addEventListener("click", () => {\n  button.textContent = "Hello, builder!";\n});' },
-    ],
-    output: "Hello, builder!",
-    caption: "HTML, CSS and JavaScript come together in one example.",
-  },
-  sql: {
-    files: [{ name: "category_sales.sql", code: "SELECT category,\n       SUM(amount) AS revenue\nFROM orders\nWHERE status = 'completed'\nGROUP BY category\nORDER BY revenue DESC;" }],
-    output: "category       revenue\nElectronics      42000\nHome             18500\nBooks             7200",
-    caption: "Illustrative output from a small teaching dataset.",
-  },
-  python: {
-    files: [{ name: "quality_check.py", code: 'rows = [{"amount": 120}, {"amount": None},\n        {"amount": 80}]\n\nvalid = [r for r in rows if r["amount"] is not None]\ntotal = sum(r["amount"] for r in valid)\nprint(f"Valid rows: {len(valid)} | Total: {total}")' }],
-    output: "Valid rows: 2 | Total: 200",
-    caption: "A starter example of checking data before using it.",
-  },
-  ml: {
-    files: [{ name: "validation_notes.py", code: "# A useful model starts with careful evaluation.\n\nsteps = [\n    'Separate training and validation data',\n    'Check for target leakage',\n    'Compare against a simple baseline',\n    'Explain the errors, not just the score',\n]" }],
-    output: "Training data → Fit\nValidation data → Evaluate\nNew observations → Check assumptions",
-    caption: "A guided example of fitting and evaluating a model.",
-  },
-  c: {
-    files: [{ name: "main.c", code: '#include <stdio.h>\n\nint main(void) {\n    int values[] = {2, 4, 6};\n    int total = 0;\n    for (int i = 0; i < 3; i++) total += values[i];\n    printf("Total: %d\\n", total);\n    return 0;\n}' }],
-    output: "Total: 12",
-    caption: "Read-only starter example for the planned C workspace.",
-  },
-  cpp: {
-    files: [{ name: "main.cpp", code: '#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 4, 6};\n    int total = 0;\n    for (int value : values) total += value;\n    std::cout << "Total: " << total;\n}' }],
-    output: "Total: 12",
-    caption: "Read-only starter example for the planned C++ workspace.",
-  },
-  other: {
-    files: [{ name: "workspace", code: "Explore a problem.\nTry an approach.\nInspect the result.\nExplain what you learned." }],
-    output: "Your process becomes part of your project.",
-    caption: "Workspace introduction.",
-  },
+/** Literal, authored examples only: neither the output nor starter files execute code. */
+function LabOutput({ output, name }: { output: SiteLabOutput; name: string }) {
+  if (output.kind === "table") return <div className="home-labs__table-scroll" tabIndex={0} role="region" aria-label={name + " example table"}>
+    <table><caption className="se-sr">{name} · prepared output</caption><thead><tr>{output.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+      <tbody>{output.rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody>
+    </table>
+  </div>
+  if (output.kind === "steps") return <ol className="home-labs__result-steps">{output.items.map((item, index) => <li key={index}>
+    <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><div><h4>{item.title}</h4>{item.description && <p>{item.description}</p>}</div>
+  </li>)}</ol>
+  if (output.kind === "browser-card") return <div className="home-labs__browser-output">
+    {output.eyebrow && <span className="home-labs__browser-eyebrow">{output.eyebrow}</span>}<h4>{output.title}</h4><p>{output.body}</p>
+    {output.actionLabel && <span className="home-labs__sample-action">{output.actionLabel}<Icon name="check"/></span>}
+  </div>
+  return <p className="home-labs__text-output">{output.text}</p>
 }
 
 export function HomeLabExplorer() {
@@ -56,20 +28,21 @@ export function HomeLabExplorer() {
   const tabs = useRef<Array<HTMLButtonElement | null>>([])
   const id = useId()
   const [selection, setSelection] = useState("")
-  const [fileIndex, setFileIndex] = useState(0)
-  const [output, setOutput] = useState(false)
+  const [fileName, setFileName] = useState("")
+  const [view, setView] = useState<"output" | "code">("output")
   const selected = catalogue.entries.find(entry => entry.id === selection)
     ?? catalogue.entries.find(entry => entry.status === "available")
     ?? catalogue.entries[0]
   useEffect(() => {
-    setFileIndex(0)
-    setOutput(false)
+    setFileName("")
+    setView("output")
   }, [selected?.id, selected?.kind])
   if (!selected) return null
-  const example = examples[selected.kind]
-  const activeFileIndex = Math.min(fileIndex, example.files.length - 1)
-  const currentFile = example.files[activeFileIndex]
-  const choose = (entry: SiteLabEntry) => { setSelection(entry.id); setFileIndex(0); setOutput(false) }
+
+  const example = selected.example
+  const currentFile = example.files.find(file => file.name === fileName) ?? example.files[0]
+  const showingCode = view === "code" && Boolean(currentFile)
+  const choose = (entry: SiteLabEntry) => { setSelection(entry.id); setFileName(""); setView("output") }
   const keyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const last = catalogue.entries.length - 1
     const next = event.key === "ArrowRight" ? (index + 1) % (last + 1)
@@ -78,22 +51,21 @@ export function HomeLabExplorer() {
     if (next < 0) return
     event.preventDefault()
     choose(catalogue.entries[next])
-    tabs.current[next]?.focus()
+    tabs.current[next]?.focus({ preventScroll: true })
+    tabs.current[next]?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" })
   }
-  return <section className="se-section home-labs" id="skylab">
+  return <section className="se-section home-labs" id="skylab" aria-labelledby={id + "-heading"}>
     <div className="se-wrap">
-      <SectionTitle eyebrow={section.eyebrow} title={section.title} description={section.description}
-        action={<Action to="/labs" outline>Explore labs</Action>}/>
+      <header className="se-heading">
+        <div><p className="se-eyebrow">{section.eyebrow}</p><h2 id={id + "-heading"}>{section.title}</h2><p>{section.description}</p></div>
+        <Action to="/labs" outline>Explore all labs</Action>
+      </header>
       <div className="home-labs__surface">
-        <header className="home-labs__bar">
-          <strong><Icon name="lab"/> SkyLab <span>From practice to projects</span></strong>
-          <span className="home-labs__preview-label">Interactive walkthrough</span>
-        </header>
         <div className="home-labs__chooser">
           <p>{catalogue.label}</p>
-          <div className="home-labs__tabs" role="tablist" aria-label={catalogue.label}>
+          <div className="home-labs__tabs" role="tablist" aria-label={catalogue.label} aria-orientation="horizontal">
             {catalogue.entries.map((entry, index) => <button type="button" role="tab"
-              id={id+"-tab-"+entry.id} aria-controls={id+"-panel"} aria-selected={selected.id === entry.id}
+              id={id + "-tab-" + entry.id} aria-controls={id + "-panel"} aria-selected={selected.id === entry.id}
               tabIndex={selected.id === entry.id ? 0 : -1} key={entry.id}
               ref={element => { tabs.current[index] = element }} onClick={() => choose(entry)}
               onKeyDown={event => keyDown(event, index)}>
@@ -101,35 +73,36 @@ export function HomeLabExplorer() {
             </button>)}
           </div>
         </div>
-        <div className="home-labs__workspace" role="tabpanel" id={id+"-panel"} aria-labelledby={id+"-tab-"+selected.id} tabIndex={0}>
+        <div className="home-labs__workspace" role="tabpanel" id={id + "-panel"} aria-labelledby={id + "-tab-" + selected.id} tabIndex={0}>
           <div className="home-labs__intro">
-            <span className={"home-labs__status "+(selected.status === "available" ? "is-available" : "")}>
-              <i aria-hidden="true"/>{selected.status === "available" ? "Available practice lab" : "Planned workspace"}
+            <span className={"home-labs__status " + (selected.status === "available" ? "is-available" : "")}>
+              <i aria-hidden="true"/>{selected.status === "available" ? "Practice lab available" : "Workspace planned"}
             </span>
-            <h3>{selected.name}</h3><p>{selected.description}</p>
+            <h3>{example.title}</h3><p className="home-labs__task">{example.task}</p>
             <ul className="home-labs__tags" aria-label="Topics">{selected.technologies.map(technology => <li key={technology}>{technology}</li>)}</ul>
-            <div className="home-labs__workflow" aria-label="Learning workflow">
-              <span><Icon name="book"/>Understand</span><Icon name="arrow"/><span><Icon name="lab"/>Practise</span><Icon name="arrow"/><span><Icon name="layers"/>Build</span>
-            </div>
+            <p className="home-labs__description">{selected.description}</p>
             {selected.status === "available" && selected.href
               ? <Action to={selected.href}>Open this lab</Action>
-              : <p className="home-labs__planned">This workspace is on the roadmap. Explore the starter example while it takes shape.</p>}
-            <Link className="home-labs__project-link" to="/os">See how a project comes together <Icon name="arrow"/></Link>
+              : <p className="home-labs__planned">Explore this example while the workspace is being prepared.</p>}
           </div>
-          <div className="home-labs__editor">
-            <div className="home-labs__editor-head"><span className="home-labs__dots" aria-hidden="true"><i/><i/><i/></span><span>Starter example</span><span className="home-labs__read-only">Read only</span></div>
-            <div className="home-labs__files" role="group" aria-label="Example files">
-              {example.files.map((file, index) => <button key={file.name} type="button" aria-pressed={!output && index === activeFileIndex} onClick={() => {setFileIndex(index);setOutput(false)}}>{file.name}</button>)}
-              <button type="button" className="home-labs__output-toggle" aria-pressed={output} onClick={() => setOutput(true)}>Example output <Icon name="play"/></button>
+          <div className="home-labs__example">
+            <div className="home-labs__example-head">
+              <span><Icon name="lab"/>Prepared example</span>
+              {example.files.length > 0 && <div className="home-labs__view-switch" role="group" aria-label="View the example">
+                <button type="button" aria-pressed={!showingCode} onClick={() => setView("output")}>Output</button>
+                <button type="button" aria-pressed={showingCode} onClick={() => setView("code")}>Starter code</button>
+              </div>}
             </div>
-            <div className="home-labs__screen" aria-live="polite">
-              {output && selected.kind === "web" ? <div className="home-labs__web-preview"><span>My first project</span><h4>Make something useful.</h4><p>{example.output}</p><span className="home-labs__web-note">Example button state after a click</span></div>
-                : <pre aria-label={output ? "Illustrative output" : currentFile.name}><code>{output ? example.output : currentFile.code}</code></pre>}
-            </div>
-            <p className="home-labs__caption">{output ? example.caption : "Explore the code, then switch to its illustrative output. This walkthrough does not execute code."}</p>
+            {showingCode && currentFile ? <>
+              <div className="home-labs__files" role="group" aria-label="Starter files">
+                {example.files.length === 1 ? <span>{currentFile.name}</span> : example.files.map(file => <button key={file.name} type="button" aria-pressed={file.name === currentFile.name} onClick={() => setFileName(file.name)}>{file.name}</button>)}
+              </div>
+              <div className="home-labs__code-screen"><pre tabIndex={0} aria-label={currentFile.name + " read-only source"}><code>{currentFile.code}</code></pre></div>
+            </> : <div className="home-labs__output" aria-live="polite"><LabOutput output={example.output} name={selected.name}/></div>}
+            <p className="home-labs__caption">{example.caption}</p>
           </div>
         </div>
-        {catalogue.description && <p className="home-labs__footer">{catalogue.description}</p>}
+        <footer className="home-labs__footer"><span>This walkthrough displays prepared results; it does not run code.</span>{catalogue.description && <span>{catalogue.description}</span>}</footer>
       </div>
     </div>
   </section>

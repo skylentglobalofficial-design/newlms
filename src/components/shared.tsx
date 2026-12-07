@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext'
 import { HeaderWalletAndNotifications } from './learner/HeaderWalletAndNotifications'
 import { HomepageAnnouncement } from './HomepageAnnouncement'
 import { useSiteContent } from '../hooks/useSiteContent'
+import { HomepageLinksContext, useHomepageSectionAvailability } from '../context/HomepageLinksContext'
+import { resolveHomepageHref, resolveHomepageLinks, type HomepageSectionAvailability } from '../lib/homepage-links'
 import { catalogueCardRows } from './programme/catalogue-presentation'
 import {
   courseEnrollmentMessage,
@@ -567,6 +569,7 @@ function groupedHints(hints: SearchEntry[]): [string, SearchEntry[]][] {
 /** Nav availability marks use the shared truth chips, so the header stays inside the frozen palette. */
 export function Nav() {
   const { content } = useSiteContent()
+  const homeAvailability = useHomepageSectionAvailability()
   const [catalogueSearch, setCatalogueSearch] = useState<SearchEntry[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
@@ -605,7 +608,7 @@ export function Nav() {
     }
   }, [])
 
-  const navGroups: readonly PublicNavGroup[] = content.navigation.map(item => ({
+  const navGroups: readonly PublicNavGroup[] = resolveHomepageLinks(content.navigation, content, homeAvailability).map(item => ({
     label: item.label, to: item.href, tagline: item.label,
     match: item.href === '/courses' ? ['/courses', '/course', '/programmes', '/programs']
       : item.href.startsWith('/') && !item.href.includes('#') ? [item.href.split('?')[0]] : [],
@@ -621,7 +624,10 @@ export function Nav() {
     })
     return () => { active = false }
   }, [searchOpen, menuOpen])
-  const searchIndex = [...catalogueSearch, ...SEARCH_INDEX]
+  const searchIndex = [...catalogueSearch, ...SEARCH_INDEX].flatMap(item => {
+    const to = resolveHomepageHref(item.to, content, homeAvailability)
+    return to ? [{ ...item, to }] : []
+  })
 
   // Primary action: sign up when signed out, back to learning when signed in. Find My Path is no
   // longer a header destination; path discovery happens inside Skylent AI.
@@ -973,6 +979,8 @@ export function Nav() {
 
 export function Footer() {
   const { content } = useSiteContent()
+  const homeAvailability = useHomepageSectionAvailability()
+  const columns = content.footer.columns.map(column => ({ ...column, links: resolveHomepageLinks(column.links, content, homeAvailability) })).filter(column => column.links.length)
   return (
     <footer className="skylent-site-footer skf">
       <div className="skf__top">
@@ -987,7 +995,7 @@ export function Footer() {
           </p>
         </div>
         <nav aria-label="Footer" className="skf__nav">
-          {content.footer.columns.map((column) => (
+          {columns.map((column) => (
             <div key={column.title} className="skf__col">
               <h2 className="skf__title">{column.title}</h2>
               <ul className="skf__links">
@@ -1020,13 +1028,19 @@ export function PageShell({
   children,
   aurora,
   auroraTheme,
+  homeAvailability,
+  anchorReady = true,
 }: {
   children: React.ReactNode
   aurora?: boolean
   auroraTheme?: AuroraThemeId
+  homeAvailability?: HomepageSectionAvailability
+  anchorReady?: boolean
 }) {
   const location = useLocation()
+  const { content } = useSiteContent()
   const autoTheme = useAuroraTheme()
+  const scrolledLocation = useRef<string | null>(null)
   const theme = auroraTheme ?? autoTheme
   const showAurora = aurora ?? false
 
@@ -1039,26 +1053,35 @@ export function PageShell({
   }, [])
 
   useEffect(() => {
+    // A resolving catalogue can remove a skeleton above the destination. Wait
+    // for the initial home layout instead of scrolling to a transient position.
+    if (!anchorReady) return
+    const scrollKey = location.key + location.pathname + location.hash
+    if (scrolledLocation.current === scrollKey) return
     if (location.hash) {
-      const id = location.hash.replace('#', '')
-      requestAnimationFrame(() => {
+      const rawId = location.hash.replace('#', '')
+      const id = rawId === 'courses' ? 'programmes' : rawId === 'testimonials' ? 'learner-stories' : rawId
+      const frame = requestAnimationFrame(() => {
+        scrolledLocation.current = scrollKey
         const el = document.getElementById(id)
         if (el) {
           const headerHeight = document.querySelector<HTMLElement>('.skylent-public-canvas .skn')?.getBoundingClientRect().height ?? T.navH
           const y = el.getBoundingClientRect().top + window.scrollY - (headerHeight + 8)
-          window.scrollTo({ top: y, behavior: 'smooth' })
+          window.scrollTo({ top: y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
         } else {
           // The section is missing or not rendered yet: start at the top, not at the previous page's scroll position.
           window.scrollTo(0, 0)
         }
       })
+      return () => cancelAnimationFrame(frame)
     } else {
+      scrolledLocation.current = scrollKey
       window.scrollTo(0, 0)
     }
-  }, [location.pathname, location.hash])
+  }, [location.pathname, location.hash, location.key, anchorReady])
 
   return (
-    <PublicCanvas themeId={theme} aurora={showAurora}>
+    <HomepageLinksContext.Provider value={{ content, available: homeAvailability ?? {} }}><PublicCanvas themeId={theme} aurora={showAurora}>
       <Nav />
       {/* Clearance follows the full header, including an active announcement. */}
       <div className="sk-shell-locator" aria-hidden="true" />
@@ -1066,7 +1089,7 @@ export function PageShell({
       <Footer />
       {/* Site-wide Skylent AI: POST /api/v1/reva/chat (legacy internal route name). */}
       {(location.pathname === "/" || /^\/(?:courses|programmes|programs)(?:\/|$)/.test(location.pathname)) && <SiteAssistant />}
-    </PublicCanvas>
+    </PublicCanvas></HomepageLinksContext.Provider>
   )
 }
 

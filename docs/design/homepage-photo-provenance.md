@@ -1,17 +1,25 @@
-# Homepage learner portrait
+# Homepage stock photograph
 
-The homepage uses original AI-generated illustrative artwork created for Skylent on 7 December 2026 with ChatGPT image generation.
+The default homepage now uses a real stock photograph by **William Fortunato**, replacing the generated purple-sweater portrait. This is illustrative hero imagery, not an enrolled Skylent learner or an endorsement.
 
-## Creative brief
+## Source and licence checked 7 December 2026
 
-A beautiful adult Indian woman, approximately 24 years old, with a natural smile and dark wavy hair, wearing a deep-violet sweater and holding an unbranded silver laptop. Her head and gaze turn toward screen-left, facing the desktop headline. The original image has a transparent background; CSS supplies the violet shape and the two floating feature cards remain separate links.
+- Source: https://www.pexels.com/photo/indian-female-student-near-laptop-and-notebook-at-table-6392977/
+- Photographer: William Fortunato.
+- The source title identifies an Indian female student; no nationality is inferred from appearance.
+- The source records Sony ILCE-7M3 camera metadata, photograph date 20 December 2020 and publication 4 January 2021.
+- Licence: https://www.pexels.com/license/
+- Pexels permits website and marketing use without mandatory attribution and prohibits implying personal endorsement. This is licensed stock, not a public-domain claim.
+- Original download: https://images.pexels.com/photos/6392977/pexels-photo-6392977.jpeg?cs=srgb&dl=pexels-william-fortunato-6392977.jpg&fm=jpg
 
-## Delivered asset
+## Asset and presentation
 
-- Path: `public/images/skylent-learner-portrait-v2.webp`.
-- Intrinsic dimensions: 1024 × 1536 pixels.
-- Original: transparent RGBA PNG generated for this change.
-- Delivery: WebP encoding with alpha preserved. The delivered asset is served locally; no external image request is needed.
-- Framing: CSS displays the head, arms and laptop and clips the lower-body portion inside the hero shape.
+- Asset: `public/images/skylent-learner-stock.jpg`, 4000 × 6000 pixels, approximately 1.43 MB.
+- SHA-256: `b2640a333d95392e01527d12503b07173206cfbfd9d7928a75beb9510791e423`.
+- The delivered JPEG is the source download. No face generation, retouching or background removal was applied.
+- CSS crops the picture inside an organic frame. The lavender shape and interactive feature cards remain separate elements.
+- Admin can select a full photograph or transparent portrait and adjust vertical focus from 0 to 100 percent. Older publications without these fields retain their prior cutout framing.
+- The image is served locally with high fetch priority and non-draggable presentation. The existing global native-drag guard remains in place.
+- The earlier generated file remains available for existing authored publications; the rejected floral-dress photograph is not restored.
 
-This is illustrative brand artwork, not a photograph of an enrolled learner or a testimonial. The previous Ravi Roshan / Pexels credit does not apply to this new asset and has been removed from the homepage.
+This is a seated study portrait, so its pose differs from the reference's standing model. A future commissioned shoot can replace it through Website Content. A smaller approved delivery derivative can improve image loading without changing the person.

@@ -23,6 +23,7 @@
 .hp-degree-skeleton i{display:block;background:#eee8f5;border-radius:4px;height:13px;width:78%}
 .hp-degree-skeleton i:first-child{height:20px;width:90%}
 .hp-degree-skeleton i:last-child{width:52%}
-@media(max-width:960px){.hp-degree-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hp-degree-grid>*:nth-child(3){display:none}.hp-degrees .se-heading{align-items:start}.hp-degree-actions{align-items:flex-start}}
-@media(max-width:640px){.hp-degree-grid{grid-template-columns:minmax(0,1fr)}.hp-degree-grid>*:nth-child(3){display:flex}.hp-degree-actions{width:100%;gap:13px}.hp-degree-body{padding:20px}.hp-degree-art{aspect-ratio:2.5}}
+@media(max-width:960px){.hp-degree-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hp-degrees .se-heading{align-items:start}.hp-degree-actions{align-items:flex-start}}
+@media(min-width:641px) and (max-width:960px){.hp-degree-grid>*:nth-child(3){display:none}}
+@media(max-width:640px){.hp-degree-grid{grid-template-columns:minmax(0,1fr)}.hp-degree-actions{width:100%;gap:13px}.hp-degree-body{padding:20px}.hp-degree-art{aspect-ratio:2.5}}
 @media(prefers-reduced-motion:reduce){.hp-degree-card{transition:none}}

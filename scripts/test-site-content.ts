@@ -6,8 +6,8 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import {
-  DEFAULT_SITE_CONTENT, PUBLIC_SITE_CONTENT_KEY, SiteContentConflictError,
-  defaultSiteContentSnapshot, isSafeSiteContentUrl, publicSiteContentSnapshot, readSiteContent, siteContentSchema, writeSiteContent,
+  DEFAULT_LAB_EXAMPLES, DEFAULT_SITE_CONTENT, PUBLIC_SITE_CONTENT_KEY, SiteContentConflictError,
+  createDefaultLabExample, defaultSiteContentSnapshot, isSafeSiteContentUrl, publicSiteContentSnapshot, readSiteContent, siteContentLinkWarnings, siteContentSchema, writeSiteContent,
   type SiteContentDatabase,
 } from "../server/src/lib/public-site-content.ts"
 
@@ -27,12 +27,16 @@ assert(!DEFAULT_SITE_CONTENT.footer.columns.some((column) => column.links.some((
 
 // A pre-extension publication hydrates new fields without replacing deliberately authored content.
 const legacy = clone(DEFAULT_SITE_CONTENT) as Record<string, any>
-for (const key of ["platformOverview", "labCatalogue", "aiFeatures", "testimonials"]) delete legacy[key]
+for (const key of ["platformOverview", "labCatalogue", "aiFeatures", "aiPromptCards", "cataloguePresentation", "testimonials"]) delete legacy[key]
 legacy.hero.line1 = "Our published headline"
+delete legacy.hero.imageTreatment
+delete legacy.hero.imagePosition
 legacy.sections.skylab.description = "An intentionally customised description."
 legacy.labPreview.title = "Our own project sample"
 const hydrated = siteContentSchema.parse(legacy)
 assert.equal(hydrated.hero.line1, legacy.hero.line1)
+assert.equal(hydrated.hero.imageTreatment, "cutout", "Existing transparent portraits retain their framing")
+assert.equal(hydrated.hero.imagePosition, 50)
 assert.equal(hydrated.sections.skylab.description, legacy.sections.skylab.description)
 assert.equal(hydrated.labPreview.title, legacy.labPreview.title)
 assert.deepEqual(hydrated.labCatalogue, DEFAULT_SITE_CONTENT.labCatalogue)
@@ -43,6 +47,105 @@ assert.equal(DEFAULT_SITE_CONTENT.labCatalogue.entries[0].name, "Web development
 const emptyCollections = clone(DEFAULT_SITE_CONTENT)
 emptyCollections.labCatalogue.entries = []
 assert.deepEqual(siteContentSchema.parse(emptyCollections).labCatalogue.entries, [], "An intentionally cleared catalogue must stay empty")
+
+// PR253 content has catalogue/AI metadata but no per-workspace examples or tab labels.
+const previousPublication = clone(DEFAULT_SITE_CONTENT) as Record<string, any>
+delete previousPublication.aiPromptCards
+delete previousPublication.cataloguePresentation
+previousPublication.labCatalogue.entries.forEach((entry: any) => { delete entry.example })
+Object.values(previousPublication.aiFeatures).forEach((feature: any) => { delete feature.label; delete feature.hint })
+previousPublication.labCatalogue.entries[1].name = "Our edited SQL workspace"
+previousPublication.labCatalogue.entries[1].description = "An authored workspace description."
+previousPublication.aiFeatures.chat.title = "Our authored teaching heading"
+previousPublication.aiPreview.concept = "Our existing lesson must not be silently replaced."
+const hydratedPrevious = siteContentSchema.parse(previousPublication)
+assert.equal(hydratedPrevious.labCatalogue.entries[1].name, "Our edited SQL workspace")
+assert.equal(hydratedPrevious.labCatalogue.entries[1].description, "An authored workspace description.")
+assert.deepEqual(hydratedPrevious.labCatalogue.entries[1].example, DEFAULT_LAB_EXAMPLES.sql)
+assert.deepEqual(hydratedPrevious.labCatalogue.entries[0].example, DEFAULT_LAB_EXAMPLES.web)
+assert.equal(hydratedPrevious.aiFeatures.chat.title, "Our authored teaching heading")
+assert.equal(hydratedPrevious.aiFeatures.chat.label, "Chat")
+assert.equal(hydratedPrevious.aiPreview.concept, previousPublication.aiPreview.concept)
+assert.deepEqual(hydratedPrevious.cataloguePresentation.featuredKeys, [])
+assert.deepEqual(hydratedPrevious.aiPromptCards, DEFAULT_SITE_CONTENT.aiPromptCards)
+hydratedPrevious.labCatalogue.entries[1].example.files[0].code = "Local draft edit"
+assert.notEqual(DEFAULT_LAB_EXAMPLES.sql.files[0].code, "Local draft edit", "Hydrated examples must not share mutable defaults")
+
+const authoredExample = clone(DEFAULT_SITE_CONTENT)
+authoredExample.labCatalogue.entries[1].example = {
+  title: "Review an authored example", task: "Inspect the literal code without executing it.",
+  files: [{ name: "demo.html", code: '  <script>window.__cmsExecution = true</script>\n<div title="a > b">Hello</div>\n' }],
+  output: { kind: "text", text: '<img src=x onerror="alert(1)"> is text, not a live element.' }, caption: "Prepared text output.",
+}
+authoredExample.aiFeatures.chat.label = "Ask and understand"
+authoredExample.aiFeatures.chat.hint = "A custom purpose"
+assert.deepEqual(siteContentSchema.parse(authoredExample), authoredExample, "Code punctuation, whitespace and authored labels must round-trip unchanged")
+const noFiles = clone(authoredExample)
+noFiles.labCatalogue.entries[1].example = createDefaultLabExample("other")
+assert(siteContentSchema.safeParse(noFiles).success, "A structured non-code project brief does not need a fake source file")
+for (const kind of ["web", "sql", "python", "ml", "c", "cpp", "other"] as const) {
+  const content = clone(DEFAULT_SITE_CONTENT)
+  content.labCatalogue.entries[0].example = createDefaultLabExample(kind)
+  assert(siteContentSchema.safeParse(content).success, `Prepared ${kind} output must validate`)
+}
+const unevenTable = clone(DEFAULT_SITE_CONTENT)
+unevenTable.labCatalogue.entries[1].example.output = { kind: "table", columns: ["Category", "Total"], rows: [["Books"]] }
+assert(!siteContentSchema.safeParse(unevenTable).success, "A results table cannot publish misaligned cells")
+const duplicateColumns = clone(DEFAULT_SITE_CONTENT)
+duplicateColumns.labCatalogue.entries[1].example.output = { kind: "table", columns: ["Total", "Total"], rows: [["1", "2"]] }
+assert(!siteContentSchema.safeParse(duplicateColumns).success)
+const duplicateFiles = clone(authoredExample)
+duplicateFiles.labCatalogue.entries[1].example.files.push(clone(duplicateFiles.labCatalogue.entries[1].example.files[0]))
+assert(!siteContentSchema.safeParse(duplicateFiles).success)
+const oversizedFile = clone(authoredExample)
+oversizedFile.labCatalogue.entries[1].example.files[0].code = "x".repeat(8001)
+assert(!siteContentSchema.safeParse(oversizedFile).success)
+const controlCode = clone(authoredExample)
+controlCode.labCatalogue.entries[1].example.files[0].code = "print(1)\u0000"
+assert(!siteContentSchema.safeParse(controlCode).success)
+const unsafeOutput = clone(authoredExample) as Record<string, any>
+unsafeOutput.labCatalogue.entries[1].example.output = { kind: "browser-card", title: "Result", eyebrow: "", body: "Example", actionLabel: "Go", srcDoc: "<script>alert(1)</script>" }
+assert(!siteContentSchema.safeParse(unsafeOutput).success, "Output is a bounded presentation shape, never arbitrary HTML attributes")
+const oversizedCatalogue = clone(DEFAULT_SITE_CONTENT)
+oversizedCatalogue.labCatalogue.entries = Array.from({ length: 24 }, (_, index) => ({
+  ...clone(DEFAULT_SITE_CONTENT.labCatalogue.entries[1]), id: `large-${index}`,
+  example: { ...createDefaultLabExample("sql"), files: Array.from({ length: 6 }, (_, file) => ({ name: `file-${file}.txt`, code: "x".repeat(1800) })) },
+}))
+assert(!siteContentSchema.safeParse(oversizedCatalogue).success, "Bound the total homepage sample payload without truncating authored source")
+const orderedCatalogue = clone(DEFAULT_SITE_CONTENT)
+orderedCatalogue.cataloguePresentation.featuredKeys = ["course:sql-foundations", "program:business-basics"]
+assert(siteContentSchema.safeParse(orderedCatalogue).success)
+orderedCatalogue.cataloguePresentation.featuredKeys.push("course:sql-foundations")
+assert(!siteContentSchema.safeParse(orderedCatalogue).success, "A catalogue record cannot be featured twice")
+orderedCatalogue.cataloguePresentation.featuredKeys = ["javascript:alert(1)"]
+assert(!siteContentSchema.safeParse(orderedCatalogue).success)
+const invalidPrompt = clone(DEFAULT_SITE_CONTENT) as Record<string, any>
+invalidPrompt.aiPromptCards[0].action = "javascript:alert(1)"
+assert(!siteContentSchema.safeParse(invalidPrompt).success, "Prompt actions are an enum, not executable instructions or destinations")
+const emptyPrompts = clone(DEFAULT_SITE_CONTENT); emptyPrompts.aiPromptCards = []
+assert.deepEqual(siteContentSchema.parse(emptyPrompts).aiPromptCards, [], "Intentionally removed prompt cards must not reappear")
+
+assert.deepEqual(siteContentLinkWarnings(DEFAULT_SITE_CONTENT), [])
+const hiddenLinks = clone(DEFAULT_SITE_CONTENT)
+hiddenLinks.sections.skyai.visible = false
+hiddenLinks.navigation = hiddenLinks.navigation.slice(0, 4)
+hiddenLinks.navigation.push({ id: "unknown-anchor", label: "Unknown section", href: "/?public=1#missing-section" })
+hiddenLinks.navigation.push({ id: "course-alias", label: "Course alias", href: "#courses" })
+hiddenLinks.navigation.push({ id: "another-page", label: "Lesson section", href: "/courses#curriculum" })
+hiddenLinks.navigation.push({ id: "stories", label: "Stories", href: "#testimonials" })
+assert(siteContentSchema.safeParse(hiddenLinks).success, "Link guidance must not reject a previously published hidden section")
+const warnings = siteContentLinkWarnings(hiddenLinks)
+assert(warnings.some((warning) => warning.includes("skyai section is hidden")))
+assert(warnings.some((warning) => warning.includes("#missing-section")))
+assert(warnings.some((warning) => warning.includes("no learner story is published")))
+assert(!warnings.some((warning) => warning.includes("Course alias") || warning.includes("Lesson section")), "Known homepage aliases and other-page anchors are not falsely flagged")
+const storyAlias = clone(DEFAULT_SITE_CONTENT)
+storyAlias.navigation = [{ id: "stories", label: "Stories", href: "/#learner-stories" }]
+assert.deepEqual(siteContentLinkWarnings(storyAlias), ["Navigation: Stories: no learner story is published, so the testimonial section is hidden."], "The rendered learner-stories ID is a recognised alias with the same publication guidance")
+const logoLink = clone(DEFAULT_SITE_CONTENT)
+logoLink.sections.skyai.visible = false
+logoLink.companyLogos.entries = [{ id: "test-logo", name: "Test company", src: "/test-logo.svg", href: "/#skyai" }]
+assert(siteContentLinkWarnings(logoLink).includes("Company logo: Test company: the skyai section is hidden. Review this link before publishing."), "Logo destinations receive the same homepage anchor guidance")
 
 const noDestination = clone(DEFAULT_SITE_CONTENT)
 delete noDestination.labCatalogue.entries.find((entry) => entry.status === "available")!.href
@@ -107,6 +210,7 @@ const noChoices = clone(DEFAULT_SITE_CONTENT); noChoices.aiPreview.choices = []
 assert(!siteContentSchema.safeParse(noChoices).success)
 const richText = clone(DEFAULT_SITE_CONTENT); richText.hero.description = 'Learn "SQL", build projects — नई शुरुआत 🎓'
 richText.testimonials.entries = drafts.testimonials.entries
+richText.labCatalogue.entries[1].example = clone(authoredExample.labCatalogue.entries[1].example)
 assert.equal(siteContentSchema.parse(JSON.parse(JSON.stringify(richText))).hero.description, richText.hero.description)
 
 type Row = { value: string; updatedAt: Date }
@@ -149,6 +253,7 @@ assert.equal((await readSiteContent(database)).source, "default")
 const first = await writeSiteContent(database, richText, null)
 assert.equal(first.source, "published")
 assert.equal(first.content.hero.description, richText.hero.description)
+assert.deepEqual(first.content.labCatalogue.entries[1].example, richText.labCatalogue.entries[1].example, "Literal sample source survives the real storage serialization path")
 assert.equal(first.updatedAt, "2026-12-07T15:00:01.000Z")
 assert.deepEqual(await readSiteContent(database), first)
 await assert.rejects(writeSiteContent(database, DEFAULT_SITE_CONTENT, null), SiteContentConflictError)

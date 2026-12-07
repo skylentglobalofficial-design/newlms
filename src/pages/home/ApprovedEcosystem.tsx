@@ -4,6 +4,8 @@ import { rupees } from "@/components/programme/programme-content"
 import { degreePath, deliveryModeLabel, type Degree } from "@/lib/degrees"
 import type { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
 import { useSiteContent } from "@/hooks/useSiteContent"
+import { useHomepageLinkResolver, useHomepageSectionAvailability } from "@/context/HomepageLinksContext"
+import { resolveHomepageLinks } from "@/lib/homepage-links"
 import "./ApprovedEcosystem.css"
 
 type IconName = "arrow" | "play" | "check" | "lab" | "ai" | "book" | "target" | "chart" | "calendar" | "note" | "people" | "layers" | "degree"
@@ -26,14 +28,20 @@ export function SectionTitle({eyebrow,title,description,action}: {eyebrow:string
   return <header className="se-heading"><div><p className="se-eyebrow">{eyebrow}</p><h2>{title}</h2><p>{description}</p></div>{action}</header>
 }
 export function Action({to,children,outline=false}: {to:string;children:ReactNode;outline?:boolean}) {
-  return <Link className={"se-btn "+(outline?"se-outline":"se-primary")} to={to}>{children}<Icon name="arrow"/></Link>
+  const resolve = useHomepageLinkResolver()
+  const href = resolve(to)
+  return href ? <Link className={"se-btn "+(outline?"se-outline":"se-primary")} to={href}>{children}<Icon name="arrow"/></Link> : null
 }
 export function ApprovedHero(){
   const dialog=useRef<HTMLDialogElement>(null)
   const location=useLocation()
   const publicPreview=new URLSearchParams(location.search).get("public")==="1"
   const { content } = useSiteContent()
+  const availability = useHomepageSectionAvailability()
+  const resolveLink = useHomepageLinkResolver()
   const { hero, companyLogos } = content
+  const featureCards = resolveHomepageLinks(hero.featureCards, content, availability)
+  const overviewSteps = resolveHomepageLinks(content.platformOverview.steps, content, availability)
   return <section className="se-hero" id="hero" aria-labelledby="se-title">
     <div className="se-wrap se-hero-grid">
       <div className="se-hero-copy">
@@ -49,24 +57,27 @@ export function ApprovedHero(){
         </div>
         <div className="se-company-logos" role="group" aria-label={companyLogos.label || "Company logos"} data-clear-launcher>
           <p className="se-company-label">{companyLogos.label}{!companyLogos.entries.length && <span>{companyLogos.emptyLabel}</span>}</p>
-          {companyLogos.entries.length ? <div className="se-company-published">{companyLogos.entries.map(logo => logo.href
-            ? <Link key={logo.id} to={logo.href}><img src={logo.src} alt={logo.name} loading="lazy" draggable={false}/></Link>
-            : <img key={logo.id} src={logo.src} alt={logo.name} loading="lazy" draggable={false}/>)}</div> : <div className="se-company-placeholders" aria-hidden="true">
+          {companyLogos.entries.length ? <div className="se-company-published">{companyLogos.entries.map(logo => {
+            const href = logo.href ? resolveLink(logo.href) : null
+            return href ? <Link key={logo.id} to={href}><img src={logo.src} alt={logo.name} loading="lazy" draggable={false}/></Link>
+              : <img key={logo.id} src={logo.src} alt={logo.name} loading="lazy" draggable={false}/>
+          })}</div> : <div className="se-company-placeholders" aria-hidden="true">
             <span className="se-logo-placeholder"/><span className="se-logo-placeholder"/>
             <span className="se-logo-placeholder"/><span className="se-logo-placeholder"/>
           </div>}
         </div>
       </div>
-      <figure className="se-hero-photo">
+      <figure className={"se-hero-photo" + (hero.imageTreatment === "photo" ? " se-hero-photo--photo" : "")}>
         <div className="se-portrait-stage">
           <div className="se-portrait-art">
             <img src={hero.image.src} width="1024" height="1536"
-              alt={hero.image.alt} draggable={false} fetchPriority="high" decoding="async" />
+              alt={hero.image.alt} draggable={false} fetchPriority="high" decoding="async"
+              style={hero.imageTreatment === "photo" ? { objectPosition: `50% ${hero.imagePosition}%` } : undefined} />
           </div>
           <svg className="se-portrait-rays" viewBox="0 0 50 42" aria-hidden="true">
             <path d="m4 34 13 1 M12 15l12 8 M32 4l5 13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
           </svg>
-          {hero.featureCards.map((card, index)=><Link key={index} className={"se-portrait-card "+(index===0?"se-portrait-project":"se-portrait-ai")} to={card.href} data-clear-launcher>
+          {featureCards.map((card, index)=><Link key={index} className={"se-portrait-card "+(index===0?"se-portrait-project":"se-portrait-ai")} to={card.href} data-clear-launcher>
             <span className="se-square"><Icon name={card.icon}/></span><span>{card.label}</span>
           </Link>)}
         </div>
@@ -79,7 +90,7 @@ export function ApprovedHero(){
     }}>
       <div className="se-dialog-head"><div><p className="se-eyebrow">{content.brand.name} · Platform overview</p><h2 id="se-overview-title">{content.platformOverview.title}</h2></div><button className="se-tour-close" aria-label="Close platform overview" onClick={()=>dialog.current?.close()} type="button" autoFocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
       <p id="se-overview-description">{content.platformOverview.description}</p>
-      <div className="se-tour-grid">{content.platformOverview.steps.map((step,index)=><Link className="se-tour-step" key={step.id} to={publicPreview&&step.href.startsWith("/#")?"/?public=1"+step.href.slice(1):step.href} onClick={()=>dialog.current?.close()}>
+      <div className="se-tour-grid">{overviewSteps.map((step,index)=><Link className="se-tour-step" key={step.id} to={publicPreview&&step.href.startsWith("/#")?"/?public=1"+step.href.slice(1):step.href} onClick={()=>dialog.current?.close()}>
         <div className="se-tour-step-top"><span className="se-square"><Icon name={step.icon}/></span><span>{String(index+1).padStart(2,"0")}</span></div><h3>{step.title}</h3><p>{step.description}</p><span className="se-tour-step-link">Explore <Icon name="arrow"/></span>
       </Link>)}</div>
     </dialog>
