@@ -12,6 +12,7 @@ Keep the approved white/lavender direction while completing homepage discovery, 
 
 - A genuine stock photograph replaces the generated hero default. Source and licence are recorded in `homepage-photo-provenance.md`. The measured announcement/header clearance, desktop viewport budget, logo placeholders and native-drag protection remain.
 - Header, homepage sections and footer use one responsive content rail. Narrow screens retain natural readable growth.
+- Mobile/tablet photo badges sit along the portrait base to keep the face clear. Hidden SkyAI tab hints are contained within their tabs, and the legacy sign-in text-link reset no longer strips primary action styling.
 - Subject-specific fallback art, shorter covers, readable metadata and explicit course/programme actions improve catalogue scanning. Uploaded covers take precedence. The manual slider and preview remain.
 - Subject chips derive from published records. Admin-selected featured order applies to home and Courses. Stale featured references cannot restore withdrawn items.
 - SkyLab opens on the task and prepared result; Starter code is a separate literal-text view. HTML/CSS/JS, SQL, Python, ML, C and C++ retain available/planned status and real destinations.

@@ -136,7 +136,15 @@
 .se-hero-photo--photo .se-portrait-rays{left:0;top:9%;transform:rotate(-12deg)}
 .se-hero-photo--photo .se-portrait-project{top:20%;right:-1%}
 .se-hero-photo--photo .se-portrait-ai{bottom:12%;right:0}
-@media(max-width:960px){.se-hero-photo--photo .se-portrait-stage{aspect-ratio:1}}
+@media(max-width:960px){
+  .se-hero-photo--photo .se-portrait-stage{
+    aspect-ratio:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;
+  }
+  /* Keep the learner's face clear when the photograph becomes a square. */
+  .se-hero-photo--photo .se-portrait-stage .se-portrait-card{
+    position:relative;top:auto;right:auto;bottom:auto;left:auto;min-width:0;z-index:1;
+  }
+}
 .se-portrait-card {
   position:absolute; right:0; display:inline-flex; align-items:center; gap:8px;
   min-height:44px; padding:8px clamp(8px,1vw,14px); border:1px solid var(--se-line);

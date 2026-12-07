@@ -50,5 +50,12 @@ export function createHomepageFixture({ courseCount = 6, testimonialCount = 3, i
     })) },
     programs: { data: [] },
     degrees: { data: [], pagination: { hasMore: false } },
+    // Stable public app-shell polling response. No announcement, update or real store destination.
+    appConfig: {
+      appVersion: "0.0.0", minSupportedAppVersion: "0.0.0", buildId: "homepage-browser-example",
+      autoSyncUpdate: false, maintenanceMode: false, announcement: null,
+      releaseNotes: null, updateTitle: null, updateNotes: null,
+      apkDownloadUrl: null, playStoreUrl: "",
+    },
   }
 }

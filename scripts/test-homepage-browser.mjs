@@ -40,6 +40,8 @@ if (process.argv.includes("--validate-fixtures")) {
     assert.equal(fixture.degrees.data.length, 0)
     assert(fixture.courses.data.every(course => course.slug.startsWith("browser-example-")))
     assert(fixture.site.data.content.testimonials.entries.every(story => story.name.startsWith("Example learner")))
+    assert.equal(fixture.appConfig.autoSyncUpdate, false)
+    assert.equal(fixture.appConfig.announcement, null)
     if (options.includeOverviewLink) assert(fixture.site.data.content.footer.columns[0].links.some(link => link.label === OVERVIEW_LINK_LABEL && link.href === "#platform-overview"))
   }
   console.log("Synthetic homepage fixtures validate; no server, browser or API was used.")
@@ -112,6 +114,54 @@ async function stableScroll(page) {
 
 async function geometry(page) {
   return page.evaluate(() => {
+    const viewportWidth = document.documentElement.clientWidth
+    const rectData = rect => ({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height })
+    const styleData = style => ({
+      display: style.display, position: style.position, visibility: style.visibility, opacity: style.opacity,
+      overflowX: style.overflowX, overflowY: style.overflowY, width: style.width, minWidth: style.minWidth,
+      maxWidth: style.maxWidth, left: style.left, right: style.right, transform: style.transform,
+      whiteSpace: style.whiteSpace, clip: style.clip, clipPath: style.clipPath, contain: style.contain,
+    })
+    const identify = element => {
+      const classes = (element.getAttribute("class") || "").trim().split(/\s+/).filter(Boolean).slice(0, 5).join(".")
+      return `${element.tagName.toLowerCase()}${element.id ? "#" + element.id : ""}${classes ? "." + classes : ""}`
+    }
+    const overflowDiagnostics = () => {
+      const elements = []
+      const pseudoElements = []
+      for (const element of document.querySelectorAll("body, body *")) {
+        const rect = element.getBoundingClientRect()
+        const style = getComputedStyle(element)
+        const clippedBy = []
+        const hiddenBy = []
+        for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+          const ancestorStyle = getComputedStyle(ancestor)
+          if (["hidden", "clip", "auto", "scroll"].includes(ancestorStyle.overflowX) || /paint|strict|content/.test(ancestorStyle.contain)) {
+            clippedBy.push({ element: identify(ancestor), rect: rectData(ancestor.getBoundingClientRect()), overflowX: ancestorStyle.overflowX, contain: ancestorStyle.contain })
+          }
+          if (ancestorStyle.display === "none" || ancestorStyle.visibility !== "visible" || Number(ancestorStyle.opacity) === 0) hiddenBy.push(identify(ancestor))
+        }
+        const outsideViewport = rect.right > viewportWidth + 1 || rect.left < -1
+        const contentOverflow = element.scrollWidth > element.clientWidth + 1
+        if (outsideViewport || contentOverflow) elements.push({
+          element: identify(element), parent: element.parentElement ? identify(element.parentElement) : null,
+          offsetParent: element instanceof HTMLElement && element.offsetParent ? identify(element.offsetParent) : null,
+          rect: rectData(rect), clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+          outsideViewport, contentOverflow, style: styleData(style), clippedBy, hiddenBy,
+          hasLayoutBox: element.getClientRects().length > 0, hiddenAttribute: element.hasAttribute("hidden"),
+          ariaHidden: element.getAttribute("aria-hidden"), role: element.getAttribute("role"),
+        })
+        for (const pseudo of ["::before", "::after"]) {
+          const pseudoStyle = getComputedStyle(element, pseudo)
+          if (!["none", "normal"].includes(pseudoStyle.content) && pseudoStyle.display !== "none") pseudoElements.push({
+            element: identify(element) + pseudo, ownerRect: rectData(rect), content: pseudoStyle.content.slice(0, 160),
+            style: styleData(pseudoStyle), clippedBy, hiddenBy,
+          })
+        }
+      }
+      elements.sort((a, b) => b.rect.right - a.rect.right || b.scrollWidth - a.scrollWidth)
+      return { elements, pseudoElements }
+    }
     const box = selector => {
       const element = document.querySelector(selector)
       if (!element) return null
@@ -123,12 +173,15 @@ async function geometry(page) {
     }
     return {
       viewport: { width: innerWidth, height: innerHeight, scrollY },
-      clientWidth: document.documentElement.clientWidth,
+      clientWidth: viewportWidth,
       scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+      htmlWidth: { client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth, style: styleData(getComputedStyle(document.documentElement)) },
+      bodyWidth: { client: document.body.clientWidth, scroll: document.body.scrollWidth, style: styleData(getComputedStyle(document.body)) },
       nav: box(".skn"), navContent: box(".skn__bar"), hero: box("#hero"), heroContent: box(".se-hero-grid"),
       heroCopy: box(".se-hero-copy"), heroPortrait: box(".se-portrait-stage"), footerContent: box(".skf__top"),
       skyai: box("#skyai"), skyaiHeading: box("#skyai .se-heading h2"),
       images: [...document.querySelectorAll("#hero img")].map(image => ({ source: image.getAttribute("src"), loaded: image.complete && image.naturalWidth > 0 })),
+      ...(Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) > viewportWidth + 1 ? { overflowDiagnostics: overflowDiagnostics() } : {}),
     }
   })
 }
@@ -177,6 +230,7 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (url.pathname === "/api/v1/catalog/courses") return respond(fixture.courses)
     if (url.pathname === "/api/v1/catalog/programs") return respond(fixture.programs)
     if (url.pathname === "/api/v1/degrees") { if (gate) await gate.promise; return respond(fixture.degrees) }
+    if (url.pathname === "/api/v1/health/app-config") return respond(fixture.appConfig)
     if (url.pathname === "/api/v1/auth/me") return respond({ error: "Synthetic anonymous visitor" }, 401)
     if (["/api/v1/auth/google/status", "/api/v1/reva/status"].includes(url.pathname)) return respond({ data: { available: false } })
     item.unexpectedApiRequests.push({ path: url.pathname, method: request.method() })
@@ -323,15 +377,43 @@ async function runViewport(viewport) {
     })
     const ai = page.locator("#skyai")
     const content = fixture.site.data.content
+    await step("SkyAI primary action retains the same button treatment as the hero", async () => {
+      // Keep the section heading and fixed site header in review evidence, not just the inner sample.
+      await page.evaluate(() => {
+        const section = document.querySelector("#skyai")
+        const header = document.querySelector(".skn")
+        if (section) window.scrollTo({ top: section.getBoundingClientRect().top + scrollY - (header?.getBoundingClientRect().height || 0) - 12, behavior: "instant" })
+      })
+      await page.mouse.move(0, 0)
+      await stableScroll(page)
+      await screenshot("skyai-section")
+      const treatment = await page.evaluate(() => {
+        const read = selector => {
+          const button = document.querySelector(selector)
+          if (!button) return null
+          const style = getComputedStyle(button)
+          return { background: style.backgroundColor, radius: style.borderRadius }
+        }
+        return { hero: read("#hero .se-actions .se-primary"), skyai: read("#skyai .se-heading .se-primary") }
+      })
+      assert(treatment.hero && treatment.skyai, "Both primary actions must render")
+      assert.notEqual(treatment.hero.background, "rgba(0, 0, 0, 0)", "The reference primary action must have a filled background")
+      assert(parseFloat(treatment.hero.radius) > 0, "The reference primary action must have rounded corners")
+      assert.equal(treatment.skyai.background, treatment.hero.background, "A login destination must not remove the shared primary fill")
+      // The hero intentionally uses a slightly larger radius than section actions.
+      assert(parseFloat(treatment.skyai.radius) > 0, "A login destination must not reset the section action to square corners")
+      return treatment
+    })
     const clickTab = async key => { await ai.getByRole("tab", { name: content.aiFeatures[key].label, exact: true }).click(); await settle(page) }
     for (const key of ["chat", "workspace", "insights", "prompts", "notes"]) await step(`SkyAI ${key} panel has its own purpose`, async () => {
       await clickTab(key)
       assert.equal(await ai.getByRole("tab", { name: content.aiFeatures[key].label, exact: true }).getAttribute("aria-selected"), "true")
       assert.equal(await ai.locator(".sai-demo__purpose h3").textContent(), content.aiFeatures[key].title)
       assert.equal(await ai.getByRole("tabpanel").count(), 1)
-      const width = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, available: document.documentElement.clientWidth }))
-      assert(width.actual <= width.available + 1, "Changing tabs must not create document overflow")
+      const width = await page.evaluate(() => ({ actual: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), available: document.documentElement.clientWidth }))
       await ai.locator(".sai-demo__product").screenshot({ path: resolve(out, `${item.name}-skyai-${key}.png`), animations: "disabled" })
+      assert(width.actual <= width.available + 1, `Changing tabs must not create document overflow: ${width.actual}px exceeds ${width.available}px`)
+      return width
     })
     await step("SkyAI practice, checklist and notes survive an equivalent CMS refresh", async () => {
       await clickTab("chat")

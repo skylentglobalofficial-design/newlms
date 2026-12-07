@@ -5,7 +5,7 @@
 .sai-demo__product{overflow:hidden;border:1px solid var(--se-line);border-radius:18px;background:#fff;box-shadow:0 16px 42px #36205b08;min-width:0}
 .sai-demo__layout{display:grid;grid-template-columns:205px minmax(0,1fr);align-items:stretch;min-width:0}
 .sai-demo__tabs{padding:22px 12px;border-right:1px solid var(--se-line);background:#fcfbfe;display:flex;flex-direction:column;gap:6px;min-width:0}
-.sai-demo__tabs button{display:flex;align-items:flex-start;gap:10px;text-align:left;min-width:0;width:100%;padding:13px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--se-muted);cursor:pointer;line-height:1.4}
+.sai-demo__tabs button{position:relative;display:flex;align-items:flex-start;gap:10px;text-align:left;min-width:0;width:100%;padding:13px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--se-muted);cursor:pointer;line-height:1.4}
 .sai-demo__tabs button>.sai-demo__icon{margin-top:1px;color:#8253d0;width:20px;height:20px}
 .sai-demo__tabs button span{min-width:0;display:grid;gap:4px}
 .sai-demo__tabs b{font-size:14px;font-weight:650;color:var(--se-ink);overflow-wrap:anywhere}
