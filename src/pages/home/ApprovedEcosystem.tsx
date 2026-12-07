@@ -42,7 +42,7 @@ export function ApprovedHero(){
         <div className="se-portrait-stage">
           <div className="se-portrait-art">
             <img src="/images/skylent-learner-portrait-v2.webp" width="1024" height="1536"
-              alt="A smiling woman in a purple sweater holding a laptop and looking toward the headline" fetchPriority="high" decoding="async" />
+              alt="A smiling woman in a purple sweater holding a laptop and looking toward the headline" draggable={false} fetchPriority="high" decoding="async" />
           </div>
           <svg className="se-portrait-rays" viewBox="0 0 50 42" aria-hidden="true">
             <path d="m4 34 13 1 M12 15l12 8 M32 4l5 13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
