@@ -23,15 +23,14 @@ export default function DegreeDetailPage({ mode }: { mode?: DeliveryMode }) {
   if (!degree && !settled) {
     return (
       <DegreeShell>
-        <p role="status">Loading this degree.</p>
+        <div className="dg-public-loading" role="status" aria-busy="true" aria-label="Loading this degree"><p>Loading this degree…</p><div aria-hidden="true"><span /><span /><span /></div></div>
       </DegreeShell>
     )
   }
   if (!degree && unavailable) {
     return (
       <DegreeShell>
-        <p role="status">This degree could not be loaded.</p>
-        <button type="button" className="sk-btn sk-btn-secondary" onClick={reload}>Try again</button>
+        <div className="dg-public-loading" role="status"><h1>This degree could not be loaded.</h1><p>Please try again to see the latest published details.</p><button type="button" className="sk-btn sk-btn-primary" onClick={reload}>Try again</button></div>
       </DegreeShell>
     )
   }
