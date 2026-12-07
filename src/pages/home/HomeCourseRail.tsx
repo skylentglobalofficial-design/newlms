@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { useSiteContent } from "../../hooks/useSiteContent"
 import CatalogueCourseCard from "../../components/programme/CatalogueCourseCard"
 import CatalogueDetailPanel from "../../components/programme/CatalogueDetailPanel"
+import CourseArrow from "../../components/programme/CourseArrow"
 import type { CatalogueCardRow } from "../../components/programme/catalogue-presentation"
 import { useCataloguePreview } from "../../components/programme/useCataloguePreview"
 import "./HomeCourseRail.css"
@@ -44,14 +45,14 @@ export default function HomeCourseRail({ rows, loading, confirmed, onRetry }: { 
   if (!copy.visible) return null
   return <section className="home-course-rail" id="programmes" aria-labelledby="home-course-heading">
     <div className="home-course-rail__container">
-      <div className="home-course-rail__heading"><div>{copy.eyebrow ? <span className="home-course-rail__eyebrow">{copy.eyebrow}</span> : null}<h2 id="home-course-heading">{copy.title}</h2>{copy.description ? <p>{copy.description}</p> : null}</div><Link to="/courses" className="home-course-rail__all" data-clear-launcher>Explore all courses <span aria-hidden="true">↗</span></Link></div>
+      <div className="home-course-rail__heading"><div>{copy.eyebrow ? <span className="home-course-rail__eyebrow">{copy.eyebrow}</span> : null}<h2 id="home-course-heading">{copy.title}</h2>{copy.description ? <p>{copy.description}</p> : null}</div><Link to="/courses" className="home-course-rail__all" data-clear-launcher>Explore all courses <CourseArrow direction="up-right" /></Link></div>
       {loading ? <div className="home-course-rail__loading" role="status"><span>Loading courses…</span><div aria-hidden="true">{[0, 1, 2].map(item => <div key={item} />)}</div></div> : <>
         {!confirmed ? <div className="home-course-rail__notice" role="status">The latest availability could not be confirmed. <button type="button" onClick={onRetry}>Try again</button></div> : null}
         {rows.length ? <>
           <ul ref={rail} className="home-course-rail__track" aria-label="Courses" tabIndex={0} onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); move(event.key === "ArrowRight" ? 1 : -1) } }}>
             {rows.map(row => <li key={row.key}><CatalogueCourseCard row={row} confirmed={confirmed} onOpen={preview.open} /></li>)}
           </ul>
-          <div className="home-course-rail__controls"><p aria-live="polite" aria-atomic="true">{position.first}–{position.last} <span>of {rows.length}</span></p><div><button type="button" aria-label="Previous courses" disabled={position.start} onClick={() => move(-1)} data-clear-launcher>←</button><button type="button" aria-label="Next courses" disabled={position.end} onClick={() => move(1)} data-clear-launcher>→</button></div></div>
+          <div className="home-course-rail__controls"><p aria-live="polite" aria-atomic="true">{position.first}–{position.last} <span>of {rows.length}</span></p><div><button type="button" aria-label="Previous courses" disabled={position.start} onClick={() => move(-1)} data-clear-launcher><CourseArrow direction="left" /></button><button type="button" aria-label="Next courses" disabled={position.end} onClick={() => move(1)} data-clear-launcher><CourseArrow /></button></div></div>
         </> : <p className="home-course-rail__empty">No courses are published yet. Please check back soon.</p>}
       </>}
     </div>

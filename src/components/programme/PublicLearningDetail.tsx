@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import type { CatalogCurriculumModule } from "../../lib/catalog-api"
 import { usePublicOffer } from "../../hooks/usePublicOffer"
+import CourseArrow from "./CourseArrow"
 import "./PublicLearningDetail.css"
 
 export type LearningDetailRecord = {
@@ -61,11 +62,11 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
   ]
 
   const primaryAction = ready ? enrolTo ? (
-    <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>Review enrolment <span aria-hidden="true">↗</span></Link>
+    <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></Link>
   ) : (
-    <button className="pld-button pld-button--primary" type="button" onClick={onEnrol} data-clear-launcher>Review enrolment <span aria-hidden="true">↗</span></button>
+    <button className="pld-button pld-button--primary" type="button" onClick={onEnrol} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></button>
   ) : (
-    <a className="pld-button pld-button--primary" href={`#${id("curriculum")}`} data-clear-launcher>Explore curriculum <span aria-hidden="true">↓</span></a>
+    <a className="pld-button pld-button--primary" href={`#${id("curriculum")}`} data-clear-launcher>Explore curriculum <CourseArrow direction="down" /></a>
   )
 
   return (
@@ -73,7 +74,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
       <section className="pld-hero">
         <div className="pld-container pld-hero__grid">
           <div className="pld-hero__copy">
-            <Link className="pld-back" to="/courses">← All courses</Link>
+            <Link className="pld-back" to="/courses"><CourseArrow direction="left" /> All courses</Link>
             <div className="pld-eyebrow"><span className="pld-symbol" aria-hidden="true">✦</span> {record.kind === "program" ? "Programme" : "Course"}{record.category ? ` · ${record.category}` : ""}</div>
             <h1 id={id("title")}>{record.title}</h1>
             {record.description ? <p className="pld-lead">{record.description}</p> : null}
@@ -109,7 +110,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
             {module.description ? <p className="pld-module-description">{module.description}</p> : null}
             <ol>{module.nodes.map((node, nodeIndex) => <li key={`${node.sourceId ?? node.order}-${nodeIndex}`}><span>{node.title}</span><small>{[node.nodeType.toLowerCase().replace(/_/g, " "), node.duration].filter(Boolean).join(" · ")}</small></li>)}{!module.nodes.length ? module.topics?.map((topic, topicIndex) => <li key={`${topicIndex}-${topic}`}><span>{topic}</span></li>) : null}</ol>
           </details>)}</div> : <p className="pld-empty">The detailed curriculum has not been published yet.</p>}
-          {record.linkedCourses?.length ? <div className="pld-linked"><h3>Included courses</h3>{record.linkedCourses.map(course => <Link key={course.slug} to={`/course/${encodeURIComponent(course.slug)}`} data-clear-launcher>{course.title}<span aria-hidden="true">↗</span></Link>)}</div> : null}
+          {record.linkedCourses?.length ? <div className="pld-linked"><h3>Included courses</h3>{record.linkedCourses.map(course => <Link key={course.slug} to={`/course/${encodeURIComponent(course.slug)}`} data-clear-launcher>{course.title}<CourseArrow direction="up-right" /></Link>)}</div> : null}
         </section>
 
         <section className="pld-section" id={id("projects")} aria-labelledby={id("projects-title")}>
@@ -119,7 +120,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
 
         <section className="pld-section pld-enrolment" id={id("enrolment")} aria-labelledby={id("enrolment-title")}>
           <div><span className="pld-label">04 / Enrolment</span><h2 id={id("enrolment-title")}>{ready ? "Ready for your next step?" : "Course availability"}</h2><p>{status}</p>{ready && offer.status === "open" ? <p className="pld-enrolment__price">{money.format(offer.price)}<span>Current enrolment offer</span></p> : null}</div>
-          <div className="pld-enrolment__action">{primaryAction}<Link className="pld-text-link" to="/contact" data-clear-launcher>Ask us a question →</Link></div>
+          <div className="pld-enrolment__action">{primaryAction}<Link className="pld-text-link" to="/contact" data-clear-launcher>Ask us a question <CourseArrow /></Link></div>
         </section>
 
         <section className="pld-section" id={id("faqs")} aria-labelledby={id("faqs-title")}>

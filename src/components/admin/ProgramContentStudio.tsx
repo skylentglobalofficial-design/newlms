@@ -100,8 +100,8 @@ export default function ProgramContentStudio() {
   const matchingCourses = courses.filter((course) => (course.title + " " + course.slug).toLowerCase().includes(courseSearch.toLowerCase()))
 
   return <section className="ps-studio" aria-labelledby="ps-title">
-    <header className="ps-heading"><div><p className="ps-eyebrow">Catalogue management</p><h2 id="ps-title">Programme content</h2><p>Manage programme descriptions, learning information and the courses included in each pathway.</p></div><Link to="/courses?type=professional">View catalogue ↗</Link></header>
-    <p className="ps-note">New programmes appear in the public catalogue when created. Their default availability is Coming soon. Prices and checkout offers are managed separately.</p>
+    <header className="ps-heading"><div><p className="ps-eyebrow">Catalogue management</p><h2 id="ps-title">Programme content</h2><p>Manage programme descriptions, learning information and the courses included in each pathway.</p></div><Link to="/courses?type=professional" target="_blank" rel="noreferrer">View catalogue ↗</Link></header>
+    <p className="ps-note">New programmes appear in the public catalogue when created. Their default availability is Coming soon. Setting Open does not activate checkout for a new programme: a supported programme path and an active offer are still required.</p>
     {error && <div className="ps-error" role="alert"><p>{error}</p>{issues.length > 0 && <ul>{issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul>}</div>}
     {message && <p className="ps-success" role="status">{message}</p>}
     <div className="ps-toolbar"><label className="ps-field"><span>Existing programme</span><select value={saved?.id ?? ""} disabled={loading || saving || dirty || !ready} onChange={(event) => void selectProgram(event.target.value)}><option value="">Choose a programme</option>{programs.map((program) => <option value={program.id} key={program.id}>{program.name}</option>)}</select></label>

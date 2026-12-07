@@ -40,6 +40,8 @@ Course and programme detail pages share the same overview, curriculum, project, 
 
 Course learning material is authored in Course Studio. Programme links reference that material without deleting or recreating learner-progress records. The public API exposes outline metadata, never lesson bodies, assessment answers or private material downloads. Prices and checkout eligibility continue to use the existing offer and enrolment rules.
 
+Creating a programme adds its public listing, with Coming soon as the default availability. Setting Open alone does not launch a new paid programme; the existing supported-programme eligibility and active-offer requirements remain in force.
+
 ## Degrees
 
 Online and campus degrees share the same light page structure. Only published records appear in the public catalogue. A draft or archived record is not restored from the former sample fallback.
@@ -53,6 +55,8 @@ SkyLab and SkyAI previews remain explicitly labelled examples. Their content is 
 ## Save and conflict behavior
 
 Website content is stored under one dedicated runtime configuration key in the database. A save is successful only after storage confirms it. The editor preserves unsaved input on a failed request.
+
+Visited Website Content, Programme Listings and Degree Pathways forms remain mounted when switching between admin sections, preserving unsaved input during that workflow. Public preview links open a new tab. Save before leaving the dashboard or closing the browser tab.
 
 Website, programme and degree editors use revision checks so a stale form cannot silently replace a newer save. Reload the latest record and reapply the intended changes after a conflict. Publishing takes effect on subsequent public reads; an open public tab refreshes content when refocused after the cache freshness window.
 

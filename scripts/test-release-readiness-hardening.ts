@@ -325,9 +325,10 @@ async function main() {
 
   const homePageSrc = readFileSync(resolve(process.cwd(), "src/pages/HomePage.tsx"), "utf8")
   const repolishSrc = readFileSync(resolve(process.cwd(), "src/pages/home/Repolish.tsx"), "utf8")
+  const homeCourseRailSrc = readFileSync(resolve(process.cwd(), "src/pages/home/HomeCourseRail.tsx"), "utf8")
   assert(
-    homePageSrc.includes("void catalog.reload()") && homePageSrc.includes("void courses.reload()") && repolishSrc.includes("onClick={onRetry}"),
-    "HomePage.tsx and Repolish.tsx must wire a retry action when programme availability cannot be confirmed",
+    homePageSrc.includes("void catalog.reload()") && homePageSrc.includes("void courses.reload()") && repolishSrc.includes("onRetry={onRetry}") && homeCourseRailSrc.includes("onClick={onRetry}"),
+    "HomePage, its course section and the rail must preserve the catalogue retry action",
   )
 
   console.log("6. Site assistant status endpoint and pre-input availability check")
@@ -582,7 +583,7 @@ async function main() {
   const verifySrc = readFileSync(resolve(process.cwd(), "src/pages/VerifyPage.tsx"), "utf8")
   const collegePageSrc = readFileSync(resolve(process.cwd(), "src/pages/DashboardCollegePage.tsx"), "utf8")
 
-  assert(hpSrc.includes("<HomeExploreLinks />") && repSrc.includes('to="/events"'), "Homepage must link to the real event catalogue")
+  assert(hpSrc.includes("<PageShell") && readFileSync(resolve(process.cwd(), "src/components/shared.tsx"), "utf8").includes("to: '/events'"), "The public shell must retain event catalogue discovery")
   assert(evPageSrc.includes("Redeemable with your 99 Workshop Elixir Coins"), "EventsPage.tsx must display the 4 redeemable Case Studies preview")
   assert(walletSrc.includes("How to earn Elixir Coins (Verified Merit Schedule)"), "ElixirWallet.tsx must display the Verified Merit Schedule")
   assert(verifySrc.includes("Credential issuer") && verifySrc.includes("Verification standard"), "VerifyPage.tsx must display Credential issuer and Verification standard")
@@ -806,17 +807,18 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     lmsUpdated.includes('"/doubts/mine"') && lmsUpdated.includes("listLearnerDoubtTickets"),
     "server/src/routes/lms.ts must expose GET /api/v1/lms/doubts/mine for learner doubt notifications",
   )
+  const approvedHomeSrc = readFileSync(resolve(process.cwd(), "src/pages/home/ApprovedEcosystem.tsx"), "utf8")
+  const siteContentSrc = readFileSync(resolve(process.cwd(), "src/lib/site-content.ts"), "utf8")
   assert(
-    repolishUpdated.includes("Show what <span>you can build.</span>") &&
-      repolishUpdated.includes('to="/courses"') && repolishUpdated.includes('to="/institutions"') &&
-      readFileSync(resolve(process.cwd(), "src/pages/AboutPage.tsx"), "utf8").includes('to: "/institutions"') &&
-      repolishUpdated.includes('to="/path">Help me choose</Link>'),
-    "Homepage keeps the Skylent headline and links to course discovery and the college offer",
+    hpSrc.includes("<ApprovedHero") && approvedHomeSrc.includes("hero.line1") &&
+      approvedHomeSrc.includes("hero.primaryAction.href") && siteContentSrc.includes('href: "/courses"') &&
+      siteContentSrc.includes('href: "/institutions"'),
+    "Homepage uses published hero content and retains course and institution discovery",
   )
   assert(
-    eduUpdated.includes("University &amp; Institutional Pathways") &&
-      eduUpdated.includes("Register learner or institutional interest"),
-    "EducationPage.tsx must be repositioned as University & Institutional Pathways with interest registration",
+    eduUpdated.includes("useDegreeCatalogue") && eduUpdated.includes("content.sections.degrees") &&
+      eduUpdated.includes("View pathway") && eduUpdated.includes('"/contact"'),
+    "Education discovery uses published degree records and retains an enquiry destination",
   )
 
 
@@ -929,15 +931,16 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   const progListingSrc = readFileSync(resolve(process.cwd(), "src/components/programme/ProgrammeListing.tsx"), "utf8")
   const careerPublicSrc = readFileSync(resolve(process.cwd(), "src/pages/career/CareerOSPublicPage.tsx"), "utf8")
   const instPageSrc = readFileSync(resolve(process.cwd(), "src/pages/InstitutionsPage.tsx"), "utf8")
-  const homeCssSrc = readFileSync(resolve(process.cwd(), "src/pages/HomeRepolish.css"), "utf8")
+  const publicDetailSrc = readFileSync(resolve(process.cwd(), "src/components/programme/PublicLearningDetail.tsx"), "utf8")
+  const programmeDetailSrc = readFileSync(resolve(process.cwd(), "src/pages/ProgramPage.tsx"), "utf8")
+  const catalogueRowsSrc = readFileSync(resolve(process.cwd(), "src/components/programme/catalogue-presentation.ts"), "utf8")
   assert(
     coursesPageSrc.includes("COURSE_SKILL_TAGS") &&
-      courseDetailSrc.includes("cat-rubric-strip") &&
-      courseDetailSrc.includes("Graded Capstone Project Studio") &&
-      progListingSrc.includes("Start the linked Recorded + SkyLab course immediately") &&
-      repolishUpdated.includes("standalonePublishedCourses(publicProgrammes, courses)") && repolishUpdated.includes("open for enrolment</p>") &&
-      repolishUpdated.includes("ZeroLoginInteractiveTryout") &&
-      homeCssSrc.includes(".hx-page--home .hxw-ws") &&
+      courseDetailSrc.includes("PublicLearningDetail") && programmeDetailSrc.includes("PublicLearningDetail") &&
+      publicDetailSrc.includes("record.curriculum") && publicDetailSrc.includes("usePublicOffer") &&
+      publicDetailSrc.includes('const ready = confirmed && canEnrol && offer.status === "open"') &&
+      repolishUpdated.includes("catalogueCardRows(programmes, courses)") && catalogueRowsSrc.includes("course.enrollable === true") &&
+      homeCourseRailSrc.includes("CatalogueDetailPanel") && homeCourseRailSrc.includes("scrollBy") &&
       readFileSync(resolve(process.cwd(), "src/pages/ProgramsPage.tsx"), "utf8").includes('id="live-courses"') &&
       evPageSrc.indexOf("events-launch-tracks-title") < evPageSrc.indexOf("events-list-title") &&
       careerPublicSrc.includes("cpx-pillars") &&
@@ -945,7 +948,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
       existsSync(resolve(process.cwd(), "public/.htaccess")) &&
       existsSync(resolve(process.cwd(), "public/_redirects")) &&
       existsSync(resolve(process.cwd(), "vercel.json")),
-    "Public and catalogue surfaces must expose the featured tracks, case, and campus links",
+    "Public catalogue surfaces share current metadata, guarded offers, sliding detail, and campus links",
   )
 
   console.log("22. Phases P11-P15 Verification: Zero-login course and campus lab access, 90-Sec Skill Diagnostic, Exemplar Dossiers & LinkedIn Share, Daily Execution Streak Heatmap, and Hinglish Socratic AI Mode")

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
 import { isPlainCatalogueClick } from "./CatalogueDetailPanel"
+import CourseArrow from "./CourseArrow"
 import type { CatalogueCardRow } from "./catalogue-presentation"
 import type { CatalogueSelection } from "../../lib/learner-discovery"
 import "./CatalogueCourseCard.css"
@@ -16,7 +17,7 @@ export default function CatalogueCourseCard({ row, confirmed, onOpen }: { row: C
         <h3>{row.title}</h3>
         {row.line ? <p className="sk-course-card__description">{row.line}</p> : null}
         <ul className="sk-course-card__facts" aria-label="Course facts">{[row.duration, row.format].filter(Boolean).map((fact, index) => <li key={`${index}-${fact}`}>{fact}</li>)}</ul>
-        <div className="sk-course-card__footer"><span className={confirmed && row.open ? "sk-course-card__status is-open" : "sk-course-card__status"}>{!confirmed ? "Availability unconfirmed" : row.open ? "Open for enrolment" : "View availability"}</span><span className="sk-course-card__arrow" aria-label="View details">↗</span></div>
+        <div className="sk-course-card__footer"><span className={confirmed && row.open ? "sk-course-card__status is-open" : "sk-course-card__status"}>{!confirmed ? "Availability unconfirmed" : row.open ? "Open for enrolment" : "View availability"}</span><span className="sk-course-card__arrow" aria-label="View details"><CourseArrow direction="up-right" /></span></div>
       </div>
     </Link>
   </article>

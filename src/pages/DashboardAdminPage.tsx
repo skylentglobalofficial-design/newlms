@@ -1192,6 +1192,13 @@ export default function DashboardAdminPage() {
   const navItems = NAV_ITEMS.filter(item => canPublish || !publishingTabs.includes(item.id))
   const requestedTab = location.hash.slice(1)
   const activeNav = navItems.some(item => item.id === requestedTab) ? requestedTab : 'overview'
+  const [visitedEditors, setVisitedEditors] = useState<string[]>([])
+  useEffect(() => {
+    if (canPublish && ['website', 'programmes', 'degrees'].includes(activeNav)) {
+      setVisitedEditors(current => current.includes(activeNav) ? current : [...current, activeNav])
+    }
+  }, [activeNav, canPublish])
+  const keepEditor = (id: string) => canPublish && (activeNav === id || visitedEditors.includes(id))
   const setActiveNav = (id: string) => {
     if (navItems.some(item => item.id === id)) navigate({ pathname: location.pathname, search: location.search, hash: '#' + id }, { replace: true })
   }
@@ -1226,9 +1233,10 @@ export default function DashboardAdminPage() {
       renderNavIcon={id => <NavIcon id={id} />}
     >
       <div id="admin-overview" style={{ display: 'grid', gap: 20 }}>
-        {canPublish && activeNav === 'website' ? <SiteContentStudio /> : null}
-        {canPublish && activeNav === 'programmes' ? <ProgramContentStudio /> : null}
-        {canPublish && activeNav === 'degrees' ? <DegreeContentStudio /> : null}
+        {/* Keep visited editors mounted so a tab change does not discard an unsaved form. */}
+        {keepEditor('website') ? <div hidden={activeNav !== 'website'}><SiteContentStudio /></div> : null}
+        {keepEditor('programmes') ? <div hidden={activeNav !== 'programmes'}><ProgramContentStudio /></div> : null}
+        {keepEditor('degrees') ? <div hidden={activeNav !== 'degrees'}><DegreeContentStudio /></div> : null}
         {/* TAB 1: OVERVIEW (Clean Header + Quick Module Cards + Key Metrics) */}
         {activeNav === 'overview' ? (
           <>
