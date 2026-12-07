@@ -30,7 +30,7 @@ export default function DegreeContentView({ degree }: { degree: Degree }) {
     { label: "Eligibility", value: degree.eligibility },
     { label: "Intake", value: degree.intake },
     { label: "Tuition fee", value: degree.tuitionFee },
-    { label: "Awarding body", value: degree.institution?.awardingBody || degree.institution?.name },
+    { label: "Awarding body", value: degree.institution?.awardingBody },
     { label: "Location", value: degree.location ? [degree.location.city, degree.location.country].filter(Boolean).join(", ") : undefined },
   ].filter(row => row.value)
 
@@ -92,6 +92,7 @@ export default function DegreeContentView({ degree }: { degree: Degree }) {
           <div className="dg-content-card">
             {degree.sample ? <p className="dg-planned-note">This is a proposed pathway. The institution, intake and final academic details are subject to confirmation.</p> : null}
             {degree.content?.admissions ? <p className="dg-preserve-lines">{degree.content.admissions}</p> : null}
+            {!degree.institution?.awardingBody ? <p className="dg-content-empty">The degree-awarding body has not been published yet.</p> : null}
             {admissions.length ? <dl className="dg-content-facts dg-admissions-facts">{admissions.map(row => <div key={row.label}><dt>{row.label}</dt><dd className="dg-preserve-lines">{row.value}</dd></div>)}</dl> : <EmptyDetail>Fees, entry requirements and intake dates have not been published yet.</EmptyDetail>}
             <a className="dg-ref-button dg-ref-button--primary" href="#ask">{degree.content?.enquiryLabel || "Ask about this degree"} →</a>
           </div>
