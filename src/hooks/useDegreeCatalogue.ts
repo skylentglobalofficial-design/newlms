@@ -15,10 +15,16 @@ export function useDegreeCatalogue(): {
   const [settled, setSettled] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const reload = useCallback(() => {
+  const refresh = useCallback(() => {
     setAttempt(value => value + 1)
   }, [])
-  useEffect(() => subscribePublicCatalogueChanges(["degrees"], reload), [reload])
+  const reload = useCallback(() => {
+    setSettled(false)
+    setUnavailable(false)
+    refresh()
+  }, [refresh])
+  // Background refresh keeps the current published list stable; manual retry shows loading.
+  useEffect(() => subscribePublicCatalogueChanges(["degrees"], refresh), [refresh])
   useEffect(() => {
     const controller = new AbortController()
     let active = true
