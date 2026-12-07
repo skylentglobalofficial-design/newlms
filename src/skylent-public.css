@@ -5,7 +5,7 @@
    do not render this wrapper, so they keep the dark product tokens in
    styles/design-system.css.
 
-   Palette: neutral public surfaces and restrained violet actions.
+   Palette: paper surfaces, charcoal type, Heritage Olive actions and selective innovation accents.
    Shared public colour tokens are maintained in styles/public-consistency.css.
    ===================================================================== */
 
@@ -39,7 +39,7 @@ body:has(.skylent-public-canvas) {
   --site-border: var(--sk-public-line-hsl,220 14% 90%);
   --site-border-strong: var(--sk-public-strong-line-hsl,252 30% 85.5%);
   --site-ink: var(--sk-public-ink-hsl,0 0% 9%);
-  --site-navy: 210 60% 20%;
+  --site-navy: var(--sk-public-ink-hsl,210 60% 20%);
   --site-deep: var(--sk-public-brand-hsl,252 42% 48%);
   --site-ocean: var(--sk-public-hover-hsl,252 48% 44%);
   --site-highlight: var(--sk-public-focus-hsl,249 76% 62%);
@@ -59,7 +59,7 @@ body:has(.skylent-public-canvas) {
   --skylent-surface-soft: var(--sk-public-wash,#f7f6fc);
   --skylent-surface-sand: var(--sk-public-tint,#eae6ff);
   --skylent-surface-elevated: #ffffff;
-  --skylent-surface-inverse: #10263d;
+  --skylent-surface-inverse: var(--sk-public-ink,#10263d);
 
   --skylent-color-paper: var(--skylent-surface-paper);
   --skylent-color-cream: var(--skylent-surface-cream);
