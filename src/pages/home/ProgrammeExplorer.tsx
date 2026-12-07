@@ -177,11 +177,10 @@ export function ProgrammeExplorer({
         <div className="pe-intro">
           <div>
             <h2 id="pe-title">
-              Learn by <em>doing.</em>
+              Find your <em>next learning path.</em>
             </h2>
             <p>
-              Try a Skylent course case, or look inside a degree or professional
-              programme.
+              Compare courses, professional programmes and degree pathways. Select a listing to see what you will work on.
             </p>
           </div>
           <Link className="pe-catalogue" to={family.href}>

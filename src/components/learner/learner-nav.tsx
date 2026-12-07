@@ -17,8 +17,8 @@ export const LEARNER_NAV: AuthNavItem[] = [
   },
   {
     id: "projects",
-    label: "Projects",
-    short: "Projects",
+    label: "SkyLab",
+    short: "SkyLab",
     href: "/dashboard/student#student-projects",
   },
   {
@@ -27,6 +27,7 @@ export const LEARNER_NAV: AuthNavItem[] = [
     short: "Explore",
     href: "/dashboard/student#explore-programmes",
   },
+  { id: "skyai", label: "SkyAI", short: "SkyAI", href: "/dashboard/student#skyai" },
   { id: "career-os", label: "Career OS", short: "Career", href: "/career-os" },
 ]
 
@@ -35,6 +36,7 @@ export function learnerNavId(pathname: string, hash: string): string {
     return "career-os"
   if (hash === "#sh-my-learning") return "my-courses"
   if (hash === "#student-projects") return "projects"
+  if (hash === "#skyai") return "skyai"
   if (hash === "#explore-programmes") return "explore-programmes"
   return "dashboard"
 }
@@ -81,6 +83,9 @@ export function LearnerNavIcon({ id }: { id: string }): ReactNode {
         <polyline points="8 6 2 12 8 18" />
       </svg>
     )
+  }
+  if (id === "skyai") {
+    return <svg {...s}><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z" /></svg>
   }
   if (id === "career-os") {
     return (
