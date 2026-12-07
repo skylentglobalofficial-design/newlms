@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { HeaderWalletAndNotifications } from './learner/HeaderWalletAndNotifications'
+import { HomepageAnnouncement } from './HomepageAnnouncement'
 import {
   courseEnrollmentMessage,
   programEnrollmentMessage,
@@ -580,13 +581,38 @@ export function Nav() {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
-  const navRef = useRef<HTMLElement>(null)
+  const navRef = useRef<HTMLDivElement>(null)
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
   const mobileMenuRef = useRef<HTMLDivElement>(null)
   const mobileMenuWasOpenRef = useRef(false)
   const navigate = useNavigate()
   const location = useLocation()
   const { user, logout } = useAuth()
+
+  // One measured clearance for the announcement, navigation row and safe-area inset.
+  useLayoutEffect(() => {
+    const header = navRef.current
+    const canvas = header?.closest<HTMLElement>('.skylent-public-canvas')
+    if (!header || !canvas) return
+    let lastHeight = 0
+    const measure = () => {
+      const height = Math.ceil(header.getBoundingClientRect().height)
+      if (height > 0 && height !== lastHeight) {
+        canvas.style.setProperty('--site-header-h', `${height}px`)
+        lastHeight = height
+      }
+    }
+    measure()
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    observer?.observe(header)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+      canvas.style.removeProperty('--site-header-h')
+    }
+  }, [])
+
   const navGroups: readonly PublicNavGroup[] = location.pathname === '/' ? [
     { label: 'Courses', to: '/courses', tagline: 'Browse all courses', match: [] },
     { label: 'Degrees', to: '/education', tagline: 'Undergraduate and postgraduate pathways', match: ['/education'] },
@@ -714,7 +740,9 @@ export function Nav() {
   const closeSheet = () => setMenuOpen(false)
 
   return (
-    <nav ref={navRef} className={`skylent-site-nav skn${location.pathname === '/' ? ' skn--home' : ''}`} aria-label="Primary">
+    <div ref={navRef} role="banner" className={`skylent-site-nav skn${location.pathname === '/' ? ' skn--home' : ''}`}>
+      {location.pathname === '/' && <HomepageAnnouncement />}
+      <nav aria-label="Primary">
       <div className="skn__bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {!['/', '/programmes', '/events', '/workshops', '/labs'].includes(location.pathname) ? (
@@ -949,7 +977,8 @@ export function Nav() {
           </div>
         </div>
       ) : null}
-    </nav>
+      </nav>
+    </div>
   )
 }
 
@@ -1037,7 +1066,8 @@ export function PageShell({
       requestAnimationFrame(() => {
         const el = document.getElementById(id)
         if (el) {
-          const y = el.getBoundingClientRect().top + window.scrollY - (T.navH + 8)
+          const headerHeight = document.querySelector<HTMLElement>('.skylent-public-canvas .skn')?.getBoundingClientRect().height ?? T.navH
+          const y = el.getBoundingClientRect().top + window.scrollY - (headerHeight + 8)
           window.scrollTo({ top: y, behavior: 'smooth' })
         } else {
           // The section is missing or not rendered yet: start at the top, not at the previous page's scroll position.
@@ -1052,7 +1082,7 @@ export function PageShell({
   return (
     <PublicCanvas themeId={theme} aurora={showAurora}>
       <Nav />
-      {/* Keeps the fixed-nav offset. The old seven-stage locator strip is retired. */}
+      {/* Clearance follows the full header, including an active announcement. */}
       <div className="sk-shell-locator" aria-hidden="true" />
       <main id="main-content" tabIndex={-1} className="skylent-public-main">{children}</main>
       <Footer />
@@ -1186,3 +1216,4 @@ export const globalCSS = `
     * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 `
+
