@@ -66,7 +66,7 @@ export default function EducationPage() {
         </section>
         <section className="edx-wrap edx-listing" id="degrees" aria-labelledby="edx-list-title">
           <div className="edx-listing__head"><h2 id="edx-list-title">Explore degree pathways</h2>{settled && !unavailable ? <p>{degrees.length} {degrees.length === 1 ? "pathway" : "pathways"}</p> : null}</div>
-          {!settled ? <p className="edx-state" role="status">Loading degree pathways…</p> : unavailable ? (
+          {!settled ? <div role="status" aria-busy="true" aria-label="Loading degree pathways"><span className="edx-loading-label">Loading degree pathways…</span><div className="edx-cards" aria-hidden="true">{[0, 1, 2].map(index => <div className="edx-skeleton" key={index}><span /><div><i /><i /><i /></div></div>)}</div></div> : unavailable ? (
             <div className="edx-state" role="status"><h3>The catalogue could not be loaded.</h3><p>Please try again to see the latest published pathways.</p><button className="edx-button" type="button" onClick={reload}>Try again</button></div>
           ) : degrees.length ? <div className="edx-cards">{degrees.map(degree => <DegreeCard key={degree.slug} degree={degree} />)}</div> : (
             <div className="edx-state"><span className="edx-state__icon" aria-hidden="true">✧</span><h3>{all.length ? "No pathways match these filters." : "New degree pathways are being prepared."}</h3><p>{all.length ? "Choose another level or study mode to explore the catalogue." : "Published curriculum and admissions information will appear here when available."}</p><Link className="edx-button" to={all.length ? "/education" : "/contact"}>{all.length ? "Clear filters" : "Ask about degree pathways"} →</Link></div>
