@@ -55,8 +55,8 @@
 .se-portrait-card .se-icon { width:18px; height:18px; }
 .se-portrait-project { top:28%; }
 .se-portrait-ai { bottom:5%; right:2%; }
-@media (min-width:701px) and (max-width:960px) {
-  .se-portrait-project { top:40%; }
+@media (max-width:385px), (min-width:701px) and (max-width:960px) {
+  .se-portrait-project { top:47%; }
 }
 .se-hero-photo figcaption { margin-top:7px; text-align:right; color:var(--se-muted); font-size:.75rem; line-height:1.4; }
 .se-hero-photo figcaption a { color:inherit; text-underline-offset:3px; }
