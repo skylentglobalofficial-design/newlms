@@ -423,7 +423,7 @@ export default function ProgramsPage() {
             <div className="pgx-filters">
               <div className="pgx-filter">
                 <span className="pgx-filter__label">Type</span>
-                <div className="pgx-chips" role="group" aria-label="Programme type">
+                <div className="pgx-chips" role="group" aria-label="Learning type">
                   {(["all", "professional", "certification"] as const).map((item) => (
                     <button key={item} type="button" aria-pressed={kind === item} className={kind === item ? "is-on" : undefined} onClick={() => setKindFilter(item)}>
                       {item === "all" ? "All" : KIND_COPY[item].label}
@@ -451,7 +451,7 @@ export default function ProgramsPage() {
         </section>
 
         {phase === "loading" ? (
-          <div className="sky-container pgx-loading" aria-busy="true" aria-label="Loading programmes">
+          <div className="sky-container pgx-loading" aria-busy="true" aria-label="Loading courses">
             {[0, 1, 2].map((i) => (
               <div key={i} className="pgx-skel" aria-hidden="true">
                 <span className="sky-skeleton" style={{ width: "100%", height: 140 }} />
@@ -462,15 +462,15 @@ export default function ProgramsPage() {
           </div>
         ) : catalogueKnown && rows.length === 0 && publishedCourses.length === 0 ? (
           <div className="sky-container pgx-empty">
-            <p className="pgx-empty__title">No programmes are published yet.</p>
-            <p>New programmes appear here as soon as they are added to the catalogue.</p>
+            <p className="pgx-empty__title">No courses are published yet.</p>
+            <p>New courses appear here as soon as they are added to the catalogue.</p>
           </div>
         ) : (
           <div id="catalogue">
             {phase === "unknown" ? (
               <div className="sky-container">
                 <p className="pgx-offline" role="status">
-                  <strong>{STATUS_NOT_CONFIRMED}.</strong> This list could not be checked with the Skylent catalogue just now, so availability is not confirmed. You can browse programmes;{" "}
+                  <strong>{STATUS_NOT_CONFIRMED}.</strong> This list could not be checked with the Skylent catalogue just now, so availability is not confirmed. You can browse courses;{" "}
                   <button type="button" onClick={() => { void catalog.reload(); void courses.reload() }}>try again</button> before enrolling.
                 </p>
               </div>

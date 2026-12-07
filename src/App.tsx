@@ -97,6 +97,7 @@ const PAGE_TITLES: Array<[string, string]> = [
 
 function titleForPath(pathname: string): string {
   if (pathname === "/") return DEFAULT_TITLE
+  if (["/courses", "/programmes", "/programs"].includes(pathname.replace(/\/$/, ""))) return "Courses · Skylent"
   const match = PAGE_TITLES.find(
     ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   )
