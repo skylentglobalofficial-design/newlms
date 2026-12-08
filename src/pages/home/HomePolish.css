@@ -1,8 +1,75 @@
-/* Homepage refinements. Keep the complete hero inside its existing viewport budget. */
+/* Editorial hero refinement. Preserve the approved copy, palette, artwork and
+   CMS-controlled section order; reduce decorative weight and reveal the next section.
+   Natural content height (rather than a forced full viewport) also permits long CMS copy. */
 @media(min-width:961px){
+  #hero.se-hero{
+    min-height:0;
+    --se-hero-inset:clamp(24px,3.2vw,38px);
+  }
+  #hero.se-hero .se-hero-grid{
+    grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);
+    gap:clamp(26px,3vw,46px);
+    padding-block:var(--se-hero-inset);
+  }
+  #hero.se-hero .se-hero-copy h1{
+    font-size:clamp(2.5rem,min(4.6vw,calc(var(--se-hero-viewport) * .09)),4.25rem);
+    margin-bottom:20px;
+  }
+  #hero.se-hero .se-hero-message>p{margin-bottom:24px;font-size:clamp(1rem,1.4vw,1.2rem)}
+  #hero.se-hero .se-hero-copy .se-btn{min-height:48px;padding:12px 20px}
   #hero.se-hero .se-hero-photo{
-    width:min(calc(100% + clamp(64px,7.2vw,104px)),max(200px,calc((var(--se-hero-room) - var(--se-hero-inset) - var(--se-hero-inset)) * .92)));
-    max-width:624px;
+    width:min(100%,520px,max(300px,calc(var(--se-hero-room) * .77)));
+    max-width:520px;
+  }
+  #hero.se-hero .se-portrait-stage{aspect-ratio:1.04}
+}
+#hero .se-company-logos{margin-top:24px;padding-top:12px}
+#hero .se-company-label{margin-bottom:9px}
+#hero .se-logo-placeholder{height:20px}
+#hero .se-logo-placeholder::before{flex-basis:18px;height:18px}
+#hero .se-logo-placeholder::after{height:7px}
+/* Full photographs are not cutouts: retain the source and authored vertical focus.
+   Put real feature links below the photograph instead of covering the learner's face. */
+#hero .se-hero-photo--photo .se-portrait-stage{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  align-items:stretch;
+  aspect-ratio:auto;
+}
+#hero .se-hero-photo--photo .se-portrait-stage::before,
+#hero .se-hero-photo--photo .se-portrait-rays{display:none}
+#hero .se-hero-photo--photo .se-portrait-art{
+  position:relative;
+  grid-column:1/-1;
+  inset:auto;
+  aspect-ratio:1.06;
+  border:0;
+  border-radius:20px;
+  background:var(--sk-public-art);
+  box-shadow:0 8px 28px var(--sk-public-shadow-light);
+}
+#hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card{
+  position:relative;
+  inset:auto;
+  min-width:0;
+  min-height:44px;
+  box-shadow:none;
+  font-size:clamp(.75rem,1vw,.9rem);
+  padding:8px 10px;
+}
+#hero .se-hero-photo--photo .se-portrait-card>span:last-child{
+  max-width:none;
+  overflow-wrap:anywhere;
+}
+#hero .se-hero-photo--photo .se-portrait-card:only-of-type{grid-column:1/-1}
+@media(max-width:700px){
+  #hero .se-hero-photo--photo .se-portrait-art{aspect-ratio:1.08;border-radius:15px}
+  #hero .se-company-logos{margin-top:20px}
+}
+@media(max-width:350px){
+  #hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card{
+    grid-column:1/-1;
   }
 }
 #hero .se-platform-tour{
