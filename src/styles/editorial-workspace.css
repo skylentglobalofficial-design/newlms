@@ -130,6 +130,14 @@ html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-conte
 .student-workspace .sh-card--focused {border:1px solid var(--sk-public-line);box-shadow:none}
 .student-workspace .sh-card--focused>.sh-card-head {background:white;color:var(--sk-public-ink)}
 .student-workspace .sh-card--focused>.sh-card-head :is(h2,.sh-note){color:var(--sk-public-ink)}
+/* The legacy shared cards set their header colours with !important. */
+.student-workspace .sh-card > .sh-card-head {
+  background:var(--sk-public-wash) !important;
+  color:var(--sk-public-ink) !important;
+}
+.student-workspace .sh-card > .sh-card-head :is(h1,h2,h3,strong) {color:var(--sk-public-ink) !important}
+.student-workspace .sh-card > .sh-card-head .sh-note {color:var(--sk-public-muted) !important}
+.student-workspace .sh-card > .sh-card-head :is(a,a:visited,.os-link) {color:var(--sk-public-brand) !important}
 .student-workspace .student-resume-card {background:#fff!important;border:1px solid var(--sk-public-line)!important;border-left:4px solid var(--sk-public-brand)!important;box-shadow:none!important;margin-bottom:22px!important}
 .student-workspace .student-resume-card>div:first-child {color:var(--sk-public-brand)!important}
 .student-overview-grid {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:18px;align-items:start}
@@ -145,7 +153,7 @@ html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-conte
 .student-course-list--full .student-course-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:18px}
 .student-course-list--full .student-enrolled-card {display:flex;flex-direction:column;align-items:stretch;padding:0;overflow:hidden}
 .student-course-list--full .student-enrolled-card__main {display:grid;gap:12px;flex:auto}
-.student-course-list--full .student-enrolled-card__image {width:100%;height:140px;border-radius:0}
+.student-course-list--full .student-enrolled-card__image {width:100%;height:auto;aspect-ratio:16 / 9;border-radius:0}
 .student-course-list--full .student-enrolled-card__main>div {padding:0 14px 8px}
 .student-course-list--full .student-enrolled-card__actions {padding:0 14px 14px;margin-top:auto;justify-content:space-between}
 .student-activity-body {padding:18px}
