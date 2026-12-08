@@ -62,6 +62,8 @@ async function replaceRole(userId: string, role: RoleName) {
 async function expectLocked(jar: CookieJar, label: string) {
   const access = await request(jar, "/career/access")
   assert(access.response.status === 200 && access.data.data.locked === true && access.data.data.entitled === false, `${label} access must be locked`)
+  const activate = await request(jar, "/career/activate", { method: "POST", csrf: true, body: {} })
+  assert(activate.response.status === 403 && activate.data.code === "CAREER_OS_LOCKED", `${label} cannot self-grant Career OS`)
   const profile = await request(jar, "/career/profile")
   assert(profile.response.status === 403 && profile.data.code === "CAREER_OS_LOCKED", `${label} profile must be locked`)
   const projects = await request(jar, "/career/projects")
@@ -123,7 +125,16 @@ async function main() {
 
   const ids = [student.userId, teacher.userId, organisation.userId, admin.userId, superadmin.userId]
   const grants = await prisma.careerOsAccess.count({ where: { userId: { in: ids } } })
-  assert(grants === 0, "Role assignment must not create Career OS access")
+  assert(grants === 0, "Role assignment and activation requests must not create Career OS access")
+
+  await prisma.careerOsAccess.create({ data: { userId: student.userId, reason: "explicit test entitlement" } })
+  const granted = await request(student.jar, "/career/access")
+  assert(granted.response.status === 200 && granted.data.data.entitled === true, "Explicit grant must be reflected in access")
+  const confirmed = await request(student.jar, "/career/activate", { method: "POST", csrf: true, body: {} })
+  assert(confirmed.response.status === 200 && confirmed.data.data.entitled === true, "Existing entitlement can be confirmed")
+  const other = await request(teacher.jar, "/career/access")
+  assert(other.response.status === 200 && other.data.data.entitled === false, "Entitlement is account-specific")
+  await prisma.careerOsAccess.delete({ where: { userId: student.userId } })
 
   const demos = await provisionDemoAccounts()
   const demoIds = demos.accounts.map((account) => account.id)

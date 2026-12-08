@@ -625,65 +625,65 @@
   max-width: 1180px;
   --skylent-surface-paper: #ffffff;
   --skylent-surface-cream: #ffffff;
-  --skylent-surface-cream-warm: #f6f8fb;
-  --skylent-surface-soft: #f3f5f8;
-  --skylent-surface-sand: #e8edf5;
+  --skylent-surface-cream-warm: var(--sk-public-wash);
+  --skylent-surface-soft: var(--sk-public-wash);
+  --skylent-surface-sand: var(--sk-public-tint);
   --skylent-surface-elevated: #ffffff;
   --skylent-color-paper: #ffffff;
   --skylent-color-cream: #ffffff;
-  --skylent-color-soft: #f3f5f8;
+  --skylent-color-soft: var(--sk-public-wash);
   --skylent-color-soft-surface: #ffffff;
-  --skylent-color-sand: #e8edf5;
-  --skylent-color-canvas: #f3f5f8;
+  --skylent-color-sand: var(--sk-public-tint);
+  --skylent-color-canvas: var(--sk-public-wash);
   --skylent-color-elevated: #ffffff;
-  --skylent-color-ink: #171717;
-  --skylent-color-ink-2: #171717;
-  --skylent-color-ink-3: #555b7d;
-  --skylent-color-slate: #555b7d;
-  --skylent-color-muted: #6b7280;
-  --skylent-color-text-subtle: #6b7280;
-  --skylent-color-border-subtle: #eae6ff;
-  --skylent-color-border: #e5e7eb;
-  --skylent-color-border-strong: #ddd7ff;
-  --skylent-color-accent: #5142b5;
-  --skylent-color-accent-hover: #43349f;
-  --skylent-color-accent-text: #43349f;
-  --skylent-color-accent-soft: #eae6ff;
-  --skylent-color-accent-border: #ddd7ff;
-  --skylent-color-accent-strong: #43349f;
+  --skylent-color-ink: var(--sk-public-ink);
+  --skylent-color-ink-2: var(--sk-public-ink);
+  --skylent-color-ink-3: var(--sk-public-muted);
+  --skylent-color-slate: var(--sk-public-muted);
+  --skylent-color-muted: var(--sk-public-muted);
+  --skylent-color-text-subtle: var(--sk-public-muted);
+  --skylent-color-border-subtle: var(--sk-public-tint);
+  --skylent-color-border: var(--sk-public-line);
+  --skylent-color-border-strong: var(--sk-public-strong-line);
+  --skylent-color-accent: var(--sk-public-brand);
+  --skylent-color-accent-hover: var(--sk-public-hover);
+  --skylent-color-accent-text: var(--sk-public-hover);
+  --skylent-color-accent-soft: var(--sk-public-tint);
+  --skylent-color-accent-border: var(--sk-public-strong-line);
+  --skylent-color-accent-strong: var(--sk-public-hover);
   --skylent-color-text-on-accent: #ffffff;
-  --skylent-color-mark: #5142b5;
-  --skylent-color-info: #5142b5;
-  --skylent-color-info-soft: #eae6ff;
-  --skylent-color-info-border: #ddd7ff;
+  --skylent-color-mark: var(--sk-public-brand);
+  --skylent-color-info: var(--sk-public-brand);
+  --skylent-color-info-soft: var(--sk-public-tint);
+  --skylent-color-info-border: var(--sk-public-strong-line);
   --skylent-color-error: #9f2a24;
   --skylent-color-error-soft: rgba(182, 37, 32, 0.08);
   --skylent-color-error-border: rgba(159, 42, 36, 0.35);
-  --skylent-focus-ring: #6657e8;
-  --color-ink: #171717;
-  --color-slate: #555b7d;
+  --skylent-focus-ring: var(--sk-public-focus);
+  --color-ink: var(--sk-public-ink);
+  --color-slate: var(--sk-public-muted);
   --color-cream: #ffffff;
-  --color-canvas: #f7f6fc;
-  --color-indigo: #5142b5;
-  --color-blue: #43349f;
-  --color-line: #e5e7eb;
-  --color-line-strong: #ddd7ff;
-  --btn-bg: #5142b5;
+  --color-canvas: var(--sk-public-wash);
+  --color-indigo: var(--sk-public-brand);
+  --color-blue: var(--sk-public-hover);
+  --color-line: var(--sk-public-line);
+  --color-line-strong: var(--sk-public-strong-line);
+  --btn-bg: var(--sk-public-brand);
   --btn-fg: #ffffff;
   --btn-radius: 8px;
-  --border-subtle: 1px solid #dde2ec;
-  --border-subtle-strong: 1px solid #c5cedd;
+  --border-subtle: 1px solid var(--sk-public-line);
+  --border-subtle-strong: 1px solid var(--sk-public-strong-line);
   --shadow-subtle: none;
   --shadow-raised: none;
   --shadow-overlay: none;
   --glass-01-bg: #ffffff;
-  --glass-01-border: #dde2ec;
+  --glass-01-border: var(--sk-public-line);
   --glass-01-shadow: none;
   --glass-02-bg: #ffffff;
-  --glass-02-border: #dde2ec;
+  --glass-02-border: var(--sk-public-line);
   --glass-02-shadow: none;
   --glass-03-bg: #ffffff;
-  --glass-03-border: #dde2ec;
+  --glass-03-border: var(--sk-public-line);
   --glass-03-shadow: none;
   --font-display: var(--sk-font-heading);
   --font-brand: var(--sk-font-heading);
@@ -696,7 +696,7 @@
 
 .cos-pagenav {
   margin: 0 0 28px;
-  border-bottom: 1px solid #dde2ec;
+  border-bottom: 1px solid var(--sk-public-line);
 }
 .cos-pagenav ul {
   display: flex;
@@ -712,19 +712,19 @@
   min-height: 44px;
   padding: 0 12px;
   border-bottom: 2px solid transparent;
-  color: #3d4760;
+  color: var(--sk-public-muted);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
-.cos-pagenav a:hover { color: #171717; }
+.cos-pagenav a:hover { color: var(--sk-public-ink); }
 .cos-pagenav a[aria-current="page"] {
-  color: #171717;
-  border-bottom-color: #5142b5;
+  color: var(--sk-public-ink);
+  border-bottom-color: var(--sk-public-brand);
 }
 .cos-pagenav a:focus-visible {
-  outline: 2px solid #6657e8;
+  outline: 2px solid var(--sk-public-focus);
   outline-offset: 2px;
 }
 .cos-scope :is(a, button, input, select, textarea):focus-visible {
@@ -1039,4 +1039,36 @@
 }
 @media (max-width: 600px) {
   .cos-scope .cos-head-row .cos-head { flex-basis: 100%; }
+}
+
+/* Account-gated career workspace, aligned with the learner editorial system. */
+.cos-access { display: grid; gap: 22px; max-width: 1120px; }
+.cos-access .cos-head { margin-bottom: 0; }
+.cos-access-intro { background: var(--sk-public-brand); color: #fff; border-radius: 14px; padding: clamp(22px, 4vw, 42px); }
+.cos-access-intro h2 { color: #fff; font-family: var(--sk-font-heading); font-size: clamp(23px, 3vw, 34px); margin: 12px 0 8px; }
+.cos-access-intro p { color: var(--sk-public-on-dark-muted); max-width: 62ch; line-height: 1.65; margin: 0 0 18px; }
+.cos-access-tag { display: inline-block; padding: 5px 10px; border-radius: 5px; background: var(--sk-public-highlight); color: var(--sk-public-ink); font-weight: 650; font-size: 12px; }
+.cos-access-panel, .cos-overview-card { padding: clamp(16px, 3vw, 24px); border: 1px solid var(--sk-public-line); border-radius: 12px; background: white; min-width: 0; }
+.cos-access-panel h2, .cos-overview-card h2 { font-family: var(--sk-font-heading); font-size: 20px; }
+.cos-access-panel p, .cos-overview-card p { color: var(--sk-public-muted); font-size: 14px; line-height: 1.6; margin: 8px 0 14px; overflow-wrap: anywhere; }
+.cos-access-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.cos-access-primary, .cos-access-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--sk-public-brand); border-radius: 8px; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 650; text-decoration: none; cursor: pointer; background: var(--sk-public-brand); color: white; }
+.cos-access-secondary { border-color: var(--sk-public-strong-line); background: white; color: var(--sk-public-brand); }
+.cos-access-intro .cos-access-primary { background: white; color: var(--sk-public-brand); border-color: white; }
+.cos-access-intro .cos-access-secondary { background: transparent; border-color: var(--sk-public-on-dark-muted); color: white; }
+.cos-access-list { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 12px; }
+.cos-access-list li { padding: 15px; border: 1px solid var(--sk-public-line); border-radius: 8px; overflow-wrap: anywhere; }
+.cos-access-row { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.cos-access-list progress { display: block; width: 100%; height: 10px; accent-color: var(--sk-public-brand); }
+.cos-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.cos-overview-card { display: flex; flex-direction: column; }
+.cos-overview-value { color: var(--sk-public-brand); font-size: clamp(23px, 3vw, 30px); font-family: var(--sk-font-heading); }
+.cos-overview-link { color: var(--sk-public-brand); font-size: 14px; font-weight: 650; display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin-top: auto; }
+.cos-scope .career-jobs-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); }
+@media (max-width: 850px) {
+  .cos-scope .career-jobs-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  .cos-scope .career-jobs-detail { position: static !important; }
+}
+@media (max-width: 480px) {
+  .cos-access-actions > * { flex: 1 1 100%; }
 }

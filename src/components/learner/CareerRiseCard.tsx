@@ -16,60 +16,32 @@ export type RiseRow = {
   mockDefenseHref?: string
 }
 
-const RISE_CACHE_KEY = "skylent_cache_rise_v1"
-let memoryRiseCache: RiseRow[] | null = null
-
-export function readCachedRiseRows(): RiseRow[] | null {
-  if (memoryRiseCache) return memoryRiseCache
-  if (typeof window === "undefined") return null
-  try {
-    const raw = sessionStorage.getItem(RISE_CACHE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as RiseRow[]
-    if (Array.isArray(parsed)) {
-      memoryRiseCache = parsed
-      return parsed
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return null
-}
-
-export function writeCachedRiseRows(rows: RiseRow[]) {
-  memoryRiseCache = rows
-  if (typeof window === "undefined") return
-  try {
-    sessionStorage.setItem(RISE_CACHE_KEY, JSON.stringify(rows))
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export default function CareerRiseCard() {
-  const [rows, setRows] = useState<RiseRow[] | null>(() => readCachedRiseRows())
+  const [rows, setRows] = useState<RiseRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
+    setRows(null)
+    setError(null)
     void fetch(`${apiV1()}/career-rise`, { credentials: "include", signal: controller.signal })
       .then(async (response) => {
         const body = (await response.json().catch(() => ({}))) as { data?: RiseRow[]; error?: string }
         if (!response.ok) throw new Error(body.error || "Unable to load milestones")
-        const nextRows = body.data ?? []
-        writeCachedRiseRows(nextRows)
-        setRows(nextRows)
+        if (!Array.isArray(body.data)) throw new Error("Invalid milestones response")
+        if (!controller.signal.aborted) setRows(body.data)
       })
       .catch(() => {
         if (controller.signal.aborted) return
-        setRows((current) => current ?? [])
+        setError("Could not load your milestones.")
       })
     return () => controller.abort()
-  }, [])
+  }, [attempt])
 
   async function enrol(row: RiseRow) {
-    setPending(row.slug)
+    setPending(`${row.kind}:${row.slug}`)
     setError(null)
     try {
       const token = await ensureCsrfToken()
@@ -84,7 +56,6 @@ export default function CareerRiseCard() {
       setRows((current) => {
         const updated =
           current?.map((item) => (item.slug === row.slug && item.kind === row.kind ? { ...item, enrolled: true } : item)) ?? null
-        if (updated) writeCachedRiseRows(updated)
         return updated
       })
     } catch (err) {
@@ -103,10 +74,10 @@ export default function CareerRiseCard() {
         </span>
       </header>
       <p className="sh-empty" style={{ paddingBottom: 8 }}>
-        Track your module milestones to unlock 1:1 Faculty mock interview practice and verified portfolio linking.
+        Track your completed curriculum modules and activate Career Rise when eligible. Career Portfolio access is separate.
       </p>
-      {error ? <p className="sh-empty">{error}</p> : null}
-      {rows == null ? (
+      {error ? <div role="alert" className="sh-empty">{error} <button type="button" className="os-btn" onClick={() => setAttempt(n => n + 1)}>Retry</button></div> : null}
+      {rows == null && error ? null : rows == null ? (
         <div className="sh-row" aria-busy="true">
           <span className="os-skeleton" style={{ width: "55%", height: 18 }} />
         </div>
@@ -114,19 +85,11 @@ export default function CareerRiseCard() {
         <p className="sh-empty">Enrol in a course to track your mock interview and portfolio readiness.</p>
       ) : (
         <ul className="sh-rows">
-          {Array.from(
-            rows.reduce((acc, r) => {
-              const key = r.title.trim().toLowerCase()
-              const prev = acc.get(key)
-              if (!prev || r.percent > prev.percent || (r.kind === "course" && prev.kind === "program")) {
-                acc.set(key, { ...r, totalModules: Math.max(r.totalModules || 5, 5) })
-              }
-              return acc
-            }, new Map<string, RiseRow>()).values()
-          ).map((row) => (
+          {rows.map((row) => (
             <li key={`${row.kind}:${row.slug}`} className="sh-row">
               <div className="sh-row-main">
                 <strong>{row.title}</strong>
+                <span className="sh-note">{row.kind === "program" ? "Programme" : "Course"}</span>
                 <span className="sh-note">
                   {row.completedModules} of {row.totalModules} modules completed · {row.percent}% progress
                 </span>
@@ -142,7 +105,7 @@ export default function CareerRiseCard() {
                 </div>
                 {row.enrolled ? (
                   <span className="sh-note" style={{ display: "block", marginTop: 4, color: "#047857", fontWeight: 600 }}>
-                    ✓ 60% Curriculum Gate · ✓ Case Evidence · ✓ Mock Interview Defense
+                    Career Rise activated · portfolio access is checked separately
                   </span>
                 ) : null}
               </div>
@@ -151,19 +114,19 @@ export default function CareerRiseCard() {
                   <span className="os-status is-done">Active</span>
                   <Link
                     className="os-link"
-                    to={row.mockDefenseHref ?? `/career-os/interviews?track=${encodeURIComponent(row.slug)}`}
+                    to="/career-os"
                   >
-                    Start Mock Defense →
+                    Check Career Portfolio →
                   </Link>
                 </div>
               ) : row.eligible ? (
                 <button
                   type="button"
                   className="os-btn os-btn-primary"
-                  disabled={pending === row.slug}
+                  disabled={pending !== null}
                   onClick={() => void enrol(row)}
                 >
-                  {pending === row.slug ? "Activating…" : "Unlock Mock Interviews →"}
+                  {pending === `${row.kind}:${row.slug}` ? "Activating…" : "Activate Career Rise →"}
                 </button>
               ) : (
                 <span style={{ fontSize: 12, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: "var(--sk-public-subtle,#f1f5f9)", color: "var(--sk-public-muted,#475569)" }}>

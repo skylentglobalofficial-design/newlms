@@ -57,19 +57,9 @@ export default function CareerOSProjectsPage() {
               <h2 id="cos-keep-title">Nothing kept yet</h2>
               <span className="cos-eyebrow" style={{ margin: 0 }}>0 kept</span>
             </div>
-            <ul className="cos-keep__list">
-              <li>
-                <strong>Data Analytics</strong>
-                <span>Retail Sales Review — kept from the capstone when you add it.</span>
-              </li>
-              <li>
-                <strong>Product Management</strong>
-                <span>Operations Inbox product case — kept from the product case when you add it.</span>
-              </li>
-            </ul>
-            <p className="cos-keep__note">Work samples from Data Analytics and Product Management appear here when you add them from a completed project. Nothing is invented.</p>
+            <p className="cos-keep__note">Keep evidence from your own completed learning projects. No work is shown until you add it.</p>
           </section>
-          <Link className="cos-empty-cta" to="/dashboard/student">Open learner dashboard</Link>
+          <Link className="cos-empty-cta" to="/dashboard/student#student-projects">Open SkyLab</Link>
         </div>
       ) : (
         <div className="cos-grid">

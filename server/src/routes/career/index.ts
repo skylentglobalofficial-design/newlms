@@ -1,8 +1,6 @@
 import { Router } from "express"
-import { prisma } from "../../lib/prisma.js"
 import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../../lib/auth.js"
-import { CAREER_OS_UNAVAILABLE, readCareerOsAccess, requireCareerOsAccess } from "../../lib/career-os-access.js"
-import { isDatabaseUnavailableError, isMissingSchemaError } from "../../lib/schema-capabilities.js"
+import { CAREER_OS_LOCKED, CAREER_OS_UNAVAILABLE, readCareerOsAccess, requireCareerOsAccess } from "../../lib/career-os-access.js"
 import { profileRouter } from "./profile.js"
 import { employerJobsRouter } from "./employer-jobs.js"
 import { jobsRouter } from "./jobs.js"
@@ -36,21 +34,16 @@ careerRouter.get("/access", requireAuth, async (req: AuthenticatedRequest, res) 
   }
 })
 
+// Kept for older clients, but never creates an entitlement from a learner request.
 careerRouter.post("/activate", requireAuth, requireCsrf, async (req: AuthenticatedRequest, res) => {
   try {
-    const userId = req.auth!.user.id
-    await prisma.careerOsAccess.upsert({
-      where: { userId },
-      update: {},
-      create: { userId, reason: "learner_workspace_activation" },
-    })
-    res.json({ data: { entitled: true, locked: false } })
+    const state = await readCareerOsAccess(req.auth!.user.id)
+    if (state === "unavailable") return res.status(503).json(CAREER_OS_UNAVAILABLE)
+    if (state !== "entitled") return res.status(403).json(CAREER_OS_LOCKED)
+    return res.json({ data: { entitled: true, locked: false } })
   } catch (error) {
-    if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-      return res.status(503).json(CAREER_OS_UNAVAILABLE)
-    }
-    console.error("Career OS activation failed:", error instanceof Error ? error.name : "unknown")
-    res.status(500).json(CAREER_OS_UNAVAILABLE)
+    console.error("Career OS activation check failed:", error instanceof Error ? error.name : "unknown")
+    return res.status(500).json(CAREER_OS_UNAVAILABLE)
   }
 })
 

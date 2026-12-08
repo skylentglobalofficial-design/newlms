@@ -16,6 +16,7 @@ export default function InterviewWorkspace() {
   const board = useInterviews()
   const [selectedRoundId, setSelectedRoundId] = useState<string | null>(null)
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null)
+  const [roleInput, setRoleInput] = useState("")
 
   useEffect(() => {
     if (board.rounds.length && !selectedRoundId) {
@@ -98,6 +99,11 @@ export default function InterviewWorkspace() {
             )}
 
             <GlassSurface className="cos-sheet" level={2} padding="18px 20px">
+              <form onSubmit={event => { event.preventDefault(); setSelectedQuestionId(null); board.setCategoryFilter("ALL"); board.setDifficultyFilter("ALL"); board.setRoleTag(roleInput.trim()) }} className="cos-access-actions" style={{ margin: "0 0 16px" }}>
+                <label style={{ flex: "1 1 180px" }}>Role tag (optional)<input aria-label="Role tag" value={roleInput} maxLength={80} onChange={event => setRoleInput(event.target.value)} placeholder="e.g. Financial Analyst" disabled={board.loading || board.loadingMore} style={{ display: "block", width: "100%", minHeight: 44, boxSizing: "border-box", border: "1px solid var(--sk-public-strong-line)", borderRadius: 8, padding: "8px 12px" }} /></label>
+                <button className="cos-access-secondary" type="submit" disabled={board.loading || board.loadingMore}>Filter questions</button>
+                {board.roleTag ? <button type="button" className="cos-access-secondary" disabled={board.loadingMore} onClick={() => { setRoleInput(""); setSelectedQuestionId(null); board.setCategoryFilter("ALL"); board.setDifficultyFilter("ALL"); board.setRoleTag("") }}>Clear role</button> : null}
+              </form>
               <InterviewQuestionSurface
                 questions={board.filteredQuestions}
                 categories={board.categories}
@@ -108,6 +114,8 @@ export default function InterviewWorkspace() {
                 selectedQuestionId={selectedQuestionId}
                 onSelectQuestion={setSelectedQuestionId}
               />
+              <p className="cos-lead" style={{ margin: "12px 0 0" }}>{board.questions.length} of {board.questionMeta.total} questions loaded{board.roleTag ? ` for ${board.roleTag}` : ""}.</p>
+              {board.questionMeta.offset + board.questionMeta.limit < board.questionMeta.total ? <button className="cos-access-secondary" type="button" disabled={board.loadingMore} onClick={() => void board.loadMoreQuestions()}>{board.loadingMore ? "Loading…" : "Load more questions"}</button> : null}
             </GlassSurface>
 
             <GlassSurface className="cos-sheet" level={2} padding="18px 20px">
