@@ -254,7 +254,11 @@ async function scenario(viewport, name, fixture, callback, gate) {
   })
   const step = async (label, operation) => {
     try { const details = await operation(); item.checks.push({ name: label, passed: true, ...(details === undefined ? {} : { details }) }); return true }
-    catch (error) { item.checks.push({ name: label, passed: false, error: message(error) }); return false }
+    catch (error) {
+      item.checks.push({ name: label, passed: false, error: message(error) });
+      try { await page.screenshot({ path: resolve(out, `${item.name}-failure-${item.checks.length}.png`), fullPage: false, animations: "disabled" }) } catch { /* The assertion remains a failure even if the page closed. */ }
+      return false
+    }
   }
   const screenshot = async label => { await page.screenshot({ path: resolve(out, `${item.name}-${label}.png`), fullPage: false, animations: "disabled" }) }
   const load = async (hash = "", waitForDegrees = true) => {
@@ -529,8 +533,34 @@ async function runPublicDetails(viewport) {
       content: { outcomes: ["Explain an example"], admissions: "Example admissions text." } },
     skills: ["Example skill"], careerRoles: []
   }
-  const expectOlive = async locator => {
-    assert.equal(await locator.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(69, 78, 50)")
+  // A focus-triggered catalogue reload can briefly replace a loaded detail
+  // with its skeleton during navigation out of a native dialog. Sample a fresh
+  // attached, visible control rather than an ElementHandle from a prior render.
+  // A real, nonempty incorrect colour still fails immediately.
+  const expectOlive = async (locator, label) => {
+    const expected = "rgb(69, 78, 50)"
+    const deadline = Date.now() + 7000
+    let consecutive = 0
+    let last = null
+    while (Date.now() < deadline) {
+      try {
+        last = await locator.evaluate(el => ({
+          attached: el.isConnected,
+          visible: el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible",
+          background: getComputedStyle(el).backgroundColor,
+          text: el.textContent?.trim(),
+        }), undefined, { timeout: 1000 })
+      } catch (error) {
+        if (error?.name !== "TimeoutError" && !/not attached|detached/i.test(message(error))) throw error
+        last = { transient: message(error) }
+      }
+      if (last?.attached && last?.visible && last?.background) {
+        assert.equal(last.background, expected, label + ": primary fill")
+        if (++consecutive === 2) return last
+      } else consecutive = 0
+      await sleep(100)
+    }
+    assert.fail(label + ": no stable visible olive control; last sample " + JSON.stringify(last))
   }
   const noOverflow = async page => {
     const sizes = await page.evaluate(() => [Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), document.documentElement.clientWidth])
@@ -558,7 +588,7 @@ async function runPublicDetails(viewport) {
       await page.waitForFunction(n => document.querySelectorAll(".course-catalogue .sk-course-card").length === n, fixture.courses.data.length)
       const titles = await cards.locator("h3").allTextContents()
       assert(titles.includes(course.title))
-      await expectOlive(page.locator(".course-catalogue__types button[aria-pressed=true]"))
+      await expectOlive(page.locator(".course-catalogue__types button[aria-pressed=true]"), "Catalogue active filter")
       await noOverflow(page)
       await screenshot("course-list")
       await page.getByRole("searchbox", { name: "Search courses" }).fill(course.title)
@@ -567,7 +597,7 @@ async function runPublicDetails(viewport) {
       const drawer = page.locator(".catalogue-detail-panel")
       await drawer.locator(".pld h1").waitFor({ state: "visible" })
       assert.equal(await drawer.locator(".pld h1").textContent(), course.title)
-      await expectOlive(drawer.locator(".pld-hero .pld-button--primary"))
+      await expectOlive(drawer.locator(".pld-hero .pld-button--primary"), "Course drawer")
       assert.match(await drawer.locator(".pld-projects").textContent(), /Example project/)
       await screenshot("course-drawer")
       await page.keyboard.press("Escape")
@@ -576,9 +606,10 @@ async function runPublicDetails(viewport) {
       await drawer.locator(".pld h1").waitFor({ state: "visible" })
       await drawer.getByRole("link", { name: "Open full page" }).click()
       await page.waitForURL(url => url.pathname === "/course/" + course.slug)
-      await page.locator(".pld h1").waitFor({ state: "visible" })
+      await drawer.waitFor({ state: "detached" })
+      await page.waitForFunction(title => [...document.querySelectorAll(".pld h1")].some(el => el.isConnected && el.getClientRects().length && el.textContent === title), course.title)
+      await expectOlive(page.locator(".pld-hero .pld-button--primary"), "Full course page")
       assert.equal(await page.locator(".pld h1").textContent(), course.title)
-      await expectOlive(page.locator(".pld-hero .pld-button--primary"))
       await noOverflow(page)
       await screenshot("course-detail")
     })
@@ -588,13 +619,13 @@ async function runPublicDetails(viewport) {
       const card = page.locator(".edx-card")
       await card.waitFor({ state: "visible" })
       assert.equal(await card.count(), 1)
-      await expectOlive(page.locator(".edx-filters a[aria-current=true]").first())
+      await expectOlive(page.locator(".edx-filters a[aria-current=true]").first(), "Degree catalogue active filter")
       await noOverflow(page)
       await screenshot("degree-list")
       await card.getByRole("link", { name: /View pathway/ }).click()
       await page.locator(".dg-ref-hero h1").waitFor({ state: "visible" })
       assert.equal(await page.locator(".dg-ref-hero h1").textContent(), degree.title)
-      await expectOlive(page.locator(".dg-ref-hero .dg-ref-button--primary"))
+      await expectOlive(page.locator(".dg-ref-hero .dg-ref-button--primary"), "Degree detail")
       assert.match(await page.locator("#admissions").textContent(), /degree-awarding body has not been published/i)
       assert.equal(await page.locator("#admissions dt").filter({ hasText: /^Awarding body$/ }).count(), 0)
       await noOverflow(page)
