@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from "react"
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react"
+import { usesEditorialWorkspace } from "./lib/editorial-theme"
 import {
   BrowserRouter,
   Routes,
@@ -217,6 +218,12 @@ function CoursesIndexRedirect() {
 }
 
 function AppRoutes() {
+  const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.toggleAttribute("data-skylent-editorial", usesEditorialWorkspace(pathname))
+    return () => root.removeAttribute("data-skylent-editorial")
+  }, [pathname])
   return (
     <Suspense fallback={<RouteFallback />}>
       <DocumentTitle />

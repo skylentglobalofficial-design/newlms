@@ -201,9 +201,9 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
             gap: 6,
             padding: "6px 12px",
             borderRadius: 999,
-            border: "1px solid rgba(81, 66, 181, 0.28)",
-            background: "rgba(81, 66, 181, 0.08)",
-            color: variant === "dashboard" ? "#43349F" : "inherit",
+            border: "1px solid color-mix(in srgb,var(--sk-public-brand,#5142b5) 28.000000000000004%,transparent)",
+            background: "color-mix(in srgb,var(--sk-public-brand,#5142b5) 8%,transparent)",
+            color: variant === "dashboard" ? "var(--sk-public-hover,#43349F)" : "inherit",
             fontSize: 13,
             fontWeight: 600,
             cursor: "pointer",
@@ -226,8 +226,8 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
               width: 340,
               maxWidth: "92vw",
               background: "#ffffff",
-              color: "#0f172a",
-              border: "1px solid #e2e8f0",
+              color: "var(--sk-public-ink,#0f172a)",
+              border: "1px solid var(--sk-public-line,#e2e8f0)",
               borderRadius: 12,
               boxShadow: "0 16px 36px rgba(15, 23, 42, 0.14)",
               padding: 16,
@@ -236,7 +236,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
               <div>
-                <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#5142B5" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--sk-public-brand,#5142B5)" }}>
                   Verified Elixir Wallet
                 </span>
                 <div style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>
@@ -251,13 +251,13 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
             </div>
 
             {walletUnavailable ? (
-              <p style={{ fontSize: 13, color: "#475569", margin: "8px 0 12px" }}>
+              <p style={{ fontSize: 13, color: "var(--sk-public-muted,#475569)", margin: "8px 0 12px" }}>
                 Elixir wallet is temporarily unavailable until the database update is applied.
               </p>
             ) : (
               <>
-                <div style={{ borderTop: "1px solid #f1f5f9", paddingTop: 10, marginTop: 6 }}>
-                  <p style={{ fontSize: 12, fontWeight: 600, color: "#334155", margin: "0 0 8px" }}>
+                <div style={{ borderTop: "1px solid var(--sk-public-subtle,#f1f5f9)", paddingTop: 10, marginTop: 6 }}>
+                  <p style={{ fontSize: 12, fontWeight: 600, color: "var(--sk-public-ink,#334155)", margin: "0 0 8px" }}>
                     Recent verified transactions &amp; earning reasons
                   </p>
                   {wallet && wallet.transactions.length > 0 ? (
@@ -268,35 +268,35 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                           style={{
                             padding: "8px 10px",
                             borderRadius: 8,
-                            background: "#f8fafc",
-                            border: "1px solid #e2e8f0",
+                            background: "var(--sk-public-wash,#f8fafc)",
+                            border: "1px solid var(--sk-public-line,#e2e8f0)",
                             fontSize: 12,
                           }}
                         >
                           <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
-                            <span style={{ color: tx.amount >= 0 ? "#15803d" : "#334155" }}>
+                            <span style={{ color: tx.amount >= 0 ? "#15803d" : "var(--sk-public-ink,#334155)" }}>
                               {tx.amount >= 0 ? `+${tx.amount} Elixir` : `${tx.amount} Elixir`}
                             </span>
-                            <span style={{ color: "#64748b", fontWeight: 400 }}>
+                            <span style={{ color: "var(--sk-public-muted,#64748b)", fontWeight: 400 }}>
                               {new Date(tx.createdAt).toLocaleDateString()}
                             </span>
                           </div>
-                          <div style={{ color: "#334155", marginTop: 3 }}>
+                          <div style={{ color: "var(--sk-public-ink,#334155)", marginTop: 3 }}>
                             {formatElixirReason(tx)}
                           </div>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p style={{ fontSize: 12, color: "#64748b", margin: "0 0 8px" }}>
+                    <p style={{ fontSize: 12, color: "var(--sk-public-muted,#64748b)", margin: "0 0 8px" }}>
                       No Elixir transactions recorded yet. Complete lessons, score 80%+ on module checks, or register for a workshop to earn Elixir.
                     </p>
                   )}
                 </div>
 
-                <div style={{ borderTop: "1px solid #f1f5f9", paddingTop: 10, marginTop: 10, display: "grid", gap: 6 }}>
+                <div style={{ borderTop: "1px solid var(--sk-public-subtle,#f1f5f9)", paddingTop: 10, marginTop: 10, display: "grid", gap: 6 }}>
                   <Link
-                    to="/dashboard/student"
+                    to="/dashboard/student#elixir-wallet"
                     onClick={() => setOpenMenu(null)}
                     style={{
                       display: "flex",
@@ -304,7 +304,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                       alignItems: "center",
                       padding: "8px 12px",
                       borderRadius: 8,
-                      background: "#5142B5",
+                      background: "var(--sk-public-brand,#5142B5)",
                       color: "#ffffff",
                       fontSize: 13,
                       fontWeight: 600,
@@ -323,7 +323,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                       alignItems: "center",
                       padding: "7px 12px",
                       borderRadius: 8,
-                      background: "#f1f5f9",
+                      background: "var(--sk-public-subtle,#f1f5f9)",
                       color: "#1e293b",
                       fontSize: 12,
                       fontWeight: 600,
@@ -407,8 +407,8 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
               width: 350,
               maxWidth: "92vw",
               background: "#ffffff",
-              color: "#0f172a",
-              border: "1px solid #e2e8f0",
+              color: "var(--sk-public-ink,#0f172a)",
+              border: "1px solid var(--sk-public-line,#e2e8f0)",
               borderRadius: 12,
               boxShadow: "0 16px 36px rgba(15, 23, 42, 0.14)",
               padding: 16,
@@ -424,7 +424,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                   style={{
                     background: "none",
                     border: "none",
-                    color: "#5142B5",
+                    color: "var(--sk-public-brand,#5142B5)",
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: "pointer",
@@ -458,23 +458,23 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                           textAlign: "left",
                           padding: "9px 10px",
                           borderRadius: 8,
-                          border: isUnread ? "1px solid rgba(81, 66, 181, 0.35)" : "1px solid #e2e8f0",
-                          background: isUnread ? "rgba(81, 66, 181, 0.05)" : "#f8fafc",
+                          border: isUnread ? "1px solid color-mix(in srgb,var(--sk-public-brand,#5142b5) 35%,transparent)" : "1px solid var(--sk-public-line,#e2e8f0)",
+                          background: isUnread ? "color-mix(in srgb,var(--sk-public-brand,#5142b5) 5%,transparent)" : "var(--sk-public-wash,#f8fafc)",
                           cursor: "pointer",
                           display: "grid",
                           gap: 3,
                         }}
                       >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                          <span style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>
+                          <span style={{ fontSize: 12, fontWeight: 700, color: "var(--sk-public-ink,#0f172a)" }}>
                             {badgeIcon} {item.title}
                           </span>
                           {isUnread ? (
-                            <span style={{ width: 7, height: 7, borderRadius: 999, background: "#5142B5", flexShrink: 0 }} />
+                            <span style={{ width: 7, height: 7, borderRadius: 999, background: "var(--sk-public-brand,#5142B5)", flexShrink: 0 }} />
                           ) : null}
                         </div>
-                        <span style={{ fontSize: 12, color: "#334155", lineHeight: 1.4 }}>{item.detail}</span>
-                        <span style={{ fontSize: 11, color: "#64748b" }}>
+                        <span style={{ fontSize: 12, color: "var(--sk-public-ink,#334155)", lineHeight: 1.4 }}>{item.detail}</span>
+                        <span style={{ fontSize: 11, color: "var(--sk-public-muted,#64748b)" }}>
                           {new Date(item.timestamp).toLocaleDateString()}
                         </span>
                       </button>
@@ -483,7 +483,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                 })}
               </ul>
             ) : (
-              <p style={{ fontSize: 12, color: "#64748b", margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontSize: 12, color: "var(--sk-public-muted,#64748b)", margin: 0, lineHeight: 1.5 }}>
                 No notifications yet. Real Elixir credits, faculty doubt replies, and certificate unlocks appear here automatically.
               </p>
             )}

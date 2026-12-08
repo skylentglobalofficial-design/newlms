@@ -83,9 +83,9 @@
 /* The one next step */
 .sh-next {
   padding: 24px 24px 26px;
-  border: 1px solid hsl(252 48% 84%);
+  border: 1px solid var(--sk-public-strong-line,hsl(252 48% 84%));
   border-radius: 14px;
-  background: hsl(252 40% 97%);
+  background: var(--sk-public-wash,hsl(252 40% 97%));
 }
 
 .sh-next-label {
@@ -375,7 +375,7 @@
 
 /* Visual pass: the resume card is the one object that lifts off the page */
 .sh-next {
-  box-shadow: 0 1px 2px rgba(81, 66, 181, 0.04), 0 10px 28px -18px rgba(81, 66, 181, 0.18);
+  box-shadow: 0 1px 2px color-mix(in srgb,var(--sk-public-brand,#5142b5) 4%,transparent), 0 10px 28px -18px color-mix(in srgb,var(--sk-public-brand,#5142b5) 18%,transparent);
 }
 
 /* Certificate name (DashboardStudentPage CertificateName) */
@@ -393,7 +393,7 @@
   font-size: 13.5px;
   line-height: 1.5;
   letter-spacing: 0;
-  color: #475569;
+  color: var(--sk-public-muted,#475569);
 }
 
 .sh .sh-top-head {
@@ -412,8 +412,8 @@
   max-width: none;
   padding: 26px 28px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #3b2d96 0%, #5142b5 100%);
-  border: 1px solid rgba(196, 184, 255, 0.48);
+  background: linear-gradient(135deg, var(--sk-public-ink,#3b2d96) 0%, var(--sk-public-brand,#5142b5) 100%);
+  border: 1px solid color-mix(in srgb,var(--sk-public-on-dark-muted,#c4b8ff) 48%,transparent);
   box-shadow: 0 20px 44px -18px rgba(59, 45, 150, 0.38);
   color: #ffffff;
 }
@@ -427,7 +427,7 @@
 }
 
 .sh .sh-royal-hero .sh-next-label {
-  color: #c4b8ff;
+  color: var(--sk-public-on-dark-muted,#c4b8ff);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
@@ -439,7 +439,7 @@
 }
 
 .sh .sh-royal-hero .sh-next-label em {
-  color: #a5b4fc;
+  color: var(--sk-public-on-dark-muted,#a5b4fc);
 }
 
 .sh .sh-royal-hero__badge {
@@ -464,13 +464,13 @@
 }
 
 .sh .sh-royal-hero .sh-body {
-  color: #cbd5e1;
+  color: var(--sk-public-strong-line,#cbd5e1);
   font-size: 15px;
   max-width: 68ch;
 }
 
 .sh .sh-royal-hero .sh-programme {
-  color: #c4b8ff;
+  color: var(--sk-public-on-dark-muted,#c4b8ff);
   font-weight: 600;
   margin-top: 6px;
 }
@@ -495,7 +495,7 @@
 .sh .sh-royal-hero__pct {
   font-size: 13px;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--sk-public-line,#e2e8f0);
 }
 
 .sh .sh-royal-hero__footer {
@@ -511,15 +511,15 @@
 
 .sh .sh-royal-cta {
   background: #ffffff !important;
-  color: #5142b5 !important;
+  color: var(--sk-public-brand,#5142b5) !important;
   font-weight: 600 !important;
   border-color: #ffffff !important;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16) !important;
 }
 
 .sh .sh-royal-cta:hover {
-  background: #f5f3ff !important;
-  color: #43349f !important;
+  background: var(--sk-public-tint,#f5f3ff) !important;
+  color: var(--sk-public-hover,#43349f) !important;
 }
 
 .sh .sh-royal-secondary {
@@ -538,7 +538,7 @@
   padding: 4px 11px;
   border-radius: 999px;
   background: #ffffff;
-  color: #0f172a;
+  color: var(--sk-public-ink,#0f172a);
   font-size: 11.5px;
   font-weight: 700;
 }
@@ -548,20 +548,20 @@
   padding: 16px 20px;
   margin-bottom: 18px;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--sk-public-strong-line,#cbd5e1);
   box-shadow: 0 8px 20px -14px rgba(15, 23, 42, 0.1);
 }
 
 /* Focused Card when sidebar tab (#sh-my-learning or #student-projects) is clicked */
 .sh .sh-card {
   scroll-margin-top: 24px;
-  border-color: #cbd5e1;
+  border-color: var(--sk-public-strong-line,#cbd5e1);
   box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.08);
 }
 
 .sh .sh-card--focused {
-  border: 2px solid #5142b5;
-  box-shadow: 0 14px 32px -16px rgba(81, 66, 181, 0.28);
+  border: 2px solid var(--sk-public-brand,#5142b5);
+  box-shadow: 0 14px 32px -16px color-mix(in srgb,var(--sk-public-brand,#5142b5) 28.000000000000004%,transparent);
 }
 
 .sh .sh-card--focused > .sh-card-head {
@@ -570,7 +570,7 @@
 }
 
 .sh .sh-card--focused > .sh-card-head h2 {
-  color: #c4b8ff;
+  color: var(--sk-public-on-dark-muted,#c4b8ff);
 }
 
 .sh .sh-card--focused > .sh-card-head .sh-note {
@@ -580,16 +580,16 @@
 
 /* Royal Midnight Navy Skylent AI Card on Dashboard */
 .sh .sh-ai.sh-royal-ai {
-  background: linear-gradient(180deg, #f6f4ff 0%, #ffffff 100%);
-  border: 1px solid #ddd6fe;
-  border-top: 4px solid #5142b5;
-  box-shadow: 0 12px 30px -14px rgba(81, 66, 181, 0.14);
-  color: #0f172a;
+  background: linear-gradient(180deg, var(--sk-public-wash,#f6f4ff) 0%, #ffffff 100%);
+  border: 1px solid var(--sk-public-strong-line,#ddd6fe);
+  border-top: 4px solid var(--sk-public-brand,#5142b5);
+  box-shadow: 0 12px 30px -14px color-mix(in srgb,var(--sk-public-brand,#5142b5) 14.000000000000002%,transparent);
+  color: var(--sk-public-ink,#0f172a);
 }
 
 .sh .sh-royal-ai .sh-ai-head {
-  background: #f5f3ff;
-  border-bottom: 1px solid #e9d5ff;
+  background: var(--sk-public-tint,#f5f3ff);
+  border-bottom: 1px solid var(--sk-public-line,#e9d5ff);
 }
 
 .sh .sh-ai-live-pill {
@@ -613,14 +613,14 @@
   margin: 0;
   font-size: 17px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--sk-public-ink,#0f172a);
 }
 
 .sh .sh-royal-ai__desc {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
-  color: #475569;
+  color: var(--sk-public-muted,#475569);
 }
 
 .sh .sh-royal-ai__pills {
@@ -632,9 +632,9 @@
 .sh .sh-royal-ai__pills span {
   padding: 4px 10px;
   border-radius: 999px;
-  background: #f5f3ff;
-  border: 1px solid #ddd6fe;
-  color: #5142b5;
+  background: var(--sk-public-tint,#f5f3ff);
+  border: 1px solid var(--sk-public-strong-line,#ddd6fe);
+  color: var(--sk-public-brand,#5142b5);
   font-size: 11px;
   font-weight: 700;
 }
@@ -644,7 +644,7 @@
   align-items: center;
   gap: 6px;
   margin-top: 4px;
-  color: #5142b5;
+  color: var(--sk-public-brand,#5142b5);
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;

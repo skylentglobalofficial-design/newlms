@@ -7,6 +7,7 @@ import './index.css'
 import './skylent-public.css'
 import './styles/native-drag.css'
 import './styles/public-consistency.css'
+import './styles/editorial-workspace.css'
 
 installNativeAppBridge()
 const removeNativeDragGuard = installNativeDragGuard()
