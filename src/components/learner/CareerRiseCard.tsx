@@ -118,6 +118,7 @@ export default function CareerRiseCard() {
                   >
                     Check Career Portfolio →
                   </Link>
+                  <Link className="os-link" to="/career-os/interviews">Interview preparation (access required) →</Link>
                 </div>
               ) : row.eligible ? (
                 <button

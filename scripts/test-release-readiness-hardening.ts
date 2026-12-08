@@ -834,7 +834,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   )
 
 
-  console.log("18. Phases P5-P7 Verification: Proof-of-Work Dossier on /verify/:code, 6-Track Capstone Project Studios, and 1-Click Career Rise Mock Defense")
+  console.log("18. Credential evidence, six-track projects, and gated interview preparation")
   const verifyUpdatedSrc = readFileSync(resolve(process.cwd(), "src/pages/VerifyPage.tsx"), "utf8")
   assert(
     verifyUpdatedSrc.includes("Verified Project Portfolio") && verifyUpdatedSrc.includes("check.record.proofOfWork ?"),
@@ -859,10 +859,12 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   }
 
   const { buildCareerRiseMockDefenseHref } = await import("../server/src/routes/career-rise.ts")
+  const careerLayoutSrc = readFileSync(resolve(process.cwd(), "src/pages/career/CareerOSLayout.tsx"), "utf8")
   assert(
     buildCareerRiseMockDefenseHref("generative-ai") === "/career-os/interviews?track=generative-ai" &&
-      crCardSrc.includes("Start Mock Defense"),
-    "Career Rise must expose buildCareerRiseMockDefenseHref and render the 1-click Start Mock Defense link",
+      crCardSrc.includes('to="/career-os/interviews"') && crCardSrc.includes("Interview preparation (access required)") &&
+      careerLayoutSrc.includes("/career/access") && careerLayoutSrc.includes('if (access === "open") return <CareerOSShell><Outlet />'),
+    "Career Rise must link to interview preparation without treating a milestone as Career OS entitlement",
   )
 
 

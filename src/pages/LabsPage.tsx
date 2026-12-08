@@ -76,6 +76,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
 
   const currentTrack = ALL_SIX_SANDBOXES.find((t) => t.projectType === activeSandbox) ?? ALL_SIX_SANDBOXES[0]
 
+  const Heading = embedded ? "h2" : "h1"
   return (
     <>
       <div className={"cat-page" + (embedded ? " cat-page--embedded" : "")}>
@@ -95,9 +96,9 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
               <p style={{ margin: "0 0 6px", color: "#e1e8a7", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 SKYLENT INTERACTIVE LABS · ZERO SETUP IN-BROWSER WORKBENCH
               </p>
-              <h2 style={{ margin: "0 0 8px", fontSize: "clamp(22px, 3vw, 32px)", color: "#ffffff", fontWeight: 700, lineHeight: 1.15 }}>
+              <Heading style={{ margin: "0 0 8px", fontSize: "clamp(22px, 3vw, 32px)", color: "#ffffff", fontWeight: 700, lineHeight: 1.15 }}>
                 Practice across six browser-based case examples.
-              </h2>
+              </Heading>
               <p style={{ margin: 0, color: "#fafaf7", fontSize: 14, lineHeight: 1.55, maxWidth: 680 }}>
                 Explore prepared case inputs and local verification checks. Running SQL, written case studios and other full workspaces have different capabilities; these examples are not general Python, JavaScript or model runtimes.
               </p>
