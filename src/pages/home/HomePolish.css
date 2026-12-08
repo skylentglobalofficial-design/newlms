@@ -148,64 +148,75 @@ body:has(#platform-overview[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.home-stories__track{scroll-behavior:auto}}
 
-/* The real learner belongs inside an architectural study scene.
-   One quiet olive arch, with an inset photographic window. No generated background,
-   artificial subject cutout, motion, overlaid marketing statistics or face retouch. */
+/* A compact, product-led editorial spread. Use the existing full photograph as
+   the visual anchor, without a separate backing shape or fabricated product UI. */
 #hero .se-portrait-editorial-panel { display:contents; }
-#hero .se-hero-photo--photo .se-portrait-editorial-panel {
-  display:grid;
-  grid-column:1/-1;
-  position:relative;
-  isolation:isolate;
-  min-width:0;
-  padding:20px 20px 0 40px;
-}
-#hero .se-hero-photo--photo .se-portrait-editorial-panel::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:var(--sk-public-hero-arch,#c3c9b1);
-  border-radius:85% 4px 4px 4px / 62% 4px 4px 4px;
-  z-index:-1;
-  pointer-events:none;
-}
-#hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art {
-  width:100%;
-  border-radius:45% 4px 0 4px / 34% 4px 0 4px;
-  box-shadow:none;
-  aspect-ratio:.92;
-}
-#hero .se-hero-photo--photo .se-portrait-art img[data-inward-stock] {
-  transform:scaleX(-1);
-}
-#hero .se-portrait-art img {
-  -webkit-user-drag:none;
-  user-select:none;
-  -webkit-user-select:none;
-}
-#hero .se-hero-photo--photo .se-portrait-stage {
-  gap:12px 16px;
-}
-#hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card {
-  background:transparent !important;
-  border:0;
-  border-top:1px solid var(--sk-public-strong-line);
-  border-radius:0;
-  padding:10px 0;
-  min-height:44px;
-  font-weight:600;
-}
-#hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card:hover {
+#hero .se-hero-kicker {
   color:var(--sk-public-brand);
-  background:var(--sk-public-tint) !important;
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  line-height:1.4;
+  margin:0 0 12px;
 }
+#hero .se-hero-path {
+  margin-top:24px;
+  padding-top:14px;
+  border-top:1px solid var(--sk-public-strong-line);
+  max-width:100%;
+}
+#hero .se-hero-path-label { display:block; color:var(--sk-public-muted);font-size:12px;font-weight:600;margin-bottom:8px; }
+#hero .se-hero-path-links { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px; }
+#hero .se-hero-path-links a {
+  display:flex;align-items:center;gap:7px;min-height:44px;
+  color:var(--sk-public-ink);font-size:13px;font-weight:600;
+  line-height:1.4;text-decoration:none;min-width:0;overflow-wrap:anywhere;
+}
+#hero .se-hero-path-links a>svg:first-child { color:var(--sk-public-brand); }
+#hero .se-hero-path-links a>svg:last-child { width:13px;margin-left:auto;color:var(--sk-public-muted); }
+#hero .se-hero-path-links a:hover { color:var(--sk-public-innovation);text-decoration:underline; }
+#hero .se-hero-path-links a:focus-visible { outline:3px solid var(--sk-public-focus);outline-offset:3px; }
+#hero .se-hero-photo--photo .se-portrait-editorial-panel { display:grid;grid-column:1/-1;min-width:0;padding:0;position:relative; }
+#hero .se-hero-photo--photo .se-portrait-editorial-panel::before { content:none; }
+#hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art {
+  width:100%;aspect-ratio:1.28;border-radius:12px;box-shadow:none;
+}
+#hero .se-hero-photo--photo .se-portrait-art img[data-inward-stock] { transform:scaleX(-1); }
+#hero .se-portrait-art img { -webkit-user-drag:none;user-select:none;-webkit-user-select:none; }
+#hero .se-hero-photo--photo .se-portrait-stage { gap:8px 16px; }
+#hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card {
+  background:transparent!important;border:0;border-top:1px solid var(--sk-public-strong-line);
+  border-radius:0;padding:8px 0;min-height:44px;font-weight:600;
+}
+#hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card:hover { color:var(--sk-public-brand);background:var(--sk-public-tint)!important; }
 @media(min-width:961px) {
-  #hero.se-hero .se-hero-photo {
-    width:min(100%,500px,max(270px,calc(var(--se-hero-room) * .72)));
-    max-width:500px;
+  #hero.se-hero .se-hero-grid {
+    grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
+    column-gap:clamp(24px,2.5vw,36px);
+    padding-block:clamp(22px,3vw,36px);
+    align-items:center;
   }
+  #hero.se-hero .se-hero-photo {
+    width:100%;max-width:none;justify-self:stretch;
+  }
+  #hero.se-hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art {
+    aspect-ratio:auto;height:clamp(230px,calc(var(--se-hero-room) * .51),435px);
+  }
+  #hero.se-hero .se-hero-copy h1 {
+    font-size:clamp(2.4rem,min(4.1vw,calc(var(--se-hero-viewport) * .075)),3.75rem);
+    margin-bottom:14px;
+  }
+  #hero.se-hero .se-hero-message>.se-hero-description { margin-bottom:18px; }
+}
+@media(min-width:701px) and (max-width:960px) {
+  #hero.se-hero .se-hero-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px; }
+  #hero .se-hero-path-links { grid-template-columns:1fr;gap:0; }
 }
 @media(max-width:700px) {
-  #hero .se-hero-photo--photo .se-portrait-editorial-panel { padding:15px 14px 0 28px; }
+  #hero .se-hero-path { margin-top:18px; }
+  #hero .se-hero-path-links { grid-template-columns:1fr;gap:0; }
+  #hero .se-hero-path-links a { border-bottom:1px solid var(--sk-public-line); }
+  #hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art { aspect-ratio:1.12; }
   #hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card { font-size:.8rem; }
 }

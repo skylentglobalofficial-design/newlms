@@ -83,14 +83,16 @@ export function ApprovedHero(){
     <div className="se-wrap se-hero-grid">
       <div className="se-hero-copy">
         <div className="se-hero-message">
+          <p className="se-hero-kicker">Learn with purpose</p>
           <h1 id="se-title">{hero.line1}<br/>{hero.line2}{hero.accent && <> <span>{hero.accent}</span></>}</h1>
-          <p>{hero.description}</p>
+          <p className="se-hero-description">{hero.description}</p>
           <div className="se-actions" data-clear-launcher>
             <Action to={hero.primaryAction.href}>{hero.primaryAction.label}</Action>
             {hero.secondaryAction && (secondaryIsOverview && secondaryHref
               ? <Link ref={overviewTrigger} className="se-btn se-outline" to={secondaryHref}><Icon name="layers"/>{hero.secondaryAction.label}</Link>
               : <Action to={hero.secondaryAction.href} outline>{hero.secondaryAction.label}</Action>)}
           </div>
+          {overviewSteps.length > 0 && <nav className="se-hero-path" aria-label="Explore the learning experience"><span className="se-hero-path-label">Your learning experience</span><div className="se-hero-path-links">{overviewSteps.slice(0,3).map(step => <Link key={step.id} to={step.href}><Icon name={step.icon}/><span>{step.title}</span><Icon name="arrow"/></Link>)}</div></nav>}
         </div>
         {companyLogos.entries.length > 0 && <div className="se-company-logos" role="group" aria-label={companyLogos.label || "Company logos"} data-clear-launcher>
           <p className="se-company-label">{companyLogos.label}</p>
