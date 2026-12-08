@@ -7,7 +7,6 @@ import { useAuth } from '../context/AuthContext'
 import { fetchOrganisationDashboard, type OrganisationDashboard } from '../lib/organisation-api'
 import { apiV1 } from '../lib/api-base'
 import { ensureCsrfToken } from '../lib/auth-api'
-import { ProductVisual } from '../components/product/ProductVisuals'
 
 const NAV_ITEMS: AuthNavItem[] = [
   { id: 'overview', label: 'Overview & Pipeline', short: 'Home' },

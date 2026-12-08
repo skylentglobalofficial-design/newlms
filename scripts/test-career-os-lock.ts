@@ -108,6 +108,7 @@ async function main() {
   await replaceRole(admin.userId, RoleName.PLATFORM_ADMIN)
   await replaceRole(superadmin.userId, RoleName.ADMIN)
 
+  const sessions = new Map<string, CookieJar>()
   for (const account of [student, teacher, organisation, admin, superadmin]) {
     const fresh: CookieJar = new Map()
     await request(fresh, "/auth/csrf")
@@ -118,6 +119,7 @@ async function main() {
     })
     assert(login.response.ok, `login failed for ${account.email}`)
     await expectLocked(fresh, account.email)
+    sessions.set(account.userId, fresh)
   }
 
   const anon = await fetch(`${API_BASE}/career/profile`)
@@ -128,11 +130,11 @@ async function main() {
   assert(grants === 0, "Role assignment and activation requests must not create Career OS access")
 
   await prisma.careerOsAccess.create({ data: { userId: student.userId, reason: "explicit test entitlement" } })
-  const granted = await request(student.jar, "/career/access")
+  const granted = await request(sessions.get(student.userId)!, "/career/access")
   assert(granted.response.status === 200 && granted.data.data.entitled === true, "Explicit grant must be reflected in access")
-  const confirmed = await request(student.jar, "/career/activate", { method: "POST", csrf: true, body: {} })
+  const confirmed = await request(sessions.get(student.userId)!, "/career/activate", { method: "POST", csrf: true, body: {} })
   assert(confirmed.response.status === 200 && confirmed.data.data.entitled === true, "Existing entitlement can be confirmed")
-  const other = await request(teacher.jar, "/career/access")
+  const other = await request(sessions.get(teacher.userId)!, "/career/access")
   assert(other.response.status === 200 && other.data.data.entitled === false, "Entitlement is account-specific")
   await prisma.careerOsAccess.delete({ where: { userId: student.userId } })
 

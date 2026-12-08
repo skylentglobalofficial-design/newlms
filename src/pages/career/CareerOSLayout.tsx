@@ -9,7 +9,7 @@ import CareerOSPublicAreaPage from "./CareerOSPublicAreaPage"
 import "./CareerOS.css"
 
 type Access = "loading" | "open" | "locked" | "unavailable"
-type Milestones = { status: "loading" | "error" } | { status: "ready"; rows: RiseRow[] }
+type Milestones = { status: "loading" } | { status: "error" } | { status: "ready"; rows: RiseRow[] }
 
 function CareerOsLocked({ retry }: { retry: () => void }) {
   const [milestones, setMilestones] = useState<Milestones>({ status: "loading" })

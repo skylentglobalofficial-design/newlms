@@ -127,7 +127,7 @@ function renderInlineMarkdown(line: string): ReactNode[] {
         <code
           key={i}
           style={{
-            background: "#f1f5f9",
+            background: "var(--sk-public-subtle,#f1f2ec)",
             padding: "1px 5px",
             borderRadius: 4,
             fontFamily: "var(--font-mono)",
@@ -413,10 +413,10 @@ export default function SkylentAI({
             Reset Chat
           </button>
         ) : (
-          <span style={{ fontSize: 11, color: "#cbd5e1", fontWeight: 600 }}>Instant Lesson Assistant</span>
+          <span style={{ fontSize: 11, color: "var(--skylent-on-navy-muted,#dce2cd)", fontWeight: 600 }}>Lesson Assistant</span>
         )}
       </div>
-      <p className="os-ai-context" style={{ marginTop: 6, fontSize: 12.5, color: "#e2e8f0" }}>
+      <p className="os-ai-context" style={{ marginTop: 6, fontSize: 12.5, color: "var(--skylent-on-navy-muted,#dce2cd)" }}>
         {lessonNumber ? `Lesson ${lessonNumber}: ` : ""}
         {lessonTitle}
       </p>
@@ -437,14 +437,14 @@ export default function SkylentAI({
               style={{
                 padding: "12px 14px",
                 borderRadius: 12,
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
+                background: "var(--sk-public-wash,#fafaf7)",
+                border: "1px solid var(--sk-public-line,#e0e3d8)",
                 fontSize: 13,
-                color: "#334155",
+                color: "var(--sk-public-ink,#20251d)",
                 lineHeight: 1.55,
               }}
             >
-              <strong style={{ color: "#0f172a", display: "block", marginBottom: 4 }}>
+              <strong style={{ color: "var(--sk-public-ink,#20251d)", display: "block", marginBottom: 4 }}>
                 Hi! Need help with this lesson?
               </strong>
               Tap a quick starter or ask a question:
@@ -459,9 +459,9 @@ export default function SkylentAI({
                   style={{
                     padding: "6px 11px",
                     borderRadius: 999,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--sk-public-strong-line,#c5cbb9)",
                     background: "#ffffff",
-                    color: "#334155",
+                    color: "var(--sk-public-ink,#20251d)",
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: "pointer",
@@ -477,9 +477,9 @@ export default function SkylentAI({
                 style={{
                   padding: "6px 11px",
                   borderRadius: 999,
-                  border: "1px solid #ddd6fe",
-                  background: "#f5f3ff",
-                  color: "#5142b5",
+                  border: "1px solid var(--sk-public-strong-line,#c5cbb9)",
+                  background: "var(--sk-public-tint,#eef0e7)",
+                  color: "var(--sk-public-brand,#454e32)",
                   fontSize: 12,
                   fontWeight: 700,
                   cursor: "pointer",
@@ -495,12 +495,12 @@ export default function SkylentAI({
           <article key={index} className="os-ai-turn">
             <div
               style={{
-                background: "#f1f5f9",
+                background: "var(--sk-public-subtle,#f1f2ec)",
                 padding: "8px 12px",
                 borderRadius: "12px 12px 2px 12px",
                 fontSize: 13,
                 fontWeight: 600,
-                color: "#0f172a",
+                color: "var(--sk-public-ink,#20251d)",
                 marginBottom: 10,
               }}
             >
@@ -514,7 +514,7 @@ export default function SkylentAI({
                   padding: "10px 12px",
                   borderRadius: "2px 12px 12px 12px",
                   background: "#ffffff",
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid var(--sk-public-line,#e0e3d8)",
                 }}
               >
                 <AnswerText text={exchange.answer.content} />
@@ -525,7 +525,7 @@ export default function SkylentAI({
         ))}
 
         {ui === "loading" ? (
-          <p className="os-ai-idle" aria-live="polite" style={{ fontSize: 12.5, color: "#64748b" }}>
+          <p className="os-ai-idle" aria-live="polite" style={{ fontSize: 12.5, color: "var(--sk-public-muted,#5a6253)" }}>
             Thinking…
           </p>
         ) : null}
@@ -585,7 +585,7 @@ export default function SkylentAI({
             <button
               type="button"
               className="os-link"
-              style={{ fontSize: 11.5, color: "#64748b" }}
+              style={{ fontSize: 11.5, color: "var(--sk-public-muted,#5a6253)" }}
               disabled={!lessonAllowed || doubtPending}
               onClick={() => void escalateDoubt()}
             >
