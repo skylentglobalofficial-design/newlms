@@ -1,6 +1,6 @@
 import { deepStrictEqual, strictEqual } from "node:assert"
 import { readFileSync } from "node:fs"
-import { LEARNER_NAV, learnerNavId } from "../src/components/learner/learner-nav.tsx"
+import { LEARNER_NAV, LEARNER_MOBILE_NAV, learnerNavId } from "../src/components/learner/learner-nav.tsx"
 
 const dashboard = readFileSync(
   new URL("../src/pages/DashboardStudentPage.tsx", import.meta.url),
@@ -19,12 +19,21 @@ const expected = [
   { id: "explore-programmes", label: "Explore Programmes", href: "/dashboard/student#explore-programmes" },
   { id: "skyai", label: "SkyAI", href: "/dashboard/student#skyai" },
   { id: "career-os", label: "Career OS", href: "/career-os" },
+  { id: "certificates", label: "Certificates", href: "/dashboard/student#student-evidence" },
+  { id: "wallet", label: "Elixir Wallet", href: "/dashboard/student#elixir-wallet" },
+  { id: "settings", label: "Settings", href: "/dashboard/student#profile-settings" },
 ]
 
 deepStrictEqual(
   LEARNER_NAV.map(({ id, label, href }) => ({ id, label, href })),
   expected,
   "Learner navigation must preserve the ecosystem labels and destinations",
+)
+
+deepStrictEqual(
+  LEARNER_MOBILE_NAV.map(({ id }) => id),
+  ["dashboard", "my-courses", "projects", "skyai", "career-os"],
+  "Mobile quick navigation must retain the five learner shortcuts",
 )
 
 for (const { id, href } of expected) {
@@ -53,13 +62,13 @@ if (!dashboard.includes('to="/programmes"')) {
   throw new Error("Empty-state call to action should point to /programmes")
 }
 
-// Verify /courses redirects to /programmes in the router
+// Both public catalogue entries render the same discovery page.
 const appSource = readFileSync(
   new URL("../src/App.tsx", import.meta.url),
   "utf8",
 )
-if (!appSource.includes('path="/courses"') || !appSource.includes('Navigate to="/programmes"')) {
-  throw new Error("/courses must redirect to /programmes via Navigate")
+for (const route of ["/courses", "/programmes"]) {
+  strictEqual(appSource.includes(`path="${route}" element={<ProgramsPage />}`), true, `${route} must open the shared catalogue`)
 }
 // Verify course detail routes still work
 if (!appSource.includes('path="/courses/:slug"')) {
