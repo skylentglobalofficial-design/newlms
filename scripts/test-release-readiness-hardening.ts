@@ -1056,6 +1056,19 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     "Public course and college pages keep lab access, and learner and verification features stay available",
   )
 
+  console.log("Temporary public website maintenance: scoped routes, reversal and learner continuity")
+  const { publicMaintenanceEnabled, isPublicMarketingPath, MAINTENANCE_HTML } = await import("../server/src/lib/public-maintenance.ts")
+  assert(publicMaintenanceEnabled("skylent.live", undefined), "Canonical live host must show the temporary maintenance page")
+  assert(!publicMaintenanceEnabled("skylent.live", "0"), "One runtime flag reopens the public site")
+  assert(!publicMaintenanceEnabled("localhost", undefined), "Local and QA hosts stay open by default")
+  assert(publicMaintenanceEnabled("localhost", "1"), "Production preview can exercise maintenance explicitly")
+  for (const path of ["/", "/index.html", "/Courses/test", "/programmes", "/preview/homepage", "/institutions", "/employers", "/education/degrees/test", "/blog/test"]) {
+    assert(isPublicMarketingPath(path), "Public marketing route should be paused: " + path)
+  }
+  for (const path of ["/api/v1/health", "/assets/app.js", "/favicon.svg", "/sw.js", "/login", "/signup", "/reset-password", "/checkout", "/app", "/dashboard/student", "/dashboard/admin", "/learn/test", "/career-os/profile", "/os/projects/test/project", "/labs/sql-practice", "/verify/test", "/contact", "/terms", "/privacy"]) {
+    assert(!isPublicMarketingPath(path), "Operational route must bypass public maintenance: " + path)
+  }
+  assert(MAINTENANCE_HTML.includes('href="/login"') && MAINTENANCE_HTML.includes('href="/verify"'), "Existing learner and verification entrypoints remain visible")
   console.log("release-readiness-hardening ok")
 }
 

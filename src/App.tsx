@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from "react"
 import { usesEditorialWorkspace } from "./lib/editorial-theme"
+import { isPublicMarketingPath } from "../server/src/lib/public-maintenance"
 import {
   BrowserRouter,
   Routes,
@@ -219,11 +220,18 @@ function CoursesIndexRedirect() {
 
 function AppRoutes() {
   const { pathname } = useLocation()
+  const maintenance = document.querySelector('meta[name="skylent-public-maintenance"][content="1"]') !== null
+  const blockedPublicNavigation = maintenance && isPublicMarketingPath(pathname)
+  // On SPA navigation from an operational page, request the server-rendered 503 page.
+  useEffect(() => {
+    if (blockedPublicNavigation) window.location.reload()
+  }, [blockedPublicNavigation, pathname])
   useLayoutEffect(() => {
     const root = document.documentElement
     root.toggleAttribute("data-skylent-editorial", usesEditorialWorkspace(pathname))
     return () => root.removeAttribute("data-skylent-editorial")
   }, [pathname])
+  if (blockedPublicNavigation) return <RouteFallback />
   return (
     <Suspense fallback={<RouteFallback />}>
       <DocumentTitle />

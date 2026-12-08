@@ -8,6 +8,7 @@ import express from "express"
 import { assertProductionEnv, redactSecrets } from "./lib/env.js"
 import { describeAiReadiness } from "./lib/skylent-ai/service.js"
 import { apexRedirectLocation, injectCanonicalLink, injectOpenGraphMeta } from "./lib/public-host.js"
+import { isPublicMarketingPath, publicMaintenanceEnabled, MAINTENANCE_HTML, MAINTENANCE_META } from "./lib/public-maintenance.js"
 import { checkMigrationState, decideStartup } from "./lib/migration-guard.js"
 import { prisma } from "./lib/prisma.js"
 import { isDatabaseUnavailableError, isMissingSchemaError } from "./lib/schema-capabilities.js"
@@ -112,6 +113,19 @@ app.use("/api", (_request, response) => {
 if (process.env.NODE_ENV === "production") {
   const clientDist = resolve(dirname(fileURLToPath(import.meta.url)), "../../dist")
 
+  // Before static index.html and the SPA fallback; APIs have already been routed.
+  app.use((request, response, next) => {
+    if ((request.method === "GET" || request.method === "HEAD") &&
+      publicMaintenanceEnabled(request.hostname, process.env.SKYLENT_PUBLIC_MAINTENANCE) &&
+      isPublicMarketingPath(request.path)) {
+      response.setHeader("Cache-Control", "no-store")
+      response.setHeader("Retry-After", "3600")
+      response.status(503).type("html").send(MAINTENANCE_HTML)
+      return
+    }
+    next()
+  })
+
   app.use(
     express.static(clientDist, {
       index: false,
@@ -154,6 +168,9 @@ if (process.env.NODE_ENV === "production") {
     response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate")
     response.setHeader("Pragma", "no-cache")
     response.setHeader("Expires", "0")
+    if (publicMaintenanceEnabled(request.hostname, process.env.SKYLENT_PUBLIC_MAINTENANCE)) {
+      html = html.replace("</head>", MAINTENANCE_META + "\n</head>")
+    }
     response.type("html").send(injectOpenGraphMeta(injectCanonicalLink(html, request.path), request.path))
   })
 }
