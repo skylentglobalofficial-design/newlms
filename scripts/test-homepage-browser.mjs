@@ -337,12 +337,21 @@ async function runViewport(viewport) {
           const box = el.getBoundingClientRect()
           return box.height > 0 && box.width > 0 && box.top < innerHeight && box.bottom > 0 && getComputedStyle(el).visibility === "visible"
         })
-        return { animated: visible.filter(el => getComputedStyle(el).animationName !== "none").map(el => String(el.className)), scroll: getComputedStyle(document.documentElement).scrollBehavior, background: getComputedStyle(hero).backgroundColor, headlineOpacity: getComputedStyle(headline).opacity }
+        return { animated: visible.filter(el => getComputedStyle(el).animationName !== "none").map(el => String(el.className)), scroll: getComputedStyle(document.documentElement).scrollBehavior, background: getComputedStyle(hero).backgroundColor, headlineOpacity: getComputedStyle(headline).opacity, headlineWeight: getComputedStyle(headline).fontWeight, headlineColor: getComputedStyle(headline).color, leadColor: getComputedStyle(hero.querySelector(".se-hero-message > p")).color, markerColor: getComputedStyle(headline.querySelector("span")).color }
       })
       assert.equal(sample.scroll, "auto")
       assert.deepEqual(sample.animated, [], "No visible decorative CSS animation by default")
       assert.equal(sample.headlineOpacity, "1")
-      assert.equal(sample.background, "rgb(238, 239, 231)", "Hero uses stable warm paper")
+      assert.equal(sample.background, "rgb(243, 238, 228)", "Hero uses stable warm cream")
+      assert.equal(sample.headlineWeight, "650", "Legacy bold headline styles must not override comfort typography")
+      const luminance = rgb => {
+        const channels = rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(v => Number(v) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+        return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2]
+      }
+      const contrast = (a,b) => (Math.max(luminance(a),luminance(b)) + .05) / (Math.min(luminance(a),luminance(b)) + .05)
+      assert(contrast(sample.headlineColor,sample.background) >= 4.5, "Headline stays readable on cream")
+      assert(contrast(sample.leadColor,sample.background) >= 4.5, "Body text retains readable contrast")
+      assert(contrast(sample.markerColor,"rgb(220, 227, 187)") >= 4.5, "Brand text stays readable on the muted marker")
       return sample
     })
     await page.screenshot({ path: resolve(out, `${item.name}-full-page.png`), fullPage: true, animations: "disabled" })
@@ -467,7 +476,7 @@ async function runViewport(viewport) {
         const icon = document.querySelector("#skyai .sai-demo__tabs button .sai-demo__icon")
         return { marker: marker ? getComputedStyle(marker).backgroundImage : null, icon: icon ? getComputedStyle(icon).color : null }
       })
-      assert(accents.marker?.includes("rgb(225, 232, 167)"), "The hero marker must use the approved book highlighter")
+      assert(accents.marker?.includes("rgb(220, 227, 187)"), "The hero marker must use the subdued olive book highlighter")
       assert.equal(accents.icon, "rgb(76, 50, 107)", "Purple remains a secondary SkyAI accent")
       return { ...treatment, accents }
     })

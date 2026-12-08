@@ -19,35 +19,38 @@ html[data-skylent-editorial] .auth-shell button:not(:disabled):active { transfor
 .skylent-public-canvas .skn,
 .skylent-public-canvas #hero .se-platform-tour::backdrop { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 /* Low-luminance variation across large paper surfaces; retain a clear primary action colour. */
-.skylent-public-canvas { background-color:var(--sk-public-wash,#f4f3ed) !important; }
-.skylent-public-canvas .skn,.skylent-public-canvas .skf { background:var(--sk-public-paper,#faf9f5) !important; }
+.skylent-public-canvas { background-color:var(--sk-public-wash,#f7f3ea) !important; }
+.skylent-public-canvas .skn,.skylent-public-canvas .skf { background:var(--sk-public-paper,#faf7f0) !important; }
 .skylent-public-canvas .sk-ecosystem,
 .skylent-public-canvas .sk-ecosystem .home-course-rail,
 .skylent-public-canvas .sk-ecosystem .home-labs,
 .skylent-public-canvas .sk-ecosystem #mentors.se-guidance,
-.skylent-public-canvas .sk-ecosystem .se-close.se-close-refined { background:var(--sk-public-wash,#f4f3ed); }
-.skylent-public-canvas .sk-ecosystem :is(#hero,.se-wash,.home-stories,.hp-degrees) { background:var(--sk-public-section,#eeefe7); }
+.skylent-public-canvas .sk-ecosystem .se-close.se-close-refined { background:var(--sk-public-wash,#f7f3ea); }
+.skylent-public-canvas .sk-ecosystem :is(#hero,.se-wash,.home-stories,.hp-degrees) { background:var(--sk-public-section,#f3eee4); }
 .skylent-public-canvas .sk-ecosystem :is(.sk-course-card,.home-labs__surface,.sai-demo__product,.sai-demo__panel,.home-stories__card,.se-card,.se-portrait-card,.se-guidance-list,.se-close-panel,.home-labs__output,.home-labs__table-scroll,.home-discovery-names) {
-  background:var(--sk-public-paper,#faf9f5); box-shadow:none;
+  background:var(--sk-public-paper,#faf7f0); box-shadow:none;
 }
-.skylent-public-canvas .sk-ecosystem .se-platform-tour { background:var(--sk-public-paper,#faf9f5); box-shadow:0 8px 24px #20251d24; }
-.skylent-public-canvas .sk-ecosystem .se-tour-step { background:var(--sk-public-wash,#f4f3ed); }
-.skylent-public-canvas .sk-ecosystem .se-hero-copy h1 { letter-spacing:-.035em; font-weight:650; line-height:1.12; }
-.skylent-public-canvas .sk-ecosystem .se-hero-copy h1 span { color:var(--sk-public-brand,#454e32); }
+.skylent-public-canvas .sk-ecosystem .se-platform-tour { background:var(--sk-public-paper,#faf7f0); box-shadow:0 8px 24px #20251d24; }
+.skylent-public-canvas .sk-ecosystem .se-tour-step { background:var(--sk-public-wash,#f7f3ea); }
+.skylent-public-canvas .sk-ecosystem #hero.se-hero .se-hero-copy h1 { letter-spacing:-.03em !important; font-weight:650 !important; line-height:1.14 !important; color:var(--sk-public-ink,#343b30) !important; }
+.skylent-public-canvas .sk-ecosystem #hero.se-hero .se-hero-copy h1 span { color:var(--sk-public-brand,#454e32) !important; background:linear-gradient(transparent 74%,var(--sk-public-highlight,#dce3bb) 74%,var(--sk-public-highlight,#dce3bb) 94%,transparent 94%) !important; }
 .skylent-public-canvas .sk-ecosystem :is(.se-heading h2,.home-course-rail h2) { font-weight:650; letter-spacing:-.03em; line-height:1.18; }
 .skylent-public-canvas .sk-ecosystem :is(.se-heading p:not(.se-eyebrow),.home-course-rail__heading p,.home-labs__description,.se-guidance-card p,.sai-demo__response p,.home-stories__card>p) {
   font-size:15px; line-height:1.7; color:var(--sk-public-muted,#4d5548);
 }
 .skylent-public-canvas .sk-ecosystem :is(.se-eyebrow,.home-course-rail__eyebrow) { letter-spacing:.075em; font-weight:650; font-size:12px; }
 .skylent-public-canvas .sk-ecosystem :is(.home-discovery-names button,.home-course-rail__meaning,.home-stories__course,.se-guidance-note) { font-size:13px; line-height:1.55; }
-.skylent-public-canvas :is(.pe-page,.cat-page,.course-catalogue,.pld,.cpx) { --pe-paper:var(--sk-public-paper,#faf9f5); background-color:var(--sk-public-wash,#f4f3ed); }
+.skylent-public-canvas :is(.pe-page,.cat-page,.course-catalogue,.pld,.cpx) { --pe-paper:var(--sk-public-paper,#faf7f0); background-color:var(--sk-public-wash,#f7f3ea); }
 .skylent-public-canvas .pe-page :is(.pe-royal-card,.pe-product),
 .skylent-public-canvas .cpx :is(.cpx-card,.cpx-dossier-preview,.cpx-pillar),
-.skylent-public-canvas .course-catalogue .sk-course-card { background-color:var(--sk-public-paper,#faf9f5); }
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] :is(.auth-shell-rail,.auth-shell-topbar) { background:var(--sk-public-paper,#faf9f5) !important; }
-html[data-skylent-editorial] .student-workspace :is(.sh-card,.sh-card-head,.student-enrolled-card,.student-metrics>div,.student-resume-card) { background-color:var(--sk-public-paper,#faf9f5) !important; }
-html[data-skylent-editorial] .os-rail { background:var(--sk-public-paper,#faf9f5) !important; }
-html[data-skylent-editorial] .cos-access-intro { background:var(--sk-public-tint,#e8ebdf); color:var(--sk-public-ink,#20251d); border:1px solid var(--sk-public-strong-line,#c5cbb9); }
-html[data-skylent-editorial] .cos-access-intro h2,html[data-skylent-editorial] .cos-access-intro p { color:var(--sk-public-ink,#20251d); }
+.skylent-public-canvas .course-catalogue .sk-course-card { background-color:var(--sk-public-paper,#faf7f0); }
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] :is(.auth-shell-rail,.auth-shell-topbar) { background:var(--sk-public-paper,#faf7f0) !important; }
+html[data-skylent-editorial] .student-workspace :is(.sh-card,.sh-card-head,.student-enrolled-card,.student-metrics>div,.student-resume-card) { background-color:var(--sk-public-paper,#faf7f0) !important; }
+html[data-skylent-editorial] .os-rail { background:var(--sk-public-paper,#faf7f0) !important; }
+html[data-skylent-editorial] .cos-access-intro { background:var(--sk-public-tint,#e8ebdf); color:var(--sk-public-ink,#343b30); border:1px solid var(--sk-public-strong-line,#c5cbb9); }
+html[data-skylent-editorial] .cos-access-intro h2,html[data-skylent-editorial] .cos-access-intro p { color:var(--sk-public-ink,#343b30); }
 html[data-skylent-editorial] .cos-access-intro .cos-access-primary { background:var(--sk-public-brand,#454e32);color:white;border-color:var(--sk-public-brand,#454e32); }
 html[data-skylent-editorial] .cos-access-intro .cos-access-secondary { background:transparent;color:var(--sk-public-brand,#454e32);border-color:var(--sk-public-strong-line,#c5cbb9); }
+
+/* Cream is the default reading canvas; olive is reserved for purposeful accents. */
+.skylent-public-canvas .sk-ecosystem :is(.home-discovery-types,.home-discovery-names) button[aria-pressed=true] { background-color:var(--sk-public-tint,#e8ebdf); color:var(--sk-public-brand,#454e32); }
