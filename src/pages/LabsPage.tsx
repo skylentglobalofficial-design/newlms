@@ -11,7 +11,7 @@ const ALL_SIX_SANDBOXES = [
     courseSlug: "data-analytics",
     courseTitle: "Data Analytics & Business SQL",
     label: "SQL SkyLab SQL Practice",
-    summary: "Execute read-only SQL SELECT, JOIN, and GROUP BY queries on the 166-row Retail Sales retail dataset and audit the 14.5% Apparel discount leakage.",
+    summary: "Inspect sample SQL filters here, or execute read-only SQL against the Retail Sales dataset in the dedicated SQL runner.",
     studioHref: "/os/labs/data-analytics/northwind",
   },
   {
@@ -118,12 +118,13 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
                 <div>
                   <span style={{ fontSize: 11, fontWeight: 600, color: "var(--sk-public-brand,#5142b5)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                    Active Browser Lab · {currentTrack.courseTitle}
+                    Local case checker · {currentTrack.courseTitle}
                   </span>
                   <h2 style={{ margin: "2px 0 0", fontSize: 18, fontWeight: 600, color: "var(--sk-public-ink,#0f172a)" }}>
                     {currentTrack.label}
                   </h2>
                 </div>
+                {currentTrack.projectType === "northwind-margin-audit" ? <Link className="os-btn os-btn-primary" to="/labs/sql-practice">Run real SQL</Link> : null}
                 <Link
                   to={currentTrack.studioHref}
                   style={{
@@ -150,7 +151,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                   marginBottom: 14,
                   borderBottom: "1px solid var(--sk-public-line,#e2e8f0)",
                 }}
-                role="tablist"
+                role="group"
                 aria-label="Select track sandbox"
               >
                 {ALL_SIX_SANDBOXES.map((item) => {
@@ -159,8 +160,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                     <button
                       key={item.projectType}
                       type="button"
-                      role="tab"
-                      aria-selected={active}
+                      aria-pressed={active}
                       onClick={() => setActiveSandbox(item.projectType)}
                       style={{
                         padding: "7px 13px",

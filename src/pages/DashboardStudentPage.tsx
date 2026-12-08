@@ -503,7 +503,7 @@ function StudentWorkspace() {
   const [certificates, setCertificates] = useState<Loaded<SkylentCertificate[]>>({ status: 'loading' })
   const [claiming, setClaiming] = useState<string | null>(null)
   const [claimError, setClaimError] = useState<{ slug: string; message: string } | null>(null)
-  const [_aiStatus, setAiStatus] = useState<AiAvailability>('available')
+  const [aiStatus, setAiStatus] = useState<AiAvailability>('checking')
   const [listsKey, setListsKey] = useState(0)
 
   const paymentCancelled = useMemo(() => {
@@ -578,7 +578,7 @@ function StudentWorkspace() {
     const controller = new AbortController()
     void fetchSkylentAiStatus(controller.signal)
       .then((status) => { if (!controller.signal.aborted) setAiStatus(status.available ? 'available' : 'unavailable') })
-      .catch(() => { if (!controller.signal.aborted) setAiStatus('unavailable') })
+      .catch(() => { if (!controller.signal.aborted) setAiStatus('unknown') })
     return () => controller.abort()
   }, [user])
 
@@ -996,7 +996,7 @@ function StudentWorkspace() {
         <div className="sh student-workspace" data-student-view={studentTab}>
           {pageHeading}
           {studentTab === 'skyai' ? (
-            <SkyAIExperience embedded />
+            <><section className="sh-card" aria-label="SkyAI availability"><header className="sh-card-head"><h2>Lesson assistant</h2></header><p className="sh-body">{aiStatus === 'checking' ? 'Checking service status…' : aiStatus === 'available' ? 'The lesson assistant is configured. Enrol in a course and open an unlocked lesson to ask.' : aiStatus === 'unavailable' ? 'Live lesson assistance is currently unavailable. Prepared examples below still work.' : 'Service status could not be checked. Prepared examples below still work.'}</p><Link className="os-btn os-btn-primary" to="/dashboard/student#sh-my-learning">My Courses</Link></section><SkyAIExperience embedded /></>
           ) : studentTab === 'projects' ? (
             <LabsContent embedded />
           ) : studentTab === 'profile' ? (
@@ -1138,7 +1138,7 @@ function StudentWorkspace() {
             <div><span>Learning streak</span><strong>{streak.currentStreakDays}<em> days</em></strong><small>Recorded activity</small></div>
           </div>
         ) : null}
-        {studentTab === 'skyai' && <SkyAIExperience embedded resumeHref={resumeHref} progress={progressPct} />}
+        {studentTab === 'skyai' && <><section className="sh-card" aria-label="SkyAI availability"><header className="sh-card-head"><h2>Ask about your current lesson</h2></header><p className="sh-body">{aiStatus === 'checking' ? 'Checking service status…' : aiStatus === 'available' ? 'Open your lesson to ask SkyAI with the correct course context.' : aiStatus === 'unavailable' ? 'Live AI is currently unavailable. Prepared examples below still work.' : 'Could not check live AI status. Open your lesson to retry.'}</p><Link className="os-btn os-btn-primary" to={resumeHref}>Open current lesson</Link></section><SkyAIExperience embedded resumeHref={resumeHref} progress={progressPct} /></>}
         {/* Resume Learning Card */}
         {(() => {
           let lastSlug = ''

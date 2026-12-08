@@ -1,4 +1,4 @@
-import { useState, useEffect, type FormEvent } from 'react'
+import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { C, T } from '../tokens'
 import { GlassSurface } from '../components/foundation'
@@ -39,8 +39,8 @@ const accent = getRoleAccent('faculty')
 
 const canvasSectionStyle = {
   background: '#ffffff',
-  border: '1px solid #e2e8f0',
-  borderTop: '1px solid #e2e8f0',
+  border: '1px solid var(--sk-public-line,#e0e3d8)',
+  borderTop: '1px solid var(--sk-public-line,#e0e3d8)',
   borderRadius: 16,
   padding: '22px 24px',
   boxShadow: '0 10px 28px -12px rgba(15, 23, 42, 0.08)',
@@ -50,9 +50,9 @@ const inputStyle = {
   width: '100%',
   padding: '9px 12px',
   borderRadius: 10,
-  border: '1px solid #cbd5e1',
+  border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
   background: '#ffffff',
-  color: '#0f172a',
+  color: 'var(--sk-public-ink,#20251d)',
   fontSize: 13.5,
   fontFamily: 'var(--font-body)',
 } as const
@@ -93,17 +93,17 @@ function TeachingEmptyState({
 }) {
   return (
     <div style={{
-      background: 'linear-gradient(135deg, #f5f3ff 0%, #ffffff 65%)',
-      border: '1px solid #ddd6fe',
-      borderTop: '3px solid #5142b5',
+      background: 'linear-gradient(135deg, var(--sk-public-tint,#eef0e7) 0%, #ffffff 65%)',
+      border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
+      borderTop: '3px solid var(--sk-public-brand,#454e32)',
       borderRadius: 16,
       padding: '22px 24px',
       boxShadow: '0 4px 16px -8px rgba(15, 23, 42, 0.06)',
     }}>
-      <h1 style={{ color: '#0f172a', margin: '0 0 6px', fontSize: 22, fontFamily: 'var(--font-display)' }}>
+      <h1 style={{ color: 'var(--sk-public-ink,#20251d)', margin: '0 0 6px', fontSize: 22, fontFamily: 'var(--font-display)' }}>
         Faculty Workspace
       </h1>
-      <p style={{ color: '#475569', fontSize: 13.5, margin: '0 0 14px', lineHeight: 1.55, maxWidth: 640 }}>
+      <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: '0 0 14px', lineHeight: 1.55, maxWidth: 640 }}>
         {message ?? 'Manage your courses, upload lecture videos and study materials, and review student submissions.'}
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -112,9 +112,9 @@ function TeachingEmptyState({
             type="button"
             onClick={onQuickActivate}
             style={{
-              background: '#5142b5',
+              background: 'var(--sk-public-brand,#454e32)',
               color: '#ffffff',
-              border: '1px solid #5142b5',
+              border: '1px solid var(--sk-public-brand,#454e32)',
               padding: '9px 16px',
               borderRadius: 10,
               fontSize: 13,
@@ -130,9 +130,9 @@ function TeachingEmptyState({
             type="button"
             onClick={onOpenCurriculum}
             style={{
-              background: '#f8fafc',
-              color: '#0f172a',
-              border: '1px solid #cbd5e1',
+              background: 'var(--sk-public-wash,#fafaf7)',
+              color: 'var(--sk-public-ink,#20251d)',
+              border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
               padding: '9px 16px',
               borderRadius: 10,
               fontSize: 13,
@@ -163,19 +163,19 @@ function CatalogOverview({
 }) {
   return (
     <div style={{
-      background: 'linear-gradient(135deg, #f5f3ff 0%, #ffffff 65%)',
-      border: '1px solid #ddd6fe',
-      borderTop: '3px solid #5142b5',
+      background: 'linear-gradient(135deg, var(--sk-public-tint,#eef0e7) 0%, #ffffff 65%)',
+      border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
+      borderTop: '3px solid var(--sk-public-brand,#454e32)',
       borderRadius: 16,
       padding: '22px 24px',
       boxShadow: '0 4px 16px -8px rgba(15, 23, 42, 0.06)',
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 18 }}>
         <div>
-          <h1 style={{ color: '#0f172a', margin: '0 0 4px', fontSize: 22, fontFamily: 'var(--font-display)' }}>
+          <h1 style={{ color: 'var(--sk-public-ink,#20251d)', margin: '0 0 4px', fontSize: 22, fontFamily: 'var(--font-display)' }}>
             Faculty Workspace
           </h1>
-          <p style={{ color: '#475569', fontSize: 13.5, margin: 0 }}>
+          <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: 0 }}>
             Manage course modules, upload lecture videos and files, and grade student submissions (20-minute doubt &amp; rubric SLA).
           </p>
         </div>
@@ -184,9 +184,9 @@ function CatalogOverview({
             type="button"
             onClick={onAuthorLecture}
             style={{
-              background: '#5142b5',
+              background: 'var(--sk-public-brand,#454e32)',
               color: '#ffffff',
-              border: '1px solid #5142b5',
+              border: '1px solid var(--sk-public-brand,#454e32)',
               padding: '9px 16px',
               borderRadius: 10,
               fontSize: 13,
@@ -200,9 +200,9 @@ function CatalogOverview({
             type="button"
             onClick={onReview}
             style={{
-              background: '#f8fafc',
-              color: '#0f172a',
-              border: '1px solid #cbd5e1',
+              background: 'var(--sk-public-wash,#fafaf7)',
+              color: 'var(--sk-public-ink,#20251d)',
+              border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
               padding: '9px 16px',
               borderRadius: 10,
               fontSize: 13,
@@ -216,17 +216,17 @@ function CatalogOverview({
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
-        <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: 12, border: '1px solid #e2e8f0' }}>
-          <span style={{ color: '#64748b', fontSize: 11.5, display: 'block' }}>Assigned courses</span>
-          <strong style={{ fontSize: 22, color: '#0f172a' }}>{courseCount}</strong>
+        <div style={{ background: 'var(--sk-public-wash,#fafaf7)', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
+          <span style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11.5, display: 'block' }}>Assigned courses</span>
+          <strong style={{ fontSize: 22, color: 'var(--sk-public-ink,#20251d)' }}>{courseCount}</strong>
         </div>
-        <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: 12, border: '1px solid #e2e8f0' }}>
-          <span style={{ color: '#64748b', fontSize: 11.5, display: 'block' }}>Linked programmes</span>
-          <strong style={{ fontSize: 22, color: '#0f172a' }}>{programCount}</strong>
+        <div style={{ background: 'var(--sk-public-wash,#fafaf7)', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
+          <span style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11.5, display: 'block' }}>Linked programmes</span>
+          <strong style={{ fontSize: 22, color: 'var(--sk-public-ink,#20251d)' }}>{programCount}</strong>
         </div>
-        <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: 12, border: '1px solid #e2e8f0' }}>
-          <span style={{ color: '#64748b', fontSize: 11.5, display: 'block' }}>Submissions to grade</span>
-          <strong style={{ fontSize: 22, color: '#5142b5' }}>{pendingCount}</strong>
+        <div style={{ background: 'var(--sk-public-wash,#fafaf7)', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
+          <span style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11.5, display: 'block' }}>Submissions to grade</span>
+          <strong style={{ fontSize: 22, color: 'var(--sk-public-brand,#454e32)' }}>{pendingCount}</strong>
         </div>
       </div>
     </div>
@@ -421,11 +421,11 @@ function FacultyLectureAuthoringStudio({
   if (courses.length === 0) {
     return (
       <div style={canvasSectionStyle}>
-        <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5' }}>
+        <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
           TEACHER / FACULTY COURSE &amp; UPLOAD STUDIO
         </span>
-        <h3 style={{ margin: '4px 0 8px', fontSize: 18, color: '#0f172a' }}>Activate Your Teaching Courses</h3>
-        <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#475569', lineHeight: 1.55 }}>
+        <h3 style={{ margin: '4px 0 8px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Activate Your Teaching Courses</h3>
+        <p style={{ margin: '0 0 14px', fontSize: 13.5, color: 'var(--sk-public-muted,#5a6253)', lineHeight: 1.55 }}>
           Click below to load your assigned courses so you can edit modules &amp; lectures, upload lecture videos (<code>.mp4</code>) &amp; study PDFs/Slides, grade V1→V2 submissions, and resolve student doubts.
         </p>
         <button
@@ -435,7 +435,7 @@ function FacultyLectureAuthoringStudio({
           style={{
             padding: '11px 20px',
             borderRadius: 10,
-            background: '#5142b5',
+            background: 'var(--sk-public-brand,#454e32)',
             color: '#ffffff',
             border: 'none',
             fontWeight: 700,
@@ -456,19 +456,19 @@ function FacultyLectureAuthoringStudio({
         style={{
           padding: '12px 16px',
           borderRadius: 12,
-          background: '#f5f3ff',
-          border: '1px solid #ddd6fe',
+          background: 'var(--sk-public-tint,#eef0e7)',
+          border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
           gap: 10,
           fontSize: 12.5,
-          color: '#334155',
+          color: 'var(--sk-public-ink,#20251d)',
         }}
       >
         <div>
-          <strong style={{ color: '#5142b5' }}>🎓 Teacher / Faculty Permissions:</strong> You can <strong>Edit Existing Modules &amp; Lectures</strong>, <strong>Add New Modules &amp; Lectures</strong>, <strong>Upload Videos (.mp4 / YouTube) &amp; PDF/PPTX Slides</strong>, <strong>Grade V1→V2 Assignments</strong>, and <strong>Resolve Student Doubts</strong>. <em>(Course Creation/Deletion, Pricing &amp; Coupons are managed by Admin).</em>
+          <strong style={{ color: 'var(--sk-public-brand,#454e32)' }}>🎓 Teacher / Faculty Permissions:</strong> You can <strong>Edit Existing Modules &amp; Lectures</strong>, <strong>Add New Modules &amp; Lectures</strong>, <strong>Upload Videos (.mp4 / YouTube) &amp; PDF/PPTX Slides</strong>, <strong>Grade V1→V2 Assignments</strong>, and <strong>Resolve Student Doubts</strong>. <em>(Course Creation/Deletion, Pricing &amp; Coupons are managed by Admin).</em>
         </div>
       </div>
 
@@ -488,13 +488,13 @@ function FacultyLectureAuthoringStudio({
           {/* Form 1: Add Lecture + Direct Video/PDF Upload */}
           <form onSubmit={handleCreateLecture} style={{ ...canvasSectionStyle, display: 'grid', gap: 12 }}>
             <div>
-              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5' }}>
+              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
                 TEACHER LECTURE &amp; UPLOAD STUDIO · SYNCED WITH STUDENT PLAYER
               </span>
-              <h3 style={{ margin: '2px 0 0', fontSize: 18, color: '#0f172a' }}>Add New Lecture &amp; Upload Video / PDF</h3>
+              <h3 style={{ margin: '2px 0 0', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Add New Lecture &amp; Upload Video / PDF</h3>
             </div>
 
-            <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: '#334155' }}>
+            <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
               Assigned Course
               <select
                 value={currentCourse?.slug ?? ''}
@@ -510,7 +510,7 @@ function FacultyLectureAuthoringStudio({
             </label>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: '#334155' }}>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
                 Target Module
                 <select
                   value={selectedModuleId}
@@ -527,7 +527,7 @@ function FacultyLectureAuthoringStudio({
                 </select>
               </label>
 
-              <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: '#334155' }}>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
                 Lecture Type
                 <select
                   value={nodeType}
@@ -543,7 +543,7 @@ function FacultyLectureAuthoringStudio({
               </label>
             </div>
 
-            <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: '#334155' }}>
+            <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
               Lecture Title
               <input
                 value={title}
@@ -554,7 +554,7 @@ function FacultyLectureAuthoringStudio({
               />
             </label>
 
-            <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: '#334155' }}>
+            <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
               Lecture Notes / Case Brief Instructions
               <textarea
                 rows={4}
@@ -565,7 +565,7 @@ function FacultyLectureAuthoringStudio({
               />
             </label>
 
-            <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: '#334155' }}>
+            <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
               🎬 Video Link (Optional — YouTube / Direct MP4 / Drive URL)
               <input
                 type="url"
@@ -576,13 +576,13 @@ function FacultyLectureAuthoringStudio({
               />
             </label>
 
-            <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: '#5142b5' }}>
+            <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
               📤 Upload Video (.mp4/.webm), PDF Notes, PPTX Slides, or CSV File from Device (Optional)
               <input
                 type="file"
                 accept=".mp4,.webm,.mov,.pdf,.ppt,.pptx,.doc,.docx,.csv,.xlsx,.zip,.txt,.md,.png,.jpg,.webp"
                 onChange={(e) => setPendingFile(e.target.files?.[0] ?? null)}
-                style={{ ...inputStyle, padding: '7px 10px', background: '#f5f3ff', borderColor: '#5142b5' }}
+                style={{ ...inputStyle, padding: '7px 10px', background: 'var(--sk-public-tint,#eef0e7)', borderColor: 'var(--sk-public-brand,#454e32)' }}
               />
             </label>
 
@@ -590,9 +590,9 @@ function FacultyLectureAuthoringStudio({
               type="submit"
               disabled={submitting}
               style={{
-                background: '#5142b5',
+                background: 'var(--sk-public-brand,#454e32)',
                 color: '#ffffff',
-                border: '1px solid #5142b5',
+                border: '1px solid var(--sk-public-brand,#454e32)',
                 padding: '10px 18px',
                 borderRadius: 10,
                 fontWeight: 700,
@@ -606,7 +606,7 @@ function FacultyLectureAuthoringStudio({
 
           {/* Form 2: Add New Module to Assigned Course */}
           <form onSubmit={handleCreateModule} style={{ ...canvasSectionStyle, display: 'grid', gap: 10 }}>
-            <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5' }}>
+            <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
               ADD NEW MODULE TO {currentCourse?.title.toUpperCase()}
             </span>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -623,7 +623,7 @@ function FacultyLectureAuthoringStudio({
                 style={{
                   padding: '9px 16px',
                   borderRadius: 10,
-                  background: '#0f172a',
+                  background: 'var(--sk-public-ink,#20251d)',
                   color: '#ffffff',
                   border: 'none',
                   fontWeight: 700,
@@ -641,15 +641,15 @@ function FacultyLectureAuthoringStudio({
         <div style={canvasSectionStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
             <div>
-              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5' }}>
+              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
                 EDIT EXISTING MODULES, LECTURES &amp; UPLOAD VIDEOS / PDFS / SLIDES
               </span>
-              <h3 style={{ margin: '2px 0 0', fontSize: 18, color: '#0f172a' }}>{currentCourse?.title}</h3>
+              <h3 style={{ margin: '2px 0 0', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>{currentCourse?.title}</h3>
             </div>
             {currentCourse ? (
               <Link
                 to={`/learn/${currentCourse.slug}`}
-                style={{ fontSize: 12.5, fontWeight: 700, color: '#5142b5', textDecoration: 'none' }}
+                style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--sk-public-brand,#454e32)', textDecoration: 'none' }}
               >
                 Open Student Player (/learn/{currentCourse.slug}) →
               </Link>
@@ -657,13 +657,13 @@ function FacultyLectureAuthoringStudio({
           </div>
 
           {modules.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>No modules found on this course.</p>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--sk-public-muted,#5a6253)' }}>No modules found on this course.</p>
           ) : (
             <div style={{ display: 'grid', gap: 12 }}>
               {modules.map((m) => (
-                <div key={m.id} style={{ padding: 12, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                <div key={m.id} style={{ padding: 12, borderRadius: 12, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-                    <strong style={{ fontSize: 13.5, color: '#0f172a' }}>
+                    <strong style={{ fontSize: 13.5, color: 'var(--sk-public-ink,#20251d)' }}>
                       Module {m.position}: {m.title} ({m.lectures.length} lectures)
                     </strong>
                     <button
@@ -678,9 +678,9 @@ function FacultyLectureAuthoringStudio({
                       style={{
                         padding: '3px 9px',
                         borderRadius: 6,
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
                         background: '#ffffff',
-                        color: '#334155',
+                        color: 'var(--sk-public-ink,#20251d)',
                         fontSize: 11,
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -700,7 +700,7 @@ function FacultyLectureAuthoringStudio({
                       />
                       <button
                         type="submit"
-                        style={{ padding: '6px 12px', borderRadius: 8, background: '#5142b5', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}
+                        style={{ padding: '6px 12px', borderRadius: 8, background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}
                       >
                         Save
                       </button>
@@ -717,7 +717,7 @@ function FacultyLectureAuthoringStudio({
                             padding: '10px 12px',
                             borderRadius: 8,
                             background: '#ffffff',
-                            border: '1px solid #e2e8f0',
+                            border: '1px solid var(--sk-public-line,#e0e3d8)',
                             display: 'grid',
                             gap: 8,
                             fontSize: 12.5,
@@ -726,7 +726,7 @@ function FacultyLectureAuthoringStudio({
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                             <div>
                               <strong>{m.position}.{lec.position} {lec.title}</strong>{' '}
-                              <span style={{ color: '#64748b', fontSize: 11.5 }}>({lec.nodeType})</span>
+                              <span style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11.5 }}>({lec.nodeType})</span>
                               {lec.referenceUrl ? (
                                 <div style={{ fontSize: 11.5, color: '#047857', fontWeight: 600, marginTop: 2 }}>
                                   🎬 Video/Link: {lec.referenceUrl}
@@ -743,14 +743,14 @@ function FacultyLectureAuthoringStudio({
                                         gap: 5,
                                         padding: '2px 8px',
                                         borderRadius: 6,
-                                        background: '#f5f3ff',
-                                        border: '1px solid #ddd6fe',
-                                        color: '#5142b5',
+                                        background: 'var(--sk-public-tint,#eef0e7)',
+                                        border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
+                                        color: 'var(--sk-public-brand,#454e32)',
                                         fontSize: 11,
                                         fontWeight: 700,
                                       }}
                                     >
-                                      <a href={`/api/v1/lms/materials/${mat.id}?download=1`} target="_blank" rel="noopener noreferrer" style={{ color: '#5142b5', textDecoration: 'none' }}>
+                                      <a href={`/api/v1/lms/materials/${mat.id}?download=1`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--sk-public-brand,#454e32)', textDecoration: 'none' }}>
                                         📥 {mat.fileName} ({Math.max(1, Math.round(mat.byteSize / 1024))} KB)
                                       </a>
                                       {currentCourse?.id ? (
@@ -785,9 +785,9 @@ function FacultyLectureAuthoringStudio({
                                   style={{
                                     padding: '4px 9px',
                                     borderRadius: 6,
-                                    border: '1px solid #cbd5e1',
+                                    border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
                                     background: '#ffffff',
-                                    color: '#334155',
+                                    color: 'var(--sk-public-ink,#20251d)',
                                     fontSize: 11,
                                     fontWeight: 600,
                                     cursor: 'pointer',
@@ -799,8 +799,8 @@ function FacultyLectureAuthoringStudio({
                                   style={{
                                     padding: '4px 10px',
                                     borderRadius: 6,
-                                    border: '1px solid #5142b5',
-                                    background: '#5142b5',
+                                    border: '1px solid var(--sk-public-brand,#454e32)',
+                                    background: 'var(--sk-public-brand,#454e32)',
                                     color: '#ffffff',
                                     fontSize: 11,
                                     fontWeight: 700,
@@ -840,7 +840,7 @@ function FacultyLectureAuthoringStudio({
                               style={{
                                 marginTop: 6,
                                 paddingTop: 10,
-                                borderTop: '1px solid #e2e8f0',
+                                borderTop: '1px solid var(--sk-public-line,#e0e3d8)',
                                 display: 'grid',
                                 gap: 8,
                               }}
@@ -882,14 +882,14 @@ function FacultyLectureAuthoringStudio({
                               <div style={{ display: 'flex', gap: 8 }}>
                                 <button
                                   type="submit"
-                                  style={{ padding: '6px 14px', borderRadius: 8, background: '#5142b5', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}
+                                  style={{ padding: '6px 14px', borderRadius: 8, background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}
                                 >
                                   Save Lecture Changes
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setEditingLecId(null)}
-                                  style={{ padding: '6px 12px', borderRadius: 8, background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', fontSize: 12, cursor: 'pointer' }}
+                                  style={{ padding: '6px 12px', borderRadius: 8, background: 'var(--sk-public-subtle,#f1f2ec)', color: 'var(--sk-public-ink,#20251d)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)', fontSize: 12, cursor: 'pointer' }}
                                 >
                                   Cancel
                                 </button>
@@ -932,7 +932,7 @@ function CurriculumTeachingPath({ summary }: { summary: FacultyDashboard['curric
 
   return (
     <div id="faculty-curriculum" style={canvasSectionStyle}>
-      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5', display: 'block', marginBottom: 10 }}>
+      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)', display: 'block', marginBottom: 10 }}>
         MODULE TEACHING PATHWAY
       </span>
       <div className="faculty-path-timeline">
@@ -947,14 +947,14 @@ function CurriculumTeachingPath({ summary }: { summary: FacultyDashboard['curric
                   width: isCurrent ? 12 : 8,
                   height: isCurrent ? 12 : 8,
                   borderRadius: '50%',
-                  background: isCurrent ? '#5142b5' : isComplete ? '#5142b5' : '#cbd5e1',
+                  background: isCurrent ? 'var(--sk-public-brand,#454e32)' : isComplete ? 'var(--sk-public-brand,#454e32)' : 'var(--sk-public-strong-line,#c5cbb9)',
                   flexShrink: 0,
                   marginTop: 4,
                 }} />
                 {!isLast && (
                   <div style={{
                     width: 1, flex: 1, minHeight: 24,
-                    background: '#e2e8f0',
+                    background: 'var(--sk-public-line,#e0e3d8)',
                     marginTop: 4,
                   }} />
                 )}
@@ -963,13 +963,13 @@ function CurriculumTeachingPath({ summary }: { summary: FacultyDashboard['curric
                 <div style={{
                   fontSize: 14,
                   fontWeight: 700,
-                  color: '#0f172a',
+                  color: 'var(--sk-public-ink,#20251d)',
                 }}>
                   {node.label}
                 </div>
                 <div style={{
                   fontSize: 12.5,
-                  color: '#475569',
+                  color: 'var(--sk-public-muted,#5a6253)',
                   marginTop: 2,
                 }}>
                   {node.detail}
@@ -990,7 +990,6 @@ function formatSubmittedAt(value: string | null) {
 
 function AssignmentReview({
   submissions,
-  onFocus,
   onReload,
 }: {
   submissions: FacultySubmission[]
@@ -1000,8 +999,10 @@ function AssignmentReview({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [detail, setDetail] = useState<FacultySubmissionDetail | null>(null)
   const [loadingDetail, setLoadingDetail] = useState(false)
-  const [gradeVal, setGradeVal] = useState('88')
-  const [feedbackVal, setFeedbackVal] = useState('Verified V1 → V2 Red-Line revision: SQL grain and commercial trade-offs are accurately defended.')
+  const [gradeVal, setGradeVal] = useState('')
+  const [feedbackVal, setFeedbackVal] = useState('')
+  const reviewSequence = useRef(0)
+  const [gradingError, setGradingError] = useState(false)
   const [gradingMsg, setGradingMsg] = useState<string | null>(null)
   const [savingGrade, setSavingGrade] = useState(false)
 
@@ -1009,34 +1010,47 @@ function AssignmentReview({
   const featured = submissions[0]
 
   async function openSubmission(id: string) {
+    const requestId = ++reviewSequence.current
     setSelectedId(id)
+    setDetail(null)
+    setGradeVal('')
+    setFeedbackVal('')
     setLoadingDetail(true)
+    setGradingError(false)
     setGradingMsg(null)
     try {
       const d = await fetchFacultySubmissionDetail(id)
+      if (requestId !== reviewSequence.current) return
       setDetail(d)
-      if (d.grade != null) setGradeVal(String(d.grade))
-      if (d.feedback) setFeedbackVal(d.feedback)
+      setGradeVal(d.grade == null ? '' : String(d.grade))
+      setFeedbackVal(d.feedback ?? '')
     } catch {
+      if (requestId !== reviewSequence.current) return
       setDetail(null)
+      setGradingError(true)
+      setGradingMsg('Could not open this submission. Select Review & Grade to retry.')
     } finally {
-      setLoadingDetail(false)
+      if (requestId === reviewSequence.current) setLoadingDetail(false)
     }
   }
 
   async function submitGrade(e: FormEvent) {
     e.preventDefault()
-    if (!selectedId) return
+    if (!selectedId || !detail || savingGrade || loadingDetail) return
+    const score = Number(gradeVal)
+    if (!gradeVal.trim() || !Number.isInteger(score) || score < 0 || score > 100) { setGradingError(true); setGradingMsg('Enter a whole-number score from 0 to 100.'); return }
     setSavingGrade(true)
+    setGradingError(false)
     setGradingMsg(null)
     try {
       await gradeFacultySubmission(selectedId, {
-        grade: Math.min(100, Math.max(0, parseInt(gradeVal, 10) || 0)),
+        grade: score,
         feedback: feedbackVal.trim() || undefined,
       })
       setGradingMsg('Submission graded and V1 → V2 Red-Line feedback saved!')
       onReload()
     } catch (err) {
+      setGradingError(true)
       setGradingMsg(err instanceof Error ? err.message : 'Could not save grade')
     } finally {
       setSavingGrade(false)
@@ -1047,20 +1061,20 @@ function AssignmentReview({
     <div style={canvasSectionStyle}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+          <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             V1 → V2 RED-LINE ASSIGNMENT GRADING STUDIO
           </span>
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: '#0f172a', margin: '2px 0 0' }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)', margin: '2px 0 0' }}>
             {featured?.lessonTitle ?? 'Assignment review queue'}
           </h3>
         </div>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#f5f3ff', color: '#5142b5' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: 'var(--sk-public-tint,#eef0e7)', color: 'var(--sk-public-brand,#454e32)' }}>
           {pendingCount} pending
         </span>
       </div>
 
       {gradingMsg ? (
-        <div role="status" style={{ marginBottom: 12, padding: '10px 14px', borderRadius: 10, background: '#ecfdf5', border: '1px solid #6ee7b7', color: '#065f46', fontSize: 13, fontWeight: 700 }}>
+        <div role={gradingError ? "alert" : "status"} style={{ marginBottom: 12, padding: '10px 14px', borderRadius: 10, background: gradingError ? '#fff1f0' : '#ecfdf5', border: gradingError ? '1px solid #e5a6a0' : '1px solid #6ee7b7', color: gradingError ? '#9f2a24' : '#065f46', fontSize: 13, fontWeight: 700 }}>
           {gradingMsg}
         </div>
       ) : null}
@@ -1071,31 +1085,31 @@ function AssignmentReview({
             <div key={row.id} style={{
               padding: '14px 16px',
               borderRadius: 12,
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
+              background: 'var(--sk-public-wash,#fafaf7)',
+              border: '1px solid var(--sk-public-line,#e0e3d8)',
               display: 'grid',
               gap: 10,
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ color: '#0f172a', fontSize: 14.5, fontWeight: 700 }}>{row.studentName}</div>
-                  <div style={{ color: '#475569', fontSize: 12.5, marginTop: 2 }}>
+                  <div style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14.5, fontWeight: 700 }}>{row.studentName}</div>
+                  <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 12.5, marginTop: 2 }}>
                     {row.lessonTitle}
                     {row.courseTitle ? ` · ${row.courseTitle}` : ''}
                     {row.attachmentCount >0 ? ` · ${row.attachmentCount} attachment(s)` : ''}
                   </div>
-                  <div style={{ color: '#64748b', fontSize: 11.5, marginTop: 2 }}>{formatSubmittedAt(row.submittedAt)}</div>
+                  <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11.5, marginTop: 2 }}>{formatSubmittedAt(row.submittedAt)}</div>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button
                     type="button"
+                    disabled={savingGrade}
                     onClick={() => {
-                      onFocus()
                       void openSubmission(row.id)
                     }}
                     style={{
-                      background: '#5142b5',
-                      border: '1px solid #5142b5',
+                      background: 'var(--sk-public-brand,#454e32)',
+                      border: '1px solid var(--sk-public-brand,#454e32)',
                       color: '#ffffff',
                       padding: '8px 14px',
                       borderRadius: 8,
@@ -1110,21 +1124,21 @@ function AssignmentReview({
               </div>
 
               {selectedId === row.id ? (
-                <div style={{ padding: 14, borderRadius: 10, background: '#ffffff', border: '1px solid #ddd6fe', display: 'grid', gap: 10 }}>
+                <div style={{ padding: 14, borderRadius: 10, background: '#ffffff', border: '1px solid var(--sk-public-strong-line,#c5cbb9)', display: 'grid', gap: 10 }}>
                   {loadingDetail ? (
-                    <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>Loading learner submission…</p>
+                    <p style={{ margin: 0, fontSize: 13, color: 'var(--sk-public-muted,#5a6253)' }}>Loading learner submission…</p>
                   ) : detail ? (
                     <form onSubmit={submitGrade} style={{ display: 'grid', gap: 10 }}>
                       <div>
-                        <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5' }}>
+                        <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
                           LEARNER WRITTEN SUBMISSION ({detail.student.email})
                         </span>
-                        <pre style={{ margin: '6px 0 0', padding: 12, borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0', whiteSpace: 'pre-wrap', fontSize: 13, color: '#0f172a' }}>
+                        <pre style={{ margin: '6px 0 0', padding: 12, borderRadius: 8, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)', whiteSpace: 'pre-wrap', fontSize: 13, color: 'var(--sk-public-ink,#20251d)' }}>
                           {detail.responseText || 'No text body submitted (check attachments).'}
                         </pre>
                       </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: 10 }}>
-                        <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: '#334155' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
+                        <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
                           Score (0–100)
                           <input
                             type="number"
@@ -1136,7 +1150,7 @@ function AssignmentReview({
                             style={inputStyle}
                           />
                         </label>
-                        <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: '#334155' }}>
+                        <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
                           V1 → V2 Faculty Red-Line Feedback
                           <input
                             value={feedbackVal}
@@ -1156,8 +1170,9 @@ function AssignmentReview({
                         </button>
                         <button
                           type="button"
-                          onClick={() =>setSelectedId(null)}
-                          style={{ background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', padding: '8px 12px', borderRadius: 8, fontWeight: 600, fontSize: 12.5, cursor: 'pointer' }}
+                          disabled={savingGrade}
+                          onClick={() => { reviewSequence.current += 1; setSelectedId(null); setDetail(null); setLoadingDetail(false) }}
+                          style={{ background: 'var(--sk-public-subtle,#f1f2ec)', color: 'var(--sk-public-ink,#20251d)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)', padding: '8px 12px', borderRadius: 8, fontWeight: 600, fontSize: 12.5, cursor: 'pointer' }}
                         >
                           Close
                         </button>
@@ -1181,12 +1196,12 @@ function AssignmentReview({
 function LearnerProgress({ dashboard }: { dashboard: FacultyDashboard | null }) {
   return (
     <div style={canvasSectionStyle}>
-      <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
+      <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
         LEARNER COHORT ANALYTICS
       </span>
-      <h3 style={{ margin: '0 0 12px', fontSize: 18, color: '#0f172a' }}>Learner progress</h3>
-      <div style={{ padding: '16px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12 }}>
-        <div style={{ color: '#475569', fontSize: 13.5, lineHeight: 1.6 }}>
+      <h3 style={{ margin: '0 0 12px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Learner progress</h3>
+      <div style={{ padding: '16px', background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)', borderRadius: 12 }}>
+        <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, lineHeight: 1.6 }}>
           {dashboard?.teachingScopeAvailable === false
             ? (dashboard.teachingScopeMessage ?? "Teaching scope is unavailable until faculty assignment is modeled in the backend.")
             : "Cohort completion analytics are tracked across your assigned courses. Use the V1 → V2 Grading Studio and 20-Minute Doubt SLA Queue to review active student work."}
@@ -1199,23 +1214,23 @@ function LearnerProgress({ dashboard }: { dashboard: FacultyDashboard | null }) 
 function UpcomingTeaching({ pendingCount }: { pendingCount: number }) {
   return (
     <div style={canvasSectionStyle}>
-      <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
+      <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
         ACTION QUEUE
       </span>
-      <h3 style={{ margin: '0 0 12px', fontSize: 17, color: '#0f172a' }}>Upcoming teaching</h3>
+      <h3 style={{ margin: '0 0 12px', fontSize: 17, color: 'var(--sk-public-ink,#20251d)' }}>Upcoming teaching</h3>
       {pendingCount >0 ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 14, alignItems: 'center', padding: '10px 0' }}>
           <div style={{
             width: 36, height: 36, borderRadius: 8,
-            background: '#f5f3ff',
-            border: '1px solid #ddd6fe',
+            background: 'var(--sk-public-tint,#eef0e7)',
+            border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5142b5" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sk-public-brand,#454e32)" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           </div>
           <div style={{ minWidth: 0 }}>
-            <div style={{ color: '#0f172a', fontSize: 14, fontWeight: 700 }}>Assignment review</div>
-            <div style={{ color: '#475569', fontSize: 12.5, marginTop: 2 }}>{pendingCount} submissions pending review</div>
+            <div style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14, fontWeight: 700 }}>Assignment review</div>
+            <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 12.5, marginTop: 2 }}>{pendingCount} submissions pending review</div>
           </div>
         </div>
       ) : (
@@ -1238,7 +1253,7 @@ function ClassesRail({
 }) {
   return (
     <div style={{ ...canvasSectionStyle, marginTop: 20 }}>
-      <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 10 }}>
+      <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 10 }}>
         {catalogPeek ? 'CATALOG PROGRAMS & COURSES' : 'ASSIGNED PROGRAMS & COURSES'}
       </span>
       <div style={{ display: 'grid', gap: 10 }}>
@@ -1246,23 +1261,23 @@ function ClassesRail({
           <div key={p.slug} style={{
             padding: '12px 14px',
             borderRadius: 10,
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
+            background: 'var(--sk-public-wash,#fafaf7)',
+            border: '1px solid var(--sk-public-line,#e0e3d8)',
           }}>
-            <div style={{ color: '#0f172a', fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{p.name}</div>
-            <div style={{ color: '#475569', fontSize: 12 }}>{p.duration} · {p.format}</div>
+            <div style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{p.name}</div>
+            <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 12 }}>{p.duration} · {p.format}</div>
           </div>
         ))}
         {courses.map((course) => (
-          <div key={course.slug} style={{ padding: '12px 14px', borderRadius: 10, background: '#f6f4ff', border: '1px solid #ddd6fe' }}>
+          <div key={course.slug} style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: '#5142b5', fontSize: 10.5, fontFamily: 'var(--font-mono)', fontWeight: 700 }}>LMS COURSE</span>
-              <Link to={`/learn/${course.slug}`} style={{ fontSize: 11.5, fontWeight: 700, color: '#5142b5', textDecoration: 'none' }}>
+              <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 10.5, fontFamily: 'var(--font-mono)', fontWeight: 700 }}>LMS COURSE</span>
+              <Link to={`/learn/${course.slug}`} style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--sk-public-brand,#454e32)', textDecoration: 'none' }}>
                 Open Player →
               </Link>
             </div>
-            <div style={{ color: '#0f172a', fontSize: 14.5, fontWeight: 700, marginTop: 2 }}>{course.title}</div>
-            <div style={{ color: '#475569', fontSize: 12, marginTop: 2 }}>{course.moduleCount} modules · {course.lessonCount} lessons</div>
+            <div style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14.5, fontWeight: 700, marginTop: 2 }}>{course.title}</div>
+            <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 12, marginTop: 2 }}>{course.moduleCount} modules · {course.lessonCount} lessons</div>
           </div>
         ))}
         {programs.length === 0 && courses.length === 0 && (
@@ -1288,10 +1303,10 @@ function FacultyDoubtQueue({
     <div id="faculty-doubts" style={canvasSectionStyle}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 12 }}>
         <div>
-          <div style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+          <div style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             FACULTY DOUBT QUEUE
           </div>
-          <h2 style={{ color: '#0f172a', fontSize: 18, margin: '4px 0 0', fontFamily: 'var(--font-display)' }}>
+          <h2 style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 18, margin: '4px 0 0', fontFamily: 'var(--font-display)' }}>
             20-Minute Faculty TA Doubt Queue · Live Lesson Doubt Escalations ({openDoubts.length} open)
           </h2>
         </div>
@@ -1308,18 +1323,18 @@ function FacultyDoubtQueue({
               style={{
                 padding: '14px 16px',
                 borderRadius: 12,
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: 'var(--sk-public-wash,#fafaf7)',
+                border: '1px solid var(--sk-public-line,#e0e3d8)',
                 display: 'grid',
                 gap: 10,
               }}
             >
               <div>
-                <strong style={{ color: '#0f172a', fontSize: 14 }}>{item.learnerName}</strong>
-                <span style={{ color: '#5142b5', fontSize: 12, fontWeight: 700, marginLeft: 8 }}>
+                <strong style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14 }}>{item.learnerName}</strong>
+                <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 12, fontWeight: 700, marginLeft: 8 }}>
                   {item.courseSlug} · {item.lessonTitle} ({item.slaMinutes}-min SLA)
                 </span>
-                <p style={{ color: '#0f172a', fontSize: 13.5, margin: '6px 0 0' }}>{item.question}</p>
+                <p style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 13.5, margin: '6px 0 0' }}>{item.question}</p>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <input
@@ -1333,7 +1348,7 @@ function FacultyDoubtQueue({
                   onClick={() =>onResolve(item.id, notes[item.id])}
                   disabled={resolvingId === item.id}
                   style={{
-                    background: '#5142b5',
+                    background: 'var(--sk-public-brand,#454e32)',
                     color: '#ffffff',
                     border: 'none',
                     padding: '9px 16px',
@@ -1362,6 +1377,8 @@ export default function DashboardFacultyPage() {
   const [doubts, setDoubts] = useState<FacultyDoubtItem[]>([])
   const [resolvingDoubtId, setResolvingDoubtId] = useState<string | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [doubtError, setDoubtError] = useState<string | null>(null)
+  const [dashboardLoading, setDashboardLoading] = useState(true)
 
   useEffect(() => {
     if (ready && !user) navigate('/login')
@@ -1369,7 +1386,8 @@ export default function DashboardFacultyPage() {
 
   function reloadAll() {
     if (!ready || !user) return
-    void fetchFacultyDoubts().then(setDoubts).catch(() =>setDoubts([]))
+    setDashboardLoading(true)
+    void fetchFacultyDoubts().then(rows => { setDoubts(rows); setDoubtError(null) }).catch(() => setDoubtError('Unable to load faculty requests. Retry.'))
     fetchFacultyDashboard()
       .then((data) => {
         setDashboard(data)
@@ -1378,14 +1396,14 @@ export default function DashboardFacultyPage() {
       .catch((err: unknown) => {
         setDashboard(null)
         setLoadError(err instanceof Error ? err.message : "Unable to load this workspace. Try again.")
-      })
+      }).finally(() => setDashboardLoading(false))
   }
 
   useEffect(() => {
     reloadAll()
     if (!ready || !user) return
     const refreshDoubts = () => {
-      void fetchFacultyDoubts().then(setDoubts).catch(() => setDoubts([]))
+      void fetchFacultyDoubts().then(rows => { setDoubts(rows); setDoubtError(null) }).catch(() => setDoubtError('Unable to refresh faculty requests.'))
     }
     const timer = window.setInterval(refreshDoubts, 30_000)
     return () => window.clearInterval(timer)
@@ -1406,11 +1424,12 @@ export default function DashboardFacultyPage() {
 
   async function handleResolveDoubt(id: string, customNote?: string) {
     setResolvingDoubtId(id)
+    setDoubtError(null)
     try {
-      const updated = await resolveFacultyDoubt(id, customNote?.trim() || 'Resolved by Faculty TA within 20-min SLA')
+      const updated = await resolveFacultyDoubt(id, customNote?.trim() || 'Reviewed by faculty')
       setDoubts((prev) =>prev.map((d) => (d.id === id ? updated : d)))
-    } catch {
-      // Keep current state if resolve fails transiently
+    } catch (error) {
+      setDoubtError(error instanceof Error ? error.message : 'Unable to resolve request. Try again.')
     } finally {
       setResolvingDoubtId(null)
     }
@@ -1428,7 +1447,9 @@ export default function DashboardFacultyPage() {
       renderNavIcon={id => <NavIcon id={id} />}
     >
       <div id="faculty-overview" className="faculty-teaching-workspace" style={{ display: 'grid', gap: 20 }}>
-        {activeNav === 'overview' ? (
+        {doubtError ? <p role="alert" className="os-error">{doubtError} <button type="button" onClick={reloadAll}>Retry</button></p> : null}
+        {dashboardLoading && !dashboard ? <p role="status">Loading teaching workspace…</p> : null}
+        {activeNav === 'overview' && !dashboardLoading ? (
           <AuthDashboardLayout
             primary={
               <div style={{ display: 'grid', gap: 20 }}>
@@ -1440,7 +1461,7 @@ export default function DashboardFacultyPage() {
                       type="button"
                       onClick={reloadAll}
                       style={{
-                        background: '#5142b5', color: C.white, border: 'none',
+                        background: 'var(--sk-public-brand,#454e32)', color: C.white, border: 'none',
                         padding: '11px 18px', borderRadius: T.rControl, cursor: 'pointer',
                         fontFamily: 'var(--font-body)', fontWeight: 600,
                       }}
@@ -1461,8 +1482,7 @@ export default function DashboardFacultyPage() {
                     message={dashboard?.teachingScopeMessage}
                     onOpenCurriculum={() => setActiveNav('curriculum')}
                     onQuickActivate={async () => {
-                      await claimDefaultFacultyCourses().catch(() => null)
-                      reloadAll()
+                      try { await claimDefaultFacultyCourses(); reloadAll() } catch (error) { setLoadError(error instanceof Error ? error.message : 'Unable to activate teaching workspace.') }
                     }}
                   />
                 )}
@@ -1510,11 +1530,11 @@ export default function DashboardFacultyPage() {
 
         {activeNav === 'settings' ? (
           <div id="faculty-settings" style={canvasSectionStyle}>
-            <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
+            <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
               5-DIMENSION RUBRIC &amp; SLA SETTINGS
             </span>
-            <h3 style={{ margin: '0 0 10px', fontSize: 18, color: '#0f172a' }}>Faculty TA Rubric Standard</h3>
-            <p style={{ color: '#475569', fontSize: 13.5, margin: '0 0 14px', lineHeight: 1.6 }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Faculty TA Rubric Standard</h3>
+            <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: '0 0 14px', lineHeight: 1.6 }}>
               All Capstone and Written Case Brief submissions are evaluated on Skylent&apos;s 5-Dimension Competency Standard:
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
@@ -1525,9 +1545,9 @@ export default function DashboardFacultyPage() {
                 ['15% Oral Defence', 'Boardroom Cold Call'],
                 ['20% V1 → V2 Revision', 'Red-Line Diff Resolution'],
               ].map(([k, v]) => (
-                <div key={k} style={{ padding: 12, borderRadius: 10, background: '#f6f4ff', border: '1px solid #ddd6fe' }}>
-                  <strong style={{ display: 'block', fontSize: 13.5, color: '#5142b5' }}>{k}</strong>
-                  <span style={{ fontSize: 12, color: '#475569' }}>{v}</span>
+                <div key={k} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
+                  <strong style={{ display: 'block', fontSize: 13.5, color: 'var(--sk-public-brand,#454e32)' }}>{k}</strong>
+                  <span style={{ fontSize: 12, color: 'var(--sk-public-muted,#5a6253)' }}>{v}</span>
                 </div>
               ))}
             </div>
