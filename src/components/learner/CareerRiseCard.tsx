@@ -98,7 +98,7 @@ export default function CareerRiseCard() {
     <section className="sh-card" aria-labelledby="career-rise-title">
       <header className="sh-card-head">
         <h2 id="career-rise-title">Mock Interview &amp; Portfolio Milestones</h2>
-        <span style={{ fontSize: 11.5, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: "#f3f0ff", color: "#5142b5" }}>
+        <span style={{ fontSize: 11.5, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: "var(--sk-public-tint,#f3f0ff)", color: "var(--sk-public-brand,#5142b5)" }}>
           Career Prep
         </span>
       </header>
@@ -166,7 +166,7 @@ export default function CareerRiseCard() {
                   {pending === row.slug ? "Activating…" : "Unlock Mock Interviews →"}
                 </button>
               ) : (
-                <span style={{ fontSize: 12, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: "#f1f5f9", color: "#475569" }}>
+                <span style={{ fontSize: 12, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: "var(--sk-public-subtle,#f1f5f9)", color: "var(--sk-public-muted,#475569)" }}>
                   {row.percent}% / {row.thresholdPercent}%
                 </span>
               )}

@@ -577,12 +577,12 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
         marginBottom: 4,
         padding: 16,
         borderRadius: 12,
-        background: "#f8fafc",
-        border: "1px solid #e2e8f0",
+        background: "var(--sk-public-wash,#f8fafc)",
+        border: "1px solid var(--sk-public-line,#e2e8f0)",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
-        <span className="os-eyebrow" style={{ margin: 0, color: "#5142b5", fontWeight: 700 }}>{preset.badge}</span>
+        <span className="os-eyebrow" style={{ margin: 0, color: "var(--sk-public-brand,#5142b5)", fontWeight: 700 }}>{preset.badge}</span>
         <button
           type="button"
           className="os-btn os-btn-ghost"
@@ -595,9 +595,9 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
           Reset Sample
         </button>
       </div>
-      <h3 style={{ margin: "0 0 4px", fontSize: 16, color: "#0f172a" }}>{preset.title}</h3>
-      <p className="lab-note" style={{ marginTop: 0, marginBottom: 10, fontSize: 13, color: "#475569" }}>{preset.subtitle}</p>
-      <label htmlFor={`sandbox-input-${projectType}`} style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4, color: "#334155" }}>
+      <h3 style={{ margin: "0 0 4px", fontSize: 16, color: "var(--sk-public-ink,#0f172a)" }}>{preset.title}</h3>
+      <p className="lab-note" style={{ marginTop: 0, marginBottom: 10, fontSize: 13, color: "var(--sk-public-muted,#475569)" }}>{preset.subtitle}</p>
+      <label htmlFor={`sandbox-input-${projectType}`} style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4, color: "var(--sk-public-ink,#334155)" }}>
         {preset.sampleLabel}
       </label>
       <textarea
@@ -612,9 +612,9 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
           fontSize: 12.5,
           padding: 10,
           borderRadius: 8,
-          border: "1px solid #cbd5e1",
+          border: "1px solid var(--sk-public-strong-line,#cbd5e1)",
           background: "#ffffff",
-          color: "#0f172a",
+          color: "var(--sk-public-ink,#0f172a)",
           marginBottom: 10,
         }}
       />
@@ -634,21 +634,21 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
             padding: 12,
             borderRadius: 8,
             background: "#ffffff",
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--sk-public-line,#e2e8f0)",
           }}
         >
-          <strong style={{ display: "block", fontSize: 13, marginBottom: 8, color: "#0f172a" }}>{result.headline}</strong>
+          <strong style={{ display: "block", fontSize: 13, marginBottom: 8, color: "var(--sk-public-ink,#0f172a)" }}>{result.headline}</strong>
           {result.metrics.length >0 ? (
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8 }}>
               {result.metrics.map((m) => (
-                <div key={m.label} style={{ fontSize: 12, padding: "4px 10px", borderRadius: 6, background: "#f1f5f9" }}>
-                  <span style={{ color: "#64748b" }}>{m.label}: </span>
-                  <strong style={{ color: "#0f172a" }}>{m.value}</strong>
+                <div key={m.label} style={{ fontSize: 12, padding: "4px 10px", borderRadius: 6, background: "var(--sk-public-subtle,#f1f5f9)" }}>
+                  <span style={{ color: "var(--sk-public-muted,#64748b)" }}>{m.label}: </span>
+                  <strong style={{ color: "var(--sk-public-ink,#0f172a)" }}>{m.value}</strong>
                 </div>
               ))}
             </div>
           ) : null}
-          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, lineHeight: 1.55, color: "#334155" }}>
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, lineHeight: 1.55, color: "var(--sk-public-ink,#334155)" }}>
             {result.diagnostics.map((d, idx) => (
               <li key={idx}>{d}</li>
             ))}
@@ -657,20 +657,20 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
             const tbl = renderLiveOutputTable(projectType, input, result.passed)
             if (!tbl) return null
             return (
-              <div style={{ marginTop: 12, overflowX: "auto", border: "1px solid #e2e8f0", borderRadius: 8 }}>
+              <div style={{ marginTop: 12, overflowX: "auto", border: "1px solid var(--sk-public-line,#e2e8f0)", borderRadius: 8 }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, fontFamily: "var(--font-mono, monospace)" }}>
                   <thead>
-                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", textAlign: "left" }}>
+                    <tr style={{ background: "var(--sk-public-wash,#f8fafc)", borderBottom: "1px solid var(--sk-public-line,#e2e8f0)", textAlign: "left" }}>
                       {tbl.headers.map((h) => (
-                        <th key={h} style={{ padding: "6px 10px", color: "#475569", fontWeight: 700 }}>{h}</th>
+                        <th key={h} style={{ padding: "6px 10px", color: "var(--sk-public-muted,#475569)", fontWeight: 700 }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {tbl.rows.map((r, rIdx) => (
-                      <tr key={rIdx} style={{ borderBottom: rIdx < tbl.rows.length - 1 ? "1px solid #f1f5f9" : "none" }}>
+                      <tr key={rIdx} style={{ borderBottom: rIdx < tbl.rows.length - 1 ? "1px solid var(--sk-public-subtle,#f1f5f9)" : "none" }}>
                         {r.map((cell, cIdx) => (
-                          <td key={cIdx} style={{ padding: "6px 10px", color: "#0f172a" }}>{cell}</td>
+                          <td key={cIdx} style={{ padding: "6px 10px", color: "var(--sk-public-ink,#0f172a)" }}>{cell}</td>
                         ))}
                       </tr>
                     ))}

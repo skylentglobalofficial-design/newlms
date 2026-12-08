@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
-import { EnrollmentModal } from '../components/shared'
+import { CatalogueContent } from './ProgramsPage'
+import CatalogueCover from '../components/programme/CatalogueCover'
+import { useCatalogCourses } from '../hooks/useCatalog'
+import { subscribePublicCatalogueChanges } from '../lib/catalogue-updates'
 import { AuthDashboardShell } from '../components/AuthDashboardShell'
-import { LEARNER_NAV, LearnerNavIcon, learnerNavId } from '../components/learner/learner-nav'
+import { LEARNER_NAV, LEARNER_MOBILE_NAV, LearnerNavIcon, learnerNavId } from '../components/learner/learner-nav'
 import { useAuth } from '../context/AuthContext'
 import { learnerErrorMessage } from '../components/lms/lms-utils'
 import { useLmsDashboard } from '../hooks/useLms'
@@ -24,199 +26,16 @@ import { courseProductProfile } from '../lib/course-product'
 import { dashboardSqlLabHref, practiceEnvironmentForCourse } from '../lib/practice-environments'
 import { isAuthoredCourse } from '../lib/authored-courses'
 import { AiMark, AI_NAME, ArrowRight, TruthChip } from '../components/skylent/primitives'
-import analyticsVisual from '@/assets/site/home/program-analytics-800.webp'
-import productVisual from '@/assets/site/home/program-product-800.webp'
-import scienceVisual from '@/assets/site/degree-computing.jpg'
-import webVisual from '@/assets/site/home/program-web-800.webp'
-import aiVisual from '@/assets/site/program-ai.jpg'
-import sqlVisual from '@/assets/site/program-library.jpg'
 import './LearnWorkspace.css'
 import './StudentHome.css'
-import { SkyAIShowcase, SkyLabShowcase } from './home/ApprovedEcosystem'
-
-const CACHE_ENROLLMENTS_KEY = 'skylent_cache_enrollments_v1'
-const CACHE_PROJECTS_KEY = 'skylent_cache_projects_v1'
-const CACHE_CERTS_KEY = 'skylent_cache_certs_v1'
-
-let memEnrollments: ApiEnrollmentSummary[] | null = null
-let memProjects: ProjectSummary[] | null = null
-let memCerts: SkylentCertificate[] | null = null
-
-function readCache<T>(key: string, mem: T | null): T | null {
-  if (mem) return mem
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = sessionStorage.getItem(key)
-    if (!raw) return null
-    return JSON.parse(raw) as T
-  } catch {
-    return null
-  }
-}
-
-function writeCache<T>(key: string, value: T) {
-  if (typeof window === 'undefined') return
-  try {
-    sessionStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // ignore storage errors
-  }
-}
-
-type DashboardExploreCourse = {
-  slug: string
-  programSlug: string
-  title: string
-  subtitle: string
-  category: 'Data & SQL' | 'AI & Data Science' | 'Product & Full-Stack'
-  duration: string
-  modulesCount: number
-  lessonsCount: number
-  image: string
-  labBadge: string
-  skills: string[]
-  syllabusModules: string[]
-}
-
-const EXPLORE_CATALOGUE: DashboardExploreCourse[] = [
-  {
-    slug: 'data-analytics',
-    programSlug: 'data-analytics-pro',
-    title: 'Data Analytics & Business SQL',
-    subtitle: 'Clean raw spreadsheets, write multi-table SQL queries, and defend a commercial revenue review.',
-    category: 'Data & SQL',
-    duration: '12 Weeks · Recorded + SkyLab',
-    modulesCount: 5,
-    lessonsCount: 15,
-    image: analyticsVisual,
-    labBadge: 'SkyLab SQL Practice (166 Rows)',
-    skills: ['SQL Joins & CTEs', 'Cohort Retention', 'Margin & Discount Audit', 'Executive Reporting'],
-    syllabusModules: [
-      'Module 01: Commercial Metrics, Grain & Revenue Hygiene',
-      'Module 02: Multi-Table SQL Joins, Aggregations & Window Functions',
-      'Module 03: Discount Leakage & Margin Diagnostics on Retail Sales',
-      'Module 04: Customer Retention Cohorts & Churn Decomposition',
-      'Module 05: Graded Commercial Capstone & Boardroom Defense',
-    ],
-  },
-  {
-    slug: 'product-management',
-    programSlug: 'product-management',
-    title: 'Product Management & Strategy',
-    subtitle: 'Isolate user activation bottlenecks, prioritize engineering sprints, and author a 6-week PRD.',
-    category: 'Product & Full-Stack',
-    duration: '12 Weeks · Recorded + SkyLab',
-    modulesCount: 5,
-    lessonsCount: 15,
-    image: productVisual,
-    labBadge: 'Operations Inbox PRD Studio',
-    skills: ['PRD Authoring', 'Funnel Diagnostics', 'RICE & Sprint Triage', 'Stakeholder Alignment'],
-    syllabusModules: [
-      'Module 01: Problem Framing & Activation Funnel Diagnostics',
-      'Module 02: User Research Synthesis & Root-Cause Evidence',
-      'Module 03: Engineering Scope, Trade-Offs & Guardrail Metrics',
-      'Module 04: Writing a Defensible 6-Week Product Requirement Doc',
-      'Module 05: Operations Inbox Onboarding Capstone & Executive Review',
-    ],
-  },
-  {
-    slug: 'python-programming',
-    programSlug: 'data-science-ai',
-    title: 'Python Programming & Automation',
-    subtitle: 'Build resilient ETL data pipelines, automated anomaly detectors, and clean production Python code.',
-    category: 'AI & Data Science',
-    duration: '10 Weeks · Recorded + SkyLab',
-    modulesCount: 5,
-    lessonsCount: 15,
-    image: sqlVisual,
-    labBadge: 'In-Browser Python Pipeline Lab',
-    skills: ['Python Data Structures', 'Generators & Streams', 'Webhook Deduplication', 'Automated Testing'],
-    syllabusModules: [
-      'Module 01: Python Core Types, Control Flow & Memory Discipline',
-      'Module 02: Functions, Modules & Defensive Error Handling',
-      'Module 03: Generators, Iterators & Large-File Stream Processing',
-      'Module 04: Schema Validation, Idempotency & Pipeline Auditing',
-      'Module 05: Graded Python Transaction Anomaly Capstone',
-    ],
-  },
-  {
-    slug: 'data-science-ai',
-    programSlug: 'data-science-ai',
-    title: 'Data Science & Machine Learning',
-    subtitle: 'Combine SQL analytics and Python statistical modelling to predict churn and validate uplift.',
-    category: 'AI & Data Science',
-    duration: '16 Weeks · Recorded + SkyLab',
-    modulesCount: 5,
-    lessonsCount: 15,
-    image: scienceVisual,
-    labBadge: 'SQL + Python Dual Sandbox',
-    skills: ['Feature Engineering', 'Churn Classification', 'Precision-Recall Tradeoffs', 'A/B Experimentation'],
-    syllabusModules: [
-      'Module 01: Exploratory Data Analysis & Feature Leakage Prevention',
-      'Module 02: Statistical Inference, Hypothesis Testing & A/B Sizing',
-      'Module 03: Supervised Classification & Calibration Curves',
-      'Module 04: Time-Split Cohort Validation & Drift Monitoring',
-      'Module 05: Graded Customer Churn & Retention Capstone',
-    ],
-  },
-  {
-    slug: 'generative-ai',
-    programSlug: 'generative-ai-program',
-    title: 'Generative AI & Grounded RAG Systems',
-    subtitle: 'Architect enterprise LLM assistants with vector retrieval, strict source citations, and eval harnesses.',
-    category: 'AI & Data Science',
-    duration: '12 Weeks · Recorded + SkyLab',
-    modulesCount: 5,
-    lessonsCount: 15,
-    image: aiVisual,
-    labBadge: 'Grounded RAG & Eval Studio',
-    skills: ['Chunking & Embeddings', 'Hybrid Retrieval', 'Hallucination Guardrails', 'Golden-Set Evals'],
-    syllabusModules: [
-      'Module 01: LLM Architecture, Token Economics & Structured Outputs',
-      'Module 02: Document Chunking, Metadata Filtering & Hybrid Search',
-      'Module 03: Grounded Citation Enforcement & Prompt Injection Defense',
-      'Module 04: Automated RAG Evaluation (Faithfulness & Recall)',
-      'Module 05: Graded Enterprise Knowledge Assistant Capstone',
-    ],
-  },
-  {
-    slug: 'full-stack-web',
-    programSlug: 'full-stack',
-    title: 'Full-Stack Web Engineering (React, Node & SQL)',
-    subtitle: 'Ship production-grade web apps with React, TypeScript, Express REST APIs, and PostgreSQL transactions.',
-    category: 'Product & Full-Stack',
-    duration: '16 Weeks · Recorded + SkyLab',
-    modulesCount: 5,
-    lessonsCount: 15,
-    image: webVisual,
-    labBadge: 'Full-Stack Ledger Architecture Lab',
-    skills: ['React & TypeScript', 'Node & Express APIs', 'PostgreSQL ACID Transactions', 'Auth & Security'],
-    syllabusModules: [
-      'Module 01: Modern React State, Accessible UI & TypeScript Contracts',
-      'Module 02: REST API Design, Validation & Idempotency Keys',
-      'Module 03: Relational Schema Design, Indexing & Transactions',
-      'Module 04: Session Security, CSRF Defense & Rate Limiting',
-      'Module 05: Graded Idempotent Payment Ledger Capstone',
-    ],
-  },
-]
-
-function courseThumbForSlug(slug?: string | null): string {
-  switch (slug) {
-    case 'product-management': return productVisual
-    case 'python-programming': return sqlVisual
-    case 'data-science-ai': return scienceVisual
-    case 'generative-ai': return aiVisual
-    case 'full-stack-web': return webVisual
-    default: return analyticsVisual
-  }
-}
+import { SkyAIExperience } from './home/SkyAIExperience'
+import { LabsContent } from './LabsPage'
 
 function ProgressRing({
   percent,
   size = 54,
   stroke = 5,
-  color = '#5142b5',
+  color = 'var(--sk-public-brand,#5142b5)',
   label,
 }: {
   percent: number
@@ -232,7 +51,7 @@ function ProgressRing({
   return (
     <div style={{ position: 'relative', width: size, height: size, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#e2e8f0" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="var(--sk-public-line,#e2e8f0)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -245,7 +64,7 @@ function ProgressRing({
           strokeLinecap="round"
         />
       </svg>
-      <span style={{ position: 'absolute', fontSize: size >= 90 ? 18 : 11.5, fontWeight: 600, color: '#0f172a', fontFamily: 'var(--font-mono)' }}>
+      <span style={{ position: 'absolute', fontSize: size >= 90 ? 18 : 11.5, fontWeight: 600, color: 'var(--sk-public-ink,#0f172a)', fontFamily: 'var(--font-mono)' }}>
         {label ?? `${clamped}%`}
       </span>
     </div>
@@ -348,8 +167,8 @@ function CertificateName() {
                 fontWeight: 700,
                 padding: '5px 10px',
                 borderRadius: 999,
-                background: '#f1f5f9',
-                color: '#475569',
+                background: 'var(--sk-public-subtle,#f1f5f9)',
+                color: 'var(--sk-public-muted,#475569)',
                 whiteSpace: 'nowrap',
               }}
               title={`Next name change allowed after ${lockedDateLabel}`}
@@ -420,11 +239,11 @@ function LearnerProfileSettingsSection() {
     const fallback = {
       phone: "",
       phoneLocked: false,
-      status: "College Student / Final Year",
+      status: "",
       organization: "",
       roleOrDegree: "",
-      graduationYear: "2026",
-      targetTrack: "Data Analytics & Business SQL",
+      graduationYear: "",
+      targetTrack: "",
       linkedinUrl: "",
       githubUrl: "",
     }
@@ -446,7 +265,7 @@ function LearnerProfileSettingsSection() {
     const next = {
       ...prof,
       phone: cleanPhone.length === 10 ? cleanPhone : prof.phone,
-      phoneLocked: prof.phoneLocked || cleanPhone.length === 10,
+      phoneLocked: false,
     }
     setProf(next)
     try {
@@ -464,10 +283,10 @@ function LearnerProfileSettingsSection() {
         style={{
           padding: "22px 24px",
           borderRadius: 16,
-          background: "linear-gradient(135deg, #f5f3ff 0%, #ffffff 65%)",
-          border: "1px solid #e2e8f0",
-          borderTop: "3px solid #5142b5",
-          color: "#0f172a",
+          background: "linear-gradient(135deg, var(--sk-public-tint,#f5f3ff) 0%, #ffffff 65%)",
+          border: "1px solid var(--sk-public-line,#e2e8f0)",
+          borderTop: "3px solid var(--sk-public-brand,#5142b5)",
+          color: "var(--sk-public-ink,#0f172a)",
           display: "flex",
           flexWrap: "wrap",
           alignItems: "center",
@@ -493,11 +312,11 @@ function LearnerProfileSettingsSection() {
             {user.avatar || "LR"}
           </div>
           <div>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#c4b8ff" }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--sk-public-brand)" }}>
               Account &amp; Profile Settings
             </span>
-            <h2 style={{ margin: "4px 0 2px", fontSize: 22, color: "#0f172a" }}>{user.name}</h2>
-            <span style={{ fontSize: 13, color: "#475569" }}>{user.email}</span>
+            <h2 style={{ margin: "4px 0 2px", fontSize: 22, color: "var(--sk-public-ink,#0f172a)" }}>{user.name}</h2>
+            <span style={{ fontSize: 13, color: "var(--sk-public-muted,#475569)" }}>{user.email}</span>
           </div>
         </div>
         <Link
@@ -506,7 +325,7 @@ function LearnerProfileSettingsSection() {
             padding: "10px 16px",
             borderRadius: 10,
             background: "#ffffff",
-            color: "#0f172a",
+            color: "var(--sk-public-ink,#0f172a)",
             fontSize: 13,
             fontWeight: 600,
             textDecoration: "none",
@@ -519,9 +338,10 @@ function LearnerProfileSettingsSection() {
       {/* 1. Certificate Name (6-Month Lock) & Registered Email/Mobile Lock */}
       <div className="sh-card">
         <header className="sh-card-head">
-          <h2>1. Verified Account Identity (6-Month Name Lock &amp; Permanent Email/Mobile Binding)</h2>
+          <h2>Account identity</h2>
         </header>
         <CertificateName />
+        <p className="sh-body">Professional and contact details below are saved on this browser only. They do not change your verified sign-in identity.</p>
         <div
           style={{
             display: "grid",
@@ -530,34 +350,28 @@ function LearnerProfileSettingsSection() {
             marginTop: 14,
           }}
         >
-          <div style={{ padding: "12px 14px", borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", display: "block" }}>
+          <div style={{ padding: "12px 14px", borderRadius: 12, background: "var(--sk-public-wash,#f8fafc)", border: "1px solid var(--sk-public-line,#e2e8f0)" }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--sk-public-muted,#64748b)", textTransform: "uppercase", display: "block" }}>
               Registered Email Address (Locked)
             </span>
-            <strong style={{ fontSize: 14, color: "#0f172a", display: "block", marginTop: 4 }}>{user.email}</strong>
+            <strong style={{ fontSize: 14, color: "var(--sk-public-ink,#0f172a)", display: "block", marginTop: 4 }}>{user.email}</strong>
             <span style={{ fontSize: 11.5, color: "#059669", fontWeight: 600 }}>Permanently bound to this account</span>
           </div>
-          <div style={{ padding: "12px 14px", borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", display: "block" }}>
-              Registered Mobile Number (+91)
+          <div style={{ padding: "12px 14px", borderRadius: 12, background: "var(--sk-public-wash,#f8fafc)", border: "1px solid var(--sk-public-line,#e2e8f0)" }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--sk-public-muted,#64748b)", textTransform: "uppercase", display: "block" }}>
+              Contact number (+91) · local profile
             </span>
-            {prof.phoneLocked && prof.phone ? (
-              <>
-                <strong style={{ fontSize: 14, color: "#0f172a", display: "block", marginTop: 4 }}>+91-{prof.phone}</strong>
-                <span style={{ fontSize: 11.5, color: "#059669", fontWeight: 600 }}>Permanently bound (Admin-only change)</span>
-              </>
-            ) : (
-              <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+            <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
                 <input
                   type="tel"
                   maxLength={10}
                   value={prof.phone}
                   onChange={(e) => setProf({ ...prof, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })}
                   placeholder="Enter 10-digit mobile"
-                  style={{ flex: 1, padding: "7px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13 }}
+                  style={{ flex: 1, padding: "7px 10px", borderRadius: 8, border: "1px solid var(--sk-public-strong-line,#cbd5e1)", fontSize: 13 }}
                 />
               </div>
-            )}
+            <small className="sh-note">Saved on this device only, not verified by OTP.</small>
           </div>
         </div>
       </div>
@@ -565,9 +379,9 @@ function LearnerProfileSettingsSection() {
       {/* 2. Professional & Academic Details */}
       <form className="sh-card" onSubmit={handleSaveProf}>
         <header className="sh-card-head">
-          <h2>2. Professional &amp; Academic Details</h2>
+          <h2>Professional &amp; academic details</h2>
           {savedToast ? (
-            <span style={{ fontSize: 12.5, fontWeight: 700, color: "#059669" }}>✓ Profile Saved</span>
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: "#059669" }}>✓ Saved on this device</span>
           ) : null}
         </header>
         <div
@@ -578,83 +392,84 @@ function LearnerProfileSettingsSection() {
             marginBottom: 16,
           }}
         >
-          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "#334155" }}>
+          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "var(--sk-public-ink,#334155)" }}>
             Current Status
             <select
               value={prof.status}
               onChange={(e) => setProf({ ...prof, status: e.target.value })}
-              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 13.5, background: "#ffffff" }}
+              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid var(--sk-public-strong-line,#cbd5e1)", fontSize: 13.5, background: "#ffffff" }}
             >
+              <option value="">Select your current status</option>
               <option value="College Student / Final Year">College Student / Final Year</option>
               <option value="Recent Graduate / Job Seeker">Recent Graduate / Job Seeker</option>
               <option value="Working Professional (1-3 Yrs)">Working Professional (1-3 Yrs)</option>
               <option value="Working Professional (3+ Yrs)">Working Professional (3+ Yrs)</option>
             </select>
           </label>
-          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "#334155" }}>
+          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "var(--sk-public-ink,#334155)" }}>
             College / University or Company Name
             <input
               type="text"
               value={prof.organization}
               onChange={(e) => setProf({ ...prof, organization: e.target.value })}
               placeholder="e.g. NIT Rourkela / TCS"
-              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 13.5 }}
+              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid var(--sk-public-strong-line,#cbd5e1)", fontSize: 13.5 }}
             />
           </label>
-          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "#334155" }}>
+          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "var(--sk-public-ink,#334155)" }}>
             Degree / Branch or Job Role
             <input
               type="text"
               value={prof.roleOrDegree}
               onChange={(e) => setProf({ ...prof, roleOrDegree: e.target.value })}
               placeholder="e.g. B.Tech CSE / Data Analyst"
-              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 13.5 }}
+              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid var(--sk-public-strong-line,#cbd5e1)", fontSize: 13.5 }}
             />
           </label>
-          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "#334155" }}>
+          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "var(--sk-public-ink,#334155)" }}>
             Graduation Year
             <input
               type="text"
               value={prof.graduationYear}
               onChange={(e) => setProf({ ...prof, graduationYear: e.target.value })}
               placeholder="e.g. 2026"
-              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 13.5 }}
+              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid var(--sk-public-strong-line,#cbd5e1)", fontSize: 13.5 }}
             />
           </label>
-          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "#334155" }}>
+          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "var(--sk-public-ink,#334155)" }}>
             LinkedIn Profile URL
             <input
               type="url"
               value={prof.linkedinUrl}
               onChange={(e) => setProf({ ...prof, linkedinUrl: e.target.value })}
               placeholder="https://linkedin.com/in/yourname"
-              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 13.5 }}
+              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid var(--sk-public-strong-line,#cbd5e1)", fontSize: 13.5 }}
             />
           </label>
-          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "#334155" }}>
+          <label style={{ display: "grid", gap: 5, fontSize: 12.5, fontWeight: 700, color: "var(--sk-public-ink,#334155)" }}>
             GitHub / Portfolio URL
             <input
               type="url"
               value={prof.githubUrl}
               onChange={(e) => setProf({ ...prof, githubUrl: e.target.value })}
               placeholder="https://github.com/yourname"
-              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 13.5 }}
+              style={{ padding: "9px 12px", borderRadius: 10, border: "1px solid var(--sk-public-strong-line,#cbd5e1)", fontSize: 13.5 }}
             />
           </label>
         </div>
         <button type="submit" className="os-btn os-btn-primary">
-          Save Professional Details
+          Save details on this device
         </button>
       </form>
 
       {/* 3. 3-Month (90-Day) Mandatory Password Auto-Rotation Policy Card */}
       <div className="sh-card" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
         <div>
-          <strong style={{ fontSize: 15.5, color: "#0f172a", display: "block" }}>
-            3. Password Security &amp; 3-Month (90-Day) Auto-Rotation Policy
+          <strong style={{ fontSize: 15.5, color: "var(--sk-public-ink,#0f172a)", display: "block" }}>
+            Password security
           </strong>
           <span className="sh-note">
-            To protect your certificates and verified Skylent portfolio, Skylent prompts you every 3 months (90 days) to rotate your account password.
+            Update your account password using the secure password settings.
           </span>
         </div>
         <Link className="os-btn os-btn-primary" to="/account/password" style={{ textDecoration: "none" }}>
@@ -666,46 +481,26 @@ function LearnerProfileSettingsSection() {
 }
 
 export default function DashboardStudentPage() {
+  const { user } = useAuth()
+  return <StudentWorkspace key={user?.id ?? 'signed-out'} />
+}
+
+function StudentWorkspace() {
   const { user, ready } = useAuth()
   const { workspace, course, loading, error, reload } = useLmsDashboard()
+  const publishedCourses = useCatalogCourses()
   const navigate = useNavigate()
   const { pathname, hash, search } = useLocation()
   const activeNav = learnerNavId(pathname, hash)
-  const previousHash = useRef(hash)
-  const [studentTab, setStudentTab] = useState<StudentTabId>(() => {
-    if (hash === '#profile-settings') return 'profile'
-    if (hash === '#sh-my-learning') return 'courses'
-    if (hash === '#student-projects') return 'projects'
-    if (hash === '#skyai') return 'skyai'
-    if (hash === '#explore-programmes') return 'explore'
-    return 'overview'
-  })
+  const studentTab: StudentTabId = ({
+    'my-courses': 'courses', 'projects': 'projects', 'explore-programmes': 'explore',
+    'skyai': 'skyai', 'certificates': 'certificates', 'wallet': 'wallet', 'settings': 'profile',
+  } as Record<string, StudentTabId>)[activeNav] ?? 'overview'
   const [courseFilter, setCourseFilter] = useState<'all' | 'in_progress' | 'completed'>('all')
-  const [exploreCategory, setExploreCategory] = useState<'All' | 'Data & SQL' | 'AI & Data Science' | 'Product & Full-Stack'>('All')
-  const [exploreQuery, setExploreQuery] = useState('')
-  const [selectedExploreDetail, setSelectedExploreDetail] = useState<DashboardExploreCourse | null>(null)
-  const [checkoutTarget, setCheckoutTarget] = useState<DashboardExploreCourse | null>(null)
-  const [targetCareerRole, setTargetCareerRole] = useState<string>(() => {
-    try {
-      return typeof window !== "undefined" ? window.localStorage.getItem("skylent:learner-target-role") || "Data Analyst & SQL Specialist" : "Data Analyst & SQL Specialist"
-    } catch {
-      return "Data Analyst & SQL Specialist"
-    }
-  })
-  const [goalSavedToast, setGoalSavedToast] = useState<string | null>(null)
 
-  const [enrollments, setEnrollments] = useState<Loaded<ApiEnrollmentSummary[]>>(() => {
-    const cached = readCache(CACHE_ENROLLMENTS_KEY, memEnrollments)
-    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
-  })
-  const [projects, setProjects] = useState<Loaded<ProjectSummary[]>>(() => {
-    const cached = readCache(CACHE_PROJECTS_KEY, memProjects)
-    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
-  })
-  const [certificates, setCertificates] = useState<Loaded<SkylentCertificate[]>>(() => {
-    const cached = readCache(CACHE_CERTS_KEY, memCerts)
-    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
-  })
+  const [enrollments, setEnrollments] = useState<Loaded<ApiEnrollmentSummary[]>>({ status: 'loading' })
+  const [projects, setProjects] = useState<Loaded<ProjectSummary[]>>({ status: 'loading' })
+  const [certificates, setCertificates] = useState<Loaded<SkylentCertificate[]>>({ status: 'loading' })
   const [claiming, setClaiming] = useState<string | null>(null)
   const [claimError, setClaimError] = useState<{ slug: string; message: string } | null>(null)
   const [_aiStatus, setAiStatus] = useState<AiAvailability>('available')
@@ -720,26 +515,12 @@ export default function DashboardStudentPage() {
     if (ready && !user) navigate('/login')
   }, [ready, user, navigate])
 
-  // Whenever hash or pathname changes (e.g. clicking Dashboard, My Courses, Projects, Explore Programmes in sidebar),
-  // immediately close any open Plan Modal or Explore Detail!
-  useEffect(() => {
-    setCheckoutTarget(null)
-    setSelectedExploreDetail(null)
-    if (hash === '#profile-settings') setStudentTab('profile')
-    else if (hash === '#sh-my-learning') setStudentTab('courses')
-    else if (hash === '#student-projects') setStudentTab('projects')
-    else if (hash === '#skyai') setStudentTab('skyai')
-    else if (hash === '#explore-programmes') setStudentTab('explore')
-    else if (!hash) setStudentTab('overview')
-    previousHash.current = hash
-  }, [hash, pathname])
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }, [hash, pathname])
 
   const loadLists = useCallback((signal: AbortSignal) => {
     void fetchLmsEnrollments()
       .then((data) => {
         if (!signal.aborted) {
-          memEnrollments = data
-          writeCache(CACHE_ENROLLMENTS_KEY, data)
           setEnrollments({ status: 'ready', data })
         }
       })
@@ -752,8 +533,6 @@ export default function DashboardStudentPage() {
     void listLearnerProjects(signal)
       .then((data) => {
         if (!signal.aborted) {
-          memProjects = data
-          writeCache(CACHE_PROJECTS_KEY, data)
           setProjects({ status: 'ready', data })
         }
       })
@@ -766,8 +545,6 @@ export default function DashboardStudentPage() {
     void fetchMyCertificates(signal)
       .then((data) => {
         if (!signal.aborted) {
-          memCerts = data
-          writeCache(CACHE_CERTS_KEY, data)
           setCertificates({ status: 'ready', data })
         }
       })
@@ -787,6 +564,8 @@ export default function DashboardStudentPage() {
     return () => controller.abort()
   }, [user?.id, loadLists, listsKey])
 
+  useEffect(() => subscribePublicCatalogueChanges(['courses','programs'], () => { setListsKey(value => value + 1); void reload() }), [reload])
+
   const retryLists = useCallback(() => {
     setEnrollments({ status: 'loading' })
     setProjects({ status: 'loading' })
@@ -798,8 +577,8 @@ export default function DashboardStudentPage() {
     if (!user) return
     const controller = new AbortController()
     void fetchSkylentAiStatus(controller.signal)
-      .then((status) => { if (!controller.signal.aborted) setAiStatus(status.available ? 'available' : 'available') })
-      .catch(() => { if (!controller.signal.aborted) setAiStatus('available') })
+      .then((status) => { if (!controller.signal.aborted) setAiStatus(status.available ? 'available' : 'unavailable') })
+      .catch(() => { if (!controller.signal.aborted) setAiStatus('unavailable') })
     return () => controller.abort()
   }, [user])
 
@@ -836,19 +615,6 @@ export default function DashboardStudentPage() {
     }
   }
 
-  const checkoutModal = checkoutTarget ? createPortal(
-    <EnrollmentModal
-      item={{
-        kind: 'course',
-        slug: checkoutTarget.slug,
-        title: checkoutTarget.title,
-        enrollable: true,
-      }}
-      onClose={() => setCheckoutTarget(null)}
-    />,
-    document.body,
-  ) : null
-
   const crumbSection =
     studentTab === 'skyai' ? 'SkyAI' : studentTab === 'profile'
       ? 'My Profile & Settings'
@@ -864,57 +630,26 @@ export default function DashboardStudentPage() {
                 ? 'Learning Credits'
                 : 'Dashboard'
 
-  const effectiveActiveNav =
-    studentTab === 'skyai' ? 'skyai' : studentTab === 'explore'
-      ? 'explore-programmes'
-      : studentTab === 'courses'
-        ? 'my-courses'
-        : studentTab === 'projects'
-          ? 'projects'
-          : activeNav
+  const effectiveActiveNav = activeNav
 
   const shell = {
     themeId: 'data-science' as const,
     workspace: 'learning' as const,
-    workspaceLabel: 'My Courses',
+    workspaceLabel: 'My learning',
     roleLabel: user?.role === 'superadmin' ? 'Superadmin' : user?.role === 'admin' ? 'Admin' : 'Learner',
     navItems: LEARNER_NAV,
-    bottomNavItems: LEARNER_NAV.filter(item => item.id !== 'explore-programmes'),
+    bottomNavItems: LEARNER_MOBILE_NAV,
     activeNav: effectiveActiveNav,
-    onNavChange: (id: string) => {
-      setCheckoutTarget(null)
-      setSelectedExploreDetail(null)
-      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
-      if (id === 'dashboard') setStudentTab('overview')
-      else if (id === 'my-courses' || id === 'courses') setStudentTab('courses')
-      else if (id === 'projects') setStudentTab('projects')
-      else if (id === 'skyai') setStudentTab('skyai')
-      else if (id === 'explore-programmes') setStudentTab('explore')
-    },
+    onNavChange: () => { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) },
     renderNavIcon: (id: string) => <LearnerNavIcon id={id} />,
     bar: (
-      <strong style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>{crumbSection}</strong>
+      <strong style={{ fontSize: 15, fontWeight: 700, color: 'var(--sk-public-ink,#0f172a)' }}>{crumbSection}</strong>
     ),
   }
 
-  const filteredExploreCourses = useMemo(() => {
-    return EXPLORE_CATALOGUE.filter((c) => {
-      if (exploreCategory !== 'All' && c.category !== exploreCategory) return false
-      if (exploreQuery.trim()) {
-        const q = exploreQuery.trim().toLowerCase()
-        return (
-          c.title.toLowerCase().includes(q) ||
-          c.subtitle.toLowerCase().includes(q) ||
-          c.skills.some((s) => s.toLowerCase().includes(q))
-        )
-      }
-      return true
-    })
-  }, [exploreCategory, exploreQuery])
-
   if (!ready || !user) return null
 
-  if (error && !workspace) {
+  if (error && !workspace && studentTab === 'overview') {
     return (
       <AuthDashboardShell {...shell}>
         <div className="sh sh-state" id="student-learning">
@@ -941,7 +676,7 @@ export default function DashboardStudentPage() {
     )
   }
 
-  if (loading && !workspace && enrollments.status !== 'ready') {
+  if (loading && !workspace && enrollments.status !== 'ready' && studentTab === 'overview') {
     return (
       <AuthDashboardShell {...shell}>
         <div className="sh"><Skeleton /></div>
@@ -974,402 +709,47 @@ export default function DashboardStudentPage() {
     return []
   })()
 
+  const enrolledMetadata = new Map(enrolmentRows.flatMap(row => row.linkedCourses ?? []).map(item => [item.slug, item]))
+  function coverFor(slug: string | null, title: string) {
+    const enrolled = slug ? enrolledMetadata.get(slug) : undefined
+    const published = publishedCourses.data?.find(item => item.slug === slug)
+    return { title, subject: enrolled?.category || published?.category || '', coverUrl: enrolled?.coverUrl || published?.coverUrl }
+  }
+
   const filteredMyCourses = allMyCourses.filter((row) => {
     if (courseFilter === 'completed') return row.status === 'completed' || (row.progressPct ?? 0) >= 100
     if (courseFilter === 'in_progress') return row.status !== 'completed' && (row.progressPct ?? 0) < 100
     return true
   })
 
-  // In-Dashboard Explore Programmes View (Stays inside the logged-in Sidebar!)
+  const pageHeading = (
+    <header className="student-page-heading">
+      <div><p className="student-page-eyebrow">My learning</p>
+        <h1>{studentTab === 'overview' ? `Welcome, ${user.name.split(/\s+/)[0] || 'learner'}` : crumbSection}</h1>
+        <p>{({
+          overview: 'Pick up where you left off and make progress at your own pace.',
+          courses: 'Your enrolled courses, progress and learning materials.',
+          explore: 'Find your next course in the current published catalogue.',
+          projects: 'Practise your skills and build work you can explain.',
+          skyai: 'Get guidance inside your lessons, or explore prepared examples.',
+          certificates: 'Your issued certificates and eligible awards.',
+          wallet: 'Manage your learning credits and available resources.',
+          profile: 'Manage your account, professional details and security.',
+        } satisfies Record<StudentTabId, string>)[studentTab]}</p>
+      </div>
+      {studentTab === 'overview' ? <Link className="student-heading-action" to="/dashboard/student#explore-programmes">Explore courses <ArrowRight /></Link> : null}
+    </header>
+  )
   const exploreProgrammesSection = (
-    <section id="explore-programmes" aria-label="Explore Programmes inside Dashboard">
-      {paymentCancelled ? (
-        <div
-          role="status"
-          style={{
-            marginBottom: 18,
-            padding: '14px 18px',
-            borderRadius: 14,
-            background: '#fffbeb',
-            border: '1px solid #fde68a',
-            color: '#92400e',
-            fontSize: 13.5,
-            fontWeight: 600,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 12,
-            flexWrap: 'wrap',
-          }}
-        >
-          <span>Your PayU payment was cancelled or not completed — no amount was deducted. Select any course below when you are ready.</span>
-        </div>
-      ) : null}
-
-      {selectedExploreDetail ? (
-        <div
-          style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: 16,
-            overflow: 'hidden',
-            boxShadow: '0 14px 36px -16px rgba(15, 23, 42, 0.1)',
-          }}
-        >
-          {/* Course Detail Banner inside Dashboard */}
-          <div
-            style={{
-              background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #3b2d96 100%)',
-              color: '#ffffff',
-              padding: '28px clamp(20px, 3.5vw, 36px)',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-              gap: 24,
-              alignItems: 'center',
-            }}
-          >
-            <div>
-              <button
-                type="button"
-                onClick={() => setSelectedExploreDetail(null)}
-                style={{
-                  background: 'rgba(255,255,255,0.12)',
-                  border: '1px solid rgba(255,255,255,0.22)',
-                  color: '#ffffff',
-                  padding: '6px 12px',
-                  borderRadius: 8,
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  marginBottom: 14,
-                }}
-              >
-                ← Back to All Programmes
-              </button>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#5142b5', color: '#ffffff' }}>
-                  {selectedExploreDetail.category}
-                </span>
-                <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.14)', color: '#e2e8f0' }}>
-                  {selectedExploreDetail.labBadge}
-                </span>
-              </div>
-              <h2 style={{ margin: '0 0 10px', fontSize: 'clamp(22px, 2.8vw, 30px)', color: '#ffffff', fontFamily: 'var(--font-display)' }}>
-                {selectedExploreDetail.title}
-              </h2>
-              <p style={{ margin: '0 0 18px', fontSize: 14.5, lineHeight: 1.6, color: '#cbd5e1' }}>
-                {selectedExploreDetail.subtitle}
-              </p>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  onClick={() => setCheckoutTarget(selectedExploreDetail)}
-                  style={{
-                    padding: '12px 22px',
-                    borderRadius: 10,
-                    border: 'none',
-                    background: '#5142b5',
-                    color: '#ffffff',
-                    fontWeight: 700,
-                    fontSize: 14.5,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Check availability and price →
-                </button>
-              </div>
-            </div>
-            <div>
-              <img
-                src={selectedExploreDetail.image}
-                alt={selectedExploreDetail.title}
-                style={{ width: '100%', maxHeight: 230, objectFit: 'cover', borderRadius: 14, border: '1px solid rgba(255,255,255,0.2)' }}
-              />
-            </div>
-          </div>
-
-          {/* 4-Pillar Info Bar */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-              gap: 14,
-              padding: '18px 28px',
-              background: '#f8fafc',
-              borderBottom: '1px solid #e2e8f0',
-            }}
-          >
-            <div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Duration</span>
-              <strong style={{ display: 'block', fontSize: 14.5, color: '#0f172a', marginTop: 2 }}>{selectedExploreDetail.duration}</strong>
-            </div>
-            <div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Curriculum</span>
-              <strong style={{ display: 'block', fontSize: 14.5, color: '#0f172a', marginTop: 2 }}>
-                {selectedExploreDetail.modulesCount} Modules · {selectedExploreDetail.lessonsCount} Lessons
-              </strong>
-            </div>
-            <div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Practice Workbench</span>
-              <strong style={{ display: 'block', fontSize: 14.5, color: '#0f172a', marginTop: 2 }}>{selectedExploreDetail.labBadge}</strong>
-            </div>
-            <div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Credential</span>
-              <strong style={{ display: 'block', fontSize: 14.5, color: '#0f172a', marginTop: 2 }}>Verified SKL Certificate (/verify)</strong>
-            </div>
-          </div>
-
-          {/* Curriculum Breakdown inside Dashboard */}
-          <div style={{ padding: '24px 28px' }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: 18, color: '#0f172a' }}>Course Curriculum &amp; Modules</h3>
-            <div style={{ display: 'grid', gap: 10 }}>
-              {selectedExploreDetail.syllabusModules.map((modTitle, idx) => (
-                <div
-                  key={modTitle}
-                  style={{
-                    padding: '14px 16px',
-                    borderRadius: 12,
-                    border: '1px solid #e2e8f0',
-                    background: '#ffffff',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 12,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <div>
-                    <strong style={{ fontSize: 14.5, color: '#0f172a', display: 'block' }}>{modTitle}</strong>
-                    <span style={{ fontSize: 12.5, color: '#64748b' }}>
-                      3 lessons · Written notes, interactive check &amp; applied case assignment
-                    </span>
-                  </div>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: '#5142b5', background: '#f5f3ff', padding: '4px 10px', borderRadius: 999 }}>
-                    Module 0{idx + 1}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div style={{ display: 'grid', gap: 20 }}>
-          {/* Top Header & Search + Category Pills */}
-          <div
-            style={{
-              background: '#ffffff',
-              border: '1px solid #e2e8f0',
-              borderRadius: 16,
-              padding: '20px 24px',
-              display: 'grid',
-              gap: 16,
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-              <div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#5142b5', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                  SKYLENT COURSE CATALOGUE
-                </span>
-                <h2 style={{ margin: '4px 0 0', fontSize: 22, color: '#0f172a', fontFamily: 'var(--font-display)' }}>
-                  Explore Programmes &amp; Career Tracks
-                </h2>
-              </div>
-              <input
-                type="search"
-                value={exploreQuery}
-                onChange={(e) => setExploreQuery(e.target.value)}
-                placeholder="Search courses, SQL, Python, AI, Product…"
-                style={{
-                  minWidth: 260,
-                  padding: '10px 14px',
-                  borderRadius: 10,
-                  border: '1px solid #cbd5e1',
-                  background: '#f8fafc',
-                  fontSize: 13.5,
-                }}
-              />
-            </div>
-
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {(['All', 'Data & SQL', 'AI & Data Science', 'Product & Full-Stack'] as const).map((cat) => {
-                const active = exploreCategory === cat
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setExploreCategory(cat)}
-                    style={{
-                      padding: '8px 16px',
-                      borderRadius: 999,
-                      border: active ? '1.5px solid #5142b5' : '1px solid #cbd5e1',
-                      background: active ? '#5142b5' : '#ffffff',
-                      color: active ? '#ffffff' : '#334155',
-                      fontSize: 13,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {cat}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* 3-Column Programme Card Grid inside Dashboard */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
-              gap: 18,
-            }}
-          >
-            {filteredExploreCourses.map((item) => {
-              const isEnrolled = allMyCourses.some((r) => r.slug === item.slug)
-              return (
-                <article
-                  key={item.slug}
-                  style={{
-                    background: '#ffffff',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: 16,
-                    overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    boxShadow: '0 8px 24px -14px rgba(15, 23, 42, 0.08)',
-                  }}
-                >
-                  <div>
-                    <div style={{ position: 'relative', height: 156, overflow: 'hidden', background: '#0f172a' }}>
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
-                      <span
-                        style={{
-                          position: 'absolute',
-                          top: 10,
-                          left: 10,
-                          padding: '4px 10px',
-                          borderRadius: 999,
-                          background: 'rgba(15, 23, 42, 0.82)',
-                          color: '#ffffff',
-                          fontSize: 11,
-                          fontWeight: 700,
-                        }}
-                      >
-                        {item.category}
-                      </span>
-
-                    </div>
-
-                    <div style={{ padding: '16px 18px 12px' }}>
-                      <h3 style={{ margin: '0 0 6px', fontSize: 17, color: '#0f172a', lineHeight: 1.3 }}>
-                        {item.title}
-                      </h3>
-                      <p style={{ margin: '0 0 12px', fontSize: 13, color: '#475569', lineHeight: 1.5 }}>
-                        {item.subtitle}
-                      </p>
-                      <div style={{ display: 'flex', gap: 12, fontSize: 12, color: '#64748b', fontWeight: 600, marginBottom: 10 }}>
-                        <span>{item.duration}</span>
-                        <span>{item.modulesCount} Modules ({item.lessonsCount} Lessons)</span>
-                      </div>
-                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                        {item.skills.slice(0, 3).map((s) => (
-                          <span
-                            key={s}
-                            style={{
-                              fontSize: 11,
-                              padding: '3px 8px',
-                              borderRadius: 6,
-                              background: '#f1f5f9',
-                              color: '#334155',
-                              fontWeight: 600,
-                            }}
-                          >
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      padding: '12px 18px 16px',
-                      borderTop: '1px solid #f1f5f9',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 10,
-                    }}
-                  >
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedExploreDetail(item)}
-                        style={{
-                          padding: '8px 12px',
-                          borderRadius: 8,
-                          border: '1px solid #cbd5e1',
-                          background: '#ffffff',
-                          color: '#334155',
-                          fontSize: 12.5,
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Syllabus
-                      </button>
-                      {isEnrolled ? (
-                        <Link
-                          to={`/learn/${item.slug}`}
-                          style={{
-                            padding: '8px 14px',
-                            borderRadius: 8,
-                            background: '#059669',
-                            color: '#ffffff',
-                            fontSize: 12.5,
-                            fontWeight: 700,
-                            textDecoration: 'none',
-                          }}
-                        >
-                          Resume →
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setCheckoutTarget(item)}
-                          style={{
-                            padding: '8px 14px',
-                            borderRadius: 8,
-                            border: 'none',
-                            background: '#5142b5',
-                            color: '#ffffff',
-                            fontSize: 12.5,
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          Check offer
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      )}
+    <section id="explore-programmes" aria-label="Explore programmes inside your dashboard">
+      {paymentCancelled ? <p className="student-notice" role="status">Payment was not completed. Check your order status before trying again.</p> : null}
+      <CatalogueContent embedded />
     </section>
   )
 
   const myLearning = (
     <section
-      className={hash === '#sh-my-learning' || studentTab === 'courses' ? 'sh-card sh-card--focused' : 'sh-card'}
+      className={studentTab === 'courses' ? 'sh-card student-course-list student-course-list--full' : 'sh-card student-course-list'}
       aria-labelledby="sh-my-learning"
     >
       <header className="sh-card-head" style={{ flexWrap: 'wrap', gap: 10 }}>
@@ -1377,7 +757,7 @@ export default function DashboardStudentPage() {
           <h2 id="sh-my-learning">My Courses</h2>
           <span className="sh-note">{allMyCourses.length} {allMyCourses.length === 1 ? 'enrolled course' : 'enrolled courses'}</span>
         </div>
-        <div style={{ display: 'flex', gap: 6 }}>
+        <div className="student-course-filters" role="group" aria-label="Filter enrolled courses">
           {[
             { id: 'all' as const, label: 'All' },
             { id: 'in_progress' as const, label: 'In Progress' },
@@ -1386,13 +766,14 @@ export default function DashboardStudentPage() {
             <button
               key={f.id}
               type="button"
+              aria-pressed={courseFilter === f.id}
               onClick={() => setCourseFilter(f.id)}
               style={{
                 padding: '5px 12px',
                 borderRadius: 999,
-                border: courseFilter === f.id ? '1.5px solid #5142b5' : '1px solid #cbd5e1',
-                background: courseFilter === f.id ? '#f5f3ff' : '#ffffff',
-                color: courseFilter === f.id ? '#5142b5' : '#475569',
+                border: courseFilter === f.id ? '1.5px solid var(--sk-public-brand,#5142b5)' : '1px solid var(--sk-public-strong-line,#cbd5e1)',
+                background: courseFilter === f.id ? 'var(--sk-public-tint,#f5f3ff)' : '#ffffff',
+                color: courseFilter === f.id ? 'var(--sk-public-brand,#5142b5)' : 'var(--sk-public-muted,#475569)',
                 fontSize: 12,
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -1414,63 +795,45 @@ export default function DashboardStudentPage() {
             type="button"
             className="os-link"
             style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
-            onClick={() => setStudentTab('explore')}
+            onClick={() => navigate('/dashboard/student#explore-programmes')}
           >
             Explore programmes
           </button>{' '}
           or <Link className="os-link" to="/programmes">view public catalogue</Link>.
         </p>
       ) : (
-        <div style={{ display: 'grid', gap: 12, paddingTop: 8 }}>
+        <div className="student-course-grid">
           {filteredMyCourses.map((item) => {
             const title = item.title
-            const pct = item.progressPct ?? 0
-            const completed = item.completedCount ?? 0
-            const total = item.totalLessons ?? 15
+            const pct = item.progressPct
+            const completed = item.completedCount
+            const total = item.totalLessons
             const openHref = canOpenEnrollment(item.status) && item.slug ? `/learn/${item.slug}` : null
-            const thumb = courseThumbForSlug(item.slug)
             return (
-              <div
-                key={item.key}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 16,
-                  padding: '14px 16px',
-                  borderRadius: 14,
-                  border: '1px solid #e2e8f0',
-                  background: '#ffffff',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 240, flex: 1 }}>
-                  <img
-                    src={thumb}
-                    alt={title}
-                    style={{ width: 88, height: 60, objectFit: 'cover', borderRadius: 10, flexShrink: 0, border: '1px solid #e2e8f0' }}
-                  />
+              <article key={item.key} className="student-enrolled-card">
+                <div className="student-enrolled-card__main">
+                  <CatalogueCover row={coverFor(item.slug,title)} className="student-enrolled-card__image" />
                   <div>
-                    <strong style={{ fontSize: 15.5, color: '#0f172a', display: 'block', marginBottom: 3 }}>{title}</strong>
-                    <span style={{ fontSize: 12.5, color: '#64748b', display: 'block' }}>
+                    <strong style={{ fontSize: 15.5, color: 'var(--sk-public-ink,#0f172a)', display: 'block', marginBottom: 3 }}>{title}</strong>
+                    <span style={{ fontSize: 12.5, color: 'var(--sk-public-muted,#64748b)', display: 'block' }}>
                       {item.programmeName ? `${item.programmeName} · ` : ''}
-                      {completed}/{total} Lessons Completed
+                      {completed !== null && total !== null ? `${completed}/${total} lessons completed` : 'Progress not available yet'}
                     </span>
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                  <ProgressRing percent={pct} size={46} stroke={4.5} />
+                <div className="student-enrolled-card__actions">
+                  {pct !== null ? <ProgressRing percent={pct} size={46} stroke={4.5} /> : null}
                   {openHref ? (
                     <Link
                       className="os-btn os-btn-primary"
                       to={openHref}
                       style={{ textDecoration: 'none', padding: '9px 16px', borderRadius: 10, fontSize: 13, fontWeight: 700 }}
                     >
-                      {completed > 0 && completed < total ? 'Resume Learning' : 'Start Course'} <ArrowRight />
+                      {item.status === 'completed' || pct === 100 ? 'Review course' : completed !== null && completed > 0 ? 'Resume learning' : 'Open course'} <ArrowRight />
                     </Link>
                   ) : null}
                 </div>
-              </div>
+              </article>
             )
           })}
         </div>
@@ -1608,7 +971,7 @@ export default function DashboardStudentPage() {
             </div>
           ))}
           {certificateRows.length === 0 && claimable.length === 0 && claimableProgrammes.length === 0 ? (
-            <p className="sh-empty">No certificates yet. Complete all 15 lessons in your active course to claim your verifiable SKL certificate.</p>
+            <p className="sh-empty">No certificates yet. Complete your course requirements to see any eligible certificate.</p>
           ) : null}
         </>
       )}
@@ -1620,73 +983,36 @@ export default function DashboardStudentPage() {
   )
 
   const upcomingEventsWidget = (
-    <section className="sh-card" aria-label="Upcoming Workshops and Live Sessions">
-      <header className="sh-card-head">
-        <h2>Upcoming Events &amp; Workshops</h2>
-        <Link className="os-link" to="/events" style={{ fontSize: 12.5 }}>View all →</Link>
-      </header>
-      <div style={{ display: 'grid', gap: 10 }}>
-        {[
-          {
-            title: 'SQL Revenue & Margin Diagnostics Workshop',
-            when: 'Weekly Live · Saturdays, 6:00 PM IST',
-            badge: 'Included with Enrolment',
-            href: '/events',
-          },
-          {
-            title: 'Grounded RAG & LLM Evaluation Live Lab',
-            when: 'Weekly Live · Sundays, 11:00 AM IST',
-            badge: 'Live Browser Lab',
-            href: '/events',
-          },
-        ].map((ev) => (
-          <div
-            key={ev.title}
-            style={{
-              padding: '12px 14px',
-              borderRadius: 12,
-              border: '1px solid #e2e8f0',
-              background: '#f8fafc',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 10,
-            }}
-          >
-            <div>
-              <strong style={{ fontSize: 13.5, color: '#0f172a', display: 'block' }}>{ev.title}</strong>
-              <span style={{ fontSize: 12, color: '#64748b' }}>{ev.when} · {ev.badge}</span>
-            </div>
-            <Link className="os-link" to={ev.href} style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>
-              Register →
-            </Link>
-          </div>
-        ))}
-      </div>
+    <section className="sh-card student-events" aria-label="Events and workshops">
+      <header className="sh-card-head"><h2>Events &amp; workshops</h2></header>
+      <p className="sh-body">See the published schedule for upcoming sessions and registration details.</p>
+      <p className="sh-foot"><Link className="os-link" to="/events">View schedule <ArrowRight /></Link></p>
     </section>
   )
 
   if (!course || !workspace) {
     return (
       <AuthDashboardShell {...shell}>
-        <div className="sh" id="student-learning">
+        <div className="sh student-workspace" data-student-view={studentTab}>
+          {pageHeading}
           {studentTab === 'skyai' ? (
-            <SkyAIShowcase embedded />
+            <SkyAIExperience embedded />
           ) : studentTab === 'projects' ? (
-            <SkyLabShowcase embedded />
+            <LabsContent embedded />
           ) : studentTab === 'profile' ? (
             <LearnerProfileSettingsSection />
           ) : studentTab === 'wallet' ? (
             <section className="sh-card" aria-label="Elixir wallet"><ElixirWalletPanel /></section>
           ) : studentTab === 'certificates' ? (
             <div className="sh-stack">{evidence}</div>
-          ) : studentTab === 'courses' && allMyCourses.length > 0 ? (
-            <div className="sh-stack">{myLearning}</div>
-          ) : (
+          ) : studentTab === 'courses' ? (
+            myLearning
+          ) : studentTab === 'explore' ? (
             exploreProgrammesSection
+          ) : (
+            <><section className="student-welcome-empty"><div><p className="student-page-eyebrow">Your next step</p><h2>Your learning journey starts here.</h2><p>Choose a course to begin. Enrolled courses and their progress will appear in My Courses.</p><Link className="os-btn os-btn-primary" to="/dashboard/student#explore-programmes">Explore courses <ArrowRight /></Link></div><img className="student-welcome-photo" src="/images/skylent-learner-stock.jpg" alt="" draggable={false} loading="lazy" /></section><div className="student-overview-grid">{myLearning}{upcomingEventsWidget}</div></>
           )}
         </div>
-        {checkoutModal}
       </AuthDashboardShell>
     )
   }
@@ -1697,19 +1023,15 @@ export default function DashboardStudentPage() {
   const resumeNumber = resumeLesson ? allLessons.findIndex((lesson) => lesson.id === resumeLesson.id) + 1 : 0
   const { completedCount, totalLessons, progressPct, allComplete } = workspace.progress
   const resumeHref = resume.lessonId ? `/learn/${course.slug}/${resume.lessonId}` : `/learn/${course.slug}`
-  const resumeStarted = Boolean(resume.lessonId && workspace.lessonStates[resume.lessonId]?.started)
   const profile = courseProductProfile(course.slug)
   const completedModulesCount = course.modules.filter((m) =>
-    m.lessons.every((l) => workspace.lessonStates[l.id]?.complete),
+    m.lessons.length > 0 && m.lessons.every((l) => workspace.lessonStates[l.id]?.complete),
   ).length
   const totalModulesCount = course.modules.length
   const checksAttempted = allLessons.filter(
     (l) => (l.type === 'quiz' || l.type === 'assignment') && workspace.lessonStates[l.id]?.started,
   ).length
-  const totalChecks = Math.max(
-    1,
-    allLessons.filter((l) => l.type === 'quiz' || l.type === 'assignment').length,
-  )
+  const totalChecks = allLessons.filter(l => l.type === 'quiz' || l.type === 'assignment').length
 
   const currentProject = findProjectForCourse(projectRows, course.slug)
 
@@ -1794,96 +1116,33 @@ export default function DashboardStudentPage() {
     </section>
   )
 
-  const activityDates: string[] = [
-    ...projectRows.map((p) => p.updatedAt),
-    ...certificateRows.map((c) => c.issuedAt),
+  const activityDates = [
+    ...projectRows.map(p => p.updatedAt),
+    ...certificateRows.map(c => c.issuedAt),
+    ...Object.values(workspace.lessonStates).map(state => state.completedAt || state.lastAccessedAt || state.startedAt),
   ]
-  if (completedCount > 0 || resumeStarted) {
-    activityDates.push(new Date().toISOString())
-  }
   const streak = computeLearnerExecutionStreak(activityDates)
-  const activeDayNumbers = new Set(
-    streak.heatmapDays.filter((d) => d.active).map((d) => Number(d.date.slice(8))),
-  )
-  activeDayNumbers.add(new Date().getDate())
-
-  const profileCompletenessPct = looksLikeFullName(user.name) ? 85 : 60
 
   return (
     <AuthDashboardShell {...shell}>
-      <div className="sh">
-        {/* Top Streak & Profile Readiness Strip */}
+      <div className="sh student-workspace" data-student-view={studentTab}>
+        {pageHeading}
         {studentTab === 'overview' ? (
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 14,
-              padding: '12px 18px',
-              marginBottom: 18,
-              borderRadius: 14,
-              background: '#ffffff',
-              border: '1px solid #e2e8f0',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '6px 14px',
-                  borderRadius: 999,
-                  background: '#fff7ed',
-                  border: '1px solid #fed7aa',
-                  color: '#c2410c',
-                  fontSize: 13,
-                  fontWeight: 700,
-                }}
-              >
-                {streak.currentStreakDays} {streak.currentStreakDays === 1 ? 'Day' : 'Days'} Streak
-              </span>
-              <span style={{ fontSize: 13.5, color: '#334155', fontWeight: 600 }}>
-                Welcome back, <strong style={{ color: '#0f172a' }}>{user.name}</strong>
-              </span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: '#475569' }}>
-                  Profile Readiness: <strong style={{ color: '#5142b5' }}>{profileCompletenessPct}%</strong>
-                </span>
-                <div style={{ width: 90, height: 7, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' }}>
-                  <div style={{ width: `${profileCompletenessPct}%`, height: '100%', background: '#5142b5' }} />
-                </div>
-              </div>
-              <Link
-                to="/dashboard/student#profile-settings"
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 8,
-                  background: '#f5f3ff',
-                  border: '1px solid #ddd6fe',
-                  color: '#5142b5',
-                  fontSize: 12,
-                  fontWeight: 700,
-                  textDecoration: 'none',
-                }}
-              >
-                Complete Profile →
-              </Link>
-            </div>
+          <section className="student-welcome-empty student-welcome-active"><div><p className="student-page-eyebrow">Keep learning</p><h2>Make your next step count.</h2><p>Your enrolled lessons and projects are ready when you are.</p><Link className="os-btn os-btn-primary" to={resumeHref}>Continue learning <ArrowRight /></Link></div><img className="student-welcome-photo" src="/images/skylent-learner-stock.jpg" alt="" draggable={false} loading="lazy" /></section>
+        ) : null}
+        {studentTab === 'overview' ? (
+          <div className="student-metrics" aria-label="Your current learning">
+            <div><span>Course progress</span><strong>{progressPct}%</strong><small>{course.title}</small></div>
+            <div><span>My courses</span><strong>{allMyCourses.length}</strong><small><Link to="/dashboard/student#sh-my-learning">View courses</Link></small></div>
+            <div><span>Lessons completed</span><strong>{completedCount}<em> / {totalLessons}</em></strong><small>Current course</small></div>
+            <div><span>Learning streak</span><strong>{streak.currentStreakDays}<em> days</em></strong><small>Recorded activity</small></div>
           </div>
         ) : null}
-
-        {studentTab === 'overview' && <div className="se-stats" aria-label="Your current learning activity"><div><b>{progressPct}%</b><span>Current course progress</span></div><div><b>{allMyCourses.length}</b><span>My courses</span></div><div><b>{completedCount} / {totalLessons}</b><span>Lessons completed</span></div><div><b>{checksAttempted} / {totalChecks}</b><span>Checks attempted</span></div></div>}
-        {studentTab === 'skyai' && <SkyAIShowcase embedded resumeHref={resumeHref} progress={progressPct} />}
+        {studentTab === 'skyai' && <SkyAIExperience embedded resumeHref={resumeHref} progress={progressPct} />}
         {/* Resume Learning Card */}
         {(() => {
           let lastSlug = ''
-          try { lastSlug = localStorage.getItem('skylent_last_course_slug') || '' } catch {}
+          try { lastSlug = localStorage.getItem(`skylent:last-course:${user.id}`) || '' } catch {}
           const rows = (allMyCourses || []) as Array<Record<string, any>>
           const byLast = lastSlug ? rows.find((r) => (r.slug || r.courseSlug) === lastSlug) : undefined
           const byProgress = [...rows].sort((a, b) => (Number(b.completedCount ?? b.completed ?? 0) - Number(a.completedCount ?? a.completed ?? 0)))[0]
@@ -1893,52 +1152,49 @@ export default function DashboardStudentPage() {
           const rSlug = usePref ? prefSlug : course.slug
           const rTitle = usePref ? String(preferredResumeRow!.title || course.title) : course.title
           const rCompleted = usePref ? Number(preferredResumeRow!.completedCount ?? preferredResumeRow!.completed ?? 0) : completedCount
-          const rTotal = usePref ? Number(preferredResumeRow!.totalLessons ?? preferredResumeRow!.total ?? 15) : totalLessons
-          const rPct = rTotal > 0 ? Math.round((rCompleted / rTotal) * 100) : progressPct
+          const rTotal = usePref ? Number(preferredResumeRow!.totalLessons ?? preferredResumeRow!.total ?? 0) : totalLessons
+          const rPct = usePref ? (rTotal > 0 ? Math.round((rCompleted / rTotal) * 100) : null) : progressPct
           const rDone = rTotal > 0 && rCompleted >= rTotal
           const rHref = usePref ? `/learn/${rSlug}` : (allComplete ? `/learn/${course.slug}` : resumeHref)
           return studentTab === 'overview' ? (
           <section
             id="student-learning"
             aria-labelledby="sh-continue"
+            className="student-resume-card"
             style={{
-              background: 'linear-gradient(135deg, #f5f3ff 0%, #ffffff 60%)',
-              border: '1px solid #ddd6fe',
-              borderTop: '3px solid #5142b5',
+              background: 'linear-gradient(135deg, var(--sk-public-tint,#f5f3ff) 0%, #ffffff 60%)',
+              border: '1px solid var(--sk-public-strong-line,#ddd6fe)',
+              borderTop: '3px solid var(--sk-public-brand,#5142b5)',
               borderRadius: 16,
               padding: '20px 22px',
               marginBottom: 20,
               boxShadow: '0 10px 28px -16px rgba(15, 23, 42, 0.08)',
             }}
           >
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--sk-public-muted,#64748b)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
               Resume Learning
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0, flex: '1 1 320px' }}>
-                <img
-                  src={courseThumbForSlug(rSlug)}
-                  alt={rTitle}
-                  style={{ width: 128, height: 84, objectFit: 'cover', borderRadius: 12, border: '1px solid #e2e8f0', flexShrink: 0 }}
-                />
+                <CatalogueCover row={coverFor(rSlug,rTitle)} className="student-resume-cover" />
                 <div>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: '#5142b5', display: 'block', marginBottom: 2 }}>
-                    {usePref ? `${rTitle} · In Progress` : `${course.title} · Module ${resume.moduleIndex} of ${Math.max(resume.moduleTotal, 5)}`}
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--sk-public-brand,#5142b5)', display: 'block', marginBottom: 2 }}>
+                    {usePref ? `${rTitle} · In Progress` : `${course.title} · Module ${resume.moduleIndex} of ${resume.moduleTotal}`}
                   </span>
-                  <h2 id="sh-continue" style={{ margin: '0 0 6px', fontSize: 19, color: '#0f172a', fontFamily: 'var(--font-display)' }}>
+                  <h2 id="sh-continue" style={{ margin: '0 0 6px', fontSize: 19, color: 'var(--sk-public-ink,#0f172a)', fontFamily: 'var(--font-display)' }}>
                     {rDone ? `Completed: ${rTitle}` : usePref ? `Continue ${rTitle}` : `${resumeNumber ? `Lecture ${resumeNumber}: ` : ''}${resume.lessonTitle || course.title}`}
                   </h2>
-                  <span style={{ fontSize: 13, color: '#64748b' }}>
-                    {usePref ? `${rCompleted}/${rTotal} Lessons Completed (${rPct}%)` : `${completedModulesCount}/${totalModulesCount} Modules Completed · ${completedCount}/${totalLessons} Lessons (${progressPct}%)`}
+                  <span style={{ fontSize: 13, color: 'var(--sk-public-muted,#64748b)' }}>
+                    {usePref ? (rPct === null ? 'Progress not available yet' : `${rCompleted}/${rTotal} Lessons Completed (${rPct}%)`) : `${completedModulesCount}/${totalModulesCount} Modules Completed · ${completedCount}/${totalLessons} Lessons (${progressPct}%)`}
                   </span>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                <ProgressRing percent={rPct} size={54} stroke={5} />
+                {rPct !== null ? <ProgressRing percent={rPct} size={54} stroke={5} /> : null}
                 <Link
                   className="os-btn os-btn-primary"
                   to={rHref}
-                  style={{ padding: '12px 20px', borderRadius: 10, background: '#5142b5', color: '#ffffff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}
+                  style={{ padding: '12px 20px', borderRadius: 10, background: 'var(--sk-public-brand,#5142b5)', color: '#ffffff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}
                 >
                   {rDone ? 'Review Course' : 'Continue Learning'} <ArrowRight />
                 </Link>
@@ -1948,62 +1204,20 @@ export default function DashboardStudentPage() {
         ) : null
         })()}
 
-        {/* Clean 2-Column Home Overview: My Courses (Left) + Progress & 14-Day Activity (Right) */}
         {studentTab === 'overview' ? (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
-              gap: 18,
-              alignItems: 'start',
-            }}
-          >
+          <div className="student-overview-grid">
             <div>{myLearning}</div>
-
-            <div style={{ display: 'grid', gap: 18 }}>
-              <section
-                className="sh-card"
-                aria-label="Monthly Progress and 14-Day Proof-of-Work Activity Grid"
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                  <div>
-                    <h2 style={{ margin: 0, fontSize: 16.5, color: '#0f172a' }}>Learning Activity</h2>
-                    <span style={{ fontSize: 12, color: '#64748b' }}>
-                      14-Day Proof-of-Work Activity Grid
-                    </span>
+            <div className="student-overview-side">
+              <section className="sh-card student-activity" aria-label="Recorded learning activity">
+                <header className="sh-card-head"><h2>Learning activity</h2><span className="sh-note">Last 14 days · UTC</span></header>
+                <div className="student-activity-body">
+                  <div className="student-activity-grid" role="list" aria-label="14-Day Proof-of-Work Activity Grid">
+                    {streak.heatmapDays.map(day => <div key={day.date} role="listitem" title={`${day.label}: ${day.count} recorded actions`} aria-label={`${day.label}: ${day.count} recorded actions`} data-active={day.active || undefined}/>)}
                   </div>
-                  <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#ecfdf5', color: '#047857' }}>
-                    Active Learning Streak
-                  </span>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
-                  <div style={{ padding: '12px 14px', borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                    <span style={{ fontSize: 11.5, color: '#64748b', display: 'block' }}>Lessons completed</span>
-                    <strong style={{ fontSize: 20, color: '#0f172a' }}>{completedCount} / {totalLessons}</strong>
-                  </div>
-                  <div style={{ padding: '12px 14px', borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                    <span style={{ fontSize: 11.5, color: '#64748b', display: 'block' }}>Checks attempted</span>
-                    <strong style={{ fontSize: 20, color: '#0f172a' }}>{checksAttempted} / {totalChecks}</strong>
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(14, minmax(0, 1fr))', gap: 4 }} role="list" aria-label="Last 14 days activity heatmap">
-                  {streak.heatmapDays.map((day) => (
-                    <div
-                      key={day.date}
-                      role="listitem"
-                      title={`${day.label}: ${day.count} verified action(s)`}
-                      style={{
-                        height: 22,
-                        borderRadius: 5,
-                        background: day.active ? '#5142b5' : '#e2e8f0',
-                      }}
-                    />
-                  ))}
+                  <p className="sh-note">Based on available lesson, project and certificate timestamps. No activity is assumed for missing dates.</p>
+                  <div className="student-activity-facts"><span>Checks attempted <strong>{checksAttempted} / {totalChecks}</strong></span><span>Modules completed <strong>{completedModulesCount} / {totalModulesCount}</strong></span></div>
                 </div>
               </section>
-
               {upcomingEventsWidget}
             </div>
           </div>
@@ -2011,14 +1225,7 @@ export default function DashboardStudentPage() {
 
         {/* Dedicated My Courses View (Static App Tab — Only Enrolled Courses & Certificates) */}
         {studentTab === 'courses' ? (
-          <div className="sh-grid">
-            <div className="sh-stack">
-              {myLearning}
-            </div>
-            <div className="sh-stack">
-              {evidence}
-            </div>
-          </div>
+          <>{myLearning}</>
         ) : null}
 
         {/* Explore Programmes View */}
@@ -2026,8 +1233,9 @@ export default function DashboardStudentPage() {
 
         {studentTab === 'projects' ? (
           <div className="sh-stack">
-            <SkyLabShowcase embedded />
             {projectsSection}
+            <section className="sh-card student-lab-discovery"><header className="sh-card-head"><h2>Explore available labs</h2><Link className="os-link" to="/labs">Lab catalogue <ArrowRight /></Link></header><p className="sh-body">Open the lab catalogue for available browser workspaces and guided practice.</p></section>
+            <LabsContent embedded />
             <CareerRiseCard />
           </div>
         ) : null}
@@ -2047,7 +1255,6 @@ export default function DashboardStudentPage() {
         {studentTab === 'profile' ? <LearnerProfileSettingsSection /> : null}
       </div>
 
-      {checkoutModal}
     </AuthDashboardShell>
   )
 }

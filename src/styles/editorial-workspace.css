@@ -1,0 +1,226 @@
+/* Shared route-scoped editorial workspace. No selector below targets admin routes. */
+html[data-skylent-editorial] {
+  --skylent-surface-cream-warm:var(--sk-public-wash);
+  --skylent-surface-soft:var(--sk-public-wash);
+  --skylent-surface-sand:var(--sk-public-tint);
+  --skylent-surface-proof:var(--sk-public-wash);
+  --skylent-surface-proof-2:var(--sk-public-subtle);
+  --skylent-color-proof-line:var(--sk-public-line);
+  --skylent-surface-inverse:var(--sk-public-ink);
+  --skylent-navy:var(--sk-public-ink);
+  --skylent-navy-2:var(--sk-public-brand);
+  --skylent-navy-line:var(--sk-public-dark-line);
+  --skylent-navy-line-2:#78836c;
+  --skylent-on-navy:#fafaf7;
+  --skylent-on-navy-muted:var(--sk-public-on-dark-muted);
+  --skylent-code-keyword:var(--sk-public-highlight);
+  --skylent-color-sky:var(--sk-public-innovation);
+  --skylent-color-sky-soft:var(--sk-public-innovation-tint);
+  --skylent-color-ink:var(--sk-public-ink);
+  --skylent-color-ink-2:var(--sk-public-ink);
+  --skylent-color-ink-3:var(--sk-public-muted);
+  --skylent-color-slate:var(--sk-public-muted);
+  --skylent-color-muted:var(--sk-public-muted);
+  --skylent-color-text-subtle:var(--sk-public-muted);
+  --skylent-color-text-inverse-muted:var(--sk-public-on-dark-muted);
+  --skylent-color-border-subtle:var(--sk-public-line);
+  --skylent-color-border:var(--sk-public-line);
+  --skylent-color-border-strong:var(--sk-public-strong-line);
+  --skylent-color-accent:var(--sk-public-brand);
+  --skylent-color-accent-hover:var(--sk-public-hover);
+  --skylent-color-accent-text:var(--sk-public-brand);
+  --skylent-color-accent-soft:var(--sk-public-tint);
+  --skylent-color-accent-border:var(--sk-public-strong-line);
+  --skylent-color-accent-strong:var(--sk-public-hover);
+  --skylent-color-info:#355c79;
+  --skylent-color-info-soft:#edf4f8;
+  --skylent-color-info-border:#bdcfdb;
+  --skylent-color-success:#276445;
+  --skylent-color-success-soft:#eef8f0;
+  --skylent-color-success-border:#c7dfcc;
+  --skylent-color-warning:#85571b;
+  --skylent-color-warning-soft:#fffaee;
+  --skylent-color-warning-border:#e6d4a8;
+  --skylent-product-dark:var(--sk-public-ink);
+  --skylent-product-dark-surface:var(--sk-public-hover);
+  --skylent-product-dark-muted:var(--sk-public-on-dark-muted);
+  --skylent-product-dark-border:var(--sk-public-dark-line);
+  --skylent-product-dark-accent:var(--sk-public-highlight);
+  --skylent-color-text-on-dark:#fafaf7;
+  --skylent-focus-ring:var(--sk-public-focus);
+  --site-soft:var(--sk-public-wash-hsl);
+  --site-raised:var(--sk-public-tint-hsl);
+  --site-border:var(--sk-public-line-hsl);
+  --site-border-strong:var(--sk-public-strong-line-hsl);
+  --site-ink:var(--sk-public-ink-hsl);
+  --site-navy:var(--sk-public-ink-hsl);
+  --site-deep:var(--sk-public-brand-hsl);
+  --site-ocean:var(--sk-public-hover-hsl);
+  --site-highlight:var(--sk-public-focus-hsl);
+  --site-soft-blue:var(--sk-public-tint-hsl);
+  --site-light-blue:var(--sk-public-art-hsl);
+  --site-orange:var(--sk-public-brand-hsl);
+  --site-warm:var(--sk-public-brand-hsl);
+  --site-muted:var(--sk-public-muted-hsl);
+  --site-dim:var(--sk-public-muted-hsl);
+  --site-proof:var(--sk-public-wash-hsl);
+  --site-proof-2:var(--sk-public-subtle-hsl);
+  --site-proof-line:var(--sk-public-line-hsl);
+  --site-navy-2:var(--sk-public-brand-hsl);
+}
+/* White navigation and a quiet paper workspace, inspired by the user's layout reference.
+   Scoped selectors override the older late-loaded !important mobile shell rules. */
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] {--shell-rail-w:228px;background:var(--sk-public-wash)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell]::before {background:#fff;border-right:1px solid var(--sk-public-line)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-rail {background:#fff!important;color:var(--sk-public-ink);border-right:1px solid var(--sk-public-line);--skylent-color-accent-text:var(--sk-public-brand)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] :is(.auth-shell-brand,.auth-shell-user) {border-color:var(--sk-public-line)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-wordmark {font-size:21px;letter-spacing:-.045em;text-transform:none;color:var(--sk-public-ink)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-brand {padding:22px 18px 18px;min-height:75px}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-brand>span:first-child {box-shadow:none!important}
+.auth-shell[data-editorial-shell] .auth-shell-section-label {margin:20px 20px 0;color:var(--sk-public-muted);font-size:10px;text-transform:uppercase;letter-spacing:.10em;font-weight:650}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav {padding:12px 12px 16px}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav ul {gap:4px}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav-item {font-size:13.5px;min-height:43px;gap:12px;padding:0 12px;color:var(--sk-public-muted);border-radius:8px}
+.auth-shell-nav-icon {display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav-item:hover {background:var(--sk-public-wash);color:var(--sk-public-brand)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav-item[aria-current="page"] {background:var(--sk-public-tint);color:var(--sk-public-brand);font-weight:700}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav-item[aria-current="page"]::before {background:var(--sk-public-brand);top:11px;bottom:11px}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-profile-button {background:var(--sk-public-wash)!important;color:var(--sk-public-ink)!important;border:1px solid var(--sk-public-line)!important;margin:0!important}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-profile-button>span {color:var(--sk-public-brand)!important}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-user {padding:12px 14px 16px}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-user-name {color:var(--sk-public-ink)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-user-role {color:var(--sk-public-muted);letter-spacing:0;font-size:10px}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-avatar {background:var(--sk-public-tint);border-color:var(--sk-public-line);color:var(--sk-public-brand)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-signout {color:var(--sk-public-muted);border-color:var(--sk-public-line)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-signout:hover {background:var(--sk-public-tint);color:var(--sk-public-brand)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switcher {background:var(--sk-public-wash);border-color:var(--sk-public-line)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switcher__label {color:var(--sk-public-muted)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switcher__pill {background:white;border-color:var(--sk-public-line);color:var(--sk-public-muted)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switcher__pill.is-active {background:var(--sk-public-brand);border-color:var(--sk-public-brand);color:white}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] :is(.auth-shell-rail,.auth-shell-topbar) :is(a,button):focus-visible {outline-color:var(--sk-public-focus)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-main {background:var(--sk-public-wash)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-bar {min-height:65px;border-color:var(--sk-public-line)!important}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-content {max-width:1540px;margin-inline:auto;padding:28px clamp(18px,2.5vw,38px) 72px}
+@media(max-width:900px){
+  html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-topbar {background:#fff!important;color:var(--sk-public-ink);border-bottom:1px solid var(--sk-public-line);box-shadow:0 2px 12px #20251d08!important}
+  html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-menu {color:var(--sk-public-ink)}
+  html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-topbar :is(.skn__elixir-chip,.skn__notif-btn){background:var(--sk-public-wash)!important;color:var(--sk-public-brand)!important;border-color:var(--sk-public-line)!important}
+  html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-bottom-nav button[aria-current="page"] {color:var(--sk-public-brand)!important;background:var(--sk-public-tint)}
+  html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-content {padding:20px 16px calc(90px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-width:480px){html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-content {padding:16px 12px calc(84px + env(safe-area-inset-bottom,0px))!important}}
+/* Learner view hierarchy: clear headings, compact summaries and roomy cards. */
+.student-workspace.sh {max-width:none;width:100%;min-width:0;--sk-public-rail:100%}
+.student-page-heading {display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.student-page-heading h1 {font-size:clamp(25px,3vw,34px);font-weight:730;letter-spacing:-.045em;line-height:1.18;margin:5px 0 8px;color:var(--sk-public-ink)}
+.student-page-heading p:not(.student-page-eyebrow) {font-size:14px;color:var(--sk-public-muted);margin:0;line-height:1.6}
+.student-page-eyebrow {font-size:11px;text-transform:uppercase;letter-spacing:.10em;font-weight:700;color:var(--sk-public-brand);margin:0}
+.student-heading-action {display:inline-flex;align-items:center;gap:8px;padding:10px 14px;min-height:40px;background:#fff;border:1px solid var(--sk-public-line);border-radius:8px;font-size:13px;font-weight:650;color:var(--sk-public-brand);text-decoration:none}
+.student-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.student-metrics>div {display:grid;align-content:start;gap:8px;padding:18px;background:#fff;border:1px solid var(--sk-public-line);border-radius:12px;min-width:0}
+.student-metrics span {font-size:12px;color:var(--sk-public-muted);font-weight:600}
+.student-metrics strong {font-size:27px;letter-spacing:-.04em;line-height:1.05;color:var(--sk-public-brand);font-variant-numeric:tabular-nums}
+.student-metrics em {font-size:14px;font-style:normal;font-weight:500;color:var(--sk-public-muted)}
+.student-metrics small {font-size:11.5px;line-height:1.4;color:var(--sk-public-muted);overflow-wrap:anywhere}
+.student-metrics a {color:var(--sk-public-brand)}
+.student-workspace .sh-card {background:white;border:1px solid var(--sk-public-line);border-radius:12px;box-shadow:none}
+.student-workspace .sh-card-head {padding:16px 18px;min-height:54px;border-bottom-color:var(--sk-public-line)}
+.student-workspace .sh-card-head h2 {font-weight:680;font-size:16px;color:var(--sk-public-ink)}
+.student-workspace .sh-stack {gap:18px}
+.student-workspace .sh-card--focused {border:1px solid var(--sk-public-line);box-shadow:none}
+.student-workspace .sh-card--focused>.sh-card-head {background:white;color:var(--sk-public-ink)}
+.student-workspace .sh-card--focused>.sh-card-head :is(h2,.sh-note){color:var(--sk-public-ink)}
+/* The legacy shared cards set their header colours with !important. */
+.student-workspace .sh-card > .sh-card-head {
+  background:var(--sk-public-wash) !important;
+  color:var(--sk-public-ink) !important;
+}
+.student-workspace .sh-card > .sh-card-head :is(h1,h2,h3,strong) {color:var(--sk-public-ink) !important}
+.student-workspace .sh-card > .sh-card-head .sh-note {color:var(--sk-public-muted) !important}
+.student-workspace .sh-card > .sh-card-head :is(a,a:visited,.os-link) {color:var(--sk-public-brand) !important}
+.student-workspace .student-resume-card {background:#fff!important;border:1px solid var(--sk-public-line)!important;border-left:4px solid var(--sk-public-brand)!important;box-shadow:none!important;margin-bottom:22px!important}
+.student-workspace .student-resume-card>div:first-child {color:var(--sk-public-brand)!important}
+.student-overview-grid {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:18px;align-items:start}
+.student-overview-grid>* {min-width:0}
+.student-overview-side {display:grid;gap:18px}
+.student-course-filters {display:flex;gap:6px;flex-wrap:wrap}
+.student-course-grid {display:grid;gap:10px;padding:14px}
+.student-enrolled-card {display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px;border:1px solid var(--sk-public-line);border-radius:10px;background:#fff;min-width:0}
+.student-enrolled-card__main {display:flex;align-items:center;gap:12px;flex:1 1 180px;min-width:0}
+.student-enrolled-card__main>div {min-width:0;overflow-wrap:anywhere}
+.student-enrolled-card__image {display:block;width:84px;height:62px;object-fit:cover;border-radius:7px;flex:none;background:var(--sk-public-tint)}
+.student-enrolled-card__actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.student-course-list--full .student-course-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:18px}
+.student-course-list--full .student-enrolled-card {display:flex;flex-direction:column;align-items:stretch;padding:0;overflow:hidden}
+.student-course-list--full .student-enrolled-card__main {display:grid;gap:12px;flex:auto}
+.student-course-list--full .student-enrolled-card__image {width:100%;height:auto;aspect-ratio:16 / 9;border-radius:0}
+.student-course-list--full .student-enrolled-card__main>div {padding:0 14px 8px}
+.student-course-list--full .student-enrolled-card__actions {padding:0 14px 14px;margin-top:auto;justify-content:space-between}
+.student-activity-body {padding:18px}
+.student-activity-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.student-activity-grid>div {aspect-ratio:1.35;border-radius:5px;background:var(--sk-public-subtle);border:1px solid var(--sk-public-line)}
+.student-activity-grid>div[data-active=true] {background:var(--sk-public-brand);border-color:var(--sk-public-brand)}
+.student-activity-facts {display:grid;gap:8px;margin-top:16px;border-top:1px solid var(--sk-public-line);padding-top:12px}
+.student-activity-facts span {display:flex;gap:8px;justify-content:space-between;font-size:12px;color:var(--sk-public-muted)}
+.student-activity-facts strong {color:var(--sk-public-ink)}
+.student-welcome-empty {display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--sk-public-tint);border:1px solid var(--sk-public-line);border-radius:14px;padding:28px;margin-bottom:22px}
+.student-welcome-empty h2 {font-size:clamp(22px,3vw,30px);line-height:1.2;letter-spacing:-.035em;margin:8px 0}
+.student-welcome-empty h2::after {content:"";display:block;width:72px;height:6px;border-radius:2px;background:var(--sk-public-highlight);margin-top:8px}
+.student-welcome-empty p:not(.student-page-eyebrow) {color:var(--sk-public-muted);max-width:54ch;margin-bottom:18px}
+.student-welcome-mark {color:var(--sk-public-brand);font-size:64px;line-height:1;flex:none;padding:20px}
+.student-notice {padding:14px;background:var(--skylent-color-warning-soft);border:1px solid var(--skylent-color-warning-border);border-radius:8px;color:var(--skylent-color-warning)}
+.student-workspace #profile-settings {max-width:1040px}
+.student-workspace #profile-settings>.sh-card {padding:20px;min-width:0}
+.student-workspace #profile-settings .sh-card-head {padding:0 0 16px;margin-bottom:16px}
+.student-workspace #profile-settings :is(input,select,textarea) {min-width:0;max-width:100%;min-height:42px;background:#fff;border:1px solid var(--sk-public-strong-line)}
+.student-workspace #profile-settings :is(strong,span,p) {overflow-wrap:anywhere}
+.student-workspace .course-catalogue--embedded {background:transparent}
+.student-workspace .course-catalogue--embedded .course-catalogue__container {width:100%}
+.student-workspace .course-catalogue--embedded .course-catalogue__hero {background:white;border:1px solid var(--sk-public-line);border-radius:12px;padding:22px}
+.student-workspace .course-catalogue--embedded .course-catalogue__hero h2 {font-size:24px;line-height:1.2;margin:8px 0 0;letter-spacing:-.03em}
+.student-workspace .course-catalogue--embedded .course-catalogue__body {padding-top:18px}
+.student-workspace .course-catalogue--embedded .course-catalogue__grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.student-workspace .se-embedded {padding:0}
+html[data-skylent-editorial] .student-workspace .sai-demo :is(.sai-demo__sample-label,.sai-demo__response-label,.sai-demo__prompt-grid>button>.sai-demo__icon,.sai-demo__disclosure>.sai-demo__icon),html[data-skylent-editorial] .student-workspace .sai-demo__tabs button[aria-selected=true]>.sai-demo__icon {color:var(--sk-public-innovation)}
+html[data-skylent-editorial] .student-workspace .sky-ai-mark__dot {background:var(--sk-public-innovation)}
+@media(max-width:1200px){.student-course-list--full .student-course-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.student-overview-grid {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.student-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}.student-page-heading{align-items:flex-start;margin-bottom:18px}.student-welcome-mark{display:none}.student-workspace .student-resume-card img{width:88px!important;height:66px!important}.student-workspace .student-resume-card{padding:16px!important}.student-course-list--full .student-course-grid{grid-template-columns:minmax(0,1fr)}.student-course-filters{gap:4px}.student-course-grid{padding:10px}}
+@media(max-width:360px){.student-metrics>div{padding:12px}.student-enrolled-card__image{width:66px;height:52px}.student-workspace #profile-settings>.sh-card{padding:14px}}
+
+.student-workspace .student-welcome-empty {padding:20px 24px;min-height:180px;overflow:hidden;background:var(--sk-public-tint)}
+.student-welcome-photo{display:block;width:clamp(115px,19vw,220px);height:160px;object-fit:cover;object-position:center 50%;border-radius:10px;flex:none}
+.student-workspace .student-welcome-active h2{font-size:clamp(22px,2.8vw,30px)}
+.student-workspace .cat-page--embedded{background:transparent}
+.student-workspace .cat-page--embedded .cat-rail,.student-workspace .se-embedded>.se-wrap{width:100%;max-width:none}
+.student-workspace .cat-page--embedded .cat-hero,.student-workspace .cat-page--embedded .cat-section{padding-top:0!important}
+.student-workspace .cat-page--embedded .cat-hero h2{font-size:clamp(21px,3vw,30px)}
+html[data-skylent-editorial] .os-rail{background:#fff;border-right-color:var(--sk-public-line);color:var(--sk-public-ink)}
+html[data-skylent-editorial] .os-rail :is(.os-eyebrow,.os-rail-kicker,.os-module-num,.os-module-meta,.os-lesson-num,.os-module.is-ahead .os-module-label){color:var(--sk-public-muted)}
+html[data-skylent-editorial] .os-rail .os-module{border-top-color:var(--sk-public-line)}
+html[data-skylent-editorial] .os-rail :is(.os-module-toggle,.os-lesson,.os-rail-close){color:var(--sk-public-ink)}
+html[data-skylent-editorial] .os-rail .os-module-toggle:hover .os-module-label{color:var(--sk-public-brand)}
+html[data-skylent-editorial] .os-rail :is(.os-module-track,.os-lesson:not(:disabled):hover){background:var(--sk-public-tint)}
+html[data-skylent-editorial] .os-rail .os-module-track>span{background:var(--sk-public-brand)}
+html[data-skylent-editorial] .os-rail .os-lesson.is-current,html[data-skylent-editorial] .os-rail .os-lesson.is-current:not(:disabled):hover{background:var(--sk-public-tint);color:var(--sk-public-brand);box-shadow:inset 2px 0 0 var(--sk-public-brand)}
+html[data-skylent-editorial] .os-rail :is(.os-lesson.is-current .os-lesson-num,.os-module.is-current .os-module-num,.os-state-glyph){color:var(--sk-public-brand)}
+html[data-skylent-editorial] .os-rail :is(.os-lesson.is-locked,.os-lesson:disabled,.os-lesson.is-locked .os-state-glyph){color:var(--sk-public-muted)}
+html[data-skylent-editorial] .os-shell .os-top{background:var(--sk-public-brand);border-color:var(--sk-public-dark-line);box-shadow:none}
+html[data-skylent-editorial] .os-shell :is(.os-top-module,.os-top-progress>span){color:var(--sk-public-on-dark-muted)}
+html[data-skylent-editorial] .os-shell .os-top .os-progress-bar>span{background:var(--sk-public-highlight)}
+html[data-skylent-editorial] .os-shell .os-slide__frame{background:var(--sk-public-ink);border-color:var(--sk-public-dark-line);box-shadow:none}
+html[data-skylent-editorial] .os-shell .os-slide__kicker{color:var(--sk-public-highlight)}
+html[data-skylent-editorial] .os-shell .os-slide__objective{color:var(--sk-public-on-dark-muted)}
+html[data-skylent-editorial] .os-shell .os-slide__brand{color:var(--sk-public-on-dark-muted)}
+html[data-skylent-editorial] .os-ai .os-ai-head{background:var(--sk-public-ink);border-color:var(--sk-public-dark-line)}
+html[data-skylent-editorial] .os-ai .os-ai-head .os-ai-label{color:var(--sk-public-innovation-on-dark)}
+html[data-skylent-editorial] .os-ai .os-ai-code{background:var(--sk-public-ink);border-color:var(--sk-public-dark-line);color:#fafaf7}
+html[data-skylent-editorial] .os-ai .sky-ai-mark__dot{background:var(--sk-public-innovation)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-menu{color:var(--sk-public-ink)!important}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-bottom-nav button[aria-current="page"]{color:var(--sk-public-brand)!important}
+@media(max-width:600px){.student-workspace .student-welcome-empty{padding:18px}.student-welcome-photo{width:104px;height:122px}}
+@media(max-width:380px){.student-welcome-photo{display:none}}
+
+.student-workspace .student-enrolled-card__main>.student-enrolled-card__image {padding:0}
+.student-resume-cover{width:128px;height:84px;flex:none;border:1px solid var(--sk-public-line);border-radius:12px;overflow:hidden}
+@media(max-width:720px){.student-resume-cover{width:88px;height:66px}}

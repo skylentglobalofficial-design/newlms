@@ -114,6 +114,12 @@ function TopProgressRing({ percent }: { percent: number }) {
 }
 
 export default function LearnPage() {
+  const { slug } = useParams()
+  const { user } = useAuth()
+  return <LearnerCourse key={JSON.stringify([user?.id, slug])} />
+}
+
+function LearnerCourse() {
   const { slug, lessonId } = useParams<{ slug: string; lessonId?: string }>()
   const navigate = useNavigate()
   const location = useLocation()
@@ -129,7 +135,7 @@ export default function LearnPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [compact, setCompact] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches)
   const [aiCompact, setAiCompact] = useState(true)
-  useEffect(() => { if (slug) { try { localStorage.setItem('skylent_last_course_slug', slug) } catch {} } }, [slug])
+  useEffect(() => { if (user?.id && slug && access.status === 'ready') { try { localStorage.setItem(`skylent:last-course:${user.id}`, slug) } catch {} } }, [user?.id, slug, access.status])
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([])
   const [quizStatus, setQuizStatus] = useState<'loading' | 'ready' | 'error'>('ready')
   const [quizAttempt, setQuizAttempt] = useState(0)

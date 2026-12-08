@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { HeaderWalletAndNotifications } from './learner/HeaderWalletAndNotifications'
 import { InstallAppPrompt } from './skylent/InstallAppPrompt'
 import './AuthDashboardShell.css'
+import { usesEditorialWorkspace } from '../lib/editorial-theme'
 
 export type AuthNavItem = {
   id: string
@@ -79,6 +80,7 @@ export function AuthDashboardShell({
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const editorial = usesEditorialWorkspace(location.pathname)
   const [mobileOpen, setMobileOpen] = useState(false)
   const drawerId = useId()
   const menuRef = useRef<HTMLButtonElement>(null)
@@ -110,7 +112,7 @@ export function AuthDashboardShell({
       const targetPathname = item.href.split("#")[0] || location.pathname
       const samePageTabSwitch =
         targetPathname === location.pathname && Boolean(location.hash) && item.href.includes("#")
-      navigate(item.href, { replace: samePageTabSwitch })
+      navigate(item.href, { replace: !editorial && samePageTabSwitch })
       return
     }
     requestAnimationFrame(() => {
@@ -131,7 +133,7 @@ export function AuthDashboardShell({
   }
 
   const activeItem = navItems.find(n =>n.id === activeNav)
-  const brandHref = user ? homeDashboardForRole(user.role) : '/'
+  const brandHref = editorial && (location.pathname.startsWith('/dashboard/student') || location.pathname.startsWith('/career-os')) ? '/dashboard/student' : user ? homeDashboardForRole(user.role) : '/'
 
   const railContent = (
     <>
@@ -139,6 +141,7 @@ export function AuthDashboardShell({
         <span style={{ width: 30, height: 30, borderRadius: 8, background: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 3, boxShadow: "0 2px 8px rgba(0,0,0,0.22)", flexShrink: 0 }}><img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={22} height={22} style={{ width: 22, height: 22, objectFit: "contain", display: "block" }} /></span>
         <span className="auth-shell-wordmark">Skylent</span>
       </Link>
+      {editorial ? <p className="auth-shell-section-label">Workspace</p> : null}
 
       <nav className="auth-shell-nav" aria-label={`${workspaceLabel} sections`}>
         <ul>
@@ -150,7 +153,8 @@ export function AuthDashboardShell({
                 aria-current={activeNav === item.id ? 'page' : undefined}
                 onClick={() =>handleNav(item)}
               >
-                {item.label}
+                {editorial ? <span className="auth-shell-nav-icon" aria-hidden="true">{renderNavIcon(item.id)}</span> : null}
+                <span>{item.label}</span>
               </button>
             </li>
           ))}
@@ -185,6 +189,7 @@ export function AuthDashboardShell({
             setMobileOpen(false)
             navigate('/dashboard/student#profile-settings')
           }}
+          className="auth-shell-profile-button"
           title="Open My Profile, Professional Details & Password Settings"
           style={{
             display: 'flex',
@@ -219,7 +224,7 @@ export function AuthDashboardShell({
   )
 
   return (
-    <div className="auth-shell" data-product={themeId} data-workspace={workspace}>
+    <div className="auth-shell" data-product={themeId} data-workspace={workspace} data-editorial-shell={editorial ? '' : undefined}>
       <aside className="auth-shell-rail auth-shell-rail--desktop" aria-label={workspaceLabel}>
         {railContent}
       </aside>

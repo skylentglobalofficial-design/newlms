@@ -4,6 +4,9 @@ import { AuthDashboardShell, type AuthNavItem } from "../components/AuthDashboar
 import { useAuth } from "../context/AuthContext"
 import { apiV1 } from "../lib/api-base"
 import { ensureCsrfToken } from "../lib/auth-api"
+import { notifyPublicCatalogueChange } from "../lib/catalogue-updates"
+import { catalogueDetailPath } from "../lib/learner-discovery"
+import { useCatalogCourses } from "../hooks/useCatalog"
 
 export type LectureMaterial = {
   id: string
@@ -45,6 +48,7 @@ export type CourseRow = {
   forWhom?: string[]
   publicationStatus: string | null
   authoredInApp?: boolean
+  updatedAt?: string
   coverFileName?: string | null
   modules: ModuleRow[]
 }
@@ -91,6 +95,8 @@ async function curriculumRequest<T>(
   })
   const payload = (await response.json().catch(() => ({}))) as { error?: string; data?: T }
   if (!response.ok) throw new Error(payload.error || "The curriculum request failed")
+  // Invalidate published discovery only after a successful authoring mutation.
+  if (method !== "GET") notifyPublicCatalogueChange("courses")
   return (payload.data ?? payload) as T
 }
 
@@ -193,6 +199,8 @@ export function CourseAuthoringStudio({
 }) {
   const [courses, setCourses] = useState<CourseListItem[]>([])
   const [selected, setSelected] = useState<CourseRow | null>(null)
+  const publicCourses = useCatalogCourses()
+  const publicCourse = publicCourses.data?.find(course => course.slug === selected?.slug)
   const [message, setMessage] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [filterStatus, setFilterStatus] = useState<"ALL" | "PUBLISHED" | "DRAFT">("ALL")
@@ -382,7 +390,7 @@ export function CourseAuthoringStudio({
       })
       setSelected(updated)
       setCourses((prev) =>
-        prev.map((c) => (c.id === updated.id ? { ...c, title: updated.title, category: updated.category } : c)),
+        prev.map((c) => (c.id === updated.id ? { ...c, title: updated.title, category: updated.category, level: updated.level, duration: updated.duration, mode: updated.mode, price: updated.price } : c)),
       )
       setEditingCourseDetails(false)
       setMessage(`Updated course details for "${updated.title}".`)
@@ -739,8 +747,8 @@ export function CourseAuthoringStudio({
               >
                 Open Student Player (/learn/{selected.slug}) →
               </Link>
-              <Link
-                to={`/courses/${selected.slug}`}
+              {publicCourse && !publicCourses.loading && !publicCourses.offline && <Link
+                to={catalogueDetailPath({ kind: "course", slug: selected.slug })}
                 style={{
                   padding: "9px 14px",
                   borderRadius: 999,
@@ -753,7 +761,7 @@ export function CourseAuthoringStudio({
                 }}
               >
                 Public Course Page →
-              </Link>
+              </Link>}
             </div>
           ) : null}
         </div>
@@ -911,7 +919,7 @@ export function CourseAuthoringStudio({
             </div>
 
             <label style={labelStyle}>
-              Open a course
+              Open a course (teaching record)
               <select
                 aria-label="Open a course"
                 style={inputStyle}
@@ -971,6 +979,10 @@ export function CourseAuthoringStudio({
                       {selected.modules.length} modules · {totalLectures} lectures · Listed price: ₹{(selected.price ?? 0).toLocaleString("en-IN")}
                       {selected.coverFileName ? ` · Cover: ${selected.coverFileName}` : ""}
                     </p>
+                    <p role="status" style={{ margin: "8px 0 0", fontSize: 12.5, color: "#475569" }}>
+                      {publicCourses.loading ? "Checking public catalogue…" : publicCourses.offline ? "Public catalogue unavailable; visibility not confirmed." : publicCourse ? "Public catalogue: " + publicCourse.title : "Not present in the public catalogue."}
+                    </p>
+                    <p style={{ margin: "4px 0 0", fontSize: 12, color: "#475569" }}>A linked programme has its own name and listing. Edit it in Programme Listings; the course remains a separate teaching record.</p>
                   </div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button
@@ -1005,7 +1017,7 @@ export function CourseAuthoringStudio({
                     >
                       Publish course
                     </button>
-                    {selected.publicationStatus === "PUBLISHED" && <Link className="os-btn os-btn-ghost" to={`/course/${selected.slug}`}>View public course</Link>}
+                    {publicCourse && !publicCourses.loading && !publicCourses.offline && <Link className="os-btn os-btn-ghost" to={catalogueDetailPath({ kind: "course", slug: selected.slug })}>View public course</Link>}
                     {selected.publicationStatus === "PUBLISHED" ? (
                       <button
                         className="os-btn os-btn-ghost"
@@ -1133,7 +1145,12 @@ export function CourseAuthoringStudio({
                 {/* Course Cover Upload */}
                 <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid #ddd6fe", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
                   <span style={{ fontSize: 12, color: "#475569", fontWeight: 600 }}>
-                    Course Cover Image (JPEG / PNG / WebP ≤ 350 KB):
+                    Course cover · JPEG, PNG, WebP or GIF. A 16:9 image under 350 KB loads quickly.
+                    {selected.coverFileName && <img
+                      src={`${apiV1()}/admin/curriculum/courses/${selected.id}/cover?v=${encodeURIComponent(selected.updatedAt ?? "")}`}
+                      alt={`Saved cover for ${selected.title}`}
+                      style={{ display: "block", width: 176, aspectRatio: "16 / 9", objectFit: "cover", marginTop: 8, borderRadius: 6 }}
+                    />}
                   </span>
                   <input
                     type="file"

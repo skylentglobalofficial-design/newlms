@@ -9,7 +9,6 @@ import {
   attachProjectEvidence,
   completeProjectTask,
   ensureLearnerProject,
-  getCachedProjectWorkspace,
   learnerProjectPath,
   projectStatusLabel,
   saveProject,
@@ -42,17 +41,23 @@ function firstOpenTask(project: ProjectWorkspace) {
 
 export default function LearnerProjectPage() {
   const { user } = useAuth()
+  const { courseSlug, projectType } = useParams()
+  return <LearnerProject key={JSON.stringify([user?.id, courseSlug, projectType])} />
+}
+
+function LearnerProject() {
+  const { user } = useAuth()
   const navigate = useNavigate()
   const { courseSlug, projectType } = useParams<{ courseSlug: string; projectType: string }>()
   const [searchParams] = useSearchParams()
   const requestedTask = searchParams.get("task")
-  const [project, setProject] = useState<ProjectWorkspace | null>(() => (projectType ? getCachedProjectWorkspace(projectType) : null))
+  const [project, setProject] = useState<ProjectWorkspace | null>(null)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [finding, setFinding] = useState("")
   const [whyItMatters, setWhyItMatters] = useState("")
   const [recommendation, setRecommendation] = useState("")
   const [attachId, setAttachId] = useState("")
-  const [status, setStatus] = useState<"loading" | "ready" | "error" | "forbidden" | "signin">(() => (projectType && getCachedProjectWorkspace(projectType) ? "ready" : "loading"))
+  const [status, setStatus] = useState<"loading" | "ready" | "error" | "forbidden" | "signin">("loading")
   const [studioTab, setStudioTab] = useState<"lab" | "milestones" | "submit">("lab")
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState<"save" | "task" | "attach" | null>(null)
@@ -71,8 +76,7 @@ export default function LearnerProjectPage() {
 
   useEffect(() => {
     const controller = new AbortController()
-    const cached = projectType ? getCachedProjectWorkspace(projectType) : null
-    if (!cached) setStatus("loading")
+    setStatus("loading")
     setError(null)
     if (!courseSlug || !projectType) {
       setStatus("error")
@@ -82,6 +86,7 @@ export default function LearnerProjectPage() {
     const loadVersion = editVersionRef.current
     void ensureLearnerProject(projectType, controller.signal)
       .then((next) => {
+        if (controller.signal.aborted) return
         if (next.courseSlug !== courseSlug) {
           throw new Error("This project does not belong to that course.")
         }

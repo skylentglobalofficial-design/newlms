@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import type { ApiCourseWorkspace } from "../lib/lms-api"
 import {
   apiLessonStateToUi,
@@ -19,88 +19,32 @@ export type LmsAccessState =
   | { status: "not_enrolled"; courseSlug: string; courseTitle: string }
   | { status: "ready"; workspace: ApiCourseWorkspace; course: LmsCourseView }
 
-const DASH_CACHE_KEY = "skylent:lms:dashboard:v1"
-let memDashboardWorkspace: ApiCourseWorkspace | null = null
-const memCourseWorkspaces = new Map<string, ApiCourseWorkspace>()
-
-function readCachedDashboard(): ApiCourseWorkspace | null {
-  if (memDashboardWorkspace) return memDashboardWorkspace
-  if (typeof window === "undefined") return null
-  try {
-    const raw = window.sessionStorage.getItem(DASH_CACHE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as ApiCourseWorkspace
-    memDashboardWorkspace = parsed
-    return parsed
-  } catch {
-    return null
-  }
-}
-
-function writeCachedDashboard(ws: ApiCourseWorkspace | null) {
-  memDashboardWorkspace = ws
-  if (typeof window === "undefined") return
-  try {
-    if (ws) window.sessionStorage.setItem(DASH_CACHE_KEY, JSON.stringify(ws))
-    else window.sessionStorage.removeItem(DASH_CACHE_KEY)
-  } catch {
-    // ignore
-  }
-}
-
-function readCachedCourseWorkspace(slug: string): ApiCourseWorkspace | null {
-  const mem = memCourseWorkspaces.get(slug)
-  if (mem) return mem
-  if (memDashboardWorkspace?.course?.slug === slug) return memDashboardWorkspace
-  if (typeof window === "undefined") return null
-  try {
-    const raw = window.sessionStorage.getItem(`skylent:lms:course:${slug}:v1`)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as ApiCourseWorkspace
-    memCourseWorkspaces.set(slug, parsed)
-    return parsed
-  } catch {
-    return null
-  }
-}
-
-function writeCachedCourseWorkspace(slug: string, ws: ApiCourseWorkspace) {
-  memCourseWorkspaces.set(slug, ws)
-  if (typeof window === "undefined") return
-  try {
-    window.sessionStorage.setItem(`skylent:lms:course:${slug}:v1`, JSON.stringify(ws))
-  } catch {
-    // ignore
-  }
-}
-
 export function useLmsDashboard() {
-  const initial = readCachedDashboard()
-  const [workspace, setWorkspace] = useState<ApiCourseWorkspace | null>(initial)
-  const [loading, setLoading] = useState(!initial)
+  const [workspace, setWorkspace] = useState<ApiCourseWorkspace | null>(null)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const request = useRef(0)
 
   const reload = useCallback(async (options?: { silent?: boolean }) => {
-    const cached = readCachedDashboard()
-    if (!options?.silent && !cached) setLoading(true)
+    const id = ++request.current
+    if (!options?.silent) setLoading(true)
     setError(null)
     try {
       const data = await fetchLmsDashboard()
-      writeCachedDashboard(data)
-      if (data?.course?.slug) {
-        writeCachedCourseWorkspace(data.course.slug, data)
-      }
-      setWorkspace(data)
+      if (request.current === id) setWorkspace(data)
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load dashboard")
-      if (!options?.silent && !cached) setWorkspace(null)
+      if (request.current === id) {
+        setWorkspace(null)
+        setError(err instanceof Error ? err.message : "Failed to load dashboard")
+      }
     } finally {
-      setLoading(false)
+      if (request.current === id) setLoading(false)
     }
   }, [])
 
   useEffect(() => {
-    void reload({ silent: Boolean(readCachedDashboard()) })
+    void reload()
+    return () => { request.current++ }
   }, [reload])
 
   const course = workspace ? workspaceToCourse(workspace) : null
@@ -114,37 +58,19 @@ export function useLmsDashboard() {
 }
 
 export function useLmsCourse(slug: string | undefined) {
-  const [access, setAccess] = useState<LmsAccessState>(() => {
-    if (!slug) return { status: "loading" }
-    const cached = readCachedCourseWorkspace(slug)
-    if (cached) {
-      return {
-        status: "ready",
-        workspace: cached,
-        course: workspaceToCourse(cached),
-      }
-    }
-    return { status: "loading" }
-  })
-
+  const [access, setAccess] = useState<LmsAccessState>({ status: "loading" })
+  const request = useRef(0)
   const reload = useCallback(async (options?: { silent?: boolean }) => {
     if (!slug) return
-    const cached = readCachedCourseWorkspace(slug)
-    if (!options?.silent && !cached) {
-      setAccess({ status: "loading" })
-    } else if (cached) {
-      setAccess({
-        status: "ready",
-        workspace: cached,
-        course: workspaceToCourse(cached),
-      })
-    }
+    const id = ++request.current
+    if (!options?.silent) setAccess({ status: "loading" })
     try {
       // Run access check and workspace fetch in parallel instead of sequentially!
       const [accessInfo, workspaceRes] = await Promise.all([
         fetchCourseAccess(slug),
         fetchCourseWorkspace(slug).catch(() => null),
       ])
+      if (request.current !== id) return
       if (!accessInfo.authenticated) {
         setAccess({ status: "login_required" })
         return
@@ -158,34 +84,34 @@ export function useLmsCourse(slug: string | undefined) {
         return
       }
       const workspace = workspaceRes ?? (await fetchCourseWorkspace(slug))
-      writeCachedCourseWorkspace(slug, workspace)
+      if (request.current !== id) return
       setAccess({
         status: "ready",
         workspace,
         course: workspaceToCourse(workspace),
       })
     } catch (err) {
+      if (request.current !== id) return
       const message = err instanceof Error ? err.message : ""
       if (message === "Sign in to continue.") {
         setAccess({ status: "login_required" })
         return
       }
-      if (!options?.silent && !cached) {
-        setAccess({ status: "unavailable" })
-        return
-      }
+      setAccess({ status: "unavailable" })
     }
   }, [slug])
 
   useEffect(() => {
-    void reload({ silent: Boolean(slug && readCachedCourseWorkspace(slug)) })
+    void reload()
+    return () => { request.current++ }
   }, [reload, slug])
 
   const enroll = useCallback(async (acceptedTerms: boolean) => {
     if (!slug) return
+    const id = ++request.current
     const workspace = await enrollInCourse(slug, acceptedTerms)
-    writeCachedCourseWorkspace(slug, workspace)
-    writeCachedDashboard(workspace)
+    if (request.current !== id) return
+
     setAccess({
       status: "ready",
       workspace,
@@ -208,14 +134,13 @@ export function useLmsCourse(slug: string | undefined) {
     lessonStates[lessonId] ?? { ...EMPTY_LESSON_STATE }
 
   const patchWorkspace = useCallback((workspace: ApiCourseWorkspace) => {
-    if (slug) writeCachedCourseWorkspace(slug, workspace)
-    writeCachedDashboard(workspace)
+
     setAccess({
       status: "ready",
       workspace,
       course: workspaceToCourse(workspace),
     })
-  }, [slug])
+  }, [])
 
   const patchLessonStates = useCallback((updates: Record<string, ApiCourseWorkspace["lessonStates"][string]>) => {
     setAccess((current) => {
@@ -231,15 +156,14 @@ export function useLmsCourse(slug: string | undefined) {
         progressPct,
         allComplete: completedCount === totalLessons,
       }
-      if (slug) writeCachedCourseWorkspace(slug, newWorkspace)
-      writeCachedDashboard(newWorkspace)
+
       return {
         status: "ready",
         workspace: newWorkspace,
         course: workspaceToCourse(newWorkspace),
       }
     })
-  }, [slug])
+  }, [])
 
   return { access, lessonStates, getLessonState, reload, enroll, patchWorkspace, patchLessonStates }
 }

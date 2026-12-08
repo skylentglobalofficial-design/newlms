@@ -39,7 +39,7 @@ export function ProgramDetailContent({ slug, preview = false }: { slug?: string;
   return <>
     {!confirmed ? <CatalogueNotice what="This programme" onRetry={() => void catalog.reload()} /> : null}
     <PublicLearningDetail
-      record={{ kind: "program", slug: program.slug, title: program.name, description: program.desc, category: program.category, level: program.level, duration: program.duration, format: program.format, outcomes: program.whatYouWillLearn ?? [], audience: program.whoIsItFor ?? [], curriculum, projectCurriculum: linkedCourses.length ? linkedCourses.flatMap(course => course.curriculum) : curriculum, linkedCourses }}
+      record={{ kind: "program", slug: program.slug, title: program.name, description: program.desc, category: program.category, coverUrl: program.coverUrl, level: program.level, duration: program.duration, format: program.format, outcomes: program.whatYouWillLearn ?? [], audience: program.whoIsItFor ?? [], curriculum, projectCurriculum: linkedCourses.length ? linkedCourses.flatMap(course => course.curriculum) : curriculum, linkedCourses }}
       confirmed={confirmed} canEnrol={canEnrol} availability={availability} onEnrol={openEnrol}
     />
     {program.slug === "sql-certificate" ? <div className="pld-related-action"><Link to="/labs/sql-practice">Explore the free SQL practice lab →</Link></div> : null}

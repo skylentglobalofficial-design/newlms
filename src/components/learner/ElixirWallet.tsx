@@ -48,7 +48,7 @@ export default function ElixirWalletPanel() {
 
   if (state === "loading") {
     return (
-      <div style={{ padding: "20px 24px", color: "#64748b", fontSize: 14 }}>
+      <div style={{ padding: "20px 24px", color: "var(--sk-public-muted,#64748b)", fontSize: 14 }}>
         Loading verified Elixir wallet…
       </div>
     )
@@ -56,7 +56,7 @@ export default function ElixirWalletPanel() {
 
   if (state === "unavailable") {
     return (
-      <div style={{ padding: "20px 24px", color: "#64748b", fontSize: 14 }}>
+      <div style={{ padding: "20px 24px", color: "var(--sk-public-muted,#64748b)", fontSize: 14 }}>
         Elixir wallet is temporarily unavailable until the database update is applied.
       </div>
     )
@@ -109,39 +109,39 @@ export default function ElixirWalletPanel() {
           alignItems: "center",
           flexWrap: "wrap",
           gap: 16,
-          background: "linear-gradient(180deg, #F6F4FF 0%, #FFFFFF 100%)",
-          border: "1.5px solid #DDD7FF",
+          background: "linear-gradient(180deg, var(--sk-public-wash,#F6F4FF) 0%, #FFFFFF 100%)",
+          border: "1.5px solid var(--sk-public-strong-line,#DDD7FF)",
           borderRadius: 16,
           padding: "20px 24px",
-          color: "#0F172A",
-          boxShadow: "0 10px 26px -14px rgba(81, 66, 181, 0.14)",
+          color: "var(--sk-public-ink,#0F172A)",
+          boxShadow: "0 10px 26px -14px color-mix(in srgb,var(--sk-public-brand,#5142b5) 14.000000000000002%,transparent)",
         }}
       >
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ fontSize: 13, fontWeight: 600, padding: "6px 10px", borderRadius: 8, background: "#5142b5", color: "#0F172A", border: "1px solid rgba(196, 184, 255, 0.45)" }}>ELX</span>
+            <span style={{ fontSize: 13, fontWeight: 600, padding: "6px 10px", borderRadius: 8, background: "var(--sk-public-brand,#5142b5)", color: "#ffffff", border: "1px solid color-mix(in srgb,var(--sk-public-on-dark-muted,#c4b8ff) 45%,transparent)" }}>ELX</span>
             <div>
-              <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#5142B5" }}>
+              <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--sk-public-brand,#5142B5)" }}>
                 Elixir Learning Wallet · 100% Workshop Coin Back
               </span>
-              <h2 style={{ margin: "2px 0 0", fontSize: 24, fontWeight: 600, color: "#ffffff" }}>
+              <h2 style={{ margin: "2px 0 0", fontSize: 24, fontWeight: 600, color: "var(--skylent-color-ink)" }}>
                 {wallet.balance} Elixir Coins
               </h2>
             </div>
           </div>
-          <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "#475569" }}>
+          <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "var(--sk-public-muted,#475569)" }}>
             Earn coins automatically as you complete lessons &amp; quizzes, or book a ₹99 Live Workshop (100% Coin Back) to unlock bonus industry case studies.
           </p>
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-          <Link to="/events" className="sk-btn sk-btn-primary" style={{ padding: "8px 16px", fontSize: 13, background: "#5142b5", color: "#ffffff", borderColor: "#c4b8ff", fontWeight: 600 }}>
+          <Link to="/events" className="sk-btn sk-btn-primary" style={{ padding: "8px 16px", fontSize: 13, background: "var(--sk-public-brand,#5142b5)", color: "#ffffff", borderColor: "var(--sk-public-on-dark-muted,#c4b8ff)", fontWeight: 600 }}>
             Join ₹99 Workshop (+99 Coins) →
           </Link>
           <button
             type="button"
             className="sk-btn sk-btn-secondary"
-            style={{ padding: "8px 14px", fontSize: 13, background: "#F5F3FF", color: "#5142B5", border: "1.5px solid #DDD7FF", fontWeight: 700 }}
+            style={{ padding: "8px 14px", fontSize: 13, background: "var(--sk-public-tint,#F5F3FF)", color: "var(--sk-public-brand,#5142B5)", border: "1.5px solid var(--sk-public-strong-line,#DDD7FF)", fontWeight: 700 }}
             onClick={() => setExpanded((prev) => !prev)}
           >
             {expanded ? "Hide Case Study Store ▲" : `Open Case Study Store (${resources.length}) ▼`}
@@ -159,7 +159,7 @@ export default function ElixirWalletPanel() {
         <>
           {/* 4-Way Earning Breakdown */}
           <div>
-            <h3 style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", margin: "0 0 10px" }}>
+            <h3 style={{ fontSize: 15, fontWeight: 700, color: "var(--sk-public-ink,#0f172a)", margin: "0 0 10px" }}>
               How to earn Elixir Coins (Verified Merit Schedule)
             </h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
@@ -167,8 +167,8 @@ export default function ElixirWalletPanel() {
                 <div
                   key={p.title}
                   style={{
-                    background: "#f8fafc",
-                    border: "1px solid #cbd5e1",
+                    background: "var(--sk-public-wash,#f8fafc)",
+                    border: "1px solid var(--sk-public-strong-line,#cbd5e1)",
                     borderRadius: 12,
                     padding: "14px 16px",
                     display: "grid",
@@ -176,30 +176,30 @@ export default function ElixirWalletPanel() {
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontSize: 14, fontWeight: 600, color: "#5142b5" }}>#{p.icon}</span>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "var(--sk-public-brand,#5142b5)" }}>#{p.icon}</span>
                     <span style={{ fontSize: 11, fontWeight: 700, background: "#ecfdf5", border: "1px solid #a7f3d0", color: "#047857", padding: "2px 8px", borderRadius: 999 }}>
                       {p.rule}
                     </span>
                   </div>
-                  <strong style={{ fontSize: 13.5, color: "#0f172a", marginTop: 4 }}>{p.title}</strong>
-                  <span style={{ fontSize: 12.5, color: "#475569", lineHeight: 1.45 }}>{p.detail}</span>
+                  <strong style={{ fontSize: 13.5, color: "var(--sk-public-ink,#0f172a)", marginTop: 4 }}>{p.title}</strong>
+                  <span style={{ fontSize: 12.5, color: "var(--sk-public-muted,#475569)", lineHeight: 1.45 }}>{p.detail}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Case Study Store Showcase */}
-          <div id="case-study-store" style={{ borderTop: "1px solid #e2e8f0", paddingTop: 16 }}>
+          <div id="case-study-store" style={{ borderTop: "1px solid var(--sk-public-line,#e2e8f0)", paddingTop: 16 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
               <div>
-                <h3 style={{ fontSize: 16, fontWeight: 600, color: "#0f172a", margin: 0 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 600, color: "var(--sk-public-ink,#0f172a)", margin: 0 }}>
                   Elixir Case Study &amp; Playbook Store
                 </h3>
-                <p style={{ margin: "2px 0 0", fontSize: 13, color: "#475569" }}>
+                <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--sk-public-muted,#475569)" }}>
                   Redeem your Elixir Coins for real industry SQL &amp; Product case studies.
                 </p>
               </div>
-              <span style={{ fontSize: 12, color: "#5142b5", fontWeight: 700 }}>
+              <span style={{ fontSize: 12, color: "var(--sk-public-brand,#5142b5)", fontWeight: 700 }}>
                 {resources.filter((r) => r.owned).length} of {resources.length} Unlocked
               </span>
             </div>
@@ -217,13 +217,13 @@ export default function ElixirWalletPanel() {
                       alignItems: "center",
                       padding: "14px 16px",
                       background: resource.owned ? "#f0fdf4" : "#ffffff",
-                      border: resource.owned ? "1px solid #86efac" : "1px solid #cbd5e1",
+                      border: resource.owned ? "1px solid #86efac" : "1px solid var(--sk-public-strong-line,#cbd5e1)",
                       borderRadius: 12,
                     }}
                   >
                     <div>
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <strong style={{ fontSize: 14.5, color: "#0f172a" }}>{resource.title}</strong>
+                        <strong style={{ fontSize: 14.5, color: "var(--sk-public-ink,#0f172a)" }}>{resource.title}</strong>
                         <span
                           style={{
                             fontSize: 11,
@@ -231,19 +231,19 @@ export default function ElixirWalletPanel() {
                             textTransform: "uppercase",
                             padding: "2px 8px",
                             borderRadius: 999,
-                            background: resource.kind === "case_study" ? "#eae6ff" : "#f1f5f9",
-                            color: resource.kind === "case_study" ? "#5142b5" : "#475569",
+                            background: resource.kind === "case_study" ? "var(--sk-public-tint,#eae6ff)" : "var(--sk-public-subtle,#f1f5f9)",
+                            color: resource.kind === "case_study" ? "var(--sk-public-brand,#5142b5)" : "var(--sk-public-muted,#475569)",
                           }}
                         >
                           {resource.kind === "case_study" ? "Case Study" : "Playbook"}
                         </span>
                       </div>
                       {resource.summary ? (
-                        <p style={{ margin: "4px 0 0", fontSize: 13, color: "#475569", lineHeight: 1.45, maxWidth: 640 }}>
+                        <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--sk-public-muted,#475569)", lineHeight: 1.45, maxWidth: 640 }}>
                           {resource.summary}
                         </p>
                       ) : null}
-                      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#5142b5", marginTop: 6 }}>
+                      <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--sk-public-brand,#5142b5)", marginTop: 6 }}>
                         Cost: {resource.elixirPrice} Elixir Coins
                       </span>
                     </div>
@@ -274,7 +274,7 @@ export default function ElixirWalletPanel() {
                 ))}
               </ul>
             ) : (
-              <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>No case studies published yet.</p>
+              <p style={{ margin: 0, fontSize: 13, color: "var(--sk-public-muted,#64748b)" }}>No case studies published yet.</p>
             )}
           </div>
         </>

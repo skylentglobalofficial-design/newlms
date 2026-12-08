@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import type { CatalogCurriculumModule } from "../../lib/catalog-api"
 import { usePublicOffer } from "../../hooks/usePublicOffer"
+import CatalogueCover from "./CatalogueCover"
 import CourseArrow from "./CourseArrow"
 import "./PublicLearningDetail.css"
 
@@ -10,6 +11,7 @@ export type LearningDetailRecord = {
   title: string
   description: string
   longDescription?: string
+  coverUrl?: string
   category?: string
   level?: string
   duration?: string
@@ -85,7 +87,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
             <p className="pld-availability" role="status"><span className={ready ? "pld-dot pld-dot--open" : "pld-dot"} aria-hidden="true" />{status}</p>
           </div>
           <aside className="pld-at-a-glance" aria-label="Course at a glance">
-            <div className="pld-at-a-glance__art" aria-hidden="true"><svg viewBox="0 0 240 132" fill="none"><rect x="36" y="25" width="168" height="97" rx="13" fill="white" stroke="currentColor" strokeWidth="2"/><rect x="50" y="39" width="46" height="51" rx="7" fill="currentColor" opacity=".13"/><path d="M61 55h24M61 65h17M61 75h21M109 49h64M109 63h80M109 77h56M50 105h139" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/><circle cx="190" cy="28" r="22" fill="currentColor"/><path d="m180 28 7 7 13-15" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
+            <CatalogueCover className="pld-at-a-glance__art" row={{ title: record.title, subject: record.category ?? "", coverUrl: record.coverUrl }} />
             <span className="pld-label">At a glance</span>
             <dl>{facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}{record.curriculum.length ? <div><dt>Curriculum</dt><dd>{record.curriculum.length} {record.curriculum.length === 1 ? "module" : "modules"}{lessons ? ` · ${lessons} activities` : ""}</dd></div> : null}</dl>
             {offer.status === "open" && confirmed && canEnrol ? <div className="pld-price"><span>Current course fee</span><strong>{money.format(offer.price)}</strong><small>Review the offer before continuing.</small></div> : null}

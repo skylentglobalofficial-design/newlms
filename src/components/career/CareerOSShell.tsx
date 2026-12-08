@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { AuthDashboardShell } from "../AuthDashboardShell"
-import { LEARNER_NAV, LearnerNavIcon } from "../learner/learner-nav"
+import { LEARNER_NAV, LEARNER_MOBILE_NAV, LearnerNavIcon } from "../learner/learner-nav"
 import { CAREER_OS_NAV } from "../../lib/product-manifest"
 
 /** Page-level order. Labels and routes stay on CAREER_OS_NAV. */
@@ -77,7 +77,7 @@ export default function CareerOSShell({
       workspaceLabel="My Courses"
       roleLabel="Learner"
       navItems={LEARNER_NAV}
-      bottomNavItems={LEARNER_NAV}
+      bottomNavItems={LEARNER_MOBILE_NAV}
       activeNav="career-os"
       onNavChange={() => undefined}
       renderNavIcon={(id) => <LearnerNavIcon id={id} />}
