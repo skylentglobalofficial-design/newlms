@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { CatalogueContent } from './ProgramsPage'
-import { CatalogueCover } from '../components/programme/CatalogueCourseCard'
+import CatalogueCover from '../components/programme/CatalogueCover'
 import { useCatalogCourses } from '../hooks/useCatalog'
 import { subscribePublicCatalogueChanges } from '../lib/catalogue-updates'
 import { AuthDashboardShell } from '../components/AuthDashboardShell'
@@ -30,35 +30,6 @@ import './LearnWorkspace.css'
 import './StudentHome.css'
 import { SkyAIExperience } from './home/SkyAIExperience'
 import { LabsContent } from './LabsPage'
-
-const CACHE_ENROLLMENTS_KEY = 'skylent_cache_enrollments_v1'
-const CACHE_PROJECTS_KEY = 'skylent_cache_projects_v1'
-const CACHE_CERTS_KEY = 'skylent_cache_certs_v1'
-
-let memEnrollments: ApiEnrollmentSummary[] | null = null
-let memProjects: ProjectSummary[] | null = null
-let memCerts: SkylentCertificate[] | null = null
-
-function readCache<T>(key: string, mem: T | null): T | null {
-  if (mem) return mem
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = sessionStorage.getItem(key)
-    if (!raw) return null
-    return JSON.parse(raw) as T
-  } catch {
-    return null
-  }
-}
-
-function writeCache<T>(key: string, value: T) {
-  if (typeof window === 'undefined') return
-  try {
-    sessionStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // ignore storage errors
-  }
-}
 
 function ProgressRing({
   percent,
@@ -510,13 +481,14 @@ function LearnerProfileSettingsSection() {
 }
 
 export default function DashboardStudentPage() {
+  const { user } = useAuth()
+  return <StudentWorkspace key={user?.id ?? 'signed-out'} />
+}
+
+function StudentWorkspace() {
   const { user, ready } = useAuth()
   const { workspace, course, loading, error, reload } = useLmsDashboard()
   const publishedCourses = useCatalogCourses()
-  function coverFor(slug: string | null, title: string) {
-    const record = publishedCourses.data?.find(item => item.slug === slug)
-    return { title, subject: record?.category ?? '', coverUrl: record?.coverUrl }
-  }
   const navigate = useNavigate()
   const { pathname, hash, search } = useLocation()
   const activeNav = learnerNavId(pathname, hash)
@@ -526,18 +498,9 @@ export default function DashboardStudentPage() {
   } as Record<string, StudentTabId>)[activeNav] ?? 'overview'
   const [courseFilter, setCourseFilter] = useState<'all' | 'in_progress' | 'completed'>('all')
 
-  const [enrollments, setEnrollments] = useState<Loaded<ApiEnrollmentSummary[]>>(() => {
-    const cached = readCache(CACHE_ENROLLMENTS_KEY, memEnrollments)
-    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
-  })
-  const [projects, setProjects] = useState<Loaded<ProjectSummary[]>>(() => {
-    const cached = readCache(CACHE_PROJECTS_KEY, memProjects)
-    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
-  })
-  const [certificates, setCertificates] = useState<Loaded<SkylentCertificate[]>>(() => {
-    const cached = readCache(CACHE_CERTS_KEY, memCerts)
-    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
-  })
+  const [enrollments, setEnrollments] = useState<Loaded<ApiEnrollmentSummary[]>>({ status: 'loading' })
+  const [projects, setProjects] = useState<Loaded<ProjectSummary[]>>({ status: 'loading' })
+  const [certificates, setCertificates] = useState<Loaded<SkylentCertificate[]>>({ status: 'loading' })
   const [claiming, setClaiming] = useState<string | null>(null)
   const [claimError, setClaimError] = useState<{ slug: string; message: string } | null>(null)
   const [_aiStatus, setAiStatus] = useState<AiAvailability>('available')
@@ -558,8 +521,6 @@ export default function DashboardStudentPage() {
     void fetchLmsEnrollments()
       .then((data) => {
         if (!signal.aborted) {
-          memEnrollments = data
-          writeCache(CACHE_ENROLLMENTS_KEY, data)
           setEnrollments({ status: 'ready', data })
         }
       })
@@ -572,8 +533,6 @@ export default function DashboardStudentPage() {
     void listLearnerProjects(signal)
       .then((data) => {
         if (!signal.aborted) {
-          memProjects = data
-          writeCache(CACHE_PROJECTS_KEY, data)
           setProjects({ status: 'ready', data })
         }
       })
@@ -586,8 +545,6 @@ export default function DashboardStudentPage() {
     void fetchMyCertificates(signal)
       .then((data) => {
         if (!signal.aborted) {
-          memCerts = data
-          writeCache(CACHE_CERTS_KEY, data)
           setCertificates({ status: 'ready', data })
         }
       })
@@ -751,6 +708,13 @@ export default function DashboardStudentPage() {
     }
     return []
   })()
+
+  const enrolledMetadata = new Map(enrolmentRows.flatMap(row => row.linkedCourses ?? []).map(item => [item.slug, item]))
+  function coverFor(slug: string | null, title: string) {
+    const enrolled = slug ? enrolledMetadata.get(slug) : undefined
+    const published = publishedCourses.data?.find(item => item.slug === slug)
+    return { title, subject: enrolled?.category || published?.category || '', coverUrl: enrolled?.coverUrl || published?.coverUrl }
+  }
 
   const filteredMyCourses = allMyCourses.filter((row) => {
     if (courseFilter === 'completed') return row.status === 'completed' || (row.progressPct ?? 0) >= 100
@@ -1178,7 +1142,7 @@ export default function DashboardStudentPage() {
         {/* Resume Learning Card */}
         {(() => {
           let lastSlug = ''
-          try { lastSlug = localStorage.getItem('skylent_last_course_slug') || '' } catch {}
+          try { lastSlug = localStorage.getItem(`skylent:last-course:${user.id}`) || '' } catch {}
           const rows = (allMyCourses || []) as Array<Record<string, any>>
           const byLast = lastSlug ? rows.find((r) => (r.slug || r.courseSlug) === lastSlug) : undefined
           const byProgress = [...rows].sort((a, b) => (Number(b.completedCount ?? b.completed ?? 0) - Number(a.completedCount ?? a.completed ?? 0)))[0]
@@ -1247,7 +1211,7 @@ export default function DashboardStudentPage() {
               <section className="sh-card student-activity" aria-label="Recorded learning activity">
                 <header className="sh-card-head"><h2>Learning activity</h2><span className="sh-note">Last 14 days · UTC</span></header>
                 <div className="student-activity-body">
-                  <div className="student-activity-grid" role="list" aria-label="Recorded daily activity">
+                  <div className="student-activity-grid" role="list" aria-label="14-Day Proof-of-Work Activity Grid">
                     {streak.heatmapDays.map(day => <div key={day.date} role="listitem" title={`${day.label}: ${day.count} recorded actions`} aria-label={`${day.label}: ${day.count} recorded actions`} data-active={day.active || undefined}/>)}
                   </div>
                   <p className="sh-note">Based on available lesson, project and certificate timestamps. No activity is assumed for missing dates.</p>

@@ -12,7 +12,7 @@ export type CatalogueCardRow = {
   subject: string
   level: string
   line: string
-  type: "Skill Course" | "Pro Programme"
+  type: "Skill Course" | "Pro Programme" | "Certificate programme" | "Programme"
   /** Explicit programme classification, not a promise of a credential or placement. */
   certificateProgramme?: boolean
   careerSupport?: boolean
@@ -87,11 +87,12 @@ export function catalogueCardRows(programmes: readonly CatalogProgramSummary[], 
     const selection: CatalogueSelection = { kind: "program", slug: program.slug }
     const linkedCourse = courses.find(course => program.linkedCourseSlugs.includes(course.slug))
     const truth = programmeTruth(program)
+    const programType = program.programType.toUpperCase()
     return {
       key: `program:${program.slug}`, slug: program.slug, selection, href: catalogueDetailPath(selection),
       title: program.name, line: program.desc, subject: program.category || linkedCourse?.category || "",
-      level: program.level, type: program.programType.toUpperCase() === "CERTIFICATE" ? "Skill Course" : "Pro Programme",
-      certificateProgramme: program.programType.toUpperCase() === "CERTIFICATE",
+      level: program.level, type: programType === "CERTIFICATE" ? "Certificate programme" : programType === "PROFESSIONAL" ? "Pro Programme" : "Programme",
+      certificateProgramme: programType === "CERTIFICATE",
       careerSupport: program.careerSupport === true,
       duration: program.duration, format: program.format, open: truth.authored && truth.enrollable,
       coverUrl: program.coverUrl || linkedCourse?.coverUrl, moduleCount: program.moduleCount,

@@ -8,7 +8,7 @@ import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth
 import { requireRoles } from "../lib/roles.js"
 import { recordAdminAudit } from "../lib/admin-audit.js"
 import { capabilityAvailable, isDatabaseUnavailableError, isMissingSchemaError, readSchemaCapabilities, UNAVAILABLE_MESSAGES, unavailableBody } from "../lib/schema-capabilities.js"
-import { deleteFile, generateStorageKey, uploadFile, validateFile, StorageServiceError } from "../lib/storage.js"
+import { deleteFile, downloadFile, generateStorageKey, uploadFile, validateFile, StorageServiceError } from "../lib/storage.js"
 import { LESSON_MATERIAL_TYPES, MAX_UPLOAD_BYTES } from "../lib/upload-payload.js"
 import { describeLiveLesson } from "../lib/live-lesson.js"
 import { ensureCanonicalCourseCurriculumSynced } from "../lib/canonical-curriculum-sync.js"
@@ -103,7 +103,7 @@ async function loadCourse(id: string) {
       outcomes: true,
       forWhom: true,
       ...(caps.coursePublication
-        ? { publicationStatus: true, authoredInApp: true, coverFileName: true }
+        ? { publicationStatus: true, authoredInApp: true, coverFileName: true, updatedAt: true }
         : {}),
       curriculum: {
         orderBy: { order: "asc" as const },
@@ -153,6 +153,7 @@ function serializeCourse(course: NonNullable<Awaited<ReturnType<typeof loadCours
     forWhom: course.forWhom,
     publicationStatus: optionalField<string>(course, "publicationStatus"),
     authoredInApp: optionalField<boolean>(course, "authoredInApp") ?? false,
+    updatedAt: optionalField<Date>(course, "updatedAt"),
     coverFileName: optionalField<string>(course, "coverFileName"),
     modules: course.curriculum.map((module, index) => ({
       id: module.id,
@@ -599,6 +600,24 @@ adminCurriculumRouter.post("/lectures/:lectureId/materials", ...guards, async (r
       return res.status(503).json({ error: "File storage is not configured. The file was not saved." })
     }
     sendAuthoringError(res, error, "Failed to store lesson material")
+  }
+})
+
+adminCurriculumRouter.get("/courses/:courseId/cover", ...readGuards, async (req, res) => {
+  const id = uuidSchema.safeParse(req.params.courseId)
+  if (!id.success) return res.status(400).end()
+  try {
+    if (await refuseAuthoring(res)) return
+    const course = await prisma.course.findUnique({
+      where: { id: id.data }, select: { coverContentType: true, coverStorageKey: true },
+    })
+    if (!course?.coverStorageKey || !course.coverContentType || !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(course.coverContentType)) {
+      return res.status(404).end()
+    }
+    const image = await downloadFile(course.coverStorageKey)
+    res.set({ "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Type": course.coverContentType }).send(image)
+  } catch (error) {
+    sendAuthoringError(res, error, "Failed to load course cover")
   }
 })
 

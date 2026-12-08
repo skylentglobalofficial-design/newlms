@@ -106,7 +106,11 @@ check(
   "Enrolment opens checkout with only the target identity",
 )
 const studentDashboard = read("src/pages/DashboardStudentPage.tsx")
-check(studentDashboard.includes("<EnrollmentModal") && !studentDashboard.includes("/checkout?"), "Dashboard uses the same server-backed enrolment dialog")
+const drawer = read("src/components/programme/CatalogueDetailPanel.tsx")
+check(studentDashboard.includes("<CatalogueContent embedded") && files.programsIndex.includes("<CatalogueDetailPanel")
+  && drawer.includes("CourseDetailContent") && drawer.includes("ProgramDetailContent")
+  && files.courseDetail.includes("<EnrollmentModal") && files.programPage.includes("<EnrollmentModal")
+  && !studentDashboard.includes("/checkout?"), "Student discovery opens the shared course and programme enrolment flows")
 
 // 5. Restored disclaimers, description and sub-navigation.
 check(!/No amount was deducted|20-Minute|Official Skylent Assessment Board/.test(files.courseDetail), "Public course pages avoid unsupported payment, SLA and certificate claims")

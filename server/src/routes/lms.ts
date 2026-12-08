@@ -3,6 +3,7 @@ import { createFacultyDoubtTicket, listLearnerDoubtTickets, type FacultyDoubtTic
 import { Router } from "express"
 import { z } from "zod"
 import { AssignmentStatus, CurriculumNodeType } from "@prisma/client"
+import { downloadFile } from "../lib/storage.js"
 import { prisma } from "../lib/prisma.js"
 import {
   attachAuth,
@@ -178,18 +179,20 @@ lmsRouter.get("/dashboard", requireAuth, async (req: AuthenticatedRequest, res) 
 
 lmsRouter.get("/enrollments", requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
+    const withCovers = await capabilityAvailable("coursePublication")
+    const courseFields = { slug: true, title: true, category: true, updatedAt: true, ...(withCovers ? { coverStorageKey: true } : {}) } as const
     const enrollments = await prisma.userEnrollment.findMany({
       where: { userId: req.auth!.user.id },
       orderBy: { updatedAt: "desc" },
       include: {
-        course: { select: { slug: true, title: true } },
+        course: { select: courseFields },
         program: {
           select: {
             slug: true,
             name: true,
             programCourses: {
               orderBy: { sortOrder: "asc" },
-              select: { course: { select: { slug: true, title: true } } },
+              select: { course: { select: courseFields } },
             },
           },
         },
@@ -198,12 +201,11 @@ lmsRouter.get("/enrollments", requireAuth, async (req: AuthenticatedRequest, res
 
     const summariesByEnrollmentId = await summarizeEnrollmentsCoursesBatch(enrollments.map((entry) => entry.id))
     const data = enrollments.map((entry) => {
-      const linkedCourses =
-        entry.program?.programCourses.map((link) => ({
-          slug: link.course.slug,
-          title: link.course.title,
-        })) ??
-        (entry.course ? [{ slug: entry.course.slug, title: entry.course.title }] : [])
+      const teachingCourses = entry.course ? [entry.course] : (entry.program?.programCourses.map(link => link.course) ?? [])
+      const linkedCourses = teachingCourses.map(course => ({
+        slug: course.slug, title: course.title, category: course.category,
+        coverUrl: course.coverStorageKey ? `/api/v1/lms/courses/${encodeURIComponent(course.slug)}/cover?v=${course.updatedAt.getTime()}` : undefined,
+      }))
       const linkedCourse = entry.course ?? entry.program?.programCourses[0]?.course ?? null
       const courses = summariesByEnrollmentId.get(entry.id) ?? []
       return {
@@ -424,6 +426,23 @@ lmsRouter.get("/courses/:slug/access", async (req, res) => {
     })
   } catch (error) {
     sendLmsFailure(res, error, "Failed to check access")
+  }
+})
+
+lmsRouter.get("/courses/:slug/cover", requireAuth, async (req: AuthenticatedRequest, res) => {
+  const parsed = slugParamSchema.safeParse(req.params)
+  if (!parsed.success) return res.status(400).end()
+  try {
+    if (!await capabilityAvailable("coursePublication")) return res.status(404).end()
+    const course = await prisma.course.findUnique({
+      where: { slug: parsed.data.slug }, select: { id: true, coverStorageKey: true, coverContentType: true },
+    })
+    if (!course || !await requireEnrollment(req.auth!.user.id, course.id)) return res.status(404).end()
+    if (!course.coverStorageKey || !course.coverContentType || !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(course.coverContentType)) return res.status(404).end()
+    const image = await downloadFile(course.coverStorageKey)
+    res.set({ "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Type": course.coverContentType }).send(image)
+  } catch (error) {
+    sendLmsFailure(res, error, "Failed to load course cover")
   }
 })
 

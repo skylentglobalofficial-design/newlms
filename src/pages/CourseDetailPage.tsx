@@ -36,7 +36,7 @@ export function CourseDetailContent({ slug, preview = false }: { slug?: string; 
     {!confirmed ? <CatalogueNotice what="This course" onRetry={() => void catalog.reload()} /> : null}
     {payment === "failed" || payment === "cancelled" ? <div className="pld-payment-notice" role="status">Checkout was not completed. Review your payment status before trying again. <Link to="/dashboard/student">Open your dashboard</Link></div> : null}
     <PublicLearningDetail
-      record={{ kind: "course", slug: course.slug, title: course.title, description: course.desc, longDescription: course.longDesc, category: course.category, level: course.level, duration: course.duration, format: course.mode, outcomes: course.outcomes, audience: course.forWhom, curriculum: course.curriculum }}
+      record={{ kind: "course", slug: course.slug, title: course.title, description: course.desc, longDescription: course.longDesc, category: course.category, coverUrl: course.coverUrl, level: course.level, duration: course.duration, format: course.mode, outcomes: course.outcomes, audience: course.forWhom, curriculum: course.curriculum }}
       confirmed={confirmed} canEnrol={enrollable}
       availability={enrollable ? "Open for enrolment." : "Enrolment is not open for this course. You can explore its published outline."}
       onEnrol={openEnrol}

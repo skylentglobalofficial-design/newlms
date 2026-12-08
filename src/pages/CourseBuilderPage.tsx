@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext"
 import { apiV1 } from "../lib/api-base"
 import { ensureCsrfToken } from "../lib/auth-api"
 import { notifyPublicCatalogueChange } from "../lib/catalogue-updates"
+import { catalogueDetailPath } from "../lib/learner-discovery"
 import { useCatalogCourses } from "../hooks/useCatalog"
 
 export type LectureMaterial = {
@@ -47,6 +48,7 @@ export type CourseRow = {
   forWhom?: string[]
   publicationStatus: string | null
   authoredInApp?: boolean
+  updatedAt?: string
   coverFileName?: string | null
   modules: ModuleRow[]
 }
@@ -745,8 +747,8 @@ export function CourseAuthoringStudio({
               >
                 Open Student Player (/learn/{selected.slug}) →
               </Link>
-              <Link
-                to={`/courses/${selected.slug}`}
+              {publicCourse && !publicCourses.loading && !publicCourses.offline && <Link
+                to={catalogueDetailPath({ kind: "course", slug: selected.slug })}
                 style={{
                   padding: "9px 14px",
                   borderRadius: 999,
@@ -759,7 +761,7 @@ export function CourseAuthoringStudio({
                 }}
               >
                 Public Course Page →
-              </Link>
+              </Link>}
             </div>
           ) : null}
         </div>
@@ -1015,7 +1017,7 @@ export function CourseAuthoringStudio({
                     >
                       Publish course
                     </button>
-                    {publicCourse && !publicCourses.loading && !publicCourses.offline && <Link className="os-btn os-btn-ghost" to={`/course/${selected.slug}`}>View public course</Link>}
+                    {publicCourse && !publicCourses.loading && !publicCourses.offline && <Link className="os-btn os-btn-ghost" to={catalogueDetailPath({ kind: "course", slug: selected.slug })}>View public course</Link>}
                     {selected.publicationStatus === "PUBLISHED" ? (
                       <button
                         className="os-btn os-btn-ghost"
@@ -1143,7 +1145,12 @@ export function CourseAuthoringStudio({
                 {/* Course Cover Upload */}
                 <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid #ddd6fe", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
                   <span style={{ fontSize: 12, color: "#475569", fontWeight: 600 }}>
-                    Course Cover Image (JPEG / PNG / WebP ≤ 350 KB):
+                    Course cover · JPEG, PNG, WebP or GIF. A 16:9 image under 350 KB loads quickly.
+                    {selected.coverFileName && <img
+                      src={`${apiV1()}/admin/curriculum/courses/${selected.id}/cover?v=${encodeURIComponent(selected.updatedAt ?? "")}`}
+                      alt={`Saved cover for ${selected.title}`}
+                      style={{ display: "block", width: 176, aspectRatio: "16 / 9", objectFit: "cover", marginTop: 8, borderRadius: 6 }}
+                    />}
                   </span>
                   <input
                     type="file"

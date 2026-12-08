@@ -305,6 +305,27 @@ async function runViewport(viewport) {
       }
       return g
     })
+    await step("Editorial portrait keeps every feature link clear of the photograph", async () => {
+      const layout = await page.evaluate(() => {
+        const photo = document.querySelector("#hero .se-hero-photo--photo .se-portrait-art")
+        if (!photo) return null
+        const image = photo.getBoundingClientRect()
+        const rects = [...document.querySelectorAll("#hero .se-hero-photo--photo .se-portrait-card")].map(card => {
+          const r = card.getBoundingClientRect()
+          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, label: card.textContent.trim() }
+        })
+        const courses = document.querySelector(".home-course-rail__heading")
+        return { photoBottom: image.bottom, rects, courseHeadingTop: courses?.getBoundingClientRect().top ?? null, heroBottom: document.querySelector("#hero").getBoundingClientRect().bottom, viewport: innerHeight }
+      })
+      assert(layout, "Default photo treatment must render")
+      assert.equal(layout.rects.length, fixture.site.data.content.hero.featureCards.length)
+      assert(layout.rects.every(rect => rect.top >= layout.photoBottom - 1), "Feature links must not cover the portrait")
+      if (viewport.width >= 961) {
+        assert(layout.heroBottom <= viewport.height - 35, "The compact hero should leave a visible continuation below")
+        if (layout.courseHeadingTop !== null) assert(layout.courseHeadingTop < viewport.height, "Published courses should start to enter the first desktop screen")
+      }
+      return layout
+    })
     await screenshot("hero")
     await page.screenshot({ path: resolve(out, `${item.name}-full-page.png`), fullPage: true, animations: "disabled" })
     await step("Overview hero link opens, closes, reopens, and follows browser Back", async () => {

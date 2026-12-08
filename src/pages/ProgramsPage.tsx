@@ -32,6 +32,7 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
   const rows = useMemo(() => orderCatalogueRows(catalogueCardRows(catalog.data ?? [], courses.data ?? []), content.cataloguePresentation.featuredKeys), [catalog.data, courses.data, content.cataloguePresentation.featuredKeys])
   const loading = catalog.loading || courses.loading
   const confirmed = !loading && !catalog.offline && !courses.offline
+  const [filtersExpanded, setFiltersExpanded] = useState(false)
   const query = params.get("q") ?? ""
   const type = catalogueType(params.get("type"))
   const level = params.get("level") ?? ""
@@ -78,16 +79,26 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
 
   return <>
     <div className={"course-catalogue" + (embedded ? " course-catalogue--embedded" : "")}>
-      <section className="course-catalogue__hero" aria-labelledby="course-catalogue-title"><div className="course-catalogue__container"><span className="course-catalogue__eyebrow">{copy.eyebrow || "Courses & programmes"}</span>{embedded ? <h2 id="course-catalogue-title">{copy.title}</h2> : <h1 id="course-catalogue-title">{copy.title}</h1>}{copy.description ? <p>{copy.description}</p> : null}<label className="course-catalogue__search"><span className="course-catalogue__sr">Search courses</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" value={query} onChange={event => setFilter("q", event.target.value)} placeholder="Search by course or subject" /></label></div></section>
+      <section className="course-catalogue__hero" aria-label={embedded ? "Search published courses" : undefined} aria-labelledby={embedded ? undefined : "course-catalogue-title"}>
+        <div className="course-catalogue__container">
+          {!embedded && <>
+            <span className="course-catalogue__eyebrow">{copy.eyebrow || "Courses & programmes"}</span>
+            <h1 id="course-catalogue-title">{copy.title}</h1>
+            {copy.description && <p>{copy.description}</p>}
+          </>}
+          <label className="course-catalogue__search"><span className="course-catalogue__sr">Search courses</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" value={query} onChange={event => setFilter("q", event.target.value)} placeholder="Search by course or subject" /></label></div></section>
       <div className="course-catalogue__container course-catalogue__body" id="catalogue">
         <div className="course-catalogue__filters" aria-label="Catalogue filters">
-          <div className="course-catalogue__types" role="group" aria-label="Course type">{CATALOGUE_TYPES.filter(option => option.value === "all" || option.value === type || typeRows.length === 0 || rows.some(row => catalogueMatchesType(row, option.value))).map(option => <button key={option.value} type="button" aria-pressed={type === option.value} onClick={() => {
+          <div className="course-catalogue__types" role="group" aria-label="Course type">{CATALOGUE_TYPES.filter(option => option.value === "all" || option.value === type || rows.some(row => catalogueMatchesType(row, option.value))).map(option => <button key={option.value} type="button" aria-pressed={type === option.value} onClick={() => {
             updateParams(current => { const next = new URLSearchParams(current); ["subject","level","format","duration"].forEach(key => next.delete(key)); if (option.value === "all") next.delete("type"); else next.set("type",option.value); return next })
           }} data-clear-launcher>{option.label}</button>)}</div>
           <a className="course-catalogue__career-link" href="/career-os">Career support <span aria-hidden="true">↗</span></a>
         </div>
         <div className="course-catalogue__discovery">
-        <aside className="course-catalogue__sidebar" aria-label="Refine courses">
+        <button type="button" className="course-catalogue__filter-toggle" aria-expanded={filtersExpanded} aria-controls="catalogue-refinements" onClick={() => setFiltersExpanded(value => !value)}>
+          {filtersExpanded ? "Hide filters" : "Show filters"}
+        </button>
+        <aside id="catalogue-refinements" data-expanded={filtersExpanded} className="course-catalogue__sidebar" aria-label="Refine courses">
           <div className="course-catalogue__sidebar-head"><strong>Filters</strong>{filtersActive && <button className="course-catalogue__clear" type="button" onClick={clearFilters}>Clear all</button>}</div>
           <div className="course-catalogue__subject-list" role="group" aria-label="Subject"><span>Subject</span>
             <button type="button" aria-pressed={!subjectKey} onClick={() => setFilter("subject","")}>All subjects <small>{typeRows.length}</small></button>

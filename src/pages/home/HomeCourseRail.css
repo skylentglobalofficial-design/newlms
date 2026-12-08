@@ -34,3 +34,12 @@
 @media(max-width:960px) { .home-course-rail .home-course-rail__track>li { flex-basis:calc((100% - 20px)/2); } .home-course-rail .home-course-rail__loading>div { grid-template-columns:repeat(2,1fr); } .home-course-rail .home-course-rail__loading>div>div:nth-child(3) { display:none; } }
 @media(max-width:600px) { .home-course-rail .home-course-rail__container { width:var(--sk-public-rail,calc(100% - 40px)); } .home-course-rail .home-course-rail__heading { align-items:flex-start; flex-direction:column; gap:18px; margin-bottom:23px; } .home-course-rail .home-course-rail__heading p { font-size:14px; } .home-course-rail .home-course-rail__discovery { align-items:flex-start; flex-direction:column; gap:9px; } .home-course-rail .home-course-rail__subjects { max-width:calc(100% + 10px); } .home-course-rail .home-course-rail__meaning { gap:3px; flex-direction:column; } .home-course-rail .home-course-rail__track { margin-right:-20px; padding-right:20px; scroll-padding-right:20px; } .home-course-rail .home-course-rail__track>li { flex-basis:86%; } .home-course-rail .home-course-rail__loading>div { grid-template-columns:1fr; } .home-course-rail .home-course-rail__loading>div>div:not(:first-child) { display:none; } }
 @media(prefers-reduced-motion:reduce) { .home-course-rail .home-course-rail__track { scroll-behavior:auto; } }
+
+/* When courses are the authored next section, its real catalogue comes into view
+   sooner. Do not duplicate the rail or force a CMS-disabled section to appear. */
+@media(min-width:961px){
+  .sk-ecosystem #hero + .home-course-rail{padding-top:32px}
+  .sk-ecosystem #hero + .home-course-rail .home-course-rail__heading{margin-bottom:17px}
+  .sk-ecosystem #hero + .home-course-rail .home-course-rail__heading h2{margin-top:6px;font-size:clamp(25px,2.5vw,34px)}
+  .sk-ecosystem #hero + .home-course-rail .home-course-rail__heading p{margin-top:8px}
+}

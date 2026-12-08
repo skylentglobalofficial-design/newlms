@@ -19,8 +19,8 @@
 .pld .pld-dot { flex:0 0 6px; width:6px; height:6px; border-radius:50%; background:var(--sk-public-strong-line,#9b90b1); margin-top:6px; }
 .pld .pld-dot--open { background:#27815c; }
 .pld .pld-at-a-glance { align-self:center; border:1px solid var(--sk-public-line,#e5dbf4); border-radius:18px; background:#ffffffdc; padding:20px 24px; box-shadow:0 12px 32px var(--sk-public-shadow-light,#4e25800a); }
-.pld .pld-at-a-glance__art { border-radius:12px; background:linear-gradient(140deg,var(--sk-public-tint,#f1eaff),var(--sk-public-wash,#faf8ff)); margin-bottom:20px; color:var(--sk-public-brand,#8650e4); }
-.pld .pld-at-a-glance__art svg { display:block; width:100%; height:122px; }
+.pld .pld-at-a-glance__art { aspect-ratio:16 / 9; height:auto; border-radius:12px; margin-bottom:20px; }
+.pld .pld-at-a-glance__art svg { display:block; width:100%; height:100%; }
 .pld .pld-label { color:var(--pld-violet); font-size:11px; font-weight:750; letter-spacing:.07em; text-transform:uppercase; }
 .pld .pld-at-a-glance dl { margin:12px 0 0; }
 .pld .pld-at-a-glance dl>div { display:flex; align-items:baseline; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px solid var(--sk-public-line,#f0ebf7); font-size:12px; line-height:1.4; }
