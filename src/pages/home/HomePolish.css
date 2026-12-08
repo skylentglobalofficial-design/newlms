@@ -18,8 +18,8 @@
   #hero.se-hero .se-hero-message>p{margin-bottom:24px;font-size:clamp(1rem,1.4vw,1.2rem)}
   #hero.se-hero .se-hero-copy .se-btn{min-height:48px;padding:12px 20px}
   #hero.se-hero .se-hero-photo{
-    width:min(100%,520px,max(300px,calc(var(--se-hero-room) * .77)));
-    max-width:520px;
+    width:min(100%,465px,max(265px,calc(var(--se-hero-room) * .67)));
+    max-width:465px;
   }
   #hero.se-hero .se-portrait-stage{aspect-ratio:1.04}
 }
@@ -43,7 +43,7 @@
   position:relative;
   grid-column:1/-1;
   inset:auto;
-  aspect-ratio:1.06;
+  aspect-ratio:.92;
   border:0;
   border-radius:20px;
   background:var(--sk-public-art);
@@ -64,7 +64,7 @@
 }
 #hero .se-hero-photo--photo .se-portrait-card:only-of-type{grid-column:1/-1}
 @media(max-width:700px){
-  #hero .se-hero-photo--photo .se-portrait-art{aspect-ratio:1.08;border-radius:15px}
+  #hero .se-hero-photo--photo .se-portrait-art{aspect-ratio:.92;border-radius:15px}
   #hero .se-company-logos{margin-top:20px}
 }
 @media(max-width:350px){

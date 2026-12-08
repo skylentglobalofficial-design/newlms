@@ -344,7 +344,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     line1: "Learn. Build.", line2: "Innovate with", accent: "Skylent.",
     description: "Industry-relevant courses, AI-powered learning, and hands-on innovation — all in one platform.",
     image: { src: "/images/skylent-learner-stock.jpg", alt: "A smiling woman studying with a laptop and open notebook" },
-    imageTreatment: "photo", imagePosition: 65,
+    imageTreatment: "photo", imagePosition: 84,
     primaryAction: { label: "Explore courses", href: "/courses" },
     secondaryAction: { label: "Platform overview", href: "#platform-overview" },
     featureCards: [
