@@ -24,8 +24,8 @@ const NAV_ITEMS: AuthNavItem[] = [
 
 const panelStyle = {
   background: '#ffffff',
-  border: '1px solid #e2e8f0',
-  borderTop: '1px solid #e2e8f0',
+  border: '1px solid var(--sk-public-line,#e0e3d8)',
+  borderTop: '1px solid var(--sk-public-line,#e0e3d8)',
   borderRadius: 16,
   padding: '20px 24px',
   boxShadow: '0 10px 28px -12px rgba(15, 23, 42, 0.08)',
@@ -36,9 +36,9 @@ const fieldStyle = {
   boxSizing: 'border-box' as const,
   padding: '9px 12px',
   borderRadius: 10,
-  border: '1px solid #cbd5e1',
+  border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
   background: '#ffffff',
-  color: '#0f172a',
+  color: 'var(--sk-public-ink,#20251d)',
   fontFamily: 'var(--font-body)',
   fontSize: 13.5,
 }
@@ -95,12 +95,12 @@ export default function DashboardRecruiterPage() {
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [companyName, setCompanyName] = useState('')
-  const [companyLocation, setCompanyLocation] = useState('Bengaluru · Remote / Hybrid')
+  const [companyLocation, setCompanyLocation] = useState('')
   const [linkingCompany, setLinkingCompany] = useState(false)
   const [applications, setApplications] = useState<SharedJobApplication[]>([])
   const [applicationsStatus, setApplicationsStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [applicationsAttempt, setApplicationsAttempt] = useState(0)
-  const [verifyCodeInput, setVerifyCodeInput] = useState('SKL-2026-DA-EXEMPLAR')
+  const [verifyCodeInput, setVerifyCodeInput] = useState('')
 
   async function load() {
     setStatus('loading')
@@ -137,6 +137,7 @@ export default function DashboardRecruiterPage() {
       return
     }
     let cancelled = false
+    setApplications([])
     setApplicationsStatus('loading')
     void listEmployerJobApplications(selectedId)
       .then((rows) => {
@@ -217,19 +218,19 @@ export default function DashboardRecruiterPage() {
     >
       <div className="recruiter-workspace" style={{ display: 'grid', gap: 20 }}>
         <section style={{
-          background: 'linear-gradient(135deg, #f5f3ff 0%, #ffffff 65%)',
-          border: '1px solid #ddd6fe',
-          borderTop: '3px solid #5142b5',
+          background: 'linear-gradient(135deg, var(--sk-public-tint,#eef0e7) 0%, #ffffff 65%)',
+          border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
+          borderTop: '3px solid var(--sk-public-brand,#454e32)',
           borderRadius: 16,
           padding: '20px 24px',
           boxShadow: '0 4px 16px -8px rgba(15, 23, 42, 0.06)',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
             <div>
-              <h1 style={{ color: '#0f172a', margin: '0 0 4px', fontSize: 22, fontFamily: 'var(--font-display)' }}>
+              <h1 style={{ color: 'var(--sk-public-ink,#20251d)', margin: '0 0 4px', fontSize: 22, fontFamily: 'var(--font-display)' }}>
                 {employers.length > 0 ? employers.map((employer) => employer.name).join(', ') : 'Recruiter Workspace'}
               </h1>
-              <p style={{ color: '#475569', fontSize: 13.5, margin: 0 }}>
+              <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: 0 }}>
                 {linked
                   ? `${jobs.length} ${jobs.length === 1 ? 'job posting' : 'job postings'} · ${openCount} open on the job board`
                   : 'Post roles, review candidate applications, and verify candidate certificates.'}
@@ -240,9 +241,9 @@ export default function DashboardRecruiterPage() {
                 type="button"
                 onClick={() => setActiveNav('jobs')}
                 style={{
-                  background: activeNav === 'jobs' ? '#5142b5' : '#f8fafc',
-                  color: activeNav === 'jobs' ? '#ffffff' : '#0f172a',
-                  border: activeNav === 'jobs' ? '1px solid #5142b5' : '1px solid #cbd5e1',
+                  background: activeNav === 'jobs' ? 'var(--sk-public-brand,#454e32)' : 'var(--sk-public-wash,#fafaf7)',
+                  color: activeNav === 'jobs' ? '#ffffff' : 'var(--sk-public-ink,#20251d)',
+                  border: activeNav === 'jobs' ? '1px solid var(--sk-public-brand,#454e32)' : '1px solid var(--sk-public-strong-line,#c5cbb9)',
                   padding: '9px 16px',
                   borderRadius: 10,
                   fontWeight: 600,
@@ -256,9 +257,9 @@ export default function DashboardRecruiterPage() {
                 type="button"
                 onClick={() => setActiveNav('verify')}
                 style={{
-                  background: activeNav === 'verify' ? '#5142b5' : '#f8fafc',
-                  color: activeNav === 'verify' ? '#ffffff' : '#0f172a',
-                  border: activeNav === 'verify' ? '1px solid #5142b5' : '1px solid #cbd5e1',
+                  background: activeNav === 'verify' ? 'var(--sk-public-brand,#454e32)' : 'var(--sk-public-wash,#fafaf7)',
+                  color: activeNav === 'verify' ? '#ffffff' : 'var(--sk-public-ink,#20251d)',
+                  border: activeNav === 'verify' ? '1px solid var(--sk-public-brand,#454e32)' : '1px solid var(--sk-public-strong-line,#c5cbb9)',
                   padding: '9px 16px',
                   borderRadius: 10,
                   fontWeight: 600,
@@ -278,23 +279,24 @@ export default function DashboardRecruiterPage() {
 
         {status === 'ready' && !linked && activeNav !== 'verify' ? (
           <div style={panelStyle}>
-            <span style={{ display: "inline-block", fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 4 }}>
+            <span style={{ display: "inline-block", fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "var(--sk-public-brand,#454e32)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 4 }}>
               Employer Workspace Setup
             </span>
-            <h2 style={{ margin: '0 0 8px', fontSize: 18, color: '#0f172a' }}>Create &amp; Link Your Company Profile to Publish Jobs</h2>
-            <p style={{ color: '#475569', margin: '0 0 14px', lineHeight: 1.6, fontSize: 13.5 }}>
+            <h2 style={{ margin: '0 0 8px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Create &amp; Link Your Company Profile to Publish Jobs</h2>
+            <p style={{ color: 'var(--sk-public-muted,#5a6253)', margin: '0 0 14px', lineHeight: 1.6, fontSize: 13.5 }}>
               Enter your company or hiring team name below to instantly link your Recruiter account and unlock the Skill-Gap Matched Job Publisher.
             </p>
             <form
               onSubmit={async (e) => {
                 e.preventDefault()
-                const targetName = companyName.trim() || `${user.displayName || 'Skylent'} Hiring Partner`
+                const targetName = companyName.trim()
+                if (targetName.length < 2 || !companyLocation.trim()) { setMessage('Enter the actual company name and hiring location.'); return }
                 setLinkingCompany(true)
                 setMessage(null)
                 try {
                   await onboardEmployerProfile({
                     name: targetName,
-                    location: companyLocation.trim() || 'Remote / Hybrid',
+                    location: companyLocation.trim(),
                   })
                   await load()
                 } catch (err) {
@@ -328,9 +330,9 @@ export default function DashboardRecruiterPage() {
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button
                   type="submit"
-                  disabled={linkingCompany}
+                  disabled={linkingCompany || companyName.trim().length < 2 || !companyLocation.trim()}
                   className="os-btn os-btn-primary"
-                  style={{ background: '#5142b5', color: '#ffffff', borderColor: '#5142b5', fontWeight: 700, cursor: linkingCompany ? 'wait' : 'pointer' }}
+                  style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)', fontWeight: 700, cursor: linkingCompany ? 'wait' : 'pointer' }}
                 >
                   {linkingCompany ? 'Activating Company Workspace…' : '⚡ Activate Company Profile & Unlock Job Posting'}
                 </button>
@@ -345,19 +347,19 @@ export default function DashboardRecruiterPage() {
         {status === 'ready' && linked && activeNav === 'jobs' ? (
           <section id="rec-jobs" style={{ display: 'grid', gap: 16 }}>
             <div style={panelStyle}>
-              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5' }}>
+              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
                 ACTIVE JOB POSTINGS ({jobs.length})
               </span>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: '#0f172a', margin: '2px 0 12px' }}>Jobs</h2>
+              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)', margin: '2px 0 12px' }}>Jobs</h2>
               {jobs.length === 0 ? (
                 <p style={{ color: C.slate, margin: 0 }}>No jobs posted for this employer yet.</p>
               ) : (
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
                   {jobs.map((job) => (
-                    <li key={job.id} style={{ padding: 14, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                    <li key={job.id} style={{ padding: 14, borderRadius: 12, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'baseline' }}>
                         <strong style={{ color: C.ink, fontSize: 15 }}>{job.title}</strong>
-                        <span style={{ color: '#5142b5', fontSize: 12, fontWeight: 700 }}>{job.status}</span>
+                        <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 12, fontWeight: 700 }}>{job.status}</span>
                       </div>
                       <div style={{ color: C.slate, fontSize: 12, marginTop: 4 }}>
                         {job.company}{job.location ? ` · ${job.location}` : ''}{job.workMode ? ` · ${job.workMode}` : ''}{job.employmentType ? ` · ${job.employmentType}` : ''}
@@ -378,7 +380,7 @@ export default function DashboardRecruiterPage() {
                         {job.status === 'OPEN' ? (
                           <button type="button" className="os-btn os-btn-ghost" onClick={() => void setPublished(job, false)}>Close</button>
                         ) : (
-                          <button type="button" className="os-btn os-btn-primary" style={{ background: '#5142b5', color: '#ffffff', borderColor: '#5142b5' }} onClick={() => void setPublished(job, true)}>Publish</button>
+                          <button type="button" className="os-btn os-btn-primary" style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)' }} onClick={() => void setPublished(job, true)}>Publish</button>
                         )}
                         <button
                           type="button"
@@ -398,7 +400,7 @@ export default function DashboardRecruiterPage() {
             </div>
 
             <form onSubmit={(event) => void saveJob(event)} style={{ ...panelStyle, display: 'grid', gap: 10 }}>
-              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5' }}>
+              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
                 SKILL-GAP MATCHED JOB PUBLISHER
               </span>
               <h3 style={{ margin: 0, color: C.ink, fontSize: 17 }}>{editing ? 'Edit job' : 'New job'}</h3>
@@ -457,7 +459,7 @@ export default function DashboardRecruiterPage() {
                 <input type="url" inputMode="url" placeholder="https://" value={draft.applicationUrl} onChange={(event) => setDraft((current) => ({ ...current, applicationUrl: event.target.value }))} style={fieldStyle} />
               </label>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button type="submit" className="os-btn os-btn-primary" style={{ background: '#5142b5', color: '#ffffff', borderColor: '#5142b5' }} disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Create draft'}</button>
+                <button type="submit" className="os-btn os-btn-primary" style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)' }} disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Create draft'}</button>
                 {editing ? (
                   <button type="button" className="os-btn os-btn-ghost" onClick={() => { setEditing(false); setDraft(emptyDraft()) }}>Cancel edit</button>
                 ) : null}
@@ -468,7 +470,7 @@ export default function DashboardRecruiterPage() {
 
         {activeNav === 'applications' ? (
           <section id="rec-applications" style={panelStyle}>
-            <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5' }}>
+            <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
               CANDIDATE APPLICATIONS &amp; SKILL-MATCH DOSSIERS
             </span>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: C.ink, margin: '2px 0 8px' }}>Shared applications</h2>
@@ -486,7 +488,7 @@ export default function DashboardRecruiterPage() {
             {selected && applicationsStatus === 'ready' && applications.length > 0 ? (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
                 {applications.map((application) => (
-                  <li key={application.id} style={{ padding: 12, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                  <li key={application.id} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
                     <strong style={{ color: C.ink }}>{application.applicantName}</strong>
                     <div style={{ color: C.slate, fontSize: 12, marginTop: 4 }}>
                       Learner-reported status: {application.status}{application.roleTitle ? ` · ${application.roleTitle}` : ''}{application.appliedAt ? ` · ${new Date(application.appliedAt).toLocaleDateString()}` : ''}
@@ -502,7 +504,7 @@ export default function DashboardRecruiterPage() {
           <section id="rec-talent-verify" style={panelStyle}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
               <div>
-                <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5' }}>
+                <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
                   INSTANT CANDIDATE PORTFOLIO LOOKUP
                 </span>
                 <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: C.ink, margin: '2px 0 0' }}>
@@ -514,7 +516,7 @@ export default function DashboardRecruiterPage() {
               </a>
             </div>
             <p style={{ color: C.slate, fontSize: 13, lineHeight: 1.6, margin: '0 0 12px' }}>
-              Every Skylent candidate certificate ID (e.g. <code>SKL-2026-DA-...</code> or <code>SKL-2026-PGM...</code>) resolves a live Proof-of-Work Dossier across Flagship Capstone Project Studios:
+              Enter a real candidate certificate ID to check its issuer, validity and any assessment evidence actually attached to that credential.
             </p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
               <input
@@ -523,13 +525,13 @@ export default function DashboardRecruiterPage() {
                 placeholder="Enter Certificate Code (e.g. SKL-2026-DA-EXEMPLAR)"
                 style={{ ...fieldStyle, flex: '1 1 240px', width: 'auto' }}
               />
-              <Link
+              {verifyCodeInput.trim() ? <Link
                 to={`/verify/${encodeURIComponent(verifyCodeInput.trim())}`}
                 className="os-btn os-btn-primary"
-                style={{ background: '#5142b5', color: '#ffffff', borderColor: '#5142b5', textDecoration: 'none', fontWeight: 700 }}
+                style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)', textDecoration: 'none', fontWeight: 700 }}
               >
                 Inspect Candidate Dossier →
-              </Link>
+              </Link> : <button type="button" className="os-btn os-btn-primary" disabled>Enter certificate code</button>}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {[
@@ -546,13 +548,13 @@ export default function DashboardRecruiterPage() {
                     fontSize: 12,
                     padding: '4px 10px',
                     borderRadius: 999,
-                    background: '#f6f4ff',
-                    border: '1px solid #ddd6fe',
-                    color: '#5142b5',
+                    background: 'var(--sk-public-wash,#fafaf7)',
+                    border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
+                    color: 'var(--sk-public-brand,#454e32)',
                     fontWeight: 600,
                   }}
                 >
-                  ✓ {label}
+                  Example · {label}
                 </span>
               ))}
             </div>

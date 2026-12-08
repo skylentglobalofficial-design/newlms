@@ -17,4 +17,15 @@ The signed-in overview displays real API counts independently. No sample job app
 - Desktop/mobile: overview, all subnav destinations, opportunities zero results and saved view, accessible buttons and keyboard focus. No changes to approved Home/Courses/authoring.
 - Production verification requires an authorised session and successful deployment. No production rows are changed by this PR.
 
-The remaining product-level audit for SkyLab, SkyAI, other public pages and other role dashboards is separate. This PR is not a claim of complete end-to-end product validation.
+## Consolidated remaining workspace follow-through
+
+- SkyLab: local checks require an explicit run and invalidate stale results on edit/reset. SQL examples link to the real read-only runner. Illustrative case tables are labelled and do not claim a timed execution, grade or saved progress. Project, practice and assignment drafts are scoped to authenticated account identity; unowned legacy drafts are deliberately not restored.
+- SkyAI: lesson status is checked before asking, unavailable and blocked states are visible, server refusals and grounded replies are preserved, failures retain the question, and faculty requests require CSRF and actual API confirmation. Prepared examples remain separate from live lesson assistance.
+- Faculty: no pre-filled grade or feedback; selected-submission response sequencing, validation and errors. College, organisation and recruiter states are account-keyed, with explicit setup inputs, API errors and honest verification/empty states. Role pages except admin use editorial palette tokens. No permissions were expanded.
+- Public routes: university page uses the shared palette; existing hero and catalogue stay unchanged.
+
+## Limits and acceptance
+
+This is a source-level implementation and CI test expansion, not a claim that a private production account was exercised. The local environment cannot clone the private repository or run the actual browser. CI must validate the exact consolidated head. The browser workflow uses synthetic public fixture data, not private learners. The existing release gate runs PostgreSQL integration tests. Authenticated production smoke tests remain necessary before final acceptance. No production content, job records, enrolments, provider settings, or private user data have been written.
+
+No new subject-specific lab engine, real Finance/Marketing question bank, organisation batch administration, or AI provider credentials were invented. Those require actual authored content or infrastructure and are shown only when supported.
