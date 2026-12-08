@@ -92,22 +92,19 @@ export function ApprovedHero(){
               : <Action to={hero.secondaryAction.href} outline>{hero.secondaryAction.label}</Action>)}
           </div>
         </div>
-        <div className="se-company-logos" role="group" aria-label={companyLogos.label || "Company logos"} data-clear-launcher>
-          <p className="se-company-label">{companyLogos.label}{!companyLogos.entries.length && <span>{companyLogos.emptyLabel}</span>}</p>
-          {companyLogos.entries.length ? <div className="se-company-published">{companyLogos.entries.map(logo => {
+        {companyLogos.entries.length > 0 && <div className="se-company-logos" role="group" aria-label={companyLogos.label || "Company logos"} data-clear-launcher>
+          <p className="se-company-label">{companyLogos.label}</p>
+          <div className="se-company-published">{companyLogos.entries.map(logo => {
             const href = logo.href ? resolveLink(logo.href) : null
             return href ? <Link key={logo.id} to={href}><img src={logo.src} alt={logo.name} loading="lazy" draggable={false}/></Link>
               : <img key={logo.id} src={logo.src} alt={logo.name} loading="lazy" draggable={false}/>
-          })}</div> : <div className="se-company-placeholders" aria-hidden="true">
-            <span className="se-logo-placeholder"/><span className="se-logo-placeholder"/>
-            <span className="se-logo-placeholder"/><span className="se-logo-placeholder"/>
-          </div>}
-        </div>
+          })}</div>
+        </div>}
       </div>
       <figure className={"se-hero-photo" + (hero.imageTreatment === "photo" ? " se-hero-photo--photo" : "")}>
         <div className="se-portrait-stage">
           <div className="se-portrait-art">
-            <img src={hero.image.src} width="1024" height="1536"
+            <img src={hero.image.src} width={hero.image.src === "/images/skylent-learner-stock.jpg" ? 4000 : 1024} height={hero.image.src === "/images/skylent-learner-stock.jpg" ? 6000 : 1536}
               alt={hero.image.alt} draggable={false} fetchPriority="high" decoding="async"
               style={hero.imageTreatment === "photo" ? { objectPosition: `50% ${hero.imagePosition}%` } : undefined} />
           </div>

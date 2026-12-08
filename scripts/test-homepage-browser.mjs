@@ -205,7 +205,7 @@ async function checkArrows(page, selector, controls, expectedNoOverflow = false)
 async function scenario(viewport, name, fixture, callback, gate) {
   const item = { name: `${viewport.width}x${viewport.height}-${name}`, viewport, checks: [], apiRequests: [], unexpectedApiRequests: [], blockedExternalResources: [], pageErrors: [] }
   result.cases.push(item)
-  const context = await browser.newContext({ viewport, locale: "en-IN", timezoneId: "Asia/Kolkata", reducedMotion: "reduce", serviceWorkers: "block" })
+  const context = await browser.newContext({ viewport, locale: "en-IN", timezoneId: "Asia/Kolkata", reducedMotion: "no-preference", serviceWorkers: "block" })
   const page = await context.newPage()
   page.setDefaultTimeout(7000)
   page.setDefaultNavigationTimeout(15000)
@@ -320,6 +320,15 @@ async function runViewport(viewport) {
       assert(layout, "Default photo treatment must render")
       assert.equal(layout.rects.length, fixture.site.data.content.hero.featureCards.length)
       assert(layout.rects.every(rect => rect.top >= layout.photoBottom - 1), "Feature links must not cover the portrait")
+      assert.equal(await page.locator("#hero .se-company-logos").count(), fixture.site.data.content.companyLogos.entries.length > 0 ? 1 : 0, "Empty company logos must not appear as skeletons")
+      const photo = await page.locator("#hero .se-portrait-art img").evaluate(el => ({ src: el.getAttribute("src"), naturalWidth: el.naturalWidth, naturalHeight: el.naturalHeight, transform: getComputedStyle(el).transform, objectPosition: getComputedStyle(el).objectPosition }))
+      assert.equal(photo.src, fixture.site.data.content.hero.image.src, "Retain the authored original photo")
+      assert(photo.naturalWidth > 0 && photo.naturalHeight > 0, "Original photo loads")
+      assert.equal(photo.transform, "none", "Do not flip or transform the learner photo")
+      assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus")
+      const marks = await page.locator(".skn__mark img, .skf__mark img").evaluateAll(elements => elements.map(el => ({ src:el.getAttribute("src"), filter:getComputedStyle(el).filter })))
+      assert.equal(marks.length,2)
+      assert(marks.every(mark => mark.src === "/skylent-ribbon-mark.png" && mark.filter !== "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")
       if (viewport.width >= 961) {
         assert(layout.heroBottom <= viewport.height - 35, "The compact hero should leave a visible continuation below")
         if (layout.courseHeadingTop !== null) assert(layout.courseHeadingTop < viewport.height, "Published courses should start to enter the first desktop screen")
@@ -327,6 +336,33 @@ async function runViewport(viewport) {
       return layout
     })
     await screenshot("hero")
+    await step("Visual comfort is default even without OS reduced motion", async () => {
+      const sample = await page.evaluate(() => {
+        const root = document.querySelector(".skylent-public-canvas")
+        const hero = document.querySelector("#hero")
+        const headline = hero?.querySelector("h1")
+        if (!root || !hero || !headline) throw new Error("Missing public comfort surfaces")
+        const visible = [...root.querySelectorAll("*")].filter(el => {
+          const box = el.getBoundingClientRect()
+          return box.height > 0 && box.width > 0 && box.top < innerHeight && box.bottom > 0 && getComputedStyle(el).visibility === "visible"
+        })
+        return { animated: visible.filter(el => getComputedStyle(el).animationName !== "none").map(el => String(el.className)), scroll: getComputedStyle(document.documentElement).scrollBehavior, background: getComputedStyle(hero).backgroundColor, headlineOpacity: getComputedStyle(headline).opacity, headlineWeight: getComputedStyle(headline).fontWeight, headlineColor: getComputedStyle(headline).color, leadColor: getComputedStyle(hero.querySelector(".se-hero-message > p")).color, markerColor: getComputedStyle(headline.querySelector("span")).color }
+      })
+      assert.equal(sample.scroll, "auto")
+      assert.deepEqual(sample.animated, [], "No visible decorative CSS animation by default")
+      assert.equal(sample.headlineOpacity, "1")
+      assert.equal(sample.background, "rgb(243, 238, 228)", "Hero uses stable warm cream")
+      assert.equal(sample.headlineWeight, "650", "Legacy bold headline styles must not override comfort typography")
+      const luminance = rgb => {
+        const channels = rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(v => Number(v) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+        return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2]
+      }
+      const contrast = (a,b) => (Math.max(luminance(a),luminance(b)) + .05) / (Math.min(luminance(a),luminance(b)) + .05)
+      assert(contrast(sample.headlineColor,sample.background) >= 4.5, "Headline stays readable on cream")
+      assert(contrast(sample.leadColor,sample.background) >= 4.5, "Body text retains readable contrast")
+      assert(contrast(sample.markerColor,"rgb(220, 227, 187)") >= 4.5, "Brand text stays readable on the muted marker")
+      return sample
+    })
     await page.screenshot({ path: resolve(out, `${item.name}-full-page.png`), fullPage: true, animations: "disabled" })
     await step("Overview hero link opens, closes, reopens, and follows browser Back", async () => {
       const overview = page.locator("#platform-overview")
@@ -449,7 +485,7 @@ async function runViewport(viewport) {
         const icon = document.querySelector("#skyai .sai-demo__tabs button .sai-demo__icon")
         return { marker: marker ? getComputedStyle(marker).backgroundImage : null, icon: icon ? getComputedStyle(icon).color : null }
       })
-      assert(accents.marker?.includes("rgb(225, 232, 167)"), "The hero marker must use the approved book highlighter")
+      assert(accents.marker?.includes("rgb(220, 227, 187)"), "The hero marker must use the subdued olive book highlighter")
       assert.equal(accents.icon, "rgb(76, 50, 107)", "Purple remains a secondary SkyAI accent")
       return { ...treatment, accents }
     })

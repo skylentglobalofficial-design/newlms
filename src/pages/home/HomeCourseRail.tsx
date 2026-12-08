@@ -62,7 +62,7 @@ export default function HomeCourseRail({ rows, loading, confirmed, onRetry }: { 
     const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 20
     const step = card ? card.getBoundingClientRect().width + gap : element.clientWidth
     const cards = Math.max(1, Math.floor((element.clientWidth + gap) / step))
-    element.scrollBy({ left: direction * cards * step, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+    element.scrollBy({ left: direction * cards * step, behavior: "auto" })
   }
 
   if (!copy.visible) return null
