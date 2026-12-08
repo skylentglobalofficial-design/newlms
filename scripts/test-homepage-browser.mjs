@@ -338,7 +338,24 @@ async function runViewport(viewport) {
         assert(spacing.gap >= 0 && spacing.gap <= 40,"Eliminate the empty middle column")
         assert(spacing.width >= spacing.heroWidth*.40,"Photo must occupy its editorial column")
       }
-      assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus")
+      if (photo.src === "/images/skylent-learner-stock.jpg") {
+        assert.equal(photo.objectPosition, viewport.width <= 700 ? "50% 46%" : "50% 40%", "The known portrait uses a safe responsive focus rather than its old lower-body crop")
+        // The licensed source contains the complete head approximately within normalized
+        // x=[.41,.75], y=[.25,.51]. Use a slightly larger protective rectangle.
+        const framing = await page.locator("#hero .se-portrait-art img").evaluate(img => {
+          const style = getComputedStyle(img)
+          const width = img.clientWidth, height = img.clientHeight
+          const scale = Math.max(width/img.naturalWidth,height/img.naturalHeight)
+          const renderedWidth=img.naturalWidth*scale,renderedHeight=img.naturalHeight*scale
+          const [px,py]=style.objectPosition.split(" ").map(v=>parseFloat(v)/100)
+          return { fit:style.objectFit,left:(renderedWidth-width)*px/renderedWidth,top:(renderedHeight-height)*py/renderedHeight,right:((renderedWidth-width)*px+width)/renderedWidth,bottom:((renderedHeight-height)*py+height)/renderedHeight }
+        })
+        assert.equal(framing.fit,"cover")
+        assert(framing.top <= .23 && framing.bottom >= .54 && framing.left <= .39 && framing.right >= .77, "The entire stock learner head and breathing room must remain inside the visible crop: "+JSON.stringify(framing))
+        layout.sourceCrop=framing
+      } else {
+        assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus for custom photos")
+      }
       const marks = await page.locator(".skn__mark img, .skf__mark img").evaluateAll(elements => elements.map(el => ({ src:el.getAttribute("src"), filter:getComputedStyle(el).filter })))
       assert.equal(marks.length,2)
       assert(marks.every(mark => mark.src === "/skylent-ribbon-mark.png" && mark.filter !== "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")

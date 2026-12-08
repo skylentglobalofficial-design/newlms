@@ -47,6 +47,7 @@ export function ApprovedHero(){
   const availability = useHomepageSectionAvailability()
   const resolveLink = useHomepageLinkResolver()
   const { hero, companyLogos } = content
+  const isDefaultLearnerPhoto = hero.imageTreatment === "photo" && hero.image.src === "/images/skylent-learner-stock.jpg"
   const featureCards = resolveHomepageLinks(hero.featureCards, content, availability, location.search)
   const overviewSteps = resolveHomepageLinks(content.platformOverview.steps, content, availability, location.search)
   const secondaryHref = hero.secondaryAction ? resolveLink(hero.secondaryAction.href) : null
@@ -107,9 +108,9 @@ export function ApprovedHero(){
         <div className="se-portrait-stage">
           <div className="se-portrait-editorial-panel">
           <div className="se-portrait-art">
-            <img data-inward-stock={hero.imageTreatment === "photo" && hero.image.src === "/images/skylent-learner-stock.jpg" ? "" : undefined} src={hero.image.src} width={hero.image.src === "/images/skylent-learner-stock.jpg" ? 4000 : 1024} height={hero.image.src === "/images/skylent-learner-stock.jpg" ? 6000 : 1536}
+            <img data-inward-stock={isDefaultLearnerPhoto ? "" : undefined} src={hero.image.src} width={hero.image.src === "/images/skylent-learner-stock.jpg" ? 4000 : 1024} height={hero.image.src === "/images/skylent-learner-stock.jpg" ? 6000 : 1536}
               alt={hero.image.alt} draggable={false} onDragStart={event => event.preventDefault()} fetchPriority="high" decoding="async"
-              style={hero.imageTreatment === "photo" ? { objectPosition: `50% ${hero.imagePosition}%` } : undefined} />
+              style={hero.imageTreatment === "photo" ? { objectPosition: isDefaultLearnerPhoto ? "50% var(--se-stock-focus, 40%)" : `50% ${hero.imagePosition}%` } : undefined} />
           </div>
           </div>
           <svg className="se-portrait-rays" viewBox="0 0 50 42" aria-hidden="true">

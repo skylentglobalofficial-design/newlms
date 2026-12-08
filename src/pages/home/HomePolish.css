@@ -151,7 +151,7 @@ body:has(#platform-overview[open]){overflow:hidden}
 /* A compact, product-led editorial spread. Use the existing full photograph as
    the visual anchor, without a separate backing shape or fabricated product UI. */
 #hero .se-portrait-editorial-panel { display:contents; }
-#hero .se-hero-kicker {
+#hero.se-hero .se-hero-message>.se-hero-kicker {
   color:var(--sk-public-brand);
   font-size:12px;
   font-weight:650;
@@ -182,7 +182,7 @@ body:has(#platform-overview[open]){overflow:hidden}
 #hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art {
   width:100%;aspect-ratio:1.28;border-radius:12px;box-shadow:none;
 }
-#hero .se-hero-photo--photo .se-portrait-art img[data-inward-stock] { transform:scaleX(-1); }
+#hero .se-hero-photo--photo .se-portrait-art img[data-inward-stock] { --se-stock-focus:40%;transform:scaleX(-1); }
 #hero .se-portrait-art img { -webkit-user-drag:none;user-select:none;-webkit-user-select:none; }
 #hero .se-hero-photo--photo .se-portrait-stage { gap:8px 16px; }
 #hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card {
@@ -201,7 +201,7 @@ body:has(#platform-overview[open]){overflow:hidden}
     width:100%;max-width:none;justify-self:stretch;
   }
   #hero.se-hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art {
-    aspect-ratio:auto;height:clamp(230px,calc(var(--se-hero-room) * .51),435px);
+    aspect-ratio:auto;height:clamp(270px,calc(var(--se-hero-room) * .61),490px);
   }
   #hero.se-hero .se-hero-copy h1 {
     font-size:clamp(2.4rem,min(4.1vw,calc(var(--se-hero-viewport) * .075)),3.75rem);
@@ -215,8 +215,10 @@ body:has(#platform-overview[open]){overflow:hidden}
 }
 @media(max-width:700px) {
   #hero .se-hero-path { margin-top:18px; }
-  #hero .se-hero-path-links { grid-template-columns:1fr;gap:0; }
-  #hero .se-hero-path-links a { border-bottom:1px solid var(--sk-public-line); }
+  #hero .se-hero-path-links { grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }
+  #hero .se-hero-path-links a { flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;font-size:13px;line-height:1.35;padding:4px 0; }
+  #hero .se-hero-path-links a>svg:last-child { display:none; }
   #hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art { aspect-ratio:1.12; }
+  #hero .se-hero-photo--photo .se-portrait-art img[data-inward-stock] { --se-stock-focus:46%; }
   #hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card { font-size:.8rem; }
 }
