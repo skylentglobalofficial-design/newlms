@@ -1,5 +1,14 @@
 /* Shared route-scoped editorial workspace. No selector below targets admin routes. */
 html[data-skylent-editorial] {
+  --site-paper:var(--sk-public-paper-hsl);
+  --skylent-surface-paper:var(--sk-public-paper);
+  --skylent-surface-cream:var(--sk-public-paper);
+  --skylent-surface-elevated:var(--sk-public-paper);
+  --skylent-color-paper:var(--sk-public-paper);
+  --skylent-color-cream:var(--sk-public-paper);
+  --skylent-color-canvas:var(--sk-public-paper);
+  --skylent-color-elevated:var(--sk-public-paper);
+  --skylent-color-soft-surface:var(--sk-public-paper);
   --skylent-surface-cream-warm:var(--sk-public-wash);
   --skylent-surface-soft:var(--sk-public-wash);
   --skylent-surface-sand:var(--sk-public-tint);

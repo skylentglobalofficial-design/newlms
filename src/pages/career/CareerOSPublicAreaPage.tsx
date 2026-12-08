@@ -114,14 +114,14 @@ export default function CareerOSPublicAreaPage() {
                 marginBottom: 24,
                 padding: "22px 24px",
                 borderRadius: 14,
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--sk-public-line)",
                 background: "#ffffff",
               }}
             >
-              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#5142B5", marginBottom: 10 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--sk-public-brand)", marginBottom: 10 }}>
                 {preview.kicker} · What You Build Inside {area.label}
               </div>
-              <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 10, color: "#334155", fontSize: 14.5, lineHeight: 1.55 }}>
+              <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 10, color: "var(--sk-public-ink)", fontSize: 14.5, lineHeight: 1.55 }}>
                 {preview.bullets.map((bullet) => (
                   <li key={bullet}>{bullet}</li>
                 ))}

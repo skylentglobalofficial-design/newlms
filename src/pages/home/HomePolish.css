@@ -28,8 +28,9 @@
 #hero .se-logo-placeholder{height:20px}
 #hero .se-logo-placeholder::before{flex-basis:18px;height:18px}
 #hero .se-logo-placeholder::after{height:7px}
-/* Full photographs are not cutouts: retain the source and authored vertical focus.
-   Put real feature links below the photograph instead of covering the learner's face. */
+/* Editorial portrait composition: real photo on a restrained architectural panel.
+   Only the known, text-free stock asset is reflected toward the copy. Uploaded
+   photos keep their authored orientation and vertical focus. */
 #hero .se-hero-photo--photo .se-portrait-stage{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -146,3 +147,65 @@ body:has(#platform-overview[open]){overflow:hidden}
   .home-stories__card{flex-basis:88%;padding:23px}.home-stories__track{margin-right:-20px;padding-right:20px}
 }
 @media(prefers-reduced-motion:reduce){.home-stories__track{scroll-behavior:auto}}
+
+/* The real learner belongs inside an architectural study scene.
+   One quiet olive arch, with an inset photographic window. No generated background,
+   artificial subject cutout, motion, overlaid marketing statistics or face retouch. */
+#hero .se-portrait-editorial-panel { display:contents; }
+#hero .se-hero-photo--photo .se-portrait-editorial-panel {
+  display:grid;
+  grid-column:1/-1;
+  position:relative;
+  isolation:isolate;
+  min-width:0;
+  padding:20px 20px 0 40px;
+}
+#hero .se-hero-photo--photo .se-portrait-editorial-panel::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--sk-public-hero-arch,#c3c9b1);
+  border-radius:85% 4px 4px 4px / 62% 4px 4px 4px;
+  z-index:-1;
+  pointer-events:none;
+}
+#hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art {
+  width:100%;
+  border-radius:45% 4px 0 4px / 34% 4px 0 4px;
+  box-shadow:none;
+  aspect-ratio:.92;
+}
+#hero .se-hero-photo--photo .se-portrait-art img[data-inward-stock] {
+  transform:scaleX(-1);
+}
+#hero .se-portrait-art img {
+  -webkit-user-drag:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#hero .se-hero-photo--photo .se-portrait-stage {
+  gap:12px 16px;
+}
+#hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card {
+  background:transparent !important;
+  border:0;
+  border-top:1px solid var(--sk-public-strong-line);
+  border-radius:0;
+  padding:10px 0;
+  min-height:44px;
+  font-weight:600;
+}
+#hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card:hover {
+  color:var(--sk-public-brand);
+  background:var(--sk-public-tint) !important;
+}
+@media(min-width:961px) {
+  #hero.se-hero .se-hero-photo {
+    width:min(100%,500px,max(270px,calc(var(--se-hero-room) * .72)));
+    max-width:500px;
+  }
+}
+@media(max-width:700px) {
+  #hero .se-hero-photo--photo .se-portrait-editorial-panel { padding:15px 14px 0 28px; }
+  #hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card { font-size:.8rem; }
+}

@@ -19,7 +19,7 @@ body {
    warm strip shows on short pages or during overscroll. */
 html:has(.skylent-public-canvas),
 body:has(.skylent-public-canvas) {
-  background-color: #ffffff;
+  background-color: #f7f3ea;
   color-scheme: light;
 }
 
@@ -32,7 +32,7 @@ body:has(.skylent-public-canvas) {
    --------------------------------------------------------------------- */
 .skylent-public-canvas {
   /* Light-first violet tokens, redeclared here so the public shell matches src/skylent-site.css. */
-  --site-paper: 0 0% 100%;
+  --site-paper: var(--sk-public-paper-hsl);
   --site-white: 0 0% 100%;
   --site-soft: var(--sk-public-wash-hsl,252 40% 97.5%);
   --site-raised: var(--sk-public-tint-hsl,252 28% 93%);
@@ -48,17 +48,17 @@ body:has(.skylent-public-canvas) {
   --site-orange: var(--sk-public-brand-hsl,252 42% 48%);
   --site-warm: var(--sk-public-brand-hsl,252 42% 48%);
   --site-muted: var(--sk-public-muted-hsl,227 16% 41%);
-  --site-dim: 220 9% 46%;
+  --site-dim: var(--sk-public-muted-hsl);
   --site-proof: var(--sk-public-wash-hsl,252 40% 97.5%);
   --site-proof-2: var(--sk-public-subtle-hsl,252 38% 95%);
   --site-proof-line: var(--sk-public-line-hsl,252 30% 90%);
 
-  --skylent-surface-paper: #ffffff;
-  --skylent-surface-cream: #ffffff;
+  --skylent-surface-paper: var(--sk-public-paper);
+  --skylent-surface-cream: var(--sk-public-paper);
   --skylent-surface-cream-warm: var(--sk-public-wash,#f7f6fc);
   --skylent-surface-soft: var(--sk-public-wash,#f7f6fc);
   --skylent-surface-sand: var(--sk-public-tint,#eae6ff);
-  --skylent-surface-elevated: #ffffff;
+  --skylent-surface-elevated: var(--sk-public-paper);
   --skylent-surface-inverse: var(--sk-public-ink,#10263d);
 
   --skylent-color-paper: var(--skylent-surface-paper);

@@ -34,7 +34,7 @@
 .vfy-diploma {
   padding: 6px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #43349F 0%, #0f172a 60%, #312e81 100%);
+  background: var(--sk-public-innovation,#4c326b);
   box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.35);
   color: #f8fafc;
 }
@@ -42,7 +42,7 @@
   padding: 22px 24px;
   border-radius: 12px;
   border: 1px solid rgba(196, 184, 255, 0.38);
-  background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.16), transparent 60%);
+  background: transparent;
 }
 .vfy-diploma__top {
   display: flex;
@@ -58,12 +58,12 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: #c4b8ff;
+  color: var(--sk-public-innovation-on-dark,#ded0ef);
 }
 .vfy-diploma__sub {
   display: block;
   font-size: 11.5px;
-  color: #cbd5e1;
+  color: #e5dfeb;
   margin-top: 2px;
 }
 .vfy-diploma__seal {
@@ -86,7 +86,7 @@
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #94a3b8;
+  color: #e5dfeb;
 }
 .vfy-diploma__name {
   margin: 4px 0 8px;
@@ -100,14 +100,14 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: #cbd5e1;
+  color: #e5dfeb;
 }
 .vfy-diploma__course {
   margin: 6px 0 0;
   font-family: var(--sk-font-heading);
   font-size: 1.15rem;
   font-weight: 700;
-  color: #c4b8ff;
+  color: var(--sk-public-innovation-on-dark,#ded0ef);
 }
 .vfy-diploma__evidence {
   margin: 12px 0 0;
@@ -131,7 +131,7 @@
   font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #94a3b8;
+  color: #e5dfeb;
 }
 .vfy-diploma__meta-v {
   display: block;

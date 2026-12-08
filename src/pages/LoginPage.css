@@ -4,8 +4,8 @@
   display: grid;
   grid-template-rows: auto 1fr;
   min-height: 100vh;
-  background: linear-gradient(180deg, var(--sk-public-wash,#f8fafc) 0%, var(--sk-public-wash,#f1f5f9) 100%);
-  color: var(--skylent-color-ink, var(--sk-public-ink,#0f172a));
+  background: var(--sk-public-wash,#f7f3ea);
+  color: var(--sk-public-ink,#343b30);
 }
 
 .entry-top {
@@ -57,8 +57,8 @@ html[data-native-app="true"] .entry-top {
 
 .entry-frame {
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid var(--sk-public-line,#e2e8f0);
+  background: var(--sk-public-paper,#faf7f0);
+  border: 1px solid var(--sk-public-line,#e0e3d8);
   border-top: 4px solid var(--sk-public-brand,#5142b5);
   border-radius: 16px;
   box-shadow: 0 20px 50px -18px rgba(15, 23, 42, 0.12);

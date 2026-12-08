@@ -103,10 +103,12 @@ export function ApprovedHero(){
       </div>
       <figure className={"se-hero-photo" + (hero.imageTreatment === "photo" ? " se-hero-photo--photo" : "")}>
         <div className="se-portrait-stage">
+          <div className="se-portrait-editorial-panel">
           <div className="se-portrait-art">
-            <img src={hero.image.src} width={hero.image.src === "/images/skylent-learner-stock.jpg" ? 4000 : 1024} height={hero.image.src === "/images/skylent-learner-stock.jpg" ? 6000 : 1536}
-              alt={hero.image.alt} draggable={false} fetchPriority="high" decoding="async"
+            <img data-inward-stock={hero.imageTreatment === "photo" && hero.image.src === "/images/skylent-learner-stock.jpg" ? "" : undefined} src={hero.image.src} width={hero.image.src === "/images/skylent-learner-stock.jpg" ? 4000 : 1024} height={hero.image.src === "/images/skylent-learner-stock.jpg" ? 6000 : 1536}
+              alt={hero.image.alt} draggable={false} onDragStart={event => event.preventDefault()} fetchPriority="high" decoding="async"
               style={hero.imageTreatment === "photo" ? { objectPosition: `50% ${hero.imagePosition}%` } : undefined} />
+          </div>
           </div>
           <svg className="se-portrait-rays" viewBox="0 0 50 42" aria-hidden="true">
             <path d="m4 34 13 1 M12 15l12 8 M32 4l5 13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />

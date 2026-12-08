@@ -99,7 +99,7 @@ export default function ResetPasswordPage() {
       <main className="entry-main">
         <div className="entry-col">
           <div style={{ textAlign: "center", marginBottom: 18 }}>
-            <Link className="entry-mark" to="/" style={{ margin: 0 }}>Skylent</Link>
+            <Link className="entry-mark entry-brand-lockup" to="/" aria-label="Skylent home" style={{ margin: 0 }}><img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={32} height={32} /><span>Skylent</span></Link>
           </div>
 
           <div className="entry-frame">
@@ -113,8 +113,8 @@ export default function ResetPasswordPage() {
                     width: 48,
                     height: 48,
                     borderRadius: 12,
-                    background: "#f5f3ff",
-                    color: "#5142b5",
+                    background: "var(--sk-public-tint)",
+                    color: "var(--sk-public-brand)",
                     fontSize: 22,
                     marginBottom: 12,
                   }}
@@ -150,17 +150,17 @@ export default function ResetPasswordPage() {
                     ✓ {requestNote}
                   </p>
                   {mailConfigured === false ? (
-                    <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "#64748b" }}>
+                    <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "var(--sk-public-muted)" }}>
                       Note: Email provider is not configured on this server yet.{" "}
                       <Link to="/contact">Contact support</Link>if you need help.
                     </p>
                   ) : (
-                    <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "#475569" }}>
+                    <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "var(--sk-public-muted)" }}>
                       Please check your inbox (and spam folder) for the reset link.
                     </p>
                   )}
                   <p className="entry-alt" style={{ marginTop: 12 }}>
-                    <Link to="/login" style={{ color: "#5142b5", fontWeight: 700 }}>← Return to Sign In</Link>
+                    <Link to="/login" style={{ color: "var(--sk-public-brand)", fontWeight: 700 }}>← Return to Sign In</Link>
                   </p>
                 </div>
               ) : null}
@@ -184,7 +184,7 @@ export default function ResetPasswordPage() {
                   </button>
                   <p className="entry-alt">
                     Remember your password?{" "}
-                    <Link to="/login" style={{ color: "#5142b5", fontWeight: 700 }}>
+                    <Link to="/login" style={{ color: "var(--sk-public-brand)", fontWeight: 700 }}>
                       Sign In
                     </Link>
                   </p>
@@ -197,7 +197,7 @@ export default function ResetPasswordPage() {
 
               {hasToken && tokenState === "invalid" ? (
                 <p className="entry-alt" style={{ textAlign: "center" }}>
-                  <Link to="/reset-password" style={{ color: "#5142b5", fontWeight: 700 }}>Request a new link</Link>
+                  <Link to="/reset-password" style={{ color: "var(--sk-public-brand)", fontWeight: 700 }}>Request a new link</Link>
                 </p>
               ) : null}
 

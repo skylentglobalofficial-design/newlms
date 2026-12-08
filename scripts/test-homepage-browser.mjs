@@ -248,6 +248,7 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (url.pathname === "/api/v1/degrees") { if (gate) await gate.promise; return respond(fixture.degrees) }
     if (url.pathname === "/api/v1/health/app-config") return respond(fixture.appConfig)
     if (url.pathname === "/api/v1/auth/me") return respond({ error: "Synthetic anonymous visitor" }, 401)
+    if (url.pathname === "/api/v1/payments/catalog-config") return respond({ data: { publicCoupons: [] } })
     if (["/api/v1/auth/google/status", "/api/v1/reva/status"].includes(url.pathname)) return respond({ data: { available: false } })
     item.unexpectedApiRequests.push({ path: url.pathname, method: request.method() })
     return respond({ error: "No synthetic fixture exists for this API request" }, 404)
@@ -324,7 +325,12 @@ async function runViewport(viewport) {
       const photo = await page.locator("#hero .se-portrait-art img").evaluate(el => ({ src: el.getAttribute("src"), naturalWidth: el.naturalWidth, naturalHeight: el.naturalHeight, transform: getComputedStyle(el).transform, objectPosition: getComputedStyle(el).objectPosition }))
       assert.equal(photo.src, fixture.site.data.content.hero.image.src, "Retain the authored original photo")
       assert(photo.naturalWidth > 0 && photo.naturalHeight > 0, "Original photo loads")
-      assert.equal(photo.transform, "none", "Do not flip or transform the learner photo")
+      assert.equal(photo.transform, photo.src === "/images/skylent-learner-stock.jpg" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none", "Only the original stock photo may be reflected toward the headline")
+      const editorialPanel = await page.locator("#hero .se-portrait-editorial-panel").evaluate(el => ({ display: getComputedStyle(el).display, backing: getComputedStyle(el,"::before").backgroundColor, arch: getComputedStyle(el,"::before").borderTopLeftRadius, inset: parseFloat(getComputedStyle(el).paddingLeft) }))
+      assert.equal(editorialPanel.display,"grid","Real photo has its own editorial architectural panel")
+      assert.equal(editorialPanel.backing,"rgb(195, 201, 177)","Use the approved muted olive architectural backing")
+      assert.equal(editorialPanel.arch,"85% 62%","Backdrop must read as a curved architectural arch, not a rectangular card")
+      assert(editorialPanel.inset >= 28,"Leave visible arch alongside the genuine photograph")
       assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus")
       const marks = await page.locator(".skn__mark img, .skf__mark img").evaluateAll(elements => elements.map(el => ({ src:el.getAttribute("src"), filter:getComputedStyle(el).filter })))
       assert.equal(marks.length,2)
@@ -360,6 +366,8 @@ async function runViewport(viewport) {
       const contrast = (a,b) => (Math.max(luminance(a),luminance(b)) + .05) / (Math.min(luminance(a),luminance(b)) + .05)
       assert(contrast(sample.headlineColor,sample.background) >= 4.5, "Headline stays readable on cream")
       assert(contrast(sample.leadColor,sample.background) >= 4.5, "Body text retains readable contrast")
+      assert.equal(sample.markerColor,"rgb(76, 50, 107)","Use Imperial Purple selectively on the Skylent headline accent")
+      assert(contrast(sample.markerColor,sample.background) >= 4.5, "Purple remains readable on cream")
       assert(contrast(sample.markerColor,"rgb(220, 227, 187)") >= 4.5, "Brand text stays readable on the muted marker")
       return sample
     })
@@ -438,6 +446,7 @@ async function runViewport(viewport) {
         })
       })
       assert(check.every(image => image.exists && image.prevented), "The document guard must cancel image dragstart")
+      assert.equal(check[0].draggable,"false","The actual hero image must remain natively non-draggable")
       return { method: "Cancelable native DragEvent through the production document guard", images: check }
     })
     await step("Lab prepared output and literal starter files", async () => {
@@ -711,6 +720,24 @@ async function remainingPublicRoutes(viewport) {
         await screenshot(route.slice(1).replace(/[^a-z0-9-]/g, "-") || "home")
       })
     }
+    for (const route of ["/login", "/signup", "/reset-password"]) {
+      await step("Account entry shares the approved brand: " + route, async () => {
+        await page.goto(origin + route, { waitUntil: "domcontentloaded" })
+        await page.locator(".entry h1").waitFor({ state: "visible" })
+        const brand = await page.locator(".entry").evaluate(el => ({ background: getComputedStyle(el).backgroundColor, image: el.querySelector(".entry-mark img")?.getAttribute("src"), frame: getComputedStyle(el.querySelector(".entry-frame")).backgroundColor }))
+        assert.equal(brand.background,"rgb(247, 243, 234)")
+        assert.equal(brand.frame,"rgb(250, 247, 240)")
+        assert.equal(brand.image,"/skylent-ribbon-mark.png")
+        await screenshot(route.slice(1))
+      })
+    }
+    await step("Checkout empty state retains the shared canvas", async () => {
+      await page.goto(origin + "/checkout", { waitUntil: "domcontentloaded" })
+      await page.locator(".checkout-brand-status h1").waitFor({ state: "visible" })
+      const wash = await page.locator(".checkout-brand-status").evaluate(el => getComputedStyle(el).getPropertyValue("--sk-public-wash").trim())
+      assert.equal(wash,"#f7f3ea")
+      await screenshot("checkout-empty")
+    })
     await step("Local checker is explicit and invalidates stale results", async () => {
       await page.goto(origin + "/labs", { waitUntil: "domcontentloaded" })
       const checker = page.locator(".track-interactive-sandbox").first()
