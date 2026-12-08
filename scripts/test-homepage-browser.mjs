@@ -334,12 +334,14 @@ async function runViewport(viewport) {
       assert.equal(paths.length,Math.min(3,fixture.site.data.content.platformOverview.steps.length),"Expose real learning experience routes")
       assert(paths.every(path => path.href && path.text),"Every learning path has a real link and label")
       if(viewport.width >= 961) {
-        const spacing=await page.evaluate(() => { const copy=document.querySelector(".se-hero-copy").getBoundingClientRect(); const photo=document.querySelector(".se-portrait-art").getBoundingClientRect(); return { gap:photo.left-copy.right, width:photo.width, heroWidth:document.querySelector(".se-hero-grid").getBoundingClientRect().width } })
+        const spacing=await page.evaluate(() => { const copy=document.querySelector(".se-hero-copy").getBoundingClientRect(); const stage=document.querySelector(".se-portrait-stage").getBoundingClientRect(); const photo=document.querySelector(".se-portrait-art").getBoundingClientRect(); const path=document.querySelector(".se-hero-path").getBoundingClientRect(); return { gap:stage.left-copy.right, stageWidth:stage.width, photoWidth:photo.width, heroWidth:document.querySelector(".se-hero-grid").getBoundingClientRect().width, pathLeft:path.left, photoRight:photo.right } })
         assert(spacing.gap >= 0 && spacing.gap <= 40,"Eliminate the empty middle column")
-        assert(spacing.width >= spacing.heroWidth*.40,"Photo must occupy its editorial column")
+        assert(spacing.stageWidth >= spacing.heroWidth*.52,"Combined real portrait and product index form the main visual")
+        assert(spacing.photoWidth >= spacing.stageWidth*.48 && spacing.photoWidth <= spacing.stageWidth*.64,"Keep the real image in its portrait aspect, not an oversized close-up")
+        assert(spacing.pathLeft >= spacing.photoRight-1,"Published learning links stay beside, never over the face")
       }
       if (photo.src === "/images/skylent-learner-stock.jpg") {
-        assert.equal(photo.objectPosition, viewport.width <= 700 ? "50% 46%" : "50% 40%", "The known portrait uses a safe responsive focus rather than its old lower-body crop")
+        assert.equal(photo.objectPosition, "50% 58%", "The known portrait uses a contextual safe focus")
         // The licensed source contains the complete head approximately within normalized
         // x=[.41,.75], y=[.25,.51]. Use a slightly larger protective rectangle.
         const framing = await page.locator("#hero .se-portrait-art img").evaluate(img => {
@@ -351,7 +353,7 @@ async function runViewport(viewport) {
           return { fit:style.objectFit,left:(renderedWidth-width)*px/renderedWidth,top:(renderedHeight-height)*py/renderedHeight,right:((renderedWidth-width)*px+width)/renderedWidth,bottom:((renderedHeight-height)*py+height)/renderedHeight }
         })
         assert.equal(framing.fit,"cover")
-        assert(framing.top <= .23 && framing.bottom >= .54 && framing.left <= .39 && framing.right >= .77, "The entire stock learner head and breathing room must remain inside the visible crop: "+JSON.stringify(framing))
+        assert(framing.top <= .23 && framing.bottom >= .86 && framing.left <= .39 && framing.right >= .77, "The full head and lower learning context must remain inside the visible crop: "+JSON.stringify(framing))
         layout.sourceCrop=framing
       } else {
         assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus for custom photos")
@@ -366,6 +368,13 @@ async function runViewport(viewport) {
       return layout
     })
     await screenshot("hero")
+    await step("Editorial chapters share the approved brand and distinct product surfaces", async () => {
+      const colors=await page.evaluate(() => {const bg=selector=>{const el=document.querySelector(selector);return el?getComputedStyle(el).backgroundColor:null};return {courses:bg(".home-course-rail"),lab:bg("#skylab.home-labs"),ai:bg("#skyai.sai-demo"),mobile:bg(".skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active")}})
+      if(colors.courses) assert.equal(colors.courses,"rgb(250, 247, 240)")
+      if(colors.lab) assert.equal(colors.lab,"rgb(232, 235, 223)")
+      if(colors.ai) assert.equal(colors.ai,"rgb(240, 237, 243)")
+      return colors
+    })
     await step("Visual comfort is default even without OS reduced motion", async () => {
       const sample = await page.evaluate(() => {
         const root = document.querySelector(".skylent-public-canvas")
