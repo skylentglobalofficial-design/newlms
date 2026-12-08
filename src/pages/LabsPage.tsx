@@ -229,7 +229,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                       type="button"
                       onClick={() => {
                         setActiveSandbox(environment.courseSlug === "data-analytics" ? "northwind-margin-audit" : "harbor-desk-prd")
-                        document.getElementById("live-lab-workbench")?.scrollIntoView({ behavior: "smooth" })
+                        document.getElementById("live-lab-workbench")?.scrollIntoView({ behavior: "auto" })
                       }}
                       style={{
                         padding: "7px 12px",
@@ -276,7 +276,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                       type="button"
                       onClick={() => {
                         setActiveSandbox(item.projectType)
-                        document.getElementById("live-lab-workbench")?.scrollIntoView({ behavior: "smooth" })
+                        document.getElementById("live-lab-workbench")?.scrollIntoView({ behavior: "auto" })
                       }}
                       style={{
                         padding: "7px 12px",

@@ -205,7 +205,7 @@ async function checkArrows(page, selector, controls, expectedNoOverflow = false)
 async function scenario(viewport, name, fixture, callback, gate) {
   const item = { name: `${viewport.width}x${viewport.height}-${name}`, viewport, checks: [], apiRequests: [], unexpectedApiRequests: [], blockedExternalResources: [], pageErrors: [] }
   result.cases.push(item)
-  const context = await browser.newContext({ viewport, locale: "en-IN", timezoneId: "Asia/Kolkata", reducedMotion: "reduce", serviceWorkers: "block" })
+  const context = await browser.newContext({ viewport, locale: "en-IN", timezoneId: "Asia/Kolkata", reducedMotion: "no-preference", serviceWorkers: "block" })
   const page = await context.newPage()
   page.setDefaultTimeout(7000)
   page.setDefaultNavigationTimeout(15000)
@@ -327,6 +327,24 @@ async function runViewport(viewport) {
       return layout
     })
     await screenshot("hero")
+    await step("Visual comfort is default even without OS reduced motion", async () => {
+      const sample = await page.evaluate(() => {
+        const root = document.querySelector(".skylent-public-canvas")
+        const hero = document.querySelector("#hero")
+        const headline = hero?.querySelector("h1")
+        if (!root || !hero || !headline) throw new Error("Missing public comfort surfaces")
+        const visible = [...root.querySelectorAll("*")].filter(el => {
+          const box = el.getBoundingClientRect()
+          return box.height > 0 && box.width > 0 && box.top < innerHeight && box.bottom > 0 && getComputedStyle(el).visibility === "visible"
+        })
+        return { animated: visible.filter(el => getComputedStyle(el).animationName !== "none").map(el => String(el.className)), scroll: getComputedStyle(document.documentElement).scrollBehavior, background: getComputedStyle(hero).backgroundColor, headlineOpacity: getComputedStyle(headline).opacity }
+      })
+      assert.equal(sample.scroll, "auto")
+      assert.deepEqual(sample.animated, [], "No visible decorative CSS animation by default")
+      assert.equal(sample.headlineOpacity, "1")
+      assert.equal(sample.background, "rgb(238, 239, 231)", "Hero uses stable warm paper")
+      return sample
+    })
     await page.screenshot({ path: resolve(out, `${item.name}-full-page.png`), fullPage: true, animations: "disabled" })
     await step("Overview hero link opens, closes, reopens, and follows browser Back", async () => {
       const overview = page.locator("#platform-overview")
