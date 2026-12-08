@@ -179,3 +179,36 @@ html[data-skylent-editorial] .student-workspace .sky-ai-mark__dot {background:va
 @media(max-width:1100px){.student-overview-grid {grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.student-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}.student-page-heading{align-items:flex-start;margin-bottom:18px}.student-welcome-mark{display:none}.student-workspace .student-resume-card img{width:88px!important;height:66px!important}.student-workspace .student-resume-card{padding:16px!important}.student-course-list--full .student-course-grid{grid-template-columns:minmax(0,1fr)}.student-course-filters{gap:4px}.student-course-grid{padding:10px}}
 @media(max-width:360px){.student-metrics>div{padding:12px}.student-enrolled-card__image{width:66px;height:52px}.student-workspace #profile-settings>.sh-card{padding:14px}}
+
+.student-workspace .student-welcome-empty {padding:20px 24px;min-height:180px;overflow:hidden;background:var(--sk-public-tint)}
+.student-welcome-photo{display:block;width:clamp(115px,19vw,220px);height:160px;object-fit:cover;object-position:center 50%;border-radius:10px;flex:none}
+.student-workspace .student-welcome-active h2{font-size:clamp(22px,2.8vw,30px)}
+.student-workspace .cat-page--embedded{background:transparent}
+.student-workspace .cat-page--embedded .cat-rail,.student-workspace .se-embedded>.se-wrap{width:100%;max-width:none}
+.student-workspace .cat-page--embedded .cat-hero,.student-workspace .cat-page--embedded .cat-section{padding-top:0!important}
+.student-workspace .cat-page--embedded .cat-hero h2{font-size:clamp(21px,3vw,30px)}
+html[data-skylent-editorial] .os-rail{background:#fff;border-right-color:var(--sk-public-line);color:var(--sk-public-ink)}
+html[data-skylent-editorial] .os-rail :is(.os-eyebrow,.os-rail-kicker,.os-module-num,.os-module-meta,.os-lesson-num,.os-module.is-ahead .os-module-label){color:var(--sk-public-muted)}
+html[data-skylent-editorial] .os-rail .os-module{border-top-color:var(--sk-public-line)}
+html[data-skylent-editorial] .os-rail :is(.os-module-toggle,.os-lesson,.os-rail-close){color:var(--sk-public-ink)}
+html[data-skylent-editorial] .os-rail .os-module-toggle:hover .os-module-label{color:var(--sk-public-brand)}
+html[data-skylent-editorial] .os-rail :is(.os-module-track,.os-lesson:not(:disabled):hover){background:var(--sk-public-tint)}
+html[data-skylent-editorial] .os-rail .os-module-track>span{background:var(--sk-public-brand)}
+html[data-skylent-editorial] .os-rail .os-lesson.is-current,html[data-skylent-editorial] .os-rail .os-lesson.is-current:not(:disabled):hover{background:var(--sk-public-tint);color:var(--sk-public-brand);box-shadow:inset 2px 0 0 var(--sk-public-brand)}
+html[data-skylent-editorial] .os-rail :is(.os-lesson.is-current .os-lesson-num,.os-module.is-current .os-module-num,.os-state-glyph){color:var(--sk-public-brand)}
+html[data-skylent-editorial] .os-rail :is(.os-lesson.is-locked,.os-lesson:disabled,.os-lesson.is-locked .os-state-glyph){color:var(--sk-public-muted)}
+html[data-skylent-editorial] .os-shell .os-top{background:var(--sk-public-brand);border-color:var(--sk-public-dark-line);box-shadow:none}
+html[data-skylent-editorial] .os-shell :is(.os-top-module,.os-top-progress>span){color:var(--sk-public-on-dark-muted)}
+html[data-skylent-editorial] .os-shell .os-top .os-progress-bar>span{background:var(--sk-public-highlight)}
+html[data-skylent-editorial] .os-shell .os-slide__frame{background:var(--sk-public-ink);border-color:var(--sk-public-dark-line);box-shadow:none}
+html[data-skylent-editorial] .os-shell .os-slide__kicker{color:var(--sk-public-highlight)}
+html[data-skylent-editorial] .os-shell .os-slide__objective{color:var(--sk-public-on-dark-muted)}
+html[data-skylent-editorial] .os-shell .os-slide__brand{color:var(--sk-public-on-dark-muted)}
+html[data-skylent-editorial] .os-ai .os-ai-head{background:var(--sk-public-ink);border-color:var(--sk-public-dark-line)}
+html[data-skylent-editorial] .os-ai .os-ai-head .os-ai-label{color:var(--sk-public-innovation-on-dark)}
+html[data-skylent-editorial] .os-ai .os-ai-code{background:var(--sk-public-ink);border-color:var(--sk-public-dark-line);color:#fafaf7}
+html[data-skylent-editorial] .os-ai .sky-ai-mark__dot{background:var(--sk-public-innovation)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-menu{color:var(--sk-public-ink)!important}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-bottom-nav button[aria-current="page"]{color:var(--sk-public-brand)!important}
+@media(max-width:600px){.student-workspace .student-welcome-empty{padding:18px}.student-welcome-photo{width:104px;height:122px}}
+@media(max-width:380px){.student-welcome-photo{display:none}}

@@ -5,7 +5,7 @@ import { useCatalogCourses, useCatalogPrograms } from "../hooks/useCatalog"
 import { useSiteContent } from "../hooks/useSiteContent"
 import CatalogueDetailPanel from "../components/programme/CatalogueDetailPanel"
 import CatalogueCourseCard from "../components/programme/CatalogueCourseCard"
-import { catalogueCardRows, catalogueMatchesSubject, catalogueSubjectKey, catalogueSubjects, orderCatalogueRows } from "../components/programme/catalogue-presentation"
+import { catalogueCardRows, catalogueMatchesSubject, catalogueSubjectKey, catalogueSubjects, orderCatalogueRows, catalogueType, catalogueMatchesType, CATALOGUE_TYPES, catalogueFacetValues } from "../components/programme/catalogue-presentation"
 import { useCataloguePreview } from "../components/programme/useCataloguePreview"
 import { readCatalogueSelection, type CatalogueSelection } from "../lib/learner-discovery"
 import "./ProgramsIndex.css"
@@ -33,16 +33,26 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
   const loading = catalog.loading || courses.loading
   const confirmed = !loading && !catalog.offline && !courses.offline
   const query = params.get("q") ?? ""
-  const selectedType = params.get("type")
-  const type = selectedType === "professional" || selectedType === "certification" ? selectedType : "all"
+  const type = catalogueType(params.get("type"))
+  const level = params.get("level") ?? ""
+  const format = params.get("format") ?? ""
+  const duration = params.get("duration") ?? ""
+  const availability = params.get("availability") ?? ""
+  const sort = params.get("sort") ?? ""
+  const typeRows = rows.filter(row => catalogueMatchesType(row, type))
   const subject = params.get("subject") ?? ""
-  const subjects = useMemo(() => catalogueSubjects(rows), [rows])
+  const subjects = catalogueSubjects(typeRows)
   const subjectKey = catalogueSubjectKey(subject)
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
-  const filtered = rows.filter(row => (type === "all" || (type === "professional" ? row.type === "Pro Programme" : row.type === "Skill Course"))
-    && catalogueMatchesSubject(row, subject)
+  const filtered = typeRows.filter(row => catalogueMatchesSubject(row, subject)
+    && (!level || row.level.trim() === level)
+    && (!format || row.format.trim() === format)
+    && (!duration || row.duration.trim() === duration)
+    && (availability !== "open" || row.open)
+    && (availability !== "not-open" || !row.open)
     && terms.every(term => `${row.title} ${row.line} ${row.subject} ${row.level} ${row.format}`.toLowerCase().includes(term)))
-  const filtersActive = Boolean(query || subject || type !== "all")
+  if (sort === "az" || sort === "za") filtered.sort((a,b) => (sort === "az" ? 1 : -1) * a.title.localeCompare(b.title))
+  const filtersActive = Boolean(query || subject || type !== "all" || level || format || duration || availability || sort)
 
   useEffect(() => { if (!embedded) document.title = "Courses · Skylent" }, [embedded])
   function updateParams(change: (current: URLSearchParams) => URLSearchParams) {
@@ -53,7 +63,7 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
     updateParams(current => { const next = new URLSearchParams(current); if (value) next.set(name, value); else next.delete(name); return next })
   }
   function clearFilters() {
-    updateParams(current => { const next = new URLSearchParams(current); ["q", "type", "subject"].forEach(key => next.delete(key)); return next })
+    updateParams(current => { const next = new URLSearchParams(current); ["q", "type", "subject", "level", "format", "duration", "availability", "sort"].forEach(key => next.delete(key)); return next })
   }
   function openDetails(selection: CatalogueSelection) {
     const current = `${selection.kind}/${selection.slug}`
@@ -70,9 +80,30 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
     <div className={"course-catalogue" + (embedded ? " course-catalogue--embedded" : "")}>
       <section className="course-catalogue__hero" aria-labelledby="course-catalogue-title"><div className="course-catalogue__container"><span className="course-catalogue__eyebrow">{copy.eyebrow || "Courses & programmes"}</span>{embedded ? <h2 id="course-catalogue-title">{copy.title}</h2> : <h1 id="course-catalogue-title">{copy.title}</h1>}{copy.description ? <p>{copy.description}</p> : null}<label className="course-catalogue__search"><span className="course-catalogue__sr">Search courses</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" value={query} onChange={event => setFilter("q", event.target.value)} placeholder="Search by course or subject" /></label></div></section>
       <div className="course-catalogue__container course-catalogue__body" id="catalogue">
-        <div className="course-catalogue__filters" aria-label="Catalogue filters"><div className="course-catalogue__types" role="group" aria-label="Course type">{(["all", "certification", "professional"] as const).map(value => <button key={value} type="button" aria-pressed={type === value} onClick={() => setFilter("type", value === "all" ? "" : value)} data-clear-launcher>{value === "all" ? "All courses" : value === "certification" ? "Skill Courses" : "Pro Programmes"}</button>)}</div><label className="course-catalogue__subject"><span>Subject</span><select value={subjectKey} onChange={event => setFilter("subject", event.target.value)}><option value="">All subjects</option>{subjectKey && !subjects.some(option => option.value === subjectKey) ? <option value={subjectKey}>{subject}</option> : null}{subjects.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>{filtersActive ? <button className="course-catalogue__clear" type="button" onClick={clearFilters}>Clear filters</button> : null}</div>
+        <div className="course-catalogue__filters" aria-label="Catalogue filters">
+          <div className="course-catalogue__types" role="group" aria-label="Course type">{CATALOGUE_TYPES.filter(option => option.value === "all" || option.value === type || typeRows.length === 0 || rows.some(row => catalogueMatchesType(row, option.value))).map(option => <button key={option.value} type="button" aria-pressed={type === option.value} onClick={() => {
+            updateParams(current => { const next = new URLSearchParams(current); ["subject","level","format","duration"].forEach(key => next.delete(key)); if (option.value === "all") next.delete("type"); else next.set("type",option.value); return next })
+          }} data-clear-launcher>{option.label}</button>)}</div>
+          <a className="course-catalogue__career-link" href="/career-os">Career support <span aria-hidden="true">↗</span></a>
+        </div>
+        <div className="course-catalogue__discovery">
+        <aside className="course-catalogue__sidebar" aria-label="Refine courses">
+          <div className="course-catalogue__sidebar-head"><strong>Filters</strong>{filtersActive && <button className="course-catalogue__clear" type="button" onClick={clearFilters}>Clear all</button>}</div>
+          <div className="course-catalogue__subject-list" role="group" aria-label="Subject"><span>Subject</span>
+            <button type="button" aria-pressed={!subjectKey} onClick={() => setFilter("subject","")}>All subjects <small>{typeRows.length}</small></button>
+            {subjects.map(option => <button key={option.value} type="button" aria-pressed={subjectKey === option.value} onClick={() => setFilter("subject",option.value)}>{option.label}<small>{option.count}</small></button>)}
+            {subjectKey && !subjects.some(option => option.value === subjectKey) && <button type="button" aria-pressed="true" onClick={() => setFilter("subject","")}>{subject} ×</button>}
+          </div>
+          {([["level","Level",level],["format","Delivery format",format],["duration","Duration",duration]] as const).map(([key,label,value]) => <label key={key} className="course-catalogue__facet"><span>{label}</span><select value={value} onChange={event => setFilter(key,event.target.value)}><option value="">Any {label.toLowerCase()}</option>{value && !catalogueFacetValues(typeRows,key).includes(value) && <option value={value}>{value}</option>}{catalogueFacetValues(typeRows,key).map(option => <option key={option}>{option}</option>)}</select></label>)}
+          <label className="course-catalogue__facet"><span>Enrolment</span><select value={availability} onChange={event => setFilter("availability",event.target.value)}><option value="">All availability</option><option value="open">Open for enrolment</option><option value="not-open">Not open yet</option></select></label>
+          <p className="course-catalogue__filter-note">Career support is a separate service. Course enrolment does not guarantee employment.</p>
+        </aside>
+        <div className="course-catalogue__results-pane">
+          <label className="course-catalogue__sort"><span>Sort by</span><select value={sort} onChange={event => setFilter("sort",event.target.value)}><option value="">Featured first</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></label>
         {!loading && !confirmed ? <p className="course-catalogue__notice" role="status">The latest availability could not be confirmed. <button type="button" onClick={() => { void catalog.reload(); void courses.reload() }}>Try again</button> before enrolling.</p> : null}
         {loading ? <div className="course-catalogue__loading" role="status"><p>Loading courses…</p><div aria-hidden="true">{[0, 1, 2].map(item => <span key={item} />)}</div></div> : <><div className="course-catalogue__results" role="status"><span>{!confirmed && !rows.length ? "Courses unavailable" : `${filtered.length} ${filtered.length === 1 ? "course" : "courses"}`}</span>{confirmed ? <span>{filtered.filter(row => row.open).length} open for enrolment</span> : null}</div>{filtered.length ? <ul className="course-catalogue__grid" id="live-courses">{filtered.map(row => <li key={row.key}><CatalogueCourseCard row={row} confirmed={confirmed} onOpen={openDetails} /></li>)}</ul> : <div className="course-catalogue__empty"><h2>{rows.length ? "No courses match these filters." : confirmed ? "No courses are published yet." : "The catalogue is temporarily unavailable."}</h2><p>{rows.length ? "Try a different subject or search term." : confirmed ? "Published courses will appear here." : "Use Try again above to load the latest published courses."}</p>{filtersActive ? <button type="button" onClick={clearFilters}>Clear filters</button> : null}</div>}</>}
+        </div>
+        </div>
       </div>
     </div>
     {preview.selection ? <CatalogueDetailPanel key={`${preview.selection.kind}/${preview.selection.slug}`} selection={preview.selection} comparison={comparison?.[1].kind === preview.selection.kind && comparison[1].slug === preview.selection.slug ? comparison : null} onClose={preview.close} /> : null}

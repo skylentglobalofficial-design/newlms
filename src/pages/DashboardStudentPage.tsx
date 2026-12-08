@@ -31,7 +31,8 @@ import aiVisual from '@/assets/site/program-ai.jpg'
 import sqlVisual from '@/assets/site/program-library.jpg'
 import './LearnWorkspace.css'
 import './StudentHome.css'
-import { SkyAIShowcase, SkyLabShowcase } from './home/ApprovedEcosystem'
+import { SkyAIExperience } from './home/SkyAIExperience'
+import { LabsContent } from './LabsPage'
 
 const CACHE_ENROLLMENTS_KEY = 'skylent_cache_enrollments_v1'
 const CACHE_PROJECTS_KEY = 'skylent_cache_projects_v1'
@@ -1043,9 +1044,9 @@ export default function DashboardStudentPage() {
         <div className="sh student-workspace" data-student-view={studentTab}>
           {pageHeading}
           {studentTab === 'skyai' ? (
-            <SkyAIShowcase embedded />
+            <SkyAIExperience embedded />
           ) : studentTab === 'projects' ? (
-            <SkyLabShowcase embedded />
+            <LabsContent embedded />
           ) : studentTab === 'profile' ? (
             <LearnerProfileSettingsSection />
           ) : studentTab === 'wallet' ? (
@@ -1057,7 +1058,7 @@ export default function DashboardStudentPage() {
           ) : studentTab === 'explore' ? (
             exploreProgrammesSection
           ) : (
-            <><section className="student-welcome-empty"><div><p className="student-page-eyebrow">Your next step</p><h2>Your learning journey starts here.</h2><p>Choose a course to begin. Enrolled courses and their progress will appear in My Courses.</p><Link className="os-btn os-btn-primary" to="/dashboard/student#explore-programmes">Explore courses <ArrowRight /></Link></div><span className="student-welcome-mark" aria-hidden="true">✳</span></section><div className="student-overview-grid">{myLearning}{upcomingEventsWidget}</div></>
+            <><section className="student-welcome-empty"><div><p className="student-page-eyebrow">Your next step</p><h2>Your learning journey starts here.</h2><p>Choose a course to begin. Enrolled courses and their progress will appear in My Courses.</p><Link className="os-btn os-btn-primary" to="/dashboard/student#explore-programmes">Explore courses <ArrowRight /></Link></div><img className="student-welcome-photo" src="/images/skylent-learner-stock.jpg" alt="" draggable={false} loading="lazy" /></section><div className="student-overview-grid">{myLearning}{upcomingEventsWidget}</div></>
           )}
         </div>
       </AuthDashboardShell>
@@ -1072,7 +1073,7 @@ export default function DashboardStudentPage() {
   const resumeHref = resume.lessonId ? `/learn/${course.slug}/${resume.lessonId}` : `/learn/${course.slug}`
   const profile = courseProductProfile(course.slug)
   const completedModulesCount = course.modules.filter((m) =>
-    m.lessons.every((l) => workspace.lessonStates[l.id]?.complete),
+    m.lessons.length > 0 && m.lessons.every((l) => workspace.lessonStates[l.id]?.complete),
   ).length
   const totalModulesCount = course.modules.length
   const checksAttempted = allLessons.filter(
@@ -1175,6 +1176,9 @@ export default function DashboardStudentPage() {
       <div className="sh student-workspace" data-student-view={studentTab}>
         {pageHeading}
         {studentTab === 'overview' ? (
+          <section className="student-welcome-empty student-welcome-active"><div><p className="student-page-eyebrow">Keep learning</p><h2>Make your next step count.</h2><p>Your enrolled lessons and projects are ready when you are.</p><Link className="os-btn os-btn-primary" to={resumeHref}>Continue learning <ArrowRight /></Link></div><img className="student-welcome-photo" src="/images/skylent-learner-stock.jpg" alt="" draggable={false} loading="lazy" /></section>
+        ) : null}
+        {studentTab === 'overview' ? (
           <div className="student-metrics" aria-label="Your current learning">
             <div><span>Course progress</span><strong>{progressPct}%</strong><small>{course.title}</small></div>
             <div><span>My courses</span><strong>{allMyCourses.length}</strong><small><Link to="/dashboard/student#sh-my-learning">View courses</Link></small></div>
@@ -1182,7 +1186,7 @@ export default function DashboardStudentPage() {
             <div><span>Learning streak</span><strong>{streak.currentStreakDays}<em> days</em></strong><small>Recorded activity</small></div>
           </div>
         ) : null}
-        {studentTab === 'skyai' && <SkyAIShowcase embedded resumeHref={resumeHref} progress={progressPct} />}
+        {studentTab === 'skyai' && <SkyAIExperience embedded resumeHref={resumeHref} progress={progressPct} />}
         {/* Resume Learning Card */}
         {(() => {
           let lastSlug = ''
@@ -1283,7 +1287,7 @@ export default function DashboardStudentPage() {
           <div className="sh-stack">
             {projectsSection}
             <section className="sh-card student-lab-discovery"><header className="sh-card-head"><h2>Explore available labs</h2><Link className="os-link" to="/labs">Lab catalogue <ArrowRight /></Link></header><p className="sh-body">Open the lab catalogue for available browser workspaces and guided practice.</p></section>
-            <SkyLabShowcase embedded />
+            <LabsContent embedded />
             <CareerRiseCard />
           </div>
         ) : null}

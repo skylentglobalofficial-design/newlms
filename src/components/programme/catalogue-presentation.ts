@@ -13,6 +13,8 @@ export type CatalogueCardRow = {
   level: string
   line: string
   type: "Skill Course" | "Pro Programme"
+  /** Explicit programme classification, not a promise of a credential or placement. */
+  certificateProgramme?: boolean
   duration: string
   format: string
   open: boolean
@@ -90,6 +92,7 @@ export function catalogueCardRows(programmes: readonly CatalogProgramSummary[], 
       key: `program:${program.slug}`, slug: program.slug, selection, href: catalogueDetailPath(selection),
       title: program.name, line: program.desc, subject: program.category || linkedCourse?.category || "",
       level: program.level, type: program.programType.toUpperCase() === "CERTIFICATE" ? "Skill Course" : "Pro Programme",
+      certificateProgramme: program.programType.toUpperCase() === "CERTIFICATE",
       duration: program.duration, format: program.format, open: truth.authored && truth.enrollable,
       coverUrl: program.coverUrl || linkedCourse?.coverUrl, moduleCount: program.moduleCount,
     }
@@ -105,4 +108,23 @@ export function catalogueCardRows(programmes: readonly CatalogProgramSummary[], 
   })
   return [...new Map([...programmeRows, ...courseRows].map(row => [row.key, row])).values()]
     .sort((a, b) => Number(b.open) - Number(a.open) || a.title.localeCompare(b.title))
+}
+
+export type CatalogueType = "all" | "certification" | "certificate" | "professional"
+export const CATALOGUE_TYPES: readonly { value: CatalogueType; label: string }[] = [
+  { value: "all", label: "All courses" },
+  { value: "certificate", label: "Certificate programmes" },
+  { value: "professional", label: "Professional programmes" },
+  { value: "certification", label: "Skill courses" },
+]
+export function catalogueType(value: string | null): CatalogueType {
+  return CATALOGUE_TYPES.some(item => item.value === value) ? value as CatalogueType : "all"
+}
+export function catalogueMatchesType(row: CatalogueCardRow, type: CatalogueType): boolean {
+  return type === "all" || (type === "certificate" ? row.certificateProgramme === true
+    : type === "professional" ? row.type === "Pro Programme"
+    : row.type === "Skill Course" && row.certificateProgramme !== true)
+}
+export function catalogueFacetValues(rows: readonly CatalogueCardRow[], key: "level" | "format" | "duration"): string[] {
+  return [...new Set(rows.map(row => row[key].trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b))
 }

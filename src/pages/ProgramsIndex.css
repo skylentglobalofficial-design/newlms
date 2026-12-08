@@ -32,3 +32,23 @@
 .course-catalogue button:focus-visible,.course-catalogue select:focus-visible { outline:3px solid var(--sk-public-focus,#a17ae7); outline-offset:4px; }
 @media(max-width:960px) { .course-catalogue .course-catalogue__grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .course-catalogue .course-catalogue__subject { margin-left:0; } }
 @media(max-width:600px) { .course-catalogue .course-catalogue__container { width:var(--sk-public-rail,calc(100% - 40px)); } .course-catalogue .course-catalogue__hero { padding:34px 0; } .course-catalogue .course-catalogue__grid { grid-template-columns:1fr; } .course-catalogue .course-catalogue__types { width:100%; } .course-catalogue .course-catalogue__types button { padding-inline:11px; font-size:11px; } .course-catalogue .course-catalogue__subject { flex:1; } .course-catalogue .course-catalogue__subject select { max-width:200px; } .course-catalogue .course-catalogue__results { font-size:11px; } .course-catalogue .course-catalogue__loading>div { grid-template-columns:1fr; } .course-catalogue .course-catalogue__loading span:not(:first-child) { display:none; } }
+
+/* Shared catalogue discovery: type tabs above, subject/filters at left, real courses at right. */
+.course-catalogue .course-catalogue__career-link{margin-left:auto;color:var(--sk-public-brand);font-size:13px;font-weight:650;text-decoration:none}
+.course-catalogue .course-catalogue__discovery{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;padding-top:22px;align-items:start}
+.course-catalogue .course-catalogue__sidebar{display:grid;gap:16px;padding:16px;border:1px solid var(--sk-public-line);border-radius:12px;background:#fff;min-width:0}
+.course-catalogue .course-catalogue__sidebar-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.course-catalogue .course-catalogue__subject-list{display:grid;gap:4px;border-top:1px solid var(--sk-public-line);padding-top:12px}
+.course-catalogue .course-catalogue__subject-list>span,.course-catalogue .course-catalogue__facet>span{font-size:12px;font-weight:650;color:var(--sk-public-ink)}
+.course-catalogue .course-catalogue__subject-list button{display:flex;justify-content:space-between;gap:6px;text-align:left;border:0;border-radius:7px;padding:9px 8px;background:transparent;color:var(--sk-public-muted);font:inherit;font-size:13px;cursor:pointer;overflow-wrap:anywhere}
+.course-catalogue .course-catalogue__subject-list button[aria-pressed=true]{background:var(--sk-public-tint);color:var(--sk-public-brand);font-weight:650}
+.course-catalogue .course-catalogue__subject-list small{font-size:11px;color:inherit}
+.course-catalogue .course-catalogue__facet{display:grid;gap:7px;min-width:0}
+.course-catalogue :is(.course-catalogue__facet,.course-catalogue__sort) select{min-width:0;width:100%;border:1px solid var(--sk-public-line);background:white;color:var(--sk-public-ink);padding:9px;border-radius:7px;font:inherit;font-size:12px;min-height:38px}
+.course-catalogue .course-catalogue__filter-note{font-size:11px;line-height:1.5;color:var(--sk-public-muted);margin:0}
+.course-catalogue .course-catalogue__results-pane{min-width:0}
+.course-catalogue .course-catalogue__sort{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:12px;color:var(--sk-public-muted)}
+.course-catalogue .course-catalogue__sort select{width:auto;max-width:180px}
+.course-catalogue .course-catalogue__results-pane .course-catalogue__grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+@media(max-width:860px){.course-catalogue .course-catalogue__discovery{grid-template-columns:1fr;gap:16px}.course-catalogue .course-catalogue__sidebar{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.course-catalogue .course-catalogue__sidebar-head,.course-catalogue .course-catalogue__subject-list,.course-catalogue .course-catalogue__filter-note{grid-column:1/-1}.course-catalogue .course-catalogue__subject-list{display:flex;flex-wrap:wrap}.course-catalogue .course-catalogue__subject-list>span{width:100%}.course-catalogue .course-catalogue__subject-list button{border:1px solid var(--sk-public-line)}.course-catalogue .course-catalogue__career-link{margin-left:0}}
+@media(max-width:360px){.course-catalogue .course-catalogue__sidebar{grid-template-columns:1fr}}

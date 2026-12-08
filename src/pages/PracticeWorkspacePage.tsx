@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { AuthDashboardShell } from "../components/AuthDashboardShell"
-import { LEARNER_NAV, LearnerNavIcon } from "../components/learner/learner-nav"
+import { LEARNER_NAV, LEARNER_MOBILE_NAV, LearnerNavIcon } from "../components/learner/learner-nav"
 import { fetchLearnerPracticeWorkspace, saveLearnerPracticeResponse, type LearnerPracticeWorkspace } from "../lib/practice-api"
 import {
   buildPracticeWorkspaceDraftKey,
@@ -128,7 +128,7 @@ export default function PracticeWorkspacePage() {
       workspaceLabel={workspace?.courseTitle ?? "My Courses"}
       roleLabel="Learner"
       navItems={LEARNER_NAV}
-      bottomNavItems={LEARNER_NAV}
+      bottomNavItems={LEARNER_MOBILE_NAV}
       activeNav="projects"
       onNavChange={handleNavSelect}
       renderNavIcon={(id) => <LearnerNavIcon id={id as LearnerNavId} />}
