@@ -148,7 +148,9 @@ body:has(#platform-overview[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.home-stories__track{scroll-behavior:auto}}
 
-/* Hero photo is part of the editorial composition, not a generic floating card. */
+/* The real learner belongs inside an architectural study scene.
+   One quiet olive arch, with an inset photographic window. No generated background,
+   artificial subject cutout, motion, overlaid marketing statistics or face retouch. */
 #hero .se-portrait-editorial-panel { display:contents; }
 #hero .se-hero-photo--photo .se-portrait-editorial-panel {
   display:grid;
@@ -156,33 +158,54 @@ body:has(#platform-overview[open]){overflow:hidden}
   position:relative;
   isolation:isolate;
   min-width:0;
-  padding:12px 18px 0 0;
+  padding:20px 20px 0 40px;
 }
 #hero .se-hero-photo--photo .se-portrait-editorial-panel::before {
   content:"";
   position:absolute;
-  inset:0 0 0 28%;
-  background:var(--sk-public-art,#e0e5d7);
-  border-radius:4px;
+  inset:0;
+  background:var(--sk-public-hero-arch,#c3c9b1);
+  border-radius:85% 4px 4px 4px / 62% 4px 4px 4px;
   z-index:-1;
+  pointer-events:none;
 }
 #hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art {
   width:100%;
-  border-radius:6px 6px 0 6px;
+  border-radius:45% 4px 0 4px / 34% 4px 0 4px;
   box-shadow:none;
   aspect-ratio:.92;
 }
 #hero .se-hero-photo--photo .se-portrait-art img[data-inward-stock] {
   transform:scaleX(-1);
 }
+#hero .se-portrait-art img {
+  -webkit-user-drag:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
 #hero .se-hero-photo--photo .se-portrait-stage {
-  gap:10px 12px;
+  gap:12px 16px;
 }
 #hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card {
-  border-radius:6px;
-  font-weight:650;
+  background:transparent !important;
+  border:0;
+  border-top:1px solid var(--sk-public-strong-line);
+  border-radius:0;
+  padding:10px 0;
+  min-height:44px;
+  font-weight:600;
+}
+#hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card:hover {
+  color:var(--sk-public-brand);
+  background:var(--sk-public-tint) !important;
+}
+@media(min-width:961px) {
+  #hero.se-hero .se-hero-photo {
+    width:min(100%,500px,max(270px,calc(var(--se-hero-room) * .72)));
+    max-width:500px;
+  }
 }
 @media(max-width:700px) {
-  #hero .se-hero-photo--photo .se-portrait-editorial-panel { padding:9px 12px 0 0; }
-  #hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art { border-radius:6px 6px 0 6px; }
+  #hero .se-hero-photo--photo .se-portrait-editorial-panel { padding:15px 14px 0 28px; }
+  #hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card { font-size:.8rem; }
 }

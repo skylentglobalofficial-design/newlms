@@ -33,7 +33,7 @@ html[data-skylent-editorial] .auth-shell button:not(:disabled):active { transfor
 .skylent-public-canvas .sk-ecosystem .se-platform-tour { background:var(--sk-public-paper,#faf7f0); box-shadow:0 8px 24px #20251d24; }
 .skylent-public-canvas .sk-ecosystem .se-tour-step { background:var(--sk-public-wash,#f7f3ea); }
 .skylent-public-canvas .sk-ecosystem #hero.se-hero .se-hero-copy h1 { letter-spacing:-.03em !important; font-weight:650 !important; line-height:1.14 !important; color:var(--sk-public-ink,#343b30) !important; }
-.skylent-public-canvas .sk-ecosystem #hero.se-hero .se-hero-copy h1 span { color:var(--sk-public-brand,#454e32) !important; background:linear-gradient(transparent 74%,var(--sk-public-highlight,#dce3bb) 74%,var(--sk-public-highlight,#dce3bb) 94%,transparent 94%) !important; }
+.skylent-public-canvas .sk-ecosystem #hero.se-hero .se-hero-copy h1 span { color:var(--sk-public-innovation,#4c326b) !important; background:linear-gradient(transparent 84%,var(--sk-public-highlight,#dce3bb) 84%,var(--sk-public-highlight,#dce3bb) 96%,transparent 96%) !important; }
 .skylent-public-canvas .sk-ecosystem :is(.se-heading h2,.home-course-rail h2) { font-weight:650; letter-spacing:-.03em; line-height:1.18; }
 .skylent-public-canvas .sk-ecosystem :is(.se-heading p:not(.se-eyebrow),.home-course-rail__heading p,.home-labs__description,.se-guidance-card p,.sai-demo__response p,.home-stories__card>p) {
   font-size:15px; line-height:1.7; color:var(--sk-public-muted,#4d5548);

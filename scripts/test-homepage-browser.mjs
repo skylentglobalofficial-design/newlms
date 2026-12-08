@@ -326,9 +326,11 @@ async function runViewport(viewport) {
       assert.equal(photo.src, fixture.site.data.content.hero.image.src, "Retain the authored original photo")
       assert(photo.naturalWidth > 0 && photo.naturalHeight > 0, "Original photo loads")
       assert.equal(photo.transform, photo.src === "/images/skylent-learner-stock.jpg" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none", "Only the original stock photo may be reflected toward the headline")
-      const editorialPanel = await page.locator("#hero .se-portrait-editorial-panel").evaluate(el => ({ display: getComputedStyle(el).display, backing: getComputedStyle(el,"::before").backgroundColor }))
+      const editorialPanel = await page.locator("#hero .se-portrait-editorial-panel").evaluate(el => ({ display: getComputedStyle(el).display, backing: getComputedStyle(el,"::before").backgroundColor, arch: getComputedStyle(el,"::before").borderTopLeftRadius, inset: parseFloat(getComputedStyle(el).paddingLeft) }))
       assert.equal(editorialPanel.display,"grid","Real photo has its own editorial architectural panel")
-      assert.equal(editorialPanel.backing,"rgb(224, 229, 215)","Use the existing muted brand art token for the portrait backdrop")
+      assert.equal(editorialPanel.backing,"rgb(195, 201, 177)","Use the approved muted olive architectural backing")
+      assert.equal(editorialPanel.arch,"85% 62%","Backdrop must read as a curved architectural arch, not a rectangular card")
+      assert(editorialPanel.inset >= 28,"Leave visible arch alongside the genuine photograph")
       assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus")
       const marks = await page.locator(".skn__mark img, .skf__mark img").evaluateAll(elements => elements.map(el => ({ src:el.getAttribute("src"), filter:getComputedStyle(el).filter })))
       assert.equal(marks.length,2)
@@ -364,6 +366,8 @@ async function runViewport(viewport) {
       const contrast = (a,b) => (Math.max(luminance(a),luminance(b)) + .05) / (Math.min(luminance(a),luminance(b)) + .05)
       assert(contrast(sample.headlineColor,sample.background) >= 4.5, "Headline stays readable on cream")
       assert(contrast(sample.leadColor,sample.background) >= 4.5, "Body text retains readable contrast")
+      assert.equal(sample.markerColor,"rgb(76, 50, 107)","Use Imperial Purple selectively on the Skylent headline accent")
+      assert(contrast(sample.markerColor,sample.background) >= 4.5, "Purple remains readable on cream")
       assert(contrast(sample.markerColor,"rgb(220, 227, 187)") >= 4.5, "Brand text stays readable on the muted marker")
       return sample
     })
@@ -442,6 +446,7 @@ async function runViewport(viewport) {
         })
       })
       assert(check.every(image => image.exists && image.prevented), "The document guard must cancel image dragstart")
+      assert.equal(check[0].draggable,"false","The actual hero image must remain natively non-draggable")
       return { method: "Cancelable native DragEvent through the production document guard", images: check }
     })
     await step("Lab prepared output and literal starter files", async () => {

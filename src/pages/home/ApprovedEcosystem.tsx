@@ -106,7 +106,7 @@ export function ApprovedHero(){
           <div className="se-portrait-editorial-panel">
           <div className="se-portrait-art">
             <img data-inward-stock={hero.imageTreatment === "photo" && hero.image.src === "/images/skylent-learner-stock.jpg" ? "" : undefined} src={hero.image.src} width={hero.image.src === "/images/skylent-learner-stock.jpg" ? 4000 : 1024} height={hero.image.src === "/images/skylent-learner-stock.jpg" ? 6000 : 1536}
-              alt={hero.image.alt} draggable={false} fetchPriority="high" decoding="async"
+              alt={hero.image.alt} draggable={false} onDragStart={event => event.preventDefault()} fetchPriority="high" decoding="async"
               style={hero.imageTreatment === "photo" ? { objectPosition: `50% ${hero.imagePosition}%` } : undefined} />
           </div>
           </div>
