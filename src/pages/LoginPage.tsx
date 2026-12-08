@@ -453,10 +453,10 @@ export default function LoginPage() {
             <Link className="entry-mark" to="/" aria-label={`${content.brand.name} home`} style={{ margin: 0, display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none", textTransform: "none", letterSpacing: "normal" }}>
               <img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={42} height={42} style={{ width: 42, height: 42, objectFit: "contain", display: "block", flexShrink: 0 }} />
               <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left" }}>
-                <span style={{ fontSize: 26, fontWeight: 750, letterSpacing: "-0.04em", color: "#171333", lineHeight: 1.05 }}>
+                <span style={{ fontSize: 26, fontWeight: 650, letterSpacing: "-0.035em", color: "var(--sk-public-ink)", lineHeight: 1.05 }}>
                   {content.brand.name}
                 </span>
-                <span style={{ fontSize: 11, fontWeight: 600, color: "#312e81", letterSpacing: "-0.01em", lineHeight: 1.25, marginTop: 2 }}>
+                <span style={{ fontSize: 11, fontWeight: 600, color: "var(--sk-public-innovation)", letterSpacing: "-0.01em", lineHeight: 1.25, marginTop: 2 }}>
                   {content.brand.tagline}
                 </span>
               </span>
@@ -541,8 +541,8 @@ export default function LoginPage() {
                     gap: 6,
                     padding: 4,
                     borderRadius: 10,
-                    background: '#f1f5f9',
-                    border: '1px solid #cbd5e1',
+                    background: 'var(--sk-public-wash)',
+                    border: '1px solid var(--sk-public-strong-line)',
                     marginTop: 4,
                     marginBottom: 14,
                   }}
@@ -559,8 +559,8 @@ export default function LoginPage() {
                       padding: '8px 10px',
                       borderRadius: 7,
                       border: 'none',
-                      background: authMethod === 'password' ? '#5142b5' : 'transparent',
-                      color: authMethod === 'password' ? '#ffffff' : '#334155',
+                      background: authMethod === 'password' ? 'var(--sk-public-brand)' : 'transparent',
+                      color: authMethod === 'password' ? '#ffffff' : 'var(--sk-public-ink)',
                       fontWeight: 700,
                       fontSize: 12.5,
                       cursor: 'pointer',
@@ -580,8 +580,8 @@ export default function LoginPage() {
                       padding: '8px 10px',
                       borderRadius: 7,
                       border: 'none',
-                      background: authMethod === 'email_otp' ? '#5142b5' : 'transparent',
-                      color: authMethod === 'email_otp' ? '#ffffff' : '#334155',
+                      background: authMethod === 'email_otp' ? 'var(--sk-public-brand)' : 'transparent',
+                      color: authMethod === 'email_otp' ? '#ffffff' : 'var(--sk-public-ink)',
                       fontWeight: 700,
                       fontSize: 12.5,
                       cursor: 'pointer',
@@ -643,7 +643,7 @@ export default function LoginPage() {
                     ) : null}
 
                     <div className="entry-field">
-                      <label htmlFor="otp-code" style={{ textTransform: "none", letterSpacing: 0, fontSize: 13, color: "#334155" }}>Enter 6-digit code sent to <strong style={{ color: "#0f172a" }}>{otpEmail}</strong></label>
+                      <label htmlFor="otp-code" style={{ textTransform: "none", letterSpacing: 0, fontSize: 13, color: "var(--sk-public-ink)" }}>Enter 6-digit code sent to <strong style={{ color: "var(--sk-public-ink)" }}>{otpEmail}</strong></label>
                       <input
                         id="otp-code"
                         type="text"
@@ -694,7 +694,7 @@ export default function LoginPage() {
                           background: 'none',
                           border: 'none',
                           padding: 0,
-                          color: resendCooldown > 0 ? '#94a3b8' : '#5142b5',
+                          color: resendCooldown > 0 ? 'var(--sk-public-muted)' : 'var(--sk-public-brand)',
                           fontWeight: 700,
                           cursor: resendCooldown > 0 ? 'default' : 'pointer',
                         }}
@@ -713,7 +713,7 @@ export default function LoginPage() {
                           background: 'none',
                           border: 'none',
                           padding: 0,
-                          color: '#475569',
+                          color: 'var(--sk-public-muted)',
                           fontWeight: 600,
                           cursor: 'pointer',
                         }}
@@ -740,7 +740,7 @@ export default function LoginPage() {
                   <div className="entry-field">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                       <label htmlFor="si-password" style={{ margin: 0 }}>PASSWORD</label>
-                      <Link to="/reset-password" style={{ fontSize: 12, fontWeight: 600, color: '#5142b5', textDecoration: 'none' }}>
+                      <Link to="/reset-password" style={{ fontSize: 12, fontWeight: 600, color: 'var(--sk-public-brand)', textDecoration: 'none' }}>
                         Forgot password?
                       </Link>
                     </div>
@@ -766,7 +766,7 @@ export default function LoginPage() {
                           transform: 'translateY(-50%)',
                           background: 'transparent',
                           border: 'none',
-                          color: '#5142b5',
+                          color: 'var(--sk-public-brand)',
                           fontSize: 12,
                           fontWeight: 700,
                           cursor: 'pointer',
@@ -838,7 +838,7 @@ export default function LoginPage() {
                           transform: 'translateY(-50%)',
                           background: 'transparent',
                           border: 'none',
-                          color: '#5142b5',
+                          color: 'var(--sk-public-brand)',
                           fontSize: 12,
                           fontWeight: 700,
                           cursor: 'pointer',
@@ -909,7 +909,7 @@ export default function LoginPage() {
                         background: 'none',
                         border: 'none',
                         padding: 0,
-                        color: resendCooldown > 0 ? '#94a3b8' : '#5142b5',
+                        color: resendCooldown > 0 ? 'var(--sk-public-muted)' : 'var(--sk-public-brand)',
                         fontWeight: 700,
                         cursor: resendCooldown > 0 ? 'default' : 'pointer',
                       }}
@@ -928,7 +928,7 @@ export default function LoginPage() {
                         background: 'none',
                         border: 'none',
                         padding: 0,
-                        color: '#475569',
+                        color: 'var(--sk-public-muted)',
                         fontWeight: 600,
                         cursor: 'pointer',
                       }}

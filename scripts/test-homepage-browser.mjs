@@ -248,6 +248,7 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (url.pathname === "/api/v1/degrees") { if (gate) await gate.promise; return respond(fixture.degrees) }
     if (url.pathname === "/api/v1/health/app-config") return respond(fixture.appConfig)
     if (url.pathname === "/api/v1/auth/me") return respond({ error: "Synthetic anonymous visitor" }, 401)
+    if (url.pathname === "/api/v1/payments/catalog-config") return respond({ data: { publicCoupons: [] } })
     if (["/api/v1/auth/google/status", "/api/v1/reva/status"].includes(url.pathname)) return respond({ data: { available: false } })
     item.unexpectedApiRequests.push({ path: url.pathname, method: request.method() })
     return respond({ error: "No synthetic fixture exists for this API request" }, 404)
@@ -714,6 +715,24 @@ async function remainingPublicRoutes(viewport) {
         await screenshot(route.slice(1).replace(/[^a-z0-9-]/g, "-") || "home")
       })
     }
+    for (const route of ["/login", "/signup", "/reset-password"]) {
+      await step("Account entry shares the approved brand: " + route, async () => {
+        await page.goto(origin + route, { waitUntil: "domcontentloaded" })
+        await page.locator(".entry h1").waitFor({ state: "visible" })
+        const brand = await page.locator(".entry").evaluate(el => ({ background: getComputedStyle(el).backgroundColor, image: el.querySelector(".entry-mark img")?.getAttribute("src"), frame: getComputedStyle(el.querySelector(".entry-frame")).backgroundColor }))
+        assert.equal(brand.background,"rgb(247, 243, 234)")
+        assert.equal(brand.frame,"rgb(250, 247, 240)")
+        assert.equal(brand.image,"/skylent-ribbon-mark.png")
+        await screenshot(route.slice(1))
+      })
+    }
+    await step("Checkout empty state retains the shared canvas", async () => {
+      await page.goto(origin + "/checkout", { waitUntil: "domcontentloaded" })
+      await page.locator(".checkout-brand-status h1").waitFor({ state: "visible" })
+      const wash = await page.locator(".checkout-brand-status").evaluate(el => getComputedStyle(el).getPropertyValue("--sk-public-wash").trim())
+      assert.equal(wash,"#f7f3ea")
+      await screenshot("checkout-empty")
+    })
     await step("Local checker is explicit and invalidates stale results", async () => {
       await page.goto(origin + "/labs", { waitUntil: "domcontentloaded" })
       const checker = page.locator(".track-interactive-sandbox").first()

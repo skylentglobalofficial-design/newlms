@@ -222,7 +222,7 @@ export default function CheckoutPage() {
     const reference = params.get("reference")
     const failure = !slug ? "Choose a course or event from the catalogue." : quoteError?.key === quoteKey ? quoteError.message : null
     return (
-      <main style={{ padding: "clamp(24px, 6vw, 80px)", maxWidth: 680, marginInline: "auto" }}>
+      <main className="checkout-brand checkout-brand-status" style={{ padding: "clamp(24px, 6vw, 80px)", maxWidth: 680, marginInline: "auto" }}>
         <h1>{pending ? "Payment needs review" : failure ? "Checkout unavailable" : "Checking your order…"}</h1>
         {pending ? <p>If you were charged, email <a href="mailto:support@skylent.live">support@skylent.live</a>{reference ? <> with reference <strong>{reference}</strong></> : null}. Wait for confirmation before paying again.</p> : <p role="status">{failure || "Checking price and availability with Skylent."}</p>}
         <Link className="sk-btn sk-btn-secondary" to={kind === "workshop" ? "/events" : "/courses"}>Back to {kind === "workshop" ? "events" : "courses"}</Link>
@@ -239,11 +239,11 @@ export default function CheckoutPage() {
           : `/courses/${slug}`
 
   return (
-    <div
+    <div className="checkout-brand"
       style={{
         minHeight: "100vh",
-        background: "#f4f3fa",
-        color: "#0f172a",
+        background: "var(--sk-public-wash)",
+        color: "var(--sk-public-ink)",
         fontFamily: "var(--font-body, Inter, system-ui, sans-serif)",
         display: "flex",
         flexDirection: "column",
@@ -252,8 +252,10 @@ export default function CheckoutPage() {
       {/* Clean Skylent Top Bar */}
       <header
         style={{
-          background: "#1e1b4b",
-          color: "#ffffff",
+          background: "var(--sk-public-paper)",
+          color: "var(--sk-public-ink)",
+          borderBottom: "1px solid var(--sk-public-line)",
+          flexWrap: "wrap",
           padding: "14px 24px",
           display: "flex",
           alignItems: "center",
@@ -263,17 +265,17 @@ export default function CheckoutPage() {
       >
         <Link
           to={user ? "/dashboard/student" : "/"}
+          className="checkout-brand-lockup"
           style={{
             fontFamily: "var(--skylent-font-heading, var(--font-display))",
             fontSize: 19,
-            fontWeight: 600,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
-            color: "#ffffff",
+            fontWeight: 650,
+            letterSpacing: "-0.035em",
+            color: "var(--sk-public-ink)",
             textDecoration: "none",
           }}
         >
-          SKYLENT
+          <img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={28} height={28} />Skylent
         </Link>
 
         <div
@@ -281,7 +283,7 @@ export default function CheckoutPage() {
             display: "inline-flex",
             alignItems: "center",
             gap: 6,
-            color: "#6ee7b7",
+            color: "#276445",
             fontSize: 13,
             fontWeight: 700,
           }}
@@ -310,7 +312,7 @@ export default function CheckoutPage() {
             display: "inline-flex",
             alignItems: "center",
             gap: 6,
-            color: "#334155",
+            color: "var(--sk-public-ink)",
             fontSize: 14,
             fontWeight: 700,
             textDecoration: "none",
@@ -341,9 +343,9 @@ export default function CheckoutPage() {
         <section
           aria-labelledby="checkout-order-title"
           style={{
-            background: "#ffffff",
+            background: "var(--sk-public-paper)",
             borderRadius: 16,
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--sk-public-line)",
             boxShadow: "0 18px 42px -16px rgba(15, 23, 42, 0.12)",
             padding: "24px 22px",
             boxSizing: "border-box",
@@ -358,7 +360,7 @@ export default function CheckoutPage() {
               textAlign: "center",
               fontSize: 21,
               fontWeight: 600,
-              color: "#0f172a",
+              color: "var(--sk-public-ink)",
               fontFamily: "var(--font-display)",
             }}
           >
@@ -372,7 +374,7 @@ export default function CheckoutPage() {
               alignItems: "center",
               gap: 14,
               paddingBottom: 16,
-              borderBottom: "1px solid #f1f5f9",
+              borderBottom: "1px solid var(--sk-public-wash)",
             }}
           >
             <img
@@ -383,7 +385,7 @@ export default function CheckoutPage() {
                 height: 64,
                 objectFit: "cover",
                 borderRadius: 10,
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--sk-public-line)",
                 flexShrink: 0,
               }}
             />
@@ -393,7 +395,7 @@ export default function CheckoutPage() {
                   display: "block",
                   fontSize: 15.5,
                   fontWeight: 600,
-                  color: "#0f172a",
+                  color: "var(--sk-public-ink)",
                   lineHeight: 1.3,
                   marginBottom: 4,
                 }}
@@ -407,15 +409,15 @@ export default function CheckoutPage() {
                   fontWeight: 700,
                   padding: "2px 8px",
                   borderRadius: 6,
-                  background: "#f5f3ff",
-                  color: "#5142b5",
+                  background: "var(--sk-public-tint)",
+                  color: "var(--sk-public-brand)",
                   marginBottom: 4,
                 }}
               >
                 {planBadgeLabel}
               </span>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                <strong style={{ fontSize: 16, color: "#0f172a" }}>
+                <strong style={{ fontSize: 16, color: "var(--sk-public-ink)" }}>
                   ₹{subtotal.toLocaleString("en-IN")}
                 </strong>
 
@@ -431,7 +433,7 @@ export default function CheckoutPage() {
                 display: "block",
                 fontSize: 13,
                 fontWeight: 700,
-                color: "#0f172a",
+                color: "var(--sk-public-ink)",
                 marginBottom: 6,
               }}
             >
@@ -448,10 +450,10 @@ export default function CheckoutPage() {
                   flex: 1,
                   padding: "10px 12px",
                   borderRadius: 10,
-                  border: "1px solid #cbd5e1",
+                  border: "1px solid var(--sk-public-strong-line)",
                   fontSize: 13.5,
-                  color: "#0f172a",
-                  background: "#ffffff",
+                  color: "var(--sk-public-ink)",
+                  background: "var(--sk-public-paper)",
                   fontWeight: 700,
                 }}
               />
@@ -463,7 +465,7 @@ export default function CheckoutPage() {
                   padding: "10px 18px",
                   borderRadius: 10,
                   border: "none",
-                  background: "#5142b5",
+                  background: "var(--sk-public-brand)",
                   color: "#ffffff",
                   fontSize: 13.5,
                   fontWeight: 600,
@@ -486,9 +488,9 @@ export default function CheckoutPage() {
                       style={{
                         padding: "4px 10px",
                         borderRadius: 999,
-                        border: appliedCoupon?.code === c.code ? "1.5px solid #059669" : "1px dashed #5142b5",
-                        background: appliedCoupon?.code === c.code ? "#ecfdf5" : "#f5f3ff",
-                        color: appliedCoupon?.code === c.code ? "#047857" : "#5142b5",
+                        border: appliedCoupon?.code === c.code ? "1.5px solid #059669" : "1px dashed var(--sk-public-brand)",
+                        background: appliedCoupon?.code === c.code ? "#ecfdf5" : "var(--sk-public-tint)",
+                        color: appliedCoupon?.code === c.code ? "#047857" : "var(--sk-public-brand)",
                         fontSize: 11.5,
                         fontWeight: 600,
                         cursor: "pointer",
@@ -536,26 +538,26 @@ export default function CheckoutPage() {
           {/* Subtotal / Discount / Total Breakdown */}
           <div
             style={{
-              borderTop: "1px solid #f1f5f9",
+              borderTop: "1px solid var(--sk-public-wash)",
               paddingTop: 14,
               display: "grid",
               gap: 8,
               fontSize: 14,
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", color: "#475569" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", color: "var(--sk-public-muted)" }}>
               <span>Subtotal</span>
-              <strong style={{ color: "#0f172a" }}>₹{subtotal.toLocaleString("en-IN")}</strong>
+              <strong style={{ color: "var(--sk-public-ink)" }}>₹{subtotal.toLocaleString("en-IN")}</strong>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", color: "#475569" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", color: "var(--sk-public-muted)" }}>
               <span>Discount {appliedCoupon ? `(${appliedCoupon.code})` : ""}</span>
-              <strong style={{ color: discount > 0 ? "#15803d" : "#64748b" }}>
+              <strong style={{ color: discount > 0 ? "#15803d" : "var(--sk-public-muted)" }}>
                 - ₹{discount.toLocaleString("en-IN")}
               </strong>
             </div>
             <div
               style={{
-                borderTop: "1.5px dashed #cbd5e1",
+                borderTop: "1.5px dashed var(--sk-public-strong-line)",
                 paddingTop: 12,
                 marginTop: 4,
                 display: "flex",
@@ -564,10 +566,10 @@ export default function CheckoutPage() {
               }}
             >
               <div>
-                <strong style={{ fontSize: 16, color: "#0f172a", display: "block" }}>Total</strong>
-                <span style={{ fontSize: 11.5, color: "#64748b" }}>Inclusive of taxes</span>
+                <strong style={{ fontSize: 16, color: "var(--sk-public-ink)", display: "block" }}>Total</strong>
+                <span style={{ fontSize: 11.5, color: "var(--sk-public-muted)" }}>Inclusive of taxes</span>
               </div>
-              <strong style={{ fontSize: 24, fontWeight: 600, color: "#5142b5" }}>
+              <strong style={{ fontSize: 24, fontWeight: 600, color: "var(--sk-public-brand)" }}>
                 ₹{totalPayable.toLocaleString("en-IN")}
               </strong>
             </div>
@@ -599,7 +601,7 @@ export default function CheckoutPage() {
               padding: "14px 20px",
               borderRadius: 12,
               border: "none",
-              background: "#5142b5",
+              background: "var(--sk-public-brand)",
               color: "#ffffff",
               fontSize: 15,
               fontWeight: 600,
@@ -610,7 +612,7 @@ export default function CheckoutPage() {
             {submitting ? "Opening PayU…" : user ? "Continue to PayU" : "Sign in to continue"}
           </button>
 
-          <p style={{ fontSize: 14, color: "#334155" }}>
+          <p style={{ fontSize: 14, color: "var(--sk-public-ink)" }}>
             See the <Link to="/terms#enrolment">payment and refund terms</Link> for this order.
           </p>
         </section>

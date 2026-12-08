@@ -1,7 +1,7 @@
 .abx .abx-hero {
   padding-block: var(--hx-y, 64px);
-  background: #f6f4ff;
-  border-bottom: 1px solid #e2dcff;
+  background: var(--sk-public-section);
+  border-bottom: 1px solid var(--sk-public-line);
 }
 
 .abx-hero__split {
@@ -18,18 +18,18 @@
   font-weight: 650;
   line-height: 1.1;
   letter-spacing: -0.035em;
-  color: #13162b;
+  color: var(--sk-public-ink);
 }
 
 .abx-h1 em {
-  color: #5142b5;
+  color: var(--sk-public-brand);
   font-style: normal;
 }
 
 .abx-lead {
   max-width: 39rem;
   margin: 16px 0 0;
-  color: #3b4255;
+  color: var(--sk-public-muted);
   font-size: 1.0625rem;
   line-height: 1.65;
 }
@@ -42,7 +42,7 @@
   margin: 0;
   overflow: hidden;
   border-radius: 18px;
-  background: #eae4ff;
+  background: var(--sk-public-art);
 }
 
 .abx-media img {
@@ -72,16 +72,16 @@
   gap: 12px;
   height: 100%;
   padding: 20px;
-  color: #13162b;
-  background: #fff;
-  border: 1px solid #e2dcff;
+  color: var(--sk-public-ink);
+  background: var(--sk-public-paper);
+  border: 1px solid var(--sk-public-line);
   border-radius: 14px;
   text-decoration: none;
 }
 
 .abx-product-card a:hover {
-  border-color: #796bcf;
-  background: #faf9ff;
+  border-color: var(--sk-public-focus);
+  background: var(--sk-public-paper);
 }
 
 .abx-product-card h3 {
@@ -92,14 +92,14 @@
 .abx-product-card p,
 .abx-contact p {
   margin: 0;
-  color: #3b4255;
+  color: var(--sk-public-muted);
   font-size: 1rem;
   line-height: 1.55;
 }
 
 .abx-product-card__arrow {
   margin-top: auto;
-  color: #5142b5;
+  color: var(--sk-public-brand);
 }
 
 .abx-product-card__arrow svg {
@@ -108,8 +108,8 @@
 }
 
 .abx .abx-contact {
-  background: #f6f4ff;
-  border-top: 1px solid #e2dcff;
+  background: var(--sk-public-section);
+  border-top: 1px solid var(--sk-public-line);
 }
 
 .abx-contact__inner {

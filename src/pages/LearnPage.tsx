@@ -94,20 +94,20 @@ function TopProgressRing({ percent }: { percent: number }) {
   return (
     <div style={{ position: 'relative', width: size, height: size, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#e2e8f0" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="var(--sk-public-line)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#5142b5"
+          stroke="var(--sk-public-brand)"
           strokeWidth={stroke}
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
           strokeLinecap="round"
         />
       </svg>
-      <span style={{ position: 'absolute', fontSize: 9.5, fontWeight: 600, color: '#0f172a', fontFamily: 'var(--font-mono)' }}>
+      <span style={{ position: 'absolute', fontSize: 9.5, fontWeight: 600, color: 'var(--sk-public-ink)', fontFamily: 'var(--font-mono)' }}>
         {clamped}%
       </span>
     </div>
@@ -641,7 +641,7 @@ function LearnerCourse() {
           gap: 16,
           padding: 'max(env(safe-area-inset-top, 0px), 10px) clamp(16px, 2.5vw, 28px) 10px',
           background: '#ffffff',
-          borderBottom: '1px solid #e2e8f0',
+          borderBottom: '1px solid var(--sk-public-line)',
           flexShrink: 0,
         }}
       >
@@ -654,7 +654,7 @@ function LearnerCourse() {
             aria-label="Open course outline"
             aria-expanded={sidebarOpen}
             aria-controls="os-curriculum"
-            style={{ color: '#0f172a', borderColor: '#cbd5e1', background: '#f8fafc' }}
+            style={{ color: 'var(--sk-public-ink)', borderColor: 'var(--sk-public-strong-line)', background: 'var(--sk-public-wash)' }}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <line x1="3" y1="6" x2="21" y2="6" />
@@ -671,9 +671,9 @@ function LearnerCourse() {
               gap: 6,
               padding: '6px 12px',
               borderRadius: 8,
-              border: '1px solid #e2e8f0',
-              background: '#f8fafc',
-              color: '#0f172a',
+              border: '1px solid var(--sk-public-line)',
+              background: 'var(--sk-public-wash)',
+              color: 'var(--sk-public-ink)',
               fontSize: 13,
               fontWeight: 700,
               textDecoration: 'none',
@@ -686,11 +686,11 @@ function LearnerCourse() {
           </Link>
           {!compact ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            <strong style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <strong style={{ fontSize: 15, fontWeight: 700, color: 'var(--sk-public-ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {readyCourse.title}
             </strong>
             {currentModule ? (
-              <span style={{ fontSize: 12.5, color: '#64748b', fontWeight: 600 }}>
+              <span style={{ fontSize: 12.5, color: 'var(--sk-public-muted)', fontWeight: 600 }}>
                 · Module 0{moduleIndex}: {currentModule.title}
               </span>
             ) : null}
@@ -701,7 +701,7 @@ function LearnerCourse() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <TopProgressRing percent={progressPct} />
-            <span style={{ fontSize: 12.5, fontWeight: 700, color: '#334155' }}>
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--sk-public-ink)' }}>
               {completedCount}/{totalLessons} Lessons
             </span>
           </div>
@@ -768,7 +768,7 @@ function LearnerCourse() {
                       gap: 8,
                       marginBottom: 16,
                       paddingBottom: 10,
-                      borderBottom: '1px solid #e2e8f0',
+                      borderBottom: '1px solid var(--sk-public-line)',
                     }}
                   >
                     {[
@@ -786,9 +786,9 @@ function LearnerCourse() {
                           style={{
                             padding: '8px 16px',
                             borderRadius: 8,
-                            border: active ? '1.5px solid #5142b5' : '1px solid #cbd5e1',
-                            background: active ? '#5142b5' : '#ffffff',
-                            color: active ? '#ffffff' : '#334155',
+                            border: active ? '1.5px solid var(--sk-public-brand)' : '1px solid var(--sk-public-strong-line)',
+                            background: active ? 'var(--sk-public-brand)' : '#ffffff',
+                            color: active ? '#ffffff' : 'var(--sk-public-ink)',
                             fontSize: 13,
                             fontWeight: 700,
                             cursor: 'pointer',
@@ -845,7 +845,7 @@ function LearnerCourse() {
                   </div>
                 </div>
                 {selectedState.locked ? null : (
-                  <p className="os-lead" style={{ margin: "0 0 14px", fontSize: 15, color: "#475569", lineHeight: 1.55 }}>
+                  <p className="os-lead" style={{ margin: "0 0 14px", fontSize: 15, color: "var(--sk-public-muted)", lineHeight: 1.55 }}>
                     {getLessonMeta(readyCourse.slug, selectedLesson.id)?.objective ?? lessonObjective(selectedLesson)}
                   </p>
                 )}
@@ -854,10 +854,10 @@ function LearnerCourse() {
                   <div className="os-paper" style={{ padding: 20 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                       <div>
-                        <strong style={{ fontSize: 15, color: '#0f172a', display: 'block' }}>
+                        <strong style={{ fontSize: 15, color: 'var(--sk-public-ink)', display: 'block' }}>
                           Your Personal Notes · Lesson {lessonIndex}: {selectedLesson.title}
                         </strong>
-                        <span style={{ fontSize: 12.5, color: '#64748b' }}>
+                        <span style={{ fontSize: 12.5, color: 'var(--sk-public-muted)' }}>
                           Saved automatically on your device for quick revision before assessments and interviews.
                         </span>
                       </div>
@@ -877,7 +877,7 @@ function LearnerCourse() {
                         boxSizing: 'border-box',
                         padding: 14,
                         borderRadius: 12,
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--sk-public-strong-line)',
                         fontSize: 14,
                         lineHeight: 1.6,
                         fontFamily: 'var(--font-body)',
@@ -886,15 +886,15 @@ function LearnerCourse() {
                   </div>
                 ) : playerTab === 'attachments' && !selectedState.locked ? (
                   <div className="os-paper" style={{ padding: 20, display: 'grid', gap: 12 }}>
-                    <strong style={{ fontSize: 15, color: '#0f172a' }}>
+                    <strong style={{ fontSize: 15, color: 'var(--sk-public-ink)' }}>
                       Lesson Reference Materials &amp; Datasets
                     </strong>
                     <div
                       style={{
                         padding: '14px 16px',
                         borderRadius: 12,
-                        border: '1px solid #e2e8f0',
-                        background: '#f8fafc',
+                        border: '1px solid var(--sk-public-line)',
+                        background: 'var(--sk-public-wash)',
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
@@ -903,10 +903,10 @@ function LearnerCourse() {
                       }}
                     >
                       <div>
-                        <strong style={{ fontSize: 14, color: '#0f172a', display: 'block' }}>
+                        <strong style={{ fontSize: 14, color: 'var(--sk-public-ink)', display: 'block' }}>
                           {readyCourse.title} · Module 0{moduleIndex} Summary &amp; Rubric Guide
                         </strong>
-                        <span style={{ fontSize: 12.5, color: '#64748b' }}>
+                        <span style={{ fontSize: 12.5, color: 'var(--sk-public-muted)' }}>
                           Key formulas, syntax reference, and evaluation criteria for {selectedLesson.title}
                         </span>
                       </div>
@@ -916,9 +916,9 @@ function LearnerCourse() {
                         style={{
                           padding: '8px 14px',
                           borderRadius: 8,
-                          border: '1px solid #5142b5',
-                          background: '#f5f3ff',
-                          color: '#5142b5',
+                          border: '1px solid var(--sk-public-brand)',
+                          background: 'var(--sk-public-tint)',
+                          color: 'var(--sk-public-brand)',
                           fontSize: 12.5,
                           fontWeight: 700,
                           cursor: 'pointer',

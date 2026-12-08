@@ -1,7 +1,7 @@
 /* Approved Skylent identity: Heritage Olive, paper, charcoal, selective book highlighter.
    Imperial Purple is an innovation accent, not the primary action colour.
    Scoped to the public canvas, entry form and explicitly migrated non-admin routes; semantic status colours remain separate. */
-.skylent-public-canvas,.entry,html[data-skylent-editorial] {
+.skylent-public-canvas,.entry,.checkout-brand,html[data-skylent-editorial] {
   --sk-public-brand:#454e32;
   --sk-public-innovation:#4c326b;
   --sk-public-innovation-tint:#f0edf3;
@@ -45,6 +45,7 @@
   --sk-public-ink-hsl:98.182 10.280% 20.980%;
   --sk-public-muted-hsl:96.923 8.280% 30.784%;
   --sk-public-wash-hsl:41.538 44.828% 94.314%;
+  --sk-public-paper-hsl:42 50% 96.078%;
   --sk-public-tint-hsl:75.000 23.077% 89.804%;
   --sk-public-line-hsl:76.364 16.418% 86.863%;
   --sk-public-strong-line-hsl:80.000 14.754% 76.078%;
