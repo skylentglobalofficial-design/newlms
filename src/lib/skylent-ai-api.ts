@@ -71,3 +71,16 @@ export async function askSkylentAi(input: {
     refused: parsed.data.refused === true,
   }
 }
+
+/** Only report a faculty request after the authenticated, CSRF-protected API confirms it. */
+export async function requestFacultyDoubt(courseSlug: string, lessonId: string, question: string, signal?: AbortSignal): Promise<string> {
+  const token = await ensureCsrfToken()
+  const response = await fetch(`${API_BASE}/lms/courses/${encodeURIComponent(courseSlug)}/lessons/${encodeURIComponent(lessonId)}/doubt`, {
+    method: "POST", credentials: "include", signal,
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
+    body: JSON.stringify({ question: question.slice(0, 1000) }),
+  })
+  const body = await parseApiJson<{ data?: { id?: string } }>(response)
+  if (!body.data?.id) throw new Error("The faculty request could not be confirmed.")
+  return body.data.id
+}

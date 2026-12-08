@@ -32,6 +32,7 @@ import {
 } from '../lib/lms-api'
 import { assignmentLearnerView } from '../lib/assignment-flow'
 import {
+  accountDraftKey,
   buildAssignmentDraftKey,
   clearLocalDraft,
   readLocalDraft,
@@ -235,7 +236,7 @@ function LearnerCourse() {
     assignmentServerBaseRef.current = ''
     setAssignmentRecord(null)
     const lessonKey = selectedLessonId
-    const draftKey = buildAssignmentDraftKey(slug, lessonKey)
+    const draftKey = accountDraftKey(user?.id, buildAssignmentDraftKey(slug, lessonKey))
     void fetchAssignmentState(slug, lessonKey)
       .then((data) => {
         if (cancelled) return
@@ -545,7 +546,7 @@ function LearnerCourse() {
     if (!assignmentLearnerView(assignmentStatusRef.current, false).allowDraftSave) return
     const lessonKey = selectedLessonId
     const courseSlug = slug
-    const draftKey = buildAssignmentDraftKey(courseSlug, lessonKey)
+    const draftKey = accountDraftKey(user?.id, buildAssignmentDraftKey(courseSlug, lessonKey))
     writeLocalDraft<AssignmentDraft>(draftKey, {
       baseServerText: assignmentServerBaseRef.current,
       responseText: text,
@@ -556,8 +557,10 @@ function LearnerCourse() {
       if (!assignmentLearnerView(assignmentStatusRef.current, false).allowDraftSave) return
       void updateAssignment(courseSlug, lessonKey, 'start', text)
         .then(() => {
-          assignmentServerBaseRef.current = text
-          clearLocalDraft(draftKey)
+          if (readLocalDraft<AssignmentDraft>(draftKey)?.responseText === text) {
+            assignmentServerBaseRef.current = text
+            clearLocalDraft(draftKey)
+          }
         })
         .catch(() => undefined)
     }, 700)
@@ -568,7 +571,7 @@ function LearnerCourse() {
     setActionError(null)
     if (draftTimer.current) window.clearTimeout(draftTimer.current)
     const lessonKey = selectedLesson.id
-    const draftKey = buildAssignmentDraftKey(slug, lessonKey)
+    const draftKey = accountDraftKey(user?.id, buildAssignmentDraftKey(slug, lessonKey))
     try {
       const saved = await updateAssignment(slug, lessonKey, 'submit', text)
       clearLocalDraft(draftKey)

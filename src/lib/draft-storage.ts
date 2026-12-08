@@ -27,6 +27,11 @@ export interface AssignmentDraft {
 
 const DRAFT_PREFIX = "skylent:draft:v1"
 
+/** Do not restore unowned legacy drafts into a different signed-in account. */
+export function accountDraftKey(userId: string | null | undefined, key: string): string {
+  return userId && key ? `skylent:draft:v2:account:${encodeURIComponent(userId)}:${key}` : ""
+}
+
 function defaultStorage(): DraftStorageLike | null {
   try {
     if (typeof window !== "undefined" && window.sessionStorage) {

@@ -21,6 +21,7 @@ import {
   type CareerProjectLink,
 } from "../lib/career-api"
 import {
+  accountDraftKey,
   buildProjectReflectionDraftKey,
   clearLocalDraft,
   readLocalDraft,
@@ -71,8 +72,7 @@ function LearnerProject() {
   const workbenchRef = useRef<HTMLElement>(null)
   const editVersionRef = useRef(0)
 
-  const draftKey = projectType ? buildProjectReflectionDraftKey(projectType, project?.id) : ""
-  const fallbackTypeKey = projectType ? buildProjectReflectionDraftKey(projectType) : ""
+  const draftKey = projectType && project?.id ? accountDraftKey(user?.id, buildProjectReflectionDraftKey(projectType, project.id)) : ""
 
   useEffect(() => {
     const controller = new AbortController()
@@ -91,11 +91,8 @@ function LearnerProject() {
           throw new Error("This project does not belong to that course.")
         }
         setProject(next)
-        const scopedKey = buildProjectReflectionDraftKey(projectType, next.id)
-        const legacyKey = buildProjectReflectionDraftKey(projectType)
-        const storedDraft =
-          readLocalDraft<ProjectReflectionDraft>(scopedKey) ??
-          readLocalDraft<ProjectReflectionDraft>(legacyKey)
+        const scopedKey = accountDraftKey(user?.id, buildProjectReflectionDraftKey(projectType, next.id))
+        const storedDraft = readLocalDraft<ProjectReflectionDraft>(scopedKey)
         const reconciled = reconcileProjectReflectionDraft(next.reflection, storedDraft, next.id)
         if (editVersionRef.current === loadVersion) {
           setFinding(reconciled.finding)
@@ -105,7 +102,6 @@ function LearnerProject() {
             setNotice("Unsaved local draft restored. Click Save Capstone Deliverable to save to your account.")
           } else {
             clearLocalDraft(scopedKey)
-            clearLocalDraft(legacyKey)
           }
         }
         const requested = requestedTask && next.tasks.some((task) => task.key === requestedTask) ? requestedTask : null
@@ -156,7 +152,6 @@ function LearnerProject() {
       nextRec === project.reflection.recommendation
     ) {
       clearLocalDraft(draftKey)
-      if (fallbackTypeKey) clearLocalDraft(fallbackTypeKey)
       return
     }
     writeLocalDraft<ProjectReflectionDraft>(draftKey, {
@@ -176,7 +171,6 @@ function LearnerProject() {
       setWhyItMatters(next.reflection.whyItMatters)
       setRecommendation(next.reflection.recommendation)
       if (draftKey) clearLocalDraft(draftKey)
-      if (fallbackTypeKey) clearLocalDraft(fallbackTypeKey)
     }
   }
 
