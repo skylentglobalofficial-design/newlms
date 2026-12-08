@@ -22,7 +22,7 @@ The signed-in overview displays real API counts independently. No sample job app
 - SkyLab: local checks require an explicit run and invalidate stale results on edit/reset. SQL examples link to the real read-only runner. Illustrative case tables are labelled and do not claim a timed execution, grade or saved progress. Project, practice and assignment drafts are scoped to authenticated account identity; unowned legacy drafts are deliberately not restored.
 - SkyAI: lesson status is checked before asking, unavailable and blocked states are visible, server refusals and grounded replies are preserved, failures retain the question, and faculty requests require CSRF and actual API confirmation. Prepared examples remain separate from live lesson assistance.
 - Faculty: no pre-filled grade or feedback; selected-submission response sequencing, validation and errors. College, organisation and recruiter states are account-keyed, with explicit setup inputs, API errors and honest verification/empty states. Role pages except admin use editorial palette tokens. No permissions were expanded.
-- Public routes: university page uses the shared palette; existing hero and catalogue stay unchanged.
+- Public routes: university page uses the shared palette; existing hero and catalogue stay unchanged. Eight additional public routes and local lab checker regressions are wired into the fixture browser workflow at desktop and mobile sizes.
 
 ## Limits and acceptance
 
