@@ -17,7 +17,7 @@ const CHAPTERS = [
   {
     n: "03",
     title: "Learner experience",
-    desc: "Formative and summative assessment data tied directly to learner records, with real-time cohort analytics, CSV exports, and 20-minute Faculty TA SLA tracking.",
+    desc: "Assessment records and learner progress, with available college CSV exports and faculty review requests. Cohort analytics depend on the configured deployment.",
   },
   {
     n: "04",
@@ -29,7 +29,7 @@ const CHAPTERS = [
 const IMPLEMENTATION = [
   "Curriculum mapping across schools and departments",
   "Faculty dashboards and assessment workflows",
-  "Learner progress parents and admins can audit",
+  "Learner progress for authorised faculty and administrators",
   "TalentBridge for qualifying professional pathways",
 ] as const
 
@@ -37,7 +37,7 @@ const EXAMPLE_REFERENCES = [
   {
     n: "01",
     name: "A technology bachelor's pathway",
-    focus: "Undergraduate B.Tech / B.Sc curriculum track integrating SkyLab SQL, Python, and AI execution labs alongside university credit modules.",
+    focus: "Illustrative undergraduate B.Tech / B.Sc curriculum track combining SQL practice, Python and AI case studies alongside university credit modules.",
   },
   {
     n: "02",
@@ -130,7 +130,7 @@ export default function UniversitiesPage() {
               <span className="pe-royal-badge">ENV A → ENV B → ENV C PROGRESSION</span>
               <h3 style={{ margin: 0, fontSize: 18, color: "var(--sk-public-ink,#20251d)" }}>Work Assignment Exchange &amp; Internships</h3>
               <p style={{ margin: 0, fontSize: 13.5, color: "var(--sk-public-ink,#20251d)", lineHeight: 1.55 }}>
-                Learners progress from synthetic enterprise simulations (Retail Sales, Operations Inbox) to faculty-scoped MSME, startup, and NGO fieldwork projects aligned with UGC 2024 internship guidelines.
+                Illustrative progression from synthetic enterprise simulations to supervised fieldwork where an authorised institution and external partner arrange suitable projects.
               </p>
             </article>
             <article className="pe-royal-card">
@@ -150,7 +150,7 @@ export default function UniversitiesPage() {
             <p className="pe-kicker">Programme workspace</p>
             <h2 id="uni-work-title">Build the degree around the work.</h2>
             <p className="pe-lead">
-              Partner institutions combine their credit-bearing academic modules with SkyLab execution labs, graded capstones, and real-time cohort analytics.
+              Partner institutions can combine their academic modules with available SkyLab practice, graded capstones and learner progress reporting.
             </p>
             <p className="pe-note">
               Institutional cohorts include dedicated College & Organisation dashboards for tracking student progress.

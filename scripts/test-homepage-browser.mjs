@@ -666,6 +666,12 @@ async function remainingPublicRoutes(viewport) {
         await settle(page)
         const width = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }))
         assert(width.scroll <= width.viewport + 3, "Public page must not overflow horizontally")
+        if (route === "/universities") {
+          const hero = await page.locator(".pe-hero-stage").evaluate(node => ({ display: getComputedStyle(node).display, columns: getComputedStyle(node).gridTemplateColumns, headingSize: parseFloat(getComputedStyle(node.querySelector("h1")).fontSize) }))
+          assert.equal(hero.display, "grid", "University hero must retain its editorial layout")
+          assert(hero.headingSize >= 32, "University page must retain readable editorial heading scale")
+          assert.equal(hero.columns.trim().split(/\s+/).length, viewport.width > 850 ? 2 : 1, "University hero must adapt to the viewport")
+        }
         await screenshot(route.slice(1).replace(/[^a-z0-9-]/g, "-") || "home")
       })
     }

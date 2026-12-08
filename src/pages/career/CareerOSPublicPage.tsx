@@ -86,7 +86,7 @@ const CARD_META: Record<
 }
 
 function statusLabel(status: ProductFeature["status"]): string {
-  if (status === "live") return "✓ Unlocks at 60% Course Progress"
+  if (status === "live") return "Access required"
   if (status === "soon") return "Coming soon"
   if (status === "sample") return "Interactive Preview"
   return "In development"
@@ -143,7 +143,7 @@ function FeatureCard({ feature, index }: { feature: ProductFeature; index: numbe
 }
 
 const SOURCES = [
-  { title: "Live Courses & Programmes", text: "Complete 60% of any authored course to unlock Career Rise and carry graded capstones into your portfolio.", to: "/courses" },
+  { title: "Live Courses & Programmes", text: "Career Rise uses completed curriculum modules. Portfolio access is checked separately; add eligible project evidence when access is granted.", to: "/courses" },
   { title: "Verified Skill-Gap Match", text: "Compare your verified skills against target roles with live match percentages and missing-skill badges.", to: "/career-os/profile" },
   { title: "Verifiable Project Certificates", text: "Attach publicly verifiable Course and Programme Master certificates (/verify) with project summaries.", to: "/verify" },
 ]
@@ -159,10 +159,10 @@ export default function CareerOSPublicPage() {
             <div className="cpx-hero__inner">
               <p className="hx-eyebrow hx-eyebrow--dark">Career Portfolio · Verified Proof-of-Work &amp; Role Readiness</p>
               <h1 id="cpx-title" className="cpx-h1">
-                Turn your coursework and 2-month internship into <em>a job-ready portfolio.</em>
+                Turn your coursework into <em>a portfolio you can explain.</em>
               </h1>
               <p className="cpx-lead">
-                Resumes claim skills; Career Portfolio proves them. As you execute SQL queries, Python pipelines, and product specs in SkyLab, Career Portfolio compiles your graded artefacts, 5-dimension rubric scores, and public /verify credentials into one recruiter-verifiable dossier.
+                Build a profile from your learning, completed project evidence and issued credentials. Career Portfolio tools are available when access is granted. Employers can inspect certificates and any assessment evidence actually attached to them.
               </p>
               <div className="hx-hero__actions">
                 <Link className="sk-btn sk-btn-primary hx-btn" to="/signup">
@@ -227,18 +227,18 @@ export default function CareerOSPublicPage() {
             <div className="cpx-pillars" aria-label="Career Portfolio 3-Pillar Architecture">
               <div className="cpx-pillar">
                 <span>01 · Execute in SkyLab Labs</span>
-                <strong>Real Projects & 2-Month Internship</strong>
-                <p>Write real SQL queries on 166 retail rows, scope 6-week engineering PRDs, and run LLM accuracy evaluations inside browser sandboxes.</p>
+                <strong>Practice &amp; project evidence</strong>
+                <p>Run read-only SQL in the dedicated lab, practise written cases and explore illustrative Python and AI case checkers.</p>
               </div>
               <div className="cpx-pillar">
                 <span>02 · Pass the 60% Merit Gate</span>
                 <strong>Mentor Feedback &amp; Portfolio Review</strong>
-                <p>Reach 60% course completion to unlock Career Rise, Guided Mock Interview Defense, and human faculty red-line critique on your capstone.</p>
+                <p>Meet the measured Career Rise module threshold to activate Career Rise. Interview preparation and portfolio tools require separate Career Portfolio access.</p>
               </div>
               <div className="cpx-pillar">
                 <span>03 · Share Verifiable Proof</span>
-                <strong>Verified Certificate & Internship Proof</strong>
-                <p>Attach your cryptographically verifiable SKL certificate and saved work samples so hiring teams can inspect your actual execution in one click.</p>
+                <strong>Issued credentials &amp; work samples</strong>
+                <p>Share an issued SKL certificate and available project evidence. Verification distinguishes course completion from assessed work.</p>
               </div>
             </div>
           </div>
@@ -291,7 +291,7 @@ export default function CareerOSPublicPage() {
                 <span>Profile · Verified Projects · Role Skill-Gap Match</span>
               </div>
             </div>
-            <p className="cpx-note">Career Rise unlocks automatically at 60% course completion so every role application is backed by verified work.</p>
+            <p className="cpx-note">Career Rise activation and Career Portfolio access are separate. Opportunities appear when employers publish listings; neither milestone guarantees a job or internship.</p>
           </div>
         </section>
 
