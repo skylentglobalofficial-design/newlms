@@ -36,24 +36,9 @@ export const IMG = {
 }
 
 // ── HOOKS ──
-export function useFadeIn(threshold = 0.08) {
+export function useFadeIn(_threshold = 0.08) {
   const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const reveal = () => setVisible(true)
-    const rect = el.getBoundingClientRect()
-    if (rect.top < window.innerHeight * 0.98 && rect.bottom > 0) {
-      reveal()
-      return
-    }
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { reveal(); obs.disconnect() } }, { threshold, rootMargin: '80px 0px' })
-    obs.observe(el)
-    const fallback = window.setTimeout(reveal, 700)
-    return () => { obs.disconnect(); window.clearTimeout(fallback) }
-  }, [threshold])
-  return { ref, visible }
+  return { ref, visible: true }
 }
 
 export function useInView() {
@@ -69,22 +54,8 @@ export function useInView() {
   return { ref, inView }
 }
 
-export function useCountUp(target: number, inView: boolean, duration = 1600) {
-  const [val, setVal] = useState(0)
-  useEffect(() => {
-    if (!inView) return
-    let start: number | null = null
-    let raf: number
-    const tick = (ts: number) => {
-      if (!start) start = ts
-      const p = Math.min((ts - start) / duration, 1)
-      setVal(Math.round(p * target))
-      if (p < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [inView, target, duration])
-  return val
+export function useCountUp(target: number, _inView: boolean, _duration = 1600) {
+  return target
 }
 
 // ── FADE IN COMPONENT ──
@@ -1083,7 +1054,7 @@ export function PageShell({
         if (el) {
           const headerHeight = document.querySelector<HTMLElement>('.skylent-public-canvas .skn')?.getBoundingClientRect().height ?? T.navH
           const y = el.getBoundingClientRect().top + window.scrollY - (headerHeight + 8)
-          window.scrollTo({ top: y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+          window.scrollTo({ top: y, behavior: 'auto' })
         } else {
           // The section is missing or not rendered yet: start at the top, not at the previous page's scroll position.
           window.scrollTo(0, 0)

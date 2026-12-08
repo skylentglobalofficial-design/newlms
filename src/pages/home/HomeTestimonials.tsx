@@ -23,7 +23,7 @@ export function HomeTestimonials() {
   const move = (direction: number) => {
     const node = track.current
     if (!node) return
-    node.scrollBy({ left: direction * node.clientWidth * .9, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+    node.scrollBy({ left: direction * node.clientWidth * .9, behavior: "auto" })
   }
   return <section id="learner-stories" className="se-section home-stories"><div className="se-wrap">
     <SectionTitle eyebrow={stories.eyebrow} title={stories.title} description={stories.description}

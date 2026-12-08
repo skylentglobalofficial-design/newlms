@@ -99,7 +99,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   color-scheme: light;
 }
 
@@ -2074,7 +2074,7 @@ main:has(input[type="password"]):not(:has(.sk-login-card)):not(:has(.lp-card)) b
 
 /* v173 Butter-Smooth 120Hz GPU Motion & Zero-Jank Scroll */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

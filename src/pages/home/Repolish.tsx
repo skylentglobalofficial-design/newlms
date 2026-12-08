@@ -398,124 +398,15 @@ GROUP BY category;`}
   )
 }
 
-function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
-}
-
+/** Explicit stage navigation only. Never rotate a learning preview under the reader. */
 function useProductDemo(delays: readonly number[]) {
   const ref = useRef<HTMLElement>(null)
   const [index, setIndexState] = useState(0)
-  const [reduced, setReduced] = useState(prefersReducedMotion)
-  const indexRef = useRef(0)
-  const visibleRef = useRef(false)
-  const holdingRef = useRef(false)
-  const reducedRef = useRef(reduced)
-  const timerRef = useRef<number | null>(null)
   const count = delays.length
-
-  const clearTimer = useCallback(() => {
-    if (timerRef.current != null) {
-      window.clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
-  }, [])
-
-  const arm = useCallback(() => {
-    clearTimer()
-    if (reducedRef.current || holdingRef.current || !visibleRef.current || document.hidden || count < 1) return
-    const wait = delays[indexRef.current] ?? 2400
-    const timer = window.setTimeout(() => {
-      if (timerRef.current !== timer) return
-      timerRef.current = null
-      if (reducedRef.current || holdingRef.current || !visibleRef.current || document.hidden) return
-      const next = (indexRef.current + 1) % count
-      indexRef.current = next
-      setIndexState(next)
-      arm()
-    }, wait)
-    timerRef.current = timer
-  }, [clearTimer, count, delays])
-
-  useEffect(() => {
-    reducedRef.current = reduced
-  }, [reduced])
-
-  useEffect(() => {
-    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)")
-    if (!media) return
-    const onChange = () => {
-      reducedRef.current = media.matches
-      setReduced(media.matches)
-      if (media.matches) clearTimer()
-      else arm()
-    }
-    media.addEventListener("change", onChange)
-    return () => media.removeEventListener("change", onChange)
-  }, [arm, clearTimer])
-
-  useEffect(() => {
-    const node = ref.current
-    if (!node || reduced) {
-      clearTimer()
-      return
-    }
-    const sync = () => {
-      if (document.hidden) {
-        if (visibleRef.current) visibleRef.current = false
-        clearTimer()
-        return
-      }
-      const rect = node.getBoundingClientRect()
-      const viewportH = window.innerHeight || 0
-      const viewportW = window.innerWidth || 0
-      const visibleY = Math.min(rect.bottom, viewportH) - Math.max(rect.top, 0)
-      const visibleX = Math.min(rect.right, viewportW) - Math.max(rect.left, 0)
-      const onScreen = visibleY >= 140 && visibleX >= 24
-      if (onScreen === visibleRef.current) return
-      visibleRef.current = onScreen
-      if (onScreen) arm()
-      else clearTimer()
-    }
-    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(sync, { threshold: [0, 0.05, 0.2, 0.6] })
-    observer?.observe(node)
-    let frame = 0
-    const onVisible = () => {
-      if (document.hidden) sync()
-      else {
-        window.cancelAnimationFrame(frame)
-        frame = window.requestAnimationFrame(sync)
-      }
-    }
-    document.addEventListener("visibilitychange", onVisible)
-    window.addEventListener("resize", sync)
-    window.addEventListener("scroll", sync, { passive: true })
-    sync()
-    return () => {
-      window.cancelAnimationFrame(frame)
-      observer?.disconnect()
-      document.removeEventListener("visibilitychange", onVisible)
-      window.removeEventListener("resize", sync)
-      window.removeEventListener("scroll", sync)
-      visibleRef.current = false
-      clearTimer()
-    }
-  }, [arm, clearTimer, reduced])
-
   const setIndex = useCallback((next: number) => {
-    if (count < 1) return
-    const safe = ((next % count) + count) % count
-    indexRef.current = safe
-    setIndexState(safe)
-    arm()
-  }, [arm, count])
-
-  const setHolding = useCallback((holding: boolean) => {
-    holdingRef.current = holding
-    if (holding) clearTimer()
-    else arm()
-  }, [arm, clearTimer])
-
-  return { ref, index, setIndex, reduced, setHolding }
+    if (count > 0) setIndexState(((next % count) + count) % count)
+  }, [count])
+  return { ref, index, setIndex }
 }
 
 const LMS_BEATS = [2600, 2600, 2600, 2600, 2600] as const
