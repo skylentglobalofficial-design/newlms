@@ -17,7 +17,7 @@ const CHAPTERS = [
   {
     n: "03",
     title: "Learner experience",
-    desc: "Formative and summative assessment data tied directly to learner records, with real-time cohort analytics, CSV exports, and 20-minute Faculty TA SLA tracking.",
+    desc: "Assessment records and learner progress, with available college CSV exports and faculty review requests. Cohort analytics depend on the configured deployment.",
   },
   {
     n: "04",
@@ -29,7 +29,7 @@ const CHAPTERS = [
 const IMPLEMENTATION = [
   "Curriculum mapping across schools and departments",
   "Faculty dashboards and assessment workflows",
-  "Learner progress parents and admins can audit",
+  "Learner progress for authorised faculty and administrators",
   "TalentBridge for qualifying professional pathways",
 ] as const
 
@@ -37,7 +37,7 @@ const EXAMPLE_REFERENCES = [
   {
     n: "01",
     name: "A technology bachelor's pathway",
-    focus: "Undergraduate B.Tech / B.Sc curriculum track integrating SkyLab SQL, Python, and AI execution labs alongside university credit modules.",
+    focus: "Illustrative undergraduate B.Tech / B.Sc curriculum track combining SQL practice, Python and AI case studies alongside university credit modules.",
   },
   {
     n: "02",
@@ -112,31 +112,31 @@ export default function UniversitiesPage() {
             <section className="pe-royal-band" aria-labelledby="uni-nep-abc-title">
         <div className="cat-rail">
           <p className="pe-royal-eyebrow">SKYLENT INSTITUTE OF APPLIED LEARNING · ACADEMIC &amp; FIELDWORK ARCHITECTURE</p>
-          <h2 id="uni-nep-abc-title" style={{ color: "#0F172A", fontSize: "clamp(26px, 3vw, 36px)", margin: "8px 0 10px", fontFamily: "var(--font-display)" }}>
+          <h2 id="uni-nep-abc-title" style={{ color: "var(--sk-public-ink,#20251d)", fontSize: "clamp(26px, 3vw, 36px)", margin: "8px 0 10px", fontFamily: "var(--font-display)" }}>
             60-Hour Applied Workload Architecture, Partner Fieldwork Exchange &amp; Institutional Governance.
           </h2>
-          <p style={{ color: "#334155", maxWidth: 780, margin: "0 0 14px", fontSize: 15, lineHeight: 1.6 }}>
+          <p style={{ color: "var(--sk-public-ink,#20251d)", maxWidth: 780, margin: "0 0 14px", fontSize: 15, lineHeight: 1.6 }}>
             Skylent collaborates with colleges, universities, and industry partners across six long-term academic schools—combining structured instruction, Simulated Enterprise Labs (Environment A), and supervised Partner Work Assignments (Environment B).
           </p>
           <div className="pe-royal-grid">
             <article className="pe-royal-card">
               <span className="pe-royal-badge">60 NOTIONAL HOURS · WORKLOAD DESIGN</span>
-              <h3 style={{ margin: 0, fontSize: 18, color: "#0F172A" }}>Illustrative 60-Hour Applied Track</h3>
-              <p style={{ margin: 0, fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>
+              <h3 style={{ margin: 0, fontSize: 18, color: "var(--sk-public-ink,#20251d)" }}>Illustrative 60-Hour Applied Track</h3>
+              <p style={{ margin: 0, fontSize: 13.5, color: "var(--sk-public-ink,#20251d)", lineHeight: 1.55 }}>
                 <strong>12h</strong> Guided Instruction · <strong>12h</strong> Independent Study · <strong>18h</strong> Simulated Enterprise Work · <strong>12h</strong> Supervised Project / Fieldwork · <strong>6h</strong> Oral Defence &amp; Revision (Total: <strong>60 Hours</strong>).
               </p>
             </article>
             <article className="pe-royal-card">
               <span className="pe-royal-badge">ENV A → ENV B → ENV C PROGRESSION</span>
-              <h3 style={{ margin: 0, fontSize: 18, color: "#0F172A" }}>Work Assignment Exchange &amp; Internships</h3>
-              <p style={{ margin: 0, fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>
-                Learners progress from synthetic enterprise simulations (Retail Sales, Operations Inbox) to faculty-scoped MSME, startup, and NGO fieldwork projects aligned with UGC 2024 internship guidelines.
+              <h3 style={{ margin: 0, fontSize: 18, color: "var(--sk-public-ink,#20251d)" }}>Work Assignment Exchange &amp; Internships</h3>
+              <p style={{ margin: 0, fontSize: 13.5, color: "var(--sk-public-ink,#20251d)", lineHeight: 1.55 }}>
+                Illustrative progression from synthetic enterprise simulations to supervised fieldwork where an authorised institution and external partner arrange suitable projects.
               </p>
             </article>
             <article className="pe-royal-card">
               <span className="pe-royal-badge">REGULATORY &amp; CREDIT TRANSPARENCY</span>
-              <h3 style={{ margin: 0, fontSize: 18, color: "#0F172A" }}>Clear Statutory Boundaries (UGC Sec 22)</h3>
-              <p style={{ margin: 0, fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>
+              <h3 style={{ margin: 0, fontSize: 18, color: "var(--sk-public-ink,#20251d)" }}>Clear Statutory Boundaries (UGC Sec 22)</h3>
+              <p style={{ margin: 0, fontSize: 13.5, color: "var(--sk-public-ink,#20251d)", lineHeight: 1.55 }}>
                 Skylent Global Pvt. Ltd. is an independent applied-learning institution and does not unilaterally award university degrees or ABC credits; credit recognition is determined solely by authorised partner HEIs.
               </p>
             </article>
@@ -150,7 +150,7 @@ export default function UniversitiesPage() {
             <p className="pe-kicker">Programme workspace</p>
             <h2 id="uni-work-title">Build the degree around the work.</h2>
             <p className="pe-lead">
-              Partner institutions combine their credit-bearing academic modules with SkyLab execution labs, graded capstones, and real-time cohort analytics.
+              Partner institutions can combine their academic modules with available SkyLab practice, graded capstones and learner progress reporting.
             </p>
             <p className="pe-note">
               Institutional cohorts include dedicated College & Organisation dashboards for tracking student progress.

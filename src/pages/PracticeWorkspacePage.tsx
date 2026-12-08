@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { useAuth } from "../context/AuthContext"
 import { AuthDashboardShell } from "../components/AuthDashboardShell"
 import { LEARNER_NAV, LEARNER_MOBILE_NAV, LearnerNavIcon } from "../components/learner/learner-nav"
 import { fetchLearnerPracticeWorkspace, saveLearnerPracticeResponse, type LearnerPracticeWorkspace } from "../lib/practice-api"
 import {
+  accountDraftKey,
   buildPracticeWorkspaceDraftKey,
   clearLocalDraft,
   readLocalDraft,
@@ -14,6 +16,14 @@ import {
 import "./LabsWorkspace.css"
 
 export default function PracticeWorkspacePage() {
+  const { user } = useAuth()
+  const { courseSlug = "" } = useParams()
+  const [params] = useSearchParams()
+  return <PracticeWorkspace key={JSON.stringify([user?.id, courseSlug, params.get("lesson")])} />
+}
+
+function PracticeWorkspace() {
+  const { user } = useAuth()
   const { courseSlug = "" } = useParams()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -24,9 +34,10 @@ export default function PracticeWorkspacePage() {
   const [saveError, setSaveError] = useState<string | null>(null)
   const [draft, setDraft] = useState("")
   const [saving, setSaving] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const editVersionRef = useRef(0)
 
-  const draftKey = courseSlug && lessonId ? buildPracticeWorkspaceDraftKey(courseSlug, lessonId) : ""
+  const draftKey = courseSlug && lessonId ? accountDraftKey(user?.id, buildPracticeWorkspaceDraftKey(courseSlug, lessonId)) : ""
 
   type LearnerNavId = "overview" | "courses" | "projects" | "explore" | "career"
 
@@ -51,9 +62,10 @@ export default function PracticeWorkspacePage() {
     setMessage(null)
     setSaveError(null)
     const loadVersion = editVersionRef.current
-    const localKey = courseSlug && lessonId ? buildPracticeWorkspaceDraftKey(courseSlug, lessonId) : ""
+    const localKey = draftKey
     fetchLearnerPracticeWorkspace(courseSlug, lessonId || undefined, controller.signal)
       .then((data) => {
+        if (controller.signal.aborted) return
         setWorkspace(data)
         const reconciled = reconcilePracticeTextDraft(
           data.savedBody,
@@ -75,7 +87,7 @@ export default function PracticeWorkspacePage() {
         setStatus("error")
       })
     return () => controller.abort()
-  }, [courseSlug, lessonId])
+  }, [courseSlug, lessonId, draftKey, attempt])
 
   function onDraftChange(nextBody: string) {
     editVersionRef.current += 1
@@ -94,7 +106,7 @@ export default function PracticeWorkspacePage() {
   }
 
   async function onSave() {
-    if (!workspace || !lessonId) return
+    if (!workspace || !lessonId || saving || !user?.id) return
     const saveStartVersion = editVersionRef.current
     const bodyToSave = draft
     setSaving(true)
@@ -108,7 +120,7 @@ export default function PracticeWorkspacePage() {
       }
       setMessage("Saved.")
     } catch (error) {
-      if (draftKey) {
+      if (draftKey && editVersionRef.current === saveStartVersion) {
         writeLocalDraft<PracticeWorkspaceDraft>(draftKey, {
           baseServerBody: workspace.savedBody ?? "",
           body: bodyToSave,
@@ -139,7 +151,8 @@ export default function PracticeWorkspacePage() {
       ) : status === "error" || !workspace ? (
         <div className="lab-empty">
           <h1>This workspace is not available</h1>
-          <p>{message}</p>
+          <p role="alert">{message}</p>
+          <button type="button" className="os-btn os-btn-ghost" onClick={() => setAttempt(n => n + 1)}>Try again</button>{" "}
           <Link className="os-btn os-btn-primary" to={`/learn/${courseSlug}`}>Return to the course</Link>
         </div>
       ) : (
@@ -188,6 +201,7 @@ export default function PracticeWorkspacePage() {
                 <textarea
                   id="practice-response"
                   value={draft}
+                  disabled={saving}
                   onChange={(event) => onDraftChange(event.target.value)}
                   rows={6}
                   maxLength={8000}

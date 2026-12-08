@@ -21,6 +21,7 @@ import type { AddressInfo } from "node:net"
 import express from "express"
 import { Prisma } from "@prisma/client"
 import {
+  accountDraftKey,
   buildAssignmentDraftKey,
   buildPracticeWorkspaceDraftKey,
   buildProjectReflectionDraftKey,
@@ -354,6 +355,15 @@ async function main() {
   console.log("7. Learner writing local draft persistence (Projects, Practice, and Course Assignments) and race-condition guards")
   const mem = createMemoryStorage()
   const projectKey = buildProjectReflectionDraftKey("harbor-desk-case", "proj-1")
+  for (const key of [projectKey, buildPracticeWorkspaceDraftKey("product-management", "l2"), buildAssignmentDraftKey("data-analytics", "l6")]) {
+    const first = accountDraftKey("learner-a", key)
+    const second = accountDraftKey("learner-b", key)
+    assert(first !== second && first !== key && second !== key, "Draft namespaces must be account-specific and must not restore unowned legacy drafts")
+    const store = createMemoryStorage()
+    writeLocalDraft(first, { body: "private learner A draft" }, store)
+    assert(readLocalDraft(second, store) === null && readLocalDraft(key, store) === null, "Other accounts must not read learner A draft")
+    assert(accountDraftKey(null, key) === "", "Anonymous drafts must not be stored")
+  }
   const draftPayload: ProjectReflectionDraft = {
     projectId: "proj-1",
     baseUpdatedAt: "2026-10-29T11:00:00.000Z",
@@ -615,6 +625,8 @@ async function main() {
 
   const aiFull = readFileSync(resolve(process.cwd(), "src/components/lms/SkylentAI.tsx"), "utf8")
   const facFull = readFileSync(resolve(process.cwd(), "src/pages/DashboardFacultyPage.tsx"), "utf8")
+  assert(!aiFull.includes("buildSmartLessonAnswer") && aiFull.includes("result.refused") && aiFull.includes("requestFacultyDoubt"), "SkyAI must preserve server policy responses and confirm faculty requests")
+  assert(!facFull.includes("useState(\'88\')") && facFull.includes("reviewSequence"), "Faculty must review the selected submission before grading")
   assert(aiFull.includes("Flag for Faculty TA review (20-min SLA)") && facFull.includes("20-minute doubt &amp; rubric SLA"), "SkylentAI.tsx and DashboardFacultyPage.tsx must wire the 20-minute Faculty TA doubt SLA")
 
   const jrowFull = readFileSync(resolve(process.cwd(), "src/components/career/JobResultRow.tsx"), "utf8")
@@ -709,8 +721,8 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   const crRouteSrc = readFileSync(resolve(process.cwd(), "server/src/routes/career-rise.ts"), "utf8")
   const crCardSrc = readFileSync(resolve(process.cwd(), "src/components/learner/CareerRiseCard.tsx"), "utf8")
   assert(
-    crRouteSrc.includes("curriculumGatePassed") && crCardSrc.includes("60% Curriculum Gate") && crCardSrc.includes("Mock Interview Defense"),
-    "career-rise.ts and CareerRiseCard.tsx must expose and render the 3-step Career Rise readiness milestones",
+    crRouteSrc.includes("curriculumGatePassed") && crCardSrc.includes("row.completedModules") && crCardSrc.includes("row.thresholdPercent") && crCardSrc.includes("portfolio access is checked separately"),
+    "Career Rise must render measured module milestones without claiming unverified case or mock completion",
   )
 
   console.log("16. Phase 2B Faculty Doubt SLA Queue UI in DashboardFacultyPage.tsx and faculty-api.ts")
@@ -822,7 +834,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   )
 
 
-  console.log("18. Phases P5-P7 Verification: Proof-of-Work Dossier on /verify/:code, 6-Track Capstone Project Studios, and 1-Click Career Rise Mock Defense")
+  console.log("18. Credential evidence, six-track projects, and gated interview preparation")
   const verifyUpdatedSrc = readFileSync(resolve(process.cwd(), "src/pages/VerifyPage.tsx"), "utf8")
   assert(
     verifyUpdatedSrc.includes("Verified Project Portfolio") && verifyUpdatedSrc.includes("check.record.proofOfWork ?"),
@@ -847,10 +859,12 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   }
 
   const { buildCareerRiseMockDefenseHref } = await import("../server/src/routes/career-rise.ts")
+  const careerLayoutSrc = readFileSync(resolve(process.cwd(), "src/pages/career/CareerOSLayout.tsx"), "utf8")
   assert(
     buildCareerRiseMockDefenseHref("generative-ai") === "/career-os/interviews?track=generative-ai" &&
-      crCardSrc.includes("Start Mock Defense"),
-    "Career Rise must expose buildCareerRiseMockDefenseHref and render the 1-click Start Mock Defense link",
+      crCardSrc.includes('to="/career-os/interviews"') && crCardSrc.includes("Interview preparation (access required)") &&
+      careerLayoutSrc.includes("/career/access") && careerLayoutSrc.includes('if (access === "open") return <CareerOSShell><Outlet />'),
+    "Career Rise must link to interview preparation without treating a milestone as Career OS entitlement",
   )
 
 

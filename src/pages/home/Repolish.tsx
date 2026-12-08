@@ -698,9 +698,9 @@ export function HomeDegrees({ degrees, settled, unavailable, reload }: ReturnTyp
 const JOURNEY = [
   { key: "enrol", title: "Pick a Career Track", sub: "Start free in SkyLab (+50 Coins)", text: "Choose any of our 6 career tracks and unlock your interactive learning workspace immediately." },
   { key: "learn", title: "Learn Step-by-Step", sub: "Interactive lessons + concept checks", text: "Master concepts in plain language with instant English & Hinglish AI explanations." },
-  { key: "build", title: "Practise in Live Labs", sub: "SQL, Python, PRDs & RAG in browser", text: "Run real queries and build real deliverables without installing anything on your laptop." },
-  { key: "evidence", title: "Earn Verified Certificate", sub: "Graded capstone + public ID link", text: "Every completed course issues a verifiable SKL certificate linked to your actual project work." },
-  { key: "profile", title: "Unlock Career Profile", sub: "Auto-unlocks at 60% course progress", text: "Your completed projects, skills, and certificates come together in one recruiter-ready profile." },
+  { key: "build", title: "Practise in SkyLab", sub: "SQL runner & illustrative case checks", text: "Run real SQL queries, practise written cases, and explore other local evaluators." },
+  { key: "evidence", title: "Earn Verified Certificate", sub: "Issued credentials + available evidence", text: "Eligible course completions can receive a verifiable certificate. Assessed project evidence is included only where attached." },
+  { key: "profile", title: "Build Career Profile", sub: "Career Portfolio access required", text: "With granted access, bring your completed projects, skills, and issued certificates together in a profile." },
   { key: "prepare", title: "Match & Apply to Roles", sub: "Skill-gap score + interview prep", text: "See how your verified skills match open roles and practise role-specific interview questions." },
 ] as const
 
@@ -790,7 +790,7 @@ export function CareerJourney({ eyebrow = "TalentBridge", showLink = true }: { e
 }
 
 function careerLimits(): string {
-  return "Your TalentBridge profile unlocks automatically once you complete 60% of any course — bringing your verified projects, certificates, and role skill-match score together in one shareable link."
+  return "Career Rise measures curriculum module completion. Career Portfolio access is separate and checked before profile, interview and opportunity tools are available."
 }
 
 function HomeCareerPlate({ step }: { step: JourneyKey }) {
@@ -818,8 +818,8 @@ function HomeCareerPlate({ step }: { step: JourneyKey }) {
             <strong>What is Data Analytics?</strong>
           </div>
           <div>
-            <span>TalentBridge Unlock</span>
-            <strong>At 60% Progress (9/15 Lessons)</strong>
+            <span>Career Rise milestone</span>
+            <strong>60% of curriculum modules</strong>
           </div>
         </div>
         <div className="hx-royal-plate__pills">
@@ -929,7 +929,7 @@ function HomeCareerPlate({ step }: { step: JourneyKey }) {
       <div className="hx-royal-plate">
         <div className="hx-royal-plate__top">
           <span className="hx-royal-plate__gold">Step 05 · Portfolio Profile</span>
-          <span className="hx-royal-plate__emerald">✓ Unlocks at 60% Completion</span>
+          <span className="hx-royal-plate__emerald">Career Portfolio access required</span>
         </div>
         <h3 className="hx-royal-plate__title">Your Skills, Projects &amp; Certificates in One Link</h3>
         <p className="hx-royal-plate__sub">Target Roles: Data Analyst · Business Analyst · Product Manager · AI Engineer</p>
@@ -1223,7 +1223,7 @@ export function HomeInstitutions() {
 const SYSTEM_POINTS = [
   { title: "Interactive Execution Over Passive Video", text: "All 6 flagship courses combine written briefings, in-browser SQL and product workspaces, timed Boardroom Cold Calls, and graded capstone deliverables." },
   { title: "Universal Elixir Learning Economy", text: "Earn +50 Elixir on course enrolment, +5 to +25 Elixir on every completed lesson, quiz, assignment, and case study, and 100% Coin Back on ₹99 workshops." },
-  { title: "Merit-Gated Career Rise & Verifiable Proof", text: "Unlock Career Rise at 60% curriculum completion with verified skill-gap matching and cryptographic Course & Programme Master (-PGM) credentials." },
+  { title: "Merit-Gated Career Rise & Verifiable Proof", text: "Activate Career Rise when the module threshold is met; portfolio tools require separate access. Issued credentials can be verified." },
 ] as const
 
 export function HomeSystems() {

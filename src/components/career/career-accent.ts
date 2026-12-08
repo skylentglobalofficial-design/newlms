@@ -1,5 +1,5 @@
 /**
- * Career Portfolio accent in the frozen palette: cobalt is the one action colour.
+ * Career Portfolio accent inherits the approved editorial workspace action colour.
  * Same shape as getDomainAccent() so the Career Portfolio components keep their inline styles;
  * the values resolve through the --site-* tokens in src/skylent-site.css.
  */

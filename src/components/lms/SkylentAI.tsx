@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
-import { askSkylentAi, fetchSkylentAiStatus, type SkylentAiAction, type SkylentAiTurn } from "../../lib/skylent-ai-api"
+import { askSkylentAi, fetchSkylentAiStatus, requestFacultyDoubt, type SkylentAiAction, type SkylentAiTurn } from "../../lib/skylent-ai-api"
 import { workspaceErrorMessage } from "../../lib/http"
-import { getLessonMeta } from "../../content/course-lookups"
 import { AiMark, AI_NAME, displayAiText } from "../skylent/primitives"
 import "./SkylentAI.css"
 
@@ -15,7 +14,7 @@ type Props = {
   compact: boolean
 }
 
-type UiState = "checking" | "unavailable" | "unreachable" | "ready" | "loading" | "error"
+type UiState = "checking" | "unavailable" | "unreachable" | "blocked" | "ready" | "loading" | "error"
 type UiTurn = SkylentAiTurn & { basedOn?: string; heldBack?: boolean }
 
 const QUICK: Array<{ action: SkylentAiAction; label: string }> = [
@@ -99,17 +98,6 @@ export function hinglishIntuitionPromptFor(courseSlug: string, lessonTitle?: str
   }
 }
 
-function caseChipFor(courseSlug: string, caseLabel?: string | null): string | null {
-  if (caseLabel) return caseLabel
-  if (courseSlug === "data-analytics") return "Retail Sales dataset"
-  if (courseSlug === "product-management") return "Retail Operations Case"
-  if (courseSlug === "python-programming") return "Python ETL audit log"
-  if (courseSlug === "data-science-ai") return "Churn cohort dataset"
-  if (courseSlug === "generative-ai") return "Enterprise RAG corpus"
-  if (courseSlug === "full-stack-web") return "Idempotent ledger API"
-  return null
-}
-
 function integrityNotice(kind: string | null | undefined, open: boolean): string | null {
   if (!open) return null
   if (kind === "quiz") return `This check is open — ${AI_NAME} explains concepts and gives practice without revealing quiz answers.`
@@ -128,72 +116,6 @@ function friendlyError(err: unknown): { message: string; unavailable: boolean } 
   return { message: `${AI_NAME} couldn't answer. Try again.`, unavailable: false }
 }
 
-function buildSmartLessonAnswer(
-  courseSlug: string,
-  lessonId: string,
-  lessonTitle: string,
-  lessonKind: string | null | undefined,
-  action: SkylentAiAction,
-  question: string,
-  assessmentOpen: boolean,
-): { answer: string; basedOn: string; related: string; heldBack: boolean } {
-  const qLower = question.toLowerCase().trim()
-  const meta = getLessonMeta(courseSlug, lessonId)
-  const objective = meta?.objective ?? lessonTitle
-  const concepts = meta?.concepts?.slice(0, 3).join(", ") || lessonTitle
-  const output = meta?.practicalOutput ?? "Complete lesson check"
-  const caseName = caseChipFor(courseSlug) ?? "Workspace"
-
-  if (assessmentOpen && /answer key|exact answer|write my|solve this quiz|give me the answer/i.test(qLower)) {
-    return {
-      answer: `• **Open check:** Direct answers are hidden.\n• **Focus:** ${concepts}`,
-      basedOn: lessonTitle,
-      related: concepts,
-      heldBack: true,
-    }
-  }
-
-  if (/hinglish|🇮🇳|hindi/i.test(qLower)) {
-    return {
-      answer:
-        courseSlug === "data-analytics"
-          ? `• **Goal:** ${objective}\n• **Rule:** Filter \`units > 0 AND unit_price > 0 AND returned = 'no'\` → **166 valid rows (₹8,12,020)**.`
-          : `• **Goal:** ${objective}\n• **Topics:** ${concepts}\n• **Output:** ${output}`,
-      basedOn: `${lessonTitle} · Hinglish`,
-      related: concepts,
-      heldBack: false,
-    }
-  }
-
-  if (action === "example" || /example|udaharan|sample|query|code/i.test(qLower)) {
-    return {
-      answer:
-        courseSlug === "data-analytics"
-          ? "```sql\nSELECT category, ROUND(SUM(units * unit_price * (1 - discount_pct/100.0))) AS net_rev\nFROM retail_sales\nWHERE units > 0 AND unit_price > 0 AND returned = 'no'\nGROUP BY category;\n```"
-          : `• **Case (${caseName}):** Apply ${concepts}\n• **Output:** ${output}`,
-      basedOn: lessonTitle,
-      related: `${caseName} · Example`,
-      heldBack: false,
-    }
-  }
-
-  if (action === "quiz" || action === "practice" || /quiz|practice|test me/i.test(qLower)) {
-    return {
-      answer: `• **Quick Check:** What fails in ${caseName} if you skip **${concepts}**?`,
-      basedOn: lessonTitle,
-      related: concepts,
-      heldBack: false,
-    }
-  }
-
-  return {
-    answer: `• **Goal:** ${objective}\n• **Key Concepts:** ${concepts}\n• **Output:** ${output}`,
-    basedOn: lessonTitle,
-    related: concepts,
-    heldBack: false,
-  }
-}
-
 function renderInlineMarkdown(line: string): ReactNode[] {
   const tokens = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
   return tokens.map((tok, i) => {
@@ -205,7 +127,7 @@ function renderInlineMarkdown(line: string): ReactNode[] {
         <code
           key={i}
           style={{
-            background: "#f1f5f9",
+            background: "var(--sk-public-subtle,#f1f2ec)",
             padding: "1px 5px",
             borderRadius: 4,
             fontFamily: "var(--font-mono)",
@@ -268,10 +190,15 @@ export default function SkylentAI({
   const [open, setOpen] = useState(!compact)
   const [draft, setDraft] = useState("")
   const [turns, setTurns] = useState<UiTurn[]>([])
-  const [ui, setUi] = useState<UiState>("ready")
+  const [ui, setUi] = useState<UiState>("checking")
+  const [statusAttempt, setStatusAttempt] = useState(0)
+  const [lessonAllowed, setLessonAllowed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [dockBottom, setDockBottom] = useState(12)
   const [doubtEscalated, setDoubtEscalated] = useState(false)
+  const [doubtPending, setDoubtPending] = useState(false)
+  const [doubtError, setDoubtError] = useState<string | null>(null)
+  const doubtAbortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
     abortRef.current?.abort()
@@ -280,6 +207,9 @@ export default function SkylentAI({
     setDraft("")
     setError(null)
     setDoubtEscalated(false)
+    setDoubtError(null)
+    setDoubtPending(false)
+    return () => { abortRef.current?.abort(); doubtAbortRef.current?.abort(); seqRef.current += 1 }
   }, [courseSlug, lessonId, lessonTitle])
 
   useEffect(() => {
@@ -312,30 +242,37 @@ export default function SkylentAI({
   useEffect(() => {
     let cancelled = false
     const controller = new AbortController()
+    setUi("checking")
+    setLessonAllowed(false)
+    setError(null)
     void fetchSkylentAiStatus({ courseSlug, lessonId, signal: controller.signal })
       .then((status) => {
         if (cancelled) return
         if (status.access === "enrolment_required" || status.access === "not_found") {
           setError(`${AI_NAME} cannot open this lesson yet.`)
-          setUi("error")
+          setUi("blocked")
           return
         }
         if (status.access === "locked") {
           setError("Finish the previous lesson before asking about this one.")
-          setUi("error")
+          setUi("blocked")
           return
         }
-        setUi("ready")
+        if (status.access !== "ok") { setError(UNREACHABLE); setUi("unreachable"); return }
+        setLessonAllowed(true)
+        setUi(status.available ? "ready" : "unavailable")
+        if (!status.available) setError(UNAVAILABLE)
       })
       .catch((err) => {
         if (cancelled || (err instanceof DOMException && err.name === "AbortError")) return
-        setUi("ready")
+        setError(UNREACHABLE)
+        setUi("unreachable")
       })
     return () => {
       cancelled = true
       controller.abort()
     }
-  }, [courseSlug, lessonId])
+  }, [courseSlug, lessonId, statusAttempt])
 
   useEffect(() => {
     const root = listRef.current
@@ -356,7 +293,7 @@ export default function SkylentAI({
   }, [compact, open])
 
   const busy = ui === "loading"
-  const off = ui === "unavailable" || ui === "unreachable"
+  const off = !lessonAllowed || ui === "unavailable" || ui === "unreachable" || ui === "blocked"
   const inputDisabled = off || ui === "checking" || busy
   const notice = integrityNotice(lessonKind, assessmentOpen)
 
@@ -365,8 +302,7 @@ export default function SkylentAI({
     seqRef.current += 1
     setTurns([])
     setDraft("")
-    setError(null)
-    if (ui === "error" || ui === "loading") setUi("ready")
+    if (!off) { setError(null); if (ui === "error" || ui === "loading") setUi("ready") }
     inputRef.current?.focus()
   }
 
@@ -388,8 +324,8 @@ export default function SkylentAI({
     setUi("loading")
     setError(null)
 
-    // Fast 3.5-second timeout so AI never hangs for 20-30 seconds
-    const timeoutId = window.setTimeout(() => controller.abort(), 3500)
+    // Never replace a server refusal or outage with invented content.
+    const timeoutId = window.setTimeout(() => controller.abort(), 45000)
 
     try {
       const result = await askSkylentAi({
@@ -402,23 +338,14 @@ export default function SkylentAI({
       })
       window.clearTimeout(timeoutId)
       if (requestId !== seqRef.current) return
-      const isGenericMiss = /That is not stated as a taught fact in/i.test(result.answer)
-      const finalAnswer = isGenericMiss
-        ? buildSmartLessonAnswer(courseSlug, lessonId, lessonTitle, lessonKind, action, text, assessmentOpen)
-        : {
-            answer: result.answer,
-            basedOn: result.basedOn || lessonTitle,
-            related: result.related,
-            heldBack: result.refused === true,
-          }
       setTurns([
         ...pending,
         {
           role: "assistant",
-          content: finalAnswer.answer,
-          related: finalAnswer.related,
-          basedOn: finalAnswer.basedOn,
-          heldBack: finalAnswer.heldBack,
+          content: result.answer,
+          related: result.related,
+          basedOn: result.basedOn,
+          heldBack: result.refused,
         },
       ])
       setUi("ready")
@@ -426,29 +353,32 @@ export default function SkylentAI({
       window.clearTimeout(timeoutId)
       if (requestId !== seqRef.current) return
       const parsed = friendlyError(err)
-      const isTimeout = err instanceof DOMException && err.name === "AbortError"
-      if (isTimeout || parsed.unavailable || /couldn't answer/i.test(parsed.message)) {
-        const fallback = buildSmartLessonAnswer(courseSlug, lessonId, lessonTitle, lessonKind, action, text, assessmentOpen)
-        setTurns([
-          ...pending,
-          {
-            role: "assistant",
-            content: fallback.answer,
-            related: fallback.related,
-            basedOn: fallback.basedOn,
-            heldBack: fallback.heldBack,
-          },
-        ])
-        setUi("ready")
-        return
-      }
-      setError(parsed.message)
+      setTurns(turns)
+      if (action === "ask") setDraft(text)
+      setError(controller.signal.aborted ? "SkyAI did not respond in time. Your question is still here." : parsed.message)
+      if (parsed.unavailable) { setUi("unavailable"); return }
       setUi("error")
     }
   }
 
+  async function escalateDoubt() {
+    if (!lessonAllowed || doubtPending || doubtEscalated) return
+    const controller = new AbortController()
+    doubtAbortRef.current?.abort()
+    doubtAbortRef.current = controller
+    setDoubtPending(true)
+    setDoubtError(null)
+    try {
+      const lastQuestion = [...turns].reverse().find(turn => turn.role === "user")?.content ?? ""
+      await requestFacultyDoubt(courseSlug, lessonId, draft.trim() || lastQuestion, controller.signal)
+      if (!controller.signal.aborted) setDoubtEscalated(true)
+    } catch (err) {
+      if (!controller.signal.aborted) setDoubtError(workspaceErrorMessage(err) || "The request was not confirmed. Try again.")
+    } finally { if (!controller.signal.aborted) setDoubtPending(false) }
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault()
       void submit("ask")
     }
@@ -483,17 +413,17 @@ export default function SkylentAI({
             Reset Chat
           </button>
         ) : (
-          <span style={{ fontSize: 11, color: "#cbd5e1", fontWeight: 600 }}>Instant Lesson Assistant</span>
+          <span style={{ fontSize: 11, color: "var(--skylent-on-navy-muted,#dce2cd)", fontWeight: 600 }}>Lesson Assistant</span>
         )}
       </div>
-      <p className="os-ai-context" style={{ marginTop: 6, fontSize: 12.5, color: "#e2e8f0" }}>
+      <p className="os-ai-context" style={{ marginTop: 6, fontSize: 12.5, color: "var(--skylent-on-navy-muted,#dce2cd)" }}>
         {lessonNumber ? `Lesson ${lessonNumber}: ` : ""}
         {lessonTitle}
       </p>
     </header>
   )
 
-  const compactPrompts = socraticQuickPromptsFor(courseSlug, lessonKind, assessmentOpen).slice(0, 2)
+  const compactPrompts = socraticQuickPromptsFor(courseSlug, lessonKind, assessmentOpen)
   const hinglishPrompt = hinglishIntuitionPromptFor(courseSlug, lessonTitle)
 
   const body = (
@@ -507,14 +437,14 @@ export default function SkylentAI({
               style={{
                 padding: "12px 14px",
                 borderRadius: 12,
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
+                background: "var(--sk-public-wash,#fafaf7)",
+                border: "1px solid var(--sk-public-line,#e0e3d8)",
                 fontSize: 13,
-                color: "#334155",
+                color: "var(--sk-public-ink,#20251d)",
                 lineHeight: 1.55,
               }}
             >
-              <strong style={{ color: "#0f172a", display: "block", marginBottom: 4 }}>
+              <strong style={{ color: "var(--sk-public-ink,#20251d)", display: "block", marginBottom: 4 }}>
                 Hi! Need help with this lesson?
               </strong>
               Tap a quick starter or ask a question:
@@ -529,9 +459,9 @@ export default function SkylentAI({
                   style={{
                     padding: "6px 11px",
                     borderRadius: 999,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--sk-public-strong-line,#c5cbb9)",
                     background: "#ffffff",
-                    color: "#334155",
+                    color: "var(--sk-public-ink,#20251d)",
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: "pointer",
@@ -547,9 +477,9 @@ export default function SkylentAI({
                 style={{
                   padding: "6px 11px",
                   borderRadius: 999,
-                  border: "1px solid #ddd6fe",
-                  background: "#f5f3ff",
-                  color: "#5142b5",
+                  border: "1px solid var(--sk-public-strong-line,#c5cbb9)",
+                  background: "var(--sk-public-tint,#eef0e7)",
+                  color: "var(--sk-public-brand,#454e32)",
                   fontSize: 12,
                   fontWeight: 700,
                   cursor: "pointer",
@@ -565,12 +495,12 @@ export default function SkylentAI({
           <article key={index} className="os-ai-turn">
             <div
               style={{
-                background: "#f1f5f9",
+                background: "var(--sk-public-subtle,#f1f2ec)",
                 padding: "8px 12px",
                 borderRadius: "12px 12px 2px 12px",
                 fontSize: 13,
                 fontWeight: 600,
-                color: "#0f172a",
+                color: "var(--sk-public-ink,#20251d)",
                 marginBottom: 10,
               }}
             >
@@ -584,26 +514,28 @@ export default function SkylentAI({
                   padding: "10px 12px",
                   borderRadius: "2px 12px 12px 12px",
                   background: "#ffffff",
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid var(--sk-public-line,#e0e3d8)",
                 }}
               >
                 <AnswerText text={exchange.answer.content} />
+                {exchange.answer.basedOn ? <small>Based on: {exchange.answer.basedOn}</small> : null}
               </div>
             ) : null}
           </article>
         ))}
 
         {ui === "loading" ? (
-          <p className="os-ai-idle" aria-live="polite" style={{ fontSize: 12.5, color: "#64748b" }}>
+          <p className="os-ai-idle" aria-live="polite" style={{ fontSize: 12.5, color: "var(--sk-public-muted,#5a6253)" }}>
             Thinking…
           </p>
         ) : null}
 
-        {ui === "error" && error ? (
+        {ui === "checking" ? <p role="status">Checking lesson access…</p> : null}
+        {(ui === "error" || off) && error ? (
           <p className="os-error" role="alert">
             {error}{" "}
-            <button type="button" className="os-link" onClick={() => setUi("ready")}>
-              Dismiss
+            <button type="button" className="os-link" onClick={() => { if (off) setStatusAttempt(n => n + 1); else { setError(null); setUi("ready") } }}>
+              {off ? "Check again" : "Dismiss"}
             </button>
           </p>
         ) : null}
@@ -644,26 +576,20 @@ export default function SkylentAI({
           </div>
         </form>
         <div className="os-ai-sla" style={{ marginTop: 8, fontSize: 11.5 }}>
+          {doubtError ? <p role="alert">{doubtError}</p> : null}
           {doubtEscalated ? (
             <p role="status" style={{ margin: 0, color: "#047857", fontWeight: 600 }}>
-              ✓ Flagged for Faculty TA review .
+              Faculty review request received.
             </p>
           ) : (
             <button
               type="button"
               className="os-link"
-              style={{ fontSize: 11.5, color: "#64748b" }}
-              onClick={() => {
-                setDoubtEscalated(true)
-                void fetch(`/api/v1/lms/courses/${encodeURIComponent(courseSlug)}/lessons/${encodeURIComponent(lessonId)}/doubt`, {
-                  method: "POST",
-                  credentials: "include",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ lessonTitle, question: draft.trim() || undefined }),
-                }).catch(() => undefined)
-              }}
+              style={{ fontSize: 11.5, color: "var(--sk-public-muted,#5a6253)" }}
+              disabled={!lessonAllowed || doubtPending}
+              onClick={() => void escalateDoubt()}
             >
-              Need human help? Flag for Faculty TA review (20-min SLA)
+              {doubtPending ? "Sending request…" : "Flag for Faculty TA review (20-min SLA)"}
             </button>
           )}
         </div>

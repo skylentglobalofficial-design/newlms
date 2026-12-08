@@ -74,7 +74,7 @@ export default function CareerOSShell({
   return (
     <AuthDashboardShell
       themeId="data-science"
-      workspaceLabel="My Courses"
+      workspaceLabel="Career Portfolio"
       roleLabel="Learner"
       navItems={LEARNER_NAV}
       bottomNavItems={LEARNER_MOBILE_NAV}

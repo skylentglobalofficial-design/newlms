@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
+import { Link } from "react-router-dom"
 
 type SandboxPreset = {
   badge: string
@@ -17,7 +18,7 @@ type SandboxPreset = {
 const NORTHWIND_PRESET: SandboxPreset = {
   badge: "Interactive Retail Sales SQL & Margin Workbench",
   title: "the retailer Sales Query & Valid-Row Auditor (180 Raw → 166 Valid Rows)",
-  subtitle: "Run SQL filters and category aggregations on northwind_sales.csv right inside your Project Studio.",
+  subtitle: "Inspect a sample SQL query against pattern checks. Open the SQL runner to execute it against the dataset.",
   sampleLabel: "SQL query on retail_sales (180 order lines · Jan–Jun 2026)",
   defaultInput: [
     "SELECT category,",
@@ -33,7 +34,7 @@ const NORTHWIND_PRESET: SandboxPreset = {
     const hasSelect = q.includes("select")
     const hasFrom = q.includes("retail_sales")
     const filtersReturned = /returned\s*=\s*'no'|returned\s*!=\s*'yes'/i.test(input)
-    const filtersPositive = /units\s*>\s*0|unit_price\s*>\s*0/i.test(input)
+    const filtersPositive = /units\s*>\s*0/i.test(input) && /unit_price\s*>\s*0/i.test(input)
     const hasDiscount = /discount_pct|discount/i.test(input)
     const groupsByMonth = /group\s+by\s+.*month/i.test(input)
 
@@ -73,8 +74,8 @@ const NORTHWIND_PRESET: SandboxPreset = {
       passed: filtersReturned && filtersPositive,
       headline:
         filtersReturned && filtersPositive
-          ? `Query executed in 12 ms: ${validRows} valid rows · ${netRev} net revenue.`
-          : `Query ran without full hygiene filter (${validRows} rows · ${netRev}).`,
+          ? `Sample hygiene patterns matched. Reference dataset: ${validRows} valid rows · ${netRev} net revenue.`
+          : `Sample hygiene patterns incomplete. Reference figures: ${validRows} rows · ${netRev}.`,
       metrics: [
         { label: "Valid Rows", value: `${validRows} / 180` },
         { label: "Net Revenue", value: netRev },
@@ -556,15 +557,14 @@ function renderLiveOutputTable(projectType: string, input: string, passed: boole
 export default function TrackInteractiveSandbox({ projectType }: { projectType: string }) {
   const preset = SANDBOX_PRESETS[projectType]
   const [input, setInput] = useState(preset?.defaultInput ?? "")
-  const [result, setResult] = useState<ReturnType<SandboxPreset["evaluate"]> | null>(() =>
-    preset ? preset.evaluate(preset.defaultInput) : null,
-  )
+  const inputId = useId()
+  const [result, setResult] = useState<ReturnType<SandboxPreset["evaluate"]> | null>(null)
 
   useEffect(() => {
     const nextPreset = SANDBOX_PRESETS[projectType]
     if (nextPreset) {
       setInput(nextPreset.defaultInput)
-      setResult(nextPreset.evaluate(nextPreset.defaultInput))
+      setResult(null)
     }
   }, [projectType])
 
@@ -589,7 +589,7 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
           style={{ minHeight: 32, fontSize: 12 }}
           onClick={() => {
             setInput(preset.defaultInput)
-            setResult(preset.evaluate(preset.defaultInput))
+            setResult(null)
           }}
         >
           Reset Sample
@@ -597,13 +597,13 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
       </div>
       <h3 style={{ margin: "0 0 4px", fontSize: 16, color: "var(--sk-public-ink,#0f172a)" }}>{preset.title}</h3>
       <p className="lab-note" style={{ marginTop: 0, marginBottom: 10, fontSize: 13, color: "var(--sk-public-muted,#475569)" }}>{preset.subtitle}</p>
-      <label htmlFor={`sandbox-input-${projectType}`} style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4, color: "var(--sk-public-ink,#334155)" }}>
+      <label htmlFor={inputId} style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4, color: "var(--sk-public-ink,#334155)" }}>
         {preset.sampleLabel}
       </label>
       <textarea
-        id={`sandbox-input-${projectType}`}
+        id={inputId}
         value={input}
-        onChange={(e) =>setInput(e.target.value)}
+        onChange={(e) => { setInput(e.target.value); setResult(null) }}
         rows={6}
         style={{
           width: "100%",
@@ -620,16 +620,18 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
       />
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
         <button type="button" className="os-btn os-btn-primary" style={{ minHeight: 36, fontSize: 13 }} onClick={() =>setResult(preset.evaluate(input))}>
-          ▶ Run Verification Check
+          Run Verification Check
         </button>
         {result ? (
           <span className={result.passed ? "os-status is-done" : "os-status"}>
-            {result.passed ? "✓ Checks Passed" : "Needs Attention"}
+            {result.passed ? "Local checks passed" : "Needs attention"}
           </span>
         ) : null}
       </div>
+      <p className="lab-note">Local illustrative checks are not a grade, runtime execution, or saved project progress.</p>
+      {preset === NORTHWIND_PRESET ? <p><Link to="/labs/sql-practice" className="os-link">Open real SQL runner →</Link></p> : null}
       {result ? (
-        <div
+        <div role="status"
           style={{
             padding: 12,
             borderRadius: 8,
@@ -659,6 +661,7 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
             return (
               <div style={{ marginTop: 12, overflowX: "auto", border: "1px solid var(--sk-public-line,#e2e8f0)", borderRadius: 8 }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, fontFamily: "var(--font-mono, monospace)" }}>
+                  <caption style={{ padding: "8px", textAlign: "left" }}>Illustrative case output (not a runtime execution result)</caption>
                   <thead>
                     <tr style={{ background: "var(--sk-public-wash,#f8fafc)", borderBottom: "1px solid var(--sk-public-line,#e2e8f0)", textAlign: "left" }}>
                       {tbl.headers.map((h) => (

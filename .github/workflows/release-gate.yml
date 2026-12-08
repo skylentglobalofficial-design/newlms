@@ -277,6 +277,16 @@ jobs:
         run: |
           "$RUNNER_TEMP/restart-api.sh"
           npm run test:career
+      - name: test:career-rise (real module milestones and no implicit access)
+        if: always()
+        run: |
+          "$RUNNER_TEMP/restart-api.sh"
+          npm run test:career-rise
+      - name: test:career-os-lock (explicit entitlement and account isolation)
+        if: always()
+        run: |
+          "$RUNNER_TEMP/restart-api.sh"
+          npm run test:career-os-lock
       - name: test:career-evidence
         if: always()
         run: |

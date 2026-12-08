@@ -51,7 +51,7 @@ if (process.argv.includes("--validate-fixtures")) {
 async function writeReport() {
   await mkdir(out, { recursive: true })
   result.finishedAt = new Date().toISOString()
-  result.passed = !result.fatalErrors.length && result.cases.length === viewports.length * 3 + 2 && result.cases.every(item => item.checks.length > 0 && item.checks.every(check => check.passed))
+  result.passed = !result.fatalErrors.length && result.cases.length === viewports.length * 3 + 4 && result.cases.every(item => item.checks.length > 0 && item.checks.every(check => check.passed))
   await writeFile(resolve(out, "metrics.json"), JSON.stringify(result, null, 2) + "\n")
   const lines = ["# Homepage presentation browser report", "", FIXTURE_NOTICE, "", `Playwright: ${PLAYWRIGHT_VERSION}. Origin: ${origin}.`, "", "Screenshots contain only the repository frontend and synthetic public fixtures.", "", "## Checks", ""]
   for (const item of result.cases) {
@@ -655,6 +655,43 @@ async function runPublicDetails(viewport) {
   })
 }
 
+async function remainingPublicRoutes(viewport) {
+  const fixture = createHomepageFixture()
+  await scenario(viewport, "remaining-public-and-lab", fixture, async ({ page, step, screenshot }) => {
+    for (const route of ["/labs", "/os", "/universities", "/institutions", "/employers", "/about", "/verify", "/career-os"]) {
+      await step("Public route renders: " + route, async () => {
+        await page.goto(origin + route, { waitUntil: "domcontentloaded" })
+        await page.locator("h1").first().waitFor({ state: "visible" })
+        assert((await page.locator("h1").first().innerText()).trim().length > 0)
+        await settle(page)
+        const width = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }))
+        assert(width.scroll <= width.viewport + 3, "Public page must not overflow horizontally")
+        if (route === "/universities") {
+          const hero = await page.locator(".pe-hero-stage").evaluate(node => ({ display: getComputedStyle(node).display, columns: getComputedStyle(node).gridTemplateColumns, headingSize: parseFloat(getComputedStyle(node.querySelector("h1")).fontSize) }))
+          assert.equal(hero.display, "grid", "University hero must retain its editorial layout")
+          assert(hero.headingSize >= 32, "University page must retain readable editorial heading scale")
+          assert.equal(hero.columns.trim().split(/\s+/).length, viewport.width > 850 ? 2 : 1, "University hero must adapt to the viewport")
+        }
+        await screenshot(route.slice(1).replace(/[^a-z0-9-]/g, "-") || "home")
+      })
+    }
+    await step("Local checker is explicit and invalidates stale results", async () => {
+      await page.goto(origin + "/labs", { waitUntil: "domcontentloaded" })
+      const checker = page.locator(".track-interactive-sandbox").first()
+      await checker.waitFor({ state: "visible" })
+      const input = checker.locator("textarea")
+      await checker.getByRole("button", { name: "Run Verification Check" }).click()
+      await checker.getByText("Local checks passed", { exact: true }).waitFor({ state: "visible" })
+      await input.fill("SELECT 1")
+      assert.equal(await checker.getByText("Local checks passed", { exact: true }).count(), 0)
+      await checker.getByRole("button", { name: "Run Verification Check" }).click()
+      await checker.getByText("Needs attention", { exact: true }).waitFor({ state: "visible" })
+      await checker.getByRole("link", { name: /Open real SQL runner/ }).waitFor({ state: "visible" })
+      await screenshot("local-checker-invalid")
+    })
+  })
+}
+
 try {
   await mkdir(out, { recursive: true })
   await writeReport()
@@ -665,8 +702,8 @@ try {
   await startVite()
   browser = await chromium.launch({ headless: true })
   await Promise.race([
-    (async () => { for (const viewport of viewports) await runViewport(viewport) })(),
-    new Promise((_, reject) => { watchdog = setTimeout(() => reject(new Error("Homepage browser verification exceeded its five-minute runtime limit")), 300_000) }),
+    (async () => { for (const viewport of viewports) await runViewport(viewport); await remainingPublicRoutes(viewports[0]); await remainingPublicRoutes(viewports[3]) })(),
+    new Promise((_, reject) => { watchdog = setTimeout(() => reject(new Error("Browser verification exceeded its eight-minute runtime limit")), 480_000) }),
   ])
 } catch (error) { result.fatalErrors.push(message(error)); console.error(message(error)) }
 finally {

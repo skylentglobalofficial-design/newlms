@@ -122,7 +122,7 @@ organisationRouter.get("/dashboard", requireAuth, requireRoles("organisation", "
           memberCount,
         },
         batches: [],
-        batchModelRequired: "Enterprise L&D Cohort Telemetry Active — Member enrollments, 60-hr NCrF workload, and Proof-of-Work completion tracked per tenant.",
+        batchModelRequired: "Member enrolment totals are available. Batch management, workload analytics and cohort-level proof-of-work reporting are not enabled.",
         catalogScopeMessage:
           programs.length === 0 && courses.length === 0
             ? "No program or course ownership is modeled per organisation. Only enrollments by organisation members are included when present."

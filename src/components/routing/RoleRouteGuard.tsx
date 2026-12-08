@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { Navigate, useLocation } from "react-router-dom"
 import type { UserRole } from "../../context/AuthContext"
 import { useAuth } from "../../context/AuthContext"
@@ -30,5 +31,5 @@ export function RoleRouteGuard({
     return <Navigate to={roleRoute(user.role)} replace />
   }
 
-  return <>{children}</>
+  return <Fragment key={user.id}>{children}</Fragment>
 }

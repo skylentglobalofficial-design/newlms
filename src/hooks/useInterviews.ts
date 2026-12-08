@@ -15,6 +15,8 @@ export function useInterviews() {
   const [practice, setPractice] = useState<InterviewPractice[]>([])
   const [questionMeta, setQuestionMeta] = useState({ total: 0, limit: 20, offset: 0 })
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [roleTag, setRoleTag] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [difficultyFilter, setDifficultyFilter] = useState<InterviewQuestionDifficulty | "ALL">("ALL")
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL")
@@ -25,7 +27,7 @@ export function useInterviews() {
     try {
       const [roundData, questionResult, practiceData] = await Promise.all([
         listInterviewRounds(),
-        listInterviewQuestions({ limit: "50" }),
+        listInterviewQuestions({ limit: "50", roleTag: roleTag.trim() || undefined }),
         listPracticeRecords(),
       ])
       setRounds(roundData)
@@ -40,7 +42,23 @@ export function useInterviews() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [roleTag])
+
+  async function loadMoreQuestions() {
+    if (loadingMore || loading || questionMeta.offset + questionMeta.limit >= questionMeta.total) return
+    setLoadingMore(true)
+    setError(null)
+    try {
+      const result = await listInterviewQuestions({ limit: String(questionMeta.limit), offset: String(questionMeta.offset + questionMeta.limit), roleTag: roleTag.trim() || undefined })
+      setQuestions(prev => {
+        const ids = new Set(prev.map(q => q.id))
+        return [...prev, ...result.questions.filter(q => !ids.has(q.id))]
+      })
+      setQuestionMeta(result.meta)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load more questions")
+    } finally { setLoadingMore(false) }
+  }
 
   useEffect(() => {
     void reload()
@@ -61,6 +79,10 @@ export function useInterviews() {
     practice,
     setPractice,
     questionMeta,
+    loadingMore,
+    loadMoreQuestions,
+    roleTag,
+    setRoleTag,
     loading,
     error,
     reload,

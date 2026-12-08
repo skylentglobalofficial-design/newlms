@@ -7,7 +7,6 @@ import { useAuth } from '../context/AuthContext'
 import { fetchOrganisationDashboard, type OrganisationDashboard } from '../lib/organisation-api'
 import { apiV1 } from '../lib/api-base'
 import { ensureCsrfToken } from '../lib/auth-api'
-import { ProductVisual } from '../components/product/ProductVisuals'
 
 const NAV_ITEMS: AuthNavItem[] = [
   { id: 'overview', label: 'Overview & Pipeline', short: 'Home' },
@@ -24,7 +23,7 @@ const accent = getRoleAccent('organisation')
 
 const cardStyle = {
   background: '#ffffff',
-  border: '1px solid #e2e8f0',
+  border: '1px solid var(--sk-public-line,#e0e3d8)',
   borderRadius: 16,
   padding: '20px 24px',
   boxShadow: '0 10px 28px -12px rgba(15, 23, 42, 0.08)',
@@ -34,10 +33,10 @@ function NeutralNote({ children }: { children: ReactNode }) {
   return (
     <div style={{
       padding: '14px 16px',
-      background: '#f8fafc',
-      border: '1px solid #e2e8f0',
+      background: 'var(--sk-public-wash,#fafaf7)',
+      border: '1px solid var(--sk-public-line,#e0e3d8)',
       borderRadius: 12,
-      color: '#475569',
+      color: 'var(--sk-public-muted,#5a6253)',
       fontSize: 13.5,
       lineHeight: 1.6,
     }}>
@@ -76,9 +75,9 @@ function InstitutionWorkspace({
   return (
     <div id="org-overview" className="org-institution-workspace" style={{ display: 'grid', gap: 16 }}>
       <div style={{
-        background: 'linear-gradient(135deg, #f5f3ff 0%, #ffffff 65%)',
-        border: '1px solid #ddd6fe',
-        borderTop: '3px solid #5142b5',
+        background: 'linear-gradient(135deg, var(--sk-public-tint,#eef0e7) 0%, #ffffff 65%)',
+        border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
+        borderTop: '3px solid var(--sk-public-brand,#454e32)',
         borderRadius: 16,
         padding: '20px 24px',
         display: 'flex',
@@ -89,10 +88,10 @@ function InstitutionWorkspace({
         boxShadow: '0 4px 16px -8px rgba(15, 23, 42, 0.06)',
       }}>
         <div>
-          <h1 style={{ color: '#0f172a', margin: '0 0 4px', fontSize: 22, fontFamily: 'var(--font-display)' }}>
+          <h1 style={{ color: 'var(--sk-public-ink,#20251d)', margin: '0 0 4px', fontSize: 22, fontFamily: 'var(--font-display)' }}>
             {institutionName}
           </h1>
-          <p style={{ color: '#475569', fontSize: 13.5, margin: 0 }}>
+          <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: 0 }}>
             Organisation L&amp;D dashboard — track member enrollments and active programmes.
           </p>
         </div>
@@ -100,7 +99,7 @@ function InstitutionWorkspace({
           <Link
             to="/dashboard/college"
             style={{
-              background: '#5142b5',
+              background: 'var(--sk-public-brand,#454e32)',
               color: '#ffffff',
               padding: '9px 16px',
               borderRadius: 10,
@@ -114,9 +113,9 @@ function InstitutionWorkspace({
           <Link
             to="/verify"
             style={{
-              background: '#f8fafc',
-              color: '#0f172a',
-              border: '1px solid #cbd5e1',
+              background: 'var(--sk-public-wash,#fafaf7)',
+              color: 'var(--sk-public-ink,#20251d)',
+              border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
               padding: '9px 16px',
               borderRadius: 10,
               fontWeight: 600,
@@ -131,20 +130,20 @@ function InstitutionWorkspace({
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 14 }}>
         <div style={cardStyle}>
-          <span style={{ fontSize: 11.5, color: '#64748b', display: 'block' }}>Organisation members</span>
-          <strong style={{ fontSize: 24, color: '#0f172a', display: 'block', marginTop: 4 }}>{memberCount}</strong>
+          <span style={{ fontSize: 11.5, color: 'var(--sk-public-muted,#5a6253)', display: 'block' }}>Organisation members</span>
+          <strong style={{ fontSize: 24, color: 'var(--sk-public-ink,#20251d)', display: 'block', marginTop: 4 }}>{memberCount}</strong>
         </div>
         <div style={cardStyle}>
-          <span style={{ fontSize: 11.5, color: '#64748b', display: 'block' }}>Active programmes</span>
-          <strong style={{ fontSize: 24, color: '#0f172a', display: 'block', marginTop: 4 }}>{programCount}</strong>
+          <span style={{ fontSize: 11.5, color: 'var(--sk-public-muted,#5a6253)', display: 'block' }}>Active programmes</span>
+          <strong style={{ fontSize: 24, color: 'var(--sk-public-ink,#20251d)', display: 'block', marginTop: 4 }}>{programCount}</strong>
         </div>
         <div style={cardStyle}>
-          <span style={{ fontSize: 11.5, color: '#64748b', display: 'block' }}>Active courses</span>
-          <strong style={{ fontSize: 24, color: '#0f172a', display: 'block', marginTop: 4 }}>{courseCount}</strong>
+          <span style={{ fontSize: 11.5, color: 'var(--sk-public-muted,#5a6253)', display: 'block' }}>Active courses</span>
+          <strong style={{ fontSize: 24, color: 'var(--sk-public-ink,#20251d)', display: 'block', marginTop: 4 }}>{courseCount}</strong>
         </div>
         <div style={cardStyle}>
-          <span style={{ fontSize: 11.5, color: '#64748b', display: 'block' }}>Total enrollments</span>
-          <strong style={{ fontSize: 24, color: '#5142b5', display: 'block', marginTop: 4 }}>{institutionLearners}</strong>
+          <span style={{ fontSize: 11.5, color: 'var(--sk-public-muted,#5a6253)', display: 'block' }}>Total enrollments</span>
+          <strong style={{ fontSize: 24, color: 'var(--sk-public-brand,#454e32)', display: 'block', marginTop: 4 }}>{institutionLearners}</strong>
         </div>
       </div>
     </div>
@@ -160,10 +159,10 @@ function AcademicPipeline({
 }) {
   return (
     <div id="org-curriculum" style={cardStyle}>
-      <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+      <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
         60-HOUR NOTIONAL WORKLOAD &amp; L1 → L5 COMPETENCY ARCHITECTURE
       </span>
-      <h3 style={{ margin: '0 0 12px', fontSize: 18, color: '#0f172a' }}>Institutional Curriculum &amp; Competency Standard</h3>
+      <h3 style={{ margin: '0 0 12px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Institutional Curriculum &amp; Competency Standard</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 14 }}>
         {[
           ['15 Hrs · Guided Notes', 'First-Principles Reading & Concept Checks'],
@@ -171,9 +170,9 @@ function AcademicPipeline({
           ['15 Hrs · Capstone', '6-Task Applied Project Studio'],
           ['10 Hrs · Red-Line & Defence', 'V1 → V2 Faculty Review & Cold Call'],
         ].map(([k, v]) => (
-          <div key={k} style={{ padding: 12, borderRadius: 10, background: '#f6f4ff', border: '1px solid #ddd6fe' }}>
-            <strong style={{ display: 'block', fontSize: 13.5, color: '#5142b5' }}>{k}</strong>
-            <span style={{ fontSize: 12, color: '#475569' }}>{v}</span>
+          <div key={k} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
+            <strong style={{ display: 'block', fontSize: 13.5, color: 'var(--sk-public-brand,#454e32)' }}>{k}</strong>
+            <span style={{ fontSize: 12, color: 'var(--sk-public-muted,#5a6253)' }}>{v}</span>
           </div>
         ))}
       </div>
@@ -188,10 +187,10 @@ function AcademicPipeline({
 function ProgramOperations({ programs }: { programs: OrganisationDashboard['programs'] }) {
   return (
     <div id="org-programs" style={cardStyle}>
-      <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+      <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
         CATALOGUE TRACKS
       </span>
-      <h3 style={{ margin: '0 0 12px', fontSize: 18, color: '#0f172a' }}>Programs &amp; offerings</h3>
+      <h3 style={{ margin: '0 0 12px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Programs &amp; offerings</h3>
       <div id="org-offerings" style={{ display: 'grid', gap: 8 }}>
         {programs.length > 0 ? programs.map((program) => (
           <div key={program.slug} style={{
@@ -201,24 +200,24 @@ function ProgramOperations({ programs }: { programs: OrganisationDashboard['prog
             alignItems: 'center',
             padding: '12px 14px',
             borderRadius: 10,
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
+            background: 'var(--sk-public-wash,#fafaf7)',
+            border: '1px solid var(--sk-public-line,#e0e3d8)',
           }}>
             <div style={{ minWidth: 0 }}>
-              <div style={{ color: '#0f172a', fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <div style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {program.name}
               </div>
-              <div style={{ color: '#475569', fontSize: 12, marginTop: 2 }}>
+              <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 12, marginTop: 2 }}>
                 {program.duration} · {program.format}
               </div>
             </div>
             <div style={{ textAlign: 'right', flexShrink: 0 }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700, color: '#5142b5' }}>{program.enrollmentCount} enrollments</div>
-              <div style={{ color: '#64748b', fontSize: 11, marginTop: 2 }}>{program.enrollmentStatus ?? 'Active'}</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>{program.enrollmentCount} enrollments</div>
+              <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11, marginTop: 2 }}>{program.enrollmentStatus ?? 'Not specified'}</div>
             </div>
           </div>
         )) : (
-          <p style={{ color: C.slate, fontSize: 13, margin: 0 }}>Flagship SkyLab & Career Portfolio tracks ready for cohort assignment.</p>
+          <p style={{ color: C.slate, fontSize: 13, margin: 0 }}>No programmes are linked to this organisation yet.</p>
         )}
       </div>
     </div>
@@ -228,14 +227,14 @@ function ProgramOperations({ programs }: { programs: OrganisationDashboard['prog
 function BatchOperations({ batchMessage }: { batchMessage: string }) {
   return (
     <div id="org-batches" style={cardStyle}>
-      <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+      <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
         BATCH &amp; COHORT TELEMETRY
       </span>
-      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: '#0f172a', margin: '0 0 12px' }}>
+      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)', margin: '0 0 12px' }}>
         Cohort performance
       </h3>
-      <div id="org-batch-operations" style={{ padding: '14px 16px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12 }}>
-        <p style={{ color: '#475569', fontSize: 13.5, margin: 0, lineHeight: 1.6 }}>
+      <div id="org-batch-operations" style={{ padding: '14px 16px', background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)', borderRadius: 12 }}>
+        <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: 0, lineHeight: 1.6 }}>
           {batchMessage}
         </p>
       </div>
@@ -246,11 +245,11 @@ function BatchOperations({ batchMessage }: { batchMessage: string }) {
 function LearnerProgress({ enrollmentCount }: { enrollmentCount: number }) {
   return (
     <div id="org-learners" style={cardStyle}>
-      <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+      <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
         LEARNER OPERATIONS
       </span>
-      <h3 style={{ margin: '0 0 10px', fontSize: 18, color: '#0f172a' }}>Total enrollments: {enrollmentCount}</h3>
-      <p style={{ color: '#475569', fontSize: 13.5, margin: 0, lineHeight: 1.6 }}>
+      <h3 style={{ margin: '0 0 10px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Total enrollments: {enrollmentCount}</h3>
+      <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: 0, lineHeight: 1.6 }}>
         Batch-level learner distribution requires a Batch/Cohort model. Use the College Workspace (`/dashboard/college`) to export member-level enrolment CSVs.
       </p>
     </div>
@@ -260,16 +259,14 @@ function LearnerProgress({ enrollmentCount }: { enrollmentCount: number }) {
 function FacultyOperations() {
   return (
     <div id="org-faculty" style={cardStyle}>
-      <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+      <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
         FACULTY &amp; TA SLA GOVERNANCE
       </span>
-      <h3 style={{ margin: '0 0 10px', fontSize: 18, color: '#0f172a' }}>Faculty Operations</h3>
-      <p style={{ color: '#475569', fontSize: 13.5, margin: '0 0 12px', lineHeight: 1.6 }}>
-        Assign Faculty accounts to specific courses inside the Course Builder Studio (`/dashboard/curriculum` → Tab 4: Assign Faculty TA).
+      <h3 style={{ margin: '0 0 10px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Faculty Operations</h3>
+      <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: '0 0 12px', lineHeight: 1.6 }}>
+        Faculty assignment is managed by authorised course administrators. Contact your administrator to update teaching assignments.
       </p>
-      <Link to="/dashboard/faculty" style={{ fontSize: 13, fontWeight: 700, color: '#5142b5', textDecoration: 'none' }}>
-        Open Faculty TA Grading Terminal →
-      </Link>
+      <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13 }}>Faculty grading requires a separate teaching account and course assignment.</p>
     </div>
   )
 }
@@ -280,20 +277,20 @@ function OrgContextRail({ programs }: { programs: OrganisationDashboard['program
   return (
     <div style={{ display: 'grid', gap: 18 }}>
       <div id="org-assessments" style={cardStyle}>
-        <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 8 }}>
+        <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 8 }}>
           PROGRAM ENROLLMENTS
         </span>
         {topPrograms.length > 0 ? topPrograms.map((program, i) => (
           <div key={program.slug} style={{
             marginBottom: i < topPrograms.length - 1 ? 10 : 0,
             paddingBottom: i < topPrograms.length - 1 ? 10 : 0,
-            borderBottom: i < topPrograms.length - 1 ? '1px solid #e2e8f0' : 'none',
+            borderBottom: i < topPrograms.length - 1 ? '1px solid var(--sk-public-line,#e0e3d8)' : 'none',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, gap: 8 }}>
-              <span style={{ color: '#0f172a', fontWeight: 600, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{program.name}</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700, color: '#5142b5', flexShrink: 0 }}>{program.enrollmentCount}</span>
+              <span style={{ color: 'var(--sk-public-ink,#20251d)', fontWeight: 600, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{program.name}</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700, color: 'var(--sk-public-brand,#454e32)', flexShrink: 0 }}>{program.enrollmentCount}</span>
             </div>
-            <div style={{ color: '#64748b', fontSize: 11 }}>5-Dimension Rubric Active</div>
+            <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11 }}>Programme enrolments recorded</div>
           </div>
         )) : (
           <p style={{ color: C.slate, fontSize: 13, margin: 0 }}>Assign a cohort batch above to track live learner progress.</p>
@@ -301,11 +298,11 @@ function OrgContextRail({ programs }: { programs: OrganisationDashboard['program
       </div>
 
       <div id="org-progress" style={cardStyle}>
-        <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+        <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
           ATTENTION &amp; SLA
         </span>
-        <p style={{ color: '#475569', fontSize: 13, margin: 0, lineHeight: 1.6 }}>
-          Faculty review and V1 → V2 Capstone Red-Line reviews are active across all active tracks.
+        <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13, margin: 0, lineHeight: 1.6 }}>
+          Faculty review availability depends on the assigned course and its published assessments.
         </p>
       </div>
     </div>
@@ -318,6 +315,8 @@ export default function DashboardOrgPage() {
   const [activeNav, setActiveNav] = useState('overview')
   const [dashboard, setDashboard] = useState<OrganisationDashboard | null>(null)
   const [orgError, setOrgError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [setupRequired, setSetupRequired] = useState(false)
   const [orgNameInput, setOrgNameInput] = useState('')
   const [activatingOrg, setActivatingOrg] = useState(false)
   const [reloadTick, setReloadTick] = useState(0)
@@ -328,15 +327,20 @@ export default function DashboardOrgPage() {
 
   useEffect(() => {
     if (!ready || !user) return
+    let current = true
+    setLoading(true)
+    setDashboard(null)
+    setOrgError(null)
+    setSetupRequired(false)
     fetchOrganisationDashboard()
-      .then((res) => {
-        setDashboard(res)
-        setOrgError(null)
-      })
+      .then((res) => { if (current) setDashboard(res) })
       .catch((err: unknown) => {
-        setDashboard(null)
-        setOrgError(err instanceof Error ? err.message : 'No organisation membership linked yet.')
-      })
+        if (!current) return
+        const message = err instanceof Error ? err.message : 'Unable to load the organisation workspace.'
+        setSetupRequired(message === 'No organisation membership found')
+        setOrgError(message)
+      }).finally(() => { if (current) setLoading(false) })
+    return () => { current = false }
   }, [ready, user, reloadTick])
 
   if (!ready || !user) return null
@@ -345,7 +349,7 @@ export default function DashboardOrgPage() {
   const institutionLearners = dashboard?.totals.enrollmentCount ?? 0
   const programCount = dashboard?.totals.programCount ?? 0
   const programs = dashboard?.programs ?? []
-  const batchMessage = dashboard?.batchModelRequired ?? 'Enterprise L&D Cohort Telemetry Active — Member enrollments, 60-hr NCrF workload, and Proof-of-Work completion tracked per tenant.'
+  const batchMessage = dashboard?.batchModelRequired ?? 'Cohort information is not available.'
 
   return (
     <AuthDashboardShell
@@ -359,13 +363,15 @@ export default function DashboardOrgPage() {
       renderNavIcon={id => <NavIcon id={id} />}
     >
       <div className="organisation-workspace" style={{ display: 'grid', gap: 20 }}>
-        {orgError && !dashboard ? (
+        {loading ? <p role="status">Loading organisation workspace…</p> : null}
+        {!loading && orgError ? <div role="alert" style={cardStyle}>{orgError} <button type="button" onClick={() => setReloadTick(n => n + 1)}>Retry</button></div> : null}
+        {!loading && setupRequired && !dashboard ? (
           <div style={cardStyle}>
-            <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5', display: 'block', marginBottom: 4 }}>
+            <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)', display: 'block', marginBottom: 4 }}>
               ENTERPRISE L&amp;D TENANT ACTIVATION · 1-CLICK SETUP
             </span>
-            <h2 style={{ margin: '0 0 6px', fontSize: 18, color: '#0f172a' }}>Activate &amp; Link Your Organisation L&amp;D Workspace</h2>
-            <p style={{ color: '#475569', fontSize: 13.5, margin: '0 0 12px' }}>
+            <h2 style={{ margin: '0 0 6px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Activate &amp; Link Your Organisation L&amp;D Workspace</h2>
+            <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: '0 0 12px' }}>
               Enter your organisation or L&amp;D department name below to link your account and track member cohorts:
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -373,13 +379,13 @@ export default function DashboardOrgPage() {
                 value={orgNameInput}
                 onChange={(e) => setOrgNameInput(e.target.value)}
                 placeholder={`${user.displayName || 'Skylent'} Enterprise L&D`}
-                style={{ padding: '10px 14px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13.5, minWidth: 280 }}
+                style={{ padding: '10px 14px', borderRadius: 10, border: '1px solid var(--sk-public-strong-line,#c5cbb9)', fontSize: 13.5, minWidth: 280 }}
               />
               <button
                 type="button"
-                disabled={activatingOrg}
+                disabled={activatingOrg || orgNameInput.trim().length < 2}
                 className="os-btn os-btn-primary"
-                style={{ background: '#5142b5', color: '#ffffff', borderColor: '#5142b5', fontWeight: 700, cursor: activatingOrg ? 'wait' : 'pointer' }}
+                style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)', fontWeight: 700, cursor: activatingOrg ? 'wait' : 'pointer' }}
                 onClick={async () => {
                   setActivatingOrg(true)
                   try {
@@ -388,12 +394,13 @@ export default function DashboardOrgPage() {
                       method: 'POST',
                       credentials: 'include',
                       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-                      body: JSON.stringify({ name: orgNameInput.trim() || `${user.displayName || 'Skylent'} Enterprise L&D` }),
+                      body: JSON.stringify({ name: orgNameInput.trim() }),
                     })
-                    if (res.ok) {
-                      setOrgError(null)
-                      setReloadTick((t) => t + 1)
-                    }
+                    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not create organisation workspace.')
+                    setOrgError(null)
+                    setReloadTick((t) => t + 1)
+                  } catch (error) {
+                    setOrgError(error instanceof Error ? error.message : 'Could not create organisation workspace.')
                   } finally {
                     setActivatingOrg(false)
                   }
@@ -405,7 +412,7 @@ export default function DashboardOrgPage() {
           </div>
         ) : null}
 
-        {activeNav === 'overview' ? (
+        {dashboard && activeNav === 'overview' ? (
           <div style={{ display: 'grid', gap: 18 }}>
             <InstitutionWorkspace
               institutionName={institutionName}
@@ -422,25 +429,25 @@ export default function DashboardOrgPage() {
           </div>
         ) : null}
 
-        {activeNav === 'programs' ? <ProgramOperations programs={programs} /> : null}
-        {activeNav === 'batches' ? <BatchOperations batchMessage={batchMessage} /> : null}
-        {activeNav === 'learners' ? <LearnerProgress enrollmentCount={institutionLearners} /> : null}
-        {activeNav === 'faculty' ? <FacultyOperations /> : null}
-        {activeNav === 'curriculum' ? (
+        {dashboard && activeNav === 'programs' ? <ProgramOperations programs={programs} /> : null}
+        {dashboard && activeNav === 'batches' ? <BatchOperations batchMessage={batchMessage} /> : null}
+        {dashboard && activeNav === 'learners' ? <LearnerProgress enrollmentCount={institutionLearners} /> : null}
+        {dashboard && activeNav === 'faculty' ? <FacultyOperations /> : null}
+        {dashboard && activeNav === 'curriculum' ? (
           <AcademicPipeline
             batchMessage={batchMessage}
             catalogScopeMessage={dashboard?.catalogScopeMessage}
           />
         ) : null}
-        {activeNav === 'assessments' ? <OrgContextRail programs={programs} /> : null}
-        {activeNav === 'settings' ? (
+        {dashboard && activeNav === 'assessments' ? <OrgContextRail programs={programs} /> : null}
+        {dashboard && activeNav === 'settings' ? (
           <div id="org-settings" style={cardStyle}>
-            <span style={{ color: '#5142b5', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
+            <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, display: 'block', marginBottom: 6 }}>
               INSTITUTION SETTINGS
             </span>
-            <h3 style={{ margin: '0 0 8px', fontSize: 18, color: '#0f172a' }}>{institutionName} Configuration</h3>
-            <p style={{ color: '#475569', fontSize: 14, margin: 0, lineHeight: 1.6 }}>
-              Configure programs, faculty assignments, and academic calendar for {institutionName}.
+            <h3 style={{ margin: '0 0 8px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>{institutionName} Configuration</h3>
+            <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 14, margin: 0, lineHeight: 1.6 }}>
+              The current linked organisation is {institutionName}. Configuration changes require an authorised administrator.
             </p>
           </div>
         ) : null}

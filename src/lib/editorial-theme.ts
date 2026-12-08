@@ -3,7 +3,8 @@
  * their existing design. The public homepage continues to own its approved scope.
  */
 const EDITORIAL_ROOTS = [
-  "/dashboard/student", "/learn", "/os", "/career-os", "/labs", "/account/password",
+  "/dashboard/student", "/dashboard/faculty", "/dashboard/organisation", "/dashboard/college", "/dashboard/recruiter",
+  "/learn", "/os", "/career-os", "/labs", "/account/password",
 ] as const
 export function usesEditorialWorkspace(pathname: string): boolean {
   const path = pathname.toLowerCase().replace(/\/+$/, "") || "/"
