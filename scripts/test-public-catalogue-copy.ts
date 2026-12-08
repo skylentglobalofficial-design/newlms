@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs"
 import { courses, workshops, blogPosts } from "../src/data.ts"
 import { authoredCourseCurriculum, curriculumHeading, dataAnalyticsModuleSummary, effectiveAuthoredCourseCopy, effectiveProgrammePublicFacts, modulePhrase, productManagementModuleSummary } from "../src/lib/public-catalogue-copy.ts"
 import { overlayPublicCourse, overlayPublicProgramme, publicProgrammeName } from "../server/src/lib/public-catalogue-copy.ts"
-import { catalogueCardRows, catalogueMatchesSubject, catalogueSubjectKey, catalogueSubjects, orderCatalogueRows } from "../src/components/programme/catalogue-presentation.ts"
+import { catalogueCardRows, catalogueMatchesSubject, catalogueSubjectKey, catalogueSubjects, orderCatalogueRows, catalogueMatchesType } from "../src/components/programme/catalogue-presentation.ts"
 import { mapCatalogCourseDetail, mapCatalogProgramDetail } from "../src/lib/catalog-api.ts"
 
 function assert(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message) }
@@ -44,6 +44,15 @@ const rows = catalogueCardRows([apiProgram], [apiCourse])
 assert(rows.some(row => row.title === apiProgram.name && row.line === apiProgram.desc && row.duration === "10 weeks"), "Cards never replace API programme title, summary or duration by slug")
 assert(rows.some(row => row.title === apiCourse.title && row.coverUrl === apiCourse.coverUrl), "Newly published courses appear with editor-provided metadata")
 assert(catalogueCardRows([], []).length === 0, "An empty published catalogue stays empty")
+const linked = { ...apiCourse, slug: "data-analytics", title: "Admin edited teaching title" }
+const supported = mapCatalogProgramDetail({ ...apiProgram, programType: "PROFESSIONAL", careerSupport: true, linkedCourseSlugs: [linked.slug], enrollmentStatus: "OPEN" })
+const paired = catalogueCardRows([supported], [linked])
+assert(paired.some(row => row.key === "course:data-analytics" && row.title === linked.title), "A linked published teaching record remains discoverable under its admin title")
+assert(paired.some(row => row.key === "program:" + supported.slug && row.title === supported.name), "A linked programme retains its independent admin title")
+assert(paired.filter(row => catalogueMatchesType(row,"career-support")).length === 1, "Career assistance requires an explicitly enabled programme field")
+assert(catalogueCardRows([{ ...supported, careerSupport: null }], [linked]).every(row => !catalogueMatchesType(row,"career-support")), "Unknown career assistance never becomes a claim")
+assert(catalogueCardRows([{ ...supported, programType: "CERTIFICATE" }], [linked]).filter(row => catalogueMatchesType(row,"certificate")).length === 1, "Certificate programme is classified by stored type, not inferred from a skill course")
+assert(catalogueCardRows([], [linked]).some(row => row.title === linked.title), "Hiding a programme does not hide an independently published course")
 const closed = catalogueCardRows([{ ...apiProgram, enrollmentStatus: "coming_soon" }], [])
 assert(closed.length === 1 && !closed[0].open, "A published outline does not open enrolment")
 

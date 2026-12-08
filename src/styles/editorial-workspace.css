@@ -212,3 +212,7 @@ html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-menu{
 html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-bottom-nav button[aria-current="page"]{color:var(--sk-public-brand)!important}
 @media(max-width:600px){.student-workspace .student-welcome-empty{padding:18px}.student-welcome-photo{width:104px;height:122px}}
 @media(max-width:380px){.student-welcome-photo{display:none}}
+
+.student-workspace .student-enrolled-card__main>.student-enrolled-card__image {padding:0}
+.student-resume-cover{width:128px;height:84px;flex:none;border:1px solid var(--sk-public-line);border-radius:12px;overflow:hidden}
+@media(max-width:720px){.student-resume-cover{width:88px;height:66px}}

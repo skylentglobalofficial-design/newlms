@@ -68,6 +68,7 @@ export type CatalogProgramSummary = {
   level: string
   desc: string
   programType: string
+  careerSupport?: boolean | null
   moduleCount: number
   projectCount: number
   linkedCourseSlugs: string[]
@@ -269,6 +270,7 @@ function mapProgramSummary(program: Record<string, unknown>): CatalogProgramSumm
     level: asString(program.level),
     desc: asString(program.desc),
     programType: asString(program.programType),
+    careerSupport: typeof program.careerSupport === "boolean" ? program.careerSupport : null,
     moduleCount: typeof program.moduleCount === "number" ? program.moduleCount : 0,
     projectCount: typeof program.projectCount === "number" ? program.projectCount : 0,
     linkedCourseSlugs,

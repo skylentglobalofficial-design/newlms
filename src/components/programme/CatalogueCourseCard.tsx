@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom"
+import { useState, type ReactNode } from "react"
 import { isPlainCatalogueClick } from "./CatalogueDetailPanel"
 import CourseArrow from "./CourseArrow"
 import { catalogueCoverKind, type CatalogueCardRow, type CatalogueCoverKind } from "./catalogue-presentation"
@@ -79,20 +80,26 @@ function SubjectCover({ kind }: { kind: CatalogueCoverKind }) {
   </svg>
 }
 
+export function CatalogueCover({ row, className = "", children }: { row: Pick<CatalogueCardRow,"title"|"subject"|"coverUrl">; className?: string; children?: ReactNode }) {
+  const [failedUrl, setFailedUrl] = useState<string | undefined>()
+  return <div className={"sk-course-cover " + className} data-cover={catalogueCoverKind(row)}>
+    {row.coverUrl && failedUrl !== row.coverUrl ? <img src={row.coverUrl} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setFailedUrl(row.coverUrl)} /> : <SubjectCover kind={catalogueCoverKind(row)} />}
+    {children}
+  </div>
+}
+
 export default function CatalogueCourseCard({ row, confirmed, onOpen }: { row: CatalogueCardRow; confirmed: boolean; onOpen: (selection: CatalogueSelection) => void }) {
-  const coverKind = catalogueCoverKind(row)
   return <article className="sk-course-card">
     <Link to={row.href} className="sk-course-card__link" aria-haspopup="dialog" data-clear-launcher onClick={event => { if (!isPlainCatalogueClick(event)) return; event.preventDefault(); onOpen(row.selection) }}>
-      <div className="sk-course-card__visual" data-cover={coverKind}>
-        {row.coverUrl ? <img src={row.coverUrl} alt="" loading="lazy" decoding="async" draggable={false} /> : <SubjectCover kind={coverKind} />}
-        <span className="sk-course-card__type">{row.type}</span>
-      </div>
+      <CatalogueCover row={row} className="sk-course-card__visual">
+        <span className="sk-course-card__type">{row.certificateProgramme ? "Certificate programme" : row.type}</span>
+      </CatalogueCover>
       <div className="sk-course-card__body">
         <div className="sk-course-card__eyebrow">{[row.subject, row.level].filter(Boolean).join(" · ") || "Learning programme"}</div>
         <h3>{row.title}</h3>
         {row.line ? <p className="sk-course-card__description">{row.line}</p> : null}
         {[row.duration, row.format].some(Boolean) ? <ul className="sk-course-card__facts" aria-label="Course facts">{[row.duration, row.format].filter(Boolean).map((fact, index) => <li key={`${index}-${fact}`}>{fact}</li>)}</ul> : null}
-        <div className="sk-course-card__footer"><span className={confirmed && row.open ? "sk-course-card__status is-open" : "sk-course-card__status"}>{!confirmed ? "Availability unconfirmed" : row.open ? "Open for enrolment" : "View availability"}</span><span className="sk-course-card__action">{row.type === "Pro Programme" ? "View programme" : "View course"}<CourseArrow /></span></div>
+        <div className="sk-course-card__footer"><span className={confirmed && row.open ? "sk-course-card__status is-open" : "sk-course-card__status"}>{!confirmed ? "Availability unconfirmed" : row.open ? "Open for enrolment" : "View availability"}</span><span className="sk-course-card__action">{row.selection.kind === "program" ? "View programme" : "View course"}<CourseArrow /></span></div>
       </div>
     </Link>
   </article>

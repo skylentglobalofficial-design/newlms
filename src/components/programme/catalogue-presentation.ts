@@ -15,6 +15,7 @@ export type CatalogueCardRow = {
   type: "Skill Course" | "Pro Programme"
   /** Explicit programme classification, not a promise of a credential or placement. */
   certificateProgramme?: boolean
+  careerSupport?: boolean
   duration: string
   format: string
   open: boolean
@@ -80,10 +81,8 @@ export function catalogueCoverKind(row: Pick<CatalogueCardRow, "subject" | "titl
 /** Presentation comes from published records; static slug maps never replace an editor's copy. */
 export function catalogueCardRows(programmes: readonly CatalogProgramSummary[], courses: readonly CatalogCourseSummary[]): CatalogueCardRow[] {
   const publicProgrammes = programmes.filter(isPublicProgrammeIndexRow)
-  const represented = new Set(publicProgrammes.filter(program => {
-    const truth = programmeTruth(program)
-    return truth.authored && truth.enrollable
-  }).flatMap(program => program.linkedCourseSlugs))
+  // A programme and a course are separate authored records. Never suppress an
+  // actual published course merely because a programme links to it.
   const programmeRows = publicProgrammes.map((program): CatalogueCardRow => {
     const selection: CatalogueSelection = { kind: "program", slug: program.slug }
     const linkedCourse = courses.find(course => program.linkedCourseSlugs.includes(course.slug))
@@ -93,11 +92,12 @@ export function catalogueCardRows(programmes: readonly CatalogProgramSummary[], 
       title: program.name, line: program.desc, subject: program.category || linkedCourse?.category || "",
       level: program.level, type: program.programType.toUpperCase() === "CERTIFICATE" ? "Skill Course" : "Pro Programme",
       certificateProgramme: program.programType.toUpperCase() === "CERTIFICATE",
+      careerSupport: program.careerSupport === true,
       duration: program.duration, format: program.format, open: truth.authored && truth.enrollable,
       coverUrl: program.coverUrl || linkedCourse?.coverUrl, moduleCount: program.moduleCount,
     }
   })
-  const courseRows = courses.filter(course => !represented.has(course.slug)).map((course): CatalogueCardRow => {
+  const courseRows = courses.map((course): CatalogueCardRow => {
     const selection: CatalogueSelection = { kind: "course", slug: course.slug }
     return {
       key: `course:${course.slug}`, slug: course.slug, selection, href: catalogueDetailPath(selection),
@@ -110,18 +110,19 @@ export function catalogueCardRows(programmes: readonly CatalogProgramSummary[], 
     .sort((a, b) => Number(b.open) - Number(a.open) || a.title.localeCompare(b.title))
 }
 
-export type CatalogueType = "all" | "certification" | "certificate" | "professional"
+export type CatalogueType = "all" | "certification" | "certificate" | "professional" | "career-support"
 export const CATALOGUE_TYPES: readonly { value: CatalogueType; label: string }[] = [
   { value: "all", label: "All courses" },
   { value: "certificate", label: "Certificate programmes" },
   { value: "professional", label: "Professional programmes" },
+  { value: "career-support", label: "Career assistance" },
   { value: "certification", label: "Skill courses" },
 ]
 export function catalogueType(value: string | null): CatalogueType {
   return CATALOGUE_TYPES.some(item => item.value === value) ? value as CatalogueType : "all"
 }
 export function catalogueMatchesType(row: CatalogueCardRow, type: CatalogueType): boolean {
-  return type === "all" || (type === "certificate" ? row.certificateProgramme === true
+  return type === "all" || (type === "career-support" ? row.careerSupport === true : type === "certificate" ? row.certificateProgramme === true
     : type === "professional" ? row.type === "Pro Programme"
     : row.type === "Skill Course" && row.certificateProgramme !== true)
 }

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { CatalogueContent } from './ProgramsPage'
+import { CatalogueCover } from '../components/programme/CatalogueCourseCard'
+import { useCatalogCourses } from '../hooks/useCatalog'
+import { subscribePublicCatalogueChanges } from '../lib/catalogue-updates'
 import { AuthDashboardShell } from '../components/AuthDashboardShell'
 import { LEARNER_NAV, LEARNER_MOBILE_NAV, LearnerNavIcon, learnerNavId } from '../components/learner/learner-nav'
 import { useAuth } from '../context/AuthContext'
@@ -23,12 +26,6 @@ import { courseProductProfile } from '../lib/course-product'
 import { dashboardSqlLabHref, practiceEnvironmentForCourse } from '../lib/practice-environments'
 import { isAuthoredCourse } from '../lib/authored-courses'
 import { AiMark, AI_NAME, ArrowRight, TruthChip } from '../components/skylent/primitives'
-import analyticsVisual from '@/assets/site/home/program-analytics-800.webp'
-import productVisual from '@/assets/site/home/program-product-800.webp'
-import scienceVisual from '@/assets/site/degree-computing.jpg'
-import webVisual from '@/assets/site/home/program-web-800.webp'
-import aiVisual from '@/assets/site/program-ai.jpg'
-import sqlVisual from '@/assets/site/program-library.jpg'
 import './LearnWorkspace.css'
 import './StudentHome.css'
 import { SkyAIExperience } from './home/SkyAIExperience'
@@ -60,17 +57,6 @@ function writeCache<T>(key: string, value: T) {
     sessionStorage.setItem(key, JSON.stringify(value))
   } catch {
     // ignore storage errors
-  }
-}
-
-function courseThumbForSlug(slug?: string | null): string {
-  switch (slug) {
-    case 'product-management': return productVisual
-    case 'python-programming': return sqlVisual
-    case 'data-science-ai': return scienceVisual
-    case 'generative-ai': return aiVisual
-    case 'full-stack-web': return webVisual
-    default: return analyticsVisual
   }
 }
 
@@ -526,6 +512,11 @@ function LearnerProfileSettingsSection() {
 export default function DashboardStudentPage() {
   const { user, ready } = useAuth()
   const { workspace, course, loading, error, reload } = useLmsDashboard()
+  const publishedCourses = useCatalogCourses()
+  function coverFor(slug: string | null, title: string) {
+    const record = publishedCourses.data?.find(item => item.slug === slug)
+    return { title, subject: record?.category ?? '', coverUrl: record?.coverUrl }
+  }
   const navigate = useNavigate()
   const { pathname, hash, search } = useLocation()
   const activeNav = learnerNavId(pathname, hash)
@@ -615,6 +606,8 @@ export default function DashboardStudentPage() {
     loadLists(controller.signal)
     return () => controller.abort()
   }, [user?.id, loadLists, listsKey])
+
+  useEffect(() => subscribePublicCatalogueChanges(['courses','programs'], () => { setListsKey(value => value + 1); void reload() }), [reload])
 
   const retryLists = useCallback(() => {
     setEnrollments({ status: 'loading' })
@@ -852,15 +845,10 @@ export default function DashboardStudentPage() {
             const completed = item.completedCount
             const total = item.totalLessons
             const openHref = canOpenEnrollment(item.status) && item.slug ? `/learn/${item.slug}` : null
-            const thumb = courseThumbForSlug(item.slug)
             return (
               <article key={item.key} className="student-enrolled-card">
                 <div className="student-enrolled-card__main">
-                  <img
-                    src={thumb}
-                    alt={title}
-                    className="student-enrolled-card__image"
-                  />
+                  <CatalogueCover row={coverFor(item.slug,title)} className="student-enrolled-card__image" />
                   <div>
                     <strong style={{ fontSize: 15.5, color: 'var(--sk-public-ink,#0f172a)', display: 'block', marginBottom: 3 }}>{title}</strong>
                     <span style={{ fontSize: 12.5, color: 'var(--sk-public-muted,#64748b)', display: 'block' }}>
@@ -1224,11 +1212,7 @@ export default function DashboardStudentPage() {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0, flex: '1 1 320px' }}>
-                <img
-                  src={courseThumbForSlug(rSlug)}
-                  alt={rTitle}
-                  style={{ width: 128, height: 84, objectFit: 'cover', borderRadius: 12, border: '1px solid var(--sk-public-line,#e2e8f0)', flexShrink: 0 }}
-                />
+                <CatalogueCover row={coverFor(rSlug,rTitle)} className="student-resume-cover" />
                 <div>
                   <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--sk-public-brand,#5142b5)', display: 'block', marginBottom: 2 }}>
                     {usePref ? `${rTitle} · In Progress` : `${course.title} · Module ${resume.moduleIndex} of ${resume.moduleTotal}`}

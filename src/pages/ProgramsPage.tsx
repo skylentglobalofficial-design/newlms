@@ -96,7 +96,7 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
           </div>
           {([["level","Level",level],["format","Delivery format",format],["duration","Duration",duration]] as const).map(([key,label,value]) => <label key={key} className="course-catalogue__facet"><span>{label}</span><select value={value} onChange={event => setFilter(key,event.target.value)}><option value="">Any {label.toLowerCase()}</option>{value && !catalogueFacetValues(typeRows,key).includes(value) && <option value={value}>{value}</option>}{catalogueFacetValues(typeRows,key).map(option => <option key={option}>{option}</option>)}</select></label>)}
           <label className="course-catalogue__facet"><span>Enrolment</span><select value={availability} onChange={event => setFilter("availability",event.target.value)}><option value="">All availability</option><option value="open">Open for enrolment</option><option value="not-open">Not open yet</option></select></label>
-          <p className="course-catalogue__filter-note">Career support is a separate service. Course enrolment does not guarantee employment.</p>
+          <p className="course-catalogue__filter-note">Career assistance includes only programmes with career support explicitly enabled by the administrator. Enrolment does not guarantee employment.</p>
         </aside>
         <div className="course-catalogue__results-pane">
           <label className="course-catalogue__sort"><span>Sort by</span><select value={sort} onChange={event => setFilter("sort",event.target.value)}><option value="">Featured first</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></label>

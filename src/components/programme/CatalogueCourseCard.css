@@ -2,16 +2,16 @@
 .sk-course-card:hover { border-color:var(--sk-public-strong-line,#c9b7e9); box-shadow:0 13px 28px var(--sk-public-shadow,#3f207610); }
 .sk-course-card .sk-course-card__link { display:flex; flex-direction:column; height:100%; color:var(--sk-public-ink,#19132e); text-decoration:none; }
 .sk-course-card .sk-course-card__link:focus-visible { outline:3px solid var(--sk-public-focus,#8f5ee7); outline-offset:-4px; border-radius:17px; }
-.sk-course-card .sk-course-card__visual { height:136px; flex:none; position:relative; color:var(--cover-ink,var(--sk-public-brand,#7950c4)); background:var(--cover-wash,var(--sk-public-tint,#e7daf9)); overflow:hidden; }
-.sk-course-card .sk-course-card__visual[data-cover="analytics"] { --cover-ink:var(--sk-public-cover-analytics-ink,#6e52b9); --cover-wash:var(--sk-public-cover-analytics-wash,#dddaf7); }
-.sk-course-card .sk-course-card__visual[data-cover="software"] { --cover-ink:var(--sk-public-cover-software-ink,#516bb2); --cover-wash:var(--sk-public-cover-software-wash,#dfe6fa); }
-.sk-course-card .sk-course-card__visual[data-cover="ai"] { --cover-ink:var(--sk-public-cover-ai-ink,#8850c3); --cover-wash:var(--sk-public-cover-ai-wash,#e9d7fb); }
-.sk-course-card .sk-course-card__visual[data-cover="business"] { --cover-ink:var(--sk-public-cover-business-ink,#79608e); --cover-wash:var(--sk-public-cover-business-wash,#e9dfee); }
-.sk-course-card .sk-course-card__visual[data-cover="marketing"] { --cover-ink:var(--sk-public-cover-marketing-ink,#a4578b); --cover-wash:var(--sk-public-cover-marketing-wash,#f4deed); }
-.sk-course-card .sk-course-card__visual[data-cover="finance"] { --cover-ink:var(--sk-public-cover-finance-ink,#397e76); --cover-wash:var(--sk-public-cover-finance-wash,#dcf0eb); }
-.sk-course-card .sk-course-card__visual[data-cover="design"] { --cover-ink:var(--sk-public-cover-design-ink,#8a5ac2); --cover-wash:var(--sk-public-cover-design-wash,#eedff7); }
-.sk-course-card .sk-course-card__visual>svg { width:100%; height:100%; display:block; }
-.sk-course-card .sk-course-card__visual>img { width:100%; height:100%; display:block; object-fit:cover; }
+.sk-course-cover { height:136px; flex:none; position:relative; color:var(--cover-ink,var(--sk-public-brand,#7950c4)); background:var(--cover-wash,var(--sk-public-tint,#e7daf9)); overflow:hidden; }
+.sk-course-cover[data-cover="analytics"] { --cover-ink:var(--sk-public-cover-analytics-ink,#6e52b9); --cover-wash:var(--sk-public-cover-analytics-wash,#dddaf7); }
+.sk-course-cover[data-cover="software"] { --cover-ink:var(--sk-public-cover-software-ink,#516bb2); --cover-wash:var(--sk-public-cover-software-wash,#dfe6fa); }
+.sk-course-cover[data-cover="ai"] { --cover-ink:var(--sk-public-cover-ai-ink,#8850c3); --cover-wash:var(--sk-public-cover-ai-wash,#e9d7fb); }
+.sk-course-cover[data-cover="business"] { --cover-ink:var(--sk-public-cover-business-ink,#79608e); --cover-wash:var(--sk-public-cover-business-wash,#e9dfee); }
+.sk-course-cover[data-cover="marketing"] { --cover-ink:var(--sk-public-cover-marketing-ink,#a4578b); --cover-wash:var(--sk-public-cover-marketing-wash,#f4deed); }
+.sk-course-cover[data-cover="finance"] { --cover-ink:var(--sk-public-cover-finance-ink,#397e76); --cover-wash:var(--sk-public-cover-finance-wash,#dcf0eb); }
+.sk-course-cover[data-cover="design"] { --cover-ink:var(--sk-public-cover-design-ink,#8a5ac2); --cover-wash:var(--sk-public-cover-design-wash,#eedff7); }
+.sk-course-cover>svg { width:100%; height:100%; display:block; }
+.sk-course-cover>img { width:100%; height:100%; display:block; object-fit:cover; }
 .sk-course-card .sk-course-card__type { position:absolute; left:14px; top:12px; display:inline-flex; max-width:calc(100% - 28px); padding:5px 9px; border-radius:6px; background:#fffffff2; color:var(--sk-public-brand,#58318e); font-size:13px; line-height:1.4; font-weight:650; border:1px solid var(--sk-public-line,#e6d9f5); }
 .sk-course-card .sk-course-card__body { padding:18px 20px 16px; min-width:0; display:flex; flex:1; flex-direction:column; }
 .sk-course-card .sk-course-card__eyebrow { font-size:13px; line-height:1.5; font-weight:600; color:var(--sk-public-muted,#70588b); overflow-wrap:anywhere; }

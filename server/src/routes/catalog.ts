@@ -53,6 +53,7 @@ function programCourseInclude(publication: boolean) {
             title: true,
             category: true,
             desc: true,
+            updatedAt: true,
             ...(publication ? { publicationStatus: true, authoredInApp: true, coverStorageKey: true } : {}),
             curriculum: {
               orderBy: { order: 'asc' as const },
@@ -63,6 +64,10 @@ function programCourseInclude(publication: boolean) {
       },
     },
   }
+}
+
+function publicCoverUrl(course: { slug: string; coverStorageKey?: string | null; updatedAt: Date }): string | undefined {
+  return course.coverStorageKey ? `/api/v1/catalog/courses/${encodeURIComponent(course.slug)}/cover?v=${course.updatedAt.getTime()}` : undefined
 }
 
 function countLearnableNodes(
@@ -90,6 +95,7 @@ function withProgramFacts<
         publicationStatus?: string
         authoredInApp?: boolean
         coverStorageKey?: string | null
+        updatedAt: Date
         curriculum: Array<{ id: string; sourceId: string | null; order: number; title: string; description: string | null; duration: string | null; topics: string[]; nodes: Array<{ sourceId: string | null; order: number; title: string; nodeType: string; duration: string | null }> }>
       }
     }>
@@ -107,9 +113,9 @@ function withProgramFacts<
   return overlayPublicProgramme({
     ...rest,
     category: programCourses[0]?.course.category ?? '',
-    coverUrl: programCourses.find(link => link.course.coverStorageKey) ? `/api/v1/catalog/courses/${encodeURIComponent(programCourses.find(link => link.course.coverStorageKey)!.course.slug)}/cover` : undefined,
+    coverUrl: programCourses.find(link => link.course.coverStorageKey) ? publicCoverUrl(programCourses.find(link => link.course.coverStorageKey)!.course) : undefined,
     ...(curriculum ? { curriculum: curriculum.map(module => ({ sourceId: module.sourceId, order: module.order, title: module.title, description: module.description, duration: module.duration, topics: module.topics, nodes: module.nodes })) } : {}),
-    linkedCourses: programCourses.map(({ course }) => ({ slug: course.slug, title: course.title, coverUrl: course.coverStorageKey ? `/api/v1/catalog/courses/${encodeURIComponent(course.slug)}/cover` : undefined, curriculum: course.curriculum.map(({ id: _id, ...module }) => module) })),
+    linkedCourses: programCourses.map(({ course }) => ({ slug: course.slug, title: course.title, coverUrl: publicCoverUrl(course), curriculum: course.curriculum.map(({ id: _id, ...module }) => module) })),
     linkedCourseSlugs: programCourses.map((link) => link.course.slug),
     moduleCount: moduleCountFromCourses,
   })
@@ -134,6 +140,7 @@ router.get('/courses', async (_request, response, next) => {
         price: true,
         originalPrice: true,
         projectCount: true,
+        updatedAt: true,
         ...(publication ? { publicationStatus: true, authoredInApp: true, coverStorageKey: true } : {}),
         ...curriculumInclude,
       },
@@ -153,7 +160,7 @@ router.get('/courses', async (_request, response, next) => {
         description: course.desc,
         outcome: course.outcomes[0],
         mode: course.mode,
-        coverUrl: course.coverStorageKey ? `/api/v1/catalog/courses/${encodeURIComponent(course.slug)}/cover` : undefined,
+        coverUrl: publicCoverUrl(course),
         price: course.price,
         originalPrice: course.originalPrice,
         moduleCount: course.curriculum.length,
@@ -232,6 +239,7 @@ router.get('/courses/:slug', async (request, response, next) => {
         outcomes: true,
         forWhom: true,
         projectCount: true,
+        updatedAt: true,
         ...(publication ? { publicationStatus: true, authoredInApp: true, coverStorageKey: true } : {}),
         ...curriculumInclude,
       },
@@ -254,7 +262,7 @@ router.get('/courses/:slug', async (request, response, next) => {
         slug: course.slug,
         title: course.title,
         authoredInApp: course.authoredInApp === true,
-        coverUrl: course.coverStorageKey ? `/api/v1/catalog/courses/${encodeURIComponent(course.slug)}/cover` : undefined,
+        coverUrl: publicCoverUrl(course),
         enrollable: publication && courseIsEnrolable({
           slug: course.slug, publicationStatus: course.publicationStatus!, authoredInApp: course.authoredInApp === true, desc: course.desc,
         }),

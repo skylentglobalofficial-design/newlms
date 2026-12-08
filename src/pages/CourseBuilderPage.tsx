@@ -4,6 +4,8 @@ import { AuthDashboardShell, type AuthNavItem } from "../components/AuthDashboar
 import { useAuth } from "../context/AuthContext"
 import { apiV1 } from "../lib/api-base"
 import { ensureCsrfToken } from "../lib/auth-api"
+import { notifyPublicCatalogueChange } from "../lib/catalogue-updates"
+import { useCatalogCourses } from "../hooks/useCatalog"
 
 export type LectureMaterial = {
   id: string
@@ -91,6 +93,8 @@ async function curriculumRequest<T>(
   })
   const payload = (await response.json().catch(() => ({}))) as { error?: string; data?: T }
   if (!response.ok) throw new Error(payload.error || "The curriculum request failed")
+  // Invalidate published discovery only after a successful authoring mutation.
+  if (method !== "GET") notifyPublicCatalogueChange("courses")
   return (payload.data ?? payload) as T
 }
 
@@ -193,6 +197,8 @@ export function CourseAuthoringStudio({
 }) {
   const [courses, setCourses] = useState<CourseListItem[]>([])
   const [selected, setSelected] = useState<CourseRow | null>(null)
+  const publicCourses = useCatalogCourses()
+  const publicCourse = publicCourses.data?.find(course => course.slug === selected?.slug)
   const [message, setMessage] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [filterStatus, setFilterStatus] = useState<"ALL" | "PUBLISHED" | "DRAFT">("ALL")
@@ -382,7 +388,7 @@ export function CourseAuthoringStudio({
       })
       setSelected(updated)
       setCourses((prev) =>
-        prev.map((c) => (c.id === updated.id ? { ...c, title: updated.title, category: updated.category } : c)),
+        prev.map((c) => (c.id === updated.id ? { ...c, title: updated.title, category: updated.category, level: updated.level, duration: updated.duration, mode: updated.mode, price: updated.price } : c)),
       )
       setEditingCourseDetails(false)
       setMessage(`Updated course details for "${updated.title}".`)
@@ -911,7 +917,7 @@ export function CourseAuthoringStudio({
             </div>
 
             <label style={labelStyle}>
-              Open a course
+              Open a course (teaching record)
               <select
                 aria-label="Open a course"
                 style={inputStyle}
@@ -971,6 +977,10 @@ export function CourseAuthoringStudio({
                       {selected.modules.length} modules · {totalLectures} lectures · Listed price: ₹{(selected.price ?? 0).toLocaleString("en-IN")}
                       {selected.coverFileName ? ` · Cover: ${selected.coverFileName}` : ""}
                     </p>
+                    <p role="status" style={{ margin: "8px 0 0", fontSize: 12.5, color: "#475569" }}>
+                      {publicCourses.loading ? "Checking public catalogue…" : publicCourses.offline ? "Public catalogue unavailable; visibility not confirmed." : publicCourse ? "Public catalogue: " + publicCourse.title : "Not present in the public catalogue."}
+                    </p>
+                    <p style={{ margin: "4px 0 0", fontSize: 12, color: "#475569" }}>A linked programme has its own name and listing. Edit it in Programme Listings; the course remains a separate teaching record.</p>
                   </div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button
@@ -1005,7 +1015,7 @@ export function CourseAuthoringStudio({
                     >
                       Publish course
                     </button>
-                    {selected.publicationStatus === "PUBLISHED" && <Link className="os-btn os-btn-ghost" to={`/course/${selected.slug}`}>View public course</Link>}
+                    {publicCourse && !publicCourses.loading && !publicCourses.offline && <Link className="os-btn os-btn-ghost" to={`/course/${selected.slug}`}>View public course</Link>}
                     {selected.publicationStatus === "PUBLISHED" ? (
                       <button
                         className="os-btn os-btn-ghost"
