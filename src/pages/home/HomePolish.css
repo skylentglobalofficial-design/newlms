@@ -148,64 +148,86 @@ body:has(#platform-overview[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.home-stories__track{scroll-behavior:auto}}
 
-/* The real learner belongs inside an architectural study scene.
-   One quiet olive arch, with an inset photographic window. No generated background,
-   artificial subject cutout, motion, overlaid marketing statistics or face retouch. */
+/* Master editorial spread: the human and product evidence form one composition.
+   A full, real photograph is paired with the published platform pathways.
+   Keep custom image positioning and section publication intact. */
 #hero .se-portrait-editorial-panel { display:contents; }
-#hero .se-hero-photo--photo .se-portrait-editorial-panel {
-  display:grid;
-  grid-column:1/-1;
-  position:relative;
-  isolation:isolate;
-  min-width:0;
-  padding:20px 20px 0 40px;
+#hero.se-hero .se-hero-message>.se-hero-kicker {
+  color:var(--sk-public-brand);font-size:12px;font-weight:650;
+  letter-spacing:.08em;text-transform:uppercase;line-height:1.4;margin:0 0 14px;
 }
-#hero .se-hero-photo--photo .se-portrait-editorial-panel::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:var(--sk-public-hero-arch,#c3c9b1);
-  border-radius:85% 4px 4px 4px / 62% 4px 4px 4px;
-  z-index:-1;
-  pointer-events:none;
+#hero .se-hero-path { min-width:0;margin-top:22px;border-top:1px solid var(--sk-public-strong-line);padding:14px 0 0; }
+#hero .se-hero-path-label { display:block;color:var(--sk-public-brand);font-size:12px;font-weight:650;letter-spacing:.055em;text-transform:uppercase;margin-bottom:8px; }
+#hero .se-hero-path-links { display:grid;gap:0; }
+#hero .se-hero-path-links a {
+  display:grid;grid-template-columns:24px minmax(0,1fr) 16px;
+  align-items:start;gap:8px;color:var(--sk-public-ink);text-decoration:none;
+  min-width:0;min-height:44px;padding:13px 0;border-bottom:1px solid var(--sk-public-line);
 }
-#hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art {
-  width:100%;
-  border-radius:45% 4px 0 4px / 34% 4px 0 4px;
-  box-shadow:none;
-  aspect-ratio:.92;
-}
-#hero .se-hero-photo--photo .se-portrait-art img[data-inward-stock] {
-  transform:scaleX(-1);
-}
-#hero .se-portrait-art img {
-  -webkit-user-drag:none;
-  user-select:none;
-  -webkit-user-select:none;
-}
-#hero .se-hero-photo--photo .se-portrait-stage {
-  gap:12px 16px;
-}
+#hero .se-hero-path-links a:last-child { border-bottom:0; }
+#hero .se-hero-path-number { color:var(--sk-public-brand);font-variant-numeric:tabular-nums;font-size:12px;line-height:1.6; }
+#hero .se-hero-path-content { display:grid;gap:5px;min-width:0;overflow-wrap:anywhere; }
+#hero .se-hero-path-content strong { font-size:15px;line-height:1.35;font-weight:650; }
+#hero .se-hero-path-content>span { font-size:13px;line-height:1.5;color:var(--sk-public-muted); }
+#hero .se-hero-path-links a>svg { width:16px;height:16px;margin-top:3px;color:var(--sk-public-brand); }
+#hero .se-hero-path-links a:hover strong { text-decoration:underline;color:var(--sk-public-innovation); }
+#hero .se-hero-path-links a:focus-visible { outline:3px solid var(--sk-public-focus);outline-offset:3px; }
+#hero .se-hero-photo--photo .se-portrait-editorial-panel { display:grid;grid-column:1/-1;min-width:0;padding:0;position:relative; }
+#hero .se-hero-photo--photo .se-portrait-editorial-panel::before { content:none; }
+#hero .se-hero-photo--photo .se-portrait-editorial-panel .se-portrait-art { width:100%;aspect-ratio:.82;border-radius:10px;box-shadow:none; }
+#hero .se-hero-photo--photo .se-portrait-art img[data-inward-stock] { --se-stock-focus:58%;transform:scaleX(-1); }
+#hero .se-portrait-art img { -webkit-user-drag:none;user-select:none;-webkit-user-select:none; }
+#hero .se-hero-photo--photo .se-portrait-stage { gap:10px 14px; }
 #hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card {
-  background:transparent !important;
-  border:0;
-  border-top:1px solid var(--sk-public-strong-line);
-  border-radius:0;
-  padding:10px 0;
-  min-height:44px;
-  font-weight:600;
+  background:transparent!important;border:0;border-top:1px solid var(--sk-public-strong-line);
+  border-radius:0;padding:8px 0;min-height:44px;font-weight:600;
 }
-#hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card:hover {
-  color:var(--sk-public-brand);
-  background:var(--sk-public-tint) !important;
+#hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card:hover { color:var(--sk-public-brand);background:var(--sk-public-tint)!important; }
+#hero .se-hero-photo--spread .se-portrait-stage {
+  grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start;gap:10px 0;
+  padding:12px;background:var(--sk-public-paper);border:1px solid var(--sk-public-line);border-radius:14px;
 }
+#hero .se-hero-photo--spread .se-portrait-editorial-panel { grid-column:1;grid-row:1; }
+#hero .se-hero-photo--spread .se-hero-path {
+  grid-column:2;grid-row:1;margin:0;padding:9px 14px 0 18px;border:0;
+}
+#hero .se-hero-photo--spread .se-hero-path-label { padding-bottom:10px;border-bottom:1px solid var(--sk-public-strong-line); }
+#hero .se-hero-photo--spread .se-portrait-card { margin-inline:10px; }
 @media(min-width:961px) {
-  #hero.se-hero .se-hero-photo {
-    width:min(100%,500px,max(270px,calc(var(--se-hero-room) * .72)));
-    max-width:500px;
+  #hero.se-hero .se-hero-grid {
+    grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+    column-gap:clamp(24px,2.5vw,36px);padding-block:clamp(24px,3vw,36px);align-items:center;
   }
+  #hero.se-hero .se-hero-photo { width:100%;max-width:none;justify-self:stretch; }
+  #hero.se-hero .se-hero-photo--photo:not(.se-hero-photo--spread) .se-portrait-editorial-panel .se-portrait-art {
+    aspect-ratio:auto;height:clamp(270px,calc(var(--se-hero-room) * .61),490px);
+  }
+  #hero.se-hero .se-hero-copy h1 { font-size:clamp(2.45rem,min(4.1vw,calc(var(--se-hero-viewport) * .075)),3.75rem);margin-bottom:18px; }
+  #hero.se-hero .se-hero-message>.se-hero-description { margin-bottom:22px;max-width:40ch; }
+  #hero.se-hero .se-actions { gap:10px; }
+  #hero.se-hero .se-hero-copy .se-btn { padding-inline:16px;font-size:15px; }
+}
+@media(min-width:701px) and (max-width:960px) {
+  #hero.se-hero .se-hero-grid { grid-template-columns:minmax(0,1fr);gap:24px; }
+  #hero.se-hero .se-hero-photo { width:100%;max-width:none;justify-self:stretch; }
+  #hero .se-hero-photo--spread .se-portrait-stage { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); }
+  #hero .se-hero-photo--spread .se-portrait-editorial-panel .se-portrait-art { aspect-ratio:.84; }
+  #hero .se-hero-path-links a { padding-block:14px; }
 }
 @media(max-width:700px) {
-  #hero .se-hero-photo--photo .se-portrait-editorial-panel { padding:15px 14px 0 28px; }
-  #hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card { font-size:.8rem; }
+  #hero.se-hero .se-hero-grid { gap:18px;padding-block:22px; }
+  #hero.se-hero .se-hero-copy h1 { margin-bottom:13px; }
+  #hero.se-hero .se-hero-message>.se-hero-description { margin-bottom:17px; }
+  #hero.se-hero .se-actions { gap:8px;flex-wrap:wrap; }
+  #hero.se-hero .se-actions .se-btn { min-height:44px;padding:9px 12px;font-size:13px;gap:6px; }
+  #hero.se-hero .se-actions .se-btn>.se-icon { width:16px;height:16px; }
+  #hero .se-hero-photo--spread .se-portrait-stage { grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px; }
+  #hero .se-hero-photo--spread .se-portrait-editorial-panel .se-portrait-art { aspect-ratio:.76;border-radius:8px; }
+  #hero .se-hero-photo--spread .se-hero-path { padding:5px 3px 0 10px; }
+  #hero .se-hero-path-label { font-size:10px;letter-spacing:.045em; }
+  #hero .se-hero-path-links a { grid-template-columns:19px minmax(0,1fr);padding:9px 0;gap:5px;min-height:44px;align-items:center; }
+  #hero .se-hero-path-content strong { font-size:13px;line-height:1.35; }
+  #hero .se-hero-path-content>span,#hero .se-hero-path-links a>svg { display:none; }
+  #hero .se-hero-photo--photo:not(.se-hero-photo--spread) .se-portrait-editorial-panel .se-portrait-art { aspect-ratio:.82; }
+  #hero .se-hero-photo--photo .se-portrait-stage .se-portrait-card { font-size:.77rem;margin-inline:3px; }
 }

@@ -33,7 +33,7 @@ html[data-skylent-editorial] .auth-shell button:not(:disabled):active { transfor
 .skylent-public-canvas .sk-ecosystem .se-platform-tour { background:var(--sk-public-paper,#faf7f0); box-shadow:0 8px 24px #20251d24; }
 .skylent-public-canvas .sk-ecosystem .se-tour-step { background:var(--sk-public-wash,#f7f3ea); }
 .skylent-public-canvas .sk-ecosystem #hero.se-hero .se-hero-copy h1 { letter-spacing:-.03em !important; font-weight:650 !important; line-height:1.14 !important; color:var(--sk-public-ink,#343b30) !important; }
-.skylent-public-canvas .sk-ecosystem #hero.se-hero .se-hero-copy h1 span { color:var(--sk-public-innovation,#4c326b) !important; background:linear-gradient(transparent 84%,var(--sk-public-highlight,#dce3bb) 84%,var(--sk-public-highlight,#dce3bb) 96%,transparent 96%) !important; }
+.skylent-public-canvas .sk-ecosystem #hero.se-hero .se-hero-copy h1 span { color:var(--sk-public-innovation,#4c326b) !important; background:none !important; }
 .skylent-public-canvas .sk-ecosystem :is(.se-heading h2,.home-course-rail h2) { font-weight:650; letter-spacing:-.03em; line-height:1.18; }
 .skylent-public-canvas .sk-ecosystem :is(.se-heading p:not(.se-eyebrow),.home-course-rail__heading p,.home-labs__description,.se-guidance-card p,.sai-demo__response p,.home-stories__card>p) {
   font-size:15px; line-height:1.7; color:var(--sk-public-muted,#4d5548);
@@ -87,3 +87,52 @@ html[data-skylent-editorial] .auth-shell[data-editorial-shell]::before { backgro
 .entry .entry-mode-tab.is-active,.entry .entry-mode-tab[aria-selected=true] { background:var(--sk-public-tint)!important;color:var(--sk-public-brand)!important;box-shadow:none!important; }
 .entry .entry-title { font-weight:650; }
 @media(forced-colors:active){ .entry .entry-mark img,.checkout-brand .checkout-brand-lockup img,html[data-skylent-editorial] .auth-shell[data-editorial-shell] img[src="/skylent-ribbon-mark.png"] {filter:none;} }
+
+/* Master homepage art direction: distinct editorial chapters, one shared brand.
+   No dark/bright alternation, gradients, new palette or decorative motion. */
+.skylent-public-canvas .sk-ecosystem .home-course-rail {
+  background:var(--sk-public-paper);
+  padding-block:clamp(32px,4.1vw,58px);
+}
+.skylent-public-canvas .sk-ecosystem .home-course-rail .home-discovery-types button[aria-pressed=true] {
+  background:var(--sk-public-brand);border-color:var(--sk-public-brand);color:#fff;
+}
+.skylent-public-canvas .sk-ecosystem .home-discovery-names { background:var(--sk-public-wash);border-radius:10px; }
+.skylent-public-canvas .sk-ecosystem .home-discovery-names button { background:transparent;border-bottom:1px solid var(--sk-public-line);border-radius:4px; }
+.skylent-public-canvas .sk-ecosystem .home-discovery-names button:last-child { border-bottom:0; }
+.skylent-public-canvas .sk-ecosystem .home-discovery-names button:hover { background:var(--sk-public-tint); }
+.skylent-public-canvas .sk-ecosystem .home-course-rail__controls p>span { color:var(--sk-public-muted); }
+.skylent-public-canvas .sk-ecosystem #skylab.home-labs {
+  background:var(--sk-public-tint);border-block:1px solid var(--sk-public-strong-line);
+}
+.skylent-public-canvas .sk-ecosystem #skylab .home-labs__surface {
+  border-radius:12px;overflow:hidden;background:var(--sk-public-paper);
+}
+.skylent-public-canvas .sk-ecosystem #skylab .home-labs__chooser {
+  background:var(--sk-public-art);border-bottom:1px solid var(--sk-public-strong-line);
+}
+.skylent-public-canvas .sk-ecosystem #skylab .home-labs__example-head {
+  background:var(--sk-public-tint);
+}
+.skylent-public-canvas .sk-ecosystem #skyai.sai-demo {
+  background:var(--sk-public-innovation-tint);border-bottom:1px solid var(--sk-public-line);
+}
+.skylent-public-canvas .sk-ecosystem #skyai .se-eyebrow,
+.skylent-public-canvas .sk-ecosystem #skyai .sai-demo__sample-label { color:var(--sk-public-innovation); }
+.skylent-public-canvas .sk-ecosystem #skyai .sai-demo__product { border-radius:12px; }
+.skylent-public-canvas .sk-ecosystem #skyai .sai-demo__tabs { background:var(--sk-public-innovation-tint); }
+.skylent-public-canvas .sk-ecosystem #skyai .sai-demo__tabs button[aria-selected=true] {
+  background:var(--sk-public-paper);border-color:var(--sk-public-line);
+}
+.skylent-public-canvas .sk-ecosystem #skyai .sai-demo__response {
+  background:var(--sk-public-innovation-tint);border-left:3px solid var(--sk-public-innovation);
+}
+.skylent-public-canvas .sk-ecosystem #skyai .sai-demo__purpose>img { filter:none; }
+.skylent-public-canvas .sk-ecosystem #mentors.se-guidance { background:var(--sk-public-paper); }
+.skylent-public-canvas .sk-ecosystem .se-guidance-list { border-radius:0;border:0;border-block:1px solid var(--sk-public-strong-line);background:transparent; }
+.skylent-public-canvas .sk-ecosystem .home-stories { background:var(--sk-public-wash); }
+.skylent-public-canvas .sk-ecosystem .se-close.se-close-refined { padding-top:clamp(22px,3vw,40px); }
+.skylent-public-canvas .sk-ecosystem .se-close.se-close-refined .se-close-panel { background:var(--sk-public-tint);border-radius:12px;border-left:4px solid var(--sk-public-brand); }
+html:has(.skylent-public-canvas) .skylent-mobile-tabbar { background:#faf7f0!important;border-color:#c5cbb9!important; }
+html:has(.skylent-public-canvas) .skylent-mobile-tabbar .skylent-mobile-tabbar__item { color:#4d5548!important; }
+html:has(.skylent-public-canvas) .skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active { background:#e8ebdf!important;color:#454e32!important; }

@@ -326,12 +326,38 @@ async function runViewport(viewport) {
       assert.equal(photo.src, fixture.site.data.content.hero.image.src, "Retain the authored original photo")
       assert(photo.naturalWidth > 0 && photo.naturalHeight > 0, "Original photo loads")
       assert.equal(photo.transform, photo.src === "/images/skylent-learner-stock.jpg" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none", "Only the original stock photo may be reflected toward the headline")
-      const editorialPanel = await page.locator("#hero .se-portrait-editorial-panel").evaluate(el => ({ display: getComputedStyle(el).display, backing: getComputedStyle(el,"::before").backgroundColor, arch: getComputedStyle(el,"::before").borderTopLeftRadius, inset: parseFloat(getComputedStyle(el).paddingLeft) }))
+      const editorialPanel = await page.locator("#hero .se-portrait-editorial-panel").evaluate(el => ({ display:getComputedStyle(el).display, backdrop:getComputedStyle(el,"::before").content, inset:parseFloat(getComputedStyle(el).paddingLeft) }))
       assert.equal(editorialPanel.display,"grid","Real photo has its own editorial architectural panel")
-      assert.equal(editorialPanel.backing,"rgb(195, 201, 177)","Use the approved muted olive architectural backing")
-      assert.equal(editorialPanel.arch,"85% 62%","Backdrop must read as a curved architectural arch, not a rectangular card")
-      assert(editorialPanel.inset >= 28,"Leave visible arch alongside the genuine photograph")
-      assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus")
+      assert.equal(editorialPanel.backdrop,"none","No decorative backing shape")
+      assert.equal(editorialPanel.inset,0,"Photo should use the full editorial column")
+      const paths = await page.locator("#hero .se-hero-path-links a").evaluateAll(links => links.map(link => ({ href:link.getAttribute("href"), text:link.textContent.trim() })))
+      assert.equal(paths.length,Math.min(3,fixture.site.data.content.platformOverview.steps.length),"Expose real learning experience routes")
+      assert(paths.every(path => path.href && path.text),"Every learning path has a real link and label")
+      if(viewport.width >= 961) {
+        const spacing=await page.evaluate(() => { const copy=document.querySelector(".se-hero-copy").getBoundingClientRect(); const stage=document.querySelector(".se-portrait-stage").getBoundingClientRect(); const photo=document.querySelector(".se-portrait-art").getBoundingClientRect(); const path=document.querySelector(".se-hero-path").getBoundingClientRect(); return { gap:stage.left-copy.right, stageWidth:stage.width, photoWidth:photo.width, heroWidth:document.querySelector(".se-hero-grid").getBoundingClientRect().width, pathLeft:path.left, photoRight:photo.right } })
+        assert(spacing.gap >= 0 && spacing.gap <= 40,"Eliminate the empty middle column")
+        assert(spacing.stageWidth >= spacing.heroWidth*.52,"Combined real portrait and product index form the main visual")
+        assert(spacing.photoWidth >= spacing.stageWidth*.48 && spacing.photoWidth <= spacing.stageWidth*.64,"Keep the real image in its portrait aspect, not an oversized close-up")
+        assert(spacing.pathLeft >= spacing.photoRight-1,"Published learning links stay beside, never over the face")
+      }
+      if (photo.src === "/images/skylent-learner-stock.jpg") {
+        assert.equal(photo.objectPosition, "50% 58%", "The known portrait uses a contextual safe focus")
+        // The licensed source contains the complete head approximately within normalized
+        // x=[.41,.75], y=[.25,.51]. Use a slightly larger protective rectangle.
+        const framing = await page.locator("#hero .se-portrait-art img").evaluate(img => {
+          const style = getComputedStyle(img)
+          const width = img.clientWidth, height = img.clientHeight
+          const scale = Math.max(width/img.naturalWidth,height/img.naturalHeight)
+          const renderedWidth=img.naturalWidth*scale,renderedHeight=img.naturalHeight*scale
+          const [px,py]=style.objectPosition.split(" ").map(v=>parseFloat(v)/100)
+          return { fit:style.objectFit,left:(renderedWidth-width)*px/renderedWidth,top:(renderedHeight-height)*py/renderedHeight,right:((renderedWidth-width)*px+width)/renderedWidth,bottom:((renderedHeight-height)*py+height)/renderedHeight }
+        })
+        assert.equal(framing.fit,"cover")
+        assert(framing.top <= .23 && framing.bottom >= .86 && framing.left <= .39 && framing.right >= .77, "The full head and lower learning context must remain inside the visible crop: "+JSON.stringify(framing))
+        layout.sourceCrop=framing
+      } else {
+        assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus for custom photos")
+      }
       const marks = await page.locator(".skn__mark img, .skf__mark img").evaluateAll(elements => elements.map(el => ({ src:el.getAttribute("src"), filter:getComputedStyle(el).filter })))
       assert.equal(marks.length,2)
       assert(marks.every(mark => mark.src === "/skylent-ribbon-mark.png" && mark.filter !== "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")
@@ -342,6 +368,13 @@ async function runViewport(viewport) {
       return layout
     })
     await screenshot("hero")
+    await step("Editorial chapters share the approved brand and distinct product surfaces", async () => {
+      const colors=await page.evaluate(() => {const bg=selector=>{const el=document.querySelector(selector);return el?getComputedStyle(el).backgroundColor:null};return {courses:bg(".home-course-rail"),lab:bg("#skylab.home-labs"),ai:bg("#skyai.sai-demo"),mobile:bg(".skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active")}})
+      if(colors.courses) assert.equal(colors.courses,"rgb(250, 247, 240)")
+      if(colors.lab) assert.equal(colors.lab,"rgb(232, 235, 223)")
+      if(colors.ai) assert.equal(colors.ai,"rgb(240, 237, 243)")
+      return colors
+    })
     await step("Visual comfort is default even without OS reduced motion", async () => {
       const sample = await page.evaluate(() => {
         const root = document.querySelector(".skylent-public-canvas")
@@ -368,7 +401,7 @@ async function runViewport(viewport) {
       assert(contrast(sample.leadColor,sample.background) >= 4.5, "Body text retains readable contrast")
       assert.equal(sample.markerColor,"rgb(76, 50, 107)","Use Imperial Purple selectively on the Skylent headline accent")
       assert(contrast(sample.markerColor,sample.background) >= 4.5, "Purple remains readable on cream")
-      assert(contrast(sample.markerColor,"rgb(220, 227, 187)") >= 4.5, "Brand text stays readable on the muted marker")
+
       return sample
     })
     await page.screenshot({ path: resolve(out, `${item.name}-full-page.png`), fullPage: true, animations: "disabled" })
@@ -494,7 +527,7 @@ async function runViewport(viewport) {
         const icon = document.querySelector("#skyai .sai-demo__tabs button .sai-demo__icon")
         return { marker: marker ? getComputedStyle(marker).backgroundImage : null, icon: icon ? getComputedStyle(icon).color : null }
       })
-      assert(accents.marker?.includes("rgb(220, 227, 187)"), "The hero marker must use the subdued olive book highlighter")
+      assert.equal(accents.marker,"none","No decorative highlighter behind the purple headline accent")
       assert.equal(accents.icon, "rgb(76, 50, 107)", "Purple remains a secondary SkyAI accent")
       return { ...treatment, accents }
     })

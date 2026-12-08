@@ -47,8 +47,22 @@ export function ApprovedHero(){
   const availability = useHomepageSectionAvailability()
   const resolveLink = useHomepageLinkResolver()
   const { hero, companyLogos } = content
+  const isDefaultLearnerPhoto = hero.imageTreatment === "photo" && hero.image.src === "/images/skylent-learner-stock.jpg"
   const featureCards = resolveHomepageLinks(hero.featureCards, content, availability, location.search)
   const overviewSteps = resolveHomepageLinks(content.platformOverview.steps, content, availability, location.search)
+  const useEditorialSpread = hero.imageTreatment === "photo" && overviewSteps.length > 0
+  const learningPath = overviewSteps.length > 0 ? (
+    <nav className="se-hero-path" aria-label="Explore the learning experience">
+      <span className="se-hero-path-label">The Skylent experience</span>
+      <div className="se-hero-path-links">{overviewSteps.slice(0,3).map((step,index) => (
+        <Link key={step.id} to={step.href} data-clear-launcher>
+          <span className="se-hero-path-number" aria-hidden="true">{String(index+1).padStart(2,"0")}</span>
+          <div className="se-hero-path-content"><strong>{step.title}</strong><span>{step.description}</span></div>
+          <Icon name="arrow"/>
+        </Link>
+      ))}</div>
+    </nav>
+  ) : null
   const secondaryHref = hero.secondaryAction ? resolveLink(hero.secondaryAction.href) : null
   const secondaryIsOverview = secondaryHref?.startsWith("/") && new URL(secondaryHref, "https://skylent.invalid").pathname === "/"
     && new URL(secondaryHref, "https://skylent.invalid").hash === HOMEPAGE_OVERVIEW_HASH
@@ -83,14 +97,16 @@ export function ApprovedHero(){
     <div className="se-wrap se-hero-grid">
       <div className="se-hero-copy">
         <div className="se-hero-message">
+          <p className="se-hero-kicker">Learning beyond lessons</p>
           <h1 id="se-title">{hero.line1}<br/>{hero.line2}{hero.accent && <> <span>{hero.accent}</span></>}</h1>
-          <p>{hero.description}</p>
+          <p className="se-hero-description">{hero.description}</p>
           <div className="se-actions" data-clear-launcher>
             <Action to={hero.primaryAction.href}>{hero.primaryAction.label}</Action>
             {hero.secondaryAction && (secondaryIsOverview && secondaryHref
               ? <Link ref={overviewTrigger} className="se-btn se-outline" to={secondaryHref}><Icon name="layers"/>{hero.secondaryAction.label}</Link>
               : <Action to={hero.secondaryAction.href} outline>{hero.secondaryAction.label}</Action>)}
           </div>
+          {!useEditorialSpread && learningPath}
         </div>
         {companyLogos.entries.length > 0 && <div className="se-company-logos" role="group" aria-label={companyLogos.label || "Company logos"} data-clear-launcher>
           <p className="se-company-label">{companyLogos.label}</p>
@@ -101,15 +117,16 @@ export function ApprovedHero(){
           })}</div>
         </div>}
       </div>
-      <figure className={"se-hero-photo" + (hero.imageTreatment === "photo" ? " se-hero-photo--photo" : "")}>
+      <figure className={"se-hero-photo" + (hero.imageTreatment === "photo" ? " se-hero-photo--photo" : "") + (useEditorialSpread ? " se-hero-photo--spread" : "")}>
         <div className="se-portrait-stage">
           <div className="se-portrait-editorial-panel">
           <div className="se-portrait-art">
-            <img data-inward-stock={hero.imageTreatment === "photo" && hero.image.src === "/images/skylent-learner-stock.jpg" ? "" : undefined} src={hero.image.src} width={hero.image.src === "/images/skylent-learner-stock.jpg" ? 4000 : 1024} height={hero.image.src === "/images/skylent-learner-stock.jpg" ? 6000 : 1536}
+            <img data-inward-stock={isDefaultLearnerPhoto ? "" : undefined} src={hero.image.src} width={hero.image.src === "/images/skylent-learner-stock.jpg" ? 4000 : 1024} height={hero.image.src === "/images/skylent-learner-stock.jpg" ? 6000 : 1536}
               alt={hero.image.alt} draggable={false} onDragStart={event => event.preventDefault()} fetchPriority="high" decoding="async"
-              style={hero.imageTreatment === "photo" ? { objectPosition: `50% ${hero.imagePosition}%` } : undefined} />
+              style={hero.imageTreatment === "photo" ? { objectPosition: isDefaultLearnerPhoto ? "50% var(--se-stock-focus, 40%)" : `50% ${hero.imagePosition}%` } : undefined} />
           </div>
           </div>
+          {useEditorialSpread && learningPath}
           <svg className="se-portrait-rays" viewBox="0 0 50 42" aria-hidden="true">
             <path d="m4 34 13 1 M12 15l12 8 M32 4l5 13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
           </svg>
