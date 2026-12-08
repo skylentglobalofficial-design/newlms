@@ -128,12 +128,12 @@
 .sia-send { flex: none; width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: hsl(var(--site-deep)); color: #fff; cursor: pointer; }
 .sia-send:disabled { opacity: .45; cursor: default; }
 .sia-foot { margin: 6px 2px 0; font-size: 11.5px; line-height: 1.4; color: hsl(var(--site-dim)); }
-.sia-form__kicker { margin: 0 2px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.01em; color: #43349F; }
+.sia-form__kicker { margin: 0 2px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.01em; color: var(--sk-public-hover,#43349F); }
 .sia-form.is-off textarea { background: hsl(var(--site-soft)); color: hsl(var(--site-dim)); }
-.sia-scope { flex: none; margin: 0; padding: 10px 14px 10px 12px; border-bottom: 1px solid hsl(var(--site-border)); border-left: 3px solid #5142B5; background: hsl(var(--site-white)); font-size: 13px; line-height: 1.45; color: hsl(var(--site-ink)); }
+.sia-scope { flex: none; margin: 0; padding: 10px 14px 10px 12px; border-bottom: 1px solid hsl(var(--site-border)); border-left: 3px solid var(--sk-public-brand,#5142B5); background: hsl(var(--site-white)); font-size: 13px; line-height: 1.45; color: hsl(var(--site-ink)); }
 .sia-scope p { margin: 0; }
 .sia-scope p + p { margin-top: 6px; }
-.sia-scope a { color: #43349F; font-weight: 650; }
+.sia-scope a { color: var(--sk-public-hover,#43349F); font-weight: 650; }
 .sia-note, .sia-prompt { margin: 0; max-width: 100%; font-size: 14px; line-height: 1.45; color: hsl(var(--site-ink)); overflow-wrap: anywhere; }
 .sia-prompt { font-weight: 650; }
 
@@ -160,11 +160,11 @@
 
 
 /* Brand consistency: public assistant actions use Skylent violet, not ocean blue. */
-.sia-option { color: #43349F; border-color: rgb(81 66 181 / 45%); }
-.sia-option:hover { background: #F0EDFF; border-color: #5142B5; }
-.sia-suggest__card:hover { border-color: #5142B5; }
-.sia-suggest__card svg, .sia-msg__action { color: #43349F; }
-.sia-form textarea:focus { border-color: #5142B5; box-shadow: 0 0 0 3px rgb(81 66 181 / 15%); }
-.sia-send { background: #5142B5; }
-.sia-send:hover:not(:disabled) { background: #43349F; }
-.sia :is(a, button, textarea, input):focus-visible { outline-color: #5142B5; }
+.sia-option { color: var(--sk-public-hover,#43349F); border-color: color-mix(in srgb,var(--sk-public-brand,#5142b5) 45%,transparent); }
+.sia-option:hover { background: var(--sk-public-tint,#F0EDFF); border-color: var(--sk-public-brand,#5142B5); }
+.sia-suggest__card:hover { border-color: var(--sk-public-brand,#5142B5); }
+.sia-suggest__card svg, .sia-msg__action { color: var(--sk-public-hover,#43349F); }
+.sia-form textarea:focus { border-color: var(--sk-public-brand,#5142B5); box-shadow: 0 0 0 3px color-mix(in srgb,var(--sk-public-brand,#5142b5) 15%,transparent); }
+.sia-send { background: var(--sk-public-brand,#5142B5); }
+.sia-send:hover:not(:disabled) { background: var(--sk-public-hover,#43349F); }
+.sia :is(a, button, textarea, input):focus-visible { outline-color: var(--sk-public-brand,#5142B5); }

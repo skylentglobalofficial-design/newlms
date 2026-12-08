@@ -1,6 +1,6 @@
 # Managing the public Skylent website
 
-The public homepage, catalogue and degree pages share one lavender visual system. Content is read from the API; editing a record must not require changing a slug-specific frontend copy map.
+The public homepage, catalogue and degree pages share one Heritage Olive visual system, with selective Imperial Purple innovation accents and a book-marker highlight. Content is read from the API; editing a record must not require changing a slug-specific frontend copy map.
 
 ## Where to edit
 
@@ -56,9 +56,9 @@ Use Show in public catalogue to hide or restore a programme. Hiding removes it f
 
 Online and campus degrees share the same light page structure. Only published records appear in the public catalogue. A draft or archived record is not restored from the former sample fallback.
 
-An optional degree image replaces the academic illustration. Overview, outcomes, admissions and curriculum are stored with the degree record. Existing curriculum-array records remain readable. Publishing a record requires its real description and academic information; this change does not create sample institutions or degrees automatically.
+An optional degree image replaces the academic illustration. Enter the actual awarding body separately from the institution name; if the awarding body is missing, the public page explicitly states that it has not been published. A published proposed pathway is still not an enrolment promise. Overview, outcomes, admissions and curriculum are stored with the degree record. Existing curriculum-array records remain readable. Publishing a record requires its real description and academic information; this change does not create sample institutions or degrees automatically.
 
-The homepage displays degree-card skeletons while its first catalogue request is pending. With no published degrees, the whole homepage degree section is omitted, including its heading and spacing. Publishing the first degree makes the section appear on the next public read; only levels with published records are offered. The Website Content visibility switch remains an explicit override. Catalogue views revalidate when revisited or refocused and after an editor publishes, so a new listing does not require a frontend deployment.
+The homepage displays degree-card skeletons while its first catalogue request is pending. The degree catalogue and detail routes also display loading placeholders, with retry on request failure. With no published degrees, the whole homepage degree section is omitted, including its heading and spacing. Publishing the first degree makes the section appear on the next public read; only levels with published records are offered. The Website Content visibility switch remains an explicit override. Catalogue views revalidate when revisited or refocused and after an editor publishes, so a new listing does not require a frontend deployment.
 
 ## Homepage SkyLab examples
 

@@ -51,7 +51,7 @@ if (process.argv.includes("--validate-fixtures")) {
 async function writeReport() {
   await mkdir(out, { recursive: true })
   result.finishedAt = new Date().toISOString()
-  result.passed = !result.fatalErrors.length && result.cases.length === viewports.length * 3 && result.cases.every(item => item.checks.length > 0 && item.checks.every(check => check.passed))
+  result.passed = !result.fatalErrors.length && result.cases.length === viewports.length * 3 + 2 && result.cases.every(item => item.checks.length > 0 && item.checks.every(check => check.passed))
   await writeFile(resolve(out, "metrics.json"), JSON.stringify(result, null, 2) + "\n")
   const lines = ["# Homepage presentation browser report", "", FIXTURE_NOTICE, "", `Playwright: ${PLAYWRIGHT_VERSION}. Origin: ${origin}.`, "", "Screenshots contain only the repository frontend and synthetic public fixtures.", "", "## Checks", ""]
   for (const item of result.cases) {
@@ -229,6 +229,22 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (url.pathname === "/api/v1/site-content") return respond(fixture.site)
     if (url.pathname === "/api/v1/catalog/courses") return respond(fixture.courses)
     if (url.pathname === "/api/v1/catalog/programs") return respond(fixture.programs)
+    // Isolated read-only detail fixtures. These never call the actual API.
+    if (url.pathname.startsWith("/api/v1/catalog/courses/")) {
+      const slug = decodeURIComponent(url.pathname.split("/").pop())
+      const course = fixture.courses.data.find(item => item.slug === slug)
+      return course ? respond({ data: { ...course, desc: course.description, longDesc: "Synthetic course detail for browser verification.",
+        outcomes: ["Explain an example concept"], forWhom: ["Example learners"],
+        curriculum: [{ title: "Example module", order: 0, nodes: [
+          { title: "Example lesson", nodeType: "LESSON", order: 0 },
+          { title: "Example project", nodeType: "PROJECT", order: 1 }
+        ] }] } }) : respond({ error: "Not found" }, 404)
+    }
+    if (url.pathname.startsWith("/api/v1/degrees/")) {
+      const slug = decodeURIComponent(url.pathname.split("/").pop())
+      const degree = fixture.degrees.data.find(item => item.slug === slug && item.status === "PUBLISHED")
+      return degree ? respond({ data: degree }) : respond({ error: "Not found" }, 404)
+    }
     if (url.pathname === "/api/v1/degrees") { if (gate) await gate.promise; return respond(fixture.degrees) }
     if (url.pathname === "/api/v1/health/app-config") return respond(fixture.appConfig)
     if (url.pathname === "/api/v1/auth/me") return respond({ error: "Synthetic anonymous visitor" }, 401)
@@ -238,7 +254,11 @@ async function scenario(viewport, name, fixture, callback, gate) {
   })
   const step = async (label, operation) => {
     try { const details = await operation(); item.checks.push({ name: label, passed: true, ...(details === undefined ? {} : { details }) }); return true }
-    catch (error) { item.checks.push({ name: label, passed: false, error: message(error) }); return false }
+    catch (error) {
+      item.checks.push({ name: label, passed: false, error: message(error) });
+      try { await page.screenshot({ path: resolve(out, `${item.name}-failure-${item.checks.length}.png`), fullPage: false, animations: "disabled" }) } catch { /* The assertion remains a failure even if the page closed. */ }
+      return false
+    }
   }
   const screenshot = async label => { await page.screenshot({ path: resolve(out, `${item.name}-${label}.png`), fullPage: false, animations: "disabled" }) }
   const load = async (hash = "", waitForDegrees = true) => {
@@ -400,9 +420,17 @@ async function runViewport(viewport) {
       assert.notEqual(treatment.hero.background, "rgba(0, 0, 0, 0)", "The reference primary action must have a filled background")
       assert(parseFloat(treatment.hero.radius) > 0, "The reference primary action must have rounded corners")
       assert.equal(treatment.skyai.background, treatment.hero.background, "A login destination must not remove the shared primary fill")
+      assert.equal(treatment.hero.background, "rgb(69, 78, 50)", "The homepage primary action must use approved Heritage Olive")
       // The hero intentionally uses a slightly larger radius than section actions.
       assert(parseFloat(treatment.skyai.radius) > 0, "A login destination must not reset the section action to square corners")
-      return treatment
+      const accents = await page.evaluate(() => {
+        const marker = document.querySelector("#hero h1 span")
+        const icon = document.querySelector("#skyai .sai-demo__tabs button .sai-demo__icon")
+        return { marker: marker ? getComputedStyle(marker).backgroundImage : null, icon: icon ? getComputedStyle(icon).color : null }
+      })
+      assert(accents.marker?.includes("rgb(225, 232, 167)"), "The hero marker must use the approved book highlighter")
+      assert.equal(accents.icon, "rgb(76, 50, 107)", "Purple remains a secondary SkyAI accent")
+      return { ...treatment, accents }
     })
     const clickTab = async key => { await ai.getByRole("tab", { name: content.aiFeatures[key].label, exact: true }).click(); await settle(page) }
     for (const key of ["chat", "workspace", "insights", "prompts", "notes"]) await step(`SkyAI ${key} panel has its own purpose`, async () => {
@@ -490,6 +518,120 @@ async function runViewport(viewport) {
       return { before, after }
     })
   }, gate)
+  // Desktop and narrow mobile exercise the public detail surfaces with the same read-only records.
+  if ([1366, 390].includes(viewport.width)) await runPublicDetails(viewport)
+}
+
+async function runPublicDetails(viewport) {
+  const fixture = createHomepageFixture({ testimonialCount: 0 })
+  const degree = {
+    slug: "browser-example-degree", title: "Example degree pathway", discipline: "Business",
+    level: "UNDERGRADUATE", deliveryMode: "ONLINE", status: "PUBLISHED", sample: true,
+    description: "Synthetic academic example for browser checks.", duration: "Example duration",
+    institution: { name: "Example institution", verified: false },
+    curriculum: { schemaVersion: 1, stages: [{ label: "Example term", subjects: ["Example subject"] }],
+      content: { outcomes: ["Explain an example"], admissions: "Example admissions text." } },
+    skills: ["Example skill"], careerRoles: []
+  }
+  // A focus-triggered catalogue reload can briefly replace a loaded detail
+  // with its skeleton during navigation out of a native dialog. Sample a fresh
+  // attached, visible control rather than an ElementHandle from a prior render.
+  // A real, nonempty incorrect colour still fails immediately.
+  const expectOlive = async (locator, label) => {
+    const expected = "rgb(69, 78, 50)"
+    const deadline = Date.now() + 7000
+    let consecutive = 0
+    let last = null
+    while (Date.now() < deadline) {
+      try {
+        last = await locator.evaluate(el => ({
+          attached: el.isConnected,
+          visible: el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible",
+          background: getComputedStyle(el).backgroundColor,
+          text: el.textContent?.trim(),
+        }), undefined, { timeout: 1000 })
+      } catch (error) {
+        if (error?.name !== "TimeoutError" && !/not attached|detached/i.test(message(error))) throw error
+        last = { transient: message(error) }
+      }
+      if (last?.attached && last?.visible && last?.background) {
+        assert.equal(last.background, expected, label + ": primary fill")
+        if (++consecutive === 2) return last
+      } else consecutive = 0
+      await sleep(100)
+    }
+    assert.fail(label + ": no stable visible olive control; last sample " + JSON.stringify(last))
+  }
+  const noOverflow = async page => {
+    const sizes = await page.evaluate(() => [Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), document.documentElement.clientWidth])
+    assert(sizes[0] <= sizes[1] + 1, "Public detail document overflows: " + sizes.join("/"))
+  }
+  await scenario(viewport, "public-detail-brand-and-degree-publication", fixture, async ({ page, step, screenshot, load }) => {
+    const course = fixture.courses.data[0]
+    await load()
+    await step("A published degree appears on refocus and a withdrawn degree disappears", async () => {
+      assert.equal(await page.locator("#degrees").count(), 0)
+      assert.equal(await page.locator(".home-stories").count(), 0)
+      fixture.degrees.data = [degree, { ...degree, slug: "browser-example-draft", title: "Unpublished example", status: "DRAFT" }]
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")))
+      await page.locator("#degrees .hp-degree-card").first().waitFor({ state: "visible" })
+      assert.equal(await page.locator("#degrees .hp-degree-card").count(), 1)
+      await page.locator("#degrees").scrollIntoViewIfNeeded()
+      await screenshot("published-degree-home")
+      fixture.degrees.data = []
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")))
+      await page.locator("#degrees").waitFor({ state: "detached" })
+    })
+    await step("Catalogue matches the home records, filters and opens the shared drawer", async () => {
+      await page.goto(origin + "/courses", { waitUntil: "domcontentloaded" })
+      const cards = page.locator(".course-catalogue .sk-course-card")
+      await page.waitForFunction(n => document.querySelectorAll(".course-catalogue .sk-course-card").length === n, fixture.courses.data.length)
+      const titles = await cards.locator("h3").allTextContents()
+      assert(titles.includes(course.title))
+      await expectOlive(page.locator(".course-catalogue__types button[aria-pressed=true]"), "Catalogue active filter")
+      await noOverflow(page)
+      await screenshot("course-list")
+      await page.getByRole("searchbox", { name: "Search courses" }).fill(course.title)
+      await page.waitForFunction(() => document.querySelectorAll(".course-catalogue .sk-course-card").length === 1)
+      await cards.first().getByRole("link").click()
+      const drawer = page.locator(".catalogue-detail-panel")
+      await drawer.locator(".pld h1").waitFor({ state: "visible" })
+      assert.equal(await drawer.locator(".pld h1").textContent(), course.title)
+      await expectOlive(drawer.locator(".pld-hero .pld-button--primary"), "Course drawer")
+      assert.match(await drawer.locator(".pld-projects").textContent(), /Example project/)
+      await screenshot("course-drawer")
+      await page.keyboard.press("Escape")
+      await drawer.waitFor({ state: "detached" })
+      await cards.first().getByRole("link").click()
+      await drawer.locator(".pld h1").waitFor({ state: "visible" })
+      await drawer.getByRole("link", { name: "Open full page" }).click()
+      await page.waitForURL(url => url.pathname === "/course/" + course.slug)
+      await drawer.waitFor({ state: "detached" })
+      await page.waitForFunction(title => [...document.querySelectorAll(".pld h1")].some(el => el.isConnected && el.getClientRects().length && el.textContent === title), course.title)
+      await expectOlive(page.locator(".pld-hero .pld-button--primary"), "Full course page")
+      assert.equal(await page.locator(".pld h1").textContent(), course.title)
+      await noOverflow(page)
+      await screenshot("course-detail")
+    })
+    await step("Degree list and detail share the brand and do not invent an awarding body", async () => {
+      fixture.degrees.data = [degree]
+      await page.goto(origin + "/education", { waitUntil: "domcontentloaded" })
+      const card = page.locator(".edx-card")
+      await card.waitFor({ state: "visible" })
+      assert.equal(await card.count(), 1)
+      await expectOlive(page.locator(".edx-filters a[aria-current=true]").first(), "Degree catalogue active filter")
+      await noOverflow(page)
+      await screenshot("degree-list")
+      await card.getByRole("link", { name: /View pathway/ }).click()
+      await page.locator(".dg-ref-hero h1").waitFor({ state: "visible" })
+      assert.equal(await page.locator(".dg-ref-hero h1").textContent(), degree.title)
+      await expectOlive(page.locator(".dg-ref-hero .dg-ref-button--primary"), "Degree detail")
+      assert.match(await page.locator("#admissions").textContent(), /degree-awarding body has not been published/i)
+      assert.equal(await page.locator("#admissions dt").filter({ hasText: /^Awarding body$/ }).count(), 0)
+      await noOverflow(page)
+      await screenshot("degree-detail")
+    })
+  })
 }
 
 try {

@@ -23,7 +23,7 @@ const paths: Record<IconName, string> = {
   degree:"m2 9 10-5 10 5-10 5zm4 2v5c4 3 8 3 12 0v-5m4-2v7",
 }
 export function Icon({name}: {name: IconName}) {
-  return <svg className="se-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]} /></svg>
+  return <svg className="se-icon" data-ai-accent={name === "ai" ? "" : undefined} width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]} /></svg>
 }
 export function SectionTitle({eyebrow,title,description,action}: {eyebrow:string;title:ReactNode;description:string;action?:ReactNode}) {
   return <header className="se-heading"><div><p className="se-eyebrow">{eyebrow}</p><h2>{title}</h2><p>{description}</p></div>{action}</header>

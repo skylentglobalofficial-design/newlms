@@ -10,10 +10,10 @@ import "./HomepageDegrees.css"
 function DegreeArtwork() {
   return <svg viewBox="0 0 360 164" fill="none" aria-hidden="true" focusable="false">
     <rect x="96" y="29" width="168" height="112" rx="14" fill="white" fillOpacity=".88" />
-    <path d="m133 69 47-23 47 23-47 24-47-24Z" fill="#d9c7fa" stroke="#8a56d9" strokeWidth="3" strokeLinejoin="round" />
-    <path d="M151 80v21c19 14 39 14 58 0V80m18-11v31" stroke="#8a56d9" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M144 125h72" stroke="#d9c7fa" strokeWidth="6" strokeLinecap="round" />
-    <circle cx="268" cy="38" r="19" fill="#a477e5" />
+    <path d="m133 69 47-23 47 23-47 24-47-24Z" fill="var(--sk-public-art,#d9c7fa)" stroke="var(--sk-public-brand,#8a56d9)" strokeWidth="3" strokeLinejoin="round" />
+    <path d="M151 80v21c19 14 39 14 58 0V80m18-11v31" stroke="var(--sk-public-brand,#8a56d9)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M144 125h72" stroke="var(--sk-public-art,#d9c7fa)" strokeWidth="6" strokeLinecap="round" />
+    <circle cx="268" cy="38" r="19" fill="var(--sk-public-brand,#a477e5)" />
     <path d="m259 38 6 6 12-13" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 }

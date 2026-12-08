@@ -34,7 +34,7 @@ export function DegreeArtwork({ degree, compact = false }: { degree: Degree; com
           <svg viewBox="0 0 240 180" fill="none" aria-hidden="true">
             <path d="M40 89C67 78 93 80 120 94C147 80 173 78 200 89V152C173 142 147 145 120 159C93 145 67 142 40 152V89Z" fill="white" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" />
             <path d="M120 94V159M56 108C75 104 93 107 106 113M56 124C75 120 93 123 106 129M134 113C149 107 166 104 184 108M134 129C149 123 166 120 184 124" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-            <path d="M60 50L120 23L180 50L120 77L60 50Z" fill="#9e7be8" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
+            <path d="M60 50L120 23L180 50L120 77L60 50Z" fill="var(--sk-public-art,#9e7be8)" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
             <path d="M86 64V80C103 92 137 92 154 80V64M180 50V82" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
             <circle cx="180" cy="88" r="6" fill="currentColor" />
           </svg>
