@@ -51,7 +51,7 @@ if (process.argv.includes("--validate-fixtures")) {
 async function writeReport() {
   await mkdir(out, { recursive: true })
   result.finishedAt = new Date().toISOString()
-  result.passed = !result.fatalErrors.length && result.cases.length === viewports.length * 3 + 4 && result.cases.every(item => item.checks.length > 0 && item.checks.every(check => check.passed))
+  result.passed = !result.fatalErrors.length && result.cases.length === viewports.length * 4 + 5 && result.cases.every(item => item.checks.length > 0 && item.checks.every(check => check.passed))
   await writeFile(resolve(out, "metrics.json"), JSON.stringify(result, null, 2) + "\n")
   const lines = ["# Homepage presentation browser report", "", FIXTURE_NOTICE, "", `Playwright: ${PLAYWRIGHT_VERSION}. Origin: ${origin}.`, "", "Screenshots contain only the repository frontend and synthetic public fixtures.", "", "## Checks", ""]
   for (const item of result.cases) {
@@ -64,11 +64,11 @@ async function writeReport() {
   await writeFile(resolve(out, "report.md"), lines.join("\n"))
 }
 
-async function startVite() {
-  serverLog = createWriteStream(resolve(out, "vite.log"))
+async function startVite(legacy = false) {
+  serverLog = createWriteStream(resolve(out, legacy ? "vite-legacy.log" : "vite.log"))
   server = spawn(process.execPath, [resolve(root, "node_modules/vite/bin/vite.js"), "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
     cwd: root,
-    env: { ...process.env, VITE_API_BASE: "/api/v1", VITE_API_BASE_URL: "/api/v1", VITE_DEMO_MODE: "false", BROWSER: "none" },
+    env: { ...process.env, VITE_API_BASE: "/api/v1", VITE_API_BASE_URL: "/api/v1", VITE_DEMO_MODE: "false", VITE_SKYLENT_LEGACY_HOME_TEST: legacy ? "1" : "0", BROWSER: "none" },
     stdio: ["ignore", "pipe", "pipe"],
   })
   let launchError
@@ -83,6 +83,18 @@ async function startVite() {
     await sleep(250)
   }
   throw new Error("Vite did not become ready within 45 seconds")
+}
+
+async function stopVite() {
+  if (server && server.exitCode === null) {
+    const child=server
+    const exited=new Promise(done=>child.once("exit",done))
+    child.kill("SIGTERM")
+    await Promise.race([exited,sleep(3000)])
+    if(child.exitCode===null){child.kill("SIGKILL");await exited}
+  }
+  server=null
+  serverLog?.end();serverLog=null
 }
 
 function deferred() {
@@ -755,6 +767,78 @@ async function remainingPublicRoutes(viewport) {
   })
 }
 
+async function runTealHomepage(viewport) {
+  const fixture=createHomepageFixture()
+  await scenario(viewport,"teal-production-home",fixture,async ({page,step,screenshot})=>{
+    await page.goto(origin+"/",{waitUntil:"domcontentloaded"})
+    await page.locator(".slh-hero h1").waitFor({state:"visible"})
+    await page.waitForFunction(n=>document.querySelectorAll("#programmes .slh-offer").length===n,fixture.courses.data.length)
+    await page.locator("#degrees .slh-degree-feature").waitFor({state:"visible"})
+    await page.waitForFunction(n=>document.querySelectorAll("#testimonials .slh-person").length===n,fixture.site.data.content.testimonials.entries.length)
+    await step("Canonical root uses the founder-approved white and teal hero",async()=>{
+      assert.equal(await page.locator(".slh-hero h1").textContent(),"Build skills.Put them to work.")
+      assert.equal(await page.locator(".slh").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)")
+      assert.equal(await page.locator(".slh-hero .slh-btn").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(0, 123, 120)")
+      assert.equal(await page.getByText("Homepage design preview · not the live website",{exact:true}).count(),0)
+      assert.equal(await page.locator("#journey iframe").count(),0,"No unapproved YouTube source")
+      assert.equal(await page.locator("#companies").count(),0,"No empty partnership claims")
+      const ids=await page.locator(".slh main > section").evaluateAll(els=>els.map(el=>el.id))
+      assert.deepEqual(ids.slice(0,9),["hero","journey","programmes","degrees","learning","skylab","skyai","mentors","career"])
+      await screenshot("hero")
+    })
+    await step("Published catalogue facts and subject filtering",async()=>{
+      const titles=await page.locator("#programmes .slh-offer h3").allTextContents()
+      assert.deepEqual([...titles].sort(),fixture.courses.data.map(c=>c.title).sort())
+      const filters=page.locator("#programmes .slh-filters")
+      await filters.getByRole("button",{name:fixture.courses.data[0].category,exact:true}).click()
+      assert.equal(await page.locator("#programmes .slh-offer").count(),1)
+      await filters.getByRole("button",{name:"All programmes",exact:true}).click()
+      assert.equal(await page.locator("#programmes .slh-offer").count(),fixture.courses.data.length)
+      await screenshot("programmes")
+    })
+    await step("Learning sample and SkyAI controls",async()=>{
+      await page.locator(".slh-demo-tabs").getByRole("button",{name:/Build/}).click()
+      assert.equal(await page.locator(".slh-demo-result .slh-chart").count(),1)
+      await page.locator("#skyai").getByRole("button",{name:"Show a hint",exact:true}).click()
+      assert.equal(await page.locator("#skyai").getByRole("button",{name:"Hide hint",exact:true}).getAttribute("aria-expanded"),"true")
+      await page.locator("#faq details summary").first().click()
+      assert.equal(await page.locator("#faq details").first().getAttribute("open"),"")
+    })
+    await step("Responsive navigation and no horizontal overflow",async()=>{
+      if(viewport.width<=780){
+        await page.locator(".slh-menu").click()
+        assert.equal(await page.locator(".slh-menu").getAttribute("aria-expanded"),"true")
+        await page.keyboard.press("Escape")
+        assert.equal(await page.locator(".slh-menu").getAttribute("aria-expanded"),"false")
+      }
+      const g=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}))
+      assert(g.scroll<=g.width+1,"Teal homepage must not overflow: "+JSON.stringify(g))
+    })
+    await step("Legacy overview link reaches the new film",async()=>{
+      await page.goto(origin+"/?public=1#platform-overview",{waitUntil:"domcontentloaded"})
+      await page.locator(".slh-hero h1").waitFor({state:"visible"})
+      await page.waitForFunction(()=>{const film=document.getElementById("journey"),header=document.querySelector(".slh-header");return !!film&&!!header&&Math.abs(film.getBoundingClientRect().top-header.getBoundingClientRect().bottom-10)<5})
+      assert.equal(new URL(page.url()).searchParams.get("public"),"1")
+      await screenshot("journey-anchor")
+    })
+  })
+}
+async function runTealVisibility(){
+  const fixture=createHomepageFixture({testimonialCount:0})
+  fixture.site.data.content.sections.skyai.visible=false
+  fixture.site.data.content.sections.degrees.visible=false
+  await scenario(viewports[0],"teal-visibility",fixture,async ({page,step,screenshot})=>{
+    await page.goto(origin+"/",{waitUntil:"domcontentloaded"})
+    await page.waitForFunction(n=>document.querySelectorAll("#programmes .slh-offer").length===n,fixture.courses.data.length)
+    await step("Hidden CMS sections and empty trust data stay hidden",async()=>{
+      for(const id of ["skyai","degrees","testimonials","companies"])assert.equal(await page.locator("#"+id).count(),0)
+      assert.equal(await page.locator(".slh-links").getByRole("link",{name:"Degrees",exact:true}).getAttribute("href"),"/education")
+      assert.equal(await page.locator(".slh-links").getByRole("link",{name:"SkyAI",exact:true}).count(),0)
+      await screenshot("visibility")
+    })
+  })
+}
+
 try {
   await mkdir(out, { recursive: true })
   await writeReport()
@@ -765,8 +849,16 @@ try {
   await startVite()
   browser = await chromium.launch({ headless: true })
   await Promise.race([
-    (async () => { for (const viewport of viewports) await runViewport(viewport); await remainingPublicRoutes(viewports[0]); await remainingPublicRoutes(viewports[3]) })(),
-    new Promise((_, reject) => { watchdog = setTimeout(() => reject(new Error("Browser verification exceeded its eight-minute runtime limit")), 480_000) }),
+    (async () => {
+      for (const viewport of viewports) await runTealHomepage(viewport)
+      await runTealVisibility()
+      // Keep the complete original legacy regression suite, on its own dev-only Vite instance.
+      await stopVite()
+      await startVite(true)
+      for (const viewport of viewports) await runViewport(viewport)
+      await remainingPublicRoutes(viewports[0]); await remainingPublicRoutes(viewports[3])
+    })(),
+    new Promise((_, reject) => { watchdog = setTimeout(() => reject(new Error("Browser verification exceeded its twelve-minute runtime limit")), 720_000) }),
   ])
 } catch (error) { result.fatalErrors.push(message(error)); console.error(message(error)) }
 finally {

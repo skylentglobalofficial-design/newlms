@@ -125,7 +125,10 @@ function DocumentTitle() {
   return null
 }
 
-const HomePage = lazyWithRetry(() => import("./pages/HomePage"))
+// The old homepage remains available only to its existing Vite regression suite.
+const HomePage = lazyWithRetry(() => import.meta.env.DEV && import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1"
+  ? import("./pages/HomePage")
+  : import("./pages/TealHomePage"))
 const HomeDirectionPreview = lazyWithRetry(() => import("./pages/home/HomeDirectionPreview"))
 const LegalPage = lazyWithRetry(() => import("./pages/LegalPage"))
 const PathPage = lazyWithRetry(() => import("./pages/path/PathPage"))
