@@ -3,7 +3,15 @@ name: Build Skylent Android APK & Play Store AAB
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/build-android-apk.yml'
+      - 'capacitor.config.json'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-android:
@@ -13,10 +21,10 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Setup Java JDK 21
@@ -27,10 +35,13 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # The discontinued tools package is no longer served by Google's SDK repository.
+          packages: 'platform-tools'
 
       - name: Install Dependencies & Build Standalone UI Bundle
         run: |
-          npm install
+          npm ci
           npx prisma generate
           npx vite build
           npm install @capacitor/core @capacitor/android --no-save
