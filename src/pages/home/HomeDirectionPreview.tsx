@@ -1,6 +1,12 @@
-/** Founder-reviewed white direction; isolated at /preview/homepage. */
+/** Founder-approved teal homepage; shared by production and the isolated review route. */
 import { useEffect, useRef, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
+import { useAuth } from "@/context/AuthContext"
+import { HomepageAnnouncement } from "@/components/HomepageAnnouncement"
+import { HomepageLinksContext } from "@/context/HomepageLinksContext"
+import { resolveHomepageHref } from "@/lib/homepage-links"
+import SiteAssistant from "@/components/skylent/SiteAssistant"
+import { aiSampleRevisions } from "@/lib/homepage-demo-state"
 import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
 import { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
 import { useSiteContent } from "@/hooks/useSiteContent"
@@ -23,7 +29,7 @@ const purposeFilmId: string = "" // Set to the approved 11-character YouTube vid
 const genericMentors = new Set(["subject-specialists", "project-reviewers", "learning-guidance"])
 const nav = [["Programmes","programmes"],["How it works","journey"],["Degrees","degrees"],["Skylab","skylab"],["SkyAI","skyai"]] as const
 
-function Brand() { return <Link className="slh-brand" to="/preview/homepage"><span className="slh-mark" aria-hidden="true"/><span>Skylent</span></Link> }
+function Brand() { const location=useLocation(); return <Link className="slh-brand" to={{pathname:location.pathname==="/preview/homepage"?"/preview/homepage":"/",search:location.search,hash:""}}><span className="slh-mark" aria-hidden="true"/><span>Skylent</span></Link> }
 function Heading({title, text, href, action}: {title:string; text?:string; href?:string; action?:string}) { return <div className="slh-heading"><div><h2>{title}</h2>{text && <p>{text}</p>}</div>{href && <Link className="slh-link" to={href}>{action} →</Link>}</div> }
 function OfferCard({title, category, description, facts, href, photo, alt, action, status}: {title:string; category:string; description?:string; facts:string[]; href:string; photo:string; alt:string; action:string; status?:string}) {
   const [failed,setFailed]=useState(false)
@@ -87,7 +93,8 @@ function Chart({lab}:{lab:LabSample}) {
   return <div className="slh-chart" aria-label={lab.chartTitle}>{lab.chartRows.map(row=><div key={row.name}><span>{row.name}</span><span className="slh-track"><i style={{width:(row.value/max*100)+"%"}}/></span><b>{row.value.toLocaleString("en-IN")}</b></div>)}</div>
 }
 
-export default function HomeDirectionPreview(){
+export default function HomeDirectionPreview({production=false}:{production?:boolean}){
+  const location=useLocation(), {user}=useAuth()
   const programs=useCatalogPrograms(),courses=useCatalogCourses(),degreeCatalogue=useDegreeCatalogue(),site=useSiteContent()
   const {content}=site
   const rows=orderCatalogueRows(catalogueCardRows(programs.data??[],courses.data??[]),content.cataloguePresentation.featuredKeys)
@@ -101,29 +108,55 @@ export default function HomeDirectionPreview(){
   const companies=published?content.companyLogos.entries:[]
   const stories=published?content.testimonials.entries.filter(entry=>entry.published&&entry.consentConfirmed):[]
   const lab=content.labPreview, ai=content.aiPreview
+  const visible=content.sections
+  const available={courses:visible.courses.visible,degrees:visible.degrees.visible,skylab:visible.skylab.visible,skyai:visible.skyai.visible,mentors:visible.mentors.visible,testimonials:stories.length>0}
+  const dashboard=user?(user.role==="admin"||user.role==="superadmin"?"/dashboard/admin":"/dashboard/"+user.role):"/login"
+  const anchor=(id:string)=>({pathname:location.pathname,search:location.search,hash:"#"+id})
+  const scrolled=useRef("")
+  const anchorsReady=!site.loading&&!programs.loading&&!courses.loading&&degreeCatalogue.settled
+  useEffect(()=>{
+    const skip=document.querySelector<HTMLAnchorElement>(".figma-bypass-link")
+    if(!skip)return
+    const previous=skip.getAttribute("href")||"#root";skip.setAttribute("href","#main-content")
+    return ()=>skip.setAttribute("href",previous)
+  },[])
+  useEffect(()=>{
+    if(!anchorsReady)return
+    const key=location.key+location.pathname+location.hash
+    if(scrolled.current===key)return
+    const frame=requestAnimationFrame(()=>{
+      scrolled.current=key
+      const raw=location.hash.slice(1)
+      const id=raw==="platform-overview"?"journey":raw==="courses"?"programmes":raw==="learner-stories"?"testimonials":raw
+      const target=id?document.getElementById(id):null
+      const header=document.querySelector(".slh-header")?.getBoundingClientRect().height??84
+      window.scrollTo({top:target?Math.max(0,target.getBoundingClientRect().top+window.scrollY-header-10):0,behavior:"instant"})
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[anchorsReady,location.key,location.pathname,location.hash])
   const menuButton=useRef<HTMLButtonElement>(null)
   useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key==="Escape"&&menu){setMenu(false);menuButton.current?.focus()}};document.addEventListener("keydown",close);return()=>document.removeEventListener("keydown",close)},[menu])
-  return <div className="slh">
-    <header className="slh-header"><div className="slh-wrap slh-nav"><Brand/><button ref={menuButton} type="button" className="slh-menu" aria-expanded={menu} aria-controls="slh-navigation" onClick={()=>setMenu(v=>!v)}>Menu</button><nav id="slh-navigation" className={menu?"slh-links slh-open":"slh-links"} aria-label="Main navigation">{nav.map(([name,id])=><a key={id} href={"#"+id} onClick={()=>setMenu(false)}>{name}</a>)}</nav><div className="slh-nav-actions"><Link to="/login">Sign in</Link><a className="slh-btn" href="#programmes">Explore programmes</a></div></div></header>
-    <main id="main-content"><section className="slh-hero"><div className="slh-wrap"><p className="slh-method"><span>Learn</span><span>Practice</span><span>Build</span></p><h1>Build skills.<br/><span>Put them to work.</span></h1><p className="slh-hero-lead">Learn with courses and notes. Practise with guidance. Build something you can show.</p><div className="slh-actions"><a className="slh-btn" href="#programmes">Explore programmes</a><a className="slh-secondary-link" href="#journey">See how Skylent works <span aria-hidden="true">↓</span></a></div></div></section>
+  return <HomepageLinksContext.Provider value={{content,available}}><div className="slh">
+    <header className="slh-header">{production&&<HomepageAnnouncement/>}<div className="slh-wrap slh-nav"><Brand/><button ref={menuButton} type="button" className="slh-menu" aria-expanded={menu} aria-controls="slh-navigation" onClick={()=>setMenu(v=>!v)}>Menu</button><nav id="slh-navigation" className={menu?"slh-links slh-open":"slh-links"} aria-label="Main navigation">{nav.filter(([,id])=>id!=="skyai"||visible.skyai.visible).map(([name,id])=><Link key={id} to={id==="programmes"&&!visible.courses.visible?"/programmes":id==="degrees"&&!visible.degrees.visible?"/education":id==="skylab"&&!visible.skylab.visible?"/labs":anchor(id)} onClick={()=>setMenu(false)}>{name}</Link>)}</nav><div className="slh-nav-actions"><Link to={dashboard}>{user?"My learning":"Sign in"}</Link><Link className="slh-btn" to={visible.courses.visible?anchor("programmes"):"/programmes"}>Explore programmes</Link></div></div></header>
+    <main id="main-content" tabIndex={-1}><section className="slh-hero" id="hero"><div className="slh-wrap"><p className="slh-method"><span>Learn</span><span>Practice</span><span>Build</span></p><h1>Build skills.<br/><span>Put them to work.</span></h1><p className="slh-hero-lead">Learn with courses and notes. Practise with guidance. Build something you can show.</p><div className="slh-actions"><Link className="slh-btn" to={visible.courses.visible?anchor("programmes"):"/programmes"}>Explore programmes</Link><Link className="slh-secondary-link" to={anchor("journey")}>See how Skylent works <span aria-hidden="true">↓</span></Link></div></div></section>
       <Film/>
-      <section className="slh-section" id="programmes"><div className="slh-wrap"><Heading title="Find your next skill." href="/programmes" action="Browse programmes"/>
+      {visible.courses.visible&&<section className="slh-section" id="programmes"><div className="slh-wrap"><Heading title="Find your next skill." href="/programmes" action="Browse programmes"/>
       {subjects.length>1&&<div className="slh-filters" role="group" aria-label="Filter programmes by subject"><button aria-pressed={!selection} type="button" onClick={()=>setSubject("")}>All programmes</button>{subjects.map(s=><button type="button" aria-pressed={selection===s.value} key={s.value} onClick={()=>setSubject(s.value)}>{s.label}</button>)}</div>}
       {programs.loading||courses.loading?<p className="slh-state" role="status">Loading published programmes…</p>:programs.offline||courses.offline?<div className="slh-state" role="status">The current catalogue could not be confirmed. <button type="button" onClick={()=>{void programs.reload();void courses.reload()}}>Try again</button></div>:displayed.length?<div className="slh-offers">{displayed.map(row=><OfferCard key={row.key} title={row.title} category={[row.subject,row.type].filter(Boolean).join(" · ")} description={row.line} facts={[row.duration,row.format,row.level]} href={row.href} photo={cover(row)} alt="Illustrative learning photograph" action={row.selection.kind==="course"?"View course":"View programme"} status={row.open?"Open for enrolment":"View details"}/>)}</div>:<p className="slh-state">No published programmes are available right now.</p>}
-      </div></section>
-      <section className="slh-section" id="degrees"><div className="slh-wrap"><p className="slh-eyebrow">Degree pathways</p><Heading title="More paths. The same purpose." href="/education" action="Explore degrees"/>
+      </div></section>}
+      {visible.degrees.visible&&<section className="slh-section" id="degrees"><div className="slh-wrap"><p className="slh-eyebrow">Degree pathways</p><Heading title="More paths. The same purpose." href="/education" action="Explore degrees"/>
       {!degreeCatalogue.settled?<p className="slh-state" role="status">Loading published degree listings…</p>:degreeCatalogue.unavailable?<div className="slh-state" role="status">Degree availability could not be confirmed. <button type="button" onClick={degreeCatalogue.reload}>Try again</button></div>:realDegrees.length?<div className="slh-offers">{realDegrees.slice(0,6).map(degree=><OfferCard key={degree.slug} title={degree.title} category={degreeLevelName(degree.level)} description={degree.description} facts={[degree.duration??"",deliveryModeLabel(degree.deliveryMode),degree.institution?.verified?degree.institution.name:""]} href={degreePath(degree)} photo={degree.heroAsset?.src||campus} alt={degree.heroAsset?.alt||"Illustrative campus photograph"} action="View degree pathway" status={degree.status==="open"?"Open listing":degree.status==="waitlist"?"Waitlist":"Coming soon"}/>)}</div>:<div className="slh-degree-feature"><div><p className="slh-label">In development</p><h3>A world of possibility.</h3><p>Degree pathways are part of our next chapter.</p><div className="slh-degree-links"><Link className="slh-link" to={degreeListingPath(null,"UNDERGRADUATE")}>Undergraduate pathways →</Link><Link className="slh-link" to={degreeListingPath(null,"POSTGRADUATE")}>Postgraduate pathways →</Link></div><p className="slh-note">No individual degree listing is confirmed. Skylent does not award degrees.</p></div><img src={campus} alt="Illustrative photograph of academic study" loading="lazy"/></div>}
-      </div></section>
-      <LearningSample lab={lab}/>
-      <section className="slh-section" id="skylab"><div className="slh-wrap"><p className="slh-eyebrow">Skylab</p><Heading title="This is what learning looks like." href="/labs" action="Explore Skylab"/>
+      </div></section>}
+      {visible.skylab.visible&&<LearningSample lab={lab}/>}
+      {visible.skylab.visible&&<section className="slh-section" id="skylab"><div className="slh-wrap"><p className="slh-eyebrow">Skylab</p><Heading title="This is what learning looks like." href="/labs" action="Explore Skylab"/>
       <div className="slh-offers"><article className="slh-project"><div className="slh-project-display"><div className="slh-workspace"><header><strong>Skylent</strong><small>Data analytics · work sample</small></header><div className="slh-work-body"><p className="slh-label">{lab.title}</p><h3>{lab.chartTitle}</h3><Chart lab={lab}/><p className="slh-note">{lab.chartCaption}</p></div></div></div><div className="slh-project-copy"><p className="slh-eyebrow">Data Analytics · Example project</p><h3>From data to a useful decision.</h3><p>{lab.description}</p><Link className="slh-link" to={lab.action.href}>{lab.action.label} →</Link></div></article><article className="slh-project"><div className="slh-project-display"><div className="slh-workspace"><header><strong>Skylent</strong><small>Product · work sample</small></header><div className="slh-work-body"><p className="slh-label">Product case · example</p><h3>A clearer problem.<br/>A better decision.</h3><p>Problem: important store exceptions get lost.</p><p>Evidence: case notes and user interviews.</p><div className="slh-question">What deserves attention first?</div></div></div></div><div className="slh-project-copy"><p className="slh-eyebrow">Product Management · Example project</p><h3>From problem to prototype.</h3><p>Frame the problem, prioritise one idea and define a small experiment.</p><Link className="slh-link" to="/programmes/product-management">Explore the programme →</Link></div></article></div>
-      </div></section>
-      <Guidance ai={ai}/>
-      <section className="slh-section" id="mentors"><div className="slh-wrap"><p className="slh-eyebrow">People who guide you</p><Heading title="Good questions. Better work."/>
-      {mentors.length?<div className="slh-people">{mentors.map(person=><article className="slh-person" key={person.id}>{person.image&&<img src={person.image.src} alt={person.image.alt} loading="lazy"/>}<h3>{person.name}</h3><p>{person.role}</p><p>{person.bio}</p></article>)}</div>:<ReviewExample lab={lab}/>}</div></section>
+      </div></section>}
+      {visible.skyai.visible&&<Guidance key={aiSampleRevisions(ai).practice} ai={ai}/>}
+      {visible.mentors.visible&&<section className="slh-section" id="mentors"><div className="slh-wrap"><p className="slh-eyebrow">People who guide you</p><Heading title="Good questions. Better work."/>
+      {mentors.length?<div className="slh-people">{mentors.map(person=><article className="slh-person" key={person.id}>{person.image&&<img src={person.image.src} alt={person.image.alt} loading="lazy"/>}<h3>{person.name}</h3><p>{person.role}</p><p>{person.bio}</p></article>)}</div>:<ReviewExample lab={lab}/>}</div></section>}
       <Career lab={lab}/>
-      <section className="slh-section" id="companies"><div className="slh-wrap"><Heading title="Industry relationships."/>{companies.length?<div className="slh-people" aria-label={content.companyLogos.label}>{companies.map(company=><article key={company.id} className="slh-company"><img src={company.src} alt={company.name} loading="lazy"/><span>{company.name}</span></article>)}</div>:<p className="slh-state">Verified relationships will appear here when published.</p>}</div></section>
-      <section className="slh-section" id="testimonials"><div className="slh-wrap"><p className="slh-eyebrow">Learner stories</p><Heading title="The person behind the project."/>{stories.length?<div className="slh-people">{stories.map(story=><article className="slh-person" key={story.id}>{story.image&&<img src={story.image.src} alt={story.image.alt} loading="lazy"/>}<blockquote>{story.quote}</blockquote><h3>{story.name}</h3><p>{story.role||story.course}</p></article>)}</div>:<div className="slh-editorial"><img src={group} alt="Illustrative photograph of people learning together" loading="lazy"/><div><p className="slh-label">Story layout preview</p><h3>Every journey has a starting point.</h3><ul className="slh-checklist"><li>What they wanted to learn</li><li>The work they created</li><li>What changed along the way</li></ul><p className="slh-note">Illustrative photo. Approved learner stories will appear after publication with consent.</p></div></div>}</div></section>
+      {(!production||companies.length>0)&&<section className="slh-section" id="companies"><div className="slh-wrap"><Heading title={content.companyLogos.label||"Industry relationships."}/>{companies.length?<div className="slh-people" aria-label={content.companyLogos.label}>{companies.map(company=><article key={company.id} className="slh-company"><img src={company.src} alt={company.name} loading="lazy"/><span>{company.name}</span></article>)}</div>:<p className="slh-state">Verified relationships will appear here when published.</p>}</div></section>}
+      {(!production||stories.length>0)&&<section className="slh-section" id="testimonials"><div className="slh-wrap"><p className="slh-eyebrow">Learner stories</p><Heading title="The person behind the project."/>{stories.length?<div className="slh-people">{stories.map(story=><article className="slh-person" key={story.id}>{story.image&&<img src={story.image.src} alt={story.image.alt} loading="lazy"/>}<blockquote>{story.quote}</blockquote><h3>{story.name}</h3><p>{story.role||story.course}</p></article>)}</div>:<div className="slh-editorial"><img src={group} alt="Illustrative photograph of people learning together" loading="lazy"/><div><p className="slh-label">Story layout preview</p><h3>Every journey has a starting point.</h3><ul className="slh-checklist"><li>What they wanted to learn</li><li>The work they created</li><li>What changed along the way</li></ul><p className="slh-note">Illustrative photo. Approved learner stories will appear after publication with consent.</p></div></div>}</div></section>}
       <section className="slh-section" id="our-story"><div className="slh-wrap slh-feature"><div className="slh-feature-copy"><p className="slh-eyebrow">Our starting point</p><h2>Education should open things up.</h2><p>Skills you can use. From India, for a world of learners.</p><Link className="slh-link" to="/about">The story behind Skylent →</Link></div><img className="slh-story-photo" src={storyPhoto} alt="Illustrative photograph of a learner working on a laptop" loading="lazy"/></div></section>
       <section className="slh-section" id="faq"><div className="slh-wrap slh-faq"><div><p className="slh-eyebrow">A few useful answers</p><h2>Before you begin.</h2><p>Still wondering about something?</p><Link className="slh-link" to="/contact">Talk to Skylent →</Link></div><div>{[
         ["Who are these programmes for?","Explore the programme catalogue for the level, prerequisites and learning goals of each published offering."],
@@ -135,6 +168,7 @@ export default function HomeDirectionPreview(){
       ].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
       <section className="slh-section slh-closing"><div className="slh-wrap"><div className="slh-closing-panel"><div><h2>A skill today.<br/>A new possibility tomorrow.</h2></div><Link className="slh-btn slh-white-btn" to="/programmes">Find your programme →</Link></div></div></section>
     </main>
-    <footer className="slh-footer"><div className="slh-wrap"><div className="slh-footgrid"><div><Brand/><p>{content.footer.description}</p><a href={"mailto:"+content.footer.supportEmail}>{content.footer.supportEmail}</a></div>{content.footer.columns.map((column,i)=><div key={i}><h3>{column.title}</h3>{column.links.map((link,j)=><a key={j} href={link.href}>{link.label}</a>)}</div>)}</div><div className="slh-footbottom"><span>{content.footer.copyright}</span><span>Homepage design preview · not the live website</span><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div></div></footer>
-  </div>
+    <footer className="slh-footer"><div className="slh-wrap"><div className="slh-footgrid"><div><Brand/><p>{content.footer.description}</p><a href={"mailto:"+content.footer.supportEmail}>{content.footer.supportEmail}</a></div>{content.footer.columns.map((column,i)=><div key={i}><h3>{column.title}</h3>{column.links.map((link,j)=>{const href=production?resolveHomepageHref(link.href,content,available,location.search):link.href;return href?<a key={j} href={href}>{link.label}</a>:null})}</div>)}</div><div className="slh-footbottom"><span>{content.footer.copyright}</span>{!production&&<span>Homepage design preview · not the live website</span>}<Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div></div></footer>
+    {production&&<SiteAssistant/>}
+  </div></HomepageLinksContext.Provider>
 }
