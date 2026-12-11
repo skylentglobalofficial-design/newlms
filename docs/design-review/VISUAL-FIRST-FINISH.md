@@ -1,0 +1,5 @@
+# Visual-first finishing pass
+
+Preserves the approved teal/white centred hero and section sequence. Programme cover ratio is shared by courses and published degrees. Media has a larger share of the film poster and learning demo; the Learn/Practice tabs show explicitly illustrative existing repository photographs, and Build reveals the existing authored lab chart. The career section no longer repeats the chart. Promotional text is shorter, without removing catalogue facts, institutional qualification or consent notices. No new generated imagery or third-party media was added; confirm individual rights before public use. The founder's approved YouTube ID is still intentionally empty. The preview remains separate from the production / route and maintenance gate.
+
+The private standalone visual uses embedded existing media and static teaching examples; live data still comes from the React hooks. Run visual QA and CI for this commit before merge.
