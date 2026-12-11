@@ -451,7 +451,7 @@ export default function LoginPage() {
         <div className="entry-col">
           <div style={{ textAlign: 'center', marginBottom: 10 }}>
             <Link className="entry-mark" to="/" aria-label={`${content.brand.name} home`} style={{ margin: 0, display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none", textTransform: "none", letterSpacing: "normal" }}>
-              <img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={42} height={42} style={{ width: 42, height: 42, objectFit: "contain", display: "block", flexShrink: 0 }} />
+              <img src="/skylent-teal-mark.svg" alt="" aria-hidden="true" width={42} height={42} style={{ width: 42, height: 42, objectFit: "contain", display: "block", flexShrink: 0 }} />
               <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left" }}>
                 <span style={{ fontSize: 26, fontWeight: 650, letterSpacing: "-0.035em", color: "var(--sk-public-ink)", lineHeight: 1.05 }}>
                   {content.brand.name}

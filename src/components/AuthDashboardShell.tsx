@@ -138,7 +138,7 @@ export function AuthDashboardShell({
   const railContent = (
     <>
       <Link to={brandHref} className="auth-shell-brand" onClick={() =>setMobileOpen(false)} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ width: 30, height: 30, borderRadius: 8, background: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 3, boxShadow: "0 2px 8px rgba(0,0,0,0.22)", flexShrink: 0 }}><img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={22} height={22} style={{ width: 22, height: 22, objectFit: "contain", display: "block" }} /></span>
+        <span style={{ width: 30, height: 30, borderRadius: 8, background: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 3, boxShadow: "0 2px 8px rgba(0,0,0,0.22)", flexShrink: 0 }}><img src={editorial?"/skylent-teal-mark.svg":"/skylent-ribbon-mark.png"} alt="" aria-hidden="true" width={22} height={22} style={{ width: 22, height: 22, objectFit: "contain", display: "block" }} /></span>
         <span className="auth-shell-wordmark">Skylent</span>
       </Link>
       {editorial ? <p className="auth-shell-section-label">Workspace</p> : null}
@@ -267,7 +267,7 @@ export function AuthDashboardShell({
             </svg>
           </button>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-            <span style={{ width: 28, height: 28, borderRadius: 7, background: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 3, boxShadow: "0 2px 6px rgba(0,0,0,0.2)", flexShrink: 0 }}><img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={20} height={20} style={{ width: 20, height: 20, objectFit: "contain", display: "block" }} /></span>
+            <span style={{ width: 28, height: 28, borderRadius: 7, background: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 3, boxShadow: "0 2px 6px rgba(0,0,0,0.2)", flexShrink: 0 }}><img src={editorial?"/skylent-teal-mark.svg":"/skylent-ribbon-mark.png"} alt="" aria-hidden="true" width={20} height={20} style={{ width: 20, height: 20, objectFit: "contain", display: "block" }} /></span>
             <span className="auth-shell-wordmark">Skylent</span>
           </span>
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}>

@@ -42,7 +42,7 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
   })
 }
 
-const DEFAULT_TITLE = "Skylent — Learn. Practise. Build."
+const DEFAULT_TITLE = "Skylent — Build skills. Put them to work."
 
 /** Longest prefix wins. Authenticated routes stay out of the public sitemap. */
 const PAGE_TITLES: Array<[string, string]> = [
