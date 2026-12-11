@@ -44,8 +44,9 @@ jobs:
           npm ci
           npx prisma generate
           npx vite build
-          npm install @capacitor/core @capacitor/android --no-save
-          npm install -D @capacitor/cli --no-save
+          # Install all Capacitor packages together so npm does not prune unsaved packages.
+          npm install --no-save @capacitor/core @capacitor/android @capacitor/cli
+          node -e "for (const p of ['@capacitor/core', '@capacitor/android', '@capacitor/cli']) console.log(p, require.resolve(p + '/package.json'))"
 
       - name: Sync Capacitor Native Android Project
         run: |
