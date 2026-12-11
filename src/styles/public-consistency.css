@@ -1,31 +1,29 @@
-/* Approved Skylent identity: Heritage Olive, paper, charcoal, selective book highlighter.
-   Imperial Purple is an innovation accent, not the primary action colour.
-   Scoped to the public canvas, entry form and explicitly migrated non-admin routes; semantic status colours remain separate. */
+/* Founder-approved Skylent identity: white, signature teal, dark ink and quiet pale-teal surfaces. Shared by public, account entry, checkout and explicitly migrated non-admin shells. Preserve semantic status and subject artwork colours. */
 .skylent-public-canvas,.entry,.checkout-brand,html[data-skylent-editorial] {
-  --sk-public-brand:#454e32;
-  --sk-public-innovation:#4c326b;
-  --sk-public-innovation-tint:#f0edf3;
-  --sk-public-highlight:#dce3bb;
-  --sk-public-on-dark-muted:#dce2cd;
-  --sk-public-dark-line:#59634b;
-  --sk-public-innovation-on-dark:#ded0ef;
-  --sk-public-hover:#353f2c;
-  --sk-public-focus:#68764a;
-  --sk-public-ink:#343b30;
-  --sk-public-muted:#4d5548;
-  --sk-public-wash:#f7f3ea;
-  --sk-public-paper:#faf7f0;
-  --sk-public-section:#f3eee4;
-  --sk-public-tint:#e8ebdf;
-  --sk-public-line:#e0e3d8;
-  --sk-public-strong-line:#c5cbb9;
-  --sk-public-art:#e0e5d7;
-  --sk-public-hero-arch:#c3c9b1;
-  --sk-public-subtle:#f1f2ec;
-  --sk-public-shadow:#20251d14;
-  --sk-public-shadow-light:#20251d0b;
-  --sk-public-shadow-strong:#20251d25;
-  --sk-public-backdrop:#20251d73;
+  --sk-public-brand:#007b78;
+  --sk-public-innovation:#005f5d;
+  --sk-public-innovation-tint:#edf6f4;
+  --sk-public-highlight:#d5ece8;
+  --sk-public-on-dark-muted:#d5ece8;
+  --sk-public-dark-line:#457875;
+  --sk-public-innovation-on-dark:#d5ece8;
+  --sk-public-hover:#005f5d;
+  --sk-public-focus:#007b78;
+  --sk-public-ink:#17343b;
+  --sk-public-muted:#516269;
+  --sk-public-wash:#ffffff;
+  --sk-public-paper:#ffffff;
+  --sk-public-section:#edf6f4;
+  --sk-public-tint:#e2f0ee;
+  --sk-public-line:#e0e7e6;
+  --sk-public-strong-line:#a8c8c4;
+  --sk-public-art:#d7eae7;
+  --sk-public-hero-arch:#c4e0dc;
+  --sk-public-subtle:#f4f9f8;
+  --sk-public-shadow:#17343b14;
+  --sk-public-shadow-light:#17343b0b;
+  --sk-public-shadow-strong:#17343b25;
+  --sk-public-backdrop:#17343b73;
   --sk-public-cover-analytics-ink:#505c73;
   --sk-public-cover-analytics-wash:#e6ebf1;
   --sk-public-cover-software-ink:#466477;
@@ -40,23 +38,23 @@
   --sk-public-cover-finance-wash:#dcf0eb;
   --sk-public-cover-design-ink:#66556e;
   --sk-public-cover-design-wash:#ebe8ef;
-  --sk-public-brand-hsl:79.286 21.875% 25.098%;
-  --sk-public-hover-hsl:91.579 17.757% 20.980%;
-  --sk-public-focus-hsl:79.091 22.917% 37.647%;
-  --sk-public-ink-hsl:98.182 10.280% 20.980%;
-  --sk-public-muted-hsl:96.923 8.280% 30.784%;
-  --sk-public-wash-hsl:41.538 44.828% 94.314%;
-  --sk-public-paper-hsl:42 50% 96.078%;
-  --sk-public-tint-hsl:75.000 23.077% 89.804%;
-  --sk-public-line-hsl:76.364 16.418% 86.863%;
-  --sk-public-strong-line-hsl:80.000 14.754% 76.078%;
-  --sk-public-art-hsl:81.429 21.212% 87.059%;
-  --sk-public-subtle-hsl:70.000 18.750% 93.725%;
+  --sk-public-brand-hsl:178.53659 100.00000% 24.11765%;
+  --sk-public-hover-hsl:178.73684 100.00000% 18.62745%;
+  --sk-public-focus-hsl:178.53659 100.00000% 24.11765%;
+  --sk-public-ink-hsl:191.66667 43.90244% 16.07843%;
+  --sk-public-muted-hsl:197.50000 12.90323% 36.47059%;
+  --sk-public-wash-hsl:0.00000 0.00000% 100.00000%;
+  --sk-public-paper-hsl:0.00000 0.00000% 100.00000%;
+  --sk-public-tint-hsl:171.42857 31.81818% 91.37255%;
+  --sk-public-line-hsl:171.42857 12.72727% 89.21569%;
+  --sk-public-strong-line-hsl:172.50000 22.53521% 72.15686%;
+  --sk-public-art-hsl:170.52632 31.14754% 88.03922%;
+  --sk-public-subtle-hsl:168.00000 29.41176% 96.66667%;
 }
 
 /* A shared public shell keeps the reference palette and spacing across routes. */
 .skylent-public-canvas {
-  --sk-public-rail:min(1360px,calc(100% - clamp(40px,10vw,192px)));
+  --sk-public-rail:min(1320px,calc(100% - clamp(40px,8vw,112px)));
   --se-violet:var(--sk-public-brand,#6c36dd);
   --se-deep:var(--sk-public-hover,#5122be);
   --se-ink:var(--sk-public-ink,#171333);

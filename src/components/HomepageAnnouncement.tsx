@@ -61,7 +61,7 @@ export function HomepageAnnouncement() {
             aria-label="Dismiss announcement"
             onClick={event => {
               try { window.sessionStorage.setItem(storageKey, '1') } catch {}
-              event.currentTarget.closest('.skn')?.querySelector<HTMLAnchorElement>('.skn__mark')?.focus({ preventScroll: true })
+              event.currentTarget.closest('.skn, .slh-header')?.querySelector<HTMLAnchorElement>('.skn__mark, .slh-brand')?.focus({ preventScroll: true })
               setDismissedKey(storageKey)
             }}
           >
