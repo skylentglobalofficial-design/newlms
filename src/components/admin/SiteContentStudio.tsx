@@ -68,7 +68,8 @@ function utcDateTime(value: string) {
 
 function HeroEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
   const hero = draft.hero
-  return <Group title="Homepage hero" open>
+  return <Group title="Legacy portrait hero (not used on live homepage)">
+    <p className="sc-hint">The approved centred teal hero is fixed in the live homepage. These stored fields do not change the live hero.</p>
     <div className="sc-pair">
       <Field label="Headline first line" value={hero.line1} onChange={(value) => edit((next) => { next.hero.line1 = value })} maxLength={80} required />
       <Field label="Headline second line" value={hero.line2} onChange={(value) => edit((next) => { next.hero.line2 = value })} maxLength={80} />
@@ -93,8 +94,8 @@ function HeroEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
 
 function OverviewEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
   const overview = draft.platformOverview
-  return <Group title="Platform overview">
-    <p className="sc-hint">Explain how learning, practice and support fit together. This content appears in the hero's Platform overview dialog.</p>
+  return <Group title="Legacy platform overview">
+    <p className="sc-hint">Legacy dialog content is retained. The live homepage uses the approved film slot instead; the final YouTube ID is configured at build time.</p>
     <Field label="Overview heading" value={overview.title} maxLength={160} required onChange={(value) => edit((next) => { next.platformOverview.title = value })} />
     <Field label="Overview introduction" value={overview.description} multiline onChange={(value) => edit((next) => { next.platformOverview.description = value })} />
     {overview.steps.map((step, index) => <div className="sc-item" key={index}>
@@ -346,7 +347,7 @@ export default function SiteContentStudio() {
   }
 
   return <section className="sc-studio" aria-labelledby="sc-title">
-    <header className="sc-heading"><div><p className="sc-eyebrow">Website management</p><h2 id="sc-title">Public website content</h2><p>Edit homepage copy, navigation and footer content. Publishing updates the public website.</p></div><a href="/?public=1" target="_blank" rel="noreferrer">Open public website ↗</a></header>
+    <header className="sc-heading"><div><p className="sc-eyebrow">Website management</p><h2 id="sc-title">Public website content</h2><p>Manage published content and visibility. The approved live homepage headline, navigation composition and section order are fixed; legacy fields are labelled below.</p></div><a href="/?public=1" target="_blank" rel="noreferrer">Open public website ↗</a></header>
     <p className="sc-scope">Course prices, curriculum, enrolment and degree records stay in their catalogue editors. Image fields use existing site paths or HTTPS URLs.</p>
     {error && <div className="sc-error" role="alert"><p>{error}</p>{issues.length > 0 && <ul>{issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}</div>}
     {message && <p className="sc-success" role="status">{message}</p>}
@@ -361,15 +362,15 @@ export default function SiteContentStudio() {
           <OverviewEditor draft={draft} edit={edit} />
           <CatalogueOrderEditor draft={draft} edit={edit} />
           <Group title="Homepage sections and closing action">
-            <p className="sc-hint">Smaller order values appear first. Hidden sections are removed from the homepage.</p>
+            <p className="sc-hint">Live homepage section order and short editorial headings are locked to the approved design. Visibility controls are live. The stored order and section copy are retained for legacy and related surfaces.</p>
             {SITE_SECTION_KEYS.map((key) => {
               const section = draft.sections[key]
               return <div className="sc-item" key={key}><h3>{key === "skylab" ? "SkyLab" : key === "skyai" ? "SkyAI" : key[0].toUpperCase() + key.slice(1)}</h3><div className="sc-inline">
                 <label className="sc-check"><input type="checkbox" checked={section.visible} onChange={(event) => edit((next) => { next.sections[key].visible = event.target.checked })} />Show section</label>
-                <label className="sc-field"><span>Order</span><input type="number" min={0} max={100} step={1} value={section.order} onChange={(event) => edit((next) => { next.sections[key].order = Number(event.target.value) })} /></label>
+                <label className="sc-field"><span>Stored legacy order (read only)</span><input type="number" value={section.order} readOnly /></label>
               </div><Field label="Eyebrow" value={section.eyebrow} maxLength={80} onChange={(value) => edit((next) => { next.sections[key].eyebrow = value })} /><Field label="Heading" value={section.title} maxLength={160} required onChange={(value) => edit((next) => { next.sections[key].title = value })} /><Field label="Description" value={section.description} multiline onChange={(value) => edit((next) => { next.sections[key].description = value })} /></div>
             })}
-            <h3>Closing action</h3>
+            <h3>Legacy closing action</h3><p className="sc-hint">The approved live homepage closing headline and CTA are fixed.</p>
             <Field label="Eyebrow" value={draft.closing.eyebrow} maxLength={80} onChange={(value) => edit((next) => { next.closing.eyebrow = value })} />
             <Field label="Heading" value={draft.closing.title} maxLength={160} required onChange={(value) => edit((next) => { next.closing.title = value })} />
             <Field label="Description" value={draft.closing.description} multiline onChange={(value) => edit((next) => { next.closing.description = value })} />
@@ -389,7 +390,7 @@ export default function SiteContentStudio() {
           <AiFeatureEditor draft={draft} edit={edit} />
           <AiTeachingEditor draft={draft} edit={edit} />
           <Group title="Project showcase on /os (advanced)">
-            <p className="sc-hint">This separate legacy presentation controls the chart, slides and feedback on /os. It does not change the homepage SkyLab explorer. Edit homepage tasks, files and outputs inside SkyLab workspace catalogue above. This JSON object contains the labPreview fields only.</p>
+            <p className="sc-hint">This presentation controls the chart, slides and feedback on /os and the approved homepage learning/work examples. The workspace catalogue above controls dedicated SkyLab listings. This JSON object contains the labPreview fields only.</p>
             <label className="sc-field"><span>/os project showcase JSON</span><textarea className="sc-json" rows={22} maxLength={60000} spellCheck={false} value={sampleJson} onChange={(event) => { setSampleJson(event.target.value); setMessage(""); setIssues([]) }} /></label>
           </Group>
           <Group title="Mentor and support cards">
@@ -404,6 +405,7 @@ export default function SiteContentStudio() {
           </Group>
           <TestimonialsEditor draft={draft} edit={edit} />
           <Group title="Brand and navigation">
+            <p className="sc-hint">These settings feed shared public shells. The approved homepage navigation uses its fixed section links.</p>
             <div className="sc-pair"><Field label="Brand name" value={draft.brand.name} maxLength={60} required onChange={(value) => edit((next) => { next.brand.name = value })} /><Field label="Tagline" value={draft.brand.tagline} maxLength={200} onChange={(value) => edit((next) => { next.brand.tagline = value })} /></div>
             {draft.navigation.map((item, index) => <div className="sc-item" key={index}><Field label="Navigation ID" value={item.id} maxLength={80} required onChange={(value) => edit((next) => { next.navigation[index].id = value })} /><LinkFields title="Navigation item" value={item} onChange={(value) => edit((next) => { next.navigation[index] = { ...item, ...value } })} /><MoveButtons index={index} count={draft.navigation.length} move={(direction) => edit((next) => moveItem(next.navigation, index, direction))} remove={() => edit((next) => { next.navigation.splice(index, 1) })} /></div>)}
             <button type="button" disabled={draft.navigation.length >= 8} onClick={() => edit((next) => { next.navigation.push({ id: newId("nav"), label: "", href: "/" }) })}>Add navigation item</button>
@@ -420,7 +422,7 @@ export default function SiteContentStudio() {
             <button type="button" disabled={draft.footer.columns.length >= 6} onClick={() => edit((next) => { next.footer.columns.push({ title: "", links: [{ label: "", href: "/" }] }) })}>Add footer column</button>
           </Group>
           <Group title="Company logos">
-            <p className="sc-hint">Only publish logos you are authorised to display. An empty list keeps the placeholder layout.</p>
+            <p className="sc-hint">Only publish logos and relationships you are authorised to display. Empty lists are hidden on the live homepage; the private preview retains its layout.</p>
             <div className="sc-pair"><Field label="Section label" value={draft.companyLogos.label} maxLength={120} onChange={(value) => edit((next) => { next.companyLogos.label = value })} /><Field label="Placeholder label" value={draft.companyLogos.emptyLabel} maxLength={120} onChange={(value) => edit((next) => { next.companyLogos.emptyLabel = value })} /></div>
             {draft.companyLogos.entries.map((logo, index) => <div className="sc-item" key={index}><div className="sc-pair"><Field label="Logo ID" value={logo.id} maxLength={80} required onChange={(value) => edit((next) => { next.companyLogos.entries[index].id = value })} /><Field label="Company name" value={logo.name} maxLength={100} required onChange={(value) => edit((next) => { next.companyLogos.entries[index].name = value })} /></div><Field label="Logo image URL" value={logo.src} maxLength={1500} required onChange={(value) => edit((next) => { next.companyLogos.entries[index].src = value })} /><Field label="Link (optional)" value={logo.href ?? ""} maxLength={1500} onChange={(value) => edit((next) => { if (value) next.companyLogos.entries[index].href = value; else delete next.companyLogos.entries[index].href })} />
               <MoveButtons index={index} count={draft.companyLogos.entries.length} move={(direction) => edit((next) => moveItem(next.companyLogos.entries, index, direction))} remove={() => edit((next) => { next.companyLogos.entries.splice(index, 1) })} />

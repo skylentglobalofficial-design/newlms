@@ -19,7 +19,7 @@ body {
    warm strip shows on short pages or during overscroll. */
 html:has(.skylent-public-canvas),
 body:has(.skylent-public-canvas) {
-  background-color: #f7f3ea;
+  background-color: #ffffff;
   color-scheme: light;
 }
 

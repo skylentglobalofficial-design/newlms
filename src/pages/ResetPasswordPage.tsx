@@ -99,7 +99,7 @@ export default function ResetPasswordPage() {
       <main className="entry-main">
         <div className="entry-col">
           <div style={{ textAlign: "center", marginBottom: 18 }}>
-            <Link className="entry-mark entry-brand-lockup" to="/" aria-label="Skylent home" style={{ margin: 0 }}><img src="/skylent-ribbon-mark.png" alt="" aria-hidden="true" width={32} height={32} /><span>Skylent</span></Link>
+            <Link className="entry-mark entry-brand-lockup" to="/" aria-label="Skylent home" style={{ margin: 0 }}><img src="/skylent-teal-mark.svg" alt="" aria-hidden="true" width={32} height={32} /><span>Skylent</span></Link>
           </div>
 
           <div className="entry-frame">

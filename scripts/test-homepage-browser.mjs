@@ -340,13 +340,13 @@ async function runViewport(viewport) {
       assert.equal(photo.transform, photo.src === "/images/skylent-learner-stock.jpg" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none", "Only the original stock photo may be reflected toward the headline")
       const editorialPanel = await page.locator("#hero .se-portrait-editorial-panel").evaluate(el => ({ display: getComputedStyle(el).display, backing: getComputedStyle(el,"::before").backgroundColor, arch: getComputedStyle(el,"::before").borderTopLeftRadius, inset: parseFloat(getComputedStyle(el).paddingLeft) }))
       assert.equal(editorialPanel.display,"grid","Real photo has its own editorial architectural panel")
-      assert.equal(editorialPanel.backing,"rgb(195, 201, 177)","Use the approved muted olive architectural backing")
+      assert.equal(editorialPanel.backing,"rgb(196, 224, 220)","Use the approved muted teal architectural backing")
       assert.equal(editorialPanel.arch,"85% 62%","Backdrop must read as a curved architectural arch, not a rectangular card")
       assert(editorialPanel.inset >= 28,"Leave visible arch alongside the genuine photograph")
       assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus")
       const marks = await page.locator(".skn__mark img, .skf__mark img").evaluateAll(elements => elements.map(el => ({ src:el.getAttribute("src"), filter:getComputedStyle(el).filter })))
       assert.equal(marks.length,2)
-      assert(marks.every(mark => mark.src === "/skylent-ribbon-mark.png" && mark.filter !== "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")
+      assert(marks.every(mark => mark.src === "/skylent-teal-mark.svg" && mark.filter === "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")
       if (viewport.width >= 961) {
         assert(layout.heroBottom <= viewport.height - 35, "The compact hero should leave a visible continuation below")
         if (layout.courseHeadingTop !== null) assert(layout.courseHeadingTop < viewport.height, "Published courses should start to enter the first desktop screen")
@@ -369,18 +369,18 @@ async function runViewport(viewport) {
       assert.equal(sample.scroll, "auto")
       assert.deepEqual(sample.animated, [], "No visible decorative CSS animation by default")
       assert.equal(sample.headlineOpacity, "1")
-      assert.equal(sample.background, "rgb(243, 238, 228)", "Hero uses stable warm cream")
+      assert.equal(sample.background, "rgb(237, 246, 244)", "Legacy hero uses the approved pale-teal surface")
       assert.equal(sample.headlineWeight, "650", "Legacy bold headline styles must not override comfort typography")
       const luminance = rgb => {
         const channels = rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(v => Number(v) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
         return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2]
       }
       const contrast = (a,b) => (Math.max(luminance(a),luminance(b)) + .05) / (Math.min(luminance(a),luminance(b)) + .05)
-      assert(contrast(sample.headlineColor,sample.background) >= 4.5, "Headline stays readable on cream")
+      assert(contrast(sample.headlineColor,sample.background) >= 4.5, "Headline stays readable on the tinted surface")
       assert(contrast(sample.leadColor,sample.background) >= 4.5, "Body text retains readable contrast")
-      assert.equal(sample.markerColor,"rgb(76, 50, 107)","Use Imperial Purple selectively on the Skylent headline accent")
-      assert(contrast(sample.markerColor,sample.background) >= 4.5, "Purple remains readable on cream")
-      assert(contrast(sample.markerColor,"rgb(220, 227, 187)") >= 4.5, "Brand text stays readable on the muted marker")
+      assert.equal(sample.markerColor,"rgb(0, 95, 93)","Use deep teal selectively on the Skylent headline accent")
+      assert(contrast(sample.markerColor,sample.background) >= 4.5, "Deep teal remains readable on the tinted surface")
+      assert(contrast(sample.markerColor,"rgb(213, 236, 232)") >= 4.5, "Brand text stays readable on the muted marker")
       return sample
     })
     await page.screenshot({ path: resolve(out, `${item.name}-full-page.png`), fullPage: true, animations: "disabled" })
@@ -498,7 +498,7 @@ async function runViewport(viewport) {
       assert.notEqual(treatment.hero.background, "rgba(0, 0, 0, 0)", "The reference primary action must have a filled background")
       assert(parseFloat(treatment.hero.radius) > 0, "The reference primary action must have rounded corners")
       assert.equal(treatment.skyai.background, treatment.hero.background, "A login destination must not remove the shared primary fill")
-      assert.equal(treatment.hero.background, "rgb(69, 78, 50)", "The homepage primary action must use approved Heritage Olive")
+      assert.equal(treatment.hero.background, "rgb(0, 123, 120)", "The homepage primary action must use approved Skylent teal")
       // The hero intentionally uses a slightly larger radius than section actions.
       assert(parseFloat(treatment.skyai.radius) > 0, "A login destination must not reset the section action to square corners")
       const accents = await page.evaluate(() => {
@@ -506,8 +506,8 @@ async function runViewport(viewport) {
         const icon = document.querySelector("#skyai .sai-demo__tabs button .sai-demo__icon")
         return { marker: marker ? getComputedStyle(marker).backgroundImage : null, icon: icon ? getComputedStyle(icon).color : null }
       })
-      assert(accents.marker?.includes("rgb(220, 227, 187)"), "The hero marker must use the subdued olive book highlighter")
-      assert.equal(accents.icon, "rgb(76, 50, 107)", "Purple remains a secondary SkyAI accent")
+      assert(accents.marker?.includes("rgb(213, 236, 232)"), "The hero marker must use the subdued teal book highlighter")
+      assert.equal(accents.icon, "rgb(0, 95, 93)", "Deep teal remains a secondary SkyAI accent")
       return { ...treatment, accents }
     })
     const clickTab = async key => { await ai.getByRole("tab", { name: content.aiFeatures[key].label, exact: true }).click(); await settle(page) }
@@ -615,8 +615,8 @@ async function runPublicDetails(viewport) {
   // with its skeleton during navigation out of a native dialog. Sample a fresh
   // attached, visible control rather than an ElementHandle from a prior render.
   // A real, nonempty incorrect colour still fails immediately.
-  const expectOlive = async (locator, label) => {
-    const expected = "rgb(69, 78, 50)"
+  const expectTeal = async (locator, label) => {
+    const expected = "rgb(0, 123, 120)"
     const deadline = Date.now() + 7000
     let consecutive = 0
     let last = null
@@ -638,7 +638,7 @@ async function runPublicDetails(viewport) {
       } else consecutive = 0
       await sleep(100)
     }
-    assert.fail(label + ": no stable visible olive control; last sample " + JSON.stringify(last))
+    assert.fail(label + ": no stable visible teal control; last sample " + JSON.stringify(last))
   }
   const noOverflow = async page => {
     const sizes = await page.evaluate(() => [Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), document.documentElement.clientWidth])
@@ -666,7 +666,7 @@ async function runPublicDetails(viewport) {
       await page.waitForFunction(n => document.querySelectorAll(".course-catalogue .sk-course-card").length === n, fixture.courses.data.length)
       const titles = await cards.locator("h3").allTextContents()
       assert(titles.includes(course.title))
-      await expectOlive(page.locator(".course-catalogue__types button[aria-pressed=true]"), "Catalogue active filter")
+      await expectTeal(page.locator(".course-catalogue__types button[aria-pressed=true]"), "Catalogue active filter")
       await noOverflow(page)
       await screenshot("course-list")
       await page.getByRole("searchbox", { name: "Search courses" }).fill(course.title)
@@ -675,7 +675,7 @@ async function runPublicDetails(viewport) {
       const drawer = page.locator(".catalogue-detail-panel")
       await drawer.locator(".pld h1").waitFor({ state: "visible" })
       assert.equal(await drawer.locator(".pld h1").textContent(), course.title)
-      await expectOlive(drawer.locator(".pld-hero .pld-button--primary"), "Course drawer")
+      await expectTeal(drawer.locator(".pld-hero .pld-button--primary"), "Course drawer")
       assert.match(await drawer.locator(".pld-projects").textContent(), /Example project/)
       await screenshot("course-drawer")
       await page.keyboard.press("Escape")
@@ -686,7 +686,7 @@ async function runPublicDetails(viewport) {
       await page.waitForURL(url => url.pathname === "/course/" + course.slug)
       await drawer.waitFor({ state: "detached" })
       await page.waitForFunction(title => [...document.querySelectorAll(".pld h1")].some(el => el.isConnected && el.getClientRects().length && el.textContent === title), course.title)
-      await expectOlive(page.locator(".pld-hero .pld-button--primary"), "Full course page")
+      await expectTeal(page.locator(".pld-hero .pld-button--primary"), "Full course page")
       assert.equal(await page.locator(".pld h1").textContent(), course.title)
       await noOverflow(page)
       await screenshot("course-detail")
@@ -697,13 +697,13 @@ async function runPublicDetails(viewport) {
       const card = page.locator(".edx-card")
       await card.waitFor({ state: "visible" })
       assert.equal(await card.count(), 1)
-      await expectOlive(page.locator(".edx-filters a[aria-current=true]").first(), "Degree catalogue active filter")
+      await expectTeal(page.locator(".edx-filters a[aria-current=true]").first(), "Degree catalogue active filter")
       await noOverflow(page)
       await screenshot("degree-list")
       await card.getByRole("link", { name: /View pathway/ }).click()
       await page.locator(".dg-ref-hero h1").waitFor({ state: "visible" })
       assert.equal(await page.locator(".dg-ref-hero h1").textContent(), degree.title)
-      await expectOlive(page.locator(".dg-ref-hero .dg-ref-button--primary"), "Degree detail")
+      await expectTeal(page.locator(".dg-ref-hero .dg-ref-button--primary"), "Degree detail")
       assert.match(await page.locator("#admissions").textContent(), /degree-awarding body has not been published/i)
       assert.equal(await page.locator("#admissions dt").filter({ hasText: /^Awarding body$/ }).count(), 0)
       await noOverflow(page)
@@ -737,9 +737,9 @@ async function remainingPublicRoutes(viewport) {
         await page.goto(origin + route, { waitUntil: "domcontentloaded" })
         await page.locator(".entry h1").waitFor({ state: "visible" })
         const brand = await page.locator(".entry").evaluate(el => ({ background: getComputedStyle(el).backgroundColor, image: el.querySelector(".entry-mark img")?.getAttribute("src"), frame: getComputedStyle(el.querySelector(".entry-frame")).backgroundColor }))
-        assert.equal(brand.background,"rgb(247, 243, 234)")
-        assert.equal(brand.frame,"rgb(250, 247, 240)")
-        assert.equal(brand.image,"/skylent-ribbon-mark.png")
+        assert.equal(brand.background,"rgb(255, 255, 255)")
+        assert.equal(brand.frame,"rgb(255, 255, 255)")
+        assert.equal(brand.image,"/skylent-teal-mark.svg")
         await screenshot(route.slice(1))
       })
     }
@@ -747,7 +747,7 @@ async function remainingPublicRoutes(viewport) {
       await page.goto(origin + "/checkout", { waitUntil: "domcontentloaded" })
       await page.locator(".checkout-brand-status h1").waitFor({ state: "visible" })
       const wash = await page.locator(".checkout-brand-status").evaluate(el => getComputedStyle(el).getPropertyValue("--sk-public-wash").trim())
-      assert.equal(wash,"#f7f3ea")
+      assert.equal(wash,"#ffffff")
       await screenshot("checkout-empty")
     })
     await step("Local checker is explicit and invalidates stale results", async () => {
@@ -777,6 +777,7 @@ async function runTealHomepage(viewport) {
     await page.waitForFunction(n=>document.querySelectorAll("#testimonials .slh-person").length===n,fixture.site.data.content.testimonials.entries.length)
     await step("Canonical root uses the founder-approved white and teal hero",async()=>{
       assert.equal(await page.locator(".slh-hero h1").textContent(),"Build skills.Put them to work.")
+      assert.equal(await page.title(),"Skylent — Build skills. Put them to work.")
       assert.equal(await page.locator(".slh").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)")
       assert.equal(await page.locator(".slh-hero .slh-btn").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(0, 123, 120)")
       assert.equal(await page.getByText("Homepage design preview · not the live website",{exact:true}).count(),0)
@@ -808,8 +809,10 @@ async function runTealHomepage(viewport) {
       if(viewport.width<=780){
         await page.locator(".slh-menu").click()
         assert.equal(await page.locator(".slh-menu").getAttribute("aria-expanded"),"true")
+        const signIn=page.locator(".slh-links").getByRole("link",{name:"Sign in",exact:true});assert(await signIn.isVisible(),"Mobile menu must provide sign in");assert.equal(await signIn.getAttribute("href"),"/login")
         await page.keyboard.press("Escape")
         assert.equal(await page.locator(".slh-menu").getAttribute("aria-expanded"),"false")
+        assert(await page.locator(".slh-menu").evaluate(el=>document.activeElement===el),"Escape restores menu focus")
       }
       const g=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}))
       assert(g.scroll<=g.width+1,"Teal homepage must not overflow: "+JSON.stringify(g))

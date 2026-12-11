@@ -52,7 +52,7 @@ html[data-skylent-editorial] .cos-access-intro h2,html[data-skylent-editorial] .
 html[data-skylent-editorial] .cos-access-intro .cos-access-primary { background:var(--sk-public-brand,#454e32);color:white;border-color:var(--sk-public-brand,#454e32); }
 html[data-skylent-editorial] .cos-access-intro .cos-access-secondary { background:transparent;color:var(--sk-public-brand,#454e32);border-color:var(--sk-public-strong-line,#c5cbb9); }
 
-/* Cream is the default reading canvas; olive is reserved for purposeful accents. */
+/* White is the reading canvas; teal is reserved for purposeful accents. */
 .skylent-public-canvas .sk-ecosystem :is(.home-discovery-types,.home-discovery-names) button[aria-pressed=true] { background-color:var(--sk-public-tint,#e8ebdf); color:var(--sk-public-brand,#454e32); }
 
 /* Quiet, consistent presentation of the existing ribbon artwork. No redesign of the master logo. */
@@ -72,7 +72,7 @@ html[data-skylent-editorial] .cos-access-intro .cos-access-secondary { backgroun
 }
 
 /* The accepted palette and original ribbon are shared by entry, checkout and non-admin shells. */
-html:has(.entry),body:has(.entry),html:has(.checkout-brand),body:has(.checkout-brand) { background:#f7f3ea; }
+html:has(.entry),body:has(.entry),html:has(.checkout-brand),body:has(.checkout-brand) { background:#ffffff; }
 .entry *, .checkout-brand *, .entry *::before,.checkout-brand *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 .entry .entry-mark, .checkout-brand .checkout-brand-lockup, .entry .entry-brand-lockup {
   display:inline-flex; align-items:center; gap:7px; text-transform:none; letter-spacing:-.035em; font-weight:650; text-decoration:none;
@@ -87,3 +87,5 @@ html[data-skylent-editorial] .auth-shell[data-editorial-shell]::before { backgro
 .entry .entry-mode-tab.is-active,.entry .entry-mode-tab[aria-selected=true] { background:var(--sk-public-tint)!important;color:var(--sk-public-brand)!important;box-shadow:none!important; }
 .entry .entry-title { font-weight:650; }
 @media(forced-colors:active){ .entry .entry-mark img,.checkout-brand .checkout-brand-lockup img,html[data-skylent-editorial] .auth-shell[data-editorial-shell] img[src="/skylent-ribbon-mark.png"] {filter:none;} }
+
+.skylent-public-canvas :is(.skn__mark,.skf__mark) img[src="/skylent-teal-mark.svg"],.entry .entry-mark img[src="/skylent-teal-mark.svg"],.checkout-brand .checkout-brand-lockup img[src="/skylent-teal-mark.svg"],html[data-skylent-editorial] .auth-shell img[src="/skylent-teal-mark.svg"]{filter:none;object-fit:contain}
