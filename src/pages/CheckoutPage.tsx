@@ -50,7 +50,8 @@ export default function CheckoutPage() {
   const [publicCoupons, setPublicCoupons] = useState<PublicCouponChip[]>([])
   const [quote, setQuote] = useState<{ key: string; title: string; price: number; tier: SkylentTierId } | null>(null)
   const [quoteError, setQuoteError] = useState<{ key: string; message: string } | null>(null)
-  const quoteKey = `${kind}:${slug}`
+  const [quoteAttempt, setQuoteAttempt] = useState(0)
+  const quoteKey = `${kind}:${slug}:${quoteAttempt}`
   const offer = quote?.key === quoteKey ? quote : null
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export default function CheckoutPage() {
       .then(async res => {
         const payload = await res.json()
         if (!res.ok) throw new Error(payload.error || "Purchase availability could not be checked.")
-        setQuote({ key: quoteKey, ...payload.data })
+        if (!controller.signal.aborted) setQuote({ key: quoteKey, ...payload.data })
       })
       .catch(error => {
         if (!controller.signal.aborted) setQuoteError({ key: quoteKey, message: error.message })
@@ -225,6 +226,7 @@ export default function CheckoutPage() {
       <main className="checkout-brand checkout-brand-status" style={{ padding: "clamp(24px, 6vw, 80px)", maxWidth: 680, marginInline: "auto" }}>
         <h1>{pending ? "Payment needs review" : failure ? "Checkout unavailable" : "Checking your order…"}</h1>
         {pending ? <p>If you were charged, email <a href="mailto:support@skylent.live">support@skylent.live</a>{reference ? <> with reference <strong>{reference}</strong></> : null}. Wait for confirmation before paying again.</p> : <p role="status">{failure || "Checking price and availability with Skylent."}</p>}
+        {!pending && slug && failure ? <button type="button" className="sk-btn sk-btn-primary" onClick={() => { setQuote(null); setQuoteError(null); setQuoteAttempt(value => value + 1) }}>Check fee again</button> : null}
         <Link className="sk-btn sk-btn-secondary" to={kind === "workshop" ? "/events" : "/courses"}>Back to {kind === "workshop" ? "events" : "courses"}</Link>
       </main>
     )
