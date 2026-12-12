@@ -57,8 +57,8 @@ const CARD_META: Record<
   },
   projects: {
     code: "06 · Capstone Projects",
-    tag: "5-Dimension Rubric",
-    previewLabel: "FACULTY-REVIEWED DELIVERABLES",
+    tag: "Example deliverables",
+    previewLabel: "ILLUSTRATIVE PROJECT WORK",
     previewValue: "Retail Sales Review · Operations Inbox 6-Week PRD · V1→V2 Revision",
     svgPath: "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z",
   },
@@ -77,10 +77,10 @@ const CARD_META: Record<
     svgPath: "M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z",
   },
   opportunities: {
-    code: "09 · SKILL-MATCHED OPENINGS",
-    tag: "Direct Shortlist",
-    previewLabel: "MERIT-GATED APPLICATION PIPELINE",
-    previewValue: "Role Match Breakdown · Direct Mock Interview Defense · Saved Jobs",
+    code: "09 · OPPORTUNITIES",
+    tag: "Published roles",
+    previewLabel: "AVAILABLE WHEN EMPLOYERS PUBLISH",
+    previewValue: "Role details · Saved jobs · Applications",
     svgPath: "M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z",
   },
 }
@@ -144,8 +144,8 @@ function FeatureCard({ feature, index }: { feature: ProductFeature; index: numbe
 
 const SOURCES = [
   { title: "Live Courses & Programmes", text: "Career Rise uses completed curriculum modules. Portfolio access is checked separately; add eligible project evidence when access is granted.", to: "/courses" },
-  { title: "Verified Skill-Gap Match", text: "Compare your verified skills against target roles with live match percentages and missing-skill badges.", to: "/career-os/profile" },
-  { title: "Verifiable Project Certificates", text: "Attach publicly verifiable Course and Programme Master certificates (/verify) with project summaries.", to: "/verify" },
+  { title: "Career profile", text: "Record your target role and self-entered skills. General target-role gap analysis is still in development.", to: "/career-os/profile" },
+  { title: "Certificate verification", text: "Check issued credentials and any assessment evidence attached to them. Production issuance and verification need confirmation.", to: "/verify" },
 ]
 
 const FEATURES = publicFeatures(CAREER_OS_FEATURES).filter((feature) => ["profile", "projects", "opportunities"].includes(feature.id))
@@ -157,7 +157,7 @@ export default function CareerOSPublicPage() {
         <section className="cpx-hero" aria-labelledby="cpx-title">
           <div className="sky-container cpx-hero__split">
             <div className="cpx-hero__inner">
-              <p className="hx-eyebrow hx-eyebrow--dark">Career Portfolio · Verified Proof-of-Work &amp; Role Readiness</p>
+              <p className="hx-eyebrow hx-eyebrow--dark">Career Portfolio · Learning and project evidence</p>
               <h1 id="cpx-title" className="cpx-h1">
                 Turn your coursework into <em>a portfolio you can explain.</em>
               </h1>
@@ -203,11 +203,11 @@ export default function CareerOSPublicPage() {
               </div>
               <div className="cpx-dossier-preview__rows">
                 <div>
-                  <span>ATTACHED LAB EVIDENCE</span>
+                  <span>ILLUSTRATIVE LAB EVIDENCE</span>
                   <p>166 validated Retail Sales order rows · Category discount leakage SQL query · 3-point executive memo</p>
                 </div>
                 <div>
-                  <span>VERIFIED SKILLS UNLOCKED</span>
+                  <span>EXAMPLE SKILLS FROM THE WORK</span>
                   <div className="cpx-dossier-preview__pills">
                     <span>PostgreSQL &amp; CTEs</span>
                     <span>Data Hygiene</span>
