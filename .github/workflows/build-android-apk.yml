@@ -8,6 +8,12 @@ on:
     paths:
       - '.github/workflows/build-android-apk.yml'
       - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'android/**'
+      - 'src/lib/api-base.ts'
+      - 'src/lib/native-app-bridge.ts'
+      - 'src/components/skylent/NativeAppShellController.tsx'
   workflow_dispatch:
 
 permissions:
@@ -17,6 +23,7 @@ jobs:
   build-android:
     name: Compile Native Android APK & AAB
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -44,9 +51,10 @@ jobs:
           npm ci
           npx prisma generate
           npx vite build
-          # Install all Capacitor packages together so npm does not prune unsaved packages.
-          npm install --no-save @capacitor/core @capacitor/android @capacitor/cli
-          node -e "for (const p of ['@capacitor/core', '@capacitor/android', '@capacitor/cli']) console.log(p, require.resolve(p + '/package.json'))"
+          # Pin one published Capacitor release across all three packages. Install together
+          # to avoid npm pruning unsaved dependencies. Full lockfile migration is a follow-up.
+          npm install --no-save @capacitor/core@8.6.3 @capacitor/android@8.6.3 @capacitor/cli@8.6.3
+          node -e "const expected = '8.6.3'; for (const p of ['@capacitor/core', '@capacitor/android', '@capacitor/cli']) { const actual = require(p + '/package.json').version; console.log(p, actual); if (actual !== expected) throw new Error(p + ' must be ' + expected) }"
 
       - name: Sync Capacitor Native Android Project
         run: |
@@ -61,6 +69,14 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug bundleRelease --no-daemon
 
+      - name: Verify generated archives (CI candidates only)
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          test -s android/app/build/outputs/bundle/release/app-release.aab
+          unzip -tq android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -tq android/app/build/outputs/bundle/release/app-release.aab
+          printf '%s\n' '### Android CI candidates' 'APK and AAB archives generated and readable. This workflow does not configure release signing, validate Play Console eligibility, or exercise the app on a device.' >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload Installable Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -68,9 +84,9 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: Upload Play Store Release AAB Artifact
+      - name: Upload CI Release AAB Candidate
         uses: actions/upload-artifact@v4
         with:
           name: skylent-playstore-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: warn
+          if-no-files-found: error

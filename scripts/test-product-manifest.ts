@@ -89,6 +89,17 @@ for (const item of areaFeatures) {
   }
 }
 
+/* ── Release status distinguishes available tools from unverified claims ── */
+for (const capability of ["skillGaps", "portfolioSharing", "certificates", "siteAi", "careerAi", "enquiries"] as const) {
+  check(truthOf(capability) === "development", `${capability}: production verification or implementation is still pending`)
+}
+check(truthOf("projectsAndEvidence") === "live", "Existing project workspaces must not be hidden when portfolio sharing is incomplete")
+check(CAREER_OS_FEATURES.find((item) => item.id === "evidence")?.capability === "portfolioSharing", "Shareable evidence must not inherit project workspace status")
+check(CAREER_OS_FEATURES.find((item) => item.id === "opportunities")?.summary.includes("Availability depends on current listings"), "Job board availability must not imply published inventory")
+const publicCareer = readFileSync(join(root, "src/pages/career/CareerOSPublicPage.tsx"), "utf8")
+check(!publicCareer.includes("Compare your verified skills against target roles with live match percentages"), "Public career page must not promise unimplemented target-role matching")
+check(!publicCareer.includes("VERIFIED SKILLS UNLOCKED"), "Illustrative portfolio must not claim verified learner skills")
+ 
 /* ── Ids unique within each area and across the manifest ── */
 for (const area of PRODUCT_AREAS) {
   const ids = area.features.map((item) => item.id)
