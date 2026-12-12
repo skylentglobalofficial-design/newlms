@@ -5,7 +5,6 @@ import { Link } from "react-router-dom"
 import { PageShell } from "../../components/shared"
 import { ArrowRight } from "../../components/skylent/primitives"
 import { CAREER_OS_FEATURES, publicFeatures, type ProductFeature } from "../../lib/product-manifest"
-import { CareerJourney } from "../home/Repolish"
 import "../HomePage.v2.css"
 import "../HomeRepolish.css"
 import "./CareerOSPublicRepolish.css"
@@ -232,19 +231,31 @@ export default function CareerOSPublicPage() {
               </div>
               <div className="cpx-pillar">
                 <span>02 · Pass the 60% Merit Gate</span>
-                <strong>Mentor Feedback &amp; Portfolio Review</strong>
+                <strong>Career Rise milestone</strong>
                 <p>Meet the measured Career Rise module threshold to activate Career Rise. Interview preparation and portfolio tools require separate Career Portfolio access.</p>
               </div>
               <div className="cpx-pillar">
                 <span>03 · Share Verifiable Proof</span>
                 <strong>Issued credentials &amp; work samples</strong>
-                <p>Share an issued SKL certificate and available project evidence. Verification distinguishes course completion from assessed work.</p>
+                <p>Check an issued SKL certificate and any assessment evidence attached to it. Keeping work in Career Portfolio is not public sharing.</p>
               </div>
             </div>
           </div>
         </section>
 
-        <CareerJourney eyebrow="Step-by-step career journey" showLink={false} />
+        <section className="cpx-parts" aria-labelledby="cpx-journey-title">
+          <div className="sky-container">
+            <div className="hx-head"><div><p className="hx-eyebrow hx-eyebrow--dark">A connected learning journey</p><h2 id="cpx-journey-title" className="hx-h2">Learn. Build. <em>Keep your work.</em></h2></div><p className="hx-head__aside">An example path, not an individual outcome or an automatic unlock.</p></div>
+            <ol className="cpx-grid">
+              {[
+                {title:"01 · Learn",text:"Open a published programme and complete its actual learning activities.",href:"/programmes",action:"Explore programmes"},
+                {title:"02 · Practise",text:"Try local case examples or the real SQL runner; enrolled studios have separate access.",href:"/labs",action:"Explore SkyLab"},
+                {title:"03 · Build",text:"Complete course projects and keep eligible work when Career Portfolio access is granted.",href:"/career-os/projects",action:"Explore evidence"},
+                {title:"04 · Prepare",text:"Write your profile and explore published roles. An issued certificate can be checked separately.",href:"/career-os/profile",action:"Explore profile"},
+              ].map(step=><li className="cpx-card" key={step.title}><Link to={step.href}><h3>{step.title}</h3><p>{step.text}</p><span className="cpx-card__go">{step.action} →</span></Link></li>)}
+            </ol>
+          </div>
+        </section>
 
         <section className="cpx-parts" aria-labelledby="cpx-parts-title">
           <div className="sky-container">
@@ -252,7 +263,7 @@ export default function CareerOSPublicPage() {
               <div>
                 <p className="hx-eyebrow hx-eyebrow--dark">Career Portfolio Workspace · Core Modules</p>
                 <h2 id="cpx-parts-title" className="hx-h2">
-                  Every tool required to turn coursework <em>into verified proof.</em>
+                  Tools to organise your learning <em>and career preparation.</em>
                 </h2>
               </div>
               <p className="hx-head__aside">
@@ -288,7 +299,7 @@ export default function CareerOSPublicPage() {
               </div>
               <div className="cpx-hub">
                 <b>Career Portfolio</b>
-                <span>Profile · Verified Projects · Role Skill-Gap Match</span>
+                <span>Profile · Kept projects · Published roles</span>
               </div>
             </div>
             <p className="cpx-note">Career Rise activation and Career Portfolio access are separate. Opportunities appear when employers publish listings; neither milestone guarantees a job or internship.</p>
