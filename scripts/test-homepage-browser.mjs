@@ -791,6 +791,57 @@ async function remainingPublicRoutes(viewport) {
       await checker.getByRole("link", { name: /Open real SQL runner/ }).waitFor({ state: "visible" })
       await screenshot("local-checker-invalid")
     })
+    await step("SkyLab track is shareable and changing tracks clears stale checks", async () => {
+      await page.goto(origin + "/labs?track=product-management", { waitUntil: "domcontentloaded" })
+      const tracks = page.getByRole("group", { name: "Select track sandbox" })
+      const product = tracks.getByRole("button", { name: "Operations Inbox PRD Studio", exact: true })
+      await product.and(tracks.locator('[aria-pressed="true"]')).waitFor({ state: "visible" })
+      assert.equal(await product.getAttribute("aria-pressed"), "true", "Deep link selects Product Management")
+      const checker = page.locator(".track-interactive-sandbox")
+      await checker.getByRole("button", { name: "Run Verification Check" }).click()
+      await checker.getByText("Local checks passed", { exact: true }).waitFor({ state: "visible" })
+      const python = tracks.getByRole("button", { name: "Python Pipeline Sandbox", exact: true })
+      await python.click()
+      await page.waitForURL(url => url.searchParams.get("track") === "python-programming")
+      // Browser history can update before React commits the new route.
+      // Wait for the actual selected control, not just its presence or URL.
+      await python.and(tracks.locator('[aria-pressed="true"]')).waitFor({ state: "visible" })
+      assert.equal(await python.getAttribute("aria-pressed"), "true", "Track switch selects Python")
+      assert.equal(await product.getAttribute("aria-pressed"), "false", "Previous track is deselected")
+      assert.equal(await checker.getByText("Local checks passed", { exact: true }).count(), 0, "Old result is cleared")
+      await page.reload({ waitUntil: "domcontentloaded" })
+      await python.and(tracks.locator('[aria-pressed="true"]')).waitFor({ state: "visible" })
+      assert.equal(await python.getAttribute("aria-pressed"), "true", "Reload preserves Python selection")
+      await page.goBack()
+      await page.waitForURL(url => url.searchParams.get("track") === "product-management")
+      await product.and(tracks.locator('[aria-pressed="true"]')).waitFor({ state: "visible" })
+      assert.equal(await product.getAttribute("aria-pressed"), "true", "Back restores prior track")
+      assert.equal(await checker.getByText("Local checks passed", { exact: true }).count(), 0, "Back does not resurrect stale results")
+      await screenshot("skylab-track")
+    })
+    await step("Public Career Portfolio previews describe access honestly", async () => {
+      await page.goto(origin + "/career-os/profile", { waitUntil: "domcontentloaded" })
+      await page.getByText(/signed-in Career Portfolio requires a separate entitlement/).waitFor({ state: "visible" })
+      assert.match(await page.locator(".cos-public-area").textContent(), /skill-gap analysis is in development/)
+      await page.goto(origin + "/career-os/jobs", { waitUntil: "domcontentloaded" })
+      await page.getByText(/Listings and placement are not guaranteed/).waitFor({ state: "visible" })
+      await screenshot("career-preview")
+    })
+    await step("Stories use the same consent-gated published CMS content", async () => {
+      const entries = fixture.site.data.content.testimonials.entries
+      const approved = entries.filter(entry => entry.published && entry.consentConfirmed)
+      await page.goto(origin + "/stories", { waitUntil: "domcontentloaded" })
+      const stories = page.locator("#published-stories")
+      await stories.waitFor({ state: "visible" })
+      await page.waitForFunction(count => document.querySelectorAll("#published-stories article").length === count && !document.querySelector("#published-stories")?.textContent?.includes("Checking published stories"), approved.length)
+      for (const entry of approved) assert((await stories.textContent()).includes(entry.name))
+      fixture.site.data.content.testimonials.entries = []
+      await page.reload({ waitUntil: "domcontentloaded" })
+      await stories.getByText(/No approved learner stories have been published yet/).waitFor({ state: "visible" })
+      assert.equal(await stories.locator("article").count(), 0)
+      fixture.site.data.content.testimonials.entries = entries
+      await screenshot("stories-empty")
+    })
   })
 }
 

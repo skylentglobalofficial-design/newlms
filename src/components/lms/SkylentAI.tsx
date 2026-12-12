@@ -562,7 +562,7 @@ export default function SkylentAI({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Ask anything about this lesson..."
+              placeholder="Ask about this lesson…"
               disabled={inputDisabled}
               maxLength={2000}
               autoComplete="off"
@@ -576,6 +576,7 @@ export default function SkylentAI({
           </div>
         </form>
         <div className="os-ai-sla" style={{ marginTop: 8, fontSize: 11.5 }}>
+          <p style={{ margin: "0 0 6px", color: "var(--sk-public-muted)" }}>A faculty request is separate from SkyAI. Response timing depends on teaching availability.</p>
           {doubtError ? <p role="alert">{doubtError}</p> : null}
           {doubtEscalated ? (
             <p role="status" style={{ margin: 0, color: "#047857", fontWeight: 600 }}>
@@ -589,7 +590,7 @@ export default function SkylentAI({
               disabled={!lessonAllowed || doubtPending}
               onClick={() => void escalateDoubt()}
             >
-              {doubtPending ? "Sending request…" : "Flag for Faculty TA review (20-min SLA)"}
+              {doubtPending ? "Sending request…" : "Request faculty review"}
             </button>
           )}
         </div>

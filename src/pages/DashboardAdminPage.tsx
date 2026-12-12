@@ -89,9 +89,9 @@ function NavIcon({ id }: { id: string }) {
 function AdminOverview({ onSelectTab }: { onSelectTab: (tabId: string) => void }) {
   return (
     <div style={{
-      background: 'linear-gradient(135deg, #f5f3ff 0%, #ffffff 65%)',
-      border: '1px solid #ddd6fe',
-      borderTop: '3px solid #5142b5',
+      background: '#ffffff',
+      border: '1px solid var(--sk-public-line)',
+      borderTop: '3px solid var(--sk-public-brand,#007b78)',
       borderRadius: 16,
       padding: '20px 24px',
       display: 'flex',
@@ -114,10 +114,10 @@ function AdminOverview({ onSelectTab }: { onSelectTab: (tabId: string) => void }
           type="button"
           onClick={() => onSelectTab('curriculum')}
           style={{
-            background: '#5142b5',
+            background: 'var(--sk-public-brand,#007b78)',
             color: '#ffffff',
             fontWeight: 600,
-            border: '1px solid #5142b5',
+            border: '1px solid var(--sk-public-brand,#007b78)',
             padding: '9px 16px',
             borderRadius: 10,
             fontSize: 13,
@@ -201,26 +201,9 @@ function AdminUsersSection({ currentUserId }: { currentUserId: string }) {
       }
       const updated = await assignAdminUserRole(user.id, role, role === "organisation" ? organisationId : undefined)
       setUsers((current) => current.map((row) => (row.id === user.id ? updated.data : row)))
-      if (role === "faculty") {
-        try {
-          const csrfRes = await fetch("/api/v1/auth/csrf", { credentials: "include" })
-          const csrfJson = (await csrfRes.json().catch(() => ({}))) as { token?: string; csrfToken?: string }
-          const token = csrfJson.csrfToken || csrfJson.token || ""
-          const coursesRes = await fetch("/api/v1/admin/curriculum/courses", { credentials: "include" })
-          const coursesJson = (await coursesRes.json().catch(() => ({}))) as { data?: Array<{ id: string }> }
-          for (const c of coursesJson.data ?? []) {
-            await fetch(`/api/v1/admin/curriculum/courses/${c.id}/faculty`, {
-              method: "POST",
-              credentials: "include",
-              headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
-              body: JSON.stringify({ userId: user.id }),
-            }).catch(() => undefined)
-          }
-          setMessage(`Assigned Teacher (faculty) role to ${user.displayName} and linked all courses for lecture editing & upload access.`)
-        } catch {
-          // ignore
-        }
-      }
+      setMessage(role === "faculty"
+        ? "Faculty role assigned. Course teaching scope must be assigned separately in Course & Lecture Studio."
+        : "Role updated.")
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The role could not be changed.")
     }
@@ -381,9 +364,12 @@ function AdminEnquiriesSection() {
   const [rows, setRows] = useState<AdminEnquiry[]>([])
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
   const [message, setMessage] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
+    setStatus("loading")
+    setMessage(null)
     void listAdminEnquiries()
       .then((result) => { if (!cancelled) { setRows(result.data); setStatus("ready") } })
       .catch((error: unknown) => {
@@ -393,7 +379,7 @@ function AdminEnquiriesSection() {
         }
       })
     return () => { cancelled = true }
-  }, [])
+  }, [attempt])
 
   return (
     <section id="admin-enquiries" style={cardStyle}>
@@ -404,6 +390,7 @@ function AdminEnquiriesSection() {
       <p style={{ color: C.slate, fontSize: 12.5, lineHeight: 1.6, marginTop: 0 }}>Read only. All public contact, university pathway, and callback enquiries appear below.</p>
       {message ? <p className="os-error" role="alert">{message}</p> : null}
       {status === "loading" ? <p style={{ color: C.slate, fontSize: 13 }}>Loading enquiries…</p> : null}
+      {status === "error" ? <button type="button" className="os-btn os-btn-ghost" onClick={() => setAttempt(value => value + 1)}>Try again</button> : null}
       {status === "ready" && rows.length === 0 ? <p style={{ color: C.slate, fontSize: 13 }}>No enquiries yet.</p> : null}
       {status === "ready" ? (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: 'grid', gap: 10 }}>
@@ -1216,7 +1203,7 @@ export default function DashboardAdminPage() {
     { id: 'curriculum', badge: 'STEP 01 · AUTHORING', title: 'Course, Module & Lecture Studio', desc: 'Create draft courses, structure modules, add Notes/Video/Labs/Quizzes, assign Faculty TAs & publish.' },
     { id: 'users', badge: 'STEP 02 · IDENTITY', title: 'Users & Role Provisioning', desc: 'Search accounts and assign Student, Faculty TA, College/Org, Recruiter, or Superadmin roles.' },
     { id: 'orgs', badge: 'STEP 03 · CAMPUS B2B', title: 'Colleges & Organisations', desc: 'Create isolated College and Enterprise tenants for cohort tracking & CSV reporting.' },
-    { id: 'employers', badge: 'STEP 04 · TALENTBRIDGE', title: 'Employers & Recruiter Linking', desc: 'Create hiring partner companies and link Recruiter accounts to post jobs.' },
+    { id: 'employers', badge: 'STEP 04 · CAREER', title: 'Employers & Recruiter Linking', desc: 'Create hiring partner companies and link Recruiter accounts to post jobs.' },
     { id: 'payments', badge: 'STEP 05 · ECONOMY', title: 'Payments, Refunds & Elixir Store', desc: 'Record verified payments, manage Elixir earning rules, and publish Case Studies.' },
     { id: 'practice', badge: 'STEP 06 · SANDBOXES', title: 'Practice Studios & Video Media', desc: 'Configure browser case workspaces and attach Mux video playback IDs.' },
   ]

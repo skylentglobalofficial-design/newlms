@@ -627,7 +627,17 @@ async function main() {
   const facFull = readFileSync(resolve(process.cwd(), "src/pages/DashboardFacultyPage.tsx"), "utf8")
   assert(!aiFull.includes("buildSmartLessonAnswer") && aiFull.includes("result.refused") && aiFull.includes("requestFacultyDoubt"), "SkyAI must preserve server policy responses and confirm faculty requests")
   assert(!facFull.includes("useState(\'88\')") && facFull.includes("reviewSequence"), "Faculty must review the selected submission before grading")
-  assert(aiFull.includes("Flag for Faculty TA review (20-min SLA)") && facFull.includes("20-minute doubt &amp; rubric SLA"), "SkylentAI.tsx and DashboardFacultyPage.tsx must wire the 20-minute Faculty TA doubt SLA")
+  assert(aiFull.includes("Request faculty review") && aiFull.includes("Response timing depends on teaching availability") && facFull.includes("internal target"), "Keep the faculty request flow and distinguish internal response targets from guarantees")
+  assert(!aiFull.includes("Flag for Faculty TA review (20-min SLA)") && !facFull.includes("20-minute doubt &amp; rubric SLA"), "Do not promise an unverified response time")
+  assert(facFull.includes("doubtSequence") && facFull.includes("Request availability could not be confirmed") && facFull.includes("Teaching workspace could not be confirmed"), "Failed or stale teaching requests must not become empty work queues")
+  const adminRoleSource = readFileSync(resolve(process.cwd(), "src/pages/DashboardAdminPage.tsx"), "utf8")
+  assert(adminRoleSource.includes("Course teaching scope must be assigned separately") && !adminRoleSource.includes("and linked all courses for lecture editing"), "Faculty role assignment must not silently grant every course")
+  const careerPreviewSource = readFileSync(resolve(process.cwd(), "src/pages/career/CareerOSPublicAreaPage.tsx"), "utf8")
+  assert(careerPreviewSource.includes("requires a separate entitlement") && !careerPreviewSource.includes("Verified Skills Matrix") && !careerPreviewSource.includes("Inspect Sample Graduate Dossiers"), "Public career previews must not imply verified skills or access")
+  const htmlMetadata = readFileSync(resolve(process.cwd(), "index.html"), "utf8")
+  assert(!htmlMetadata.includes("schema.org/InStock") && !htmlMetadata.includes('"price": "1499"'), "Static SEO must not claim stale prices or current inventory")
+  const projectsSource = readFileSync(resolve(process.cwd(), "src/pages/career/CareerOSProjectsPage.tsx"), "utf8")
+  assert(projectsSource.includes("project.eligible") && projectsSource.includes("controller.signal.aborted"), "Portfolio filters use actual eligibility and ignore aborted responses")
 
   const jrowFull = readFileSync(resolve(process.cwd(), "src/components/career/JobResultRow.tsx"), "utf8")
   const jdetFull = readFileSync(resolve(process.cwd(), "src/components/career/JobDetailPanel.tsx"), "utf8")
@@ -732,8 +742,10 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     facApiSrc.includes("fetchFacultyDoubts") &&
       facApiSrc.includes("resolveFacultyDoubt") &&
       facPageUpdated.includes("FacultyDoubtQueue") &&
-      facPageUpdated.includes("20-Minute Faculty TA Doubt Queue"),
-    "faculty-api.ts and DashboardFacultyPage.tsx must wire the live 20-Minute Faculty TA Doubt Queue UI",
+      facPageUpdated.includes("Faculty review requests") &&
+      facPageUpdated.includes("item.slaMinutes") &&
+      facPageUpdated.includes("internal target"),
+    "Faculty dashboard must load and resolve real review requests, displaying the server SLA target without promising response timing",
   )
 
 

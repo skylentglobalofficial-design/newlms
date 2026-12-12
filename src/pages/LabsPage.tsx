@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react"
-import { Link, useSearchParams } from "react-router-dom"
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import TrackInteractiveSandbox from "../components/labs/TrackInteractiveSandbox"
 import { PRACTICE_ENVIRONMENTS } from "../lib/practice-environments"
@@ -10,7 +9,7 @@ const ALL_SIX_SANDBOXES = [
     projectType: "northwind-margin-audit",
     courseSlug: "data-analytics",
     courseTitle: "Data Analytics & Business SQL",
-    label: "SQL SkyLab SQL Practice",
+    label: "SkyLab SQL Practice",
     summary: "Inspect sample SQL filters here, or execute read-only SQL against the Retail Sales dataset in the dedicated SQL runner.",
     studioHref: "/os/labs/data-analytics/northwind",
   },
@@ -62,19 +61,19 @@ export default function LabsPage() {
 
 export function LabsContent({ embedded = false }: { embedded?: boolean }) {
   const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
   const requestedTrack = searchParams.get("track")
-  const [activeSandbox, setActiveSandbox] = useState<string>(() => {
-    const match = ALL_SIX_SANDBOXES.find((t) => t.courseSlug === requestedTrack || t.projectType === requestedTrack)
-    return match ? match.projectType : ALL_SIX_SANDBOXES[0].projectType
-  })
-
-  useEffect(() => {
-    if (!requestedTrack) return
-    const match = ALL_SIX_SANDBOXES.find((t) => t.courseSlug === requestedTrack || t.projectType === requestedTrack)
-    if (match) setActiveSandbox(match.projectType)
-  }, [requestedTrack])
-
-  const currentTrack = ALL_SIX_SANDBOXES.find((t) => t.projectType === activeSandbox) ?? ALL_SIX_SANDBOXES[0]
+  const currentTrack = ALL_SIX_SANDBOXES.find((t) => t.courseSlug === requestedTrack || t.projectType === requestedTrack) ?? ALL_SIX_SANDBOXES[0]
+  const activeSandbox = currentTrack.projectType
+  const environment = PRACTICE_ENVIRONMENTS.find(item => item.courseSlug === currentTrack.courseSlug)
+  function selectSandbox(projectType: string) {
+    const track = ALL_SIX_SANDBOXES.find(item => item.projectType === projectType)
+    if (!track || track.projectType === activeSandbox) return
+    const params = new URLSearchParams(searchParams)
+    params.set("track", track.courseSlug)
+    navigate({ pathname: location.pathname, search: "?" + params.toString(), hash: location.hash })
+  }
 
   const Heading = embedded ? "h2" : "h1"
   return (
@@ -94,13 +93,13 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
               }}
             >
               <p style={{ margin: "0 0 6px", color: "#e1e8a7", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                SKYLENT INTERACTIVE LABS · ZERO SETUP IN-BROWSER WORKBENCH
+                SKYLAB · GUIDED PRACTICE
               </p>
               <Heading style={{ margin: "0 0 8px", fontSize: "clamp(22px, 3vw, 32px)", color: "#ffffff", fontWeight: 700, lineHeight: 1.15 }}>
-                Practice across six browser-based case examples.
+                Learn by doing.
               </Heading>
               <p style={{ margin: 0, color: "#fafaf7", fontSize: 14, lineHeight: 1.55, maxWidth: 680 }}>
-                Explore prepared case inputs and local verification checks. Running SQL, written case studios and other full workspaces have different capabilities; these examples are not general Python, JavaScript or model runtimes.
+                Try six prepared case examples without setup. Run actual SQL in the dedicated runner, or explore a written case studio. Local checks are not a runtime, a grade, or saved course progress.
               </p>
             </div>
 
@@ -139,7 +138,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                     textDecoration: "none",
                   }}
                 >
-                  Open Full Studio Workspace →
+                  {environment?.status === "runs" ? "Open course SQL workspace" : environment?.status === "written" ? "Open written case studio" : "View course project"} →
                 </Link>
               </div>
 
@@ -162,7 +161,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                       key={item.projectType}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setActiveSandbox(item.projectType)}
+                      onClick={() => selectSandbox(item.projectType)}
                       style={{
                         padding: "7px 13px",
                         borderRadius: 999,
@@ -181,7 +180,8 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                 })}
               </div>
 
-              <TrackInteractiveSandbox projectType={currentTrack.projectType} />
+              <p className="lab-note">These examples are open to visitors. Course workspaces may require sign-in and enrolment.</p>
+              <TrackInteractiveSandbox key={currentTrack.projectType} projectType={currentTrack.projectType} />
             </div>
           </div>
         </section>
@@ -228,7 +228,8 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                     <button
                       type="button"
                       onClick={() => {
-                        setActiveSandbox(environment.courseSlug === "data-analytics" ? "northwind-margin-audit" : "harbor-desk-prd")
+                        const track = ALL_SIX_SANDBOXES.find(item => item.courseSlug === environment.courseSlug)
+                        if (track) selectSandbox(track.projectType)
                         document.getElementById("live-lab-workbench")?.scrollIntoView({ behavior: "auto" })
                       }}
                       style={{
@@ -242,10 +243,10 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                         cursor: "pointer",
                       }}
                     >
-                      Launch Lab Above ↑
+                      Try local example ↑
                     </button>
                     <Link to={environment.href} style={{ fontWeight: 600, fontSize: 12.5, color: "var(--sk-public-muted,#475569)", textDecoration: "none" }}>
-                      Open Full Studio →
+                      Open course workspace →
                     </Link>
                   </div>
                 </li>
@@ -275,7 +276,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                     <button
                       type="button"
                       onClick={() => {
-                        setActiveSandbox(item.projectType)
+                        selectSandbox(item.projectType)
                         document.getElementById("live-lab-workbench")?.scrollIntoView({ behavior: "auto" })
                       }}
                       style={{
@@ -289,10 +290,10 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                         cursor: "pointer",
                       }}
                     >
-                      Launch Lab Above ↑
+                      Try local example ↑
                     </button>
                     <Link to={item.studioHref} style={{ fontWeight: 600, fontSize: 12.5, color: "var(--sk-public-muted,#475569)", textDecoration: "none" }}>
-                      Open Full Studio →
+                      View course project →
                     </Link>
                   </div>
                 </li>

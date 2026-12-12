@@ -26,7 +26,7 @@ import {
 } from '../lib/faculty-api'
 
 const NAV_ITEMS: AuthNavItem[] = [
-  { id: 'overview', label: 'Overview & SLA', short: 'Home' },
+  { id: 'overview', label: 'Overview', short: 'Home' },
   { id: 'classes', label: 'Assigned Courses', short: 'Courses' },
   { id: 'curriculum', label: 'Add Lectures & PDFs', short: 'Author' },
   { id: 'assignments', label: 'V1→V2 Grading Studio', short: 'Grade' },
@@ -176,7 +176,7 @@ function CatalogOverview({
             Faculty Workspace
           </h1>
           <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: 0 }}>
-            Manage course modules, upload lecture videos and files, and grade student submissions (20-minute doubt &amp; rubric SLA).
+            Manage assigned courses, review learner work and respond to faculty review requests.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -271,8 +271,8 @@ function FacultyLectureAuthoringStudio({
     setSubmitting(true)
     setErrMsg(null)
     try {
-      await claimDefaultFacultyCourses()
-      setStatusMsg('Activated your Teacher workspace and linked all courses!')
+      const result = await claimDefaultFacultyCourses()
+      setStatusMsg(`Teaching workspace updated. ${result.assignedCount} course assignments reported by the server.`)
       onReload()
     } catch (err) {
       setErrMsg(err instanceof Error ? err.message : 'Could not activate courses')
@@ -1204,7 +1204,7 @@ function LearnerProgress({ dashboard }: { dashboard: FacultyDashboard | null }) 
         <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, lineHeight: 1.6 }}>
           {dashboard?.teachingScopeAvailable === false
             ? (dashboard.teachingScopeMessage ?? "Teaching scope is unavailable until faculty assignment is modeled in the backend.")
-            : "Cohort completion analytics are tracked across your assigned courses. Use the V1 → V2 Grading Studio and 20-Minute Doubt SLA Queue to review active student work."}
+            : "Cohort completion analytics are tracked across your assigned courses. Use the Grading Studio and Faculty Doubt Queue to review active student work."}
         </div>
       </div>
     </div>
@@ -1292,10 +1292,12 @@ function FacultyDoubtQueue({
   doubts,
   onResolve,
   resolvingId,
+  status,
 }: {
   doubts: FacultyDoubtItem[]
   onResolve: (id: string, note?: string) =>void
   resolvingId: string | null
+  status: 'loading' | 'ready' | 'error'
 }) {
   const [notes, setNotes] = useState<Record<string, string>>({})
   const openDoubts = doubts.filter((d) =>d.status === 'open')
@@ -1307,11 +1309,11 @@ function FacultyDoubtQueue({
             FACULTY DOUBT QUEUE
           </div>
           <h2 style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 18, margin: '4px 0 0', fontFamily: 'var(--font-display)' }}>
-            20-Minute Faculty TA Doubt Queue · Live Lesson Doubt Escalations ({openDoubts.length} open)
+            Faculty review requests{status === 'ready' ? ` · ${openDoubts.length} open` : ''}
           </h2>
         </div>
       </div>
-      {openDoubts.length === 0 ? (
+      {status === 'loading' ? <p role="status">Checking faculty review requests…</p> : status === 'error' ? <p role="status">Request availability could not be confirmed. Retry the queue before resolving a request.</p> : openDoubts.length === 0 ? (
         <p style={{ color: C.slate, fontSize: 14, margin: 0 }}>
           No open learner doubts in the faculty review queue right now.
         </p>
@@ -1332,7 +1334,7 @@ function FacultyDoubtQueue({
               <div>
                 <strong style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14 }}>{item.learnerName}</strong>
                 <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 12, fontWeight: 700, marginLeft: 8 }}>
-                  {item.courseSlug} · {item.lessonTitle} ({item.slaMinutes}-min SLA)
+                  {item.courseSlug} · {item.lessonTitle} · {item.slaMinutes}-min internal target
                 </span>
                 <p style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 13.5, margin: '6px 0 0' }}>{item.question}</p>
               </div>
@@ -1346,7 +1348,7 @@ function FacultyDoubtQueue({
                 <button
                   type="button"
                   onClick={() =>onResolve(item.id, notes[item.id])}
-                  disabled={resolvingId === item.id}
+                  disabled={resolvingId !== null}
                   style={{
                     background: 'var(--sk-public-brand,#454e32)',
                     color: '#ffffff',
@@ -1370,6 +1372,11 @@ function FacultyDoubtQueue({
 }
 
 export default function DashboardFacultyPage() {
+  const { user } = useAuth()
+  return <FacultyWorkspace key={user?.id ?? 'anonymous'} />
+}
+
+function FacultyWorkspace() {
   const { user, ready } = useAuth()
   const navigate = useNavigate()
   const [activeNav, setActiveNav] = useState('overview')
@@ -1379,34 +1386,62 @@ export default function DashboardFacultyPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [doubtError, setDoubtError] = useState<string | null>(null)
   const [dashboardLoading, setDashboardLoading] = useState(true)
+  const [doubtStatus, setDoubtStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const dashboardSequence = useRef(0)
+  const doubtSequence = useRef(0)
+  const resolvingDoubt = useRef(false)
 
   useEffect(() => {
     if (ready && !user) navigate('/login')
   }, [ready, user, navigate])
 
+  function refreshDoubts() {
+    if (!ready || !user || resolvingDoubt.current) return
+    const request = ++doubtSequence.current
+    void fetchFacultyDoubts().then(rows => {
+      if (request !== doubtSequence.current) return
+      setDoubts(rows)
+      setDoubtStatus('ready')
+      setDoubtError(null)
+    }).catch(() => {
+      if (request !== doubtSequence.current) return
+      setDoubtStatus('error')
+      setDoubtError('Unable to load faculty requests. Retry.')
+    })
+  }
+
   function reloadAll() {
     if (!ready || !user) return
+    const request = ++dashboardSequence.current
     setDashboardLoading(true)
-    void fetchFacultyDoubts().then(rows => { setDoubts(rows); setDoubtError(null) }).catch(() => setDoubtError('Unable to load faculty requests. Retry.'))
-    fetchFacultyDashboard()
-      .then((data) => {
+    setLoadError(null)
+    if (!resolvingDoubt.current) {
+      setDoubtStatus('loading')
+      refreshDoubts()
+    }
+    void fetchFacultyDashboard()
+      .then(data => {
+        if (request !== dashboardSequence.current) return
         setDashboard(data)
-        setLoadError(null)
       })
       .catch((err: unknown) => {
+        if (request !== dashboardSequence.current) return
         setDashboard(null)
         setLoadError(err instanceof Error ? err.message : "Unable to load this workspace. Try again.")
-      }).finally(() => setDashboardLoading(false))
+      }).finally(() => {
+        if (request === dashboardSequence.current) setDashboardLoading(false)
+      })
   }
 
   useEffect(() => {
-    reloadAll()
     if (!ready || !user) return
-    const refreshDoubts = () => {
-      void fetchFacultyDoubts().then(rows => { setDoubts(rows); setDoubtError(null) }).catch(() => setDoubtError('Unable to refresh faculty requests.'))
-    }
+    reloadAll()
     const timer = window.setInterval(refreshDoubts, 30_000)
-    return () => window.clearInterval(timer)
+    return () => {
+      window.clearInterval(timer)
+      dashboardSequence.current += 1
+      doubtSequence.current += 1
+    }
   }, [ready, user])
 
   if (!ready || !user) return null
@@ -1423,6 +1458,9 @@ export default function DashboardFacultyPage() {
   }
 
   async function handleResolveDoubt(id: string, customNote?: string) {
+    if (resolvingDoubt.current || doubtStatus !== 'ready') return
+    resolvingDoubt.current = true
+    doubtSequence.current += 1
     setResolvingDoubtId(id)
     setDoubtError(null)
     try {
@@ -1431,6 +1469,7 @@ export default function DashboardFacultyPage() {
     } catch (error) {
       setDoubtError(error instanceof Error ? error.message : 'Unable to resolve request. Try again.')
     } finally {
+      resolvingDoubt.current = false
       setResolvingDoubtId(null)
     }
   }
@@ -1448,28 +1487,13 @@ export default function DashboardFacultyPage() {
     >
       <div id="faculty-overview" className="faculty-teaching-workspace" style={{ display: 'grid', gap: 20 }}>
         {doubtError ? <p role="alert" className="os-error">{doubtError} <button type="button" onClick={reloadAll}>Retry</button></p> : null}
-        {dashboardLoading && !dashboard ? <p role="status">Loading teaching workspace…</p> : null}
-        {activeNav === 'overview' && !dashboardLoading ? (
+        {dashboardLoading ? <p role="status">{dashboard ? 'Refreshing teaching workspace…' : 'Loading teaching workspace…'}</p> : null}
+        {loadError ? <div role="alert" style={canvasSectionStyle}><h2>Teaching workspace could not be confirmed</h2><p>{loadError}</p><button type="button" className="os-btn os-btn-primary" onClick={reloadAll}>Try again</button></div> : null}
+        {activeNav === 'overview' && dashboard && !loadError ? (
           <AuthDashboardLayout
             primary={
               <div style={{ display: 'grid', gap: 20 }}>
-                {loadError ? (
-                  <GlassSurface level={2} padding="clamp(24px, 4vw, 36px)">
-                    <h1 className="skylent-display-sm" style={{ color: C.ink, margin: '0 0 8px' }}>Teaching scope</h1>
-                    <p style={{ color: C.slate, fontSize: 15, margin: '0 0 16px' }}>{loadError}</p>
-                    <button
-                      type="button"
-                      onClick={reloadAll}
-                      style={{
-                        background: 'var(--sk-public-brand,#454e32)', color: C.white, border: 'none',
-                        padding: '11px 18px', borderRadius: T.rControl, cursor: 'pointer',
-                        fontFamily: 'var(--font-body)', fontWeight: 600,
-                      }}
-                    >
-                      Try again
-                    </button>
-                  </GlassSurface>
-                ) : catalogPeek ? (
+                {catalogPeek ? (
                   <CatalogOverview
                     programCount={programs.length}
                     courseCount={courses.length}
@@ -1486,7 +1510,7 @@ export default function DashboardFacultyPage() {
                     }}
                   />
                 )}
-                <FacultyDoubtQueue doubts={doubts} onResolve={(id, note) =>void handleResolveDoubt(id, note)} resolvingId={resolvingDoubtId} />
+                <FacultyDoubtQueue doubts={doubts} onResolve={(id, note) =>void handleResolveDoubt(id, note)} resolvingId={resolvingDoubtId} status={doubtStatus} />
                 <div id="faculty-assignments">
                   <AssignmentReview submissions={submissions} onFocus={focusAssignments} onReload={reloadAll} />
                 </div>
@@ -1505,37 +1529,37 @@ export default function DashboardFacultyPage() {
           />
         ) : null}
 
-        {activeNav === 'classes' ? (
+        {activeNav === 'classes' && dashboard && !loadError ? (
           <ClassesRail programs={programs} courses={courses} catalogPeek={catalogPeek} />
         ) : null}
 
-        {activeNav === 'curriculum' ? (
+        {activeNav === 'curriculum' && dashboard && !loadError ? (
           <div style={{ display: 'grid', gap: 20 }}>
             <FacultyLectureAuthoringStudio courses={courses} onReload={reloadAll} />
             <CurriculumTeachingPath summary={curriculumSummary} />
           </div>
         ) : null}
 
-        {activeNav === 'assignments' ? (
+        {activeNav === 'assignments' && dashboard && !loadError ? (
           <AssignmentReview submissions={submissions} onFocus={focusAssignments} onReload={reloadAll} />
         ) : null}
 
         {activeNav === 'assessments' ? (
-          <FacultyDoubtQueue doubts={doubts} onResolve={(id, note) =>void handleResolveDoubt(id, note)} resolvingId={resolvingDoubtId} />
+          <FacultyDoubtQueue doubts={doubts} onResolve={(id, note) =>void handleResolveDoubt(id, note)} resolvingId={resolvingDoubtId} status={doubtStatus} />
         ) : null}
 
-        {activeNav === 'learners' ? (
+        {activeNav === 'learners' && dashboard && !loadError ? (
           <LearnerProgress dashboard={dashboard} />
         ) : null}
 
         {activeNav === 'settings' ? (
           <div id="faculty-settings" style={canvasSectionStyle}>
             <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
-              5-DIMENSION RUBRIC &amp; SLA SETTINGS
+              5-DIMENSION RUBRIC REFERENCE
             </span>
             <h3 style={{ margin: '0 0 10px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Faculty TA Rubric Standard</h3>
             <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: '0 0 14px', lineHeight: 1.6 }}>
-              All Capstone and Written Case Brief submissions are evaluated on Skylent&apos;s 5-Dimension Competency Standard:
+              Reference rubric for capstone and written case reviews. Apply the actual assessment criteria published for the submission:
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
               {[

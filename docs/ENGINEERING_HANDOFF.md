@@ -44,3 +44,44 @@ npx tsx scripts/test-employer-jobs.ts
 npx tsx scripts/test-role-provisioning.ts
 npx tsx scripts/test-lms.ts
 ```
+
+
+---
+
+## 4. Website release acceptance (December 2026)
+
+The website-first release sequence is PR #267 (technical and product-truth foundation), #268 (product-first homepage), #269 (offer/checkout recovery), #270 (learner-first dashboard and account-scoped local notes), followed by the consolidated website completion candidate. Android packaging and Play Store approval are explicitly separate.
+
+### Product and visual contract
+
+- Preserve the white/teal homepage, the existing approved tagline and a programme-first path. The stock hero image is illustrative, not a real Skylent student. Do not add fake outcomes or invent a founder biography.
+- Published courses, offers and degree pathways come from the API and authorised publishing controls. No static price or availability markup should override a withdrawn offering.
+- SkyLab public case checkers are illustrative, not executed code, saved grades or proof of skill. The SQL runner and signed-in course studios have their own access and capability checks.
+- SkyAI uses lesson context and server policy. Faculty review requests are separate; the internal response target is not a customer guarantee. The current queue uses process memory plus a best-effort local disk snapshot, not a confirmed multi-instance durable service. Verify persistence and real staffing before advertising any SLA.
+- Career Portfolio requires a separate entitlement. Kept evidence is not automatically shared, and target-role readiness is not implemented. Use actual employer listings and explicit sharing.
+- A faculty role is distinct from a course assignment. Administrators assign specific teaching scope through Course & Lecture Studio. No silent bulk grants from the role editor.
+- Real mentor cards, consented student stories, approved company names and images, actual faculty bios and founder information must come from approved content. Existing empty states and review examples are intentional; do not substitute invented people.
+
+### Release checklist (all items require evidence; a green CI is not a production sign-off)
+
+| Area | Acceptance evidence |
+| --- | --- |
+| Exact-head CI | Release gate and homepage presentation pass on the final combined commit; review errors and artifacts. |
+| Hostinger | Deployment succeeded for the approved SHA, previous working deployment retained, health/database/migration checks pass. |
+| Public experience | Review desktop and mobile hero, programmes, course detail, lab and career pages, loading/error/empty states and accessibility. |
+| Learner | Test an authorised learner account through sign-in, enrolment, resume, notes isolation, quiz/assignment, SQL and written project, and certificate eligibility. |
+| Payment | Verify current server offer and payment callback/idempotency with test credentials; no real charges during QA. |
+| SkyAI | Verify configured service, unavailable state, assessment guardrails, faculty queue receipt and recovery. |
+| Career | Verify entitled and locked accounts, actual evidence, explicit sharing, no-opportunity state, real employer permissions. |
+| Teaching and administration | Verify assigned-course scope, faculty authoring/grading/doubts, admin publishing and explicit role/course grants. |
+| Institutional and recruiter | Verify college/organisation isolation, reports, employer job ownership and learner-approved application sharing. |
+| Content and operations | Approved mentor and founder content, consented stories, verified partnership claims, pricing, policies, support staffing, backup/rollback and performance review. |
+| Public opening | Explicitly approve disabling the maintenance gate only after all applicable launch checks pass. |
+
+Read-only production probe (from a machine that can reach the deployed service):
+
+```bash
+npm run smoke:public -- --base https://skylent.live --expect-sha <approved-commit-sha>
+```
+
+If the probe reports BLOCKED, record the actual reason; never mark the release as production-ready. Use test accounts and the QA database for integration checks, not a production seed or reset. Public maintenance, payment configuration, secrets, production database and deployment are not changed by the website candidate.
