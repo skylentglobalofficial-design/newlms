@@ -4,7 +4,7 @@ import {
   LearnFlow,
   NorthwindWorkspace,
 } from "../components/product/ProductLanguage"
-import { stories } from "../data"
+import { useSiteContent } from "../hooks/useSiteContent"
 import { CAREER_OS_IA } from "../lib/product-architecture"
 import { liveProgrammeCatalogue } from "../lib/programme-catalogue"
 import { PROGRAMS_STUDY_DESK } from "../media"
@@ -25,7 +25,7 @@ const DOCUMENTING = [
   },
   {
     label: "Career preparation",
-    desc: "How TalentBridge was used — only when the learner agrees to share.",
+    desc: "How Career Portfolio was used — only when the learner agrees to share.",
   },
   {
     label: "Institution stories",
@@ -57,11 +57,11 @@ const WORK_STEPS = [
 ]
 
 export default function StoriesPage() {
-  const published = stories.length
+  const { content, loading, unavailable, reload } = useSiteContent()
+  const publishedStories = !loading && !unavailable ? content.testimonials.entries.filter(entry => entry.published && entry.consentConfirmed) : []
   const live = liveProgrammeCatalogue()
   const harbor = live.find((row) =>row.visual === "harbor-desk")
   const northwind = live.find((row) =>row.visual === "northwind")
-  const empty = published === 0
 
   return (
     <PublicEditorialShell>
@@ -77,10 +77,10 @@ export default function StoriesPage() {
               <span>behind learning.</span>
             </h1>
             <p className="pe-lead">
-              Every Skylent graduate story is anchored in verifiable proof of work — audited Retail Sales SQL queries, Operations Inbox product specifications, and cryptographic (-PGM) credentials rather than generic quotes.
+              Read published learner stories when available, and explore illustrative examples of the work a course can involve.
             </p>
             <p className="pe-note">
-              Explore how learners progress from their first module to a verified TalentBridge portfolio below.
+              Only approved stories with confirmed permission are displayed. Prepared project examples are not graduate outcomes.
             </p>
           </div>
           <figure className="pe-figure">
@@ -94,26 +94,34 @@ export default function StoriesPage() {
                 decoding="async"
               />
             </div>
-            <figcaption>Audited SQL queries, product specifications, and verified capstones</figcaption>
+            <figcaption>Illustrative study photograph</figcaption>
           </figure>
         </div>
       </section>
 
-            <section className="pe-royal-band" aria-labelledby="stories-dossiers-title">
+      <section className="pe-section" id="published-stories" aria-labelledby="published-stories-title">
+        <div className="cat-rail">
+          <p className="pe-kicker">Learner voices</p>
+          <h2 id="published-stories-title">Published learner stories</h2>
+          {loading ? <p role="status">Checking published stories…</p> : unavailable ? <div role="status"><p>Current published stories could not be confirmed.</p><button type="button" className="sk-btn sk-btn-secondary" onClick={() => void reload()}>Try again</button></div> : publishedStories.length === 0 ? <p>No approved learner stories have been published yet. Explore the illustrative project examples below.</p> : <div className="pe-royal-grid">{publishedStories.map(entry => <article className="pe-royal-card" key={entry.id}>{entry.image ? <img src={entry.image.src} alt={entry.image.alt} width="64" height="64" loading="lazy" decoding="async" style={{borderRadius:12,objectFit:"cover"}}/> : null}<blockquote style={{margin:0,lineHeight:1.6}}>{entry.quote}</blockquote><div><strong>{entry.name}</strong><p>{[entry.role,entry.course].filter(Boolean).join(" · ")}</p></div>{entry.sourceUrl ? <a href={entry.sourceUrl} target="_blank" rel="noreferrer">Read original story</a> : null}</article>)}</div>}
+        </div>
+      </section>
+
+      <section className="pe-royal-band" aria-labelledby="stories-dossiers-title">
         <div className="cat-rail">
           <p className="pe-royal-eyebrow">SKYLENT INSTITUTE OF APPLIED LEARNING · PUBLIC EVIDENCE REGISTRY PREVIEW</p>
           <h2 id="stories-dossiers-title" style={{ color: "#0F172A", fontSize: "clamp(26px, 3vw, 36px)", margin: "8px 0 10px", fontFamily: "var(--font-display)" }}>
-            How Skylent records demonstrated competence across Simulated Labs and Partner Fieldwork.
+            Examples of applied learning work.
           </h2>
           <p style={{ color: "#334155", maxWidth: 780, margin: "0 0 14px", fontSize: 15, lineHeight: 1.6 }}>
-            Skylent does not publish unverified salary claims or fabricated graduate testimonials. Below are three <strong>Illustrative Sample Benchmark Dossiers</strong>demonstrating how our event-based Execution Flight Recorder captures attempts, V1 → V2 faculty red-line revisions, oral defence, and supervised fieldwork.
+            These are <strong>illustrative case examples and a proposed fieldwork model</strong>. They are not issued credentials, verified assessments, partner commitments or learner outcomes.
           </p>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 999, background: "#F5F3FF", border: "1px solid rgba(196, 184, 255, 0.45)", color: "#5142B5", fontSize: 11.5, fontFamily: "var(--font-mono)", fontWeight: 700, marginBottom: 8 }}>
              DISCLOSURE: ILLUSTRATIVE BENCHMARK PREVIEWS · NOT PUBLISHED GRADUATE OUTCOME CLAIMS
           </div>
           <div className="pe-royal-grid">
             <article className="pe-royal-card">
-              <span className="pe-royal-badge">SAMPLE BENCHMARK · SKL-2026-DA-00142</span>
+              <span className="pe-royal-badge">ILLUSTRATIVE SQL CASE</span>
               <h3 style={{ margin: 0, fontSize: 18.5, color: "#0F172A" }}>Env A · Retail Sales Commerce Revenue Leakage Audit</h3>
               <p style={{ margin: 0, fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>
                 <strong>5-Dimension Rubric:</strong>Execution (30%) + Judgement (20%) + V1→V2 Revision (20%).<br />
@@ -124,7 +132,7 @@ export default function StoriesPage() {
               </Link>
             </article>
             <article className="pe-royal-card">
-              <span className="pe-royal-badge">SAMPLE BENCHMARK · SKL-2026-PM-00089</span>
+              <span className="pe-royal-badge">ILLUSTRATIVE PRODUCT CASE</span>
               <h3 style={{ margin: 0, fontSize: 18.5, color: "#0F172A" }}>Env A · Operations Inbox SaaS Incident Triage &amp; PRD</h3>
               <p style={{ margin: 0, fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>
                 <strong>5-Dimension Rubric:</strong>Oral Defence (15%) + Stakeholder Trade-Off Judgement (20%).<br />
@@ -135,10 +143,10 @@ export default function StoriesPage() {
               </Link>
             </article>
             <article className="pe-royal-card">
-              <span className="pe-royal-badge">FIELDWORK EXCHANGE · ENV B MODEL</span>
+              <span className="pe-royal-badge">FIELDWORK · PROPOSED MODEL</span>
               <h3 style={{ margin: 0, fontSize: 18.5, color: "#0F172A" }}>Env B · Skylent Work Assignment Exchange (MSME &amp; Startup Fieldwork)</h3>
               <p style={{ margin: 0, fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>
-                <strong>Supervised Real Work:</strong>Partner organisations submit scoped operational problems; eligible learners deliver faculty-supervised V1 → V2 solutions recorded with partner sign-off.
+                <strong>Proposed model:</strong> Participating organisations could submit scoped problems for supervised learner work. Availability depends on approved partnerships and programme terms.
               </p>
               <Link to="/universities" style={{ marginTop: "auto", color: "#34d399", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
                 Explore Institutional &amp; Fieldwork Model →
@@ -150,6 +158,7 @@ export default function StoriesPage() {
 
       <nav className="pe-inkbar" aria-label="Stories sections">
         <div className="cat-rail pe-inkbar-inner">
+          <a href="#published-stories">Learner stories</a>
           <a href="#work">Work</a>
           <a href="#status">Currently</a>
           <a href="#learning">Evidence</a>
@@ -168,7 +177,7 @@ export default function StoriesPage() {
           </h2>
           <p className="pe-lead">
             Skylent is documenting how learning becomes work you can show:
-            written lessons, practice, projects, and evidence in TalentBridge. A
+            written lessons, practice, projects, and evidence in Career Portfolio. A
             story here will be a reviewed account of that work — never a
             fabricated outcome.
           </p>
@@ -216,7 +225,7 @@ export default function StoriesPage() {
             The work first. The story later.
           </h2>
           <p className="pe-lead">
-            Every graduate record is backed by live programme work inside SkyLab: the SkyLab SQL Practice, Operations Inbox PRD Studio, and TalentBridge.
+            These prepared examples illustrate SQL practice and written product case work. They are not individual learner records.
           </p>
 
           {live.length >0 ? (
@@ -257,7 +266,7 @@ export default function StoriesPage() {
           )}
 
           <p className="pe-kicker is-spaced">
-            TalentBridge — how verified work becomes a job application
+            Career Portfolio — how verified work becomes a job application
           </p>
           <ul className="pe-plain">
             {CAREER_OS_IA.map((item) => (
@@ -268,7 +277,7 @@ export default function StoriesPage() {
           </ul>
           <p className="pe-actions">
             <Link className="pe-cta-ghost" to="/career-os">
-              Explore TalentBridge
+              Explore Career Portfolio
             </Link>
             <Link className="pe-cta-ghost" to="/institutions">
               For institutions
