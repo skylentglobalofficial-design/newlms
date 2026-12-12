@@ -85,7 +85,7 @@ export function createFacultyDoubtTicket(input: {
     courseSlug: input.courseSlug.trim(),
     lessonKey: input.lessonKey.trim(),
     lessonTitle: input.lessonTitle?.trim() || input.lessonKey.trim(),
-    question: input.question?.trim().slice(0, 1000) || "Learner requested 20-minute Faculty TA review on this lesson step.",
+    question: input.question?.trim().slice(0, 1000) || "Learner requested faculty review of this lesson.",
     status: "open",
     slaMinutes: FACULTY_DOUBT_SLA_MINUTES,
     createdAt: new Date().toISOString(),
@@ -120,7 +120,7 @@ export function resolveFacultyDoubtTicket(
     status: "resolved",
     resolvedAt: new Date().toISOString(),
     resolvedById,
-    resolutionNote: resolutionNote?.trim().slice(0, 1000) || "Verified by Faculty TA within 20-min SLA.",
+    resolutionNote: resolutionNote?.trim().slice(0, 1000) || "Reviewed by faculty.",
   }
   doubtStore.set(id, updated)
   saveSnapshotToDisk()
