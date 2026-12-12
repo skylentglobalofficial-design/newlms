@@ -261,6 +261,7 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (url.pathname === "/api/v1/health/app-config") return respond(fixture.appConfig)
     if (url.pathname === "/api/v1/auth/me") return respond({ error: "Synthetic anonymous visitor" }, 401)
     if (url.pathname === "/api/v1/payments/catalog-config") return respond({ data: { publicCoupons: [] } })
+    if (url.pathname === "/api/v1/payments/offer" && fixture.offerResponse && url.searchParams.get("targetKind") === "course" && url.searchParams.get("targetSlug") === fixture.offerResponse.slug) return respond(fixture.offerResponse.body, fixture.offerResponse.status)
     if (["/api/v1/auth/google/status", "/api/v1/reva/status"].includes(url.pathname)) return respond({ data: { available: false } })
     item.unexpectedApiRequests.push({ path: url.pathname, method: request.method() })
     return respond({ error: "No synthetic fixture exists for this API request" }, 404)
@@ -749,6 +750,32 @@ async function remainingPublicRoutes(viewport) {
       const wash = await page.locator(".checkout-brand-status").evaluate(el => getComputedStyle(el).getPropertyValue("--sk-public-wash").trim())
       assert.equal(wash,"#ffffff")
       await screenshot("checkout-empty")
+    })
+    await step("Course and checkout recover from an unavailable fee without payment writes", async () => {
+      const course=fixture.courses.data[0]
+      course.enrollable=true
+      const unavailable={slug:course.slug,status:503,body:{error:"Synthetic offer service unavailable"}}
+      const available={slug:course.slug,status:200,body:{data:{title:course.title,price:1499,tier:"certificate"}}}
+      fixture.offerResponse=unavailable
+      await page.goto(origin+"/course/"+course.slug,{waitUntil:"domcontentloaded"})
+      const detail=page.locator(".pld-hero")
+      const retry=detail.getByRole("button",{name:"Check fee again",exact:true})
+      await retry.waitFor({state:"visible"})
+      assert.equal(await detail.getByRole("link",{name:/Review enrolment/}).count(),0)
+      fixture.offerResponse=available
+      await retry.click()
+      const enrol=detail.getByRole("link",{name:/Review enrolment/})
+      await enrol.waitFor({state:"visible"})
+      assert.match(await detail.locator(".pld-price").textContent(),/1,499/)
+      fixture.offerResponse=unavailable
+      await enrol.click()
+      const checkout=page.locator(".checkout-brand-status")
+      await checkout.getByRole("heading",{name:"Checkout unavailable",exact:true}).waitFor({state:"visible"})
+      fixture.offerResponse=available
+      await checkout.getByRole("button",{name:"Check fee again",exact:true}).click()
+      await page.getByRole("button",{name:"Sign in to continue",exact:true}).waitFor({state:"visible"})
+      assert.equal(await checkout.count(),0)
+      await screenshot("checkout-recovered")
     })
     await step("Local checker is explicit and invalidates stale results", async () => {
       await page.goto(origin + "/labs", { waitUntil: "domcontentloaded" })
