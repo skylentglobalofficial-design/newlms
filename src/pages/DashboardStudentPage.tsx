@@ -14,7 +14,7 @@ import {
   fetchLmsEnrollments,
   type ApiEnrollmentSummary,
 } from '../lib/lms-api'
-import { myCourseRows, chooseLearnerResume, learnerCourseComplete } from '../lib/my-courses'
+import { myCourseRows, chooseLearnerResume, learnerCourseComplete, type MyCourseRow } from '../lib/my-courses'
 import CareerRiseCard from '../components/learner/CareerRiseCard'
 import { findProjectForCourse, listLearnerProjects, learnerProjectPath, projectStatusLabel, type ProjectSummary } from '../lib/projects-api'
 import { fetchMyCertificates, issueCertificate, issueProgrammeCertificate, type SkylentCertificate } from '../lib/skylent-api'
@@ -688,17 +688,18 @@ function StudentWorkspace() {
   const certificateRows = certificates.status === 'ready' ? certificates.data : []
   const projectRows = projects.status === 'ready' ? projects.data : []
 
-  // Immediate fallback to workspace.course while enrollments list is still fetching so My Courses never shows a grey skeleton!
-  const allMyCourses = (() => {
+  // Both sources expose the same display fields. Do not invent an enrolment ID or date.
+  // Use the server-authorized workspace only while the complete enrolment list is unconfirmed.
+  const allMyCourses: Omit<MyCourseRow, 'enrolmentId' | 'createdAt'>[] = (() => {
     const rows = myCourseRows(enrolmentRows)
-    if (rows.length > 0) return rows
-    if (course && workspace) {
+    if (enrollments.status === 'ready') return rows
+    if (course && workspace && canOpenEnrollment(workspace.enrollment.status)) {
       return [
         {
           key: `ws:${course.slug}`,
           slug: course.slug,
           title: course.title,
-          status: workspace.progress.allComplete ? ('completed' as const) : ('active' as const),
+          status: workspace.enrollment.status,
           progressPct: workspace.progress.progressPct,
           completedCount: workspace.progress.completedCount,
           totalLessons: workspace.progress.totalLessons,
