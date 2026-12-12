@@ -84,7 +84,7 @@ function feature(def: FeatureDef): ProductFeature {
  * - /projects and /career/projects (learner projects and the records added to Skylent Career Support): exist,
  *   not released as a finished evidence product.
  * - /certificates/issue, /mine, /verify/:code: exist, not yet checked in production.
- * - /career/jobs: exists, no openings published.
+ * - /career/jobs: exists; inventory is read from published job records, not inferred from the route.
  */
 export const CAREER_OS_FEATURES: readonly ProductFeature[] = [
   feature({
@@ -108,7 +108,7 @@ export const CAREER_OS_FEATURES: readonly ProductFeature[] = [
   feature({
     id: "gaps",
     label: "Gaps",
-    summary: "Skylent Career Support holds no required skills per role, so it cannot compare your skills with a role yet.",
+    summary: "A target-role skill catalogue and gap analysis are not available yet. Job-specific matching is separate.",
     route: null,
     capability: "skillGaps",
     publicSafe: true,
@@ -145,9 +145,9 @@ export const CAREER_OS_FEATURES: readonly ProductFeature[] = [
   feature({
     id: "evidence",
     label: "Evidence",
-    summary: "Your own work on a project, kept with the project behind it. Records you can share are not released yet.",
+    summary: "Your own work on a project, kept with the project behind it. Shareable portfolio records are not released yet.",
     route: null,
-    capability: "projectsAndEvidence",
+    capability: "portfolioSharing",
     publicSafe: true,
     pending: "Records not released",
     specimen: { empty: "Nothing yet" },
@@ -159,7 +159,7 @@ export const CAREER_OS_FEATURES: readonly ProductFeature[] = [
     route: "/verify",
     capability: "certificates",
     publicSafe: true,
-    pending: "Issued on course completion",
+    pending: "Production issuance and verification pending",
     specimen: { empty: "None issued" },
   }),
   feature({
@@ -175,11 +175,11 @@ export const CAREER_OS_FEATURES: readonly ProductFeature[] = [
   feature({
     id: "opportunities",
     label: "Opportunities",
-    summary: "Published roles you can save and apply to. None are published yet.",
+    summary: "Browse, save and apply to roles when employers publish them. Availability depends on current listings.",
     route: "/career-os/jobs",
     capability: "openings",
     publicSafe: true,
-    pending: "No openings published",
+    pending: "Availability depends on published roles",
     specimen: { empty: "No openings published" },
   }),
   feature({
@@ -264,7 +264,7 @@ export const SKYLENT_AI_FEATURES: readonly ProductFeature[] = [
   feature({
     id: "site-assistant",
     label: "Across the site",
-    summary: "Answers about the public site and the catalogue, and your own enrolments when you are signed in.",
+    summary: "Designed to answer questions about the public site, catalogue and your own enrolments. Production availability is not confirmed.",
     route: null,
     capability: "siteAi",
     publicSafe: true,
