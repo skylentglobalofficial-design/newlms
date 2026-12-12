@@ -13,57 +13,57 @@ const AREA_PREVIEW_ITEMS: Record<
   }
 > = {
   profile: {
-    kicker: "Career Profile Preview",
-    headline: "Your target role, verified skills, and cryptographic credentials in one place.",
+    kicker: "Career profile",
+    headline: "Describe the work you want to do and the experience you already have.",
     bullets: [
-      "Target Role & Readiness: Set your primary role focus (e.g., Data Analyst, Associate PM, Full-Stack Engineer).",
-      "Verified Skills Matrix: Skills backed by graded SQL queries, Python pipelines, or PRD capstones.",
-      "Public Credential Links: Direct verification links (/verify) that recruiters can audit in one click.",
+      "Record your target role and self-entered skills.",
+      "Add education, experience and a resume to your profile.",
+      "Target-role skill-gap analysis is in development; a profile is not a readiness score.",
     ],
   },
   projects: {
-    kicker: "Projects & Evidence Preview",
-    headline: "Every capstone and applied brief you complete in SkyLab, organised as proof of work.",
+    kicker: "Projects & evidence",
+    headline: "Keep work from your own learning projects as career evidence.",
     bullets: [
-      "Retail Sales SQL Audit: 166-row revenue and promotional margin analysis with executive memo.",
-      "Operations Inbox PRD Studio: 6-week engineering scope, user interview synthesis, and acceptance criteria.",
-      "Code & Architecture Dossiers: Python ETL validation suites and Grounded RAG evaluation benchmarks.",
+      "Explore the SQL sales analysis and written product case as examples of learning work.",
+      "Keep eligible project records from your own course workspaces.",
+      "A kept project is not automatically publicly shared or independently verified.",
     ],
   },
   jobs: {
-    kicker: "Skill-Matched Opportunities Preview",
-    headline: "Partner roles matched directly against the skills you have proved in your coursework.",
+    kicker: "Published opportunities",
+    headline: "Explore roles when employers publish them.",
     bullets: [
-      "Transparent Skill-Match Breakdown: See which required skills your completed modules already cover.",
-      "Direct Dossier Attachment: Attach your verified Skylent capstone record alongside your application.",
-      "Zero Fake Listings: Only verified employer partner roles are listed.",
+      "Browse real listings and their published requirements.",
+      "Save roles and submit applications through the employer workflow where available.",
+      "Any job-specific match is separate from general career readiness. Listings and placement are not guaranteed.",
     ],
   },
   applications: {
-    kicker: "Application Pipeline Preview",
-    headline: "Track every role application, attached capstone evidence, and interview stage.",
+    kicker: "Application tracking",
+    headline: "Track your own submitted applications and their recorded status.",
     bullets: [
-      "Stage-by-Stage Tracker: Applied → Screening → Technical Case → Final Decision.",
-      "Evidence Mapping: Record exactly which Skylent project or certificate was shared with each employer.",
-      "Follow-Up Timeline: Keep structured notes and next actions for every opportunity.",
+      "Review the applications associated with your account.",
+      "Share only the information you explicitly choose to share.",
+      "Actual employer decisions and follow-ups depend on the employer.",
     ],
   },
   interviews: {
-    kicker: "Interview & Cold Call Prep Preview",
-    headline: "Rehearse technical SQL, product trade-off, and architecture defenses before your interview.",
+    kicker: "Interview preparation",
+    headline: "Explore the question bank and manage recorded interview rounds.",
     bullets: [
-      "Boardroom Cold Call Drills: Practice defending your capstone trade-offs under time constraints.",
-      "Role-Specific Question Banks: Curated analytical, product, and engineering prompts.",
-      "Structured Self-Review: Compare your written responses against senior practitioner rubrics.",
+      "Practise explaining the work you have done.",
+      "Review available interview questions and scheduled rounds.",
+      "Practice is not a promise of an interview or a job.",
     ],
   },
   support: {
-    kicker: "Career Workflow Support Preview",
-    headline: "Get structured feedback on your capstone portfolio, resume alignment, and interview prep.",
+    kicker: "Career workflow support",
+    headline: "Request help with the career workflow.",
     bullets: [
-      "Portfolio & Dossier Review: Ensure your capstone findings read clearly to hiring managers.",
-      "Role Alignment Guidance: Map your existing background + Skylent projects to target roles.",
-      "Actionable Task Checklists: Clear milestones before you submit applications.",
+      "Submit a support request about your career profile or learning evidence.",
+      "Review the status of your existing requests.",
+      "Support availability and response timing depend on the service.",
     ],
   },
 }
@@ -107,6 +107,7 @@ export default function CareerOSPublicAreaPage() {
             <p className="cos-eyebrow">CAREER PORTFOLIO · WORKSPACE PREVIEW</p>
             <h1 id="cos-area-title">{area.label}</h1>
             <p className="cos-public-lead">{preview.headline}</p>
+            <p className="cos-public-lead">This is a public preview. The signed-in Career Portfolio requires a separate entitlement; sign-in alone does not unlock it.</p>
 
             <div
               style={{
@@ -133,7 +134,7 @@ export default function CareerOSPublicAreaPage() {
                 Sign in to open {area.label} →
               </Link>
               <Link className="sk-btn sk-btn-secondary" to="/verify">
-                Inspect Sample Graduate Dossiers (/verify)
+                Verify an issued certificate
               </Link>
               <Link className="sk-btn sk-btn-secondary" to="/career-os">
                 Career Portfolio Overview
