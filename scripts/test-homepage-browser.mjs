@@ -870,6 +870,8 @@ async function runTealHomepage(viewport) {
       assert.match(await page.locator("#hero .slh-secondary-link").getAttribute("href"),/#journey$/)
       const centered=await page.locator("#hero h1").evaluate(el=>{const rect=el.getBoundingClientRect();return Math.abs(rect.left+rect.width/2-document.documentElement.clientWidth/2)<2})
       assert(centered,"Headline must remain centred at every viewport")
+      const headlineSize=await page.locator("#hero h1").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))
+      assert(headlineSize<=(viewport.width<=680?52:74)+0.1,"Headline stays within the compact typography scale")
       await screenshot("hero")
     })
     await step("Published catalogue facts and subject filtering",async()=>{
@@ -880,7 +882,52 @@ async function runTealHomepage(viewport) {
       assert.equal(await page.locator("#programmes .slh-offer").count(),1)
       await filters.getByRole("button",{name:"All programmes",exact:true}).click()
       assert.equal(await page.locator("#programmes .slh-offer").count(),fixture.courses.data.length)
+      const rail=page.locator("#slh-programmes-track")
+      const previous=page.getByRole("button",{name:"Previous programmes",exact:true})
+      const next=page.getByRole("button",{name:"Next programmes",exact:true})
+      await page.waitForFunction(()=>{const r=document.getElementById("slh-programmes-track");return !!r&&r.scrollWidth>r.clientWidth+2})
+      await next.scrollIntoViewIfNeeded()
+      await page.waitForFunction(()=>!document.querySelector('button[aria-label="Next programmes"]')?.disabled)
+      assert(await previous.isDisabled(),"Previous is disabled at the first card")
+      await next.click()
+      await page.waitForFunction(()=>document.getElementById("slh-programmes-track")?.scrollLeft>2)
+      await page.waitForFunction(()=>document.querySelector('button[aria-label="Previous programmes"]')?.disabled===false)
+      await rail.focus()
+      await page.keyboard.press("ArrowLeft")
+      await page.waitForFunction(()=>document.getElementById("slh-programmes-track")?.scrollLeft<=2)
+      await page.waitForFunction(()=>document.querySelector('button[aria-label="Previous programmes"]')?.disabled===true)
+      assert.equal(await rail.evaluate(el=>getComputedStyle(el).scrollSnapType),"x mandatory")
       await screenshot("programmes")
+    })
+    await step("Degree pathways are honest and published degrees use the same rail",async()=>{
+      const empty=page.locator("#degrees .slh-degree-empty")
+      await empty.waitFor({state:"visible"})
+      assert.equal(await empty.locator(".slh-offer").count(),2)
+      assert.match(await empty.textContent(),/No individual degree listing is confirmed/)
+      assert.equal(await empty.getByText("In development",{exact:true}).count(),2)
+      if(viewport.width===1366||viewport.width===390){
+        const rows=Array.from({length:4},(_,i)=>({
+          slug:"browser-example-degree-"+i,title:"Example degree "+(i+1),discipline:"Business",
+          level:i%2===0?"UNDERGRADUATE":"POSTGRADUATE",deliveryMode:"ONLINE",status:"PUBLISHED",sample:false,
+          description:"Synthetic degree for browser verification.",duration:"Example duration",
+          institution:{name:"Example institution",verified:false},curriculum:{schemaVersion:1,stages:[],content:{}}
+        }))
+        fixture.degrees.data=[...rows,{...rows[0],slug:"browser-example-sample",title:"Hidden sample degree",sample:true},{...rows[0],slug:"browser-example-draft",title:"Hidden draft degree",status:"DRAFT"}]
+        await page.reload({waitUntil:"domcontentloaded"})
+        const rail=page.locator("#slh-degrees-track")
+        await rail.waitFor({state:"visible"})
+        assert.equal(await rail.locator(".slh-offer").count(),4)
+        assert.equal(await page.getByText("Hidden sample degree",{exact:true}).count(),0)
+        assert.equal(await page.getByText("Hidden draft degree",{exact:true}).count(),0)
+        const next=page.getByRole("button",{name:"Next degree listings",exact:true})
+        await page.waitForFunction(()=>document.querySelector('button[aria-label="Next degree listings"]')?.disabled===false)
+        await next.click()
+        await page.waitForFunction(()=>document.getElementById("slh-degrees-track")?.scrollLeft>2)
+        await screenshot("degree-rail")
+        fixture.degrees.data=[]
+        await page.reload({waitUntil:"domcontentloaded"})
+        await empty.waitFor({state:"visible"})
+      }
     })
     await step("Learning sample and SkyAI controls",async()=>{
       await page.locator(".slh-demo-tabs").getByRole("button",{name:/Build/}).click()
