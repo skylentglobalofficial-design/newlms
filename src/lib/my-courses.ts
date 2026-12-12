@@ -58,3 +58,24 @@ export function myCourseRows(enrollments: readonly ApiEnrollmentSummary[]): MyCo
   }
   return rows
 }
+
+
+type ResumeCourse = Pick<MyCourseRow, "slug" | "status" | "progressPct" | "completedCount" | "totalLessons">
+
+export function learnerCourseComplete(row: ResumeCourse): boolean {
+  return row.status === "completed" || (row.totalLessons !== null && row.totalLessons > 0 &&
+    row.completedCount !== null && row.completedCount >= row.totalLessons)
+}
+
+/** A device preference can choose among accessible courses, never grant access.
+ * Prefer unfinished learning over review; use the server workspace before other courses.
+ * Unknown or rounded progress is not evidence of completion.
+ */
+export function chooseLearnerResume<T extends ResumeCourse>(rows: readonly T[], currentSlug?: string | null, lastSlug?: string | null): T | undefined {
+  const accessible = rows.filter(row => Boolean(row.slug) && (row.status === "active" || row.status === "completed"))
+  const unfinished = accessible.filter(row => !learnerCourseComplete(row))
+  const candidates = unfinished.length ? unfinished : accessible
+  return candidates.find(row => row.slug === lastSlug)
+    ?? candidates.find(row => row.slug === currentSlug)
+    ?? [...candidates].sort((a, b) => (b.completedCount ?? -1) - (a.completedCount ?? -1))[0]
+}
