@@ -23,6 +23,7 @@ export default function CareerEvidenceCard({ project }: { project: CareerEvidenc
         <p className="cos-artifact-meta">
           {project.evidenceCount} evidence item{project.evidenceCount === 1 ? "" : "s"}
         </p>
+        <p className="cos-artifact-meta">{project.eligible ? "Meets evidence eligibility" : "Evidence not yet eligible"}</p>
         {project.incompleteMessage ? (
           <p className="cos-artifact-meta" style={{ color: C.danger }}>
             {project.incompleteMessage}
