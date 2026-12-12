@@ -818,6 +818,21 @@ async function remainingPublicRoutes(viewport) {
       await page.getByText(/Listings and placement are not guaranteed/).waitFor({ state: "visible" })
       await screenshot("career-preview")
     })
+    await step("Stories use the same consent-gated published CMS content", async () => {
+      const entries = fixture.site.data.content.testimonials.entries
+      const approved = entries.filter(entry => entry.published && entry.consentConfirmed)
+      await page.goto(origin + "/stories", { waitUntil: "domcontentloaded" })
+      const stories = page.locator("#published-stories")
+      await stories.waitFor({ state: "visible" })
+      await page.waitForFunction(count => document.querySelectorAll("#published-stories article").length === count && !document.querySelector("#published-stories")?.textContent?.includes("Checking published stories"), approved.length)
+      for (const entry of approved) assert((await stories.textContent()).includes(entry.name))
+      fixture.site.data.content.testimonials.entries = []
+      await page.reload({ waitUntil: "domcontentloaded" })
+      await stories.getByText(/No approved learner stories have been published yet/).waitFor({ state: "visible" })
+      assert.equal(await stories.locator("article").count(), 0)
+      fixture.site.data.content.testimonials.entries = entries
+      await screenshot("stories-empty")
+    })
   })
 }
 
