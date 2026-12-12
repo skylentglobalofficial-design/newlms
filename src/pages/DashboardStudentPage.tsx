@@ -14,7 +14,7 @@ import {
   fetchLmsEnrollments,
   type ApiEnrollmentSummary,
 } from '../lib/lms-api'
-import { myCourseRows } from '../lib/my-courses'
+import { myCourseRows, chooseLearnerResume, learnerCourseComplete } from '../lib/my-courses'
 import CareerRiseCard from '../components/learner/CareerRiseCard'
 import { findProjectForCourse, listLearnerProjects, learnerProjectPath, projectStatusLabel, type ProjectSummary } from '../lib/projects-api'
 import { fetchMyCertificates, issueCertificate, issueProgrammeCertificate, type SkylentCertificate } from '../lib/skylent-api'
@@ -491,7 +491,7 @@ function StudentWorkspace() {
   const publishedCourses = useCatalogCourses()
   const navigate = useNavigate()
   const { pathname, hash, search } = useLocation()
-  const activeNav = learnerNavId(pathname, hash)
+  const activeNav = learnerNavId(pathname, hash || (new URLSearchParams(search).get('tab') === 'explore' ? '#explore-programmes' : ''))
   const studentTab: StudentTabId = ({
     'my-courses': 'courses', 'projects': 'projects', 'explore-programmes': 'explore',
     'skyai': 'skyai', 'certificates': 'certificates', 'wallet': 'wallet', 'settings': 'profile',
@@ -717,8 +717,8 @@ function StudentWorkspace() {
   }
 
   const filteredMyCourses = allMyCourses.filter((row) => {
-    if (courseFilter === 'completed') return row.status === 'completed' || (row.progressPct ?? 0) >= 100
-    if (courseFilter === 'in_progress') return row.status !== 'completed' && (row.progressPct ?? 0) < 100
+    if (courseFilter === 'completed') return canOpenEnrollment(row.status) && learnerCourseComplete(row)
+    if (courseFilter === 'in_progress') return canOpenEnrollment(row.status) && !learnerCourseComplete(row)
     return true
   })
 
@@ -829,9 +829,9 @@ function StudentWorkspace() {
                       to={openHref}
                       style={{ textDecoration: 'none', padding: '9px 16px', borderRadius: 10, fontSize: 13, fontWeight: 700 }}
                     >
-                      {item.status === 'completed' || pct === 100 ? 'Review course' : completed !== null && completed > 0 ? 'Resume learning' : 'Open course'} <ArrowRight />
+                      {learnerCourseComplete(item) ? 'Review course' : completed !== null && completed > 0 ? 'Resume learning' : 'Open course'} <ArrowRight />
                     </Link>
-                  ) : null}
+                  ) : <span className="sh-note">Access not available</span>}
                 </div>
               </article>
             )
@@ -990,6 +990,52 @@ function StudentWorkspace() {
     </section>
   )
 
+  let lastSlug = ''
+  try { lastSlug = localStorage.getItem(`skylent:last-course:${user.id}`) || '' } catch {}
+  const resumeRow = chooseLearnerResume(allMyCourses, course?.slug, lastSlug)
+  const nextLearningPanel = resumeRow?.slug ? (() => {
+    const current = course?.slug === resumeRow.slug ? workspace : null
+    const done = current ? current.progress.allComplete : learnerCourseComplete(resumeRow)
+    const completed = current?.progress.completedCount ?? resumeRow.completedCount
+    const total = current?.progress.totalLessons ?? resumeRow.totalLessons
+    const percent = current?.progress.progressPct ?? resumeRow.progressPct
+    const lessonId = current?.resume.lessonId
+    const lessonTitle = current?.resume.lessonTitle
+    const href = `/learn/${encodeURIComponent(resumeRow.slug!)}${!done && lessonId ? '/' + encodeURIComponent(lessonId) : ''}`
+    const label = done ? 'Review your course' : completed === 0 ? 'Start learning' : 'Continue learning'
+    return (
+      <section id="student-learning" aria-labelledby="sh-continue" className="student-resume-card student-next-learning">
+        <div className="student-next-learning__eyebrow">{done ? 'Your completed work' : 'Your next step'}</div>
+        <div className="student-next-learning__main">
+          <CatalogueCover row={coverFor(resumeRow.slug,resumeRow.title)} className="student-resume-cover" />
+          <div className="student-next-learning__copy">
+            <span className="student-next-learning__course">{resumeRow.title}{!done && current?.resume.moduleTitle ? ` · ${current.resume.moduleTitle}` : ''}</span>
+            <h2 id="sh-continue">{done ? 'Revisit what you learned.' : lessonTitle || 'Pick up your course.'}</h2>
+            <p>{completed !== null && total !== null ? `${completed} of ${total} lessons completed` : 'Open the course to check your current progress.'}</p>
+          </div>
+        </div>
+        <div className="student-next-learning__actions">
+          {percent !== null ? <ProgressRing percent={percent} size={62} stroke={5} /> : null}
+          <Link className="os-btn os-btn-primary" to={href}>{label} <ArrowRight /></Link>
+        </div>
+        <div className="student-next-learning__links" aria-label="Other learning actions">
+          <Link className="os-link" to="/dashboard/student#sh-my-learning">All my courses <ArrowRight /></Link>
+          <Link className="os-link" to="/dashboard/student#student-projects">Practice &amp; projects <ArrowRight /></Link>
+          {done ? <Link className="os-link" to="/dashboard/student#student-evidence">Check certificate eligibility <ArrowRight /></Link> : null}
+        </div>
+      </section>
+    )
+  })() : (
+    <section className="student-welcome-empty" aria-labelledby="student-next-title">
+      <div><p className="student-page-eyebrow">Your next step</p>
+        {enrollments.status === 'loading' ? <><h2 id="student-next-title">Checking your learning</h2><p role="status">Loading your courses and access.</p></>
+          : enrollments.status === 'error' ? <><h2 id="student-next-title">Your courses could not be checked</h2><p>Try again to confirm your current learning access.</p><button type="button" className="os-btn os-btn-primary" onClick={retryLists}>Try again</button></>
+          : allMyCourses.length > 0 ? <><h2 id="student-next-title">Check your course access</h2><p>No course is confirmed as available to open right now.</p><Link className="os-btn os-btn-primary" to="/dashboard/student#sh-my-learning">View my courses <ArrowRight /></Link></>
+          : <><h2 id="student-next-title">Your learning journey starts here.</h2><p>Choose a course to begin. Your progress will appear in My Courses.</p><Link className="os-btn os-btn-primary" to="/dashboard/student#explore-programmes">Explore courses <ArrowRight /></Link></>}
+      </div>
+    </section>
+  )
+
   if (!course || !workspace) {
     return (
       <AuthDashboardShell {...shell}>
@@ -1010,7 +1056,7 @@ function StudentWorkspace() {
           ) : studentTab === 'explore' ? (
             exploreProgrammesSection
           ) : (
-            <><section className="student-welcome-empty"><div><p className="student-page-eyebrow">Your next step</p><h2>Your learning journey starts here.</h2><p>Choose a course to begin. Enrolled courses and their progress will appear in My Courses.</p><Link className="os-btn os-btn-primary" to="/dashboard/student#explore-programmes">Explore courses <ArrowRight /></Link></div><img className="student-welcome-photo" src="/images/skylent-learner-stock.jpg" alt="" draggable={false} loading="lazy" /></section><div className="student-overview-grid">{myLearning}{upcomingEventsWidget}</div></>
+            <>{nextLearningPanel}<div className="student-overview-grid">{myLearning}{upcomingEventsWidget}</div></>
           )}
         </div>
       </AuthDashboardShell>
@@ -1019,9 +1065,7 @@ function StudentWorkspace() {
 
   const allLessons = course.modules.flatMap((module) => module.lessons)
   const resume = workspace.resume
-  const resumeLesson = allLessons.find((lesson) => lesson.id === resume.lessonId) ?? null
-  const resumeNumber = resumeLesson ? allLessons.findIndex((lesson) => lesson.id === resumeLesson.id) + 1 : 0
-  const { completedCount, totalLessons, progressPct, allComplete } = workspace.progress
+  const { completedCount, totalLessons, progressPct } = workspace.progress
   const resumeHref = resume.lessonId ? `/learn/${course.slug}/${resume.lessonId}` : `/learn/${course.slug}`
   const profile = courseProductProfile(course.slug)
   const completedModulesCount = course.modules.filter((m) =>
@@ -1127,83 +1171,16 @@ function StudentWorkspace() {
     <AuthDashboardShell {...shell}>
       <div className="sh student-workspace" data-student-view={studentTab}>
         {pageHeading}
-        {studentTab === 'overview' ? (
-          <section className="student-welcome-empty student-welcome-active"><div><p className="student-page-eyebrow">Keep learning</p><h2>Make your next step count.</h2><p>Your enrolled lessons and projects are ready when you are.</p><Link className="os-btn os-btn-primary" to={resumeHref}>Continue learning <ArrowRight /></Link></div><img className="student-welcome-photo" src="/images/skylent-learner-stock.jpg" alt="" draggable={false} loading="lazy" /></section>
-        ) : null}
+        {studentTab === 'overview' ? nextLearningPanel : null}
         {studentTab === 'overview' ? (
           <div className="student-metrics" aria-label="Your current learning">
-            <div><span>Course progress</span><strong>{progressPct}%</strong><small>{course.title}</small></div>
+            <div><span>Current course progress</span><strong>{progressPct}%</strong><small>{course.title}</small></div>
             <div><span>My courses</span><strong>{allMyCourses.length}</strong><small><Link to="/dashboard/student#sh-my-learning">View courses</Link></small></div>
-            <div><span>Lessons completed</span><strong>{completedCount}<em> / {totalLessons}</em></strong><small>Current course</small></div>
+            <div><span>Lessons completed</span><strong>{completedCount}<em> / {totalLessons}</em></strong><small>{course.title}</small></div>
             <div><span>Learning streak</span><strong>{streak.currentStreakDays}<em> days</em></strong><small>Recorded activity</small></div>
           </div>
         ) : null}
         {studentTab === 'skyai' && <><section className="sh-card" aria-label="SkyAI availability"><header className="sh-card-head"><h2>Ask about your current lesson</h2></header><p className="sh-body">{aiStatus === 'checking' ? 'Checking service status…' : aiStatus === 'available' ? 'Open your lesson to ask SkyAI with the correct course context.' : aiStatus === 'unavailable' ? 'Live AI is currently unavailable. Prepared examples below still work.' : 'Could not check live AI status. Open your lesson to retry.'}</p><Link className="os-btn os-btn-primary" to={resumeHref}>Open current lesson</Link></section><SkyAIExperience embedded resumeHref={resumeHref} progress={progressPct} /></>}
-        {/* Resume Learning Card */}
-        {(() => {
-          let lastSlug = ''
-          try { lastSlug = localStorage.getItem(`skylent:last-course:${user.id}`) || '' } catch {}
-          const rows = (allMyCourses || []) as Array<Record<string, any>>
-          const byLast = lastSlug ? rows.find((r) => (r.slug || r.courseSlug) === lastSlug) : undefined
-          const byProgress = [...rows].sort((a, b) => (Number(b.completedCount ?? b.completed ?? 0) - Number(a.completedCount ?? a.completed ?? 0)))[0]
-          const preferredResumeRow = byLast || byProgress
-          const prefSlug = preferredResumeRow ? String(preferredResumeRow.slug || preferredResumeRow.courseSlug || '') : ''
-          const usePref = Boolean(preferredResumeRow && prefSlug && prefSlug !== course.slug)
-          const rSlug = usePref ? prefSlug : course.slug
-          const rTitle = usePref ? String(preferredResumeRow!.title || course.title) : course.title
-          const rCompleted = usePref ? Number(preferredResumeRow!.completedCount ?? preferredResumeRow!.completed ?? 0) : completedCount
-          const rTotal = usePref ? Number(preferredResumeRow!.totalLessons ?? preferredResumeRow!.total ?? 0) : totalLessons
-          const rPct = usePref ? (rTotal > 0 ? Math.round((rCompleted / rTotal) * 100) : null) : progressPct
-          const rDone = rTotal > 0 && rCompleted >= rTotal
-          const rHref = usePref ? `/learn/${rSlug}` : (allComplete ? `/learn/${course.slug}` : resumeHref)
-          return studentTab === 'overview' ? (
-          <section
-            id="student-learning"
-            aria-labelledby="sh-continue"
-            className="student-resume-card"
-            style={{
-              background: 'linear-gradient(135deg, var(--sk-public-tint,#f5f3ff) 0%, #ffffff 60%)',
-              border: '1px solid var(--sk-public-strong-line,#ddd6fe)',
-              borderTop: '3px solid var(--sk-public-brand,#5142b5)',
-              borderRadius: 16,
-              padding: '20px 22px',
-              marginBottom: 20,
-              boxShadow: '0 10px 28px -16px rgba(15, 23, 42, 0.08)',
-            }}
-          >
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--sk-public-muted,#64748b)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>
-              Resume Learning
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0, flex: '1 1 320px' }}>
-                <CatalogueCover row={coverFor(rSlug,rTitle)} className="student-resume-cover" />
-                <div>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--sk-public-brand,#5142b5)', display: 'block', marginBottom: 2 }}>
-                    {usePref ? `${rTitle} · In Progress` : `${course.title} · Module ${resume.moduleIndex} of ${resume.moduleTotal}`}
-                  </span>
-                  <h2 id="sh-continue" style={{ margin: '0 0 6px', fontSize: 19, color: 'var(--sk-public-ink,#0f172a)', fontFamily: 'var(--font-display)' }}>
-                    {rDone ? `Completed: ${rTitle}` : usePref ? `Continue ${rTitle}` : `${resumeNumber ? `Lecture ${resumeNumber}: ` : ''}${resume.lessonTitle || course.title}`}
-                  </h2>
-                  <span style={{ fontSize: 13, color: 'var(--sk-public-muted,#64748b)' }}>
-                    {usePref ? (rPct === null ? 'Progress not available yet' : `${rCompleted}/${rTotal} Lessons Completed (${rPct}%)`) : `${completedModulesCount}/${totalModulesCount} Modules Completed · ${completedCount}/${totalLessons} Lessons (${progressPct}%)`}
-                  </span>
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                {rPct !== null ? <ProgressRing percent={rPct} size={54} stroke={5} /> : null}
-                <Link
-                  className="os-btn os-btn-primary"
-                  to={rHref}
-                  style={{ padding: '12px 20px', borderRadius: 10, background: 'var(--sk-public-brand,#5142b5)', color: '#ffffff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}
-                >
-                  {rDone ? 'Review Course' : 'Continue Learning'} <ArrowRight />
-                </Link>
-              </div>
-            </div>
-          </section>
-        ) : null
-        })()}
-
         {studentTab === 'overview' ? (
           <div className="student-overview-grid">
             <div>{myLearning}</div>
