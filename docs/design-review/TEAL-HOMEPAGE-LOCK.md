@@ -13,3 +13,12 @@ Set purposeFilmId in HomeDirectionPreview.tsx to the approved 11-character YouTu
 
 ## Truth and QA
 Catalogue and degree hooks remain authoritative; no fabricated listings or fees. CMS lab/AI examples remain authored examples and explicitly labelled. Mentor/partner/story records require published content and consent where applicable; photo placeholders are illustrative, not identified learners. Reuse existing repository photography; individual rights audit remains required. This code pass is not a pixel-identical export of the old private site. Run full CI and browser visual review with connected data before integration/merge. No database or dependency changes.
+
+
+## Founder refinement — 12 December 2026
+
+Preserve the explicitly re-approved centred text-only hero and second-scroll film. Compact the headline (desktop maximum 74px), supporting copy and vertical spacing; use the same white/teal palette, headline and CTAs. No image, video or decorative panels in the hero. The approved video source must still be configured separately; never substitute an unrelated video.
+
+After the film, present programmes and degree pathways in independent native horizontal card rails. Coding Ninjas informs category and programme metadata; Scaler informs academic distinctions; Netflix informs row navigation; Brilliant informs restrained visual hierarchy and interaction. Provide previous/next buttons, native touch/trackpad scrolling, keyboard navigation, a visible next-card edge when content overflows, and reduced-motion support. No autoplay carousel or cloned cards. The existing subject filters and published-catalogue hooks remain authoritative; browse links lead to the full catalogue. For an empty degree catalogue show only clearly labelled undergraduate/postgraduate discovery paths in development, never fictional degrees or awarding institutions.
+
+Competitor references: https://www.codingninjas.com/ ; https://www.scaler.com/ ; https://www.scaler.com/school-of-technology/certification ; https://brilliant.org/ ; https://help.netflix.com/en/node/47765 . These are directional references, not a pixel-for-pixel copy or a measured animation benchmark.
