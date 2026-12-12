@@ -45,6 +45,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
     .map(node => ({ ...node, module: module.title })))
   const lessons = nodes.filter(node => node.nodeType.toUpperCase() !== "TOPIC").length
   const ready = confirmed && canEnrol && offer.status === "open"
+  const canRetryOffer = confirmed && canEnrol && offer.status === "unavailable"
   const status = !confirmed ? "Availability could not be confirmed. Please try again."
     : !canEnrol ? availability
     : offer.status === "loading" ? "Checking the current enrolment offer…"
@@ -63,7 +64,9 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
     { question: "Can I enrol now?", answer: status },
   ]
 
-  const primaryAction = ready ? enrolTo ? (
+  const primaryAction = canRetryOffer ? (
+    <button className="pld-button pld-button--primary" type="button" onClick={offer.retry} data-clear-launcher>Check fee again</button>
+  ) : ready ? enrolTo ? (
     <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></Link>
   ) : (
     <button className="pld-button pld-button--primary" type="button" onClick={onEnrol} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></button>
@@ -82,7 +85,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
             {record.description ? <p className="pld-lead">{record.description}</p> : null}
             <div className="pld-actions">
               {primaryAction}
-              <a className="pld-button pld-button--secondary" href={`#${id(ready ? "curriculum" : "enrolment")}`} data-clear-launcher>{ready ? "View curriculum" : "Check availability"}</a>
+              <a className="pld-button pld-button--secondary" href={`#${id(ready || canRetryOffer ? "curriculum" : "enrolment")}`} data-clear-launcher>{ready || canRetryOffer ? "View curriculum" : "Check availability"}</a>
             </div>
             <p className="pld-availability" role="status"><span className={ready ? "pld-dot pld-dot--open" : "pld-dot"} aria-hidden="true" />{status}</p>
           </div>
