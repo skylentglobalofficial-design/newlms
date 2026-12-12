@@ -64,7 +64,7 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/career-os/applications", "Applications"],
   ["/career-os/interviews", "Interviews"],
   ["/career-os/support", "Support"],
-  ["/career-os", "TalentBridge"],
+  ["/career-os", "Career Portfolio"],
   ["/education/school", "School"],
   ["/education/postgraduate", "Postgraduate"],
   ["/education/exams", "Exams"],
