@@ -51,10 +51,10 @@ jobs:
           npm ci
           npx prisma generate
           npx vite build
-          # Install all Capacitor packages together so npm does not prune unsaved packages.
-          npm install --no-save @capacitor/core @capacitor/android @capacitor/cli
-          # Record the resolved versions for the follow-up lockfile migration.
-          node -e "const packages = ['@capacitor/core', '@capacitor/android', '@capacitor/cli']; const versions = packages.map(p => require(p + '/package.json').version); packages.forEach((p, i) => console.log(p, versions[i])); if (new Set(versions.map(v => v.split('.')[0])).size !== 1) throw new Error('Capacitor major versions must match')"
+          # Pin one published Capacitor release across all three packages. Install together
+          # to avoid npm pruning unsaved dependencies. Full lockfile migration is a follow-up.
+          npm install --no-save @capacitor/core@8.6.3 @capacitor/android@8.6.3 @capacitor/cli@8.6.3
+          node -e "const expected = '8.6.3'; for (const p of ['@capacitor/core', '@capacitor/android', '@capacitor/cli']) { const actual = require(p + '/package.json').version; console.log(p, actual); if (actual !== expected) throw new Error(p + ' must be ' + expected) }"
 
       - name: Sync Capacitor Native Android Project
         run: |
