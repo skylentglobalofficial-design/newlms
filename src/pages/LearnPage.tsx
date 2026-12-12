@@ -149,8 +149,10 @@ function LearnerCourse() {
   const [assignmentRecord, setAssignmentRecord] = useState<(AssignmentRecord & { lessonId: string }) | null>(null)
   const [dynamicPractice, setDynamicPractice] = useState<LearnerPracticeWorkspace | null>(null)
   const [playerTab, setPlayerTab] = useState<'lesson' | 'notes' | 'attachments'>('lesson')
-  const [personalNote, setPersonalNote] = useState('')
-  const [noteSavedToast, setNoteSavedToast] = useState(false)
+  const noteKey = slug && selectedLessonId
+    ? accountDraftKey(user?.id, `lesson-note:${encodeURIComponent(slug)}:${encodeURIComponent(selectedLessonId)}`)
+    : ''
+  const [personalNote, setPersonalNote] = useState<{ key: string; value: string; status: 'idle' | 'saved' | 'unavailable' }>({ key: '', value: '', status: 'idle' })
 
   const menuBtnRef = useRef<HTMLButtonElement>(null)
   const stageRef = useRef<HTMLElement>(null)
@@ -165,27 +167,28 @@ function LearnerCourse() {
   const selectedLessonType = allLessons.find((lesson) => lesson.id === selectedLessonId)?.type ?? null
   const selectedLessonLocked = Boolean(selectedLessonId && lessonStates[selectedLessonId]?.locked)
 
-  // Load personal notes for active lesson
+  // Account-owned notes only. The old unowned keys are left untouched and never restored.
   useEffect(() => {
-    if (!slug || !selectedLessonId) return
-    try {
-      const saved = window.localStorage.getItem(`skylent:lesson-note:${slug}:${selectedLessonId}`)
-      setPersonalNote(saved ?? '')
-    } catch {
-      setPersonalNote('')
-    }
     setPlayerTab('lesson')
-  }, [slug, selectedLessonId])
+    if (!noteKey) {
+      setPersonalNote({ key: '', value: '', status: 'idle' })
+      return
+    }
+    try {
+      const saved = window.localStorage.getItem(noteKey)
+      setPersonalNote({ key: noteKey, value: saved ?? '', status: saved === null ? 'idle' : 'saved' })
+    } catch {
+      setPersonalNote({ key: noteKey, value: '', status: 'unavailable' })
+    }
+  }, [noteKey])
 
   function handleSavePersonalNote(value: string) {
-    setPersonalNote(value)
-    if (!slug || !selectedLessonId) return
+    if (!noteKey) return
     try {
-      window.localStorage.setItem(`skylent:lesson-note:${slug}:${selectedLessonId}`, value)
-      setNoteSavedToast(true)
-      window.setTimeout(() => setNoteSavedToast(false), 1500)
+      window.localStorage.setItem(noteKey, value)
+      setPersonalNote({ key: noteKey, value, status: 'saved' })
     } catch {
-      // ignore storage errors
+      setPersonalNote({ key: noteKey, value, status: 'unavailable' })
     }
   }
 
@@ -746,11 +749,12 @@ function LearnerCourse() {
                     {access.workspace.program.progress.totalCourses - access.workspace.program.progress.completedCourses === 1 ? 'course' : 'courses'}; My learning shows where to resume.
                   </p>
                 ) : (
-                  <p className="os-lead">You have completed every lesson. Claim your certificate from My learning, and add your project to TalentBridge when you want it on your profile.</p>
+                  <p className="os-lead">You have completed every lesson. Check certificate eligibility in My learning, and review available project evidence in your Career Portfolio.</p>
                 )}
                 <div className="os-actions">
                   <Link className="os-btn os-btn-primary" to="/dashboard/student">Go to my learning</Link>
-                  <Link className="os-btn os-btn-ghost" to="/career-os">Open TalentBridge</Link>
+                  <Link className="os-btn os-btn-ghost" to="/dashboard/student#student-evidence">My certificates</Link>
+                  <Link className="os-btn os-btn-ghost" to="/career-os">Career Portfolio</Link>
                 </div>
               </div>
             ) : null}
@@ -858,17 +862,21 @@ function LearnerCourse() {
                           Your Personal Notes · Lesson {lessonIndex}: {selectedLesson.title}
                         </strong>
                         <span style={{ fontSize: 12.5, color: 'var(--sk-public-muted)' }}>
-                          Saved automatically on your device for quick revision before assessments and interviews.
+                          Saved for your account on this browser when device storage is available. Notes are not synced across devices.
                         </span>
                       </div>
-                      {noteSavedToast ? (
-                        <span style={{ fontSize: 12, fontWeight: 700, color: '#059669', background: '#ecfdf5', padding: '4px 10px', borderRadius: 999 }}>
-                          ✓ Saved
+                      {personalNote.key === noteKey && personalNote.status === 'saved' ? (
+                        <span role="status" style={{ fontSize: 12, fontWeight: 650, color: 'var(--sk-public-brand)', padding: '4px 8px' }}>
+                          Saved on this device
                         </span>
+                      ) : personalNote.key === noteKey && personalNote.status === 'unavailable' ? (
+                        <span role="alert" className="os-error">Device storage unavailable. Copy your notes before leaving.</span>
                       ) : null}
                     </div>
                     <textarea
-                      value={personalNote}
+                      aria-label="Personal lesson notes"
+                      value={personalNote.key === noteKey ? personalNote.value : ''}
+                      disabled={!noteKey || personalNote.key !== noteKey}
                       onChange={(e) => handleSavePersonalNote(e.target.value)}
                       rows={8}
                       placeholder="Write your key takeaways, SQL/Python snippets, or questions for this lesson…"
