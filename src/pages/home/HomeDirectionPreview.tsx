@@ -30,50 +30,71 @@ const nav = [["Programmes","programmes"],["How it works","journey"],["Degrees","
 
 function Brand() { const location=useLocation(); return <Link className="slh-brand" to={{pathname:location.pathname==="/preview/homepage"?"/preview/homepage":"/",search:location.search,hash:""}}><span className="slh-mark" aria-hidden="true"/><span>Skylent</span></Link> }
 function Heading({title, text, href, action}: {title:string; text?:string; href?:string; action?:string}) { return <div className="slh-heading"><div><h2>{title}</h2>{text && <p>{text}</p>}</div>{href && <Link className="slh-link" to={href}>{action} →</Link>}</div> }
-/** Native, non-rotating catalogue rail; no third-party slider or cloned cards. */
+/** Native non-rotating catalogue rail. Real content, never cloned or auto-played. */
 function CatalogueRail({id,label,count,children,toolbar,resetKey}:{id:string;label:string;count:number;children:ReactNode;toolbar?:ReactNode;resetKey?:string}) {
   const track=useRef<HTMLDivElement>(null)
-  const [edges,setEdges]=useState({previous:false,next:false})
+  const [view,setView]=useState({previous:false,next:false,first:1,last:count})
   useEffect(()=>{
     const node=track.current
     if(!node)return
+    let frame=0
     const sync=()=>{
-      const previous=node.scrollLeft>2
-      const next=node.scrollLeft+node.clientWidth<node.scrollWidth-2
-      setEdges(old=>old.previous===previous&&old.next===next?old:{previous,next})
+      const left=node.scrollLeft
+      const right=left+node.clientWidth
+      const origin=node.getBoundingClientRect().left
+      const cards=Array.from(node.children).map((card,i)=>{
+        const rect=card.getBoundingClientRect()
+        return {i,start:rect.left-origin+left,end:rect.right-origin+left}
+      })
+      const visible=cards.filter(card=>card.start>=left-5&&card.end<=right+5)
+      const first=visible.length?visible[0].i+1:Math.max(1,cards.findIndex(card=>card.end>left+5)+1)
+      const last=visible.length?visible[visible.length-1].i+1:first
+      const next={previous:left>2,next:right<node.scrollWidth-2,first,last}
+      setView(old=>old.previous===next.previous&&old.next===next.next&&old.first===next.first&&old.last===next.last?old:next)
     }
+    const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(sync)}
     if(resetKey!==undefined)node.scrollTo({left:0,behavior:"instant"})
     sync()
-    node.addEventListener("scroll",sync,{passive:true})
-    const observer=new ResizeObserver(sync)
+    node.addEventListener("scroll",schedule,{passive:true})
+    const observer=new ResizeObserver(schedule)
     observer.observe(node)
     for(const child of Array.from(node.children))observer.observe(child)
-    return ()=>{node.removeEventListener("scroll",sync);observer.disconnect()}
+    return ()=>{cancelAnimationFrame(frame);node.removeEventListener("scroll",schedule);observer.disconnect()}
   },[count,resetKey])
   function move(direction:number) {
     const node=track.current
     const first=node?.firstElementChild as HTMLElement|null|undefined
     if(!node||!first)return
     const gap=parseFloat(getComputedStyle(node).columnGap)||0
-    const cardWidth=first.getBoundingClientRect().width+gap
-    const page=Math.max(1,Math.floor((node.clientWidth+gap)/cardWidth))
-    node.scrollBy({left:direction*page*cardWidth,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})
+    const width=first.getBoundingClientRect().width+gap
+    const page=Math.max(1,Math.floor((node.clientWidth+gap)/width))
+    const current=Math.round(node.scrollLeft/width)
+    node.scrollTo({left:Math.max(0,Math.min(node.scrollWidth-node.clientWidth,(current+direction*page)*width)),behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})
   }
-  return <div className="slh-catalogue-rail">
-    <div className="slh-rail-toolbar">
+  function edge(end:boolean){
+    const node=track.current
+    if(node)node.scrollTo({left:end?node.scrollWidth-node.clientWidth:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})
+  }
+  const overflow=view.previous||view.next
+  return <div className="slh-catalogue-rail" data-overflow={overflow}>
+    {(toolbar||overflow)&&<div className="slh-rail-toolbar">
       {toolbar??<span className="slh-compact-type">{label}</span>}
-      <div className="slh-rail-controls" role="group" aria-label={label+" navigation"}>
-        <button type="button" aria-label={"Previous "+label} aria-controls={id} disabled={!edges.previous} onClick={()=>move(-1)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button type="button" aria-label={"Next "+label} aria-controls={id} disabled={!edges.next} onClick={()=>move(1)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-      </div>
-    </div>
-    <div id={id} className="slh-rail-track" data-count={count} ref={track} role="region" aria-label={"Browse "+label} tabIndex={0}
-      onKeyDown={event=>{if(event.target!==event.currentTarget)return;if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();move(event.key==="ArrowRight"?1:-1)}}}>
+      {overflow&&<div className="slh-rail-controls" role="group" aria-label={label+" navigation"}>
+        <button type="button" aria-label={"Previous "+label} aria-controls={id} disabled={!view.previous} onClick={()=>move(-1)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" aria-label={"Next "+label} aria-controls={id} disabled={!view.next} onClick={()=>move(1)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>}
+    </div>}
+    <div id={id} className="slh-rail-track" data-count={count} ref={track} role="region" aria-label={"Browse "+label} tabIndex={overflow?0:undefined}
+      onKeyDown={event=>{if(event.target!==event.currentTarget)return;if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();move(event.key==="ArrowRight"?1:-1)}else if(event.key==="Home"||event.key==="End"){event.preventDefault();edge(event.key==="End")}}}>
       {children}
     </div>
-    <p className="slh-rail-count" role="status">{count} {count===1?label.replace(/s$/,""):label} to explore{(edges.previous||edges.next)?" · Swipe or use the arrows":""}</p>
+    <div className="slh-rail-summary">
+      <p className="slh-rail-count" role="status">{overflow?(view.first===view.last?view.first:view.first+"–"+view.last)+" of "+count+" "+label:count+" "+(count===1?label.replace(/s$/,""):label)}{overflow?" · Swipe or use the arrows":""}</p>
+      {overflow&&<div className="slh-rail-progress" aria-hidden="true"><span style={{left:((view.first-1)/count*100)+"%",width:(Math.max(1,view.last-view.first+1)/count*100)+"%"}}/></div>}
+    </div>
   </div>
 }
+
 function Film() {
   const frame=useRef<HTMLDivElement>(null)
   const [active,setActive]=useState(false), [motion,setMotion]=useState(true)
@@ -134,7 +155,12 @@ export default function HomeDirectionPreview({production=false}:{production?:boo
   const location=useLocation(), {user}=useAuth()
   const programs=useCatalogPrograms(),courses=useCatalogCourses(),degreeCatalogue=useDegreeCatalogue(),site=useSiteContent()
   const {content}=site
-  const rows=orderCatalogueRows(catalogueCardRows(programs.data??[],courses.data??[]),content.cataloguePresentation.featuredKeys)
+  const catalogue=catalogueCardRows(programs.data??[],courses.data??[])
+  // Admin-curated ordering is authoritative. In its absence, lead with actual open flagship
+  // records only; ordering never manufactures a listing or opens an unavailable programme.
+  const preferred=["program:data-analytics-pro","program:product-management","course:data-analytics","course:product-management"]
+  const fallbackFeatured=preferred.filter(key=>catalogue.some(row=>row.key===key&&row.open))
+  const rows=orderCatalogueRows(catalogue,content.cataloguePresentation.featuredKeys.length?content.cataloguePresentation.featuredKeys:fallbackFeatured)
   const subjects=catalogueSubjects(rows)
   const [subject,setSubject]=useState(""),[menu,setMenu]=useState(false)
   const selection=subjects.some(s=>s.value===subject)?subject:""

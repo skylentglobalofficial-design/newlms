@@ -847,12 +847,25 @@ async function remainingPublicRoutes(viewport) {
 
 async function runTealHomepage(viewport) {
   const fixture=createHomepageFixture()
-  // Synthetic entries exercise the authored examples and ensure the rail does not silently truncate at six.
-  fixture.courses.data.push({...fixture.courses.data[0],slug:"data-analytics",title:"Example: Data Analytics",category:"Data",description:"Synthetic published record for the authored project layout.",authoredInApp:true,projectCount:1}, {...fixture.courses.data[0],slug:"python-programming",title:"Example: Python Programming",category:"Programming",description:"Synthetic published record for the authored project layout.",authoredInApp:true,projectCount:1})
+  // All examples are synthetic read-only API responses, never production publications.
+  const authoredExamples=[
+    ["data-analytics","Data Analytics","Data","Inspect a teaching dataset with SQL and build a commercial recommendation.","data"],
+    ["product-management","Product Management","Product","Frame a product problem, prioritise evidence and write a product case.","product"],
+    ["python-programming","Python Programming","Programming","Explore Python validation, reliable ingestion and automation.","python"],
+    ["data-science-ai","Data Science & AI","Data","Explore cohort validation and model evaluation.","science"],
+    ["generative-ai","Generative AI & LLM Systems","AI","Explore retrieval, citations and model evaluation.","ai"],
+    ["full-stack-web","Full Stack Web Engineering","Programming","Design a transactional web application and its interface.","web"],
+  ]
+  for(const [slug,title,category,description] of authoredExamples)fixture.courses.data.push({...fixture.courses.data[0],slug,title:"Example: "+title,category,description,authoredInApp:true,projectCount:1,enrollable:true})
+  fixture.programs.data=[
+    {slug:"data-analytics-pro",name:"Example: Data Analytics programme",category:"Data",desc:"An example of an authored programme with a linked public course.",enrollmentStatus:"OPEN",programType:"PROFESSIONAL",level:"Beginner",duration:"8 weeks",format:"Self-paced",moduleCount:4,projectCount:1,linkedCourseSlugs:["data-analytics"],pricing:[]},
+    {slug:"browser-example-waitlist",name:"Example: Future certificate",category:"Finance",desc:"An example of a published listing that is not open.",enrollmentStatus:"WAITLIST",programType:"CERTIFICATE",level:"Beginner",duration:"4 weeks",format:"Self-paced",moduleCount:4,projectCount:0,linkedCourseSlugs:[],pricing:[]},
+  ]
+  const expectedTitles=[...fixture.courses.data.map(course=>course.title),...fixture.programs.data.map(programme=>programme.name)]
   await scenario(viewport,"teal-production-home",fixture,async ({page,step,screenshot})=>{
     await page.goto(origin+"/",{waitUntil:"domcontentloaded"})
     await page.locator(".slh-hero h1").waitFor({state:"visible"})
-    await page.waitForFunction(n=>document.querySelectorAll("#programmes .slh-offer").length===n,fixture.courses.data.length)
+    await page.waitForFunction(n=>document.querySelectorAll("#programmes .slh-offer").length===n,expectedTitles.length)
     await page.locator("#degrees .slh-degree-feature").waitFor({state:"visible"})
     await page.waitForFunction(n=>document.querySelectorAll("#testimonials .slh-person").length===n,fixture.site.data.content.testimonials.entries.length)
     await step("Canonical root preserves founder-approved text-only hero and immediate film",async()=>{
@@ -878,33 +891,47 @@ async function runTealHomepage(viewport) {
     })
     await step("Published catalogue facts and subject filtering",async()=>{
       const titles=await page.locator("#programmes .slh-offer h3").allTextContents()
-      assert.deepEqual([...titles].sort(),fixture.courses.data.map(c=>c.title).sort())
+      assert.deepEqual([...titles].sort(),[...expectedTitles].sort())
+      assert.equal(titles[0],"Example: Data Analytics programme","An actually open flagship is presented first when there is no CMS order")
       const cards=page.locator("#programmes .slh-programme-card")
-      assert.equal(await cards.count(),8,"All published records remain browsable")
+      assert.equal(await cards.count(),expectedTitles.length,"All published records remain browsable")
       assert.equal(await cards.locator("img").count(),0,"Decorative subject art replaces stock photography")
-      assert.equal(await cards.locator(".slh-catalogue-art svg").count(),8)
-      assert.equal(await cards.filter({hasText:"Example: Data Analytics"}).getByText("Retail Sales Review",{exact:true}).count(),1)
+      assert.equal(await cards.locator(".slh-catalogue-art svg").count(),expectedTitles.length)
+      for(const [slug,title,,,kind] of authoredExamples){const card=cards.filter({has:page.locator('a[href="/course/'+slug+'"]')});assert.equal(await card.locator("[data-artwork]").getAttribute("data-artwork"),kind,title+" artwork");assert.equal(await card.getByText("Example project",{exact:true}).count(),1)}
+      const flagship=cards.filter({has:page.locator('a[href="/courses/data-analytics-pro"]')})
+      assert.equal(await flagship.getByText("Retail Sales Review",{exact:true}).count(),1)
+      assert.equal(await flagship.getByText("Open for enrolment",{exact:true}).count(),1)
+      const waitlist=cards.filter({has:page.locator('a[href="/courses/browser-example-waitlist"]')})
+      assert.equal(await waitlist.getByText("Waitlist",{exact:true}).count(),1)
+      assert.equal(await waitlist.getByText("Open for enrolment",{exact:true}).count(),0)
+      assert.equal(await cards.filter({has:page.locator('a[href="/course/data-analytics"]')}).getByText("Retail Sales Review",{exact:true}).count(),1)
       assert.equal(await cards.filter({hasText:"Example: Python Programming"}).getByText("Python Transaction Pipeline & Anomaly Audit",{exact:true}).count(),1)
       assert.equal(await cards.filter({hasText:fixture.courses.data[0].title}).getByText("Example project",{exact:true}).count(),0,"No authored project attached to unknown slug")
-      assert.equal(await cards.filter({hasText:"Example: Data Analytics"}).locator("[data-artwork]").getAttribute("data-artwork"),"data")
+      assert.equal(await cards.filter({has:page.locator('a[href="/course/data-analytics"]')}).locator("[data-artwork]").getAttribute("data-artwork"),"data")
       assert.equal(await cards.filter({hasText:"Example: Python Programming"}).locator("[data-artwork]").getAttribute("data-artwork"),"python")
-      assert.equal(await cards.filter({hasText:"Example: Data Analytics"}).locator(".slh-compact-action").getAttribute("href"),"/course/data-analytics")
-      assert.equal(await cards.filter({hasText:"Example: Data Analytics"}).getByText("4 weeks · Self-paced · Beginner",{exact:true}).count(),1)
+      assert.equal(await cards.filter({has:page.locator('a[href="/course/data-analytics"]')}).locator(".slh-compact-action").getAttribute("href"),"/course/data-analytics")
+      assert.equal(await cards.filter({has:page.locator('a[href="/course/data-analytics"]')}).getByText("4 weeks · Self-paced · Beginner",{exact:true}).count(),1)
       const geometry=await cards.evaluateAll(elements=>elements.map(el=>({height:el.getBoundingClientRect().height,art:el.querySelector(".slh-catalogue-art").getBoundingClientRect().height})))
       assert(geometry.every(item=>item.art<=(viewport.width<=680?100:112)+1),"Artwork stays compact")
       if(viewport.width>=1280)assert(geometry.every(item=>item.height<=480),"Desktop cards must remain compact with published metadata")
       const filters=page.locator("#programmes .slh-filters")
       assert.equal(await filters.evaluate(el=>getComputedStyle(el).flexWrap),"nowrap","Filters stay on one horizontally scrollable row")
       await filters.getByRole("button",{name:fixture.courses.data[0].category,exact:true}).click()
+      assert.equal(await page.locator("#programmes .slh-offer").count(),fixture.courses.data.filter(course=>course.category===fixture.courses.data[0].category).length)
+      const single=filters.getByRole("button",{name:"Marketing",exact:true})
+      await single.click()
       assert.equal(await page.locator("#programmes .slh-offer").count(),1)
+      await page.waitForFunction(()=>!document.querySelector('#programmes .slh-rail-controls'))
+      assert(await single.evaluate(el=>document.activeElement===el),"Filtering retains keyboard focus")
       await filters.getByRole("button",{name:"All programmes",exact:true}).click()
-      assert.equal(await page.locator("#programmes .slh-offer").count(),fixture.courses.data.length)
+      assert.equal(await page.locator("#programmes .slh-offer").count(),expectedTitles.length)
       const rail=page.locator("#slh-programmes-track")
       const previous=page.getByRole("button",{name:"Previous programmes",exact:true})
       const next=page.getByRole("button",{name:"Next programmes",exact:true})
       await page.waitForFunction(()=>{const r=document.getElementById("slh-programmes-track");return !!r&&r.scrollWidth>r.clientWidth+2})
+      await next.waitFor({state:"visible"})
       await next.scrollIntoViewIfNeeded()
-      await page.waitForFunction(()=>!document.querySelector('button[aria-label="Next programmes"]')?.disabled)
+      await page.waitForFunction(()=>document.querySelector('button[aria-label="Next programmes"]')?.disabled===false)
       assert(await previous.isDisabled(),"Previous is disabled at the first card")
       await next.click()
       await page.waitForFunction(()=>document.getElementById("slh-programmes-track")?.scrollLeft>2)
@@ -914,6 +941,19 @@ async function runTealHomepage(viewport) {
       await page.waitForFunction(()=>document.getElementById("slh-programmes-track")?.scrollLeft<=2)
       await page.waitForFunction(()=>document.querySelector('button[aria-label="Previous programmes"]')?.disabled===true)
       assert.equal(await rail.evaluate(el=>getComputedStyle(el).scrollSnapType),"x mandatory")
+      await page.emulateMedia({reducedMotion:"reduce"})
+      await rail.focus()
+      await page.keyboard.press("End")
+      await page.waitForFunction(()=>{const el=document.querySelector("#slh-programmes-track");return el.scrollWidth-el.clientWidth-el.scrollLeft<=2})
+      await page.waitForFunction(()=>document.querySelector('button[aria-label="Next programmes"]')?.disabled===true)
+      assert.match(await page.locator("#programmes .slh-rail-count").textContent(),new RegExp("of "+expectedTitles.length+" programmes"))
+      await page.keyboard.press("Home")
+      await page.waitForFunction(()=>document.getElementById("slh-programmes-track")?.scrollLeft<=2)
+      await page.waitForFunction(()=>document.querySelector('button[aria-label="Previous programmes"]')?.disabled===true)
+      await page.emulateMedia({reducedMotion:"no-preference"})
+      await rail.evaluate(el=>el.blur())
+      const alignment=await page.evaluate(()=>["#programmes .slh-wrap","#degrees .slh-wrap","#hero .slh-wrap"].map(selector=>document.querySelector(selector).getBoundingClientRect().left))
+      assert(alignment.every(left=>Math.abs(left-alignment[0])<2),"Both catalogue sections align to the locked homepage grid")
       await page.locator("#programmes").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}))
       await screenshot("programmes")
       await page.locator("#degrees").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}))
@@ -929,11 +969,15 @@ async function runTealHomepage(viewport) {
       assert.equal(await empty.locator("img").count(),0)
       assert.equal(await empty.getByRole("link",{name:/Explore UG pathways/}).getAttribute("href"),"/education?level=ug")
       assert.equal(await empty.getByRole("link",{name:/Explore PG pathways/}).getAttribute("href"),"/education?level=pg")
+      if(viewport.width>680){await page.waitForFunction(()=>!document.querySelector("#degrees .slh-rail-controls"));assert.equal(await empty.locator(".slh-rail-progress").count(),0,"No redundant controls when both pathways fit")}
+      else {await page.waitForFunction(()=>document.querySelector('button[aria-label="Next degree pathways"]')?.disabled===false);assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Narrow cards give academic text the full width")}
+      if(viewport.width<=768){const homeNav=page.locator('.skylent-mobile-tabbar[data-brand="homepage-teal"] .is-active');await homeNav.waitFor({state:"visible"});assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).color),"rgb(0, 123, 120)");assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(231, 243, 237)")}
+      assert(await page.locator("#degrees .slh-academic-pathway").evaluateAll(cards=>cards.every(card=>card.scrollWidth<=card.clientWidth+1)),"Degree discovery cards have no clipped text")
       if(viewport.width===1366||viewport.width===390){
         const rows=Array.from({length:4},(_,i)=>({
           slug:"browser-example-degree-"+i,title:"Example degree "+(i+1),discipline:"Business",
           level:i%2===0?"UNDERGRADUATE":"POSTGRADUATE",deliveryMode:"ONLINE",status:"PUBLISHED",sample:false,
-          description:"Synthetic degree for browser verification.",duration:"Example duration",
+          description:"Synthetic degree for browser verification.",duration:"Example duration",eligibility:i===0?"Example eligibility":undefined,intake:i===0?"Example intake":undefined,
           institution:i===0?{name:"Example confirmed institution",awardingBody:"Example awarding body",verified:true}:{name:"Unverified example institution",verified:false},curriculum:{schemaVersion:1,stages:[],content:{}}
         }))
         fixture.degrees.data=[...rows,{...rows[0],slug:"browser-example-sample",title:"Hidden sample degree",sample:true},{...rows[0],slug:"browser-example-draft",title:"Hidden draft degree",status:"DRAFT"}]
@@ -943,6 +987,9 @@ async function runTealHomepage(viewport) {
         assert.equal(await rail.locator(".slh-offer").count(),4)
         assert.equal(await rail.locator(".slh-academic-card").count(),4)
         assert.equal(await rail.getByText("Example awarding body",{exact:true}).count(),1)
+        assert.equal(await rail.getByText("Example confirmed institution",{exact:true}).count(),1)
+        assert.equal(await rail.getByText("Example eligibility",{exact:true}).count(),1)
+        assert.equal(await rail.getByText("Example intake",{exact:true}).count(),1)
         assert.equal(await rail.getByText("Unverified example institution",{exact:true}).count(),0)
         assert.equal(await rail.getByText("Institution details unconfirmed",{exact:true}).count(),3)
         assert.equal(await rail.locator("img").count(),0,"No generic campus image presented as institution identity")
@@ -955,6 +1002,7 @@ async function runTealHomepage(viewport) {
         await page.waitForFunction(()=>document.querySelector('button[aria-label="Next degree listings"]')?.disabled===false)
         await next.click()
         await page.waitForFunction(()=>document.getElementById("slh-degrees-track")?.scrollLeft>2)
+        await page.waitForFunction(()=>document.querySelector('button[aria-label="Previous degree listings"]')?.disabled===false)
         await screenshot("degree-rail")
         fixture.degrees.data=[]
         await page.reload({waitUntil:"domcontentloaded"})
