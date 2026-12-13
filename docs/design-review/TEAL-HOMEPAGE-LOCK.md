@@ -50,3 +50,14 @@ The visual audit of PR #274 identified small generic artwork, uneven hierarchy, 
 - Extend synthetic browser checks to six authored course artworks, an actual programme-type fixture, a waitlist listing, metadata, adaptive controls, focus retention, grid alignment, verified degree details, mobile nav and existing regression checks. The fixture is not actual public inventory.
 
 Visual approval requires the rendered React screenshots at desktop and mobile widths in addition to exact-head CI. No numeric design score is guaranteed by automation. Real academic partners, eligibility and the brand film must be configured from approved sources before launch. Do not merge solely because implementation or CI is complete.
+
+
+## Lavender catalogue accent — 13 December 2026
+
+Founder direction after PR #275: keep the existing teal button/action colours and use a restrained purple shade for a premium, minimal EdTech presentation. This is an accent refinement, not a rebrand or homepage redesign.
+
+- White canvas and dark existing text; muted lavender art surfaces, purple editorial illustration tones and academic identity bands. Keep primary CTA/active filter teal (#007b78), pale teal card action (#edf6f2), link colours and enrolment status semantics.
+- Distinguish a programme from a linked skill course using a separate symbolic pathway composition and real published module metadata where applicable. Preserve both actual published offerings, names, project evidence and destinations; no invented outcomes or additional modules.
+- Reduce artwork height to 96px desktop, 88px mobile and 80px narrow mobile; tighten the content rhythm while retaining essential information and touch targets. Let academic text use the full card width at tablet and below; protect catalogue rails with the existing career assistant overlap mechanism.
+- References: Codecademy's current catalogue separates individual courses and learning paths (https://www.codecademy.com/catalog); Brilliant organizes concepts into progressive paths (https://brilliant.org/help/features/what-are-learning-paths/); FutureLearn foregrounds qualification and institution (https://www.futurelearn.com/degrees). Historical card screenshots are directional references, not current pixel measurements.
+- Existing hero, second-scroll film, all other homepage sections, catalogue APIs, checkout, native navigation and publication rules remain unchanged. Review exact-head CI plus actual desktop/mobile screenshots before merging. Real university information and the approved film source remain separate content requirements.
