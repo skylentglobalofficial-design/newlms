@@ -1101,7 +1101,7 @@ async function runFoundingLaunch(viewport) {
     const noOverflow=async()=>{const g=await geometry(page);assert(g.scrollWidth<=g.clientWidth+1,"Founding page horizontal overflow: "+g.scrollWidth+" / "+g.clientWidth)}
     await step("Canonical launch home prioritises approved offers and preserves education",async()=>{
       await go("/")
-      assert.equal(await page.locator(".fl-hero h1").innerText(),"Build skills.\nPut them to work.")
+      assert.equal((await page.locator(".fl-hero h1").innerText()).replace(/\s+/g," ").trim(),"Build skills. Put them to work.")
       assert.deepEqual(await page.locator(".fl main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","offerings","how-it-works","experience","partners","trust"])
       assert.equal(await page.locator(".fl-offer").count(),3)
       assert.match(await page.locator("#offerings").innerText(),/₹499/)
@@ -1182,7 +1182,8 @@ async function runFoundingLaunch(viewport) {
       await page.getByText("fixture-college-001",{exact:true}).waitFor()
       assert.equal(item.foundingLeadBodies.length,1)
       assert.equal(item.foundingLeadBodies[0].kind,"institution")
-      assert.equal(item.foundingLeadBodies[0].acceptedTerms,true)
+      assert.equal(item.foundingLeadBodies[0].consent?.accepted,true)
+      assert.equal(typeof item.foundingLeadBodies[0].consent?.policyVersion,"string")
       await screenshot("college-enquiry-confirmed-fixture")
       await go("/colleges?for=business")
       assert.match(await page.locator(".fl h1").innerText(),/Bring a business challenge/)
