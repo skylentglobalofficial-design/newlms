@@ -41,9 +41,13 @@ function CatalogueRail({id,label,count,children,toolbar,resetKey}:{id:string;lab
     const sync=()=>{
       const left=node.scrollLeft
       const right=left+node.clientWidth
-      const cards=Array.from(node.children) as HTMLElement[]
-      const visible=cards.map((card,i)=>({i,start:card.offsetLeft-node.offsetLeft,end:card.offsetLeft-node.offsetLeft+card.offsetWidth})).filter(card=>card.start>=left-5&&card.end<=right+5)
-      const first=visible[0]?.i===undefined?Math.max(1,cards.findIndex(card=>card.offsetLeft-node.offsetLeft+card.offsetWidth>left+5)+1):visible[0].i+1
+      const origin=node.getBoundingClientRect().left
+      const cards=Array.from(node.children).map((card,i)=>{
+        const rect=card.getBoundingClientRect()
+        return {i,start:rect.left-origin+left,end:rect.right-origin+left}
+      })
+      const visible=cards.filter(card=>card.start>=left-5&&card.end<=right+5)
+      const first=visible.length?visible[0].i+1:Math.max(1,cards.findIndex(card=>card.end>left+5)+1)
       const last=visible.length?visible[visible.length-1].i+1:first
       const next={previous:left>2,next:right<node.scrollWidth-2,first,last}
       setView(old=>old.previous===next.previous&&old.next===next.next&&old.first===next.first&&old.last===next.last?old:next)
