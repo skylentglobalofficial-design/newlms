@@ -847,6 +847,8 @@ async function remainingPublicRoutes(viewport) {
 
 async function runTealHomepage(viewport) {
   const fixture=createHomepageFixture()
+  // Synthetic entries exercise the authored examples and ensure the rail does not silently truncate at six.
+  fixture.courses.data.push({...fixture.courses.data[0],slug:"data-analytics",title:"Example: Data Analytics",category:"Data",description:"Synthetic published record for the authored project layout.",authoredInApp:true,projectCount:1}, {...fixture.courses.data[0],slug:"python-programming",title:"Example: Python Programming",category:"Programming",description:"Synthetic published record for the authored project layout.",authoredInApp:true,projectCount:1})
   await scenario(viewport,"teal-production-home",fixture,async ({page,step,screenshot})=>{
     await page.goto(origin+"/",{waitUntil:"domcontentloaded"})
     await page.locator(".slh-hero h1").waitFor({state:"visible"})
@@ -877,7 +879,22 @@ async function runTealHomepage(viewport) {
     await step("Published catalogue facts and subject filtering",async()=>{
       const titles=await page.locator("#programmes .slh-offer h3").allTextContents()
       assert.deepEqual([...titles].sort(),fixture.courses.data.map(c=>c.title).sort())
+      const cards=page.locator("#programmes .slh-programme-card")
+      assert.equal(await cards.count(),8,"All published records remain browsable")
+      assert.equal(await cards.locator("img").count(),0,"Decorative subject art replaces stock photography")
+      assert.equal(await cards.locator(".slh-catalogue-art svg").count(),8)
+      assert.equal(await cards.filter({hasText:"Example: Data Analytics"}).getByText("Retail Sales Review",{exact:true}).count(),1)
+      assert.equal(await cards.filter({hasText:"Example: Python Programming"}).getByText("Python Transaction Pipeline & Anomaly Audit",{exact:true}).count(),1)
+      assert.equal(await cards.filter({hasText:fixture.courses.data[0].title}).getByText("Example project",{exact:true}).count(),0,"No authored project attached to unknown slug")
+      assert.equal(await cards.filter({hasText:"Example: Data Analytics"}).locator("[data-artwork]").getAttribute("data-artwork"),"data")
+      assert.equal(await cards.filter({hasText:"Example: Python Programming"}).locator("[data-artwork]").getAttribute("data-artwork"),"python")
+      assert.equal(await cards.filter({hasText:"Example: Data Analytics"}).locator(".slh-compact-action").getAttribute("href"),"/course/data-analytics")
+      assert.equal(await cards.filter({hasText:"Example: Data Analytics"}).getByText("4 weeks · Self-paced · Beginner",{exact:true}).count(),1)
+      const geometry=await cards.evaluateAll(elements=>elements.map(el=>({height:el.getBoundingClientRect().height,art:el.querySelector(".slh-catalogue-art").getBoundingClientRect().height})))
+      assert(geometry.every(item=>item.art<=(viewport.width<=680?100:112)+1),"Artwork stays compact")
+      if(viewport.width>=1280)assert(geometry.every(item=>item.height<=480),"Desktop cards must remain compact with published metadata")
       const filters=page.locator("#programmes .slh-filters")
+      assert.equal(await filters.evaluate(el=>getComputedStyle(el).flexWrap),"nowrap","Filters stay on one horizontally scrollable row")
       await filters.getByRole("button",{name:fixture.courses.data[0].category,exact:true}).click()
       assert.equal(await page.locator("#programmes .slh-offer").count(),1)
       await filters.getByRole("button",{name:"All programmes",exact:true}).click()
@@ -897,7 +914,10 @@ async function runTealHomepage(viewport) {
       await page.waitForFunction(()=>document.getElementById("slh-programmes-track")?.scrollLeft<=2)
       await page.waitForFunction(()=>document.querySelector('button[aria-label="Previous programmes"]')?.disabled===true)
       assert.equal(await rail.evaluate(el=>getComputedStyle(el).scrollSnapType),"x mandatory")
+      await page.locator("#programmes").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}))
       await screenshot("programmes")
+      await page.locator("#degrees").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}))
+      await screenshot("degree-pathways")
     })
     await step("Degree pathways are honest and published degrees use the same rail",async()=>{
       const empty=page.locator("#degrees .slh-degree-empty")
@@ -905,18 +925,30 @@ async function runTealHomepage(viewport) {
       assert.equal(await empty.locator(".slh-offer").count(),2)
       assert.match(await empty.textContent(),/No individual degree listing is confirmed/)
       assert.equal(await empty.getByText("In development",{exact:true}).count(),2)
+      assert.equal(await empty.locator(".slh-academic-pathway").count(),2)
+      assert.equal(await empty.locator("img").count(),0)
+      assert.equal(await empty.getByRole("link",{name:/Explore UG pathways/}).getAttribute("href"),"/education?level=ug")
+      assert.equal(await empty.getByRole("link",{name:/Explore PG pathways/}).getAttribute("href"),"/education?level=pg")
       if(viewport.width===1366||viewport.width===390){
         const rows=Array.from({length:4},(_,i)=>({
           slug:"browser-example-degree-"+i,title:"Example degree "+(i+1),discipline:"Business",
           level:i%2===0?"UNDERGRADUATE":"POSTGRADUATE",deliveryMode:"ONLINE",status:"PUBLISHED",sample:false,
           description:"Synthetic degree for browser verification.",duration:"Example duration",
-          institution:{name:"Example institution",verified:false},curriculum:{schemaVersion:1,stages:[],content:{}}
+          institution:i===0?{name:"Example confirmed institution",awardingBody:"Example awarding body",verified:true}:{name:"Unverified example institution",verified:false},curriculum:{schemaVersion:1,stages:[],content:{}}
         }))
         fixture.degrees.data=[...rows,{...rows[0],slug:"browser-example-sample",title:"Hidden sample degree",sample:true},{...rows[0],slug:"browser-example-draft",title:"Hidden draft degree",status:"DRAFT"}]
         await page.reload({waitUntil:"domcontentloaded"})
         const rail=page.locator("#slh-degrees-track")
         await rail.waitFor({state:"visible"})
         assert.equal(await rail.locator(".slh-offer").count(),4)
+        assert.equal(await rail.locator(".slh-academic-card").count(),4)
+        assert.equal(await rail.getByText("Example awarding body",{exact:true}).count(),1)
+        assert.equal(await rail.getByText("Unverified example institution",{exact:true}).count(),0)
+        assert.equal(await rail.getByText("Institution details unconfirmed",{exact:true}).count(),3)
+        assert.equal(await rail.locator("img").count(),0,"No generic campus image presented as institution identity")
+        assert.equal(await rail.locator(".slh-compact-action").first().getAttribute("href"),"/education/online/browser-example-degree-0")
+        await page.locator("#degrees").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}))
+        await screenshot("degree-rail-first")
         assert.equal(await page.getByText("Hidden sample degree",{exact:true}).count(),0)
         assert.equal(await page.getByText("Hidden draft degree",{exact:true}).count(),0)
         const next=page.getByRole("button",{name:"Next degree listings",exact:true})
