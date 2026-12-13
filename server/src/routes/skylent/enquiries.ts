@@ -40,12 +40,13 @@ skylentEnquiriesRouter.post("/", limit, async (req, res) => {
   if (!(await capabilityAvailable("skylentEnquiries")) || !(await capabilityAvailable("policyAcceptance"))) {
     return void res.status(503).json(unavailableBody(UNAVAILABLE_MESSAGES.enquiries))
   }
+  const policyVersion=consent.policyVersion
   const { preferredDate, diagnostic, ...rest } = body.data
   if(diagnostic&&rest.kind!=="enquiry")return void res.status(400).json({error:"Choose the skill diagnostic enquiry type."})
   const grade=diagnostic?gradeFoundingDiagnostic(diagnostic.answers):undefined
   const message=diagnostic&&grade ? ["Completed skill diagnostic (practice only)", "Version: "+grade.version, "College / role: "+diagnostic.role, "Result: "+grade.correct+"/"+grade.total, ...grade.domains.map(d=>d.domain+": "+d.correct+"/"+d.total), "Responses (option indices): "+diagnostic.answers.join(",")].join("\n") : rest.message
   const data={...rest,message,preferredDate:preferredDate?new Date(preferredDate):null}
-  async function matchingReplay(){if(!diagnostic)return null;const existing=await prisma.skylentEnquiry.findUnique({where:{id:diagnostic.attemptId},select:{id:true,kind:true,name:true,email:true,phone:true,message:true,policyAcceptances:{select:{policyVersion:true}}}});if(!existing)return null;return existing.kind===data.kind&&existing.name===data.name&&existing.email===data.email&&existing.phone===(data.phone??null)&&existing.message===message&&existing.policyAcceptances.some(row=>row.policyVersion===consent.policyVersion)?existing.id:false}
+  async function matchingReplay(){if(!diagnostic)return null;const existing=await prisma.skylentEnquiry.findUnique({where:{id:diagnostic.attemptId},select:{id:true,kind:true,name:true,email:true,phone:true,message:true,policyAcceptances:{select:{policyVersion:true}}}});if(!existing)return null;return existing.kind===data.kind&&existing.name===data.name&&existing.email===data.email&&existing.phone===(data.phone??null)&&existing.message===message&&existing.policyAcceptances.some(row=>row.policyVersion===policyVersion)?existing.id:false}
   try {
     const replay=await matchingReplay();if(replay===false)return void res.status(409).json({error:"This diagnostic reference is already in use."});if(replay)return void res.json({data:{id:replay,diagnostic:grade}})
     // The enquiry and the record of what was accepted are written together or not at all.

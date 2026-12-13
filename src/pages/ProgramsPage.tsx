@@ -3,6 +3,7 @@ import { useSearchParams, useLocation, useNavigate } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import { useCatalogCourses, useCatalogPrograms } from "../hooks/useCatalog"
 import { useSiteContent } from "../hooks/useSiteContent"
+import { useCatalogueOffers } from "../hooks/usePublicOffer"
 import CatalogueDetailPanel from "../components/programme/CatalogueDetailPanel"
 import CatalogueCourseCard from "../components/programme/CatalogueCourseCard"
 import { catalogueCardRows, catalogueMatchesSubject, catalogueSubjectKey, catalogueSubjects, orderCatalogueRows, catalogueType, catalogueMatchesType, CATALOGUE_TYPES, catalogueFacetValues } from "../components/programme/catalogue-presentation"
@@ -32,6 +33,7 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
   const rows = useMemo(() => orderCatalogueRows(catalogueCardRows(catalog.data ?? [], courses.data ?? []), content.cataloguePresentation.featuredKeys), [catalog.data, courses.data, content.cataloguePresentation.featuredKeys])
   const loading = catalog.loading || courses.loading
   const confirmed = !loading && !catalog.offline && !courses.offline
+  const offers=useCatalogueOffers(rows,confirmed)
   const [filtersExpanded, setFiltersExpanded] = useState(false)
   const query = params.get("q") ?? ""
   const type = catalogueType(params.get("type"))
@@ -49,9 +51,12 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
     && (!level || row.level.trim() === level)
     && (!format || row.format.trim() === format)
     && (!duration || row.duration.trim() === duration)
-    && (availability !== "open" || row.open)
-    && (availability !== "not-open" || !row.open)
+    && (availability !== "open" || offers.get(row).status==="open")
+    && (availability !== "not-open" || offers.get(row).status==="closed")
     && terms.every(term => `${row.title} ${row.line} ${row.subject} ${row.level} ${row.format}`.toLowerCase().includes(term)))
+  const matchingAvailabilityRows=typeRows.filter(row=>catalogueMatchesSubject(row,subject)&&(!level||row.level.trim()===level)&&(!format||row.format.trim()===format)&&(!duration||row.duration.trim()===duration)&&terms.every(term=>`${row.title} ${row.line} ${row.subject} ${row.level} ${row.format}`.toLowerCase().includes(term)))
+  const checking=matchingAvailabilityRows.some(row=>offers.get(row).status==="loading")
+  const uncertain=matchingAvailabilityRows.some(row=>offers.get(row).status==="unavailable")
   if (sort === "az" || sort === "za") filtered.sort((a,b) => (sort === "az" ? 1 : -1) * a.title.localeCompare(b.title))
   const filtersActive = Boolean(query || subject || type !== "all" || level || format || duration || availability || sort)
 
@@ -112,7 +117,7 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
         <div className="course-catalogue__results-pane">
           <label className="course-catalogue__sort"><span>Sort by</span><select value={sort} onChange={event => setFilter("sort",event.target.value)}><option value="">Featured first</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></label>
         {!loading && !confirmed ? <p className="course-catalogue__notice" role="status">The latest availability could not be confirmed. <button type="button" onClick={() => { void catalog.reload(); void courses.reload() }}>Try again</button> before enrolling.</p> : null}
-        {loading ? <div className="course-catalogue__loading" role="status"><p>Loading courses…</p><div aria-hidden="true">{[0, 1, 2].map(item => <span key={item} />)}</div></div> : <><div className="course-catalogue__results" role="status"><span>{!confirmed && !rows.length ? "Courses unavailable" : `${filtered.length} ${filtered.length === 1 ? "course" : "courses"}`}</span>{confirmed ? <span>{filtered.filter(row => row.open).length} open for enrolment</span> : null}</div>{filtered.length ? <ul className="course-catalogue__grid" id="live-courses">{filtered.map(row => <li key={row.key}><CatalogueCourseCard row={row} confirmed={confirmed} onOpen={openDetails} /></li>)}</ul> : <div className="course-catalogue__empty"><h2>{rows.length ? "No courses match these filters." : confirmed ? "No courses are published yet." : "The catalogue is temporarily unavailable."}</h2><p>{rows.length ? "Try a different subject or search term." : confirmed ? "Published courses will appear here." : "Use Try again above to load the latest published courses."}</p>{filtersActive ? <button type="button" onClick={clearFilters}>Clear filters</button> : null}</div>}</>}
+        {loading ? <div className="course-catalogue__loading" role="status"><p>Loading courses…</p><div aria-hidden="true">{[0, 1, 2].map(item => <span key={item} />)}</div></div> : <><div className="course-catalogue__results" role="status"><span>{!confirmed && !rows.length ? "Courses unavailable" : `${filtered.length} ${filtered.length === 1 ? "course" : "courses"}`}</span>{confirmed ? <span>{checking?"Checking enrolment":`${filtered.filter(row=>offers.get(row).status==="open").length} open for enrolment`}{uncertain&&!checking?" · some fees unavailable":""}</span> : null}</div>{filtered.length ? <ul className="course-catalogue__grid" id="live-courses">{filtered.map(row => <li key={row.key}><CatalogueCourseCard row={row} confirmed={confirmed} checkedOffer={offers.get(row)} onRetry={offers.retry} onOpen={openDetails} /></li>)}</ul> : <div className="course-catalogue__empty"><h2>{availability&&checking?"Checking current availability…":rows.length ? "No courses match these filters." : confirmed ? "No courses are published yet." : "The catalogue is temporarily unavailable."}</h2><p>{availability&&checking?"Checking prices before showing matching offerings.":rows.length ? "Try a different subject or search term." : confirmed ? "Published courses will appear here." : "Use Try again above to load the latest published courses."}</p>{filtersActive ? <button type="button" onClick={clearFilters}>Clear filters</button> : null}</div>}</>}
         </div>
         </div>
       </div>

@@ -26,3 +26,5 @@
 .sk-course-card .sk-course-card__action { display:inline-flex; align-items:center; gap:8px; margin-left:auto; color:var(--sk-public-brand,#6331c5); font-size:13px; line-height:1.5; font-weight:700; }
 .sk-course-card .sk-course-card__action svg { width:18px; height:18px; flex:none; }
 @media(prefers-reduced-motion:reduce) { .sk-course-card { transition:none; } }
+
+.course-catalogue .sk-course-card{display:flex;flex-direction:column;border-color:#e5eaeb;border-radius:10px;box-shadow:none;transition:border-color .15s ease}.course-catalogue .sk-course-card:hover{border-color:#bccfcb;box-shadow:none}.course-catalogue .sk-course-card .sk-course-card__link{flex:1;height:auto;min-height:0}.sk-course-card .sk-course-card__notify{margin:0 12px 12px;min-height:44px;flex:none}
