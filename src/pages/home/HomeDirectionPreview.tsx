@@ -19,6 +19,8 @@ import { ProgrammeCard, AcademicCard, AcademicPathway } from "./HomepageCatalogu
 import "./HomeDirectionPreview.css"
 import "./HomepageCatalogueCards.css"
 
+// Existing Career section uses this asset; catalogue artwork is separate.
+const desk = "/content/programs/study-desk.jpg"
 const storyPhoto = "/content/programs/study-campus.jpg"
 const group = "/content/programs/study-university.jpg"
 // Replace only with the approved founder video URL after delivery.
