@@ -10,30 +10,16 @@ export interface PayuConfig {
   mid: string
 }
 
-/**
- * Candidate salts derived from the PayU dashboard screenshot (handling I/l and 0/O glyph ambiguity).
- * `probeAndResolvePayuSalt` tests these against https://secure.payu.in/_payment and caches the exact working salt.
- */
-export const PAYU_SALT_CANDIDATES = [
-  "KgkLvRiwmbeF6oiEICAP0pUnqGVixgfE",
-  "KgkLvRiwmbeF6oiElCAP0pUnqGVixgfE",
-  "KgkLvRiwmbeF6oiEICAPOpUnqGVixgfE",
-  "KgkLvRiwmbeF6oiElCAPOpUnqGVixgfE",
-] as const
-
 let dbPayuHydrationPromise: Promise<void> | null = null
 let dbPayuHydratedAt = 0
-let verifiedRuntimeSalt: string | null = null
-
 export function getPayuConfig(): PayuConfig {
-  const key = (process.env.PAYU_MERCHANT_KEY || "jUkwLy").trim()
-  const salt = (verifiedRuntimeSalt || process.env.PAYU_MERCHANT_SALT || PAYU_SALT_CANDIDATES[0]).trim()
-  const env = process.env.PAYU_ENV === "test" ? "test" : "production"
-  const actionUrl = env === "test" ? "https://test.payu.in/_payment" : "https://secure.payu.in/_payment"
-  const mid = (process.env.PAYU_MERCHANT_ID || "13843036").trim()
-  return { key, salt, env, mode: env, actionUrl, mid }
+  const key=(process.env.PAYU_MERCHANT_KEY??"").trim()
+  const salt=(process.env.PAYU_MERCHANT_SALT??"").trim()
+  const env=process.env.PAYU_ENV==="test"?"test":"production"
+  const actionUrl=env==="test"?"https://test.payu.in/_payment":"https://secure.payu.in/_payment"
+  const mid=(process.env.PAYU_MERCHANT_ID??"").trim()
+  return {key:key&&salt?key:"",salt:key&&salt?salt:"",env,mode:env,actionUrl,mid}
 }
-
 export function generatePayuHash(params: {
   key: string
   txnid: string
@@ -68,116 +54,27 @@ export function generatePayuHash(params: {
   return crypto.createHash("sha512").update(hashString).digest("hex")
 }
 
-export async function probePayuSaltAgainstGateway(key: string, candidateSalt: string, actionUrl = "https://secure.payu.in/_payment"): Promise<boolean> {
-  const txnid = `SKLPROBE${Date.now()}${Math.floor(100 + Math.random() * 899)}`
-  const amount = "10.00"
-  const productinfo = "Skylent Course"
-  const firstname = "Chandan"
-  const email = "noreply@skylent.live"
-  const hash = generatePayuHash({
-    key,
-    txnid,
-    amount,
-    productinfo,
-    firstname,
-    email,
-    salt: candidateSalt,
-  })
-
-  const form = new URLSearchParams({
-    key,
-    txnid,
-    amount,
-    productinfo,
-    firstname,
-    email,
-    phone: "9876543210",
-    surl: "https://skylent.live/api/v1/payments/payu/response",
-    furl: "https://skylent.live/api/v1/payments/payu/response",
-    hash,
-  })
-
-  try {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 5000)
-    const res = await fetch(actionUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: form.toString(),
-      redirect: "manual",
-      signal: controller.signal,
-    })
-    clearTimeout(timer)
-    const loc = (res.headers.get("location") || "").toLowerCase()
-    const text = (await res.text().catch(() => "")).toLowerCase()
-    if (
-      text.includes("incorrectly calculated hash") ||
-      text.includes("hash parameter") ||
-      loc.includes("error")
-    ) {
-      return false
-    }
-    return res.status === 302 || res.status === 303 || res.status === 200
-  } catch {
-    return false
-  }
-}
-
+/** Explicit environment credentials take priority; otherwise load a complete admin-saved pair.
+ * Never guess a salt, probe a live payment endpoint, or silently mix credential sources. */
 export async function ensurePayuConfigHydrated(): Promise<void> {
-  if (verifiedRuntimeSalt) return
-  if (process.env.NODE_ENV === "test") return
-  const now = Date.now()
-  if (now - dbPayuHydratedAt < 15_000 && dbPayuHydrationPromise) {
-    await dbPayuHydrationPromise
-    return
-  }
-  dbPayuHydratedAt = now
-  dbPayuHydrationPromise = (async () => {
-    try {
-      const rows = (await prisma.$queryRawUnsafe(
-        `SELECT "value" FROM "_skylent_runtime_config" WHERE "key" = 'payu_config' LIMIT 1`,
-      )) as Array<{ value?: string }>
-      const raw = rows?.[0]?.value
-      if (raw) {
-        const parsed = JSON.parse(raw) as { key?: string; salt?: string; env?: string; verified?: boolean }
-        if (parsed.key) process.env.PAYU_MERCHANT_KEY = parsed.key
-        if (parsed.salt) process.env.PAYU_MERCHANT_SALT = parsed.salt
-        if (parsed.env) process.env.PAYU_ENV = parsed.env
-        if (parsed.verified && parsed.salt) {
-          verifiedRuntimeSalt = parsed.salt
-          return
-        }
-      }
-    } catch {
-      // ignore table absence
-    }
-
-    // Auto-verify candidate salts against live PayU endpoint if not yet verified
-    const key = (process.env.PAYU_MERCHANT_KEY || "jUkwLy").trim()
-    const candidates = Array.from(
-      new Set([
-        ...(process.env.PAYU_MERCHANT_SALT ? [process.env.PAYU_MERCHANT_SALT.trim()] : []),
-        ...PAYU_SALT_CANDIDATES,
-      ]),
-    )
-    for (const candidate of candidates) {
-      const ok = await probePayuSaltAgainstGateway(key, candidate)
-      if (ok) {
-        verifiedRuntimeSalt = candidate
-        process.env.PAYU_MERCHANT_SALT = candidate
-        try {
-          await prisma.$executeRawUnsafe(
-            `INSERT INTO "_skylent_runtime_config" ("key", "value", "updatedAt")
-             VALUES ('payu_config', $1, NOW())
-             ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value", "updatedAt" = NOW()`,
-            JSON.stringify({ key, salt: candidate, env: "production", verified: true }),
-          )
-        } catch {
-          // ignore
-        }
-        break
-      }
-    }
+  if(getPayuConfig().key||process.env.NODE_ENV==="test")return
+  // An explicitly incomplete environment configuration is an operator error, not permission to use another account.
+  if(process.env.PAYU_MERCHANT_KEY?.trim()||process.env.PAYU_MERCHANT_SALT?.trim())return
+  const now=Date.now()
+  if(now-dbPayuHydratedAt<15000&&dbPayuHydrationPromise){await dbPayuHydrationPromise;return}
+  dbPayuHydratedAt=now
+  dbPayuHydrationPromise=(async()=>{
+    try{
+      const rows=await prisma.$queryRaw<Array<{value:string}>>`SELECT "value" FROM "_skylent_runtime_config" WHERE "key" = 'payu_config' LIMIT 1`
+      const value=rows[0]?.value
+      if(!value)return
+      const config=JSON.parse(value) as {key?:string;salt?:string;env?:string;mid?:string}
+      if(typeof config.key!=="string"||typeof config.salt!=="string"||!config.key.trim()||!config.salt.trim())return
+      process.env.PAYU_MERCHANT_KEY=config.key.trim()
+      process.env.PAYU_MERCHANT_SALT=config.salt.trim()
+      process.env.PAYU_ENV=config.env==="test"?"test":"production"
+      if(config.mid)process.env.PAYU_MERCHANT_ID=config.mid
+    }catch{/* No credentials means payment stays unavailable. */}
   })()
   await dbPayuHydrationPromise
 }
@@ -207,31 +104,12 @@ export function verifyPayuResponseHash(params: Record<string, string>, salt: str
   return crypto.timingSafeEqual(expected, Buffer.from(hash, "hex"))
 }
 
-export async function savePayuConfigToDatabase(config: {
-  key: string
-  salt: string
-  mid?: string
-  mode?: string
-}): Promise<void> {
-  verifiedRuntimeSalt = config.salt
-  process.env.PAYU_MERCHANT_KEY = config.key
-  process.env.PAYU_MERCHANT_SALT = config.salt
-  if (config.mode) process.env.PAYU_ENV = config.mode
-  if (config.mid) process.env.PAYU_MERCHANT_ID = config.mid
-  try {
-    await prisma.$executeRawUnsafe(
-      `INSERT INTO "_skylent_runtime_config" ("key", "value", "updatedAt")
-       VALUES (payu_config, $1, NOW())
-       ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value", "updatedAt" = NOW()`,
-      JSON.stringify({
-        key: config.key,
-        salt: config.salt,
-        env: config.mode || "production",
-        mid: config.mid || "13843036",
-        verified: true,
-      }),
-    )
-  } catch {
-    // ignore
-  }
+export async function savePayuConfigToDatabase(config:{key:string;salt:string;mid?:string;mode?:string}):Promise<void>{
+  const key=config.key.trim(),salt=config.salt.trim(),env=config.mode==="test"?"test":"production",mid=config.mid?.trim()??""
+  if(!key||!salt)throw new Error("Both PayU key and salt are required")
+  await prisma.$executeRaw`INSERT INTO "_skylent_runtime_config" ("key","value","updatedAt") VALUES ('payu_config', ${JSON.stringify({key,salt,env,mid})},NOW()) ON CONFLICT ("key") DO UPDATE SET "value"=EXCLUDED."value","updatedAt"=NOW()`
+  process.env.PAYU_MERCHANT_KEY=key
+  process.env.PAYU_MERCHANT_SALT=salt
+  process.env.PAYU_ENV=env
+  process.env.PAYU_MERCHANT_ID=mid
 }
