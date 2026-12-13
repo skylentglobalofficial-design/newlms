@@ -36,3 +36,17 @@ Integrate the reviewed standalone catalogue concept into the existing React home
 - Browser tests must exercise all five viewports, more than six published courses, subject filters, authored and unknown project examples, actual route links, empty and populated degree states, verified versus unverified institution fields, exclusion of draft/sample degrees and no horizontal page overflow. Use synthetic fixtures only, never publish sample catalogue content.
 
 This draft is not production approval. Review the actual React browser screenshots and CI before merge. The brand film ID and production inventory remain separate operational checks.
+
+
+## Catalogue polish acceptance — 13 December 2026
+
+The visual audit of PR #274 identified small generic artwork, uneven hierarchy, disabled navigation for non-overflowing collections, grid mismatch, and mobile brand inconsistency. This focused draft addresses those issues without altering the locked hero, film, or other content sections.
+
+- Original subject-specific editorial vignettes depict learning concepts, not actual learner results. They remain decorative and use the restrained teal palette. Preserve the published copy, honest project-example rules and existing routes. A curated CMS order takes precedence; if none is configured, actually open, published flagship records can lead the collection.
+- Match the existing homepage grid at all breakpoints. Give titles, learning metadata and example work a clear reading order and a single prominent details action. Preserve true availability and do not invent career outcomes.
+- Native scroll snapping with responsive partially visible next cards, 44px controls, keyboard Arrow/Home/End navigation, visible position/range and reduced-motion support. Hide arrows and progress when content fits. Retain subject-filter focus and remove the test-only focus ring from presentation screenshots after keyboard assertions.
+- Distinguish academic cards from professional learning, show only verified published institution/awarding-body fields, and include actual eligibility and intake when available. A listing is not an admission guarantee. Empty pathways remain explicitly in development; small mobile cards give text the full width.
+- Homepage mobile-web quick navigation uses the teal brand; native app routes and behaviour are unchanged. Reserve space for the dock and avoid the assistant launcher being hidden behind it.
+- Extend synthetic browser checks to six authored course artworks, an actual programme-type fixture, a waitlist listing, metadata, adaptive controls, focus retention, grid alignment, verified degree details, mobile nav and existing regression checks. The fixture is not actual public inventory.
+
+Visual approval requires the rendered React screenshots at desktop and mobile widths in addition to exact-head CI. No numeric design score is guaranteed by automation. Real academic partners, eligibility and the brand film must be configured from approved sources before launch. Do not merge solely because implementation or CI is complete.
