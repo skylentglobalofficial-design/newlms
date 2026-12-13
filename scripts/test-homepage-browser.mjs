@@ -1235,7 +1235,7 @@ async function runFoundingLaunch(viewport) {
       const catalogue = page.locator(".course-catalogue")
       const cards = catalogue.locator(".sk-course-card")
       const results = catalogue.locator(".course-catalogue__results")
-      const filter = catalogue.getByLabel("Enrolment", { exact: true })
+      const filter = catalogue.getByRole("combobox", { name: "Enrolment", exact: true })
       await catalogue.getByText("Fee unavailable", { exact: true }).waitFor()
       assert.equal(await cards.count(), fixture.courses.data.length)
       assert.match(await results.innerText(), /0 open for enrolment/)
