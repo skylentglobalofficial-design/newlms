@@ -55,6 +55,9 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/dashboard/curriculum", "Course builder"],
   ["/account/password", "Change password"],
   ["/checkout", "Order Details"],
+  ["/sprint", "Founding sprints"],
+  ["/diagnostic", "Skill Diagnostic"],
+  ["/colleges", "College partnerships"],
   ["/learn", "Lesson"],
   ["/os/labs", "Lab"],
   ["/os/projects", "Project"],
@@ -130,6 +133,7 @@ const HomePage = lazyWithRetry(() => import.meta.env.DEV && import.meta.env.VITE
   ? import("./pages/HomePage")
   : import("./pages/TealHomePage"))
 const HomeDirectionPreview = lazyWithRetry(() => import("./pages/home/HomeDirectionPreview"))
+const FoundingLaunchPage = lazyWithRetry(() => import("./pages/founding/FoundingLaunch"))
 const LegalPage = lazyWithRetry(() => import("./pages/LegalPage"))
 const PathPage = lazyWithRetry(() => import("./pages/path/PathPage"))
 const PathResultPage = lazyWithRetry(() => import("./pages/path/PathResultPage"))
@@ -242,6 +246,9 @@ function AppRoutes() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/preview/homepage" element={<HomeDirectionPreview />} />
+        <Route path="/diagnostic" element={<FoundingLaunchPage />} />
+        <Route path="/sprint" element={<FoundingLaunchPage />} />
+        <Route path="/colleges" element={<FoundingLaunchPage />} />
 
         {/* Dedicated Order Details & Real PayU Checkout */}
         <Route path="/checkout" element={<CheckoutPage />} />

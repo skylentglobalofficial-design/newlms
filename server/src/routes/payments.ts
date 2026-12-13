@@ -10,6 +10,7 @@ import { readConsent, recordPolicyAcceptance } from "../lib/policy.js"
 import { isAuthoredProgramme } from "../lib/authored-courses.js"
 import { courseIsEnrolable } from "../lib/course-publication.js"
 import { programIsCatalogueVisible } from "../lib/program-catalogue-visibility.js"
+import { foundingOfferForSlug, foundingCheckoutReady } from "../lib/founding-offers.js"
 import { DEFAULT_WORKSHOP_FEE_RUPEES, awardCourseEnrolmentElixir, awardWorkshopRegistrationCashback } from "../lib/elixir.js"
 import { EventRegistrationStatus } from "@prisma/client"
 import { isDatabaseUnavailableError, isMissingSchemaError } from "../lib/schema-capabilities.js"
@@ -615,11 +616,13 @@ async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Prom
   if (targetKind === "workshop") {
     const event = await prisma.event.findFirst({
       where: { slug: targetSlug, status: "PUBLISHED", startTime: { gt: new Date() } },
-      select: { id: true, title: true, capacity: true, _count: { select: { registrations: { where: { status: "REGISTERED" } } } } },
+      select: { id: true, title: true, capacity: true, status: true, startTime: true, endTime: true, hostName: true, description: true, isOnline: true, location: true, _count: { select: { registrations: { where: { status: "REGISTERED" } } } } },
     })
     if (!event || (event.capacity !== null && event._count.registrations >= event.capacity)) return null
     if (userId && await prisma.eventRegistration.findFirst({ where: { eventId: event.id, userId, status: "REGISTERED" }, select: { id: true } })) return null
-    return { title: event.title, tier: "certificate", price: DEFAULT_WORKSHOP_FEE_RUPEES, courses: [], eventId: event.id }
+    const founding = foundingOfferForSlug(targetSlug)
+    if (founding && !foundingCheckoutReady(founding, event, process.env)) return null
+    return { title: event.title, tier: "certificate", price: founding?.fee ?? DEFAULT_WORKSHOP_FEE_RUPEES, courses: [], eventId: event.id }
   }
 
   const tier = targetKind === "course" && PRO_COURSE_SLUGS.has(targetSlug) ? "flagship" : "certificate"
@@ -834,7 +837,8 @@ paymentsRouter.post("/payu/response", async (req, res) => {
           create: { eventId: event.id, userId, status: EventRegistrationStatus.REGISTERED },
           update: { status: EventRegistrationStatus.REGISTERED, cancelledAt: null },
         })
-        eventReward = event
+        // Founding offers have their own fixed fee and no legacy ₹99 workshop coin reward.
+        if (!foundingOfferForSlug(event.slug)) eventReward = event
         path = `/events/${event.slug}?registered=true`
       } else {
         const firstCourse = offer.courses[0]

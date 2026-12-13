@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { ensureCsrfToken } from "../lib/auth-api"
 import { consentPayload } from "../lib/policy"
+import { foundingOfferForSlug } from "../../server/src/lib/founding-offers"
+import "./founding/FoundingLaunch.css"
 import { TermsConsent } from "../components/legal/TermsConsent"
 import {
   buildSkylentTiersForPrice,
@@ -45,6 +47,7 @@ export default function CheckoutPage() {
         : "course"
   ) as "course" | "program" | "workshop"
   const slug = params.get("slug") ?? ""
+  const founding = kind === "workshop" ? foundingOfferForSlug(slug) : undefined
   const paymentStatus = params.get("payment")
   const returnPath = `/checkout?kind=${encodeURIComponent(kind)}&slug=${encodeURIComponent(slug)}`
   const [publicCoupons, setPublicCoupons] = useState<PublicCouponChip[]>([])
@@ -73,13 +76,14 @@ export default function CheckoutPage() {
       .then(async res => {
         const payload = await res.json()
         if (!res.ok) throw new Error(payload.error || "Purchase availability could not be checked.")
+        if (founding && payload.data?.price !== founding.fee) throw new Error("Founding fee could not be verified. Contact Skylent before paying.")
         if (!controller.signal.aborted) setQuote({ key: quoteKey, ...payload.data })
       })
       .catch(error => {
         if (!controller.signal.aborted) setQuoteError({ key: quoteKey, message: error.message })
       })
     return () => controller.abort()
-  }, [slug, kind, quoteKey, paymentStatus])
+  }, [slug, kind, quoteKey, paymentStatus, founding])
 
   const catalogItem = { title: offer?.title ?? "" }
   const selectedTier = useMemo(() => {
@@ -90,7 +94,7 @@ export default function CheckoutPage() {
 
   const planBadgeLabel =
     kind === "workshop"
-      ? "Workshop registration"
+      ? founding ? "Founding sprint registration" : "Workshop registration"
       : selectedTier.id === "certificate"
         ? "Skill Course · Recorded + Live SkyLab Plan"
         : "Pro Programme"
@@ -427,8 +431,8 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* Discount Code Input */}
-          <div>
+          {/* Founding sprint fees are fixed; legacy coupons are not advertised on these offers. */}
+          {!founding && <div>
             <label
               htmlFor="checkout-coupon-input"
               style={{
@@ -516,7 +520,7 @@ export default function CheckoutPage() {
                 {couponMessage.text}
               </p>
             ) : null}
-          </div>
+          </div>}
 
           {/* Guest Contact Inputs if not signed in */}
           {user ? (

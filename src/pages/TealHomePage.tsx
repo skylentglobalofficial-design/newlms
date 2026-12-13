@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"
 import HomeDirectionPreview from "./home/HomeDirectionPreview"
+import { FoundingHome } from "./founding/FoundingLaunch"
 
 /** Public home uses the reviewed teal component. Preserve the existing role redirect. */
 export default function TealHomePage() {
@@ -28,5 +29,7 @@ export default function TealHomePage() {
     navigate(target, { replace: true })
   }, [ready, user, params, location.hash, navigate])
 
-  return <HomeDirectionPreview production />
+  return import.meta.env.DEV && import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1"
+    ? <HomeDirectionPreview production />
+    : <FoundingHome />
 }
