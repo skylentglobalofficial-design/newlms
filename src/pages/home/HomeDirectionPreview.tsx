@@ -10,18 +10,15 @@ import { aiSampleRevisions } from "@/lib/homepage-demo-state"
 import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
 import { useDegreeCatalogue } from "@/hooks/useDegreeCatalogue"
 import { useSiteContent } from "@/hooks/useSiteContent"
-import { catalogueCardRows, catalogueCoverKind, catalogueSubjects, catalogueMatchesSubject, orderCatalogueRows, type CatalogueCardRow } from "@/components/programme/catalogue-presentation"
-import { degreePath, degreeListingPath, degreeLevelName, deliveryModeLabel } from "@/lib/degrees"
-import analytics from "@/assets/site/home/program-analytics-800.webp"
-import product from "@/assets/site/home/program-product-800.webp"
+import { catalogueCardRows, catalogueSubjects, catalogueMatchesSubject, orderCatalogueRows } from "@/components/programme/catalogue-presentation"
 import classroom from "@/assets/site/home/hero-classroom-960.webp"
 import analysisPhoto from "@/assets/site/home/hero-analysis-480.webp"
 import webPhoto from "@/assets/site/home/program-web-800.webp"
 import together from "@/assets/site/home/learn-together-480.webp"
-import campus from "@/assets/site/home/degree-management-960.webp"
+import { ProgrammeCard, AcademicCard, AcademicPathway } from "./HomepageCatalogueCards"
 import "./HomeDirectionPreview.css"
+import "./HomepageCatalogueCards.css"
 
-const desk = "/content/programs/study-desk.jpg"
 const storyPhoto = "/content/programs/study-campus.jpg"
 const group = "/content/programs/study-university.jpg"
 // Replace only with the approved founder video URL after delivery.
@@ -31,13 +28,8 @@ const nav = [["Programmes","programmes"],["How it works","journey"],["Degrees","
 
 function Brand() { const location=useLocation(); return <Link className="slh-brand" to={{pathname:location.pathname==="/preview/homepage"?"/preview/homepage":"/",search:location.search,hash:""}}><span className="slh-mark" aria-hidden="true"/><span>Skylent</span></Link> }
 function Heading({title, text, href, action}: {title:string; text?:string; href?:string; action?:string}) { return <div className="slh-heading"><div><h2>{title}</h2>{text && <p>{text}</p>}</div>{href && <Link className="slh-link" to={href}>{action} →</Link>}</div> }
-function OfferCard({title, category, description, facts, href, photo, alt, action, status}: {title:string; category:string; description?:string; facts:string[]; href:string; photo:string; alt:string; action:string; status?:string}) {
-  const [failed,setFailed]=useState(false)
-  useEffect(()=>setFailed(false),[photo])
-  return <article className="slh-offer"><div className="slh-cover"><img src={failed?desk:photo} onError={()=>{if(!failed)setFailed(true)}} alt={failed?"Illustrative study workspace":alt} loading="lazy" decoding="async" width="800" height="450"/></div><div className="slh-offer-body"><span className="slh-label">{category}</span><h3>{title}</h3>{description && <p className="slh-desc">{description}</p>}<div className="slh-facts">{facts.filter(Boolean).map((fact,i)=><span key={i}>{fact}</span>)}</div><div className="slh-offer-bottom">{status && <span>{status}</span>}<Link className="slh-btn slh-outline" to={href}>{action} <span aria-hidden="true">→</span></Link></div></div></article>
-}
 /** Native, non-rotating catalogue rail; no third-party slider or cloned cards. */
-function CatalogueRail({id,label,count,children}:{id:string;label:string;count:number;children:ReactNode}) {
+function CatalogueRail({id,label,count,children,toolbar,resetKey}:{id:string;label:string;count:number;children:ReactNode;toolbar?:ReactNode;resetKey?:string}) {
   const track=useRef<HTMLDivElement>(null)
   const [edges,setEdges]=useState({previous:false,next:false})
   useEffect(()=>{
@@ -48,12 +40,14 @@ function CatalogueRail({id,label,count,children}:{id:string;label:string;count:n
       const next=node.scrollLeft+node.clientWidth<node.scrollWidth-2
       setEdges(old=>old.previous===previous&&old.next===next?old:{previous,next})
     }
+    if(resetKey!==undefined)node.scrollTo({left:0,behavior:"instant"})
     sync()
     node.addEventListener("scroll",sync,{passive:true})
     const observer=new ResizeObserver(sync)
     observer.observe(node)
+    for(const child of Array.from(node.children))observer.observe(child)
     return ()=>{node.removeEventListener("scroll",sync);observer.disconnect()}
-  },[count])
+  },[count,resetKey])
   function move(direction:number) {
     const node=track.current
     const first=node?.firstElementChild as HTMLElement|null|undefined
@@ -65,7 +59,7 @@ function CatalogueRail({id,label,count,children}:{id:string;label:string;count:n
   }
   return <div className="slh-catalogue-rail">
     <div className="slh-rail-toolbar">
-      <span>{count} {count===1?label.replace(/s$/,""):label} to explore</span>
+      {toolbar??<span className="slh-compact-type">{label}</span>}
       <div className="slh-rail-controls" role="group" aria-label={label+" navigation"}>
         <button type="button" aria-label={"Previous "+label} aria-controls={id} disabled={!edges.previous} onClick={()=>move(-1)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
         <button type="button" aria-label={"Next "+label} aria-controls={id} disabled={!edges.next} onClick={()=>move(1)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -75,9 +69,9 @@ function CatalogueRail({id,label,count,children}:{id:string;label:string;count:n
       onKeyDown={event=>{if(event.target!==event.currentTarget)return;if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();move(event.key==="ArrowRight"?1:-1)}}}>
       {children}
     </div>
+    <p className="slh-rail-count" role="status">{count} {count===1?label.replace(/s$/,""):label} to explore{(edges.previous||edges.next)?" · Swipe or use the arrows":""}</p>
   </div>
 }
-function cover(row: CatalogueCardRow) { if(row.coverUrl)return row.coverUrl; const kind=catalogueCoverKind(row); return kind==="analytics"?analytics:kind==="business"||kind==="marketing"||kind==="design"?product:desk }
 function Film() {
   const frame=useRef<HTMLDivElement>(null)
   const [active,setActive]=useState(false), [motion,setMotion]=useState(true)
@@ -142,7 +136,7 @@ export default function HomeDirectionPreview({production=false}:{production?:boo
   const subjects=catalogueSubjects(rows)
   const [subject,setSubject]=useState(""),[menu,setMenu]=useState(false)
   const selection=subjects.some(s=>s.value===subject)?subject:""
-  const displayed=rows.filter(row=>catalogueMatchesSubject(row,selection)).slice(0,6)
+  const displayed=rows.filter(row=>catalogueMatchesSubject(row,selection))
   const realDegrees=degreeCatalogue.degrees.filter(degree=>!degree.sample)
   const published=site.source==="published"&&!site.loading&&!site.unavailable
   const mentors=published?content.mentors.cards.filter(card=>!genericMentors.has(card.id)):[]
@@ -181,18 +175,29 @@ export default function HomeDirectionPreview({production=false}:{production?:boo
     <header className="slh-header">{production&&<HomepageAnnouncement/>}<div className="slh-wrap slh-nav"><Brand/><button ref={menuButton} type="button" className="slh-menu" aria-expanded={menu} aria-controls="slh-navigation" onClick={()=>setMenu(v=>!v)}>Menu</button><nav id="slh-navigation" className={menu?"slh-links slh-open":"slh-links"} aria-label="Main navigation">{nav.filter(([,id])=>id!=="skyai"||visible.skyai.visible).map(([name,id])=><Link key={id} to={id==="programmes"&&!visible.courses.visible?"/programmes":id==="degrees"&&!visible.degrees.visible?"/education":id==="skylab"&&!visible.skylab.visible?"/labs":anchor(id)} onClick={()=>setMenu(false)}>{name}</Link>)}<Link className="slh-mobile-account" to={dashboard} onClick={()=>setMenu(false)}>{user?"My learning":"Sign in"}</Link></nav><div className="slh-nav-actions"><Link to={dashboard}>{user?"My learning":"Sign in"}</Link><Link className="slh-btn" to={visible.courses.visible?anchor("programmes"):"/programmes"}>Explore programmes</Link></div></div></header>
     <main id="main-content" tabIndex={-1}><section className="slh-hero" id="hero" aria-labelledby="slh-hero-title"><div className="slh-wrap"><p className="slh-method"><span>Learn</span><span>Practice</span><span>Build</span></p><h1 id="slh-hero-title">Build skills.<br/><span>Put them to work.</span></h1><p className="slh-hero-lead">Learn with courses and notes. Practise with guidance. Build something you can show.</p><div className="slh-actions"><Link className="slh-btn" to={visible.courses.visible?anchor("programmes"):"/programmes"}>Explore programmes</Link><Link className="slh-secondary-link" to={anchor("journey")}>See how Skylent works <span aria-hidden="true">↓</span></Link></div></div></section>
       <Film/>
-      {visible.courses.visible&&<section className="slh-section" id="programmes"><div className="slh-wrap"><Heading title="Find your next skill." href="/programmes" action="Browse programmes"/>
-      {subjects.length>1&&<div className="slh-filters" role="group" aria-label="Filter programmes by subject"><button aria-pressed={!selection} type="button" onClick={()=>setSubject("")}>All programmes</button>{subjects.map(s=><button type="button" aria-pressed={selection===s.value} key={s.value} onClick={()=>setSubject(s.value)}>{s.label}</button>)}</div>}
-      {programs.loading||courses.loading?<p className="slh-state" role="status">Loading published programmes…</p>:programs.offline||courses.offline?<div className="slh-state" role="status">The current catalogue could not be confirmed. <button type="button" onClick={()=>{void programs.reload();void courses.reload()}}>Try again</button></div>:displayed.length?<CatalogueRail key={selection} id="slh-programmes-track" label="programmes" count={displayed.length}>{displayed.map(row=><OfferCard key={row.key} title={row.title} category={[row.subject,row.type].filter(Boolean).join(" · ")} description={row.line} facts={[row.duration,row.format,row.level]} href={row.href} photo={cover(row)} alt="Illustrative learning photograph" action={row.selection.kind==="course"?"View course":"View programme"} status={row.open?"Open for enrolment":"View details"}/>)}</CatalogueRail>:<p className="slh-state">No published programmes are available right now.</p>}
+      {visible.courses.visible&&<section className="slh-section" id="programmes"><div className="slh-wrap">
+        <p className="slh-eyebrow">Professional learning</p>
+        <Heading title="Explore programmes" text="Find a skill to develop and see the kind of work you'll practise." href="/programmes" action="View all programmes"/>
+        {programs.loading||courses.loading?<p className="slh-state" role="status">Loading published programmes…</p>:programs.offline||courses.offline?<div className="slh-state" role="status">The current catalogue could not be confirmed. <button type="button" onClick={()=>{void programs.reload();void courses.reload()}}>Try again</button></div>:displayed.length?
+          <CatalogueRail id="slh-programmes-track" label="programmes" count={displayed.length} resetKey={selection}
+            toolbar={subjects.length>1?<div className="slh-filters" role="group" aria-label="Filter programmes by subject"><button aria-pressed={!selection} type="button" onClick={()=>setSubject("")}>All programmes</button>{subjects.map(subject=><button type="button" aria-pressed={selection===subject.value} key={subject.value} onClick={()=>setSubject(subject.value)}>{subject.label}</button>)}</div>:undefined}>
+            {displayed.map(row=><ProgrammeCard key={row.key} row={row} courses={courses.data??[]} programmes={programs.data??[]}/>)}
+          </CatalogueRail>:<p className="slh-state">No published programmes are available right now.</p>}
       </div></section>}
-      {visible.degrees.visible&&<section className="slh-section" id="degrees"><div className="slh-wrap"><p className="slh-eyebrow">Degree pathways</p><Heading title="More paths. The same purpose." href="/education" action="Explore degrees"/>
-      {!degreeCatalogue.settled?<p className="slh-state" role="status">Loading published degree listings…</p>:degreeCatalogue.unavailable?<div className="slh-state" role="status">Degree availability could not be confirmed. <button type="button" onClick={degreeCatalogue.reload}>Try again</button></div>:realDegrees.length?<CatalogueRail id="slh-degrees-track" label="degree listings" count={Math.min(realDegrees.length,6)}>{realDegrees.slice(0,6).map(degree=><OfferCard key={degree.slug} title={degree.title} category={degreeLevelName(degree.level)} description={degree.description} facts={[degree.duration??"",deliveryModeLabel(degree.deliveryMode),degree.institution?.verified?degree.institution.name:""]} href={degreePath(degree)} photo={degree.heroAsset?.src||campus} alt={degree.heroAsset?.alt||"Illustrative campus photograph"} action="View degree pathway" status={degree.status==="open"?"Open listing":degree.status==="waitlist"?"Waitlist":"Coming soon"}/>)}</CatalogueRail>:<div className="slh-degree-feature slh-degree-empty">
-        <CatalogueRail id="slh-degree-pathways-track" label="degree pathways" count={2}>
-          <OfferCard title="Undergraduate pathways" category="UG · Pathway discovery" description="Explore undergraduate study options as published listings become available." facts={[]} href={degreeListingPath(null,"UNDERGRADUATE")} photo={campus} alt="Illustrative academic study photograph" action="Explore undergraduate" status="In development"/>
-          <OfferCard title="Postgraduate pathways" category="PG · Pathway discovery" description="Explore postgraduate study options as published listings become available." facts={[]} href={degreeListingPath(null,"POSTGRADUATE")} photo={classroom} alt="Illustrative classroom photograph" action="Explore postgraduate" status="In development"/>
-        </CatalogueRail>
-        <p className="slh-note">No individual degree listing is confirmed. Skylent does not award degrees.</p>
-      </div>}
+      {visible.degrees.visible&&<section className="slh-section" id="degrees"><div className="slh-wrap">
+        <p className="slh-eyebrow">Higher education</p>
+        <Heading title="Explore degree pathways" text="Discover academic options for your next stage of education." href="/education" action="Explore all pathways"/>
+        {!degreeCatalogue.settled?<p className="slh-state" role="status">Loading published degree listings…</p>:degreeCatalogue.unavailable?<div className="slh-state" role="status">Degree availability could not be confirmed. <button type="button" onClick={degreeCatalogue.reload}>Try again</button></div>:realDegrees.length?
+          <CatalogueRail id="slh-degrees-track" label="degree listings" count={realDegrees.length}>
+            {realDegrees.map(degree=><AcademicCard key={degree.slug} degree={degree}/>)}
+          </CatalogueRail>:<div className="slh-degree-feature slh-degree-empty">
+            <CatalogueRail id="slh-degree-pathways-track" label="degree pathways" count={2} toolbar={<span className="slh-compact-type">Pathway discovery</span>}>
+              <AcademicPathway level="UNDERGRADUATE"/>
+              <AcademicPathway level="POSTGRADUATE"/>
+            </CatalogueRail>
+            <p className="slh-degree-disclosure">No individual degree listing is confirmed.</p>
+          </div>}
+        {degreeCatalogue.settled&&!degreeCatalogue.unavailable&&<p className="slh-degree-disclosure">Skylent does not award degrees. Review published institution and admission details before applying.</p>}
       </div></section>}
       {visible.skylab.visible&&<LearningSample lab={lab}/>}
       {visible.skylab.visible&&<section className="slh-section" id="skylab"><div className="slh-wrap"><p className="slh-eyebrow">Skylab</p><Heading title="This is what learning looks like." href="/labs" action="Explore Skylab"/>
