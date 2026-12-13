@@ -125,6 +125,7 @@ export type EnquiryInput = {
   preferredDate?: string
   preferredSlot?: string
   message?: string
+  diagnostic?: { version:string;attemptId:string;role:string;answers:number[] }
   /** The terms checkbox. The server refuses the enquiry without it. */
   acceptedTerms: boolean
 }
@@ -166,6 +167,7 @@ export async function sendEnquiry(input: EnquiryInput): Promise<{ id: string }> 
   if (input.preferredDate) body.preferredDate = input.preferredDate
   if (input.preferredSlot) body.preferredSlot = input.preferredSlot
   if (input.message?.trim()) body.message = input.message.trim()
+  if(input.diagnostic)body.diagnostic=input.diagnostic
   const response = await fetch(`${API_BASE}/enquiries`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

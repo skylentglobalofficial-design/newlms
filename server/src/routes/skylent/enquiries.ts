@@ -1,6 +1,7 @@
 import { Router } from "express"
 import rateLimit from "express-rate-limit"
 import { z } from "zod"
+import { FOUNDING_DIAGNOSTIC_VERSION, FOUNDING_QUESTIONS, gradeFoundingDiagnostic } from "../../lib/founding-diagnostic.js"
 import { prisma } from "../../lib/prisma.js"
 import { requireAuth, type AuthenticatedRequest } from "../../lib/auth.js"
 import { readConsent, recordPolicyAcceptance } from "../../lib/policy.js"
@@ -27,6 +28,7 @@ const schema = z.object({
   preferredDate: z.string().datetime().optional(),
   preferredSlot: z.string().max(40).optional(),
   message: z.string().max(2000).optional(),
+  diagnostic: z.object({version:z.literal(FOUNDING_DIAGNOSTIC_VERSION),attemptId:z.string().uuid(),role:z.string().trim().min(1).max(120),answers:z.array(z.number().int().min(0).max(2)).length(FOUNDING_QUESTIONS.length)}).optional(),
 })
 
 /** Public: anyone can send an enquiry or book a counselling call. */
@@ -38,16 +40,23 @@ skylentEnquiriesRouter.post("/", limit, async (req, res) => {
   if (!(await capabilityAvailable("skylentEnquiries")) || !(await capabilityAvailable("policyAcceptance"))) {
     return void res.status(503).json(unavailableBody(UNAVAILABLE_MESSAGES.enquiries))
   }
-  const { preferredDate, ...rest } = body.data
+  const { preferredDate, diagnostic, ...rest } = body.data
+  if(diagnostic&&rest.kind!=="enquiry")return void res.status(400).json({error:"Choose the skill diagnostic enquiry type."})
+  const grade=diagnostic?gradeFoundingDiagnostic(diagnostic.answers):undefined
+  const message=diagnostic&&grade ? ["Completed skill diagnostic (practice only)", "Version: "+grade.version, "College / role: "+diagnostic.role, "Result: "+grade.correct+"/"+grade.total, ...grade.domains.map(d=>d.domain+": "+d.correct+"/"+d.total), "Responses (option indices): "+diagnostic.answers.join(",")].join("\n") : rest.message
+  const data={...rest,message,preferredDate:preferredDate?new Date(preferredDate):null}
+  async function matchingReplay(){if(!diagnostic)return null;const existing=await prisma.skylentEnquiry.findUnique({where:{id:diagnostic.attemptId},select:{id:true,kind:true,name:true,email:true,phone:true,message:true,policyAcceptances:{select:{policyVersion:true}}}});if(!existing)return null;return existing.kind===data.kind&&existing.name===data.name&&existing.email===data.email&&existing.phone===(data.phone??null)&&existing.message===message&&existing.policyAcceptances.some(row=>row.policyVersion===consent.policyVersion)?existing.id:false}
   try {
+    const replay=await matchingReplay();if(replay===false)return void res.status(409).json({error:"This diagnostic reference is already in use."});if(replay)return void res.json({data:{id:replay,diagnostic:grade}})
     // The enquiry and the record of what was accepted are written together or not at all.
     const row = await prisma.$transaction(async (tx) => {
-      const created = await tx.skylentEnquiry.create({ data: { ...rest, preferredDate: preferredDate ? new Date(preferredDate) : null } })
+      const created = await tx.skylentEnquiry.create({ data: { ...data,...(diagnostic?{id:diagnostic.attemptId}:{}) } })
       await recordPolicyAcceptance(tx, { context: "enquiry", policyVersion: consent.policyVersion, enquiryId: created.id })
       return created
     })
-    res.status(201).json({ data: { id: row.id } })
+    res.status(201).json({ data: { id: row.id,...(grade?{diagnostic:grade}:{}) } })
   } catch (error) {
+    if(diagnostic&&typeof error==="object"&&error!==null&&"code" in error&&error.code==="P2002"){try{const replay=await matchingReplay();if(replay)return void res.json({data:{id:replay,diagnostic:grade}});return void res.status(409).json({error:"This diagnostic reference is already in use."})}catch{/* fall through to unavailable handling */}}
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
       return void res.status(503).json(unavailableBody(UNAVAILABLE_MESSAGES.enquiries))
     }
