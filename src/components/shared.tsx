@@ -1,3 +1,4 @@
+import { CareerHeader, CareerFooter, useLegacyPublicChrome } from "./CareerPublicChrome"
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -538,7 +539,8 @@ function groupedHints(hints: SearchEntry[]): [string, SearchEntry[]][] {
 }
 
 /** Nav availability marks use the shared truth chips, so the header stays inside the frozen palette. */
-export function Nav() {
+export function Nav() { return useLegacyPublicChrome()?<LegacyNav/>:<CareerHeader/> }
+function LegacyNav() {
   const { content } = useSiteContent()
   const homeAvailability = useHomepageSectionAvailability()
   const [catalogueSearch, setCatalogueSearch] = useState<SearchEntry[]>([])
@@ -948,7 +950,8 @@ export function Nav() {
   )
 }
 
-export function Footer() {
+export function Footer() { return useLegacyPublicChrome()?<LegacyFooter/>:<CareerFooter/> }
+function LegacyFooter() {
   const { content } = useSiteContent()
   const location = useLocation()
   const homeAvailability = useHomepageSectionAvailability()
@@ -1052,7 +1055,7 @@ export function PageShell({
         scrolledLocation.current = scrollKey
         const el = document.getElementById(id)
         if (el) {
-          const headerHeight = document.querySelector<HTMLElement>('.skylent-public-canvas .skn')?.getBoundingClientRect().height ?? T.navH
+          const headerHeight = document.querySelector<HTMLElement>('.skylent-public-canvas .career-header, .skylent-public-canvas .skn')?.getBoundingClientRect().height ?? T.navH
           const y = el.getBoundingClientRect().top + window.scrollY - (headerHeight + 8)
           window.scrollTo({ top: y, behavior: 'auto' })
         } else {

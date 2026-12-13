@@ -58,6 +58,7 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/sprint", "Founding sprints"],
   ["/diagnostic", "Skill Diagnostic"],
   ["/colleges", "College partnerships"],
+  ["/business", "Business partnerships"],
   ["/learn", "Lesson"],
   ["/os/labs", "Lab"],
   ["/os/projects", "Project"],
@@ -249,6 +250,7 @@ function AppRoutes() {
         <Route path="/diagnostic" element={<FoundingLaunchPage />} />
         <Route path="/sprint" element={<FoundingLaunchPage />} />
         <Route path="/colleges" element={<FoundingLaunchPage />} />
+        <Route path="/business" element={<FoundingLaunchPage />} />
 
         {/* Dedicated Order Details & Real PayU Checkout */}
         <Route path="/checkout" element={<CheckoutPage />} />
@@ -331,7 +333,7 @@ function AppRoutes() {
           <Route path="support/:id" element={<CareerOSSupportDetailPage />} />
         </Route>
 
-        <Route path="/institutions" element={<InstitutionsPage />} />
+        <Route path="/institutions" element={import.meta.env.DEV && (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST==="1"||import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST==="1") ? <InstitutionsPage /> : <Navigate to="/colleges" replace />} />
         <Route path="/employers" element={<EmployersPage />} />
         <Route path="/universities" element={<UniversitiesPage />} />
         <Route path="/labs/sql-practice" element={<PublicSqlPage />} />

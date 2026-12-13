@@ -12,7 +12,7 @@ import { enquiryErrorMessage, sendEnquiry, type EnquiryKind } from "../lib/skyle
 import "./ContactPage.css"
 
 /** Support contacts named by the backend (server/src/routes/skylent/reva.ts). */
-const SUPPORT_PHONE = "6370044001"
+const SUPPORT_PHONE = "9114441122"
 const SUPPORT_EMAIL = "support@skylent.live"
 
 type ContactKind = Extract<EnquiryKind, "enquiry" | "counselling" | "institution">
@@ -304,15 +304,15 @@ export default function ContactPage() {
             <dl className="sky-spec ctc-details">
               <div className="sky-spec__row">
                 <dt className="sky-spec__label">Support Email</dt>
-                <dd className="sky-spec__value"><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></dd>
+                <dd className="sky-spec__value"><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a><br/><a href="mailto:ceo@skylent.in">ceo@skylent.in</a></dd>
               </div>
               <div className="sky-spec__row">
                 <dt className="sky-spec__label">Phone &amp; WhatsApp</dt>
-                <dd className="sky-spec__value"><a href={`tel:+91${SUPPORT_PHONE}`}>+91 {SUPPORT_PHONE}</a></dd>
+                <dd className="sky-spec__value"><a href={`tel:+91${SUPPORT_PHONE}`}>+91 {SUPPORT_PHONE}</a><br/><a href="https://wa.me/919114441122" target="_blank" rel="noopener noreferrer">WhatsApp enquiry</a></dd>
               </div>
               <div className="sky-spec__row">
                 <dt className="sky-spec__label">Headquarters</dt>
-                <dd className="sky-spec__value">Skylent Global Pvt. Ltd.<br />InfoCity Institutional Area, Patia, Bhubaneswar, Odisha – 751024, India</dd>
+                <dd className="sky-spec__value">Skylent Global Pvt. Ltd.<br />Patia, Bhubaneswar, Odisha 751024</dd>
               </div>
               <div className="sky-spec__row">
                 <dt className="sky-spec__label">Office Hours &amp; SLA</dt>

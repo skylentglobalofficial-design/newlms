@@ -62,7 +62,7 @@ const ALLOWED_EXACT = new Set([
 const SITE = `SKYLENT connects skill programmes and Career OS.
 Real pages only: / , /programmes, /programs, /courses, /education, /career-os, /about, /contact, /login, /signup, /reset-password, /dashboard/student, /path, /verify.
 Programme pages are /programmes/<slug> (the /programs/<slug> alias is the same page). Course pages are /courses/<slug>.
-Human support: phone 6370044001, email support@skylent.live.
+Human support: phone 9114441122, email support@skylent.live.
 Use only fees listed in the current catalogue below. For other fees, suggest checking the programme page.
 Never invent partners, fees, placements, salaries, readiness scores, or numbers.
 Do not invent links. To open a real page, append [[go:/path]] using only a path from this list.`

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { Link, useLocation, useSearchParams } from "react-router-dom"
-import { useAuth } from "@/context/AuthContext"
+import { CareerHeader, CareerFooter, whatsappUrl } from "@/components/CareerPublicChrome"
 import { useSiteContent } from "@/hooks/useSiteContent"
 import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
 import { catalogueCardRows, orderCatalogueRows } from "@/components/programme/catalogue-presentation"
@@ -9,60 +9,11 @@ import { enquiryErrorMessage, sendEnquiry } from "@/lib/skylent-api"
 import { FOUNDING_OFFERS, foundingOfferForKey, type FoundingOffer } from "../../../server/src/lib/founding-offers"
 import "./FoundingLaunch.css"
 
-const SUPPORT_EMAIL = "support@skylent.live"
-const SUPPORT_PHONE = "6370044001"
-const money = (amount: number) => "₹" + amount.toLocaleString("en-IN")
-const whatsapp = (message: string) => "https://wa.me/91" + SUPPORT_PHONE + "?text=" + encodeURIComponent(message)
-const arrow = <span aria-hidden="true">→</span>
-
-function Action({ to, children, secondary = false }: { to: string; children: ReactNode; secondary?: boolean }) {
-  return <Link className={"fl-button"+(secondary?" fl-secondary":"")} to={to}>{children}</Link>
-}
-function WhatsApp({ message, children = "WhatsApp enquiry" }: { message: string; children?: ReactNode }) {
-  return <a className="fl-button fl-secondary" href={whatsapp(message)} target="_blank" rel="noopener noreferrer">{children} {arrow}</a>
-}
-function Shell({ children }: { children: ReactNode }) {
-  const location = useLocation()
-  const { user } = useAuth()
-  const [menu,setMenu] = useState(false)
-  const menuButton = useRef<HTMLButtonElement>(null)
-  const account = user ? (user.role==="superadmin"||user.role==="admin"?"/dashboard/admin":"/dashboard/"+user.role) : "/login"
-  useEffect(()=>{
-    setMenu(false)
-    const aliases: Record<string,string> = {"journey":"how-it-works","platform-overview":"how-it-works","courses":"programmes","degrees":"programmes","learning":"experience"}
-    const id=location.hash.slice(1)
-    const frame=requestAnimationFrame(()=>{
-      const target=id?document.getElementById(aliases[id]??id):null
-      if(target)target.scrollIntoView({block:"start"})
-      else window.scrollTo({top:0,behavior:"instant"})
-    })
-    return ()=>cancelAnimationFrame(frame)
-  },[location.pathname,location.hash])
-  useEffect(()=>{
-    const handler=(event:KeyboardEvent)=>{if(event.key==="Escape"&&menu){setMenu(false);menuButton.current?.focus()}}
-    document.addEventListener("keydown",handler)
-    return ()=>document.removeEventListener("keydown",handler)
-  },[menu])
-  return <div className="fl">
-    <a href="#main-content" className="fl-skip">Skip to content</a>
-    <header className="fl-header">
-      <div className="fl-wrap fl-nav">
-        <Link to="/" className="fl-brand" aria-label="Skylent home"><img src="/skylent-teal-mark.svg" width="29" height="29" alt=""/><span>Skylent</span></Link>
-        <button className="fl-menu" type="button" ref={menuButton} aria-expanded={menu} aria-controls="fl-navigation" onClick={()=>setMenu(v=>!v)}>Menu</button>
-        <nav className={"fl-navlinks"+(menu?" fl-menu-open":"")} id="fl-navigation" aria-label="Main navigation">
-          <Link to="/programmes" onClick={()=>setMenu(false)}>Education</Link>
-          <Link to="/sprint" onClick={()=>setMenu(false)}>Live work</Link>
-          <Link to="/#how-it-works" onClick={()=>setMenu(false)}>How it works</Link>
-          <Link to="/colleges" onClick={()=>setMenu(false)}>For colleges</Link>
-          <Link className="fl-mobile-account" to={account}>{user?"My workspace":"Sign in"}</Link>
-        </nav>
-        <div className="fl-nav-actions"><Link to={account}>{user?"My workspace":"Sign in"}</Link><Action to="/diagnostic">Free skill diagnostic {arrow}</Action></div>
-      </div>
-    </header>
-    <main id="main-content" tabIndex={-1}>{children}</main>
-    <footer className="fl-footer"><div className="fl-wrap fl-footer-row"><div><Link to="/" className="fl-brand"><img src="/skylent-teal-mark.svg" width="25" height="25" alt=""/>Skylent</Link><p>Education-led. Execution-driven. Evidence-backed.</p></div><div><Link to="/programmes">Education</Link><Link to="/sprint">Live work</Link><Link to="/colleges">Colleges & businesses</Link></div><div><Link to="/about">About</Link><Link to="/contact">Contact</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></div><div><a href={"mailto:"+SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a><a href={"tel:+91"+SUPPORT_PHONE}>+91 {SUPPORT_PHONE}</a></div></div><div className="fl-wrap fl-footer-bottom">Skylent Global Pvt. Ltd. · Built in India.</div></footer>
-  </div>
-}
+const money=(amount:number)=>"₹"+amount.toLocaleString("en-IN")
+const arrow=<span aria-hidden="true">→</span>
+function Action({to,children,secondary=false}:{to:string;children:ReactNode;secondary?:boolean}){return <Link className={"fl-button"+(secondary?" fl-secondary":"")} to={to}>{children}</Link>}
+function WhatsApp({message,children="WhatsApp enquiry"}:{message:string;children?:ReactNode}){return <a className="fl-button fl-secondary" href={whatsappUrl(message)} target="_blank" rel="noopener noreferrer">{children} {arrow}</a>}
+function Shell({children}:{children:ReactNode}){const location=useLocation();useEffect(()=>{const id=location.hash.slice(1);const target=id?document.getElementById(id==="courses"?"programmes":id):null;const frame=requestAnimationFrame(()=>target?target.scrollIntoView({block:"start"}):window.scrollTo({top:0,behavior:"instant"}));return()=>cancelAnimationFrame(frame)},[location.pathname,location.hash]);return <div className="fl"><a href="#main-content" className="fl-skip">Skip to content</a><CareerHeader/><main id="main-content" tabIndex={-1}>{children}</main><CareerFooter/></div>}
 
 function SectionHead({ label,title,description }: { label:string; title:string; description?:string }) {
   return <div className="fl-section-head"><p className="fl-kicker">{label}</p><h2>{title}</h2>{description&&<p>{description}</p>}</div>
