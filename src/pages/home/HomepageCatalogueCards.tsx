@@ -56,7 +56,7 @@ export function ProgrammeCard({row,courses,programmes}:{row:CatalogueCardRow;cou
       <h3>{row.title}</h3>
       {row.line&&<p className="slh-compact-desc">{row.line}</p>}
       {facts.length>0&&<p className="slh-compact-facts">{facts.join(" · ")}</p>}
-      {project ? <div className="slh-compact-project"><span>Example project</span>{project}</div> :
+      {project ? <div className="slh-compact-project"><span>Example project</span><div className="slh-project-name">{project}</div></div> :
         <div className="slh-compact-project"><span>Programme information</span>{row.moduleCount>0?row.moduleCount+" "+(row.moduleCount===1?"module":"modules"):"See the published programme details"}</div>}
       {row.open&&<p className="slh-compact-status">Open for enrolment</p>}
     </div>
