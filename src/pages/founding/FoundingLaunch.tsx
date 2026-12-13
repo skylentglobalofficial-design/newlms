@@ -7,6 +7,7 @@ import { catalogueCardRows, orderCatalogueRows } from "@/components/programme/ca
 import { TermsConsent } from "@/components/legal/TermsConsent"
 import { enquiryErrorMessage, sendEnquiry } from "@/lib/skylent-api"
 import { FOUNDING_OFFERS, foundingOfferForKey, type FoundingOffer } from "../../../server/src/lib/founding-offers"
+import { NORTHWIND_CATEGORY_SQL } from "@/components/programme/programme-content"
 import "./FoundingLaunch.css"
 
 const money=(amount:number)=>"₹"+amount.toLocaleString("en-IN")
@@ -38,8 +39,8 @@ function Offerings() {
     <SectionHead label="Start here" title="Three ways to move forward." description="Start with a free skill check, join a focused sprint, or explore a longer applied-work pathway."/>
     <div className="fl-offer-grid">
       <article className="fl-offer"><div className="fl-offer-art"><OfferIcon type="diagnostic"/><span>Self-paced · 12 questions</span></div><div className="fl-offer-body"><p className="fl-kicker">Discover</p><h3>Skill Diagnostic</h3><p className="fl-price">Free</p><p>Test your reasoning across data, product and applied AI. Get feedback on what to practise next.</p><Action to="/diagnostic">Take the diagnostic {arrow}</Action></div></article>
-      {FOUNDING_OFFERS.map(offer=><article key={offer.key} className="fl-offer"><div className="fl-offer-art"><OfferIcon type={offer.key}/><span>{offer.duration} · Founding pilot</span></div><div className="fl-offer-body"><p className="fl-kicker">{offer.key==="applied"?"Learn & execute":"Execute & prove"}</p><h3>{offer.title}</h3><p className="fl-price">{money(offer.fee)} <small>student fee</small></p><p>{offer.description}</p><Action to={"/sprint?track="+offer.key}>{offer.key==="applied"?"Review founding sprint":"Explore deployment"} {arrow}</Action><small className="fl-note">Request a place or review a confirmed batch.</small></div></article>)}
-    </div>
+      {FOUNDING_OFFERS.map(offer=><article key={offer.key} className="fl-offer"><div className="fl-offer-art"><OfferIcon type={offer.key}/><span>{offer.duration} · Founding pilot</span></div><div className="fl-offer-body"><p className="fl-kicker">{offer.key==="applied"?"Learn & execute":"Execute & prove"}</p><h3>{offer.title}</h3><p className="fl-price">{money(offer.fee)} <small>student fee</small></p><p>{offer.description}</p><Action to={"/sprint?track="+offer.key}>{offer.key==="applied"?"Review founding sprint":"Explore deployment"} {arrow}</Action></div></article>)}
+    </div><p className="fl-offer-note">For paid sprints, review a confirmed batch or request a place. No payment is taken for enquiries.</p>
     <div id="programmes" className="fl-education"><div><p className="fl-kicker">Education remains the foundation</p><h3>Develop your professional capabilities.</h3><p>Explore structured learning, practical exercises and published professional programmes.</p>{available.length>0&&<div className="fl-programme-links">{available.map(row=><Link key={row.key} to={row.href}>{row.title} {arrow}</Link>)}</div>}</div><Action to="/programmes" secondary>Explore education {arrow}</Action></div>
   </div></section>
 }
@@ -57,14 +58,43 @@ function HowItWorks() {
     <p className="fl-method-note">Our direction: a lifelong career system built around demonstrated work, not just completion. Independent verification and a validated Skylent Score are future capabilities.</p>
   </div></section>
 }
+type LabPreviewOutput={headers:string[];rows:string[][];truncated:boolean}
+function FoundingLabPreview(){
+  const [includeReturns,setIncludeReturns]=useState(true)
+  const [output,setOutput]=useState<LabPreviewOutput|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState("")
+  const stop=useRef<(()=>void)|null>(null)
+  const sql=includeReturns?NORTHWIND_CATEGORY_SQL.replace("  AND returned = 'no'\n",""):NORTHWIND_CATEGORY_SQL
+  useEffect(()=>()=>stop.current?.(),[])
+  function choose(value:boolean){if(stop.current)return;setIncludeReturns(value);setOutput(null);setError("")}
+  function run(){
+    if(stop.current)return
+    setBusy(true);setError("");setOutput(null)
+    const finish=(result:LabPreviewOutput|{error:string})=>{stop.current?.();setBusy(false);if("error" in result)setError(result.error);else setOutput(result)}
+    try{
+      const worker=new Worker(new URL("../../lib/public-sql.worker.ts",import.meta.url),{type:"module"})
+      const timeout=window.setTimeout(()=>finish({error:"The query timed out. Try again or open the full lab."}),15000)
+      stop.current=()=>{window.clearTimeout(timeout);worker.terminate();stop.current=null}
+      worker.onmessage=({data}:MessageEvent<LabPreviewOutput|{error:string}>)=>finish(data)
+      worker.onerror=()=>finish({error:"The SQL engine could not start. Open the full lab or try again."})
+      worker.postMessage({sql,csvUrl:new URL("/content/data-analytics/northwind_sales.csv",location.origin).href})
+    }catch{finish({error:"The SQL engine could not start. Try again."})}
+  }
+  return <article id="skylab" className="fl-experience"><div className="fl-preview"><div className="fl-preview-top"><strong>SkyLab</strong><span>Live SQL · practice dataset</span></div><div className="fl-preview-main">
+    <h3>Revenue by product category</h3><p>Run a read-only query on the public practice dataset. Compare totals with and without returned orders.</p>
+    <div className="fl-answers" role="group" aria-label="Returned orders">{[true,false].map(value=><button key={String(value)} type="button" disabled={busy} aria-pressed={includeReturns===value} onClick={()=>choose(value)}>{value?"Include returns":"Exclude returns"}</button>)}</div>
+    <pre className="fl-sql-code"><code>{sql}</code></pre><button type="button" className="fl-button" onClick={run} disabled={busy}>{busy?"Running query…":"Run query"}</button>
+    {error&&<p role="alert" className="fl-error">{error}</p>}
+    {output&&<div className="fl-sql-result"><p role="status">{output.rows.length} rows returned · showing first {Math.min(3,output.rows.length)}</p><div className="fl-sql-table"><table><thead><tr>{output.headers.map((header,i)=><th key={i} scope="col">{header}</th>)}</tr></thead><tbody>{output.rows.slice(0,3).map((row,i)=><tr key={i}>{row.map((cell,j)=><td key={j}>{cell}</td>)}</tr>)}</tbody></table></div></div>}
+    </div></div><div className="fl-experience-copy"><h3>SkyLab · Learn by doing</h3><p>Open the complete SQL editor to inspect the data and explain your result.</p><Link className="fl-text-link" to="/labs/sql-practice?task=returns&from=college">Try the SQL lab {arrow}</Link></div></article>
+}
 function Experience() {
   const {content}=useSiteContent()
-  const [answer,setAnswer]=useState<number|null>(null),[hint,setHint]=useState(false)
+  const [hint,setHint]=useState(false)
   const ai=content.aiPreview
   return <section id="experience" className="fl-section"><div className="fl-wrap">
     <SectionHead label="Experience Skylent" title="Work through a real question." description="Explore practical learning and guided problem solving before choosing a programme."/>
     <div className="fl-experience-grid">
-      <article id="skylab" className="fl-experience"><div className="fl-preview"><div className="fl-preview-top"><strong>SkyLab</strong><span>Practice example</span></div><div className="fl-preview-main"><h3>What is net revenue?</h3><p>Include the returned order in your calculation.</p><table><thead><tr><th>Transaction</th><th>Amount</th></tr></thead><tbody><tr><td>Order A</td><td>₹1,200</td></tr><tr><td>Order B</td><td>₹800</td></tr><tr><td>Return</td><td>−₹200</td></tr></tbody></table><div className="fl-answers">{[1800,2000].map(value=><button key={value} type="button" aria-pressed={answer===value} onClick={()=>setAnswer(value)}>{money(value)}</button>)}</div>{answer!==null&&<p role="status" className="fl-feedback">{answer===1800?"Correct. Revenue less the return is ₹1,800.":"Include the ₹200 return, then try again."}</p>}</div></div><div className="fl-experience-copy"><h3>SkyLab · Learn by doing</h3><p>Try a browser-based SQL practice workspace and inspect the evidence behind your answer.</p><Link className="fl-text-link" to="/labs/sql-practice?task=returns&from=college">Try the SQL lab {arrow}</Link></div></article>
+      <FoundingLabPreview/>
       <article id="skyai" className="fl-experience"><div className="fl-preview"><div className="fl-preview-top"><strong>SkyAI</strong><span>Prepared guidance example</span></div><div className="fl-preview-main"><p className="fl-kicker">Think before you answer</p><h3>{ai.question}</h3><div className="fl-hint">{hint?<><strong>{ai.conceptTitle}</strong><p>{ai.concept}</p></>:<p>Start with the information you have. Ask for a hint when you need one.</p>}</div><button className="fl-button fl-secondary" type="button" aria-expanded={hint} onClick={()=>setHint(v=>!v)}>{hint?"Hide hint":"Show a hint"}</button><p className="fl-note">Prepared demonstration, not a live AI response.</p></div></div><div className="fl-experience-copy"><h3>SkyAI · Guidance in context</h3><p>Explore learning programmes with guided practice. Live lesson AI depends on the service configuration.</p><Link className="fl-text-link" to="/labs">Explore SkyLab {arrow}</Link></div></article>
     </div>
   </div></section>
@@ -87,23 +117,24 @@ function Trust() {
 }
 function DossierPreview(){
   const [tab,setTab]=useState<"work"|"review"|"record">("work")
+  const [expanded,setExpanded]=useState(false)
   const panels={
     work:{label:"Work evidence",title:"Retail operations dashboard",text:"Review the problem, artifact and test evidence.",rows:[["Business brief","Reduce manual reporting"],["Artifact","Dashboard + documentation"],["Acceptance test","Compare totals to source"]]},
     review:{label:"Quality review",title:"Mentor assessment",text:"See how an agreed rubric connects work to evidence.",rows:[["Accuracy","Check against source data"],["Execution","Inspect the submitted artifact"],["Communication","Review decision rationale"]]},
     record:{label:"Verification record",title:"Evidence provenance",text:"See what a reviewed evidence record would contain.",rows:[["Reviewer","Named reviewer required"],["Client approval","Required for live work"],["Public sharing","Learner consent required"]]},
   } as const
   const panel=panels[tab]
-  return <div className="fl-dossier" aria-label="Illustrative verified work dossier preview">
+  return <div className="fl-dossier" data-expanded={expanded} aria-label="Illustrative verified work dossier preview" data-clear-launcher>
     <div className="fl-dossier-head"><div><span className="fl-kicker">Skylent Career OS</span><h2>Verified Work Dossier</h2></div><span className="fl-dossier-sample">Product preview</span></div>
     <div className="fl-dossier-profile"><div className="fl-dossier-avatar" aria-hidden="true">S</div><div><strong>Sample professional record</strong><p>Illustrative evidence · no credential issued</p></div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 3 20 6v6c0 4-4 7-8 9-4-2-8-5-8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></div>
     <div className="fl-dossier-tabs" role="group" aria-label="Explore dossier">{([["work","Work"],["review","Review"],["record","Record"]] as const).map(([id,label])=><button key={id} type="button" aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>
-    <div className="fl-dossier-panel" aria-live="polite"><p className="fl-kicker">{panel.label}</p><h3>{panel.title}</h3><p>{panel.text}</p><dl>{panel.rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
+    <div className="fl-dossier-panel" aria-live="polite"><p className="fl-kicker">{panel.label}</p><h3>{panel.title}</h3><p>{panel.text}</p><dl id="fl-dossier-evidence">{panel.rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{tab==="work"&&<Link className="fl-dossier-inspect" to="/labs/sql-practice?task=returns">Inspect a real practice task {arrow}</Link>}</div><button type="button" className="fl-dossier-toggle" aria-expanded={expanded} aria-controls="fl-dossier-evidence" onClick={()=>setExpanded(v=>!v)}>{expanded?"Hide evidence details":"View evidence details"} {expanded?"−":"+"}</button>
     <div className="fl-dossier-foot"><span>Education → Execution → Evidence</span><Link to="/diagnostic">Start your journey {arrow}</Link></div>
   </div>
 }
 export function FoundingHome() {
   return <Shell>
-    <section id="hero" className="fl-hero"><div className="fl-wrap fl-hero-grid"><div className="fl-hero-copy"><p className="fl-kicker fl-hero-kicker">Education · Execution · Evidence</p><h1>Build skills.<br/><span>Put them to work.</span></h1><p className="fl-hero-lead">Learn with purpose. Solve real problems. Build evidence of what you can do.</p><div className="fl-hero-actions"><Action to="/diagnostic">Take Free Skill Diagnostic {arrow}</Action><Action to="/sprint" secondary>Join Founding Sprint {arrow}</Action></div><div className="fl-row fl-hero-extra"><Link className="fl-text-link" to="/colleges">For colleges {arrow}</Link><a className="fl-text-link" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">WhatsApp enquiry {arrow}</a></div></div><DossierPreview/></div></section>
+    <section id="hero" className="fl-hero"><div className="fl-wrap fl-hero-grid"><div className="fl-hero-copy"><p className="fl-kicker fl-hero-kicker">Education · Execution · Evidence</p><h1>Build skills.<br/><span>Put them to work.</span></h1><p className="fl-hero-lead">Learn with purpose. Solve real problems. Build evidence of what you can do.</p><div className="fl-hero-actions"><Action to="/diagnostic">Take Free Skill Diagnostic {arrow}</Action><Action to="/sprint" secondary>Join Founding Sprint {arrow}</Action></div><div className="fl-hero-fees"><Link to="/sprint?track=applied">2-day sprint · ₹499</Link><span aria-hidden="true">/</span><Link to="/sprint?track=deployment">6-week deployment · ₹4,999</Link></div><div className="fl-row fl-hero-extra"><Link className="fl-text-link" to="/colleges">For colleges {arrow}</Link><a className="fl-text-link" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">WhatsApp enquiry {arrow}</a></div></div><DossierPreview/></div></section>
     <Offerings/><HowItWorks/><Experience/><Partners/><Trust/>
   </Shell>
 }
