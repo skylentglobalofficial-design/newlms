@@ -901,6 +901,15 @@ async function runTealHomepage(viewport) {
       const flagship=cards.filter({has:page.locator('a[href="/courses/data-analytics-pro"]')})
       assert.equal(await flagship.getByText("Retail Sales Review",{exact:true}).count(),1)
       assert.equal(await flagship.getByText("Open for enrolment",{exact:true}).count(),1)
+      assert.equal(await flagship.getAttribute("data-offering"),"programme")
+      assert.equal(await flagship.locator("[data-art-variant]").getAttribute("data-art-variant"),"pathway")
+      assert.match(await flagship.locator(".slh-compact-facts").textContent(),/4 modules/)
+      const linkedCourse=cards.filter({has:page.locator('a[href="/course/data-analytics"]')})
+      assert.equal(await linkedCourse.getAttribute("data-offering"),"course")
+      assert.equal(await linkedCourse.locator("[data-art-variant]").getAttribute("data-art-variant"),"subject")
+      assert.equal(await flagship.locator(".slh-catalogue-art").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(238, 230, 247)")
+      assert.equal(await linkedCourse.locator(".slh-catalogue-art").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(243, 238, 249)")
+      assert.equal(await flagship.locator(".slh-compact-action").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(237, 246, 242)","Keep the approved teal catalogue action")
       const waitlist=cards.filter({has:page.locator('a[href="/courses/browser-example-waitlist"]')})
       assert.equal(await waitlist.getByText("Waitlist",{exact:true}).count(),1)
       assert.equal(await waitlist.getByText("Open for enrolment",{exact:true}).count(),0)
@@ -912,10 +921,12 @@ async function runTealHomepage(viewport) {
       assert.equal(await cards.filter({has:page.locator('a[href="/course/data-analytics"]')}).locator(".slh-compact-action").getAttribute("href"),"/course/data-analytics")
       assert.equal(await cards.filter({has:page.locator('a[href="/course/data-analytics"]')}).getByText("4 weeks · Self-paced · Beginner",{exact:true}).count(),1)
       const geometry=await cards.evaluateAll(elements=>elements.map(el=>({height:el.getBoundingClientRect().height,art:el.querySelector(".slh-catalogue-art").getBoundingClientRect().height})))
-      assert(geometry.every(item=>item.art<=(viewport.width<=680?100:112)+1),"Artwork stays compact")
+      const artLimit=viewport.width<=360?80:viewport.width<=680?88:96
+      assert(geometry.every(item=>item.art<=artLimit+1),"Lavender artwork stays compact")
       if(viewport.width>=1280)assert(geometry.every(item=>item.height<=480),"Desktop cards must remain compact with published metadata")
       const filters=page.locator("#programmes .slh-filters")
       assert.equal(await filters.evaluate(el=>getComputedStyle(el).flexWrap),"nowrap","Filters stay on one horizontally scrollable row")
+      assert.equal(await filters.locator('button[aria-pressed="true"]').evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(0, 123, 120)","Keep the approved teal filter button")
       await filters.getByRole("button",{name:fixture.courses.data[0].category,exact:true}).click()
       assert.equal(await page.locator("#programmes .slh-offer").count(),fixture.courses.data.filter(course=>course.category===fixture.courses.data[0].category).length)
       const single=filters.getByRole("button",{name:"Marketing",exact:true})
@@ -954,6 +965,20 @@ async function runTealHomepage(viewport) {
       await rail.evaluate(el=>el.blur())
       const alignment=await page.evaluate(()=>["#programmes .slh-wrap","#degrees .slh-wrap","#hero .slh-wrap"].map(selector=>document.querySelector(selector).getBoundingClientRect().left))
       assert(alignment.every(left=>Math.abs(left-alignment[0])<2),"Both catalogue sections align to the locked homepage grid")
+      if(viewport.width<=768){
+        await page.evaluate(()=>{
+          const rail=document.querySelector("#programmes .slh-catalogue-rail")
+          const launcher=document.querySelector(".slh .sia-launcher")
+          if(rail&&launcher)window.scrollBy({top:rail.getBoundingClientRect().top-launcher.getBoundingClientRect().top+24,behavior:"instant"})
+        })
+        await page.waitForFunction(()=>{
+          const rail=document.querySelector("#programmes .slh-catalogue-rail")
+          const launcher=document.querySelector(".slh .sia-launcher")
+          if(!rail||!launcher)return false
+          const r=rail.getBoundingClientRect(),a=launcher.getBoundingClientRect()
+          return r.top<a.bottom&&r.bottom>a.top&&r.left<a.right&&r.right>a.left&&getComputedStyle(launcher).visibility==="hidden"
+        })
+      }
       await page.locator("#programmes").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}))
       await screenshot("programmes")
       await page.locator("#degrees").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}))
@@ -973,6 +998,8 @@ async function runTealHomepage(viewport) {
       else {await page.waitForFunction(()=>document.querySelector('button[aria-label="Next degree pathways"]')?.disabled===false);assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Narrow cards give academic text the full width")}
       if(viewport.width<=768){const homeNav=page.locator('.skylent-mobile-tabbar[data-brand="homepage-teal"] .is-active');await homeNav.waitFor({state:"visible"});assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).color),"rgb(0, 123, 120)");assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(231, 243, 237)")}
       assert(await page.locator("#degrees .slh-academic-pathway").evaluateAll(cards=>cards.every(card=>card.scrollWidth<=card.clientWidth+1)),"Degree discovery cards have no clipped text")
+      assert(await empty.locator("h3").evaluateAll(headings=>headings.every(el=>{const node=el.firstChild;if(!node||!node.textContent)return false;const range=document.createRange();range.setStart(node,0);range.setEnd(node,node.textContent.split(" ")[0].length);return range.getClientRects().length===1})),"Undergraduate and postgraduate words must not break mid-word")
+      if(viewport.width<=1000)assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Tablet and mobile prioritise academic text over decoration")
       if(viewport.width===1366||viewport.width===390){
         const rows=Array.from({length:4},(_,i)=>({
           slug:"browser-example-degree-"+i,title:"Example degree "+(i+1),discipline:"Business",
@@ -987,6 +1014,8 @@ async function runTealHomepage(viewport) {
         assert.equal(await rail.locator(".slh-offer").count(),4)
         assert.equal(await rail.locator(".slh-academic-card").count(),4)
         assert.equal(await rail.getByText("Example awarding body",{exact:true}).count(),1)
+        assert.equal(await rail.locator(".slh-academic-identity").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(242, 237, 248)")
+        assert.equal(await rail.locator(".slh-compact-action").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(237, 246, 242)")
         assert.equal(await rail.getByText("Example confirmed institution",{exact:true}).count(),1)
         assert.equal(await rail.getByText("Example eligibility",{exact:true}).count(),1)
         assert.equal(await rail.getByText("Example intake",{exact:true}).count(),1)
