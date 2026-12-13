@@ -17,7 +17,7 @@ export function usePublicOffer(kind: "course" | "program", slug: string, enabled
     if (!request.enabled) return
     const controller = new AbortController()
     const query = new URLSearchParams({ targetKind: request.kind, targetSlug: request.slug })
-    void fetch(`${apiV1()}/payments/offer?${query}`, { signal: controller.signal })
+    void fetch(`${apiV1()}/payments/offer?${query}`, { signal: controller.signal, cache:"no-store" })
       .then(async response => {
         if (response.status === 404) return { status: "closed" } as const
         if (!response.ok) throw new Error("Offer unavailable")

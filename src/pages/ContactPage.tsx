@@ -55,7 +55,7 @@ export default function ContactPage() {
   const [params] = useSearchParams()
   const contactFor = params.get("for")
   const employer = contactFor === "employer"
-  const initialFields: Fields = contactFor === "institution" || employer ? { ...EMPTY, kind: "institution" } : EMPTY
+  const initialFields: Fields = contactFor === "institution" || employer ? { ...EMPTY, kind: "institution" } : contactFor==="enrolment"?{...EMPTY,message:("Please notify me about enrolment: "+(params.get("programme")??"")).slice(0,2000)}:EMPTY
   const [fields, setFields] = useState<Fields>(initialFields)
   const organisationEnquiry = fields.kind === "institution"
   const employerEnquiry = employer && organisationEnquiry

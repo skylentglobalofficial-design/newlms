@@ -71,7 +71,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
   ) : (
     <button className="pld-button pld-button--primary" type="button" onClick={onEnrol} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></button>
   ) : (
-    <a className="pld-button pld-button--primary" href={`#${id("curriculum")}`} data-clear-launcher>Explore curriculum <CourseArrow direction="down" /></a>
+    <Link className="pld-button pld-button--primary" to={"/contact?for=enrolment&programme="+encodeURIComponent(record.title)} data-clear-launcher>Notify me <CourseArrow direction="up-right" /></Link>
   )
 
   return (
@@ -80,7 +80,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
         <div className="pld-container pld-hero__grid">
           <div className="pld-hero__copy">
             <Link className="pld-back" to="/courses"><CourseArrow direction="left" /> All courses</Link>
-            <div className="pld-eyebrow"><span className="pld-symbol" aria-hidden="true">✦</span> {record.kind === "program" ? "Programme" : "Course"}{record.category ? ` · ${record.category}` : ""}</div>
+            <div className="pld-eyebrow">{record.kind === "program" ? "Programme" : "Course"}{record.category ? ` · ${record.category}` : ""}</div>
             <h1 id={id("title")}>{record.title}</h1>
             {record.description ? <p className="pld-lead">{record.description}</p> : null}
             <div className="pld-actions">

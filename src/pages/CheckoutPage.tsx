@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { CareerHeader, CareerFooter, useLegacyPublicChrome } from "../components/CareerPublicChrome"
 import { useAuth } from "../context/AuthContext"
 import { ensureCsrfToken } from "../lib/auth-api"
 import { consentPayload } from "../lib/policy"
@@ -109,6 +110,9 @@ export default function CheckoutPage() {
   const [couponMessage, setCouponMessage] = useState<{ text: string; ok: boolean } | null>(null)
 
   const [guestPhone, setGuestPhone] = useState("")
+  const [guestName,setGuestName]=useState("")
+  const [guestEmail,setGuestEmail]=useState("")
+  const legacyChrome=useLegacyPublicChrome()
   const [submitting, setSubmitting] = useState(false)
   const [accepted, setAccepted] = useState(false)
   const [triedWithoutTerms, setTriedWithoutTerms] = useState(false)
@@ -168,7 +172,7 @@ export default function CheckoutPage() {
 
   async function handleProceedToCheckout() {
     if (submitting || validatingCoupon || !offer || !ready) return
-    if (!user) {
+    if (!user && !founding) {
       navigate(`/login?returnTo=${encodeURIComponent(returnPath)}`)
       return
     }
@@ -183,10 +187,11 @@ export default function CheckoutPage() {
       return
     }
 
+    if(!user&&(!guestName.trim()||guestName.trim().length>120||!/^\S+@\S+\.\S+$/.test(guestEmail.trim())||guestEmail.length>200)){setError("Enter your name and valid email address.");return}
     setSubmitting(true)
     try {
       const token = await ensureCsrfToken()
-      const res = await fetch("/api/v1/payments/payu/initiate", {
+      const res = await fetch(user?"/api/v1/payments/payu/initiate":"/api/v1/payments/payu/guest-initiate", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
         credentials: "include",
@@ -197,6 +202,7 @@ export default function CheckoutPage() {
           couponCode: applicableCoupon?.code,
           consent: consentPayload(),
           phone,
+          ...(!user?{guestName:guestName.trim(),guestEmail:guestEmail.trim()}:{}),
         }),
       })
       const payload = await res.json().catch(() => ({}))
@@ -204,6 +210,7 @@ export default function CheckoutPage() {
         throw new Error(payload.error || "Unable to initiate checkout right now.")
       }
 
+      if(!["https://secure.payu.in/_payment","https://test.payu.in/_payment"].includes(payload.actionUrl)||!payload.params)throw Error("Payment gateway could not be verified.")
       const form = document.createElement("form")
       form.method = "POST"
       form.action = payload.actionUrl
@@ -222,6 +229,7 @@ export default function CheckoutPage() {
     }
   }
 
+  if(paymentStatus==="received")return <div className="checkout-brand checkout-brand-founding"><CareerHeader/><main style={{maxWidth:680,margin:"auto",padding:"60px 24px"}}><h1>Review your payment & account</h1><p>Sign in with the email used at checkout. If you are new to Skylent, use the secure password setup email or Forgot password to access your account.</p><p>If your registration is not visible, contact support@skylent.live with reference {params.get("reference")}. Do not pay again until the first payment is confirmed.</p><Link className="sk-btn sk-btn-primary" to="/login">Sign in</Link> <Link className="sk-btn sk-btn-secondary" to="/sprint">View sprints</Link></main><CareerFooter/></div>
   if (paymentStatus === "pending" || !offer) {
     const pending = paymentStatus === "pending"
     const reference = params.get("reference")
@@ -255,8 +263,8 @@ export default function CheckoutPage() {
         flexDirection: "column",
       }}
     >
-      {/* Clean Skylent Top Bar */}
-      <header
+      {/* Shared public navigation; preserve native and legacy regression shell. */}
+      {!legacyChrome?<CareerHeader/>:<header
         style={{
           background: "var(--sk-public-paper)",
           color: "var(--sk-public-ink)",
@@ -299,7 +307,7 @@ export default function CheckoutPage() {
           </svg>
           <span>Payment via PayU</span>
         </div>
-      </header>
+      </header>}
 
       {/* Main Centered Single-Card Order Details */}
       <main
@@ -523,9 +531,9 @@ export default function CheckoutPage() {
           </div>}
 
           {/* Guest Contact Inputs if not signed in */}
-          {user ? (
+          {user || founding ? (
             <div style={{ display: "grid", gap: 8 }}>
-              <p>Access will be added to <strong>{user.email}</strong> after payment is confirmed.</p>
+              {user?<p>Access will be added to <strong>{user.email}</strong> after payment is confirmed.</p>:<><p>Continue as a guest. After confirmed payment, access is linked to the email you provide. You will need to verify access through that email.</p><label htmlFor="checkout-name">Full name</label><input id="checkout-name" className="sk-input" autoComplete="name" maxLength={120} value={guestName} onChange={e=>setGuestName(e.target.value)} required/><label htmlFor="checkout-email">Email</label><input id="checkout-email" className="sk-input" type="email" autoComplete="email" maxLength={200} value={guestEmail} onChange={e=>setGuestEmail(e.target.value)} required/></>}
               <label htmlFor="checkout-phone">Mobile number</label>
               <input
                 id="checkout-phone"
@@ -615,7 +623,7 @@ export default function CheckoutPage() {
               opacity: submitting ? 0.75 : 1,
             }}
           >
-            {submitting ? "Opening PayU…" : user ? "Continue to PayU" : "Sign in to continue"}
+            {submitting ? "Opening PayU…" : user || founding ? "Continue to PayU" : "Sign in to continue"}
           </button>
 
           <p style={{ fontSize: 14, color: "var(--sk-public-ink)" }}>
@@ -623,6 +631,7 @@ export default function CheckoutPage() {
           </p>
         </section>
       </main>
+      {!legacyChrome&&<CareerFooter/>}
     </div>
   )
 }

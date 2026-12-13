@@ -21,5 +21,13 @@ export function foundingCheckoutReady(offer: FoundingOffer, event: {
     && new Date(event.endTime).getTime() > new Date(event.startTime).getTime()
     && Boolean(event.hostName?.trim()) && Boolean(event.description.trim())
     && event.capacity !== null && event.capacity > event._count.registrations
-    && (event.isOnline || Boolean(event.location?.trim()))
+    && event.isOnline
+    && (offer.key!=="deployment" || event.capacity<=20)
+}
+
+/** Single price policy for public offer, details and checkout. Admin override remains authoritative. */
+export function learningOfferPrice(pro:boolean,override?:{flagshipPrice:number;certPrice:number}){
+ const tier=pro?"flagship" as const:"certificate" as const
+ const configured=pro?override?.flagshipPrice:override?.certPrice
+ return {tier,price:typeof configured==="number"&&Number.isSafeInteger(configured)&&configured>0?configured:pro?11999:1499}
 }
