@@ -21,3 +21,26 @@ export function publicCatalogueStatus(state: PublicCatalogueState): string {
   if (state === "closed") return "Not open yet"
   return AVAILABILITY_UNKNOWN
 }
+
+/** Paid catalogue availability requires a confirmed catalogue and current offer quotes. */
+export type CatalogueOfferStatus = "open" | "closed" | "loading" | "unavailable"
+
+export function summarizeCatalogueAvailability<Row extends { open: boolean }>(
+  rows: readonly Row[], confirmed: boolean, availability: string,
+  getOfferStatus: (row: Row) => CatalogueOfferStatus,
+) {
+  const entries = rows.map(row => ({
+    row,
+    status: !confirmed ? "unavailable" as const : !row.open ? "closed" as const : getOfferStatus(row),
+  }))
+  const visible = entries.filter(({ status }) =>
+    (availability !== "open" || status === "open") &&
+    (availability !== "not-open" || status === "closed"),
+  )
+  return {
+    filtered: visible.map(({ row }) => row),
+    openCount: visible.filter(({ status }) => status === "open").length,
+    checking: entries.some(({ status }) => status === "loading"),
+    uncertain: entries.some(({ status }) => status === "unavailable"),
+  }
+}

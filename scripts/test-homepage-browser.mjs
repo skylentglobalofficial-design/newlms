@@ -1227,6 +1227,42 @@ async function runFoundingLaunch(viewport) {
       await noOverflow()
       await screenshot("business")
     })
+    if (viewport.width === 1366) await step("Catalogue counts and filters only current confirmed payment offers", async () => {
+      const course = fixture.courses.data[0]
+      course.enrollable = true
+      fixture.offerResponse = { slug: course.slug, status: 503, body: { error: "Synthetic offer unavailable" } }
+      await page.goto(origin + "/programmes", { waitUntil: "domcontentloaded" })
+      const catalogue = page.locator(".course-catalogue")
+      const cards = catalogue.locator(".sk-course-card")
+      const results = catalogue.locator(".course-catalogue__results")
+      const filter = catalogue.getByLabel("Enrolment", { exact: true })
+      await catalogue.getByText("Fee unavailable", { exact: true }).waitFor()
+      assert.equal(await cards.count(), fixture.courses.data.length)
+      assert.match(await results.innerText(), /0 open for enrolment/)
+      await filter.selectOption("open")
+      await catalogue.getByRole("heading", { name: "Current availability could not be confirmed." }).waitFor()
+      assert.equal(await cards.count(), 0)
+      fixture.offerResponse = { slug: course.slug, status: 200, body: { data: { title: course.title, price: 1499, tier: "certificate" } } }
+      await results.getByRole("button", { name: "Retry fees", exact: true }).click()
+      await cards.getByText("Open for enrolment", { exact: true }).waitFor()
+      assert.equal(await cards.count(), 1)
+      assert.equal(await cards.locator("h3").textContent(), course.title)
+      assert.match(await results.innerText(), /1 open for enrolment/)
+      await filter.selectOption("not-open")
+      await page.waitForFunction(n => document.querySelectorAll(".course-catalogue .sk-course-card").length === n, fixture.courses.data.length - 1)
+      assert.equal(await cards.getByText("Open for enrolment", { exact: true }).count(), 0)
+      await filter.selectOption("")
+      await page.waitForFunction(n => document.querySelectorAll(".course-catalogue .sk-course-card").length === n, fixture.courses.data.length)
+      await screenshot("catalogue-confirmed-availability")
+      fixture.offerResponse = { slug: course.slug, status: 404, body: { error: "Synthetic offer closed" } }
+      await page.reload({ waitUntil: "domcontentloaded" })
+      await catalogue.getByText("Enrolment not open", { exact: true }).first().waitFor()
+      await page.waitForFunction(() => document.querySelectorAll(".course-catalogue .sk-course-card__status").length > 0 && [...document.querySelectorAll(".course-catalogue .sk-course-card__status")].every(el => el.textContent === "Enrolment not open"))
+      assert.match(await results.innerText(), /0 open for enrolment/)
+      await filter.selectOption("open")
+      await catalogue.getByRole("heading", { name: "No courses match these filters." }).waitFor()
+      assert.equal(await cards.count(), 0)
+    })
   })
 }
 
