@@ -1,0 +1,84 @@
+/* Catalogue-only refinement. Do not apply any of these rules to the locked hero,
+   journey film, SkyLab cards or other homepage sections. */
+.slh #programmes,.slh #degrees{padding:42px 0 44px}
+.slh #programmes .slh-wrap,.slh #degrees .slh-wrap{width:min(1200px,calc(100% - 80px))}
+.slh #degrees{background:#f8fbfa}
+.slh #programmes .slh-heading,.slh #degrees .slh-heading{margin-bottom:18px;align-items:flex-end}
+.slh #programmes .slh-heading h2,.slh #degrees .slh-heading h2{font-size:clamp(27px,3vw,36px);line-height:1.15;font-weight:720;letter-spacing:-.045em}
+.slh #programmes .slh-heading p,.slh #degrees .slh-heading p{margin-top:8px;font-size:15px;line-height:1.5}
+.slh #programmes .slh-eyebrow,.slh #degrees .slh-eyebrow{font-size:11px;color:var(--teal)!important;letter-spacing:.09em;font-weight:750;margin-bottom:7px!important}
+.slh #programmes .slh-heading .slh-link,.slh #degrees .slh-heading .slh-link{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:6px}
+.slh #programmes .slh-rail-toolbar,.slh #degrees .slh-rail-toolbar{gap:12px;margin-bottom:14px}
+.slh #programmes .slh-filters{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;min-width:0;max-width:100%;padding:4px 3px;margin:0;scrollbar-width:thin;scrollbar-color:#b8d4ce transparent}
+.slh #programmes .slh-filters button{flex:0 0 auto;white-space:nowrap;padding:8px 12px;font-size:13px;font-weight:550;border-radius:6px}
+.slh #programmes .slh-filters button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.slh #programmes .slh-rail-controls,.slh #degrees .slh-rail-controls{gap:7px}
+.slh #programmes .slh-rail-controls button,.slh #degrees .slh-rail-controls button{width:38px;height:38px}
+.slh #programmes .slh-rail-controls svg,.slh #degrees .slh-rail-controls svg{width:16px;height:16px}
+.slh #programmes .slh-rail-track,.slh #degrees .slh-rail-track{grid-auto-columns:calc((100% - 48px)/3.65);gap:16px;scroll-padding-inline:3px;padding:3px 3px 12px}
+.slh #degrees .slh-rail-track{grid-auto-columns:calc((100% - 40px)/3.2)}
+.slh #programmes .slh-rail-track[data-count="1"],.slh #degrees .slh-rail-track[data-count="1"]{grid-auto-columns:min(320px,100%)}
+.slh #programmes .slh-rail-track[data-count="2"],.slh #degrees .slh-rail-track[data-count="2"]{grid-auto-columns:calc((100% - 16px)/2)}
+.slh .slh-compact-card{display:flex;flex-direction:column;background:#fff;border:1px solid #dce7e5;border-radius:12px;overflow:hidden;min-width:0}
+.slh .slh-rail-track .slh-compact-card:hover,.slh .slh-rail-track .slh-compact-card:focus-within{border-color:#98bdb7;box-shadow:0 5px 16px #123b3210}
+.slh .slh-catalogue-art{height:112px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:11px 14px;background:#e9f3ef}
+.slh .slh-art-product{background:#edf0e9}
+.slh .slh-art-python{background:#eaf2f3}
+.slh .slh-art-science{background:#eef3e9}
+.slh .slh-art-ai{background:#e7f1ee}
+.slh .slh-art-web{background:#edf1ef}
+.slh .slh-catalogue-art svg{width:100%;height:100%;max-width:210px}
+.slh .slh-compact-content{display:flex;flex-direction:column;flex:1;min-width:0;padding:16px 15px 0;gap:8px}
+.slh .slh-compact-type{color:var(--deep);font-size:10px;line-height:1.3;letter-spacing:.07em;text-transform:uppercase;font-weight:750}
+.slh .slh-compact-card h3{font-size:21px;line-height:1.19;letter-spacing:-.035em;font-weight:700;min-height:50px;overflow-wrap:anywhere}
+.slh .slh-compact-desc{font-size:13px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:38px;overflow-wrap:anywhere}
+.slh .slh-compact-facts{font-size:12px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.slh .slh-compact-project{border-top:1px solid #e9efed;padding-top:10px;margin-top:auto;font-size:12px;line-height:1.35;color:var(--ink);min-height:51px;overflow-wrap:anywhere}
+.slh .slh-compact-project>span{display:block;color:var(--muted);font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.slh .slh-compact-status{font-size:11px;line-height:1.3;color:var(--deep)}
+.slh .slh-compact-action{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:700;color:var(--deep);padding:11px 15px;background:#fbfdfc;border-top:1px solid #e9efed;margin-top:13px;min-height:44px}
+.slh .slh-compact-action:hover{background:var(--pale)}
+.slh .slh-compact-action:focus-visible{outline-offset:-3px}
+.slh .slh-rail-count{font-size:11px;color:var(--muted);margin:4px 3px 0}
+.slh .slh-degree-feature.slh-degree-empty{padding:0;min-height:0;background:transparent;display:block;overflow:visible}
+.slh .slh-academic-pathway{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:16px;align-items:center;padding:20px;min-height:172px;background:white;border:1px solid #dce7e5;border-radius:12px}
+.slh .slh-academic-pathway h3{font-size:24px;letter-spacing:-.035em;line-height:1.18;margin:5px 0 7px}
+.slh .slh-academic-pathway p{font-size:13px;color:var(--muted);line-height:1.5}
+.slh .slh-pathway-link{display:inline-flex;align-items:center;gap:8px;margin-top:8px;min-height:44px;font-size:13px;font-weight:700;color:var(--deep);text-decoration:underline;text-underline-offset:5px}
+.slh .slh-degree-mark{width:104px;height:104px;display:grid;place-items:center;border-radius:10px;background:var(--pale);color:var(--deep);font-size:34px;font-weight:650;letter-spacing:-.06em}
+.slh .slh-academic-identity{padding:15px;background:#eef5f2;border-bottom:1px solid #dce7e5;display:flex;align-items:center;gap:10px;min-height:63px;overflow-wrap:anywhere;font-size:13px;line-height:1.4}
+.slh .slh-academic-identity>div{min-width:0}
+.slh .slh-academic-identity .slh-degree-mark{width:37px;height:37px;flex:0 0 37px;background:white;border:1px solid #dce7e5;font-size:15px}
+.slh .slh-academic-label{display:block;font-size:10px;color:var(--muted);font-weight:600}
+.slh .slh-academic-card .slh-compact-content{padding-top:17px;padding-bottom:14px}
+.slh .slh-academic-card h3,.slh .slh-academic-card .slh-compact-desc,.slh .slh-academic-card .slh-compact-project{min-height:0}
+.slh .slh-academic-card .slh-compact-action{margin-top:auto}
+.slh #degrees .slh-degree-disclosure{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.5}
+@media(max-width:1000px){
+  .slh #programmes .slh-wrap,.slh #degrees .slh-wrap{width:calc(100% - 48px)}
+  .slh #programmes .slh-rail-track{grid-auto-columns:calc((100% - 32px)/2.6)}
+  .slh #degrees .slh-rail-track{grid-auto-columns:calc((100% - 20px)/2.25)}
+}
+@media(max-width:680px){
+  .slh #programmes,.slh #degrees{padding:26px 0 28px}
+  .slh #programmes .slh-wrap,.slh #degrees .slh-wrap{width:calc(100% - 32px)}
+  .slh #programmes .slh-heading,.slh #degrees .slh-heading{margin-bottom:12px}
+  .slh #programmes .slh-heading h2,.slh #degrees .slh-heading h2{font-size:28px}
+  .slh #programmes .slh-heading p,.slh #degrees .slh-heading p{font-size:14px;line-height:1.4}
+  .slh #programmes .slh-heading .slh-link,.slh #degrees .slh-heading .slh-link{display:inline-block;margin-top:8px}
+  .slh #programmes .slh-rail-toolbar,.slh #degrees .slh-rail-toolbar{gap:6px;margin-bottom:9px}
+  .slh #programmes .slh-filters button{padding:7px 10px}
+  .slh #programmes .slh-rail-controls,.slh #degrees .slh-rail-controls{gap:4px}
+  .slh #programmes .slh-rail-controls button,.slh #degrees .slh-rail-controls button{width:34px;height:36px}
+  .slh #programmes .slh-rail-track,.slh #degrees .slh-rail-track,.slh #programmes .slh-rail-track[data-count="2"],.slh #degrees .slh-rail-track[data-count="2"]{grid-auto-columns:85%;gap:12px}
+  .slh #programmes .slh-rail-track[data-count="1"],.slh #degrees .slh-rail-track[data-count="1"]{grid-auto-columns:100%}
+  .slh .slh-catalogue-art{height:100px}
+  .slh .slh-compact-card h3{font-size:20px;min-height:47px}
+  .slh .slh-compact-content{padding:13px 13px 0}
+  .slh .slh-compact-action{padding-inline:13px}
+  .slh .slh-academic-pathway{grid-template-columns:minmax(0,1fr) 58px;gap:10px;padding:15px;min-height:166px}
+  .slh .slh-academic-pathway h3{font-size:20px}
+  .slh .slh-academic-pathway .slh-degree-mark{width:58px;height:72px;font-size:25px}
+  .slh .slh-academic-card h3{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.slh .slh-compact-card,.slh #programmes .slh-rail-controls button,.slh #degrees .slh-rail-controls button{transition:none}}
