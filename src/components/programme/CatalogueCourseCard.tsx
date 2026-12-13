@@ -20,7 +20,7 @@ export default function CatalogueCourseCard({ row, confirmed, onOpen }: { row: C
         {row.line ? <p className="sk-course-card__description">{row.line}</p> : null}
         {[row.duration, row.format].some(Boolean) ? <ul className="sk-course-card__facts" aria-label="Course facts">{[row.duration, row.format].filter(Boolean).map((fact, index) => <li key={`${index}-${fact}`}>{fact}</li>)}</ul> : null}
         {offer.status==="open"&&<p style={{fontWeight:700,color:"#17343b",fontSize:15}}>₹{offer.price.toLocaleString("en-IN")}</p>}
-        <div className="sk-course-card__footer"><span className={confirmed && row.open ? "sk-course-card__status is-open" : "sk-course-card__status"}>{!confirmed ? "Availability unconfirmed" : row.open ? "Open for enrolment" : "View availability"}</span><span className="sk-course-card__action">{row.selection.kind === "program" ? "View programme" : "View course"}<CourseArrow /></span></div>
+        <div className="sk-course-card__footer"><span className={confirmed && row.open && offer.status==="open" ? "sk-course-card__status is-open" : "sk-course-card__status"}>{!confirmed ? "Availability unconfirmed" : !row.open || offer.status==="closed" ? "Enrolment not open" : offer.status==="open" ? "Open for enrolment" : offer.status==="loading" ? "Checking fee" : "Fee unavailable"}</span><span className="sk-course-card__action">{row.selection.kind === "program" ? "View programme" : "View course"}<CourseArrow /></span></div>
       </div>
     </Link>
     {confirmed&&(!row.open||offer.status==="closed")&&<Link className="sk-btn sk-btn-secondary" style={{margin:"0 12px 12px"}} to={"/contact?for=enrolment&programme="+encodeURIComponent(row.title)}>Notify me</Link>}
