@@ -76,7 +76,7 @@ function CatalogueRail({id,label,count,children,toolbar,resetKey}:{id:string;lab
     if(node)node.scrollTo({left:end?node.scrollWidth-node.clientWidth:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})
   }
   const overflow=view.previous||view.next
-  return <div className="slh-catalogue-rail" data-overflow={overflow}>
+  return <div className="slh-catalogue-rail" data-overflow={overflow} data-clear-launcher="">
     {(toolbar||overflow)&&<div className="slh-rail-toolbar">
       {toolbar??<span className="slh-compact-type">{label}</span>}
       {overflow&&<div className="slh-rail-controls" role="group" aria-label={label+" navigation"}>
