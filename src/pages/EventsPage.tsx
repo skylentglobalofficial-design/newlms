@@ -20,7 +20,8 @@ type EventData = {
   location: string | null
   registrationCount: number
   spotsRemaining: number | null
-  elixirReward?: { feeRupees: number; elixirCashback: number }
+  elixirReward?: { feeRupees: number; elixirCashback: number } | null
+  foundingFee?: number
 }
 
 const LAUNCH_TRACKS = [
@@ -432,7 +433,7 @@ export default function EventsPage() {
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
                       <span style={{ padding: "4px 10px", borderRadius: 999, background: "#DCFCE7", border: "1px solid #86EFAC", color: "#15803D", fontSize: 11.5, fontWeight: 600 }}>
-                        {event.elixirReward ? `₹${event.elixirReward.feeRupees} per seat` : "See event details"}
+                        {event.foundingFee ? `₹${event.foundingFee.toLocaleString("en-IN")} founding fee` : event.elixirReward ? `₹${event.elixirReward.feeRupees} per seat` : "See event details"}
                       </span>
                       <span style={{ fontSize: 12, fontWeight: 700, color: "#5142B5" }}>
                         {event.spotsRemaining === 0

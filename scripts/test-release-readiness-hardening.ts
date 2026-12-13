@@ -1074,13 +1074,36 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   assert(!publicMaintenanceEnabled("skylent.live", "0"), "One runtime flag reopens the public site")
   assert(!publicMaintenanceEnabled("localhost", undefined), "Local and QA hosts stay open by default")
   assert(publicMaintenanceEnabled("localhost", "1"), "Production preview can exercise maintenance explicitly")
-  for (const path of ["/", "/index.html", "/Courses/test", "/programmes", "/preview/homepage", "/institutions", "/employers", "/education/degrees/test", "/blog/test"]) {
+  for (const path of ["/", "/index.html", "/Courses/test", "/programmes", "/preview/homepage", "/institutions", "/employers", "/education/degrees/test", "/blog/test", "/sprint", "/diagnostic", "/colleges", "/business"]) {
     assert(isPublicMarketingPath(path), "Public marketing route should be paused: " + path)
   }
   for (const path of ["/api/v1/health", "/assets/app.js", "/favicon.svg", "/sw.js", "/login", "/signup", "/reset-password", "/checkout", "/app", "/dashboard/student", "/dashboard/admin", "/learn/test", "/career-os/profile", "/os/projects/test/project", "/labs/sql-practice", "/verify/test", "/contact", "/terms", "/privacy"]) {
     assert(!isPublicMarketingPath(path), "Operational route must bypass public maintenance: " + path)
   }
   assert(MAINTENANCE_HTML.includes('href="/login"') && MAINTENANCE_HTML.includes('href="/verify"'), "Existing learner and verification entrypoints remain visible")
+  console.log("Founding offer fee and fail-closed checkout readiness")
+  const { FOUNDING_OFFERS, foundingOfferForSlug, foundingCheckoutReady } = await import("../server/src/lib/founding-offers.ts")
+  assert(FOUNDING_OFFERS.map(offer=>offer.fee).join(",")==="499,4999","Founding offer fees must be INR 499 and INR 4999")
+  assert(foundingOfferForSlug("legacy-workshop")===undefined,"Legacy workshops must not inherit founding pricing")
+  const now = new Date("2026-12-13T00:00:00Z")
+  const batch = { status:"PUBLISHED", startTime:new Date("2026-12-15T00:00:00Z"), endTime:new Date("2026-12-17T00:00:00Z"), hostName:"Fixture mentor", capacity:20, description:"Fixture scope", isOnline:true, location:null, _count:{registrations:0} }
+  for (const offer of FOUNDING_OFFERS) {
+    const env = { [offer.flag]:"1" }
+    assert(foundingCheckoutReady(offer,batch,env,now), "Founding checkout readiness invariant")
+    assert(!foundingCheckoutReady(offer,batch,{},now), "Founding checkout readiness invariant")
+    assert(!foundingCheckoutReady(offer,{...batch,status:"DRAFT"},env,now), "Founding checkout readiness invariant")
+    assert(!foundingCheckoutReady(offer,{...batch,hostName:null},env,now), "Founding checkout readiness invariant")
+    assert(!foundingCheckoutReady(offer,{...batch,capacity:null},env,now), "Founding checkout readiness invariant")
+    assert(!foundingCheckoutReady(offer,{...batch,_count:{registrations:20}},env,now), "Founding checkout readiness invariant")
+    assert(!foundingCheckoutReady(offer,{...batch,startTime:now},env,now), "Founding checkout readiness invariant")
+    assert(!foundingCheckoutReady(offer,{...batch,isOnline:false},env,now), "Founding checkout readiness invariant")
+  }
+  const deployment=FOUNDING_OFFERS[1]
+  assert(!foundingCheckoutReady(deployment,{...batch,capacity:21},{[deployment.flag]:"1"},now),"Deployment capacity cannot exceed 20")
+  const { learningOfferPrice } = await import("../server/src/lib/founding-offers.ts")
+  assert(learningOfferPrice(true).tier==="flagship" && learningOfferPrice(true).price===11999,"Pro checkout must not use skill-course fee")
+  assert(learningOfferPrice(false).price===1499,"Skill course retains existing fee")
+  assert(learningOfferPrice(true,{flagshipPrice:8999,certPrice:1499}).price===8999,"Approved price override remains authoritative")
   console.log("release-readiness-hardening ok")
 }
 

@@ -9,6 +9,7 @@ import {
   type AuthenticatedRequest,
 } from "../lib/auth.js"
 import { requireRoles } from "../lib/roles.js"
+import { foundingOfferForSlug, foundingCheckoutReady } from "../lib/founding-offers.js"
 import { awardWorkshopRegistrationCashback, DEFAULT_WORKSHOP_FEE_RUPEES, workshopCoinCashbackForRupees } from "../lib/elixir.js"
 import { isDatabaseUnavailableError, isMissingSchemaError, readSchemaCapabilities } from "../lib/schema-capabilities.js"
 
@@ -23,6 +24,11 @@ export function workshopRewardMetadata(feeRupees = DEFAULT_WORKSHOP_FEE_RUPEES) 
   }
 }
 
+
+function eventPricing(event: { slug: string; status: string; startTime: Date; endTime: Date; hostName: string | null; description: string; capacity: number | null; isOnline: boolean; location: string | null; _count: { registrations: number } }) {
+  const offer = foundingOfferForSlug(event.slug)
+  return offer ? { foundingFee: offer.fee, foundingCheckoutOpen: foundingCheckoutReady(offer, event, process.env), elixirReward: null } : { elixirReward: workshopRewardMetadata() }
+}
 
 const EVENTS_UNAVAILABLE = { error: "Events are not available yet.", code: "unavailable" as const }
 
@@ -135,7 +141,7 @@ eventsRouter.get("/", async (req, res) => {
         courseSlug: event.courseSlug,
         registrationCount: event._count.registrations,
         spotsRemaining: event.capacity ? Math.max(0, event.capacity - event._count.registrations) : null,
-        elixirReward: workshopRewardMetadata(),
+        ...eventPricing(event),
       })),
       meta: { total, limit, offset },
     })
@@ -201,7 +207,7 @@ eventsRouter.get("/:slug", async (req, res) => {
         courseSlug: event.courseSlug,
         registrationCount: event._count.registrations,
         spotsRemaining: event.capacity ? Math.max(0, event.capacity - event._count.registrations) : null,
-        elixirReward: workshopRewardMetadata(),
+        ...eventPricing(event),
         userRegistration,
       },
     })
@@ -232,6 +238,9 @@ eventsRouter.post(
         return res.status(404).json({ error: "Event not found or not open for registration" })
       }
 
+      if (foundingOfferForSlug(event.slug)) {
+        return res.status(409).json({ error: "Founding sprint registration requires confirmed PayU checkout. Request a place if payment is not open." })
+      }
       if (event.startTime < new Date()) {
         return res.status(400).json({ error: "Event has already started" })
       }
@@ -311,6 +320,8 @@ eventsRouter.post(
       if (!event) {
         return res.status(404).json({ error: "Event not found" })
       }
+
+      if (foundingOfferForSlug(event.slug)) return res.status(409).json({ error: "Contact support@skylent.live for a founding sprint cancellation or refund under the agreed terms." })
 
       const registration = await prisma.eventRegistration.findUnique({
         where: { eventId_userId: { eventId: event.id, userId: req.auth!.user.id } },

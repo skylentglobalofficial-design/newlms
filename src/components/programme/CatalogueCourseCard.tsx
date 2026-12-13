@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom"
+import { usePublicOffer } from "../../hooks/usePublicOffer"
 import CatalogueCover from "./CatalogueCover"
 import { isPlainCatalogueClick } from "./CatalogueDetailPanel"
 import CourseArrow from "./CourseArrow"
@@ -7,6 +8,7 @@ import type { CatalogueSelection } from "../../lib/learner-discovery"
 import "./CatalogueCourseCard.css"
 
 export default function CatalogueCourseCard({ row, confirmed, onOpen }: { row: CatalogueCardRow; confirmed: boolean; onOpen: (selection: CatalogueSelection) => void }) {
+  const offer=usePublicOffer(row.selection.kind,row.slug,confirmed&&row.open)
   return <article className="sk-course-card">
     <Link to={row.href} className="sk-course-card__link" aria-haspopup="dialog" data-clear-launcher onClick={event => { if (!isPlainCatalogueClick(event)) return; event.preventDefault(); onOpen(row.selection) }}>
       <CatalogueCover row={row} className="sk-course-card__visual">
@@ -17,8 +19,10 @@ export default function CatalogueCourseCard({ row, confirmed, onOpen }: { row: C
         <h3>{row.title}</h3>
         {row.line ? <p className="sk-course-card__description">{row.line}</p> : null}
         {[row.duration, row.format].some(Boolean) ? <ul className="sk-course-card__facts" aria-label="Course facts">{[row.duration, row.format].filter(Boolean).map((fact, index) => <li key={`${index}-${fact}`}>{fact}</li>)}</ul> : null}
-        <div className="sk-course-card__footer"><span className={confirmed && row.open ? "sk-course-card__status is-open" : "sk-course-card__status"}>{!confirmed ? "Availability unconfirmed" : row.open ? "Open for enrolment" : "View availability"}</span><span className="sk-course-card__action">{row.selection.kind === "program" ? "View programme" : "View course"}<CourseArrow /></span></div>
+        {offer.status==="open"&&<p style={{fontWeight:700,color:"#17343b",fontSize:15}}>₹{offer.price.toLocaleString("en-IN")}</p>}
+        <div className="sk-course-card__footer"><span className={confirmed && row.open && offer.status==="open" ? "sk-course-card__status is-open" : "sk-course-card__status"}>{!confirmed ? "Availability unconfirmed" : !row.open || offer.status==="closed" ? "Enrolment not open" : offer.status==="open" ? "Open for enrolment" : offer.status==="loading" ? "Checking fee" : "Fee unavailable"}</span><span className="sk-course-card__action">{row.selection.kind === "program" ? "View programme" : "View course"}<CourseArrow /></span></div>
       </div>
     </Link>
+    {confirmed&&(!row.open||offer.status==="closed")&&<Link className="sk-btn sk-btn-secondary" style={{margin:"0 12px 12px"}} to={"/contact?for=enrolment&programme="+encodeURIComponent(row.title)}>Notify me</Link>}
   </article>
 }

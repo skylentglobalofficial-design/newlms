@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import { useAuth } from "../context/AuthContext"
 import { ensureCsrfToken } from "../lib/auth-api"
+import { foundingOfferForSlug } from "../../server/src/lib/founding-offers"
 import "./Catalog.css"
 
 type EventDetail = {
@@ -22,7 +23,9 @@ type EventDetail = {
   location: string | null
   registrationCount: number
   spotsRemaining: number | null
-  elixirReward?: { feeRupees: number; elixirCashback: number }
+  elixirReward?: { feeRupees: number; elixirCashback: number } | null
+  foundingFee?: number
+  foundingCheckoutOpen?: boolean
   userRegistration: {
     status: string
     registeredAt: string
@@ -113,7 +116,8 @@ export default function EventDetailPage() {
     })
   }
 
-  const isPast = event ? new Date(event.startTime) < new Date() : false
+  const founding = event ? foundingOfferForSlug(event.slug) : undefined
+  const isPast = event ? new Date(founding ? event.endTime : event.startTime) < new Date() : false
   const isRegistered = event?.userRegistration?.status === "REGISTERED"
   const isFull = event?.spotsRemaining === 0
 
@@ -182,7 +186,7 @@ export default function EventDetailPage() {
                       {formatTime(event.startTime)} - {formatTime(event.endTime)}
                     </strong>
                   </div>
-                  {event.elixirReward ? (
+                  {founding ? <div className="cat-fact"><span>Founding student fee</span><strong>₹{event.foundingFee ?? founding.fee}</strong></div> : event.elixirReward ? (
                     <div className="cat-fact">
                       <span>Registration fee</span>
                       <strong>₹{event.elixirReward.feeRupees}</strong>
@@ -213,13 +217,7 @@ export default function EventDetailPage() {
                       <p className="cat-note" style={{ marginBottom: 12 }}>
                         You are registered.
                       </p>
-                      <Link
-                        className="cat-btn cat-btn-ghost"
-                        to="/dashboard/student"
-                        style={{ marginBottom: 8 }}
-                      >
-                        Go to Elixir Case Study Store →
-                      </Link>
+                      {!founding && <Link className="cat-btn cat-btn-ghost" to="/dashboard/student" style={{ marginBottom: 8 }}>Go to Elixir Case Study Store →</Link> }
                       {event.meetingUrl && (
                         <a
                           className="cat-btn cat-btn-primary cat-btn-lg"
@@ -230,19 +228,21 @@ export default function EventDetailPage() {
                           Join event
                         </a>
                       )}
-                      <button
+                      {founding ? <a className="cat-btn cat-btn-ghost" href="mailto:support@skylent.live">Contact support for cancellation or refund</a> : <button
                         className="cat-btn cat-btn-ghost"
                         onClick={handleCancel}
                         disabled={registering}
                         style={{ marginTop: 8 }}
                       >
                         {registering ? "Cancelling..." : "Cancel registration"}
-                      </button>
+                      </button>}
                     </>
                   ) : isFull ? (
                     <button className="cat-btn cat-btn-ghost cat-btn-lg" disabled>
                       Event is full
                     </button>
+                  ) : founding ? (
+                    <Link className="cat-btn cat-btn-primary cat-btn-lg" to={"/sprint?track="+founding.key}>Review founding sprint</Link>
                   ) : event.elixirReward ? (
                     <Link className="cat-btn cat-btn-primary cat-btn-lg" to={`/checkout?kind=workshop&slug=${encodeURIComponent(event.slug)}`}>
                       Review registration

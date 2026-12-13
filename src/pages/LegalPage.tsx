@@ -6,7 +6,7 @@ import { Link } from "react-router-dom"
 import { PageShell } from "@/components/shared"
 import "./LegalPage.css"
 
-const UPDATED = "1 December 2026"
+const UPDATED = "13 December 2026"
 const SUPPORT_EMAIL = "support@skylent.live"
 
 type Section = { id: string; title: string; body: React.ReactNode[] }
@@ -36,7 +36,8 @@ const TERMS: Section[] = [
     body: [
       "Visitors can try the public Retail Sales SQL lab without payment. Skylent lists Skill Courses at ₹1,499 and Pro Programmes at ₹11,999. Availability, included learning and the final price are shown for each offer before payment. Scheduled workshops display their price on the event page. Workshop Coins are platform credit.",
       "Payments are processed securely in Indian Rupees (INR) via PayU India (supporting UPI, Debit/Credit Cards, NetBanking, and EMI). Official discount codes require Admin authorization before they can be redeemed on the Order Details (/checkout) page.",
-      "Refund policy: If you request a refund within 7 calendar days of purchase and have completed less than 20% of the course lessons without claiming a certificate, you may email support@skylent.live with your PayU transaction ID for a full refund to your original payment method within 5–7 business days.",
+      "Founding sprints: 100% no-questions-asked refund if requested within 24 hours of Session 1. Email support@skylent.live with your payment reference. If Skylent cancels the batch without an agreed alternative, the paid fee is refundable. This applies to the ₹499 applied sprint and ₹4,999 deployment sprint.",
+      "Refund policy for other courses: If you request a refund within 7 calendar days of purchase and have completed less than 20% of the course lessons without claiming a certificate, you may email support@skylent.live with your PayU transaction ID for a full refund to your original payment method within 5–7 business days.",
       "Degree pathway disclosures: UG and PG degree listings on /education are proposed university articulation pathways. Skylent does not independently award degrees or NEP/ABC credits; degree admission, curriculum approval, and degree conferral rest solely with a UGC/AICTE-authorised Partner Higher Education Institution (HEI) once confirmed.",
     ],
   },
@@ -87,6 +88,8 @@ const PRIVACY: Section[] = [
     id: "collect",
     title: "What we collect",
     body: [
+      "Founding guest checkout: name, mobile number, email, payment reference and acceptance record. A learner account is created or linked only after the payment response is verified. Existing credentials are not changed. Access requires normal sign-in or secure email password setup.",
+      "Skill diagnostic: the submitted name, email, phone and college or role are stored as an enquiry for follow-up. Quiz responses and practice results are calculated in the browser.",
       "Account details: your name, email address and password (stored only as a secure bcrypt hash), or your Google account name and email if you sign in with Google.",
       "Learning records: enrolments, payment transaction references (processed via PayU India; Skylent never stores raw card numbers or UPI PINs), lesson progress, quiz attempts, assignment and lab submissions, and project work.",
       "TalentBridge records you enter: target role, skills, education, experience, links, projects, applications and support requests.",

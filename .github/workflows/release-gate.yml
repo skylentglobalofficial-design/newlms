@@ -308,6 +308,9 @@ jobs:
           PAYU_ENV: test
           PAYU_MERCHANT_KEY: skylent-qa-key
           PAYU_MERCHANT_SALT: skylent-qa-local-fixture-only
+          EMAIL_PROVIDER: console
+          SKYLENT_APPLIED_SPRINT_CHECKOUT: "1"
+          SKYLENT_DEPLOYMENT_CHECKOUT: "1"
         run: |
           "$RUNNER_TEMP/restart-api.sh"
           npx tsx scripts/test-public-payment-offers.ts

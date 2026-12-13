@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { CareerHeader, CareerFooter, useLegacyPublicChrome } from "../components/CareerPublicChrome"
 import { useAuth } from "../context/AuthContext"
 import { ensureCsrfToken } from "../lib/auth-api"
 import { consentPayload } from "../lib/policy"
+import { foundingOfferForSlug } from "../../server/src/lib/founding-offers"
+import "./founding/FoundingLaunch.css"
 import { TermsConsent } from "../components/legal/TermsConsent"
 import {
   buildSkylentTiersForPrice,
@@ -45,6 +48,7 @@ export default function CheckoutPage() {
         : "course"
   ) as "course" | "program" | "workshop"
   const slug = params.get("slug") ?? ""
+  const founding = kind === "workshop" ? foundingOfferForSlug(slug) : undefined
   const paymentStatus = params.get("payment")
   const returnPath = `/checkout?kind=${encodeURIComponent(kind)}&slug=${encodeURIComponent(slug)}`
   const [publicCoupons, setPublicCoupons] = useState<PublicCouponChip[]>([])
@@ -73,13 +77,14 @@ export default function CheckoutPage() {
       .then(async res => {
         const payload = await res.json()
         if (!res.ok) throw new Error(payload.error || "Purchase availability could not be checked.")
+        if (founding && payload.data?.price !== founding.fee) throw new Error("Founding fee could not be verified. Contact Skylent before paying.")
         if (!controller.signal.aborted) setQuote({ key: quoteKey, ...payload.data })
       })
       .catch(error => {
         if (!controller.signal.aborted) setQuoteError({ key: quoteKey, message: error.message })
       })
     return () => controller.abort()
-  }, [slug, kind, quoteKey, paymentStatus])
+  }, [slug, kind, quoteKey, paymentStatus, founding])
 
   const catalogItem = { title: offer?.title ?? "" }
   const selectedTier = useMemo(() => {
@@ -90,7 +95,7 @@ export default function CheckoutPage() {
 
   const planBadgeLabel =
     kind === "workshop"
-      ? "Workshop registration"
+      ? founding ? "Founding sprint registration" : "Workshop registration"
       : selectedTier.id === "certificate"
         ? "Skill Course · Recorded + Live SkyLab Plan"
         : "Pro Programme"
@@ -105,6 +110,9 @@ export default function CheckoutPage() {
   const [couponMessage, setCouponMessage] = useState<{ text: string; ok: boolean } | null>(null)
 
   const [guestPhone, setGuestPhone] = useState("")
+  const [guestName,setGuestName]=useState("")
+  const [guestEmail,setGuestEmail]=useState("")
+  const legacyChrome=useLegacyPublicChrome()
   const [submitting, setSubmitting] = useState(false)
   const [accepted, setAccepted] = useState(false)
   const [triedWithoutTerms, setTriedWithoutTerms] = useState(false)
@@ -164,7 +172,7 @@ export default function CheckoutPage() {
 
   async function handleProceedToCheckout() {
     if (submitting || validatingCoupon || !offer || !ready) return
-    if (!user) {
+    if (!user && !founding) {
       navigate(`/login?returnTo=${encodeURIComponent(returnPath)}`)
       return
     }
@@ -179,10 +187,11 @@ export default function CheckoutPage() {
       return
     }
 
+    if(!user&&(!guestName.trim()||guestName.trim().length>120||!/^\S+@\S+\.\S+$/.test(guestEmail.trim())||guestEmail.length>200)){setError("Enter your name and valid email address.");return}
     setSubmitting(true)
     try {
       const token = await ensureCsrfToken()
-      const res = await fetch("/api/v1/payments/payu/initiate", {
+      const res = await fetch(user?"/api/v1/payments/payu/initiate":"/api/v1/payments/payu/guest-initiate", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
         credentials: "include",
@@ -193,6 +202,7 @@ export default function CheckoutPage() {
           couponCode: applicableCoupon?.code,
           consent: consentPayload(),
           phone,
+          ...(!user?{guestName:guestName.trim(),guestEmail:guestEmail.trim()}:{}),
         }),
       })
       const payload = await res.json().catch(() => ({}))
@@ -200,6 +210,7 @@ export default function CheckoutPage() {
         throw new Error(payload.error || "Unable to initiate checkout right now.")
       }
 
+      if(!["https://secure.payu.in/_payment","https://test.payu.in/_payment"].includes(payload.actionUrl)||!payload.params)throw Error("Payment gateway could not be verified.")
       const form = document.createElement("form")
       form.method = "POST"
       form.action = payload.actionUrl
@@ -218,21 +229,22 @@ export default function CheckoutPage() {
     }
   }
 
+  if(paymentStatus==="received")return <div className="checkout-brand checkout-brand-founding"><CareerHeader/><main style={{maxWidth:680,margin:"auto",padding:"60px 24px"}}><h1>Review your payment & account</h1><p>Sign in with the email used at checkout. If you are new to Skylent, use the secure password setup email or Forgot password to access your account.</p><p>If your registration is not visible, contact support@skylent.live with reference {params.get("reference")}. Do not pay again until the first payment is confirmed.</p><Link className="sk-btn sk-btn-primary" to="/login">Sign in</Link> <Link className="sk-btn sk-btn-secondary" to="/sprint">View sprints</Link></main><CareerFooter/></div>
   if (paymentStatus === "pending" || !offer) {
     const pending = paymentStatus === "pending"
     const reference = params.get("reference")
     const failure = !slug ? "Choose a course or event from the catalogue." : quoteError?.key === quoteKey ? quoteError.message : null
     return (
-      <main className="checkout-brand checkout-brand-status" style={{ padding: "clamp(24px, 6vw, 80px)", maxWidth: 680, marginInline: "auto" }}>
+      <main className={"checkout-brand checkout-brand-status"+(founding?" checkout-brand-founding":"")} style={{ padding: "clamp(24px, 6vw, 80px)", maxWidth: 680, marginInline: "auto" }}>
         <h1>{pending ? "Payment needs review" : failure ? "Checkout unavailable" : "Checking your order…"}</h1>
         {pending ? <p>If you were charged, email <a href="mailto:support@skylent.live">support@skylent.live</a>{reference ? <> with reference <strong>{reference}</strong></> : null}. Wait for confirmation before paying again.</p> : <p role="status">{failure || "Checking price and availability with Skylent."}</p>}
         {!pending && slug && failure ? <button type="button" className="sk-btn sk-btn-primary" onClick={() => { setQuote(null); setQuoteError(null); setQuoteAttempt(value => value + 1) }}>Check fee again</button> : null}
-        <Link className="sk-btn sk-btn-secondary" to={kind === "workshop" ? "/events" : "/courses"}>Back to {kind === "workshop" ? "events" : "courses"}</Link>
+        <Link className="sk-btn sk-btn-secondary" to={founding ? "/sprint?track="+founding.key : kind === "workshop" ? "/events" : "/courses"}>Back to {founding ? "founding sprints" : kind === "workshop" ? "events" : "courses"}</Link>
       </main>
     )
   }
   const backHref =
-    kind === "workshop"
+    founding ? "/sprint?track="+founding.key : kind === "workshop"
       ? `/events/${slug}`
       : user
         ? `/dashboard/student?tab=explore`
@@ -241,7 +253,7 @@ export default function CheckoutPage() {
           : `/courses/${slug}`
 
   return (
-    <div className="checkout-brand"
+    <div className={"checkout-brand"+(founding?" checkout-brand-founding":"")}
       style={{
         minHeight: "100vh",
         background: "var(--sk-public-wash)",
@@ -251,8 +263,8 @@ export default function CheckoutPage() {
         flexDirection: "column",
       }}
     >
-      {/* Clean Skylent Top Bar */}
-      <header
+      {/* Shared public navigation; preserve native and legacy regression shell. */}
+      {!legacyChrome?<CareerHeader/>:<header
         style={{
           background: "var(--sk-public-paper)",
           color: "var(--sk-public-ink)",
@@ -295,7 +307,7 @@ export default function CheckoutPage() {
           </svg>
           <span>Payment via PayU</span>
         </div>
-      </header>
+      </header>}
 
       {/* Main Centered Single-Card Order Details */}
       <main
@@ -427,8 +439,8 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* Discount Code Input */}
-          <div>
+          {/* Founding sprint fees are fixed; legacy coupons are not advertised on these offers. */}
+          {!founding && <div>
             <label
               htmlFor="checkout-coupon-input"
               style={{
@@ -516,12 +528,12 @@ export default function CheckoutPage() {
                 {couponMessage.text}
               </p>
             ) : null}
-          </div>
+          </div>}
 
           {/* Guest Contact Inputs if not signed in */}
-          {user ? (
+          {user || founding ? (
             <div style={{ display: "grid", gap: 8 }}>
-              <p>Access will be added to <strong>{user.email}</strong> after payment is confirmed.</p>
+              {user?<p>Access will be added to <strong>{user.email}</strong> after payment is confirmed.</p>:<><p>Continue as a guest. After confirmed payment, access is linked to the email you provide. You will need to verify access through that email.</p><label htmlFor="checkout-name">Full name</label><input id="checkout-name" className="sk-input" autoComplete="name" maxLength={120} value={guestName} onChange={e=>setGuestName(e.target.value)} required/><label htmlFor="checkout-email">Email</label><input id="checkout-email" className="sk-input" type="email" autoComplete="email" maxLength={200} value={guestEmail} onChange={e=>setGuestEmail(e.target.value)} required/></>}
               <label htmlFor="checkout-phone">Mobile number</label>
               <input
                 id="checkout-phone"
@@ -611,7 +623,7 @@ export default function CheckoutPage() {
               opacity: submitting ? 0.75 : 1,
             }}
           >
-            {submitting ? "Opening PayU…" : user ? "Continue to PayU" : "Sign in to continue"}
+            {submitting ? "Opening PayU…" : user || founding ? "Continue to PayU" : "Sign in to continue"}
           </button>
 
           <p style={{ fontSize: 14, color: "var(--sk-public-ink)" }}>
@@ -619,6 +631,7 @@ export default function CheckoutPage() {
           </p>
         </section>
       </main>
+      {!legacyChrome&&<CareerFooter/>}
     </div>
   )
 }
