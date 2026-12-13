@@ -1,0 +1,20 @@
+# Founding launch V1 — college demo and release handoff
+
+Approved six-section canonical homepage: identity, offers, method, experience, partners, trust. Existing programmes, LMS, degrees, dashboards, lab, account and legacy workshop routes remain. Prior homepage is preserved for dev-only regression tests and the existing preview route.
+
+## Demo: 14 December 2026, 10:00 IST
+
+Open the deployed site in a clean/incognito browser. Show /, /diagnostic (nine practice questions and explanations), /sprint?track=applied, /sprint?track=deployment, /colleges (PDF proposal and WhatsApp), and /labs/sql-practice?task=returns&from=college. The diagnostic is not a validated employment score. SkyAI homepage hint is a prepared demonstration; the lab is the existing interactive workspace. Colleges/business enquiries use the existing server endpoint and only confirm on a returned reference. Do not submit dummy enquiries to production during a live demo. PDF: /skylent-college-pilot.pdf.
+
+## Payment activation checklist
+
+Both new offers are enquiry-first by default. No event publication, mentor appointment, refund policy, payment transaction or production configuration is assumed. Use the existing event admin flow to create a real batch with exact reserved slug, confirmed mentor/host, future start/end, meaningful scope, location/online mode, positive capacity, and agreed terms. For deployment, confirm client permissions and signed scope. Confirm applicable written refund terms and production PayU keys/callback, then publish and enable the relevant server setting:
+
+- founding-applied-work-sprint — INR 499, 2 days — SKYLENT_APPLIED_SPRINT_CHECKOUT=1
+- founding-live-business-deployment — INR 4999, 6 weeks — SKYLENT_DEPLOYMENT_CHECKOUT=1
+
+The server requires both publication and the individual flag, validates fee/availability, and uses existing PayU verification and order handling. Founding registrations cannot bypass payment via the legacy event register endpoint. Legacy INR 99 event fee and coin handling remain. Support handles paid founding cancellation/refund under agreed terms. A failed quote or API leaves the free request-a-place path. Do not advertise a blanket refund guarantee without approved terms.
+
+## Release gate
+
+Merge only after release-readiness and browser verification pass. Deploy the merged commit using the existing hosting workflow. Verify the production routes and enquiry storage; use a permitted test payment in the appropriate merchant environment before enabling paid checkout. The existing public maintenance switch is not bypassed or changed. If the operator authorizes public launch, the existing runtime setting SKYLENT_PUBLIC_MAINTENANCE=0 opens marketing pages. No production access or environment changes are included in this code release.

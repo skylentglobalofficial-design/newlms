@@ -51,6 +51,10 @@ const SHARE_IMAGES = {
 }
 
 const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: keyof typeof SHARE_IMAGES }> = {
+  "": { title: "Skylent — Build skills. Put them to work.", desc: "Education-led, execution-driven learning. Take a free skill diagnostic, explore founding applied-work sprints and discuss a college pilot." },
+  "/diagnostic": { title: "Free Skill Diagnostic · Skylent", desc: "Nine practice questions across data, product and applied AI with immediate feedback." },
+  "/sprint": { title: "Founding Applied Work Sprints · Skylent", desc: "Explore guided practical work and a supervised deployment pathway. Confirm batch details before enrolling." },
+  "/colleges": { title: "College & Business Partnerships · Skylent", desc: "Discuss an introductory campus pilot, download the proposal or submit a business challenge." },
   "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
   "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting.", image: "study" },
   "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },

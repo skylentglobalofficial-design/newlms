@@ -321,6 +321,8 @@ eventsRouter.post(
         return res.status(404).json({ error: "Event not found" })
       }
 
+      if (foundingOfferForSlug(event.slug)) return res.status(409).json({ error: "Contact support@skylent.live for a founding sprint cancellation or refund under the agreed terms." })
+
       const registration = await prisma.eventRegistration.findUnique({
         where: { eventId_userId: { eventId: event.id, userId: req.auth!.user.id } },
       })

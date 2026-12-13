@@ -57,3 +57,6 @@
 @media(prefers-reduced-motion:reduce){.fl *{scroll-behavior:auto!important;transition:none!important}}
 
 /* Founding launch mobile palette is intentionally scoped. */
+
+.fl input,.fl textarea,.fl button,.fl a{scroll-margin-top:85px;scroll-margin-bottom:90px}
+.checkout-brand-founding{--sk-public-brand:#007b78!important;--sk-public-ink:#17343b!important;--sk-public-wash:#faf8fc!important;--sk-public-tint:#f2edf8!important;--sk-public-paper:#fff!important}

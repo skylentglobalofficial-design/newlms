@@ -368,6 +368,7 @@ export function NativeAppShellController() {
               : "/dashboard/student"
     : "/login"
 
+  const isFoundingWeb = !isNative && ["/","/sprint","/diagnostic","/colleges"].includes(location.pathname) && !(import.meta.env.DEV && (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1" || import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1"))
   const tabs: Array<{
     id: "home" | "courses" | "workshops" | "labs" | "account"
     label: string
@@ -388,9 +389,9 @@ export function NativeAppShellController() {
     },
     {
       id: "workshops",
-      label: "Workshops",
-      to: "/events",
-      match: (p) => p.startsWith("/event") || p.startsWith("/workshop"),
+      label: isFoundingWeb ? "Sprints" : "Workshops",
+      to: isFoundingWeb ? "/sprint" : "/events",
+      match: (p) => p.startsWith("/event") || p.startsWith("/workshop") || p === "/sprint",
     },
     {
       id: "labs",
@@ -577,7 +578,7 @@ export function NativeAppShellController() {
         <nav
           aria-label="Mobile quick navigation"
           className="skylent-mobile-tabbar"
-          data-brand={!isNative && ["/", "/preview/homepage", "/sprint", "/diagnostic", "/colleges", "/checkout"].includes(location.pathname) ? "homepage-teal" : undefined}
+          data-brand={!isNative && ["/", "/preview/homepage", "/sprint", "/diagnostic", "/colleges"].includes(location.pathname) ? "homepage-teal" : undefined}
         >
           {tabs.map((tab) => {
             const active = tab.match(location.pathname)

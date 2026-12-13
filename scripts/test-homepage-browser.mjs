@@ -51,7 +51,7 @@ if (process.argv.includes("--validate-fixtures")) {
 async function writeReport() {
   await mkdir(out, { recursive: true })
   result.finishedAt = new Date().toISOString()
-  result.passed = !result.fatalErrors.length && result.cases.length === viewports.length * 4 + 5 && result.cases.every(item => item.checks.length > 0 && item.checks.every(check => check.passed))
+  result.passed = !result.fatalErrors.length && result.cases.length === viewports.length * 5 + 5 && result.cases.every(item => item.checks.length > 0 && item.checks.every(check => check.passed))
   await writeFile(resolve(out, "metrics.json"), JSON.stringify(result, null, 2) + "\n")
   const lines = ["# Homepage presentation browser report", "", FIXTURE_NOTICE, "", `Playwright: ${PLAYWRIGHT_VERSION}. Origin: ${origin}.`, "", "Screenshots contain only the repository frontend and synthetic public fixtures.", "", "## Checks", ""]
   for (const item of result.cases) {
@@ -64,11 +64,11 @@ async function writeReport() {
   await writeFile(resolve(out, "report.md"), lines.join("\n"))
 }
 
-async function startVite(legacy = false) {
-  serverLog = createWriteStream(resolve(out, legacy ? "vite-legacy.log" : "vite.log"))
+async function startVite(legacy = false, teal = false) {
+  serverLog = createWriteStream(resolve(out, legacy ? "vite-legacy.log" : teal ? "vite-teal.log" : "vite.log"))
   server = spawn(process.execPath, [resolve(root, "node_modules/vite/bin/vite.js"), "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
     cwd: root,
-    env: { ...process.env, VITE_API_BASE: "/api/v1", VITE_API_BASE_URL: "/api/v1", VITE_DEMO_MODE: "false", VITE_SKYLENT_LEGACY_HOME_TEST: legacy ? "1" : "0", BROWSER: "none" },
+    env: { ...process.env, VITE_API_BASE: "/api/v1", VITE_API_BASE_URL: "/api/v1", VITE_DEMO_MODE: "false", VITE_SKYLENT_LEGACY_HOME_TEST: legacy ? "1" : "0", VITE_SKYLENT_TEAL_HOME_TEST: teal ? "1" : "0", BROWSER: "none" },
     stdio: ["ignore", "pipe", "pipe"],
   })
   let launchError
@@ -234,6 +234,11 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (!url.pathname.startsWith("/api/")) return route.continue()
     item.apiRequests.push({ path: url.pathname + url.search, method: request.method() })
     const respond = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body), headers: { "Cache-Control": "no-store" } })
+    if (url.pathname === "/api/v1/enquiries" && request.method() === "POST" && fixture.foundingLeadResponse) {
+      item.foundingLeadBodies ??= []
+      item.foundingLeadBodies.push(request.postDataJSON())
+      return respond(fixture.foundingLeadResponse.body, fixture.foundingLeadResponse.status)
+    }
     if (request.method() !== "GET") {
       item.unexpectedApiRequests.push({ path: url.pathname, method: request.method() })
       return respond({ error: "This read-only browser test blocks API mutations" }, 405)
@@ -260,6 +265,11 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (url.pathname === "/api/v1/degrees") { if (gate) await gate.promise; return respond(fixture.degrees) }
     if (url.pathname === "/api/v1/health/app-config") return respond(fixture.appConfig)
     if (url.pathname === "/api/v1/auth/me") return respond({ error: "Synthetic anonymous visitor" }, 401)
+    if (url.pathname === "/api/v1/payments/offer" && url.searchParams.get("targetKind") === "workshop" && url.searchParams.get("targetSlug")?.startsWith("founding-") && fixture.foundingLeadResponse) {
+      const quote = fixture.foundingQuote
+      return quote && quote.slug === url.searchParams.get("targetSlug") ? respond({data:{title:quote.title,price:quote.price,tier:"certificate"}}) : respond({error:"Not open"},404)
+    }
+    if (url.pathname.startsWith("/api/v1/events/founding-") && fixture.foundingLeadResponse) return fixture.foundingEvent ? respond({data:fixture.foundingEvent}) : respond({error:"Not found"},404)
     if (url.pathname === "/api/v1/payments/catalog-config") return respond({ data: { publicCoupons: [] } })
     if (url.pathname === "/api/v1/payments/offer" && fixture.offerResponse && url.searchParams.get("targetKind") === "course" && url.searchParams.get("targetSlug") === fixture.offerResponse.slug) return respond(fixture.offerResponse.body, fixture.offerResponse.status)
     if (["/api/v1/auth/google/status", "/api/v1/reva/status"].includes(url.pathname)) return respond({ data: { available: false } })
@@ -287,7 +297,7 @@ async function scenario(viewport, name, fixture, callback, gate) {
     await step("No uncaught page errors or unexpected API traffic", () => {
       assert.deepEqual(item.pageErrors, [])
       assert.deepEqual(item.unexpectedApiRequests, [])
-      assert(item.apiRequests.every(request => request.method === "GET"))
+      assert(item.apiRequests.every(request => request.method === "GET" || (fixture.foundingLeadResponse && request.method === "POST" && request.path === "/api/v1/enquiries")))
     })
   } catch (error) { item.checks.push({ name: "Scenario completed", passed: false, error: message(error) }) }
   finally {
@@ -1083,6 +1093,104 @@ async function runTealVisibility(){
   })
 }
 
+async function runFoundingLaunch(viewport) {
+  const fixture=createHomepageFixture()
+  fixture.foundingLeadResponse={status:200,body:{data:{id:"fixture-college-001"}}}
+  await scenario(viewport,"founding-launch",fixture,async({page,item,step,screenshot})=>{
+    const go=async(path)=>{await page.goto(origin+path,{waitUntil:"domcontentloaded"});await page.locator(".fl h1").waitFor();await settle(page)}
+    const noOverflow=async()=>{const g=await geometry(page);assert(g.scrollWidth<=g.clientWidth+1,"Founding page horizontal overflow: "+g.scrollWidth+" / "+g.clientWidth)}
+    await step("Canonical launch home prioritises approved offers and preserves education",async()=>{
+      await go("/")
+      assert.equal(await page.locator(".fl-hero h1").innerText(),"Build skills.\nPut them to work.")
+      assert.deepEqual(await page.locator(".fl main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","offerings","how-it-works","experience","partners","trust"])
+      assert.equal(await page.locator(".fl-offer").count(),3)
+      assert.match(await page.locator("#offerings").innerText(),/₹499/)
+      assert.match(await page.locator("#offerings").innerText(),/₹4,999/)
+      assert.equal(await page.locator("#degrees,#journey,#recruiters").count(),0)
+      assert.equal(await page.locator(".fl-hero-actions a").first().getAttribute("href"),"/diagnostic")
+      assert.equal(await page.locator(".fl-hero-actions a").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(0, 123, 120)")
+      assert.equal(await page.locator("#programmes a.fl-button").getAttribute("href"),"/programmes")
+      await noOverflow()
+      await screenshot("homepage")
+      await page.locator("#offerings").scrollIntoViewIfNeeded()
+      await screenshot("offers")
+      await page.locator("#skylab").getByRole("button",{name:"₹1,800",exact:true}).click()
+      assert.match(await page.locator("#skylab .fl-feedback").innerText(),/Correct/)
+      await page.getByRole("button",{name:"Show a hint"}).click()
+      assert.equal(await page.getByRole("button",{name:"Hide hint"}).getAttribute("aria-expanded"),"true")
+      await screenshot("experience")
+    })
+    await step("Free diagnostic computes a real nine-question result",async()=>{
+      await go("/diagnostic")
+      await screenshot("diagnostic")
+      const correct=[1,2,0,0,1,2,1,2,0]
+      for(let i=0;i<correct.length;i++){
+        await page.locator(".fl-question-options button").nth(correct[i]).click()
+        await page.getByRole("button",{name:i===8?/See my feedback/:/Next question/}).click()
+      }
+      assert.equal(await page.locator(".fl-panel h2").innerText(),"9 of 9 correct")
+      assert.equal(await page.locator(".fl-review-list details").count(),9)
+      await noOverflow()
+      await screenshot("diagnostic-result")
+    })
+    await step("Unconfirmed founding batches cannot take payment",async()=>{
+      await go("/sprint?track=applied")
+      await page.getByText("Request a place at the founding fee.",{exact:true}).waitFor()
+      assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
+      assert.match(await page.locator(".fl-price").innerText(),/₹499/)
+      await noOverflow()
+      await screenshot("applied-sprint")
+      await page.locator(".fl-track-tabs").getByRole("link",{name:/Live Business Deployment/}).click()
+      await page.getByText("Request a place at the founding fee.",{exact:true}).waitFor()
+      assert.match(await page.locator(".fl-price").innerText(),/₹4,999/)
+      assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
+      await noOverflow()
+      await screenshot("deployment")
+    })
+    if(viewport.width===1366||viewport.width===390)await step("Only matched fee and confirmed published batch expose checkout",async()=>{
+      const slug="founding-applied-work-sprint"
+      fixture.foundingQuote={slug,title:"Fixture applied sprint",price:99}
+      await go("/sprint?track=applied")
+      await page.getByText("Request a place at the founding fee.",{exact:true}).waitFor()
+      assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
+      fixture.foundingQuote.price=499
+      fixture.foundingEvent={slug,title:"Fixture applied sprint",status:"PUBLISHED",foundingFee:499,foundingCheckoutOpen:true,hostName:"Fixture mentor",description:"Synthetic batch for test only",startTime:new Date(Date.now()+86400000).toISOString(),endTime:new Date(Date.now()+172800000).toISOString(),isOnline:true,location:null}
+      await page.reload({waitUntil:"domcontentloaded"})
+      const pay=page.getByRole("link",{name:/Review PayU checkout/})
+      await pay.waitFor()
+      assert.equal(await pay.getAttribute("href"),"/checkout?kind=workshop&slug="+slug)
+      await screenshot("confirmed-batch-fixture")
+    })
+    await step("College proposal and zero-fee enquiry are usable",async()=>{
+      await go("/colleges")
+      assert.match(await page.locator(".fl h1").innerText(),/Connect education/)
+      assert.match(await page.locator(".fl-panel").first().innerText(),/Zero cost to college/)
+      assert.equal(await page.getByRole("link",{name:/Download college proposal/}).getAttribute("href"),"/skylent-college-pilot.pdf")
+      const pdf=await page.request.get(origin+"/skylent-college-pilot.pdf")
+      assert(pdf.ok()&&(await pdf.body()).subarray(0,4).toString()==="%PDF")
+      assert.match(await page.getByRole("link",{name:/WhatsApp enquiry/}).first().getAttribute("href"),/^https:\/\/wa\.me\/916370044001/)
+      await noOverflow()
+      await screenshot("colleges")
+      const send=page.getByRole("button",{name:/Send partnership enquiry/})
+      assert(await send.isDisabled())
+      await page.getByLabel("Full name",{exact:true}).fill("Fixture TPO")
+      await page.getByLabel("Email",{exact:true}).fill("fixture@example.test")
+      await page.getByLabel("College / institution",{exact:true}).fill("Fixture college")
+      await page.getByLabel("Department, cohort size, preferred dates").fill("Fixture cohort, 20 students")
+      await page.locator(".fl-lead input[type=checkbox]").check()
+      await send.click()
+      await page.getByText("fixture-college-001",{exact:true}).waitFor()
+      assert.equal(item.foundingLeadBodies.length,1)
+      assert.equal(item.foundingLeadBodies[0].kind,"institution")
+      assert.equal(item.foundingLeadBodies[0].acceptedTerms,true)
+      await screenshot("college-enquiry-confirmed-fixture")
+      await go("/colleges?for=business")
+      assert.match(await page.locator(".fl h1").innerText(),/Bring a business challenge/)
+      await noOverflow()
+    })
+  })
+}
+
 try {
   await mkdir(out, { recursive: true })
   await writeReport()
@@ -1094,6 +1202,9 @@ try {
   browser = await chromium.launch({ headless: true })
   await Promise.race([
     (async () => {
+      for (const viewport of viewports) await runFoundingLaunch(viewport)
+      await stopVite()
+      await startVite(false,true)
       for (const viewport of viewports) await runTealHomepage(viewport)
       await runTealVisibility()
       // Keep the complete original legacy regression suite, on its own dev-only Vite instance.

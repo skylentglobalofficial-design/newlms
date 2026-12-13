@@ -228,14 +228,14 @@ export default function EventDetailPage() {
                           Join event
                         </a>
                       )}
-                      <button
+                      {founding ? <a className="cat-btn cat-btn-ghost" href="mailto:support@skylent.live">Contact support for cancellation or refund</a> : <button
                         className="cat-btn cat-btn-ghost"
                         onClick={handleCancel}
                         disabled={registering}
                         style={{ marginTop: 8 }}
                       >
                         {registering ? "Cancelling..." : "Cancel registration"}
-                      </button>
+                      </button>}
                     </>
                   ) : isFull ? (
                     <button className="cat-btn cat-btn-ghost cat-btn-lg" disabled>

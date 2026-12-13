@@ -1074,13 +1074,30 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   assert(!publicMaintenanceEnabled("skylent.live", "0"), "One runtime flag reopens the public site")
   assert(!publicMaintenanceEnabled("localhost", undefined), "Local and QA hosts stay open by default")
   assert(publicMaintenanceEnabled("localhost", "1"), "Production preview can exercise maintenance explicitly")
-  for (const path of ["/", "/index.html", "/Courses/test", "/programmes", "/preview/homepage", "/institutions", "/employers", "/education/degrees/test", "/blog/test"]) {
+  for (const path of ["/", "/index.html", "/Courses/test", "/programmes", "/preview/homepage", "/institutions", "/employers", "/education/degrees/test", "/blog/test", "/sprint", "/diagnostic", "/colleges"]) {
     assert(isPublicMarketingPath(path), "Public marketing route should be paused: " + path)
   }
   for (const path of ["/api/v1/health", "/assets/app.js", "/favicon.svg", "/sw.js", "/login", "/signup", "/reset-password", "/checkout", "/app", "/dashboard/student", "/dashboard/admin", "/learn/test", "/career-os/profile", "/os/projects/test/project", "/labs/sql-practice", "/verify/test", "/contact", "/terms", "/privacy"]) {
     assert(!isPublicMarketingPath(path), "Operational route must bypass public maintenance: " + path)
   }
   assert(MAINTENANCE_HTML.includes('href="/login"') && MAINTENANCE_HTML.includes('href="/verify"'), "Existing learner and verification entrypoints remain visible")
+  console.log("Founding offer fee and fail-closed checkout readiness")
+  const { FOUNDING_OFFERS, foundingOfferForSlug, foundingCheckoutReady } = await import("../server/src/lib/founding-offers.ts")
+  assert.deepEqual(FOUNDING_OFFERS.map(offer=>offer.fee),[499,4999])
+  assert.equal(foundingOfferForSlug("legacy-workshop"),undefined)
+  const now = new Date("2026-12-13T00:00:00Z")
+  const batch = { status:"PUBLISHED", startTime:new Date("2026-12-15T00:00:00Z"), endTime:new Date("2026-12-17T00:00:00Z"), hostName:"Fixture mentor", capacity:20, description:"Fixture scope", isOnline:true, location:null, _count:{registrations:0} }
+  for (const offer of FOUNDING_OFFERS) {
+    const env = { [offer.flag]:"1" }
+    assert(foundingCheckoutReady(offer,batch,env,now))
+    assert(!foundingCheckoutReady(offer,batch,{},now))
+    assert(!foundingCheckoutReady(offer,{...batch,status:"DRAFT"},env,now))
+    assert(!foundingCheckoutReady(offer,{...batch,hostName:null},env,now))
+    assert(!foundingCheckoutReady(offer,{...batch,capacity:null},env,now))
+    assert(!foundingCheckoutReady(offer,{...batch,_count:{registrations:20}},env,now))
+    assert(!foundingCheckoutReady(offer,{...batch,startTime:now},env,now))
+    assert(!foundingCheckoutReady(offer,{...batch,isOnline:false},env,now))
+  }
   console.log("release-readiness-hardening ok")
 }
 
