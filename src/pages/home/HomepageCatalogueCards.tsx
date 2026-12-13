@@ -94,7 +94,7 @@ export function ProgrammeCard({row,courses,programmes}:{row:CatalogueCardRow;cou
   const kind = example?.kind ?? subjectArtwork[catalogueCoverKind(row)]
   const availability = row.open ? "Open for enrolment" : programme?.enrollmentStatus === "waitlist" ? "Waitlist" : programme?.enrollmentStatus === "coming_soon" ? "Coming soon" : undefined
   const isProgramme = row.selection.kind === "program"
-  const moduleFact = isProgramme && row.moduleCount > 0 ? row.moduleCount + (row.moduleCount === 1 ? " module" : " modules") : ""
+  const moduleFact = isProgramme && project && row.moduleCount > 0 ? row.moduleCount + (row.moduleCount === 1 ? " module" : " modules") : ""
   const facts = [row.duration,row.format,row.level,moduleFact].filter(value=>value?.trim())
   return <article className="slh-offer slh-compact-card slh-programme-card" data-offering={isProgramme?"programme":"course"}>
     <SubjectArtwork kind={kind} programme={isProgramme}/>
