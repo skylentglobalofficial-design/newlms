@@ -194,3 +194,23 @@ html[data-skylent-career-brand] :is(.skylent-public-canvas,.fl,.entry,.checkout-
 html[data-skylent-career-brand] .skylent-public-canvas :is(.sk-course-card,.course-catalogue__search){border-radius:12px;box-shadow:none}
 html[data-skylent-career-brand] .skylent-public-canvas :is(.sk-btn,.pld-button,.cat-btn-primary,.course-catalogue__types button){border-radius:8px}
 html[data-skylent-career-brand] .skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active{background:#F5F3FF;color:#4C1D95}
+
+/* Shared by the two public portals. Keep the workspace and legacy previews independent. */
+.portal, .portal-strip {
+  --skylent-royal: #4C1D95;
+  --skylent-royal-hover: #2E1065;
+  --skylent-obsidian: #0A0A0D;
+  --skylent-stone: #F6F4EF;
+  --skylent-porcelain: #FFFFFF;
+  --skylent-ink: #0E0E11;
+  --skylent-muted: #646770;
+  --skylent-rule: rgba(14, 14, 17, 0.10);
+  --portal-sans: "Inter", sans-serif;
+  --portal-display: "Plus Jakarta Sans", sans-serif;
+  --portal-mono: "JetBrains Mono", monospace;
+  --portal-serif: "Instrument Serif", Georgia, serif;
+}
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 200 800; font-display: swap; src: url("/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-weight: 400; font-style: italic; font-display: swap; src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }

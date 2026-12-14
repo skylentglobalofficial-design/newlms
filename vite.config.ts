@@ -2,10 +2,11 @@ import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
+import { PORTAL_META } from './server/src/lib/public-host.ts'
 
 const siteConfiguration: FigmaSiteConfiguration = {
-  title: 'Skylent — Practical Tech, Data & AI Career Programmes',
-  description: 'Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches.',
+  title: PORTAL_META.title,
+  description: PORTAL_META.desc,
   language: 'en',
   robots: { index: true },
   accessibility: { addBypassLinks: true },
@@ -118,8 +119,8 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     return html.replace(`<!-- ${slotName} -->`, content)
   }
 
-  const FALLBACK_TITLE = 'Skylent — Practical Tech, Data & AI Career Programmes'
-  const FALLBACK_DESCRIPTION = 'Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches.'
+  const FALLBACK_TITLE = PORTAL_META.title
+  const FALLBACK_DESCRIPTION = PORTAL_META.desc
   const rawTitle = config.title?.trim() ?? ''
   const rawDescription = config.description?.trim() ?? ''
   const title = !rawTitle || rawTitle.toLowerCase() === 'demo' || rawTitle.toLowerCase() === 'figma make app'

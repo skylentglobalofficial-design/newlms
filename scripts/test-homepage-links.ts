@@ -62,3 +62,52 @@ assert(landing.includes('PROPOSED_WORKSHOP_DATES="26–27 Dec 2026"'))
 assert(landing.includes('PROPOSED_DEPLOYMENT_START="3 Jan 2027"'))
 assert(!landing.includes("20–21 Dec 2026"))
 console.log("Public metadata, favicon, manifest and proposed workshop dates verified.")
+
+// Exercise the same post-build metadata transformation used by Express, including
+// a second pass to detect duplicate titles and social tags on hard refresh.
+import { injectCanonicalLink, injectOpenGraphMeta } from "../server/src/lib/public-host"
+import { MODULES } from "../src/components/programme/career-marketing"
+
+const description = "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
+function verifyMeta(source: string) {
+  assert.equal(source.match(/<title>/gi)?.length, 1)
+  assert(source.includes("<title>"+newTitle+"</title>"))
+  for (const name of ["description","og:description","twitter:description","og:title","twitter:title"]) {
+    const tags=source.match(new RegExp('<meta\\s+(?:name|property)="'+name+'"[^>]*>',"gi"))
+    assert.equal(tags?.length, 1, "Expected a single "+name)
+    assert(tags![0].includes('content="'+(name.endsWith("title")?newTitle:description)+'"'),name)
+  }
+  assert(source.includes('href="/favicon.svg?v=royal-purple-20261214"'))
+  assert(source.includes('name="theme-color" content="#4C1D95"'))
+}
+verifyMeta(html)
+for(const route of ["/","/colleges","/colleges/"]){
+  const page=injectOpenGraphMeta(injectCanonicalLink(html,route),route)
+  verifyMeta(page)
+  verifyMeta(injectOpenGraphMeta(page,route))
+  assert(page.includes('property="og:url" content="https://skylent.live'+route+'"'))
+  assert(page.includes("https://skylent.live/images/"+(route==="/"?"hero-studio":"campus-innovation-hall")+".jpg"))
+}
+assert(injectOpenGraphMeta(html,"/business").includes("Business Partnerships · Skylent"))
+const app=readFileSync("src/App.tsx","utf8")
+for(const route of ["/","/colleges","/business","/programmes","/sprint","/diagnostic","/labs"])assert(app.includes('path="'+route+'"'),route)
+for(const file of ["robots.txt","sitemap.xml","skylent-college-pilot.pdf"])assert(readFileSync("public/"+file).length>0)
+const chrome=readFileSync("src/components/CareerPublicChrome.tsx","utf8")
+const previews=readFileSync("src/pages/founding/PortalPreviews.tsx","utf8")
+for (const [name,id] of [
+  ["How It Works","how-it-works"],["What You Get","what-you-get"],["Modules","modules"],
+  ["SkyLab","skylab"],["Tuition","tuition"],["2-Day Blueprint","blueprint"],
+  ["TPO & NAAC Report","report"],["Campus FAQ","campus-faq"],
+]){
+  assert(chrome.includes('"'+name+'"')&&chrome.includes('"#'+id+'"'),name)
+  assert((landing+previews).includes('id="'+id+'"'),id)
+}
+for(const target of ["/sprint","/sprint?track=deployment","/programmes","/diagnostic","/skylent-college-pilot.pdf","https://wa.me/919114441122"]) assert((chrome+landing).includes('"'+target+'"'),target)
+assert.deepEqual(MODULES.map(m=>m.id),["01","02","03","04","05"])
+for(const m of MODULES){
+  assert.equal(m.lessons.length,m.path?6:2)
+  assert(m.roles.length && m.capstone)
+  assert.equal(readFileSync("public/images/"+m.image+".jpg").readUInt16BE(),0xffd8)
+}
+for(const label of ["All","Graduates","Working Pros","Live SQL Lab","Senior PR Review","B.Tech CSE/IT","BCA/MCA","MBA/BBA"])assert((landing+previews).includes('"'+label+'"'),label)
+console.log("Both portal navigations, module assets, preview controls and served metadata verified.")
