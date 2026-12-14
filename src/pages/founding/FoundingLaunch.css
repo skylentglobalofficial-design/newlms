@@ -74,3 +74,55 @@
 @media(min-width:1100px){.fl-hero h1 span{white-space:nowrap}}
 @media(max-width:1000px){.fl-hero-grid{gap:24px}.fl-hero h1{font-size:clamp(36px,4.4vw,48px)}}
 @media(max-width:760px){.fl-hero{padding:25px 0 26px}.fl-hero-grid{grid-template-columns:1fr;gap:17px}.fl-hero h1{font-size:clamp(30px,8.05vw,44px);margin:9px 0 10px;line-height:1.12}.fl-hero-lead{font-size:14px;line-height:1.5}.fl-hero-actions{margin-top:14px;gap:7px}.fl-hero-fees{font-size:11px;margin-top:10px}.fl-hero-extra{margin-top:10px;gap:10px}.fl-dossier-profile,.fl-dossier-foot{display:none}.fl-dossier-head{padding:10px 12px}.fl-dossier-head h2{font-size:16px;margin-top:3px}.fl-dossier-head .fl-kicker{font-size:10px!important}.fl-dossier-sample{font-size:9px}.fl-dossier-tabs{padding-inline:12px;gap:16px}.fl-dossier-tabs button{padding:7px 0;min-height:40px}.fl-dossier-panel{padding:10px 12px;min-height:0}.fl-dossier-panel h3{font-size:16px;margin:3px 0}.fl-dossier-panel>p:not(.fl-kicker){font-size:12px}.fl-dossier[data-expanded=false] .fl-dossier-panel dl,.fl-dossier[data-expanded=false] .fl-dossier-inspect{display:none}.fl-dossier-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;background:#f8fafa;border:0;border-top:1px solid #e5eaeb;padding:8px 12px;font-size:12px;font-weight:650;color:#17343b}.fl-offerings{padding-top:28px}.fl-offer-body h3{min-height:0}.fl-offer-body .fl-button{align-self:stretch}.fl-sql-code{max-height:125px}}
+
+/* Founding V1 surgical polish: the six sections, typography and routes stay locked. */
+.fl{--fl-line:#E2E8E9;--fl-polish-wash:#F7F9F9;--fl-polish-shadow:0 1px 3px rgba(23,52,59,0.06)}
+.fl main>#hero,.fl main>#how-it-works,.fl main>#partners{background:#FFFFFF}
+.fl main>#offerings,.fl main>#experience,.fl main>#trust{background:var(--fl-polish-wash)}
+.fl main>:is(#hero,#offerings,#how-it-works,#experience,#partners,#trust){border-top:0;border-bottom:1px solid #E2E8E9}
+.fl-dossier,.fl-offer,.fl-education,.fl-experience,.fl-partners,.fl-panel,.fl-founder-card,.fl-mentor-card{box-shadow:var(--fl-polish-shadow)}
+.fl-dossier,.fl-education,.fl-experience,.fl-panel,.fl-partners{border-color:var(--fl-line)}
+.fl-dossier-head,.fl-dossier-foot,.fl-preview,.fl-report-preview{background:var(--fl-polish-wash)}
+.fl-offer-grid{gap:13px;border:0;border-radius:0;overflow:visible}
+.fl-offer,.fl-offer+.fl-offer{border:1px solid var(--fl-line);border-radius:10px}
+.fl-offer.fl-offer-flagship{border-top:3px solid var(--fl-teal)}
+.fl-offer-art{background:var(--fl-polish-wash);border-color:var(--fl-line)}
+.fl-offer-label{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-width:0}
+.fl-cohort-badge{display:inline-block;border-radius:4px;background:#e8f3ef;color:#005b59;padding:3px 6px;font-size:10px;line-height:1.35;font-weight:650}
+.fl-dossier-chart{display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:10px;align-items:center;margin:9px 0 0;padding:8px 10px;border:1px solid var(--fl-line);border-radius:7px;background:var(--fl-polish-wash);min-width:0}
+.fl-chart-kpi{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;min-width:0}
+.fl-chart-kpi>span,.fl-chart-kpi small{font-size:10px;color:var(--fl-muted)}
+.fl-chart-kpi strong{font-size:20px;letter-spacing:-.05em;line-height:1.25;color:var(--fl-ink)}
+.fl-chart-bars{display:grid;gap:6px;min-width:0}
+.fl-chart-row{display:grid;grid-template-columns:4.3em minmax(8px,1fr) 3.5em;gap:5px;align-items:center;font-size:10px;line-height:1.15;color:var(--fl-muted)}
+.fl-chart-row strong{text-align:right;color:var(--fl-ink);font-weight:600;white-space:nowrap}
+.fl-chart-track{height:7px;background:#e3eae9;overflow:hidden;border-radius:2px}
+.fl-chart-track i{display:block;height:100%;background:#007b78;border-radius:2px}
+.fl-dossier-inspect{gap:5px}
+.fl-dossier-foot{display:grid;gap:5px}
+.fl-dossier-disclaimer{font-size:11px;line-height:1.35;color:var(--fl-muted)}
+.fl-dossier-foot-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fl-founder-card{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:start;gap:14px;background:#fff;border:1px solid var(--fl-line);border-radius:9px;padding:16px;margin-top:23px}
+.fl-founder-photo,.fl-mentor-photo{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid var(--fl-line);border-radius:7px;background:var(--fl-polish-wash)}
+.fl-person-initials{display:grid;place-items:center;font-size:23px;font-weight:650;color:var(--fl-muted)}
+.fl-founder-card h3{font-size:18px;margin:5px 0 0;line-height:1.3}
+.fl-founder-card p:not(.fl-kicker){margin:5px 0 0;font-size:13px;line-height:1.5}
+.fl-founder-role,.fl-mentor-role{font-weight:600}
+.fl-founder-link{margin-top:8px}
+.fl-mentor-row{grid-column:1/-1;border-top:1px solid var(--fl-line);padding-top:22px}
+.fl-mentor-row>h3{font-size:20px;margin-bottom:14px}
+.fl-mentor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:13px}
+.fl-mentor-card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:14px;border:1px solid var(--fl-line);border-radius:9px;background:#fff;min-width:0}
+.fl-mentor-card h4{font-size:15px;line-height:1.3;margin:0;color:var(--fl-ink)}
+.fl-mentor-card p:not(.fl-kicker){font-size:13px;line-height:1.45;margin:5px 0}
+@media(max-width:760px){
+  .fl-offer-grid{gap:10px}
+  .fl-dossier-chart{gap:7px;padding:7px 8px}
+  .fl-chart-kpi strong{font-size:18px}
+  .fl-chart-row{gap:4px;font-size:9.5px}
+  .fl-dossier-foot{display:block;padding:8px 12px}
+  .fl-dossier-foot-actions{display:none}
+  .fl-dossier-disclaimer{display:block;font-size:10px}
+  .fl-founder-card{grid-template-columns:60px minmax(0,1fr);gap:11px;padding:13px}
+  .fl-founder-card h3{font-size:16px}
+}

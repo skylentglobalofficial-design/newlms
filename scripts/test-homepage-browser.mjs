@@ -8,6 +8,7 @@
  */
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
+import { createHash } from "node:crypto"
 import { createWriteStream } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, resolve } from "node:path"
@@ -1104,6 +1105,21 @@ async function runFoundingLaunch(viewport) {
       assert.equal((await page.locator(".fl-hero h1").innerText()).replace(/\s+/g," ").trim(),"Build skills. Put them to work.")
       assert.deepEqual(await page.locator(".fl main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","offerings","how-it-works","experience","partners","trust"])
       assert.equal(await page.locator(".fl-offer").count(),3)
+      assert.deepEqual(await page.locator(".fl main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),["rgb(255, 255, 255)","rgb(247, 249, 249)","rgb(255, 255, 255)","rgb(247, 249, 249)","rgb(255, 255, 255)","rgb(247, 249, 249)"])
+      const flagship=page.locator(".fl-offer-flagship")
+      assert.equal(await flagship.count(),1)
+      assert.equal(await flagship.locator(".fl-cohort-badge").innerText(),"Max 20 seats · Founding Cohort")
+      assert.equal(await flagship.evaluate(e=>getComputedStyle(e).borderTopColor),"rgb(0, 123, 120)")
+      assert.equal(await flagship.evaluate(e=>getComputedStyle(e).borderTopWidth),"3px")
+      assert.notEqual(await flagship.evaluate(e=>getComputedStyle(e).boxShadow),"none")
+      assert.equal(await page.locator(".fl-dossier-chart:visible").count(),1)
+      assert.match(await page.locator(".fl-dossier-chart").innerText(),/Illustrative data/)
+      assert.equal(await page.locator(".fl-dossier-foot .fl-dossier-disclaimer:visible").innerText(),"Illustrative evidence · no credential issued")
+      assert.equal(await page.locator(".fl-dossier-profile").getByText("Illustrative evidence · no credential issued",{exact:true}).count(),0)
+      assert.equal(await page.locator(".fl-dossier-inspect").evaluate(e=>getComputedStyle(e).gap),"5px")
+      assert.match(await page.locator(".fl-founder-card").innerText(),/Tarini Prasad Tripathy/)
+      assert.match(await page.locator(".fl-founder-card").innerText(),/Founder & Managing Director, Skylent Global Pvt\. Ltd\./)
+      assert.equal(await page.locator(".fl-founder-card img,.fl-founder-link,#industry-mentors").count(),0,"Never publish unconfirmed portraits, LinkedIn links or mentor placeholders")
       assert.match(await page.locator("#offerings").innerText(),/₹499/)
       assert.match(await page.locator("#offerings").innerText(),/₹4,999/)
       assert.equal(await page.locator("#degrees,#journey,#recruiters").count(),0)
@@ -1132,6 +1148,23 @@ async function runFoundingLaunch(viewport) {
       await page.getByRole("button",{name:"Show a hint"}).click()
       assert.equal(await page.getByRole("button",{name:"Hide hint"}).getAttribute("aria-expanded"),"true")
       await screenshot("experience")
+      await page.locator("#trust").scrollIntoViewIfNeeded()
+      await screenshot("trust")
+    })
+    if(viewport.width===1366) await step("Approved CMS profiles reveal the founder portrait and industry mentor row",async()=>{
+      const original=fixture.site.data.content.mentors.cards
+      const makeProfile=(id,name)=>({id,name,role:"Fixture role",bio:"Synthetic verification fixture only.",image:{src:"/skylent-teal-mark.svg",alt:"Fixture image"},link:{label:"LinkedIn",href:"https://www.linkedin.com/in/"+id}})
+      try{
+        fixture.site.data.content.mentors.cards=[...original,makeProfile("founder-tarini","Tarini Prasad Tripathy"),makeProfile("industry-mentor-one","Fixture mentor one"),makeProfile("industry-mentor-two","Fixture mentor two")]
+        await go("/")
+        await page.locator("#industry-mentors").waitFor({state:"visible"})
+        assert.equal(await page.locator(".fl-founder-card img").count(),1)
+        assert.equal(await page.locator(".fl-founder-link").getAttribute("href"),"https://www.linkedin.com/in/founder-tarini")
+        assert.equal(await page.locator(".fl-mentor-card").count(),2)
+        await noOverflow()
+      }finally{fixture.site.data.content.mentors.cards=original}
+      await go("/")
+      await page.locator("#industry-mentors").waitFor({state:"detached"})
     })
     await step("Free diagnostic captures consent and computes a twelve-question result",async()=>{
       await go("/diagnostic")
@@ -1203,7 +1236,10 @@ async function runFoundingLaunch(viewport) {
       assert.match(await page.locator(".fl-panel").first().innerText(),/Zero cost to college/)
       assert.equal(await page.getByRole("link",{name:/Download college proposal/}).getAttribute("href"),"/skylent-college-pilot.pdf")
       const pdf=await page.request.get(origin+"/skylent-college-pilot.pdf")
-      assert(pdf.ok()&&(await pdf.body()).subarray(0,4).toString()==="%PDF")
+      const pdfBytes=await pdf.body()
+      assert(pdf.ok()&&pdfBytes.subarray(0,4).toString()==="%PDF")
+      assert.deepEqual(pdfBytes,await readFile(resolve(root,"public/skylent-college-pilot.pdf")))
+      assert.equal(createHash("sha256").update(pdfBytes).digest("hex"),"a9f2ef29a9e2c697cb68478258cdf5cf341fba95201ae176c990fa9294aff30a","Serve the audited one-page proposal with current contact details")
       assert.match(await page.getByRole("link",{name:/WhatsApp enquiry/}).first().getAttribute("href"),/^https:\/\/wa\.me\/919114441122/)
       await noOverflow()
       await screenshot("colleges")

@@ -40,7 +40,7 @@ function Offerings() {
     <SectionHead label="Start here" title="Three ways to move forward." description="Start with a free skill check, join a focused sprint, or explore a longer applied-work pathway."/>
     <div className="fl-offer-grid">
       <article className="fl-offer"><div className="fl-offer-art"><OfferIcon type="diagnostic"/><span>Self-paced · 12 questions</span></div><div className="fl-offer-body"><p className="fl-kicker">Discover</p><h3>Skill Diagnostic</h3><p className="fl-price">Free</p><p>Test your reasoning across data, product and applied AI. Get feedback on what to practise next.</p><Action to="/diagnostic">Take the diagnostic {arrow}</Action></div></article>
-      {FOUNDING_OFFERS.map(offer=><article key={offer.key} className="fl-offer"><div className="fl-offer-art"><OfferIcon type={offer.key}/><span>{offer.duration} · Founding pilot</span></div><div className="fl-offer-body"><p className="fl-kicker">{offer.key==="applied"?"Learn & execute":"Execute & prove"}</p><h3>{offer.title}</h3><p className="fl-price">{money(offer.fee)} <small>student fee</small></p><p>{offer.description}</p><Action to={"/sprint?track="+offer.key}>{offer.key==="applied"?"Review founding sprint":"Explore deployment"} {arrow}</Action></div></article>)}
+      {FOUNDING_OFFERS.map(offer=><article key={offer.key} className={"fl-offer"+(offer.key==="deployment"?" fl-offer-flagship":"")}><div className="fl-offer-art"><OfferIcon type={offer.key}/><span>{offer.duration} · Founding pilot</span></div><div className="fl-offer-body"><div className="fl-offer-label"><p className="fl-kicker">{offer.key==="applied"?"Learn & execute":"Execute & prove"}</p>{offer.key==="deployment"&&<span className="fl-cohort-badge">Max 20 seats · Founding Cohort</span>}</div><h3>{offer.title}</h3><p className="fl-price">{money(offer.fee)} <small>student fee</small></p><p>{offer.description}</p><Action to={"/sprint?track="+offer.key}>{offer.key==="applied"?"Review founding sprint":"Explore deployment"} {arrow}</Action></div></article>)}
     </div><p className="fl-offer-note">For paid sprints, review a confirmed batch or request a place. No payment is taken for enquiries.</p>
     <div id="programmes" className="fl-education"><div><p className="fl-kicker">Education remains the foundation</p><h3>Develop your professional capabilities.</h3><p>Explore structured learning, practical exercises and published professional programmes.</p>{available.length>0&&<div className="fl-programme-links">{available.map(row=><Link key={row.key} to={row.href}>{row.title} {arrow}</Link>)}</div>}</div><Action to="/programmes" secondary>Explore education {arrow}</Action></div>
   </div></section>
@@ -107,14 +107,46 @@ function Partners() {
       <article><p className="fl-kicker">For businesses</p><h3>Bring a meaningful challenge.</h3><p>Scope a low-risk dashboard, enquiry assistant or workflow project. Confirm mentorship, permissions, acceptance criteria and delivery before any live deployment.</p><div className="fl-row"><Action to="/business">Submit a challenge {arrow}</Action><WhatsApp message="Hello Skylent, I would like to discuss a business deployment pilot."/></div></article>
     </div></div></section>
 }
+// Only explicitly published, named profiles are eligible for the trust section.
+function linkedInProfile(href?:string) {
+  try {
+    const url=new URL(href??"")
+    return url.protocol==="https:" && ["linkedin.com","www.linkedin.com"].includes(url.hostname) && /^\/in\/[^/]+\/?$/.test(url.pathname) && !url.username && !url.password ? url.href : null
+  } catch { return null }
+}
+function TrustPortrait({image,name,className}:{image:{src:string;alt:string}|null|undefined;name:string;className:string}) {
+  const [failedSrc,setFailedSrc]=useState<string|null>(null)
+  const initials=name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join("").toUpperCase()
+  return image && failedSrc!==image.src
+    ? <img className={className} src={image.src} alt={image.alt} loading="lazy" decoding="async" width={88} height={88} onError={()=>setFailedSrc(image.src)}/>
+    : <span className={className+" fl-person-initials"} aria-hidden="true">{initials}</span>
+}
 function Trust() {
-  return <section id="trust" className="fl-section"><div className="fl-wrap fl-trust"><div><p className="fl-kicker">Our founding belief</p><h2>Education should lead to capability.<br/>Capability should lead to meaningful work.</h2><p>Skylent connects education, execution and evidence. We start with practical learning and carefully scoped pilots; we will earn professional trust through the work itself.</p><Link className="fl-text-link" to="/about">About Skylent {arrow}</Link></div><div className="fl-faq"><h3>Before you begin</h3>{[
+  const {content,source,unavailable}=useSiteContent()
+  const published=source==="published"&&!unavailable
+  const cards=published?content.mentors.cards:[]
+  const founder=cards.find(card=>card.id==="founder-tarini"&&card.name==="Tarini Prasad Tripathy")
+  const founderLinkedIn=linkedInProfile(founder?.link?.href)
+  const mentors=content.sections.mentors.visible?cards.filter(card=>card.id.startsWith("industry-mentor-")&&card.image&&card.role.trim()&&card.bio.trim()).slice(0,3):[]
+  return <section id="trust" className="fl-section"><div className="fl-wrap fl-trust"><div><p className="fl-kicker">Our founding belief</p><h2>Education should lead to capability.<br/>Capability should lead to meaningful work.</h2><p>Skylent connects education, execution and evidence. We start with practical learning and carefully scoped pilots; we will earn professional trust through the work itself.</p><Link className="fl-text-link" to="/about">About Skylent {arrow}</Link>
+    <article className="fl-founder-card"><TrustPortrait image={founder?.image} name="Tarini Prasad Tripathy" className="fl-founder-photo"/><div><p className="fl-kicker">Founder vision</p><h3>Tarini Prasad Tripathy</h3><p className="fl-founder-role">Founder &amp; Managing Director, Skylent Global Pvt. Ltd.</p><p className="fl-founder-bio">Leading Skylent's mission to connect education with practical work. Focused on college partnerships, applied learning and evidence of capability.</p>{founderLinkedIn&&<a className="fl-text-link fl-founder-link" href={founderLinkedIn} target="_blank" rel="noopener noreferrer">LinkedIn {arrow}</a>}</div></article>
+    </div><div className="fl-faq"><h3>Before you begin</h3>{[
     ["Is the skill diagnostic free?","Yes. The browser-based practice check is free. It is not a validated Skylent Score or employment assessment."],
     ["Can I enrol in education programmes?","Yes, browse the published catalogue and confirm each programme's availability and price."],
     ["How do founding sprints work?","Request a place first if no confirmed batch is open. We confirm dates, mentor, scope, fees and terms before taking payment."],
     ["What about refunds?","For founding sprints, request a 100% refund within 24 hours of Session 1. Requesting a place is free and does not reserve a paid seat."],
     ["Does Skylent guarantee jobs or accreditation?","No. We focus on learning, scoped work and reviewed evidence. No job, accreditation or ranking outcome is guaranteed."],
-  ].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
+  ].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    {mentors.length>=2&&<div className="fl-mentor-row" id="industry-mentors"><h3>Industry Mentors</h3><div className="fl-mentor-grid">{mentors.map(mentor=>{const profile=linkedInProfile(mentor.link?.href);return <article className="fl-mentor-card" key={mentor.id}><TrustPortrait image={mentor.image} name={mentor.name} className="fl-mentor-photo"/><div><h4>{mentor.name}</h4><p className="fl-mentor-role">{mentor.role}</p><p>{mentor.bio}</p>{profile&&<a className="fl-text-link" href={profile} target="_blank" rel="noopener noreferrer">LinkedIn {arrow}</a>}</div></article>})}</div></div>}
+  </div></section>
+}
+function DossierChart(){
+  // Deliberately illustrative numbers, never a live client KPI or verified learner result.
+  const rows=[{name:"Grocery",value:8},{name:"Home",value:6.4},{name:"Apparel",value:4}]
+  return <figure className="fl-dossier-chart" aria-label="Illustrative retail revenue dashboard">
+    <figcaption className="fl-chart-kpi"><span>Sample revenue</span><strong>₹18.4k</strong><small>Illustrative data</small></figcaption>
+    <div className="fl-chart-bars" aria-label="Sample revenue by category">{rows.map(row=><div className="fl-chart-row" key={row.name}><span>{row.name}</span><span className="fl-chart-track" aria-hidden="true"><i style={{width:(row.value/8*100)+"%"}}/></span><strong>₹{row.value}k</strong></div>)}</div>
+  </figure>
 }
 function DossierPreview(){
   const [tab,setTab]=useState<"work"|"review"|"record">("work")
@@ -127,10 +159,10 @@ function DossierPreview(){
   const panel=panels[tab]
   return <div className="fl-dossier" data-expanded={expanded} aria-label="Illustrative verified work dossier preview" data-clear-launcher>
     <div className="fl-dossier-head"><div><span className="fl-kicker">Skylent Career OS</span><h2>Verified Work Dossier</h2></div><span className="fl-dossier-sample">Product preview</span></div>
-    <div className="fl-dossier-profile"><div className="fl-dossier-avatar" aria-hidden="true">S</div><div><strong>Sample professional record</strong><p>Illustrative evidence · no credential issued</p></div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 3 20 6v6c0 4-4 7-8 9-4-2-8-5-8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></div>
+    <div className="fl-dossier-profile"><div className="fl-dossier-avatar" aria-hidden="true">S</div><div><strong>Sample professional record</strong></div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 3 20 6v6c0 4-4 7-8 9-4-2-8-5-8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></div>
     <div className="fl-dossier-tabs" role="group" aria-label="Explore dossier">{([["work","Work"],["review","Review"],["record","Record"]] as const).map(([id,label])=><button key={id} type="button" aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>
-    <div className="fl-dossier-panel" aria-live="polite"><p className="fl-kicker">{panel.label}</p><h3>{panel.title}</h3><p>{panel.text}</p><dl id="fl-dossier-evidence">{panel.rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{tab==="work"&&<Link className="fl-dossier-inspect" to="/labs/sql-practice?task=returns">Inspect a real practice task {arrow}</Link>}</div><button type="button" className="fl-dossier-toggle" aria-expanded={expanded} aria-controls="fl-dossier-evidence" onClick={()=>setExpanded(v=>!v)}>{expanded?"Hide evidence details":"View evidence details"} {expanded?"−":"+"}</button>
-    <div className="fl-dossier-foot"><span>Education → Execution → Evidence</span><Link to="/diagnostic">Start your journey {arrow}</Link></div>
+    <div className="fl-dossier-panel" aria-live="polite"><p className="fl-kicker">{panel.label}</p><h3>{panel.title}</h3><p>{panel.text}</p>{tab==="work"&&<DossierChart/>}<dl id="fl-dossier-evidence">{panel.rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{tab==="work"&&<Link className="fl-dossier-inspect" to="/labs/sql-practice?task=returns"><span>Inspect a real practice task</span>{arrow}</Link>}</div><button type="button" className="fl-dossier-toggle" aria-expanded={expanded} aria-controls="fl-dossier-evidence" onClick={()=>setExpanded(v=>!v)}>{expanded?"Hide evidence details":"View evidence details"} {expanded?"−":"+"}</button>
+    <div className="fl-dossier-foot"><span className="fl-dossier-disclaimer">Illustrative evidence · no credential issued</span><div className="fl-dossier-foot-actions"><span>Education → Execution → Evidence</span><Link to="/diagnostic">Start your journey {arrow}</Link></div></div>
   </div>
 }
 export function FoundingHome() {
