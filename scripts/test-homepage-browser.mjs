@@ -240,6 +240,7 @@ async function scenario(viewport, name, fixture, callback, gate) {
       item.foundingLeadBodies.push(request.postDataJSON())
       return respond(fixture.foundingLeadResponse.body, fixture.foundingLeadResponse.status)
     }
+    if (url.pathname === "/api/v1/payments/payu/guest-initiate" && request.method()==="POST" && fixture.guestOrders) {fixture.guestOrders.push(request.postDataJSON());return respond({error:"Synthetic payment unavailable"},503)}
     if (request.method() !== "GET") {
       item.unexpectedApiRequests.push({ path: url.pathname, method: request.method() })
       return respond({ error: "This read-only browser test blocks API mutations" }, 405)
@@ -272,7 +273,6 @@ async function scenario(viewport, name, fixture, callback, gate) {
     }
     if (url.pathname.startsWith("/api/v1/events/founding-") && fixture.foundingLeadResponse) return fixture.foundingEvent ? respond({data:fixture.foundingEvent}) : respond({error:"Not found"},404)
     if (url.pathname === "/api/v1/auth/csrf" && fixture.guestOrders) return respond({csrfToken:"fixture-csrf-token-for-browser-tests-only"})
-    if (url.pathname === "/api/v1/payments/payu/guest-initiate" && request.method()==="POST" && fixture.guestOrders) {fixture.guestOrders.push(request.postDataJSON());return respond({error:"Synthetic payment unavailable"},503)}
     if (url.pathname === "/api/v1/payments/offer" && fixture.careerQuotes && url.searchParams.get("targetKind")==="course" && fixture.careerQuotes[url.searchParams.get("targetSlug")]) return respond({data:fixture.careerQuotes[url.searchParams.get("targetSlug")]})
     if (url.pathname === "/api/v1/payments/catalog-config") return respond({ data: { publicCoupons: [] } })
     if (url.pathname === "/api/v1/payments/offer" && fixture.offerResponse && url.searchParams.get("targetKind") === "course" && url.searchParams.get("targetSlug") === fixture.offerResponse.slug) return respond(fixture.offerResponse.body, fixture.offerResponse.status)
