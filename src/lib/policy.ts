@@ -3,7 +3,7 @@
  * Keep it equal to CURRENT_POLICY_VERSION in server/src/lib/policy.ts: the server refuses any other value.
  * Change both when the published text changes.
  */
-export const POLICY_VERSION = "2026-12-14"
+export const POLICY_VERSION = "2026-12-15"
 
 export type ConsentPayload = { accepted: true; policyVersion: string }
 

@@ -9,6 +9,7 @@ import { ConsentRequiredError, resolveGoogleAccount } from "../server/src/lib/go
 import { createOAuthState, verifySignedOAuthState } from "../server/src/lib/oauth-state.ts"
 import { CURRENT_POLICY_VERSION, readConsent } from "../server/src/lib/policy.ts"
 import { ensureRole } from "../server/src/lib/auth.ts"
+import { consentPayload, POLICY_VERSION } from "../src/lib/policy.ts"
 import { TEST_CONSENT } from "./test-consent-payload.ts"
 import { enquiryErrorMessage } from "../src/lib/skylent-api.ts"
 
@@ -89,6 +90,10 @@ async function main() {
   const outdated = readConsent({ consent: { accepted: true, policyVersion: "2020-01-01" } })
   assert(!outdated.ok && outdated.status === 409 && outdated.body.code === "consent_outdated", "an old version must be refused as outdated")
   assert(readConsent({ consent: TEST_CONSENT }).ok, "the current version must pass")
+  assert(POLICY_VERSION === CURRENT_POLICY_VERSION, "frontend and backend policy versions must agree")
+  assert(readConsent({ consent: consentPayload() }).ok, "the browser payload must be accepted")
+  const previous = readConsent({ consent: { accepted: true, policyVersion: "2026-12-14" } })
+  assert(!previous.ok && previous.status === 409 && previous.body.code === "consent_outdated", "pre-refund-update forms must reload")
 
   console.log("2. Sign-up without consent is refused and creates no account")
   const jar: CookieJar = new Map()
