@@ -6,7 +6,7 @@ import { Link } from "react-router-dom"
 import { PageShell } from "@/components/shared"
 import "./LegalPage.css"
 
-const UPDATED = "13 December 2026"
+const UPDATED = "14 December 2026"
 const SUPPORT_EMAIL = "support@skylent.live"
 
 type Section = { id: string; title: string; body: React.ReactNode[] }
@@ -89,7 +89,7 @@ const PRIVACY: Section[] = [
     title: "What we collect",
     body: [
       "Founding guest checkout: name, mobile number, email, payment reference and acceptance record. A learner account is created or linked only after the payment response is verified. Existing credentials are not changed. Access requires normal sign-in or secure email password setup.",
-      "Skill diagnostic: the submitted name, email, phone and college or role are stored as an enquiry for follow-up. Quiz responses and practice results are calculated in the browser.",
+      "Skill diagnostic: the submitted name, email, phone, college or role, completed practice responses, diagnostic version and server-calculated result are stored in our restricted enquiry system for feedback and follow-up. This is not a validated employment score. Results are not published or shared with employers automatically.",
       "Account details: your name, email address and password (stored only as a secure bcrypt hash), or your Google account name and email if you sign in with Google.",
       "Learning records: enrolments, payment transaction references (processed via PayU India; Skylent never stores raw card numbers or UPI PINs), lesson progress, quiz attempts, assignment and lab submissions, and project work.",
       "TalentBridge records you enter: target role, skills, education, experience, links, projects, applications and support requests.",

@@ -3,6 +3,8 @@ import { useSearchParams, useLocation, useNavigate } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import { useCatalogCourses, useCatalogPrograms } from "../hooks/useCatalog"
 import { useSiteContent } from "../hooks/useSiteContent"
+import { useCatalogueOffers } from "../hooks/usePublicOffer"
+import { summarizeCatalogueAvailability } from "../lib/catalogue-availability"
 import CatalogueDetailPanel from "../components/programme/CatalogueDetailPanel"
 import CatalogueCourseCard from "../components/programme/CatalogueCourseCard"
 import { catalogueCardRows, catalogueMatchesSubject, catalogueSubjectKey, catalogueSubjects, orderCatalogueRows, catalogueType, catalogueMatchesType, CATALOGUE_TYPES, catalogueFacetValues } from "../components/programme/catalogue-presentation"
@@ -32,6 +34,7 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
   const rows = useMemo(() => orderCatalogueRows(catalogueCardRows(catalog.data ?? [], courses.data ?? []), content.cataloguePresentation.featuredKeys), [catalog.data, courses.data, content.cataloguePresentation.featuredKeys])
   const loading = catalog.loading || courses.loading
   const confirmed = !loading && !catalog.offline && !courses.offline
+  const offers=useCatalogueOffers(rows,confirmed)
   const [filtersExpanded, setFiltersExpanded] = useState(false)
   const query = params.get("q") ?? ""
   const type = catalogueType(params.get("type"))
@@ -45,13 +48,14 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
   const subjects = catalogueSubjects(typeRows)
   const subjectKey = catalogueSubjectKey(subject)
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
-  const filtered = typeRows.filter(row => catalogueMatchesSubject(row, subject)
+  const matchingAvailabilityRows = typeRows.filter(row => catalogueMatchesSubject(row, subject)
     && (!level || row.level.trim() === level)
     && (!format || row.format.trim() === format)
     && (!duration || row.duration.trim() === duration)
-    && (availability !== "open" || row.open)
-    && (availability !== "not-open" || !row.open)
     && terms.every(term => `${row.title} ${row.line} ${row.subject} ${row.level} ${row.format}`.toLowerCase().includes(term)))
+  const { filtered, openCount, checking, uncertain } = summarizeCatalogueAvailability(
+    matchingAvailabilityRows, confirmed, availability, row => offers.get(row).status,
+  )
   if (sort === "az" || sort === "za") filtered.sort((a,b) => (sort === "az" ? 1 : -1) * a.title.localeCompare(b.title))
   const filtersActive = Boolean(query || subject || type !== "all" || level || format || duration || availability || sort)
 
@@ -106,13 +110,13 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
             {subjectKey && !subjects.some(option => option.value === subjectKey) && <button type="button" aria-pressed="true" onClick={() => setFilter("subject","")}>{subject} ×</button>}
           </div>
           {([["level","Level",level],["format","Delivery format",format],["duration","Duration",duration]] as const).map(([key,label,value]) => <label key={key} className="course-catalogue__facet"><span>{label}</span><select value={value} onChange={event => setFilter(key,event.target.value)}><option value="">Any {label.toLowerCase()}</option>{value && !catalogueFacetValues(typeRows,key).includes(value) && <option value={value}>{value}</option>}{catalogueFacetValues(typeRows,key).map(option => <option key={option}>{option}</option>)}</select></label>)}
-          <label className="course-catalogue__facet"><span>Enrolment</span><select value={availability} onChange={event => setFilter("availability",event.target.value)}><option value="">All availability</option><option value="open">Open for enrolment</option><option value="not-open">Not open yet</option></select></label>
+          <label className="course-catalogue__facet"><span>Enrolment</span><select aria-label="Enrolment" value={availability} onChange={event => setFilter("availability",event.target.value)}><option value="">All availability</option><option value="open">Open for enrolment</option><option value="not-open">Not open yet</option></select></label>
           <p className="course-catalogue__filter-note">Career assistance includes only programmes with career support explicitly enabled by the administrator. Enrolment does not guarantee employment.</p>
         </aside>
         <div className="course-catalogue__results-pane">
           <label className="course-catalogue__sort"><span>Sort by</span><select value={sort} onChange={event => setFilter("sort",event.target.value)}><option value="">Featured first</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></label>
         {!loading && !confirmed ? <p className="course-catalogue__notice" role="status">The latest availability could not be confirmed. <button type="button" onClick={() => { void catalog.reload(); void courses.reload() }}>Try again</button> before enrolling.</p> : null}
-        {loading ? <div className="course-catalogue__loading" role="status"><p>Loading courses…</p><div aria-hidden="true">{[0, 1, 2].map(item => <span key={item} />)}</div></div> : <><div className="course-catalogue__results" role="status"><span>{!confirmed && !rows.length ? "Courses unavailable" : `${filtered.length} ${filtered.length === 1 ? "course" : "courses"}`}</span>{confirmed ? <span>{filtered.filter(row => row.open).length} open for enrolment</span> : null}</div>{filtered.length ? <ul className="course-catalogue__grid" id="live-courses">{filtered.map(row => <li key={row.key}><CatalogueCourseCard row={row} confirmed={confirmed} onOpen={openDetails} /></li>)}</ul> : <div className="course-catalogue__empty"><h2>{rows.length ? "No courses match these filters." : confirmed ? "No courses are published yet." : "The catalogue is temporarily unavailable."}</h2><p>{rows.length ? "Try a different subject or search term." : confirmed ? "Published courses will appear here." : "Use Try again above to load the latest published courses."}</p>{filtersActive ? <button type="button" onClick={clearFilters}>Clear filters</button> : null}</div>}</>}
+        {loading ? <div className="course-catalogue__loading" role="status"><p>Loading courses…</p><div aria-hidden="true">{[0, 1, 2].map(item => <span key={item} />)}</div></div> : <><div className="course-catalogue__results" role="status"><span>{!confirmed && !rows.length ? "Courses unavailable" : `${filtered.length} ${filtered.length === 1 ? "course" : "courses"}`}</span>{confirmed ? <span>{checking?"Checking enrolment":`${openCount} open for enrolment`}{uncertain&&!checking?<> · some fees unavailable <button className="course-catalogue__clear" type="button" onClick={offers.retry}>Retry fees</button></>:null}</span> : null}</div>{filtered.length ? <ul className="course-catalogue__grid" id="live-courses">{filtered.map(row => <li key={row.key}><CatalogueCourseCard row={row} confirmed={confirmed} checkedOffer={offers.get(row)} onRetry={offers.retry} onOpen={openDetails} /></li>)}</ul> : <div className="course-catalogue__empty"><h2>{availability&&checking?"Checking current availability…":availability&&uncertain?"Current availability could not be confirmed.":rows.length ? "No courses match these filters." : confirmed ? "No courses are published yet." : "The catalogue is temporarily unavailable."}</h2><p>{availability&&checking?"Checking prices before showing matching offerings.":availability&&uncertain?"Retry fees or select All availability to browse.":rows.length ? "Try a different subject or search term." : confirmed ? "Published courses will appear here." : "Use Try again above to load the latest published courses."}</p>{filtersActive ? <button type="button" onClick={clearFilters}>Clear filters</button> : null}</div>}</>}
         </div>
         </div>
       </div>

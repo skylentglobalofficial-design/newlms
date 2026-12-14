@@ -192,6 +192,25 @@ async function main() {
     await prisma.userRole.deleteMany({ where: { userId: grant.userId, roleId: grant.roleId } })
   }
 
+  console.log("7c. Completed practice diagnostic is server-scored, saved with consent and idempotent")
+  const { randomUUID } = await import("node:crypto")
+  const {FOUNDING_DIAGNOSTIC_VERSION}=await import("../server/src/lib/founding-diagnostic.ts")
+  const diagnosticEmail=uniqueEmail("diagnostic")
+  const diagnosticPayload={kind:"enquiry",name:"Practice learner",email:diagnosticEmail,phone:"5555550100",diagnostic:{version:FOUNDING_DIAGNOSTIC_VERSION,attemptId:randomUUID(),role:"QA college",answers:[1,2,0,0,1,2,1,2,0,0,1,2]},consent:TEST_CONSENT}
+  const rejected=await request(new Map(),"/enquiries",{method:"POST",body:{...diagnosticPayload,diagnostic:{...diagnosticPayload.diagnostic,answers:[1]}}})
+  assert(rejected.status===400,"Incomplete diagnostics cannot be persisted")
+  const completed=await request(new Map(),"/enquiries",{method:"POST",body:{...diagnosticPayload,message:"Client-supplied score 999/999"}})
+  assert(completed.status===201,"Completed diagnostic is saved")
+  const diagnosticRow=await prisma.skylentEnquiry.findUniqueOrThrow({where:{id:diagnosticPayload.diagnostic.attemptId}})
+  assert(diagnosticRow.message?.includes("Result: 12/12")&&!diagnosticRow.message.includes("999/999"),"Server calculates score, not client message")
+  assert(diagnosticRow.message?.includes("Data & analytics: 4/4")&&diagnosticRow.message.includes("QA college"),"Domain breakdown and cohort context are stored")
+  const replay=await request(new Map(),"/enquiries",{method:"POST",body:diagnosticPayload})
+  assert(replay.status===200,"Retry returns the same saved reference")
+  assert(await prisma.skylentEnquiry.count({where:{email:diagnosticEmail}})===1,"No duplicate result")
+  assert(await prisma.policyAcceptance.count({where:{enquiryId:diagnosticRow.id}})===1,"Exactly one versioned acceptance")
+  const conflict=await request(new Map(),"/enquiries",{method:"POST",body:{...diagnosticPayload,diagnostic:{...diagnosticPayload.diagnostic,answers:Array(12).fill(0)}}})
+  assert(conflict.status===409,"An existing result cannot be overwritten through the public endpoint")
+
   console.log("8. Google sign-in carries consent in the signed state and never creates an account without it")
   const withConsent = createOAuthState({ policyVersion: CURRENT_POLICY_VERSION })
   assert(verifySignedOAuthState(withConsent.signed)?.policyVersion === CURRENT_POLICY_VERSION, "signed state must carry the accepted version")

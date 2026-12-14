@@ -103,8 +103,8 @@ let cachedGatewaySettings: AdminGatewaySettings = {
   netbankingEnabled: true,
   emiEnabled: true,
   mode: "production",
-  merchantKey: "jUkwLy",
-  mid: "13843036",
+  merchantKey: "",
+  mid: "",
 }
 export type AbandonedCheckoutLead = {
   id: string
@@ -577,7 +577,7 @@ paymentsRouter.post("/admin/gateway-settings", ...adminWriteGuards, async (req: 
         salt: parsed.data.merchantSalt,
         mid: parsed.data.mid || cachedGatewaySettings.mid,
         mode: parsed.data.mode || cachedGatewaySettings.mode,
-      }).catch(() => undefined)
+      })
     }
     res.json({ data: cachedGatewaySettings })
   } catch (error) {
@@ -660,6 +660,7 @@ paymentsRouter.get("/offer", async (req, res) => {
     await hydratePaymentsAdminConfig()
     const offer = await resolvePaymentOffer(target.data)
     if (!offer) return res.status(404).json({ error: "This offer is not open for purchase." })
+    if(target.data.targetKind==="workshop"&&foundingOfferForSlug(target.data.targetSlug)){await ensurePayuConfigHydrated();await ensureEmailConfigHydrated();const config=getPayuConfig();if(!cachedGatewaySettings.payuEnabled||!config.key||!config.salt||!isEmailConfigured()||!(await capabilityAvailable("passwordReset")))return res.status(503).json({error:"Founding checkout is not available. Request a place."})}
     res.set("Cache-Control", "no-store").json({ data: { title: offer.title, tier: offer.tier, price: offer.price } })
   } catch {
     res.status(503).json({ error: "Purchase availability could not be checked. Try again shortly." })
@@ -717,7 +718,7 @@ async function initiatePayment(req: AuthenticatedRequest, res: Response, guestMo
     if(guestMode){await ensureEmailConfigHydrated();if(!isEmailConfigured()||!(await capabilityAvailable("passwordReset")))return res.status(503).json({error:"Guest payment is not available right now. Request a place or sign in."})}
     await ensurePayuConfigHydrated()
     const payu = getPayuConfig()
-    if(founding&&(!process.env.PAYU_MERCHANT_KEY?.trim()||!process.env.PAYU_MERCHANT_SALT?.trim()))return res.status(503).json({error:"Payment configuration is not ready. Request a place."})
+    if(!payu.key||!payu.salt)return res.status(503).json({error:"Payment configuration is not ready. Contact Skylent before paying."})
     const txnid = `SKL${randomUUID().replaceAll("-", "").slice(0, 20)}`
     const amountStr = Number(finalAmount).toFixed(2)
     const productInfo = cleanProductInfo(targetKind, targetSlug)
@@ -807,6 +808,7 @@ paymentsRouter.post("/payu/response", async (req, res) => {
   try {
     await ensurePayuConfigHydrated()
     const payu = getPayuConfig()
+    if(!payu.key||!payu.salt)return res.status(503).send("Payment verification is temporarily unavailable. Contact support with your payment reference.")
     if (body.key !== payu.key || !verifyPayuResponseHash(body, payu.salt)) {
       return res.status(400).send("Payment response could not be verified.")
     }

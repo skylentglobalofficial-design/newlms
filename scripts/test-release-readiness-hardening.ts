@@ -1104,6 +1104,12 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   assert(learningOfferPrice(true).tier==="flagship" && learningOfferPrice(true).price===11999,"Pro checkout must not use skill-course fee")
   assert(learningOfferPrice(false).price===1499,"Skill course retains existing fee")
   assert(learningOfferPrice(true,{flagshipPrice:8999,certPrice:1499}).price===8999,"Approved price override remains authoritative")
+  const {gradeFoundingDiagnostic}=await import("../server/src/lib/founding-diagnostic.ts")
+  const graded=gradeFoundingDiagnostic([1,2,0,0,1,2,1,2,0,0,1,2])
+  assert(graded.correct===12&&graded.domains.every(d=>d.correct===4),"Diagnostic breakdown uses the versioned rubric")
+  const {getPayuConfig}=await import("../server/src/lib/payu.ts")
+  const oldKey=process.env.PAYU_MERCHANT_KEY,oldSalt=process.env.PAYU_MERCHANT_SALT
+  try{delete process.env.PAYU_MERCHANT_KEY;delete process.env.PAYU_MERCHANT_SALT;assert(!getPayuConfig().key&&!getPayuConfig().salt,"No embedded merchant fallback");process.env.PAYU_MERCHANT_KEY="qa-key";assert(!getPayuConfig().key,"An incomplete credential pair cannot be used")}finally{if(oldKey===undefined)delete process.env.PAYU_MERCHANT_KEY;else process.env.PAYU_MERCHANT_KEY=oldKey;if(oldSalt===undefined)delete process.env.PAYU_MERCHANT_SALT;else process.env.PAYU_MERCHANT_SALT=oldSalt}
   console.log("release-readiness-hardening ok")
 }
 

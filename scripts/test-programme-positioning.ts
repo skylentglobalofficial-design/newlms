@@ -12,6 +12,8 @@ import {
   homeCataloguePhase,
   publicCatalogueState,
   publicCatalogueStatus,
+  summarizeCatalogueAvailability,
+  type CatalogueOfferStatus,
 } from "../src/lib/catalogue-availability"
 import { catalogueCourseType, catalogueSubjectLabel, programmeStudyDuration } from "../src/lib/learner-discovery"
 import { LIVE_PROGRAMME_SLUGS, catalogueProgrammeIsOpen } from "../src/lib/programme-catalogue"
@@ -164,7 +166,39 @@ assert(rail.includes("loading ?") && rail.includes("!confirmed") && rail.include
 assert(homePage.includes("homeCataloguePhase(catalog.loading || courses.loading, catalog.offline || courses.offline)"), "Homepage waits for both catalogue responses")
 assert(homePage.includes('confirmed={catalogue === "confirmed"}'), "Homepage never confirms a loading or failed catalogue")
 assert(programmes.includes("catalog.loading || courses.loading") && programmes.includes("!loading && !catalog.offline && !courses.offline"), "Catalogue waits for both responses before confirming availability")
-assert(programmes.includes("confirmed ? <span>{filtered.filter(row => row.open).length}"), "Catalogue enrolment totals require confirmed availability")
+assert(programmes.includes("summarizeCatalogueAvailability(") && programmes.includes("matchingAvailabilityRows, confirmed, availability, row => offers.get(row).status"), "Catalogue filters and totals use the current confirmed offer status")
+assert(programmes.includes('confirmed ? <span>{checking?"Checking enrolment":') && programmes.includes('${openCount} open for enrolment') && programmes.includes("onClick={offers.retry}"), "Catalogue never displays an unconfirmed total and supports retry")
+
+const availabilityRows = [
+  { key: "paid", open: true },
+  { key: "pending", open: true },
+  { key: "unknown", open: true },
+  { key: "quote-closed", open: true },
+  { key: "not-published-for-enrolment", open: false },
+]
+const offerStatuses: Record<string, CatalogueOfferStatus> = {
+  paid: "open", pending: "loading", unknown: "unavailable",
+  "quote-closed": "closed", "not-published-for-enrolment": "open",
+}
+const summarize = (confirmed: boolean, filter = "") =>
+  summarizeCatalogueAvailability(availabilityRows, confirmed, filter, row => offerStatuses[row.key])
+const keys = (result: ReturnType<typeof summarize>) => result.filtered.map(row => row.key).join(",")
+const initial = summarize(true)
+assert(initial.filtered.length === 5 && initial.openCount === 1 && initial.checking && initial.uncertain, "Only a confirmed positive offer counts; unresolved rows stay browseable")
+assert(keys(summarize(true, "open")) === "paid", "Open filter excludes loading, unavailable and closed quotes")
+assert(keys(summarize(true, "not-open")) === "quote-closed,not-published-for-enrolment", "Closed filter never treats an unavailable or loading quote as closed")
+assert(summarize(false).openCount === 0 && summarize(false).uncertain && summarize(false, "open").filtered.length === 0 && summarize(false, "not-open").filtered.length === 0, "Unconfirmed catalogue cannot claim open or closed availability even with stale offer data")
+offerStatuses.paid = "loading"
+offerStatuses.pending = "loading"
+offerStatuses.unknown = "loading"
+assert(summarize(true).openCount === 0 && summarize(true).checking, "Retry clears previously confirmed open counts while quotes refresh")
+offerStatuses.paid = "open"
+offerStatuses.pending = "closed"
+offerStatuses.unknown = "open"
+const recovered = summarize(true)
+assert(recovered.openCount === 2 && !recovered.checking && !recovered.uncertain && keys(summarize(true, "open")) === "paid,unknown", "Recovered quotes update the count and filter together")
+const empty = summarizeCatalogueAvailability([], true, "", () => "open")
+assert(empty.openCount === 0 && !empty.checking && !empty.uncertain && empty.filtered.length === 0, "Empty confirmed catalogue settles without a phantom offer")
 
 // Existing non-public legacy helpers keep their compatibility contract.
 assert(programmeStudyDuration({ slug: "data-analytics-pro", duration: "8 months" }) === "8 weeks", "Legacy analytics duration helper stays compatible")

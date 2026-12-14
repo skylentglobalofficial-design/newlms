@@ -235,12 +235,12 @@ export default function CheckoutPage() {
     const reference = params.get("reference")
     const failure = !slug ? "Choose a course or event from the catalogue." : quoteError?.key === quoteKey ? quoteError.message : null
     return (
-      <main className={"checkout-brand checkout-brand-status"+(founding?" checkout-brand-founding":"")} style={{ padding: "clamp(24px, 6vw, 80px)", maxWidth: 680, marginInline: "auto" }}>
+      <div className={"checkout-brand"+(founding?" checkout-brand-founding":"")} style={{minHeight:"100vh",background:"#fff"}}>{!legacyChrome&&<CareerHeader/>}<main className={"checkout-brand checkout-brand-status"+(founding?" checkout-brand-founding":"")} style={{ padding: "clamp(24px, 6vw, 80px)", maxWidth: 680, marginInline: "auto" }}>
         <h1>{pending ? "Payment needs review" : failure ? "Checkout unavailable" : "Checking your order…"}</h1>
         {pending ? <p>If you were charged, email <a href="mailto:support@skylent.live">support@skylent.live</a>{reference ? <> with reference <strong>{reference}</strong></> : null}. Wait for confirmation before paying again.</p> : <p role="status">{failure || "Checking price and availability with Skylent."}</p>}
         {!pending && slug && failure ? <button type="button" className="sk-btn sk-btn-primary" onClick={() => { setQuote(null); setQuoteError(null); setQuoteAttempt(value => value + 1) }}>Check fee again</button> : null}
         <Link className="sk-btn sk-btn-secondary" to={founding ? "/sprint?track="+founding.key : kind === "workshop" ? "/events" : "/courses"}>Back to {founding ? "founding sprints" : kind === "workshop" ? "events" : "courses"}</Link>
-      </main>
+      </main>{!legacyChrome&&<CareerFooter/>}</div>
     )
   }
   const backHref =
