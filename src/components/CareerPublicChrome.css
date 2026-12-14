@@ -33,7 +33,8 @@
 .portal .portal-button.secondary:hover { border-color:var(--skylent-ink) }
 .portal .portal-nav .portal-button { min-height:40px }
 .portal-nav button.portal-menu { display:none }
-.portal .career-footer { border-color:var(--skylent-rule); padding-top:54px }
+.portal .career-footer { background:var(--skylent-porcelain); border-color:var(--skylent-rule); padding-top:54px }
+.portal .career-footer h2 { font:700 14px/1.4 var(--portal-display)!important; letter-spacing:-.01em!important }
 .portal .career-width { width:min(1216px,calc(100% - 80px)) }
 .portal .portal-strip :focus-visible,.portal .obsidian :focus-visible { outline-color:white }
 @media(max-width:1060px) {
