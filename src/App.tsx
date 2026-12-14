@@ -103,7 +103,7 @@ const PAGE_TITLES: Array<[string, string]> = [
 ]
 
 function titleForPath(pathname: string): string {
-  if (pathname === "/") return import.meta.env.DEV&&(import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST==="1"||import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST==="1")?DEFAULT_TITLE:"Skylent — Career Programmes in Tech, Data & AI"
+  if (pathname === "/") return import.meta.env.DEV&&(import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST==="1"||import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST==="1")?DEFAULT_TITLE:"Skylent — Practical Tech, Data & AI Career Programmes"
   if (["/courses", "/programmes", "/programs"].includes(pathname.replace(/\/$/, ""))) return "Courses · Skylent"
   const match = PAGE_TITLES.find(
     ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`),

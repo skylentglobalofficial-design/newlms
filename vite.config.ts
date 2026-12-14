@@ -4,8 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 
 const siteConfiguration: FigmaSiteConfiguration = {
-  title: 'Skylent — Learn. Practise. Build.',
-  description: 'Practical courses, interactive browser labs, and verified project credentials.',
+  title: 'Skylent — Practical Tech, Data & AI Career Programmes',
+  description: 'Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches.',
   language: 'en',
   robots: { index: true },
   accessibility: { addBypassLinks: true },
@@ -118,8 +118,8 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     return html.replace(`<!-- ${slotName} -->`, content)
   }
 
-  const FALLBACK_TITLE = 'Skylent — Learn. Practise. Build.'
-  const FALLBACK_DESCRIPTION = 'Learn useful skills, practise through real work, and keep evidence of what you learn.'
+  const FALLBACK_TITLE = 'Skylent — Practical Tech, Data & AI Career Programmes'
+  const FALLBACK_DESCRIPTION = 'Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches.'
   const rawTitle = config.title?.trim() ?? ''
   const rawDescription = config.description?.trim() ?? ''
   const title = !rawTitle || rawTitle.toLowerCase() === 'demo' || rawTitle.toLowerCase() === 'figma make app'
@@ -181,21 +181,21 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
         if (config.robots?.index === false) {
           tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' })
         }
-        if (favicon) {
+        // The authored HTML is authoritative for existing social and icon tags.
+        // Only fill missing tags; duplicate metadata gives crawlers conflicting values.
+        if (favicon && !/<link\s+[^>]*\brel=["']icon["']/i.test(result)) {
           tags.push({ tag: 'link', attrs: { rel: 'icon', href: favicon }, injectTo: 'head' })
         }
-        if (title) {
+        if (title && !/<meta\s+[^>]*\bproperty=["']og:title["']/i.test(result)) {
           tags.push({ tag: 'meta', attrs: { property: 'og:title', content: title }, injectTo: 'head' })
         }
-        if (description) {
+        if (description && !/<meta\s+[^>]*\bproperty=["']og:description["']/i.test(result)) {
           tags.push({ tag: 'meta', attrs: { property: 'og:description', content: description }, injectTo: 'head' })
         }
         if (socialImage) {
-          tags.push(
-            { tag: 'meta', attrs: { property: 'og:image', content: socialImage }, injectTo: 'head' },
-            { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
-            { tag: 'meta', attrs: { name: 'twitter:image', content: socialImage }, injectTo: 'head' },
-          )
+          if (!/<meta\s+[^>]*\bproperty=["']og:image["']/i.test(result)) tags.push({ tag: 'meta', attrs: { property: 'og:image', content: socialImage }, injectTo: 'head' })
+          if (!/<meta\s+[^>]*\bname=["']twitter:card["']/i.test(result)) tags.push({ tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' })
+          if (!/<meta\s+[^>]*\bname=["']twitter:image["']/i.test(result)) tags.push({ tag: 'meta', attrs: { name: 'twitter:image', content: socialImage }, injectTo: 'head' })
         }
 
         if (googleAnalyticsId) {
