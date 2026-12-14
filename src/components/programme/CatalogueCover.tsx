@@ -92,10 +92,10 @@ function SubjectCover({ kind }: { kind: CatalogueCoverKind }) {
   </svg>
 }
 
-export default function CatalogueCover({ row, className = "", children }: { row: Pick<CatalogueCardRow,"title"|"subject"|"coverUrl">; className?: string; children?: ReactNode }) {
-  const kind = catalogueCoverKind(row)
+export default function CatalogueCover({ row, className = "", children, editorialKind }: { row: Pick<CatalogueCardRow,"title"|"subject"|"coverUrl">; className?: string; children?: ReactNode; editorialKind?: CatalogueCoverKind }) {
+  const kind = editorialKind??catalogueCoverKind(row)
   const [failed, setFailed] = useState<readonly string[]>([])
-  const src = [row.coverUrl, subjectPhotos[kind]].find(url => url && !failed.includes(url))
+  const src = editorialKind?undefined:[row.coverUrl, subjectPhotos[kind]].find(url => url && !failed.includes(url))
   return <div className={"sk-course-cover " + className} data-cover={kind}>
     {src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false}
       onError={() => setFailed(previous => previous.includes(src) ? previous : [...previous, src])} /> : <SubjectCover kind={kind} />}
