@@ -1,3 +1,4 @@
+import { portalForPath } from "../server/src/lib/portal-info"
 import { lazy, Suspense, useEffect, useLayoutEffect } from "react"
 import { usesEditorialWorkspace } from "./lib/editorial-theme"
 import { isNativeAppShell } from "./lib/api-base"
@@ -42,8 +43,6 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
     }
   })
 }
-
-const DEFAULT_TITLE = "Skylent — Build skills. Put them to work."
 
 /** Longest prefix wins. Authenticated routes stay out of the public sitemap. */
 const PAGE_TITLES: Array<[string, string]> = [
@@ -102,9 +101,8 @@ const PAGE_TITLES: Array<[string, string]> = [
 ]
 
 function titleForPath(pathname: string): string {
-  if (pathname === "/" && import.meta.env.DEV &&
-      (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1" || import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1")) return DEFAULT_TITLE
-  if (pathname === "/" || pathname.replace(/\/$/, "") === "/colleges") return "Skylent — Practical Tech, Data & AI Career Programmes"
+  const portal = portalForPath(pathname)
+  if (portal) return portal.title
   if (["/courses", "/programmes", "/programs"].includes(pathname.replace(/\/$/, ""))) return "Courses · Skylent"
   const match = PAGE_TITLES.find(
     ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`),
@@ -127,6 +125,28 @@ function DocumentTitle() {
       document.head.appendChild(link)
     }
     link.href = href
+
+    // SPA switches don't fetch another HTML document. Keep previews in sync with Express.
+    const portal = portalForPath(pathname)
+    if (!portal) return
+    const image = CANONICAL_ORIGIN + portal.image
+    const tags = {
+      description: portal.desc,
+      "og:title": portal.title, "og:description": portal.desc, "og:url": href,
+      "og:image": image, "og:image:alt": portal.alt, "og:image:width": "1600", "og:image:height": "900",
+      "twitter:title": portal.title, "twitter:description": portal.desc, "twitter:image": image,
+    }
+    const restore: Array<() => void> = []
+    for (const [name, content] of Object.entries(tags)) {
+      const attr = name.startsWith("og:") ? "property" : "name"
+      const tag = document.querySelector<HTMLMetaElement>(`meta[${attr}="${name}"]`)
+      if (tag) {
+        const previous = tag.content
+        tag.content = content
+        restore.push(() => { tag.content = previous })
+      }
+    }
+    return () => restore.forEach(reset => reset())
   }, [pathname])
   return null
 }

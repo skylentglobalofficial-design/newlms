@@ -9,11 +9,11 @@ import { PageShell } from "../components/shared"
 import { ArrowRight } from "../components/skylent/primitives"
 import { TermsConsent } from "../components/legal/TermsConsent"
 import { enquiryErrorMessage, sendEnquiry, type EnquiryKind } from "../lib/skylent-api"
+import { CONTACT, FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
 import "./ContactPage.css"
 
-/** Support contacts named by the backend (server/src/routes/skylent/reva.ts). */
-const SUPPORT_PHONE = "9114441122"
-const SUPPORT_EMAIL = "support@skylent.live"
+const SUPPORT_PHONE = CONTACT.phone
+const SUPPORT_EMAIL = CONTACT.support
 
 type ContactKind = Extract<EnquiryKind, "enquiry" | "counselling" | "institution">
 type Fields = { name: string; email: string; phone: string; organisation: string; kind: ContactKind; message: string }
@@ -304,15 +304,15 @@ export default function ContactPage() {
             <dl className="sky-spec ctc-details">
               <div className="sky-spec__row">
                 <dt className="sky-spec__label">Support Email</dt>
-                <dd className="sky-spec__value"><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a><br/><a href="mailto:ceo@skylent.in">ceo@skylent.in</a></dd>
+                <dd className="sky-spec__value"><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a><br/><a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a></dd>
               </div>
               <div className="sky-spec__row">
                 <dt className="sky-spec__label">Phone &amp; WhatsApp</dt>
-                <dd className="sky-spec__value"><a href={`tel:+91${SUPPORT_PHONE}`}>+91 {SUPPORT_PHONE}</a><br/><a href="https://wa.me/919114441122" target="_blank" rel="noopener noreferrer">WhatsApp enquiry</a></dd>
+                <dd className="sky-spec__value"><a href={`tel:+91${SUPPORT_PHONE}`}>+91 {SUPPORT_PHONE}</a><br/><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp enquiry</a></dd>
               </div>
               <div className="sky-spec__row">
                 <dt className="sky-spec__label">Headquarters</dt>
-                <dd className="sky-spec__value">Skylent Global Pvt. Ltd.<br />Patia, Bhubaneswar, Odisha 751024</dd>
+                <dd className="sky-spec__value">{CONTACT.company}<br />{CONTACT.address}</dd>
               </div>
               <div className="sky-spec__row">
                 <dt className="sky-spec__label">Office Hours &amp; SLA</dt>

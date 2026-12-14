@@ -1,3 +1,5 @@
+import { portalForPath } from "./portal-info.js"
+
 /** Public site origin. www is an alias; pages and redirects use the apex. */
 export const CANONICAL_ORIGIN = "https://skylent.live"
 const WWW_HOST = "www.skylent.live"
@@ -45,24 +47,15 @@ export function injectCanonicalLink(html: string, pathname: string): string {
   return html.replace("</head>", `    ${tag}\n  </head>`)
 }
 
-export const PORTAL_META = {
-  title: "Skylent — Practical Tech, Data & AI Career Programmes",
-  desc: "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches.",
-}
-
 const SHARE_IMAGES = {
-  studio: { path: "/images/hero-studio.jpg", width: 1600, height: 900, alt: "Sunlit studio with a laptop and notebook" },
-  campus: { path: "/images/campus-innovation-hall.jpg", width: 1600, height: 900, alt: "Daylight in a university innovation hall" },
   workspace: { path: "/images/home-hero-workspace.jpg", width: 1400, height: 933, alt: "Skylent learning workspace" },
   study: { path: "/images/home-workflow-study.jpg", width: 1800, height: 1200, alt: "Students working together" },
 }
 
 const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: keyof typeof SHARE_IMAGES }> = {
-  "": { ...PORTAL_META, image: "studio" },
   "/diagnostic": { title: "Free Skill Diagnostic · Skylent", desc: "Twelve practice questions across data, product and applied AI with immediate feedback." },
-  "/sprint": { title: "Founding Applied Work Sprints · Skylent", desc: "Explore guided practical work and a supervised deployment pathway. Confirm batch details before enrolling." },
+  "/sprint": { title: "Live Weekend Workshop and Builder Sprint · Skylent", desc: "Explore guided practical work and a supervised deployment pathway. Confirm batch details before enrolling." },
   "/business": { title: "Business Partnerships · Skylent", desc: "Discuss a scoped applied-work challenge with Skylent." },
-  "/colleges": { ...PORTAL_META, image: "campus" },
   "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
   "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting.", image: "study" },
   "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },
@@ -81,12 +74,18 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
   const cleanUrl = canonicalUrlForPath(pathname)
   let ogTitle = "Skylent — Learn. Practise. Build. Prove it."
   let ogDesc =
-    "Self-paced courses in Data Analytics, Python, Product Management, Data Science, Generative AI, and Full-Stack Web — with browser labs, graded projects, verifiable certificates, and Career OS."
+    "Self-paced courses in Data Analytics, Python, Product Management, Data Science, Generative AI, and Full-Stack Web — with browser labs, graded projects, and verifiable certificates."
 
   const route = new URL(cleanUrl).pathname.replace(/\/$/, "")
   const page = PUBLIC_PAGE_META[route]
-  const image = SHARE_IMAGES[page?.image ?? "workspace"]
-  if (page) {
+  const portal = portalForPath(route)
+  const image = portal
+    ? { path: portal.image, width: 1600, height: 900, alt: portal.alt }
+    : SHARE_IMAGES[page?.image ?? "workspace"]
+  if (portal) {
+    ogTitle = portal.title
+    ogDesc = portal.desc
+  } else if (page) {
     ogTitle = page.title
     ogDesc = page.desc
   } else if (route === "/verify" || route.startsWith("/verify/")) {
@@ -99,7 +98,7 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
     ogTitle = "Courses and Career Tracks · Skylent"
     ogDesc = "Compare the published learning paths, see enrolment availability and try the browser SQL lab."
   } else if (route.startsWith("/career-os")) {
-    ogTitle = "Skylent Career OS — Verified Portfolio & Role Skill-Gap Matcher"
+    ogTitle = "Project Portfolio and Skills Review · Skylent"
     ogDesc =
       "Unite your graded projects, verifiable certificates, and role skill-gap match in one recruiter-ready profile."
   }

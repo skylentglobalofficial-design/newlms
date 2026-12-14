@@ -69,13 +69,17 @@ import { injectCanonicalLink, injectOpenGraphMeta } from "../server/src/lib/publ
 import { MODULES } from "../src/components/programme/career-marketing"
 
 const description = "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
-function verifyMeta(source: string) {
+const campusTitle = "AI &amp; Data Bootcamps for Colleges and Universities | Skylent"
+const campusDescription = "Host a two-day AI and data bootcamp at ₹0 cost to your college. Students build and deploy a project. TPOs receive a department-wise skill report and evidence for NAAC documentation."
+function verifyMeta(source: string, campus=false) {
+  const title=campus?campusTitle:newTitle
+  const desc=campus?campusDescription:description
   assert.equal(source.match(/<title>/gi)?.length, 1)
-  assert(source.includes("<title>"+newTitle+"</title>"))
+  assert(source.includes("<title>"+title+"</title>"))
   for (const name of ["description","og:description","twitter:description","og:title","twitter:title"]) {
     const tags=source.match(new RegExp('<meta\\s+(?:name|property)="'+name+'"[^>]*>',"gi"))
     assert.equal(tags?.length, 1, "Expected a single "+name)
-    assert(tags![0].includes('content="'+(name.endsWith("title")?newTitle:description)+'"'),name)
+    assert(tags![0].includes('content="'+(name.endsWith("title")?title:desc)+'"'),name)
   }
   assert(source.includes('href="/favicon.svg?v=royal-purple-20261214"'))
   assert(source.includes('name="theme-color" content="#4C1D95"'))
@@ -83,8 +87,8 @@ function verifyMeta(source: string) {
 verifyMeta(html)
 for(const route of ["/","/colleges","/colleges/"]){
   const page=injectOpenGraphMeta(injectCanonicalLink(html,route),route)
-  verifyMeta(page)
-  verifyMeta(injectOpenGraphMeta(page,route))
+  verifyMeta(page,route!=="/")
+  verifyMeta(injectOpenGraphMeta(page,route),route!=="/")
   assert(page.includes('property="og:url" content="https://skylent.live'+route+'"'))
   assert(page.includes("https://skylent.live/images/"+(route==="/"?"hero-studio":"campus-innovation-hall")+".jpg"))
 }
@@ -102,12 +106,20 @@ for (const [name,id] of [
   assert(chrome.includes('"'+name+'"')&&chrome.includes('"#'+id+'"'),name)
   assert((landing+previews).includes('id="'+id+'"'),id)
 }
-for(const target of ["/sprint","/sprint?track=deployment","/programmes","/diagnostic","/skylent-college-pilot.pdf","https://wa.me/919114441122"]) assert((chrome+landing).includes('"'+target+'"'),target)
+for(const target of ["/sprint","/sprint?track=deployment","/programmes","/diagnostic","/skylent-college-pilot.pdf"]) assert((chrome+landing).includes('"'+target+'"'),target)
+import { CONTACT, FOUNDER_WHATSAPP } from "../server/src/lib/portal-info"
+assert.equal(CONTACT.phone,"6370044001")
+assert.equal(FOUNDER_WHATSAPP,"https://wa.me/916370044001")
+for (const file of ["src/pages/ContactPage.tsx","server/src/routes/skylent/reva.ts","src/components/CareerPublicChrome.tsx"]) {
+  const source=readFileSync(file,"utf8")
+  assert(source.includes("FOUNDER_WHATSAPP")&&source.includes("CONTACT.phone"),file)
+}
+assert.deepEqual(MODULES.map(m=>m.title),["2-Day Live Workshop","Data Analytics & SQL","Data Analytics with Generative AI","Full Stack Engineering (React & Node)","Product Management Foundations"])
 assert.deepEqual(MODULES.map(m=>m.id),["01","02","03","04","05"])
 for(const m of MODULES){
   assert.equal(m.lessons.length,m.path?6:2)
   assert(m.roles.length && m.capstone)
   assert.equal(readFileSync("public/images/"+m.image+".jpg").readUInt16BE(),0xffd8)
 }
-for(const label of ["All","Graduates","Working Pros","Live SQL Lab","Senior PR Review","B.Tech CSE/IT","BCA/MCA","MBA/BBA"])assert((landing+previews).includes('"'+label+'"'),label)
+for(const label of ["All","Graduates","Working Pros","Live SQL Lab","Senior Engineer PR Review","B.Tech CSE/IT","BCA/MCA","MBA/BBA"])assert((landing+previews).includes('"'+label+'"'),label)
 console.log("Both portal navigations, module assets, preview controls and served metadata verified.")

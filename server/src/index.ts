@@ -171,9 +171,10 @@ if (process.env.NODE_ENV === "production") {
     if (publicMaintenanceEnabled(request.hostname, process.env.SKYLENT_PUBLIC_MAINTENANCE)) {
       html = html.replace("</head>", MAINTENANCE_META + "\n</head>")
     }
-    // Apply the same route metadata to hard refreshes and crawler requests.
     const canonicalHtml = injectCanonicalLink(html, request.path)
-    response.type("html").send(injectOpenGraphMeta(canonicalHtml, request.path))
+    // Inject the requested portal’s preview into the shared HTML before React loads.
+    const pageHtml = injectOpenGraphMeta(canonicalHtml, request.path)
+    response.type("html").send(pageHtml)
   })
 }
 

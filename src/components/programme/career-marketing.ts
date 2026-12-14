@@ -36,7 +36,7 @@ export function matchesCareerTier(row:Pick<CatalogueCardRow,"duration"|"format">
 // The studio previews project work. A published catalogue entry still owns enrolment.
 export const MODULES = [
   {
-    id: "01", title: "Live AI & Data Workshop", image: "hero-studio", path: null,
+    id: "01", title: "2-Day Live Workshop", image: "hero-studio", path: null,
     roles: ["Data Analyst", "Business Analyst"],
     lessons: ["Clean retail sales data, join tables and calculate revenue in SQL.", "Build an AI summary, check it against the totals and publish to GitHub."],
     capstone: "A retail revenue mini-app with an AI summary that links back to the SQL.",
@@ -50,21 +50,21 @@ export const MODULES = [
     audience: "grad",
   },
   {
-    id: "03", title: "Data Analytics with Gen AI", image: "genai-workspace", path: CAREER_PATHWAYS[1],
+    id: "03", title: "Data Analytics with Generative AI", image: "genai-workspace", path: CAREER_PATHWAYS[1],
     roles: CAREER_PATHWAYS[1].roles,
     lessons: ["Extract structured JSON from text.", "Verify each result against a SQL query.", "Connect a Python reporting script to an AI model.", "Automate a weekly business brief.", "Test the assistant for unsupported claims.", "Deploy the assistant and address review comments."],
     capstone: "A business data assistant that answers questions and cites the underlying rows.",
     audience: "both",
   },
   {
-    id: "04", title: "Full Stack Engineering", image: "full-stack-dev", path: CAREER_PATHWAYS[2],
+    id: "04", title: "Full Stack Engineering (React & Node)", image: "full-stack-dev", path: CAREER_PATHWAYS[2],
     roles: CAREER_PATHWAYS[2].roles,
     lessons: ["Model application state in React.", "Connect the interface to a REST API.", "Build Node.js routes with Express.", "Add PostgreSQL and authenticated sessions.", "Test user permissions and open a pull request.", "Resolve review comments and deploy the app."],
     capstone: "A multi-user project tracker with sign-in, PostgreSQL and a live URL.",
     audience: "both",
   },
   {
-    id: "05", title: "Product Management", image: "product-management", path: CAREER_PATHWAYS[3],
+    id: "05", title: "Product Management Foundations", image: "product-management", path: CAREER_PATHWAYS[3],
     roles: ["Associate Product Manager", "Product Analyst"],
     lessons: ["Interview users and define a problem.", "Map friction in an existing product.", "Sketch and test wireframes.", "Write a product requirements document.", "Define funnel metrics and a launch test.", "Present the decision and defend the trade-offs."],
     capstone: "A product teardown with tested wireframes, a requirements document and launch metrics.",
