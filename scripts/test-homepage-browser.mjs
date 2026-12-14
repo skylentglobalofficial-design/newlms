@@ -1093,7 +1093,8 @@ async function runTealVisibility(){
     await page.waitForFunction(n=>document.querySelectorAll("#programmes .slh-offer").length===n,fixture.courses.data.length)
     await step("Hidden CMS sections and empty trust data stay hidden",async()=>{
       for(const id of ["skyai","degrees","testimonials","companies"])assert.equal(await page.locator("#"+id).count(),0)
-      assert.equal(await page.locator(".slh-links").getByRole("link",{name:"Degrees",exact:true}).getAttribute("href"),"/education")
+      assert.equal(await page.locator(".slh-links").getByRole("link",{name:"Degrees",exact:true,includeHidden:true}).count(),0)
+      assert.equal(await page.locator('.slh-links a[href^="/education"]').count(),0)
       assert.equal(await page.locator(".slh-links").getByRole("link",{name:"SkyAI",exact:true}).count(),0)
       await screenshot("visibility")
     })
@@ -1107,6 +1108,13 @@ async function runFoundingLaunch(viewport) {
   await scenario(viewport,"founding-launch",fixture,async({page,item,step,screenshot})=>{
     const go=async(path)=>{await page.goto(origin+path,{waitUntil:"domcontentloaded"});await page.locator(".fl h1").waitFor();await settle(page)}
     const noOverflow=async()=>{const g=await geometry(page);assert(g.scrollWidth<=g.clientWidth+1,"Founding page horizontal overflow: "+g.scrollWidth+" / "+g.clientWidth)}
+    const verifySurfaceTokens=async()=>{
+      assert.deepEqual(await page.evaluate(()=>{
+        const root=getComputedStyle(document.documentElement)
+        return ["surface-paper","surface-soft","color-accent","color-accent-hover"].map(token=>root.getPropertyValue("--skylent-"+token).trim().toUpperCase())
+      }),["#FFFFFF","#F6F4EF","#4C1D95","#2E1065"])
+      assert.equal(await page.locator('header a[href^="/education"],nav a[href^="/education"],footer a[href^="/education"]').count(),0)
+    }
     const verifyPortalMeta=async campus=>{
       const title=campus?"AI & Data Bootcamps for Colleges and Universities | Skylent":"Skylent — Practical Tech, Data & AI Career Programmes"
       const desc=campus?"Host a two-day AI and data bootcamp at ₹0 cost to your college. Students build and deploy a project. TPOs receive a department-wise skill report and evidence for NAAC documentation.":"Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
@@ -1191,9 +1199,9 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"/favicon.svg?v=royal-purple-20261214")
       for(const tag of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])assert.match(await page.locator(tag).getAttribute("content"),/grad students and working professionals, plus campus workshops for colleges/)
       assert.match(await page.locator("#hero h1").textContent(),/Build real production projects with senior engineers\./)
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","how-it-works","what-you-get","modules","skylab","tuition","trust"])
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","goals","how-it-works","what-you-get","modules","skylab","tuition","trust"])
       const white="rgb(255, 255, 255)",stone="rgb(246, 244, 239)"
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),[white,white,stone,white,"rgb(10, 10, 13)",white,stone])
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),[white,stone,white,stone,white,"rgb(10, 10, 13)",white,stone])
       const actions=page.locator("#hero .portal-actions > *")
       assert.equal(await actions.first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)")
       assert.deepEqual(await actions.evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/sprint",null])
@@ -1229,7 +1237,10 @@ async function runFoundingLaunch(viewport) {
       const check=page.getByRole("dialog",{name:"2-Min Skill Check"})
       await verifyWhatsApp(check)
       for(const text of ["Skylent Global Private Limited","Patia, Bhubaneswar, Odisha 751024","ceo@skylent.in","support@skylent.live","+91 6370044001"])assert((await check.innerText()).includes(text),text)
-      for(const option of [1,2,0])await check.locator(".portal-check button").nth(option).click()
+      for(const option of [0,2,0]){
+        assert.doesNotMatch(await check.innerText(),/₹(?:10|12|14|2),000/)
+        await check.locator(".portal-check button").nth(option).click()
+      }
       assert.match(await check.innerText(),/3 of 3 correct/)
       assert.equal(await check.locator('a[href="/diagnostic"]').count(),1)
       await page.keyboard.press("Escape")
@@ -1253,6 +1264,45 @@ async function runFoundingLaunch(viewport) {
       }
       await checkFaq("#trust",5)
       await noOverflow()
+    })
+    await step("Goal cards lead to skills, the career track and campus project enquiries",async()=>{
+      await go("/")
+      await verifySurfaceTokens()
+      const goals=page.locator("#goals")
+      assert.deepEqual(await goals.locator("h3").allTextContents(),["Learn a Skill / Course","Land a Job / Switch Career","College / Degree Add-on"])
+      const cards=goals.locator("article")
+      assert.match(await cards.nth(0).innerText(),/₹499.*₹4,999/)
+      assert.match(await cards.nth(1).innerText(),/SkyLab.*mock interviews.*₹11,999/)
+      assert.match(await cards.nth(2).innerText(),/B.Tech, BCA or MBA.*college decides/)
+      assert.doesNotMatch(await page.locator(".portal").innerText(),/₹(?:10|12|14|2),000/)
+      await goals.evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}))
+      assert(await cards.evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+1)))
+      await screenshot("goals")
+      for(const id of ["modules","career-track"]){
+        await goals.locator('a[href="/#'+id+'"]').click()
+        await page.waitForURL(origin+"/#"+id)
+        await page.waitForFunction(id=>{
+          const y=document.getElementById(id).getBoundingClientRect().top
+          return y>=0&&y<innerHeight/2
+        },id)
+      }
+      const track=await page.locator("#career-track").innerText()
+      for(const text of ["12-Week Full Career Track","₹11,999","SkyLab","3 mock interviews"])assert(track.includes(text),text)
+      await goals.locator('a[href="/colleges"]').click()
+      await page.waitForURL(origin+"/colleges")
+      await page.locator("#blueprint").waitFor()
+      await go("/")
+      await goals.getByRole("link",{name:/Internship Sprint/}).click()
+      await page.waitForURL(origin+"/sprint?track=deployment#internship-sprint")
+      const section=page.locator("#internship-sprint")
+      await page.getByText("This batch is not currently open for payment.",{exact:true}).waitFor()
+      await settle(page)
+      assert.match(await section.innerText(),/does not award degrees or academic credit/)
+      assert(await section.evaluate(el=>el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().top<innerHeight))
+      await verifyWhatsApp(section)
+      assert.equal(await page.locator('#sprint-payment,a[href^="/checkout"]').count(),0)
+      await noOverflow()
+      await screenshot("internship-enquiry")
     })
     await step("Search, filter and select all five modules with real projects",async()=>{
       await go("/")
@@ -1381,6 +1431,7 @@ async function runFoundingLaunch(viewport) {
     })
     await step("Free diagnostic captures consent and computes a twelve-question result",async()=>{
       await go("/diagnostic")
+      await verifySurfaceTokens()
       await screenshot("diagnostic")
       await page.getByLabel("Full name",{exact:true}).fill("Fixture learner")
       await page.getByLabel("Email",{exact:true}).fill("fixture-learner@example.test")
@@ -1422,6 +1473,8 @@ async function runFoundingLaunch(viewport) {
     })
     await step("Unconfirmed founding batches cannot take payment",async()=>{
       await go("/sprint?track=applied")
+      await verifySurfaceTokens()
+      assert.equal(await page.locator(".fl-offer-detail h2").textContent(),"2-Day Live Weekend Workshop")
       await page.getByText("This batch is not currently open for payment.",{exact:true}).waitFor()
       assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
       await verifyWhatsApp(page.locator(".fl-lead"))
@@ -1551,11 +1604,27 @@ async function runFoundingLaunch(viewport) {
       await page.locator("#modules").waitFor()
       await verifyPortalMeta(false)
       await noOverflow()
+      for (const method of ["GET","HEAD"]) {
+        const response=await page.request.fetch(origin+"/business?utm_source=tpo",{method,maxRedirects:0})
+        assert.equal(response.status(),301)
+        assert.equal(response.headers().location,"/colleges?utm_source=tpo")
+      }
       await go("/business")
-      assert.match(await page.locator(".fl h1").innerText(),/Bring a business challenge/)
-      for(const label of ["Business Assistant","Operations Dashboard","Customer CRM"])assert.equal(await page.locator(".fl-pilot-examples strong").filter({hasText:label}).count(),1)
+      assert.equal(page.url(),origin+"/colleges")
+      assert.equal(await page.locator(".fl h1").textContent(),"2-Day On-Campus Live AI & Data Bootcamp")
+      await verifyPortalMeta(true)
       await noOverflow()
       await screenshot("business")
+    })
+    if ([1440,390].includes(viewport.width)) await step("Secondary pages share the public palette and sitemap canonicals",async()=>{
+      for (const path of ["/labs","/verify","/programmes"]) {
+        await page.goto(origin+path,{waitUntil:"domcontentloaded"})
+        await page.locator(".skylent-public-canvas .career-header").waitFor()
+        await settle(page)
+        await verifySurfaceTokens()
+        assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://skylent.live"+path)
+        await noOverflow()
+      }
     })
     if (viewport.width === 1366) await step("Catalogue counts and filters only current confirmed payment offers", async () => {
       const course = fixture.courses.data[0]

@@ -20,7 +20,7 @@ const expected = [
   { id: "projects", label: "SkyLab", href: "/dashboard/student#student-projects" },
   { id: "explore-programmes", label: "Explore Programmes", href: "/dashboard/student#explore-programmes" },
   { id: "skyai", label: "SkyAI", href: "/dashboard/student#skyai" },
-  { id: "career-os", label: "Career OS", href: "/career-os" },
+  { id: "career-os", label: "Career Prep", href: "/career-os" },
   { id: "certificates", label: "Certificates", href: "/dashboard/student#student-evidence" },
   { id: "wallet", label: "Elixir Wallet", href: "/dashboard/student#elixir-wallet" },
   { id: "settings", label: "Settings", href: "/dashboard/student#profile-settings" },
@@ -37,6 +37,8 @@ deepStrictEqual(
   ["dashboard", "my-courses", "projects", "skyai", "career-os"],
   "Mobile quick navigation must retain the five learner shortcuts",
 )
+
+strictEqual(LEARNER_MOBILE_NAV.find(item => item.href === "/career-os")?.short, "Career Prep")
 
 for (const { id, href } of expected) {
   const { pathname, hash } = new URL(href, "https://skylent.example")

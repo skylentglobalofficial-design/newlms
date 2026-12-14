@@ -1,4 +1,4 @@
-import { portalForPath } from "../server/src/lib/portal-info"
+import { canonicalPublicPath, portalForPath } from "../server/src/lib/portal-info"
 import { lazy, Suspense, useEffect, useLayoutEffect } from "react"
 import { usesEditorialWorkspace } from "./lib/editorial-theme"
 import { isNativeAppShell } from "./lib/api-base"
@@ -57,7 +57,6 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/checkout", "Order Details"],
   ["/sprint", "Live Workshops"],
   ["/diagnostic", "Free Skill Assessment"],
-  ["/business", "Business partnerships"],
   ["/learn", "Lesson"],
   ["/os/labs", "Lab"],
   ["/os/projects", "Project"],
@@ -116,7 +115,7 @@ function DocumentTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
     document.title = titleForPath(pathname)
-    const canonicalPath = pathname.replace(/^\/(?:programmes|programs)(?=\/|$)/, "/courses")
+    const canonicalPath = canonicalPublicPath(pathname)
     const href = `${CANONICAL_ORIGIN}${canonicalPath}`
     let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!link) {
@@ -249,7 +248,7 @@ function CoursesIndexRedirect() {
 }
 
 function AppRoutes() {
-  const { pathname } = useLocation()
+  const { pathname, search, hash } = useLocation()
   const maintenance = document.querySelector('meta[name="skylent-public-maintenance"][content="1"]') !== null
   const blockedPublicNavigation = maintenance && isPublicMarketingPath(pathname)
   // On SPA navigation from an operational page, request the server-rendered 503 page.
@@ -275,7 +274,7 @@ function AppRoutes() {
         <Route path="/diagnostic" element={<FoundingLaunchPage />} />
         <Route path="/sprint" element={<FoundingLaunchPage />} />
         <Route path="/colleges" element={<FoundingLaunchPage />} />
-        <Route path="/business" element={<FoundingLaunchPage />} />
+        <Route path="/business" element={<Navigate replace to={{ pathname: "/colleges", search, hash }} />} />
 
         {/* Dedicated Order Details & Real PayU Checkout */}
         <Route path="/checkout" element={<CheckoutPage />} />

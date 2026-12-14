@@ -1,8 +1,15 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
+import { defineConfig, type Connect, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
-import { PORTAL_META } from './server/src/lib/portal-info.ts'
+import { campusRedirectLocation, PORTAL_META } from './server/src/lib/portal-info.ts'
+
+const redirectCampusVisitors: Connect.NextHandleFunction = (request, response, next) => {
+  const location = campusRedirectLocation(request.url ?? '')
+  if (!location || (request.method !== 'GET' && request.method !== 'HEAD')) return next()
+  response.writeHead(301, { Location: location })
+  response.end()
+}
 
 const siteConfiguration: FigmaSiteConfiguration = {
   title: PORTAL_META.title,
@@ -32,6 +39,11 @@ export default defineConfig(({ mode }) => {
       },
     },
     plugins: [
+      {
+        name: 'skylent-campus-redirect',
+        configureServer(server) { server.middlewares.use(redirectCampusVisitors) },
+        configurePreviewServer(server) { server.middlewares.use(redirectCampusVisitors) },
+      },
       react(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),

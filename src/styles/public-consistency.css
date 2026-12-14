@@ -1,4 +1,4 @@
-/* Founder-approved Skylent identity: white, signature teal, dark ink and quiet pale-teal surfaces. Shared by public, account entry, checkout and explicitly migrated non-admin shells. Preserve semantic status and subject artwork colours. */
+/* Legacy previews and workspace palette. Public routes use the brand overrides below. */
 .skylent-public-canvas,.entry,.checkout-brand,html[data-skylent-editorial] {
   --sk-public-brand:#007b78;
   --sk-public-innovation:#005f5d;
@@ -145,13 +145,15 @@
 }
 
 /* Current web brand only: legacy review routes and authenticated app shells stay unchanged. */
-html[data-skylent-career-brand] :is(.skylent-public-canvas,.entry,.checkout-brand),html[data-skylent-career-brand] .skylent-public-canvas:has(>.career-header){
-  --sk-public-brand:#4C1D95;
+html[data-skylent-career-brand],
+html[data-skylent-career-brand] :is(.skylent-public-canvas,.fl,.entry,.checkout-brand),
+html[data-skylent-career-brand] .skylent-public-canvas:has(>.career-header){
+  --sk-public-brand:var(--skylent-royal);
   --sk-public-brand-hsl:263.50000 67.41573% 34.90196%;
-  --sk-public-innovation:#4C1D95;
+  --sk-public-innovation:var(--skylent-royal);
   --sk-public-innovation-hsl:263.50000 67.41573% 34.90196%;
-  --sk-public-innovation-tint:#F5F3FF;
-  --sk-public-innovation-tint-hsl:250.00000 100.00000% 97.64706%;
+  --sk-public-innovation-tint:var(--skylent-lavender);
+  --sk-public-innovation-tint-hsl:255.00000 100.00000% 97.64706%;
   --sk-public-highlight:#DDD6FE;
   --sk-public-highlight-hsl:250.50000 95.23810% 91.76471%;
   --sk-public-on-dark-muted:#DDD6FE;
@@ -160,22 +162,22 @@ html[data-skylent-career-brand] :is(.skylent-public-canvas,.entry,.checkout-bran
   --sk-public-dark-line-hsl:262.64151 27.17949% 38.23529%;
   --sk-public-innovation-on-dark:#DDD6FE;
   --sk-public-innovation-on-dark-hsl:250.50000 95.23810% 91.76471%;
-  --sk-public-hover:#5B21B6;
-  --sk-public-hover-hsl:263.35570 69.30233% 42.15686%;
-  --sk-public-focus:#5B21B6;
-  --sk-public-focus-hsl:263.35570 69.30233% 42.15686%;
-  --sk-public-ink:#18181B;
-  --sk-public-ink-hsl:240.00000 5.88235% 10.00000%;
-  --sk-public-muted:#52525B;
-  --sk-public-muted-hsl:240.00000 5.20231% 33.92157%;
-  --sk-public-wash:#F8F7F4;
-  --sk-public-wash-hsl:45.00000 22.22222% 96.47059%;
-  --sk-public-paper:#FFFFFF;
+  --sk-public-hover:var(--skylent-royal-hover);
+  --sk-public-hover-hsl:261.17647 72.64957% 22.94118%;
+  --sk-public-focus:var(--skylent-royal-hover);
+  --sk-public-focus-hsl:261.17647 72.64957% 22.94118%;
+  --sk-public-ink:var(--skylent-ink);
+  --sk-public-ink-hsl:240.00000 9.67742% 6.07843%;
+  --sk-public-muted:var(--skylent-muted);
+  --sk-public-muted-hsl:225.00000 5.66038% 41.56863%;
+  --sk-public-wash:var(--skylent-stone);
+  --sk-public-wash-hsl:42.85714 28.00000% 95.09804%;
+  --sk-public-paper:var(--skylent-porcelain);
   --sk-public-paper-hsl:0.00000 0.00000% 100.00000%;
-  --sk-public-section:#F8F7F4;
-  --sk-public-section-hsl:45.00000 22.22222% 96.47059%;
-  --sk-public-tint:#F5F3FF;
-  --sk-public-tint-hsl:250.00000 100.00000% 97.64706%;
+  --sk-public-section:var(--skylent-stone);
+  --sk-public-section-hsl:42.85714 28.00000% 95.09804%;
+  --sk-public-tint:var(--skylent-lavender);
+  --sk-public-tint-hsl:255.00000 100.00000% 97.64706%;
   --sk-public-line:#E4E4E7;
   --sk-public-line-hsl:240.00000 5.88235% 90.00000%;
   --sk-public-strong-line:#D4D4D8;
@@ -184,29 +186,17 @@ html[data-skylent-career-brand] :is(.skylent-public-canvas,.entry,.checkout-bran
   --sk-public-art-hsl:250.50000 95.23810% 91.76471%;
   --sk-public-hero-arch:#DDD6FE;
   --sk-public-hero-arch-hsl:250.50000 95.23810% 91.76471%;
-  --sk-public-subtle:#F8F7F4;
-  --sk-public-subtle-hsl:45.00000 22.22222% 96.47059%;
+  --sk-public-subtle:var(--skylent-stone);
+  --sk-public-subtle-hsl:42.85714 28.00000% 95.09804%;
   --sk-public-shadow:#1E103814;--sk-public-shadow-light:#1E10380B;--sk-public-shadow-strong:#1E103825;--sk-public-backdrop:#1E103873;
 }
-html[data-skylent-career-brand] .skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active{background:#EDE9FE;color:#4C1D95}
 
-html[data-skylent-career-brand] :is(.skylent-public-canvas,.fl,.entry,.checkout-brand){--sk-public-brand:#4C1D95;--sk-public-hover:#5B21B6;--sk-public-ink:#18181B;--sk-public-muted:#52525B;--sk-public-wash:#F8F7F4;--sk-public-line:#E4E4E7;--sk-public-tint:#F5F3FF}
 html[data-skylent-career-brand] .skylent-public-canvas :is(.sk-course-card,.course-catalogue__search){border-radius:12px;box-shadow:none}
 html[data-skylent-career-brand] .skylent-public-canvas :is(.sk-btn,.pld-button,.cat-btn-primary,.course-catalogue__types button){border-radius:8px}
-html[data-skylent-career-brand] .skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active{background:#F5F3FF;color:#4C1D95}
+html[data-skylent-career-brand] .skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active{background:var(--skylent-lavender);color:var(--skylent-royal)}
 
-/* Shared by the two public portals. Keep the workspace and legacy previews independent. */
+/* Portal typography */
 .portal, .portal-strip {
-  --skylent-royal: #4C1D95;
-  --skylent-royal-hover: #2E1065;
-  --skylent-obsidian: #0A0A0D;
-  --skylent-stone: #F6F4EF;
-  --skylent-lavender: #F6F3FF;
-  --skylent-lavender-active: #EDE7FE;
-  --skylent-porcelain: #FFFFFF;
-  --skylent-ink: #0E0E11;
-  --skylent-muted: #646770;
-  --skylent-rule: rgba(14, 14, 17, 0.10);
   --portal-sans: "Inter", sans-serif;
   --portal-display: "Plus Jakarta Sans", sans-serif;
   --portal-mono: "JetBrains Mono", monospace;

@@ -26,3 +26,16 @@ export function portalForPath(pathname: string) {
   if (route === "") return PORTAL_META
   if (route === "/colleges") return CAMPUS_META
 }
+
+/** Preserve campaign parameters on the old campus entry point. */
+export function campusRedirectLocation(url: string) {
+  const match = /^\/business\/?(\?.*)?$/i.exec(url)
+  return match ? "/colleges" + (match[1] ?? "") : null
+}
+
+export function canonicalPublicPath(path: string) {
+  const route = path.split(/[?#]/, 1)[0].replace(/\/$/, "")
+  if (route === "/business") return "/colleges"
+  if (["/courses", "/programs", "/programmes"].includes(route)) return "/programmes"
+  return path.replace(/^\/(?:programmes|programs)(?=\/|$)/, "/courses")
+}

@@ -1,3 +1,4 @@
+import { FOUNDING_OFFERS } from "../../../server/src/lib/founding-offers"
 import type { CatalogueCardRow } from "./catalogue-presentation"
 
 export const CAREER_PATHWAYS = [
@@ -26,7 +27,11 @@ export function hasWeekendLiveFormat(row:Pick<CatalogueCardRow,"format">){
 }
 
 /** A marketing plan never replaces the published catalogue contract or fee. */
-export const CAREER_TIERS=[{key:"sprint",label:"6-Week Sprint",weeks:6,price:4999},{key:"full",label:"12-Week Full Track",weeks:12,price:11999}] as const
+export const WEEKEND_WORKSHOP = FOUNDING_OFFERS[0]
+export const CAREER_TIERS = [
+  {key:"sprint",label:"6-Week Sprint",title:"6-Week Live Builder Sprint",weeks:6,price:FOUNDING_OFFERS[1].fee},
+  {key:"full",label:"12-Week Full Track",title:"12-Week Full Career Track",weeks:12,price:11999},
+] as const
 export type CareerTier=(typeof CAREER_TIERS)[number]
 export function matchesCareerTier(row:Pick<CatalogueCardRow,"duration"|"format">,tier:CareerTier){
   const duration=normal(row.duration),format=normal(row.format)

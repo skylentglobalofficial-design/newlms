@@ -3,6 +3,12 @@ import type { SiteContent } from "./site-content"
 export type HomepageSectionAvailability = Partial<Record<"courses" | "degrees" | "skylab" | "skyai" | "mentors" | "testimonials", boolean>>
 export const HOMEPAGE_OVERVIEW_HASH = "#platform-overview"
 
+// Older published menus can still contain degree links. Keep direct routes available.
+export function visiblePublicLink({ href, label }: { href: string; label: string }) {
+  return !/^degrees$/i.test(label.trim()) &&
+    !/^(?:https?:\/\/(?:www\.)?skylent\.live)?\/(?:education|degrees?)(?:[/?#]|$)|#degrees$/i.test(href.trim())
+}
+
 const anchors = {
   courses: "courses", programmes: "courses", degrees: "degrees",
   skylab: "skylab", skyai: "skyai", mentors: "mentors", testimonials: "testimonials", "learner-stories": "testimonials",

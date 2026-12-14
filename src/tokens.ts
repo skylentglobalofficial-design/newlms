@@ -2,7 +2,7 @@
 // CSS custom properties live in src/styles/design-system.css; keep both in sync.
 //
 // Light workspaces (public site, login, dashboards, lesson reading, TalentBridge):
-//   white paper · near-black ink · violet #5142B5 for action · deep navy reserved for rails and the lesson stage.
+//   white paper · near-black ink · violet #4C1D95 for action · deep navy reserved for rails and the lesson stage.
 // Type: Inter (headings + body), DM Mono (labels, numbers, code). No serif.
 // Deep navy is reserved for the shell rail, product top bars and the code workbench.
 
@@ -43,10 +43,10 @@ export const C = {
   navyLine: '#312E81',
   onNavy: '#EDF5FA',
   onNavyMuted: '#B7C9D6',
-  cobalt: '#5142B5',
-  cobaltTint: '#EAE6FF',
-  proof: '#F7F6FC',
-  proofInset: '#F2F0FC',
+  cobalt: '#4C1D95',
+  cobaltTint: '#EDE7FE',
+  proof: '#F6F4EF',
+  proofInset: '#F6F3FF',
   proofLine: '#DDD7FF',
   sky: '#3E96D6',
   skySoft: '#E7F4FC',
@@ -90,8 +90,8 @@ export const colors = {
   },
   orange: {
     default: C.orange,
-    soft: '#EAF0FF',
-    strong: '#43349F',
+    soft: 'var(--skylent-color-accent-soft)',
+    strong: 'var(--skylent-color-accent-strong)',
   },
   state: {
     success: { fg: C.success, soft: '#EAF0FF', border: '#BFD0FF' },

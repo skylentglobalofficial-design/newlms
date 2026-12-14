@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { DEFAULT_SITE_CONTENT } from "../src/lib/site-content"
-import { resolveHomepageHref, resolveHomepageLinks } from "../src/lib/homepage-links"
+import { resolveHomepageHref, resolveHomepageLinks, visiblePublicLink } from "../src/lib/homepage-links"
 
 const content = structuredClone(DEFAULT_SITE_CONTENT)
 assert.equal(resolveHomepageHref("#courses", content), "/#programmes")
@@ -51,8 +51,9 @@ assert(html.includes('name="twitter:title" content="'+newTitle+'"'))
 assert(html.includes('/favicon.svg?v=royal-purple-20261214'))
 assert(!html.includes('/favicon.svg?v=teal'))
 const icon=readFileSync("public/favicon.svg","utf8")
-assert(icon.includes('flood-color="#4C1D95"'))
-assert(!icon.includes('flood-color="#007B78"'))
+assert(Buffer.byteLength(icon)<3000,"Favicon must stay under 3 KB")
+assert.match(icon,/<path [^>]*fill="#4C1D95"[^>]* d="M/)
+assert.doesNotMatch(icon,/<image|base64|data:|#007B78/i)
 const pwa=JSON.parse(readFileSync("public/manifest.webmanifest","utf8"))
 assert.equal(pwa.name,"Skylent — Practical Tech, Data & AI Career Programmes")
 assert.equal(pwa.theme_color,"#4C1D95")
@@ -65,8 +66,8 @@ console.log("Public metadata, favicon, manifest and proposed workshop dates veri
 
 // Exercise the same post-build metadata transformation used by Express, including
 // a second pass to detect duplicate titles and social tags on hard refresh.
-import { injectCanonicalLink, injectOpenGraphMeta } from "../server/src/lib/public-host"
-import { MODULES } from "../src/components/programme/career-marketing"
+import { canonicalUrlForPath, injectCanonicalLink, injectOpenGraphMeta } from "../server/src/lib/public-host"
+import { CAREER_TIERS, MODULES, WEEKEND_WORKSHOP } from "../src/components/programme/career-marketing"
 
 const description = "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
 const campusTitle = "AI &amp; Data Bootcamps for Colleges and Universities | Skylent"
@@ -92,9 +93,26 @@ for(const route of ["/","/colleges","/colleges/"]){
   assert(page.includes('property="og:url" content="https://skylent.live'+route+'"'))
   assert(page.includes("https://skylent.live/images/"+(route==="/"?"hero-studio":"campus-innovation-hall")+".jpg"))
 }
-assert(injectOpenGraphMeta(html,"/business").includes("Business Partnerships · Skylent"))
+verifyMeta(injectOpenGraphMeta(html,"/business"),true)
+import { campusRedirectLocation, CONTACT, FOUNDER_WHATSAPP } from "../server/src/lib/portal-info"
+assert.equal(campusRedirectLocation("/business"),"/colleges")
+assert.equal(campusRedirectLocation("/business/?utm_source=campus"),"/colleges?utm_source=campus")
+for (const path of ["/api/business","/business/courses","/businesses","//business"]) assert.equal(campusRedirectLocation(path),null)
+const sitemap=readFileSync("public/sitemap.xml","utf8")
+const routes=["/","/colleges","/programmes","/sprint","/labs","/diagnostic","/verify"]
+assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),routes.map(path=>"https://skylent.live"+path))
+for (const path of routes) assert.equal(canonicalUrlForPath(path),"https://skylent.live"+path)
+assert.deepEqual([WEEKEND_WORKSHOP.fee,...CAREER_TIERS.map(t=>t.price)],[499,4999,11999])
+assert.equal(WEEKEND_WORKSHOP.title,"2-Day Live Weekend Workshop")
+assert.equal(WEEKEND_WORKSHOP.slug,"founding-applied-work-sprint")
+assert(content.navigation.every(visiblePublicLink))
+assert(content.footer.columns.every(column=>column.links.every(visiblePublicLink)))
+for (const href of ["/education","/education?level=pg","/#degrees","https://skylent.live/education"]) {
+  assert(!visiblePublicLink({label:"Study",href}))
+}
+assert(!visiblePublicLink({label:"Degrees",href:"/"}))
 const app=readFileSync("src/App.tsx","utf8")
-for(const route of ["/","/colleges","/business","/programmes","/sprint","/diagnostic","/labs"])assert(app.includes('path="'+route+'"'),route)
+for(const route of [...routes,"/business"])assert(app.includes('path="'+route+'"'),route)
 for(const file of ["robots.txt","sitemap.xml","skylent-college-pilot.pdf"])assert(readFileSync("public/"+file).length>0)
 const chrome=readFileSync("src/components/CareerPublicChrome.tsx","utf8")
 const previews=readFileSync("src/pages/founding/PortalPreviews.tsx","utf8")
@@ -107,7 +125,6 @@ for (const [name,id] of [
   assert((landing+previews).includes('id="'+id+'"'),id)
 }
 for(const target of ["/sprint","/sprint?track=deployment","/programmes","/diagnostic","/skylent-college-pilot.pdf"]) assert((chrome+landing).includes('"'+target+'"'),target)
-import { CONTACT, FOUNDER_WHATSAPP } from "../server/src/lib/portal-info"
 assert.equal(CONTACT.phone,"6370044001")
 assert.equal(FOUNDER_WHATSAPP,"https://wa.me/916370044001")
 for (const file of ["src/pages/ContactPage.tsx","server/src/routes/skylent/reva.ts","src/components/CareerPublicChrome.tsx"]) {

@@ -16,21 +16,21 @@
 :root {
   --site-paper: 0 0% 100%;             /* #FFFFFF page canvas */
   --site-white: 0 0% 100%;             /* panels / cards */
-  --site-soft: 252 40% 97.5%;          /* #F7F6FC near-white UI fills */
-  --site-raised: 252 28% 93%;           /* muted fill, progress track */
+  --site-soft: 42.85714 28% 95.09804%; /* #F6F4EF warm stone */
+  --site-raised: 255 100% 97.64706%;   /* #F6F3FF muted fill, progress track */
   --site-border: 220 14% 90%;          /* #E5E7EB hairline */
   --site-border-strong: 252 30% 85.5%;  /* #DDD7FF inputs, secondary buttons */
-  --site-ink: 0 0% 9%;                 /* #171717 ink */
+  --site-ink: 240 9.67742% 6.07843%; /* #0E0E11 ink */
   --site-navy: 249 54% 38%;             /* #3B2D96 deep navy for compact product surfaces */
-  --site-deep: 252 42% 48%;             /* #5142B5 brand action */
-  --site-ocean: 252 48% 44%;            /* #43349F hover / pressed */
+  --site-deep: 263.5 67.41573% 34.90196%; /* #4C1D95 brand action */
+  --site-ocean: 261.17647 72.64957% 22.94118%; /* #2E1065 hover / pressed */
   --site-highlight: 249 76% 62%;        /* #6657E8 focus ring */
   --site-soft-blue: 252 100% 96%;       /* #EAE6FF quiet violet fill */
   --site-light-blue: 252 62% 87.5%;     /* #DDD7FF quiet accent rules */
-  --site-orange: 252 42% 48%;           /* legacy alias to brand violet */
-  --site-warm: 252 42% 48%;             /* legacy alias to brand violet */
+  --site-orange: var(--site-deep);    /* brand action */
+  --site-warm: var(--site-deep);      /* brand action */
   --site-muted: 227 16% 41%;           /* #555B7D body text */
-  --site-dim: 220 9% 46%;              /* #6B7280 labels and metadata */
+  --site-dim: 225 5.66038% 41.56863%; /* #646770 labels and metadata */
   --site-green: 152 55% 30%;           /* success */
   --site-amber: 32 90% 34%;            /* warning text */
   --site-red: 2 70% 42%;               /* error */
