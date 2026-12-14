@@ -139,12 +139,12 @@ function linkedInProfile(href?:string) {
     return url.protocol==="https:" && ["linkedin.com","www.linkedin.com"].includes(url.hostname) && /^\/in\/[^/]+\/?$/.test(url.pathname) && !url.username && !url.password ? url.href : null
   } catch { return null }
 }
-function TrustPortrait({image,name,className}:{image:{src:string;alt:string}|null|undefined;name:string;className:string}) {
+function TrustPortrait({image,name,className,monogram}:{image:{src:string;alt:string}|null|undefined;name:string;className:string;monogram?:string}) {
   const [failedSrc,setFailedSrc]=useState<string|null>(null)
   const parts=name.trim().split(/\s+/);const initials=((parts[0]?.[0]??"")+(parts.length>1?parts[parts.length-1][0]:"")).toUpperCase()
   return image && failedSrc!==image.src
     ? <img className={className} src={image.src} alt={image.alt} loading="lazy" decoding="async" width={88} height={88} onError={()=>setFailedSrc(image.src)}/>
-    : <span className={className+" fl-person-initials"} aria-hidden="true">{initials}</span>
+    : <span className={className+" fl-person-initials"} aria-hidden="true">{monogram??initials}</span>
 }
 function Trust() {
   const {content,source,unavailable}=useSiteContent()
@@ -154,7 +154,7 @@ function Trust() {
   const founderLinkedIn=linkedInProfile(founder?.link?.href)
   const mentors=content.sections.mentors.visible?cards.filter(card=>card.id.startsWith("industry-mentor-")&&card.image&&card.role.trim()&&card.bio.trim()).slice(0,3):[]
   return <section id="trust" className="fl-section"><div className="fl-wrap fl-trust"><div><p className="fl-kicker">Our mission</p><h2>Make practical career education more accessible.</h2><p>We help graduates and working professionals learn relevant skills, practise on projects and prepare for their next career step.</p><Link className="fl-text-link" to="/about">About Skylent {arrow}</Link>
-    <article className="fl-founder-card"><TrustPortrait image={founder?.image} name="Tarini Prasad Tripathy" className="fl-founder-photo"/><div><p className="fl-kicker">Founder vision</p><h3>Tarini Prasad Tripathy</h3><p className="fl-founder-role">Founder &amp; Managing Director, Skylent Global Pvt. Ltd.</p><p className="fl-founder-bio">Practical education, accessible fees and honest career preparation.</p><p>Bhubaneswar · <a className="fl-text-link" href="mailto:ceo@skylent.in">ceo@skylent.in</a></p>{founderLinkedIn&&<a className="fl-text-link fl-founder-link" href={founderLinkedIn} target="_blank" rel="noopener noreferrer">LinkedIn {arrow}</a>}</div></article>
+    <article className="fl-founder-card"><TrustPortrait image={founder?.image} name="Tarini Prasad Tripathy" className="fl-founder-photo" monogram="TP"/><div><p className="fl-kicker">Founder vision</p><h3>Tarini Prasad Tripathy</h3><p className="fl-founder-role">Founder &amp; Managing Director, Skylent Global Pvt. Ltd.</p><p className="fl-founder-bio">Practical education, accessible fees and honest career preparation.</p><p>Bhubaneswar · <a className="fl-text-link" href="mailto:ceo@skylent.in">ceo@skylent.in</a></p>{founderLinkedIn&&<a className="fl-text-link fl-founder-link" href={founderLinkedIn} target="_blank" rel="noopener noreferrer">LinkedIn {arrow}</a>}</div></article>
     </div><div className="fl-faq"><h3>Before you begin</h3>{[
     ["Grad student or working professional?","Graduates can focus on entry-level skills; professionals can explore upskilling and confirmed weekend-live schedules. Check each published course."],
     ["How does the ₹499 workshop work?","A guided hands-on online workshop. Review the confirmed dates, mentor and scope, then enrol via PayU when the batch opens."],
