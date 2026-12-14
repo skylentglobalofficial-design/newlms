@@ -2,7 +2,7 @@ import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
-import { PORTAL_META } from './server/src/lib/public-host.ts'
+import { PORTAL_META } from './server/src/lib/portal-info.ts'
 
 const siteConfiguration: FigmaSiteConfiguration = {
   title: PORTAL_META.title,

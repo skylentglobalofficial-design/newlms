@@ -111,13 +111,13 @@ function Trust() {
         </div>
       </article>
       <Link id="campus-link" className="fl-text-link" to="/colleges">Explore the college bootcamp {arrow}</Link>
-    </div><div className="fl-faq"><h3>Learner FAQs</h3>{[
-    ["Where should I start?","Take the free 12-question skill check or try the two-day workshop before choosing a longer programme."],
-    ["Can I attend while working?","The workshop runs on Saturday and Sunday. Check the confirmed schedule of your chosen programme before enrolling."],
-    ["What’s included with the ₹499 workshop?","Two live days of SQL and AI practice, a mini-project and ₹500 credit towards the sprint."],
-    ["How do I request a refund?","For a full workshop refund, email support@skylent.live within 24 hours of Session 1 with your payment reference."],
+    </div><div className="fl-faq"><h3>Learner FAQs</h3>{([
+    ["Can beginners join?","Yes. Try the two-minute check above or start with the workshop. The full diagnostic gives feedback across 12 practice questions."],
+    ["When are the live sessions?","The workshop runs on Saturday and Sunday, 26–27 Dec 2026. Look for the confirmed session times in IST on the batch page before paying."],
+    ["How can I reach learner support?",<a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone} for help choosing a module or checking a batch.</a>],
+    ["How do I request a refund?","All paid seats carry a 24-hour full refund guarantee. Email support@skylent.live within 24 hours of Session 1 with your payment reference."],
     ["What career support is included?","The 12-week track includes three mock interviews and a portfolio review. Employment and placement are not guaranteed."],
-  ].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  ] satisfies [string,ReactNode][]).map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
     <VideoTestimonials/>
     {mentors.length>=2&&<div className="fl-mentor-row" id="industry-mentors"><h3>Industry Mentors</h3><div className="fl-mentor-grid">{mentors.map(mentor=>{const profile=linkedInProfile(mentor.link?.href);return <article className="fl-mentor-card" key={mentor.id}><TrustPortrait image={mentor.image} name={mentor.name} className="fl-mentor-photo"/><div><h4>{mentor.name}</h4><p className="fl-mentor-role">{mentor.role}</p><p>{mentor.bio}</p>{profile&&<a className="fl-text-link" href={profile} target="_blank" rel="noopener noreferrer">LinkedIn {arrow}</a>}</div></article>})}</div></div>}
   </div></section>
@@ -142,46 +142,67 @@ function PortalShell({children, campus=false, onSearch}:{children:ReactNode; cam
   </div>
 }
 
-function CampusActions(){
-  return <div className="portal-actions">
-    <a className="portal-button" href={CAMPUS_PROPOSAL} download>Campus Proposal ↓</a>
-    <a className="portal-button secondary" href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp Founder</a>
-  </div>
+function QuickCheck({close}:{close:()=>void}){
+  const sample=questions.slice(0,3)
+  const [answers,setAnswers]=useState<number[]>([])
+  const question=sample[answers.length]
+  return <Dialog title="2-Min Skill Check" close={close}>
+    <div className="portal-check" aria-live="polite" aria-atomic="true">
+      {question ? <>
+        <p className="portal-label">{answers.length+1} / {sample.length} · {question.domain}</p>
+        <h3>{question.prompt}</h3>
+        {question.options.map((option,i)=><button type="button" key={i} onClick={()=>setAnswers([...answers,i])}>{option}</button>)}
+      </> : <>
+        <h3>{sample.filter((q,i)=>q.correct===answers[i]).length} of {sample.length} correct</h3>
+        {sample.map((q,i)=><p key={q.domain}><strong>{q.domain} · {q.correct===answers[i]?"Correct":"Review"}</strong><br/>{q.explanation}</p>)}
+        <Link className="portal-button" to="/diagnostic">Take the full 12-question diagnostic {arrow}</Link>
+      </>}
+    </div>
+  </Dialog>
 }
+
 function Hero({campus=false}:{campus?:boolean}){
-  const [tour,setTour]=useState(false)
-  const metrics=campus?[
-    ["₹0","Cost to college"],["₹499","Per student"],["1,000+","Odisha student demos completed"]
-  ]:[
-    ["26–27 Dec","Sat–Sun · 2026"],["₹500","Sprint credit"],["24 hours","Full refund"]
-  ]
+  const [dialog,setDialog]=useState<"tour"|"check"|null>(null)
   return <section id="hero"><div className="portal-width">
     <div className="portal-intro">
-      <div>
-        <p className="portal-label">{campus?"For colleges, universities & placement cells":"College graduates & working professionals"}</p>
-        {campus?<h1>AI &amp; Data bootcamps <em>on your campus.</em></h1>:<h1>Master Tech, Data &amp; AI <em>live, in production.</em></h1>}
-      </div>
-      <div>
-        {campus?<><p>Bring a two-day bootcamp to your department at ₹0 cost to the college. Students build a project and your TPO gets a batch readiness report.</p>
-          <CampusActions/></>:<><p>Learn with a live cohort. Build a project in SkyLab, get a senior review and leave with work you can explain in an interview.</p>
+      <div className="portal-copy">
+        {campus?<><p className="portal-label">For TPOs, deans &amp; department heads</p>
+          <h1>2-Day On-Campus <em>Live AI &amp; Data Bootcamp</em></h1>
+          <p>Host two days of hands-on training at ₹0 cost to the college. Students deploy a project and your TPO gets a department-wise skill report.</p>
           <div className="portal-actions">
-            <Link className="portal-button" to="/sprint">Reserve · ₹499 {arrow}</Link>
-            <Link className="portal-button secondary" to="#modules">Explore Modules</Link>
-          </div></>}
+            <a className="portal-button" href={CAMPUS_PROPOSAL} download>Request Campus Proposal <span aria-hidden="true">↓</span></a>
+            <a className="portal-button secondary" href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp Founder (+91&nbsp;{CONTACT.phone})</a>
+          </div>
+        </>:<>
+          <p className="portal-label cohort">{PROPOSED_WORKSHOP_DATES} · Sat–Sun Live</p>
+          <h1>Build real production projects with <em>senior engineers.</em></h1>
+          <p>For college graduates and working professionals. Write SQL, build with AI and get your code reviewed live in SkyLab.</p>
+          <div className="portal-actions">
+            <Link className="portal-button" to="/sprint">Reserve Weekend Seat · ₹499 {arrow}</Link>
+            <button type="button" className="portal-button secondary" onClick={()=>setDialog("check")}>Take 2-Min Skill Check</button>
+          </div>
+        </>}
+      </div>
+      <div className="portal-frame">
+        <img width={1600} height={900} fetchPriority="high" src={campus?"/images/campus-innovation-hall.jpg":"/images/hero-studio.jpg"}
+          alt={campus?"Sunlit Indian university innovation hall with shared worktables":"Open notebook on a desk in a sunlit studio"}/>
+        {campus?<dl className="portal-dock campus-dock">
+          <div><dt>Cost to college</dt><dd>₹0</dd></div>
+          <div><dt>Optional registration</dt><dd>₹499 <small>/ student</small></dd></div>
+        </dl>:<div className="portal-dock">
+          <button type="button" onClick={()=>setDialog("tour")}>
+            <span className="portal-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1v14l11-7Z"/></svg></span>
+            <span><strong>Watch the 45-second SkyLab walkthrough</strong><small>Live SQL lab · PR review · Portfolio</small></span>
+          </button>
+        </div>}
       </div>
     </div>
-    <div className="portal-frame">
-      <img width={1600} height={900} fetchPriority="high" src={campus?"/images/campus-innovation-hall.jpg":"/images/hero-studio.jpg"}
-        alt={campus?"Sunlit Indian university innovation hall with shared worktables":"Open notebook on a desk in a sunlit studio"}/>
-      <div className={"portal-dock"+(campus?" campus-dock":"")}>
-        {!campus&&<button type="button" onClick={()=>setTour(true)}>
-          <span className="portal-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1v14l11-7Z"/></svg></span>
-          <span><strong>Watch the 45-second SkyLab walkthrough</strong><small>Live SQL lab · Senior PR review · Portfolio</small></span>
-        </button>}
-        <dl>{metrics.map(([value,label])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-      </div>
+    <div className="portal-proof">
+      <p><strong>1,000+</strong> live student tech demos delivered across SSU &amp; JKU, Jan–Apr 2026</p>
+      {campus?<span className="portal-label">Odisha campuses</span>:<Link to="#modules">Explore Modules ↓</Link>}
     </div>
-    {tour&&<Walkthrough close={()=>setTour(false)}/>}
+    {dialog==="tour"&&<Walkthrough close={()=>setDialog(null)}/>}
+    {dialog==="check"&&<QuickCheck close={()=>setDialog(null)}/>}
   </div></section>
 }
 
@@ -189,30 +210,32 @@ function Journey(){
   return <>
     <section id="how-it-works"><div className="portal-width">
       <p className="portal-label">01 / How it works</p>
-      <h2>From skill check to <em>verified portfolio.</em></h2>
+      <h2>From a workshop to <em>your portfolio.</em></h2>
       <ol className="portal-steps">{[
-        ["Diagnose","Take the free skill check to see which concepts need practice."],
-        ["Build in SkyLab","Work through a brief, run queries and test your project against sample data."],
-        ["Senior PR Review","Submit a pull request. Use the reviewer’s comments to improve your work."],
-        ["Ship Verified Portfolio","Publish the project with the brief, test results and a record of the review."],
+        ["Join the 2-Day Live Workshop","Start with a retail dataset. Work out which orders count towards sales and why."],
+        ["Build & Ship Inside SkyLab","Run the query, check the totals and publish a mini-app that explains the result."],
+        ["Senior Engineer PR & SQL Reviews","Open a pull request. Fix the issues your reviewer flags and show the test that caught each one."],
+        ["GitHub Portfolio + Mock Interviews","Document your decisions on GitHub. Practise explaining them in the full track’s three mock interviews."],
       ].map(([title,body],i)=><li key={title}><span className="portal-label">0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
     </div></section>
     <section id="what-you-get" className="stone"><div className="portal-width">
       <p className="portal-label">02 / What you get</p>
       <h2>What you’ll <em>take away.</em></h2>
       <div className="portal-pair">{[
-        ["For Graduates","A skill breakdown to plan your first role","A reviewed capstone with a GitHub project link","A project walkthrough to practise for interviews"],
-        ["For Working Professionals","A skill gap analysis for your next role","A working report, app or product brief for a business problem","A portfolio case study explaining your technical decisions"],
-      ].map(([title,...items])=><article key={title}><h3>{title}</h3>
+        ["College Graduates & Freshers","First-Job Track","GitHub commits that show how your solution changed","Deployed projects you can open in an interview","Résumé-ready case studies with the problem, method and result","Mock technical interviews on the full career track"],
+        ["Working Professionals","Sat–Sun Only","Weekend live sessions keep weekdays free for work","Production SQL, GenAI and full-stack workflows","Senior code reviews with specific changes to make","Role-switch preparation using your project and work experience"],
+      ].map(([title,label,...items])=><article key={title}><p className="portal-label">{label}</p><h3>{title}</h3>
         <ul>{items.map(text=><li key={text}>{text}</li>)}</ul>
       </article>)}</div>
     </div></section>
   </>
 }
 
+const moduleTools=(item:StudioModule)=>item.path?.tools??["SkyLab","SQL","Generative AI","GitHub"]
+
 function ModuleSearch({close,select}:{close:()=>void;select:(item:StudioModule)=>void}){
   const [query,setQuery]=useState("")
-  const matches=MODULES.filter(m=>[m.id,m.title,...m.roles,...m.lessons,m.capstone,...(m.path?.tools??[])].join(" ").toLowerCase().includes(query.trim().toLowerCase()))
+  const matches=MODULES.filter(m=>[m.id,m.title,...m.roles,...m.lessons,m.capstone,...moduleTools(m)].join(" ").toLowerCase().includes(query.trim().toLowerCase()))
   return <Dialog title="Search modules" close={close}>
     <input autoFocus type="search" placeholder="Search by module, tool or role" aria-label="Search by module, tool or role" value={query} onChange={e=>setQuery(e.target.value)}/>
     {matches.length?matches.map(item=><Link key={item.id} to="#modules" onClick={()=>{select(item);close()}}>
@@ -249,13 +272,15 @@ function Studio({search,close}:{search:boolean;close:()=>void}){
         <div role="group" aria-label="Choose a module">
           {visible.map(m=><button type="button" key={m.id} aria-pressed={item.id===m.id} onClick={()=>setItem(m)}>
             <span className="portal-label">{m.id}</span>
-            <span>{m.title}<small>{m.path?m.path.short:"2 days · SQL & Gen AI"}</small></span>
+            <span>{m.title}<small>{m.path?m.path.short:"₹499 · "+PROPOSED_WORKSHOP_DATES}</small></span>
             <span aria-hidden="true">↗︎</span>
           </button>)}
         </div>
         <article aria-live="polite" data-pathway={item.path?.key??"workshop"}>
           <img key={item.image} loading="lazy" src={"/images/"+item.image+".jpg"} alt="" width="1600" height="900"/>
           <h3>{item.title}</h3>
+          {!item.path&&<p>₹499 · {PROPOSED_WORKSHOP_DATES} · Sat–Sun · ₹500 sprint credit</p>}
+          <p><strong>Tools</strong> · {moduleTools(item).join(" / ")}</p>
           <p><strong>Target job roles</strong> · {item.roles.join(" / ")}</p>
           <ol>{item.lessons.map((text,i)=><li key={text}><span className="portal-label">{item.path?"Week":"Day"} {i+1}</span>{text}</li>)}</ol>
           <p><strong>Capstone</strong> · {item.capstone}</p>
@@ -282,15 +307,17 @@ function Studio({search,close}:{search:boolean;close:()=>void}){
 function Tuition(){
   return <section id="tuition"><div className="portal-width">
     <p className="portal-label">05 / Tuition</p><h2>Choose your <em>starting point.</em></h2>
+    <p className="portal-refund"><strong>24-hour full refund guarantee</strong> on all paid seats. Email <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a> within 24 hours of Session 1.</p>
     <div className="portal-prices">{[
-      ["₹499","2-Day Live AI & Data Weekend Workshop",PROPOSED_WORKSHOP_DATES+" · Sat–Sun","₹500 sprint credit","Full refund within 24 hours of Session 1","/sprint","Reserve · ₹499"],
+      ["₹499","2-Day Live Weekend Workshop",PROPOSED_WORKSHOP_DATES+" · Sat–Sun","Live AI & data mini-project","₹500 sprint credit towards the 6-week sprint","/sprint","Reserve · ₹499"],
       [money(CAREER_TIERS[0].price),"6-Week Live Builder Sprint","Starts "+PROPOSED_DEPLOYMENT_START,"Maximum 20 seats","Guided build and senior project review","/sprint?track=deployment","Explore the sprint"],
       [money(CAREER_TIERS[1].price),"12-Week Full Career Track","Check published batches","3 mock interviews","Capstone and portfolio review","/programmes","View programmes"],
     ].map(([price,title,date,first,second,href,label])=><article key={price}>
       <h3>{title}</h3><strong>{price}</strong><p>{date}</p><ul><li>{first}</li><li>{second}</li></ul>
       <Link className={"portal-button"+(href==="/sprint"?"":" secondary")} to={href}>{label} {arrow}</Link>
+      <a className="portal-enquiry" href={whatsappUrl("Hello Skylent, please confirm enrolment and dates for the "+title+" ("+price+").")} target="_blank" rel="noopener noreferrer">Enquire on WhatsApp ↗</a>
     </article>)}</div>
-    <p className="portal-note">Dates are planned. Payments open only after batch and fee confirmation. A request for a place is free.</p>
+    <p className="portal-note">Payments open only after batch and fee confirmation. If a batch is pending, enquire on WhatsApp for free.</p>
   </div></section>
 }
 
@@ -364,7 +391,7 @@ function LeadForm({ mode }: { mode:LeadMode }) {
       <button className="fl-button" type="submit" disabled={state.status==="sending"||!accepted}>{state.status==="sending"?"Sending…":institutional?"Send partnership enquiry":"Send my request"} {arrow}</button>
       <p className="fl-note">No payment is collected through this form. You can also contact us directly.</p>
     </form>}
-    <WhatsApp message={"Hello Skylent, I would like to discuss "+(mode==="college"?"a college pilot":mode==="business"?"a business challenge":foundingOfferForKey(mode).title)+"."}/>
+    <WhatsApp message={"Hello Skylent, I would like to discuss "+(mode==="college"?"a college pilot":mode==="business"?"a business challenge":workshopTitle(foundingOfferForKey(mode)))+"."}/>
   </div>
 }
 type ConfirmedBatch={title:string;startTime:string;endTime:string;hostName:string;description:string;isOnline:boolean;location:string|null}
@@ -420,7 +447,7 @@ function SprintCheckout({offer}:{offer:FoundingOffer}){
     <Link className="fl-text-link" to={"/checkout?kind=workshop&slug="+offer.slug}>Open full checkout {arrow}</Link>
   </aside>
 }
-const workshopTitle=(offer:FoundingOffer)=>offer.key==="applied"?"2-Day Live Weekend Workshop":"6-Week Guided Project Programme"
+const workshopTitle=(offer:FoundingOffer)=>offer.key==="applied"?"2-Day Live Weekend Workshop":"6-Week Live Builder Sprint"
 function Sprint(){
   const [params]=useSearchParams()
   const offer=foundingOfferForKey(params.get("track"))
@@ -443,8 +470,8 @@ function Colleges(){
       <h2>12 hours of <em>hands-on work.</em></h2>
       <div className="portal-pair">
         {[
-          ["SQL & business dashboards","Clean retail data in SkyLab and write SQL queries for sales and returns.","Build a KPI dashboard and complete a practical skill check."],
-          ["Applied AI & project demos","Build a data assistant and check its answers against the SQL results.","Publish the project on GitHub and present the decisions behind it."],
+          ["Foundations & live data and AI build","Clean retail data in SkyLab and write SQL queries for sales and returns.","Build an AI summary and check its answers against the SQL results."],
+          ["Deployed project & assessment","Test the data assistant, deploy the project and publish the code on GitHub.","Present the project and complete a practical assessment for the department report."],
         ].map(([title,am,pm],i)=><article key={title}>
           <p className="portal-label">Day {i+1} · 6 hours on campus</p><h3>{title}</h3>
           <p><strong>Morning · 3 hrs</strong>{am}</p><p><strong>Afternoon · 3 hrs</strong>{pm}</p>
@@ -452,15 +479,15 @@ function Colleges(){
       </div>
       <h3>72-hour campus rollout</h3>
       <ol className="portal-steps">{[
-        ["01 / 0–24 hrs","Agree the brief","Nominate a coordinator and confirm the department, preferred dates and available lab."],
-        ["02 / 24–48 hrs","Open registration","Share the ₹499 student pass and collect participation consent."],
-        ["03 / 48–72 hrs","Prepare the lab","Check Wi-Fi, student access and the project brief with the faculty coordinator."],
+        ["01 / 0–24 hrs","Confirm dates","Agree on dates, the participating departments and a faculty coordinator."],
+        ["02 / 24–48 hrs","Open registration","Share the optional ₹499 registration link and collect student consent."],
+        ["03 / 48–72 hrs","Start on campus","Test the projector, Wi-Fi and lab access with faculty, then begin the first live session."],
       ].map(([time,title,body])=><li key={time}><span className="portal-label">{time}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
     </div></section>
     <Report/>
     <section id="campus-faq" className="stone"><div className="portal-width portal-split">
       <div>
-        <p className="portal-label">03 / Direct campus desk</p>
+        <p className="portal-label">03 / Campus proposal desk</p>
         <h2>Plan your <em>campus visit.</em></h2>
         <p>Share your department, batch size and preferred dates with Tarini Prasad Tripathy, Founder &amp; MD.</p>
         <address>
@@ -472,8 +499,9 @@ function Colleges(){
         <div className="fl-faq">
           <h3>FAQs for TPOs &amp; principals</h3>
           {[
-            ["What does the college pay?","The college pays ₹0. Each participating student pays ₹499."],
-            ["What should our department arrange?","Nominate a coordinator and confirm dates, a hall or lab, Wi-Fi and access to computers."],
+            ["What does the college pay?","The college pays ₹0. Students can opt in for ₹499 each."],
+            ["What should our department arrange?","Arrange a hall or lab with a projector, Wi-Fi and computers for students. Nominate a faculty coordinator."],
+            ["How soon can we start?","Allow 72 hours from date confirmation to the first on-campus session for registration and setup."],
             ["What does the placement cell receive?","The report summarises participation, project evidence, skill gaps and suggested practice for the department."],
             ["Can the report support NAAC documentation?","Your team can include the attendance record, session plan and assessment evidence in its internal review. The report does not certify NAAC compliance."],
           ].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}

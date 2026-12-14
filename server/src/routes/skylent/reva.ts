@@ -1,3 +1,4 @@
+import { CONTACT, FOUNDER_WHATSAPP } from "../../lib/portal-info.js"
 import { Router } from "express"
 import rateLimit, { ipKeyGenerator } from "express-rate-limit"
 import { z } from "zod"
@@ -59,10 +60,10 @@ const ALLOWED_EXACT = new Set([
   "/labs/northwind",
 ])
 
-const SITE = `SKYLENT connects skill programmes and Career OS.
+const SITE = `SKYLENT offers career programmes and campus bootcamps.
 Real pages only: / , /programmes, /programs, /courses, /education, /career-os, /about, /contact, /login, /signup, /reset-password, /dashboard/student, /path, /verify.
 Programme pages are /programmes/<slug> (the /programs/<slug> alias is the same page). Course pages are /courses/<slug>.
-Human support: phone 9114441122, email support@skylent.live.
+Human support: +91 ${CONTACT.phone}, WhatsApp ${FOUNDER_WHATSAPP}, email ${CONTACT.support}.
 Use only fees listed in the current catalogue below. For other fees, suggest checking the programme page.
 Never invent partners, fees, placements, salaries, readiness scores, or numbers.
 Do not invent links. To open a real page, append [[go:/path]] using only a path from this list.`

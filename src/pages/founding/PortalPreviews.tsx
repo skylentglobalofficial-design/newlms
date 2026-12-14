@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
+import { CONTACT, FOUNDER_WHATSAPP } from "../../../server/src/lib/portal-info"
 
 export function Dialog({title,close,children}:{title:string;close:()=>void;children:ReactNode}) {
   const ref=useRef<HTMLDialogElement>(null)
@@ -11,7 +12,13 @@ export function Dialog({title,close,children}:{title:string;close:()=>void;child
   },[])
   return <dialog ref={ref} aria-labelledby={id} className="portal-dialog" onCancel={close}
     onClick={e=>{if(e.target===e.currentTarget)close()}}>
-    <div><div className="portal-line"><h2 id={id}>{title}</h2><button type="button" aria-label="Close" onClick={close}>×</button></div>{children}</div>
+    <div><div className="portal-line"><h2 id={id}>{title}</h2><button type="button" aria-label="Close" onClick={close}>×</button></div>{children}
+      <address className="portal-contacts">
+        <strong>{CONTACT.company}</strong><br/>{CONTACT.address}<br/>
+        <a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a> · <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a><br/>
+        <a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone}</a>
+      </address>
+    </div>
   </dialog>
 }
 
@@ -138,7 +145,7 @@ export function SkyLab(){
   return <section className="obsidian" id="skylab"><div className="portal-width">
     <p className="portal-label">04 / Hands-on preview</p>
     <div className="portal-line"><h2>Inside SkyLab</h2><Link to="/labs">Explore SkyLab Workspace ↗︎</Link></div>
-    <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior PR Review"]} current={active} onSelect={setActive}>
+    <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior Engineer PR Review"]} current={active} onSelect={setActive}>
       {active===0?<SqlPreview/>:<div className="portal-console">
         <div><p className="portal-label">sales.sql · Sample pull request</p>
           <pre>{review.map(line=><code key={line} data-change={line[0]}>{line}{"\n"}</code>)}</pre>
@@ -162,7 +169,7 @@ export function Report(){
   const department=departments[active]
   return <section className="obsidian" id="report"><div className="portal-width">
     <p className="portal-label">02 / Placement cell preview</p>
-    <h2>TPO &amp; NAAC Batch Readiness Report</h2>
+    <h2>TPO &amp; NAAC Batch Skill Report</h2>
     <p>Sample report · All scores are illustrative. No student records are shown.</p>
     <Tabs label="Department" items={departments.map(d=>d.name)} current={active} onSelect={setActive}>
       <div className="portal-console">

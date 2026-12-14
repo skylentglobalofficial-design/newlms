@@ -6,7 +6,8 @@ import { Link } from "react-router-dom"
 import { PageShell } from "@/components/shared"
 import "./LegalPage.css"
 
-const UPDATED = "14 December 2026"
+const TERMS_UPDATED = "15 December 2026"
+const PRIVACY_UPDATED = "14 December 2026"
 const SUPPORT_EMAIL = "support@skylent.live"
 
 type Section = { id: string; title: string; body: React.ReactNode[] }
@@ -36,7 +37,8 @@ const TERMS: Section[] = [
     body: [
       "Visitors can try the public Retail Sales SQL lab without payment. Skylent lists Skill Courses at ₹1,499 and Pro Programmes at ₹11,999. Availability, included learning and the final price are shown for each offer before payment. Scheduled workshops display their price on the event page. Workshop Coins are platform credit.",
       "Payments are processed securely in Indian Rupees (INR) via PayU India (supporting UPI, Debit/Credit Cards, NetBanking, and EMI). Official discount codes require Admin authorization before they can be redeemed on the Order Details (/checkout) page.",
-      "Founding sprints: 100% no-questions-asked refund if requested within 24 hours of Session 1. Email support@skylent.live with your payment reference. If Skylent cancels the batch without an agreed alternative, the paid fee is refundable. This applies to the ₹499 applied sprint and ₹4,999 deployment sprint.",
+      "The 24-hour full refund guarantee covers every paid seat in the ₹499 2-Day Live Weekend Workshop, the ₹4,999 6-Week Live Builder Sprint, the ₹11,999 12-Week Full Career Track and the ₹499 on-campus AI & Data Bootcamp. Email support@skylent.live with your payment reference within 24 hours of Session 1 for a 100% refund, no questions asked.",
+      "If Skylent cancels the batch without an agreed alternative, the paid fee is refundable. The 24-hour guarantee does not limit your rights under any other applicable refund policy.",
       "Refund policy for other courses: If you request a refund within 7 calendar days of purchase and have completed less than 20% of the course lessons without claiming a certificate, you may email support@skylent.live with your PayU transaction ID for a full refund to your original payment method within 5–7 business days.",
       "Degree pathway disclosures: UG and PG degree listings on /education are proposed university articulation pathways. Skylent does not independently award degrees or NEP/ABC credits; degree admission, curriculum approval, and degree conferral rest solely with a UGC/AICTE-authorised Partner Higher Education Institution (HEI) once confirmed.",
     ],
@@ -151,7 +153,7 @@ export default function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
           <header className="lg-head">
             <p className="sky-label">Legal</p>
             <h1 className="lg-title">{title}</h1>
-            <p className="lg-updated">Last updated {UPDATED}</p>
+            <p className="lg-updated">Last updated {isTerms ? TERMS_UPDATED : PRIVACY_UPDATED}</p>
             <nav className="lg-switch" aria-label="Legal documents">
               <Link to="/terms" aria-current={isTerms ? "page" : undefined}>Terms &amp; Conditions</Link>
               <Link to="/privacy" aria-current={!isTerms ? "page" : undefined}>Privacy Policy</Link>
