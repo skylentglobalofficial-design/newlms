@@ -126,3 +126,95 @@
   .fl-founder-card{grid-template-columns:60px minmax(0,1fr);gap:11px;padding:13px}
   .fl-founder-card h3{font-size:16px}
 }
+
+/* Final premium marketing surface: scoped, no changes to LMS, workspace or legacy pages. */
+.fl{--fl-polish-shadow:0 2px 10px rgba(23,52,59,0.06)}
+.fl main>#why-skylent{background:#fff;border-bottom:1px solid #E2E8E9}
+.fl main>#partners.fl-institutional{background:#17343B;border-bottom:1px solid #17343B}
+.fl main>#trust{background:#F7F9F9}
+.fl-hero{padding:36px 0}
+.fl-dossier-profile{padding-block:8px}
+.fl-dossier-panel{padding-block:12px}
+.fl-dossier-panel dl>div{padding-block:7px}
+.fl-dossier-foot{padding-block:9px}
+.fl-offerings{padding:68px 0 76px}
+.fl-offer-tabs{display:flex;gap:24px;border-bottom:1px solid var(--fl-line);margin-bottom:23px;scroll-margin-top:115px}
+.fl-offer-tabs button{min-height:46px;padding:9px 2px 13px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--fl-muted);font-size:15px;font-weight:650}
+.fl-offer-tabs button[aria-selected=true]{border-bottom-color:var(--fl-teal);color:var(--fl-ink)}
+.fl-offer-grid{gap:18px}
+.fl-offer-art{min-height:116px;padding:13px 23px;background:#eff5f4}
+.fl-offer-art svg{width:116px;height:84px;flex-basis:116px}
+.fl-offer-art span{font-size:12px;line-height:1.5;color:#516269}
+.fl-offer-flagship .fl-offer-art{background:#e7f2ef}
+.fl-offer-body{padding:22px;gap:10px}
+.fl-offer-body h3{min-height:2.5em}
+.fl-offer-body .fl-button{align-self:stretch}
+.fl-offer-body>p:not(.fl-price):not(.fl-kicker){min-height:3em}
+.fl-offer-note{margin-top:18px!important}
+.fl-career-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fl-career-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#fff;border:1px solid var(--fl-line);border-radius:10px;box-shadow:var(--fl-polish-shadow)}
+.fl-career-cover{height:138px;min-height:138px;position:relative;overflow:hidden;background:#eef4f3}
+.fl-career-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.fl-career-type{position:absolute;left:10px;bottom:10px;background:#fff;color:var(--fl-ink);border-radius:4px;padding:5px 8px;font-size:11px;font-weight:650}
+.fl-career-copy{display:flex;flex-direction:column;gap:9px;flex:1;padding:17px}
+.fl-career-copy h3{font-size:19px;line-height:1.3}
+.fl-career-copy>p:not(.fl-kicker):not(.fl-career-fee){font-size:13px;line-height:1.5}
+.fl-career-facts{display:grid;gap:5px;border-top:1px solid var(--fl-line);padding-top:10px;margin:auto 0 0}
+.fl-career-facts>div{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.fl-career-facts dt{color:var(--fl-muted)}.fl-career-facts dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.fl-career-fee{font-weight:700;color:var(--fl-ink)!important;font-size:16px}
+.fl-career-copy .fl-button{width:100%;margin-top:3px}
+.fl-catalogue-state{background:white;border:1px solid var(--fl-line);padding:20px;border-radius:8px}
+.fl-catalogue-bottom{margin-top:18px;display:flex;justify-content:flex-end}
+.fl-comparison{display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);gap:18px;align-items:stretch}
+.fl-typical,.fl-applied-path{border:1px solid var(--fl-line);border-radius:10px;background:#F7F9F9;padding:26px;min-width:0}
+.fl-comparison h3{font-size:23px;margin:9px 0 20px}
+.fl-typical ol{display:grid;gap:0;padding-left:20px;margin:0 0 22px;color:var(--fl-muted)}
+.fl-typical li{padding:14px 2px;border-bottom:1px solid var(--fl-line);font-size:15px}
+.fl-typical>p:not(.fl-kicker){font-size:13px}
+.fl-applied-path{background:#fff;box-shadow:var(--fl-polish-shadow);border-top:3px solid var(--fl-teal)}
+.fl-applied-path ol{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0}
+.fl-applied-path li{display:flex;align-items:flex-start;gap:11px;padding:13px 10px;border:1px solid var(--fl-line);background:#F7F9F9;border-radius:7px}
+.fl-applied-path li>span{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:5px;background:#e2efeb;color:var(--fl-deep);font-size:12px;font-weight:700}
+.fl-applied-path h4{font-size:14px;line-height:1.35;margin:0 0 4px}
+.fl-applied-path li p{font-size:12px;line-height:1.5}
+.fl-applied-path>.fl-note{margin-top:16px}
+.fl-why-bottom{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:22px;border-bottom:1px solid var(--fl-line);padding:16px 0}
+.fl-why-bottom h3{font-size:19px;margin-bottom:5px}
+.fl-why-bottom p{font-size:14px}
+.fl-why-bottom .fl-button{flex:none}
+.fl-institutional .fl-section-head h2,.fl-institutional .fl-partners h3{color:#fff}
+.fl-institutional .fl-kicker{color:#b1d4d1!important}
+.fl-institutional .fl-section-head p:not(.fl-kicker),.fl-institutional .fl-partners p:not(.fl-kicker){color:#dbe9e8}
+.fl-institutional .fl-partners{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border:0;overflow:visible;box-shadow:none}
+.fl-institutional .fl-partners article,.fl-institutional .fl-partners article+article{padding:29px;background:#20434B;border:1px solid #46636a;border-radius:10px}
+.fl-institutional .fl-button{background:#fff;border-color:#fff;color:#17343B!important}
+.fl-institutional .fl-button:hover{background:#e7f2ef;border-color:#e7f2ef}
+.fl-institutional .fl-secondary{background:transparent;color:#fff!important;border-color:#8bb3b1}
+.fl-institutional .fl-secondary:hover{background:#284f56;border-color:#fff}
+.fl-institutional .fl-text-link{color:#d4eeeb!important}
+.fl-institutional :focus-visible{outline-color:#fff!important}
+.fl-direct-pay{border-top:3px solid var(--fl-teal);scroll-margin-top:110px}
+.fl-direct-pay .fl-price{font-size:30px!important}
+.fl-direct-pay form{margin-top:18px}
+.fl-direct-pay .fl-button{width:100%}
+.fl-batch-open{color:var(--fl-deep)!important;font-weight:650}
+@media(max-width:1050px){.fl-career-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-hero{padding:35px 0}.fl-offer-body{padding:17px}}
+@media(max-width:760px){
+  .fl-hero{padding:25px 0 27px}
+  .fl-offerings{padding:40px 0 46px}
+  .fl-offer-tabs{gap:16px;margin-bottom:17px}
+  .fl-offer-tabs button{font-size:13px}
+  .fl-offer-grid{gap:12px}
+  .fl-offer-art{min-height:96px;padding:9px 6px}
+  .fl-offer-art svg{width:65px;height:62px;flex-basis:auto}
+  .fl-offer-art span{font-size:10px}
+  .fl-offer-body{padding:14px;gap:7px}
+  .fl-offer-body h3,.fl-offer-body>p:not(.fl-price):not(.fl-kicker){min-height:0}
+  .fl-career-grid,.fl-comparison,.fl-institutional .fl-partners{grid-template-columns:1fr}
+  .fl-career-cover{height:150px;min-height:150px}
+  .fl-typical,.fl-applied-path{padding:18px}
+  .fl-applied-path ol{grid-template-columns:1fr}
+  .fl-why-bottom{flex-direction:column;align-items:flex-start;gap:14px}
+  .fl-institutional .fl-partners article,.fl-institutional .fl-partners article+article{padding:20px}
+}

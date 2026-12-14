@@ -271,6 +271,9 @@ async function scenario(viewport, name, fixture, callback, gate) {
       return quote && quote.slug === url.searchParams.get("targetSlug") ? respond({data:{title:quote.title,price:quote.price,tier:"certificate"}}) : respond({error:"Not open"},404)
     }
     if (url.pathname.startsWith("/api/v1/events/founding-") && fixture.foundingLeadResponse) return fixture.foundingEvent ? respond({data:fixture.foundingEvent}) : respond({error:"Not found"},404)
+    if (url.pathname === "/api/v1/auth/csrf" && fixture.guestOrders) return respond({csrfToken:"fixture-csrf-token-for-browser-tests-only"})
+    if (url.pathname === "/api/v1/payments/payu/guest-initiate" && request.method()==="POST" && fixture.guestOrders) {fixture.guestOrders.push(request.postDataJSON());return respond({error:"Synthetic payment unavailable"},503)}
+    if (url.pathname === "/api/v1/payments/offer" && fixture.careerQuotes && url.searchParams.get("targetKind")==="course" && fixture.careerQuotes[url.searchParams.get("targetSlug")]) return respond({data:fixture.careerQuotes[url.searchParams.get("targetSlug")]})
     if (url.pathname === "/api/v1/payments/catalog-config") return respond({ data: { publicCoupons: [] } })
     if (url.pathname === "/api/v1/payments/offer" && fixture.offerResponse && url.searchParams.get("targetKind") === "course" && url.searchParams.get("targetSlug") === fixture.offerResponse.slug) return respond(fixture.offerResponse.body, fixture.offerResponse.status)
     if (["/api/v1/auth/google/status", "/api/v1/reva/status"].includes(url.pathname)) return respond({ data: { available: false } })
@@ -298,7 +301,7 @@ async function scenario(viewport, name, fixture, callback, gate) {
     await step("No uncaught page errors or unexpected API traffic", () => {
       assert.deepEqual(item.pageErrors, [])
       assert.deepEqual(item.unexpectedApiRequests, [])
-      assert(item.apiRequests.every(request => request.method === "GET" || (fixture.foundingLeadResponse && request.method === "POST" && request.path === "/api/v1/enquiries")))
+      assert(item.apiRequests.every(request => request.method === "GET" || (fixture.foundingLeadResponse && request.method === "POST" && request.path === "/api/v1/enquiries") || (fixture.guestOrders && request.method === "POST" && request.path === "/api/v1/payments/payu/guest-initiate")))
     })
   } catch (error) { item.checks.push({ name: "Scenario completed", passed: false, error: message(error) }) }
   finally {
@@ -1097,18 +1100,19 @@ async function runTealVisibility(){
 async function runFoundingLaunch(viewport) {
   const fixture=createHomepageFixture()
   fixture.foundingLeadResponse={status:200,body:{data:{id:"fixture-college-001"}}}
+  fixture.guestOrders=[]
   await scenario(viewport,"founding-launch",fixture,async({page,item,step,screenshot})=>{
     const go=async(path)=>{await page.goto(origin+path,{waitUntil:"domcontentloaded"});await page.locator(".fl h1").waitFor();await settle(page)}
     const noOverflow=async()=>{const g=await geometry(page);assert(g.scrollWidth<=g.clientWidth+1,"Founding page horizontal overflow: "+g.scrollWidth+" / "+g.clientWidth)}
     await step("Canonical launch home prioritises approved offers and preserves education",async()=>{
       await go("/")
       assert.equal((await page.locator(".fl-hero h1").innerText()).replace(/\s+/g," ").trim(),"Build skills. Put them to work.")
-      assert.deepEqual(await page.locator(".fl main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","offerings","how-it-works","experience","partners","trust"])
+      assert.deepEqual(await page.locator(".fl main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","offerings","why-skylent","partners","trust"])
       assert.equal(await page.locator(".fl-offer").count(),3)
-      assert.deepEqual(await page.locator(".fl main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),["rgb(255, 255, 255)","rgb(247, 249, 249)","rgb(255, 255, 255)","rgb(247, 249, 249)","rgb(255, 255, 255)","rgb(247, 249, 249)"])
+      assert.deepEqual(await page.locator(".fl main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),["rgb(255, 255, 255)","rgb(247, 249, 249)","rgb(255, 255, 255)","rgb(23, 52, 59)","rgb(247, 249, 249)"])
       const flagship=page.locator(".fl-offer-flagship")
       assert.equal(await flagship.count(),1)
-      assert.equal(await flagship.locator(".fl-cohort-badge").innerText(),"Max 20 seats · Founding Cohort")
+      assert.equal(await flagship.locator(".fl-cohort-badge").innerText(),"Max 20 seats · Flagship")
       assert.equal(await flagship.evaluate(e=>getComputedStyle(e).borderTopColor),"rgb(0, 123, 120)")
       assert.equal(await flagship.evaluate(e=>getComputedStyle(e).borderTopWidth),"3px")
       assert.notEqual(await flagship.evaluate(e=>getComputedStyle(e).boxShadow),"none")
@@ -1123,9 +1127,11 @@ async function runFoundingLaunch(viewport) {
       assert.match(await page.locator("#offerings").innerText(),/₹499/)
       assert.match(await page.locator("#offerings").innerText(),/₹4,999/)
       assert.equal(await page.locator("#degrees,#journey,#recruiters").count(),0)
-      assert.equal(await page.locator(".fl-hero-actions a").first().getAttribute("href"),"/diagnostic")
+      assert.equal(await page.locator(".fl-hero-actions a").first().getAttribute("href"),"/#offerings")
+      assert.equal(await page.locator(".fl-hero-actions a").nth(1).getAttribute("href"),"/diagnostic")
       assert.equal(await page.locator(".fl-hero-actions a").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(0, 123, 120)")
-      assert.equal(await page.locator("#programmes a.fl-button").getAttribute("href"),"/programmes")
+      assert.equal(await page.getByRole("tab",{name:"Founding Sprints"}).getAttribute("aria-selected"),"true")
+      assert.equal(await page.locator(".fl-sql-code,.fl-sql-result").count(),0,"SQL editor remains in SkyLab, not the marketing home")
       await noOverflow()
       await screenshot("homepage")
       const hero=await page.locator(".fl-hero").evaluate(el=>({height:el.getBoundingClientRect().height,fees:el.querySelector(".fl-hero-fees")?.getBoundingClientRect().bottom,headlineHeight:el.querySelector("h1 span")?.getBoundingClientRect().height,lineHeight:parseFloat(getComputedStyle(el.querySelector("h1")).lineHeight)}))
@@ -1139,17 +1145,36 @@ async function runFoundingLaunch(viewport) {
       await page.getByRole("button",{name:"Work",exact:true}).click()
       await page.locator("#offerings").scrollIntoViewIfNeeded()
       await screenshot("offers")
-      await page.locator("#skylab").getByRole("button",{name:"Run query",exact:true}).click()
-      await page.locator("#skylab .fl-sql-result table tbody tr").first().waitFor({timeout:20000})
-      assert.match(await page.locator("#skylab .fl-sql-result").innerText(),/rows returned/)
-      await page.locator("#skylab").getByRole("button",{name:"Exclude returns",exact:true}).click()
-      assert.equal(await page.locator("#skylab .fl-sql-result").count(),0,"Changing the query clears stale output")
-      assert.match(await page.locator("#skylab .fl-sql-code").innerText(),/returned = .no./)
-      await page.getByRole("button",{name:"Show a hint"}).click()
-      assert.equal(await page.getByRole("button",{name:"Hide hint"}).getAttribute("aria-expanded"),"true")
-      await screenshot("experience")
+      assert.equal(await page.getByRole("link",{name:/Explore SkyLab Workspace/}).getAttribute("href"),"/labs")
+      for(const title of ["Structured Learning","Real Business Brief","Senior Mentor Review","Verified Work Dossier"])assert.equal(await page.locator("#why-skylent h4").filter({hasText:title}).count(),1)
+      await page.locator("#why-skylent").scrollIntoViewIfNeeded()
+      await screenshot("why-skylent")
+      await page.locator("#partners").scrollIntoViewIfNeeded()
+      await screenshot("institutional")
       await page.locator("#trust").scrollIntoViewIfNeeded()
       await screenshot("trust")
+    })
+    if(viewport.width===1366||viewport.width===390) await step("Career tabs use only published rows and verified current fees",async()=>{
+      const original=fixture.courses.data
+      const names=["Data Analytics","Data Analytics with Gen AI","Full Stack Web Development","Product Management"]
+      try{
+        fixture.courses.data=names.map((title,index)=>({...original[0],slug:"fixture-career-"+index,title,enrollable:true,duration:"8 weeks",mode:"Live online"}))
+        fixture.careerQuotes=Object.fromEntries(fixture.courses.data.map((course,index)=>[course.slug,{title:course.title,price:1499+index*1000,tier:"certificate"}]))
+        await go("/")
+        await page.getByRole("tab",{name:"Career Programmes"}).click()
+        await page.locator(".fl-career-card").last().waitFor()
+        await page.getByText("₹4,499",{exact:true}).waitFor()
+        assert.equal(await page.locator(".fl-career-card").count(),4)
+        for(let index=0;index<names.length;index++){
+          const card=page.locator(".fl-career-card").filter({has:page.getByRole("heading",{name:names[index],exact:true})})
+          assert.match(await card.innerText(),/8 weeks/)
+          assert.match(await card.innerText(),/Live online/)
+          assert.equal(await card.locator(".fl-career-fee").innerText(),"₹"+(1499+index*1000).toLocaleString("en-IN"))
+        }
+        await noOverflow();await screenshot("career-programmes")
+        await page.getByRole("tab",{name:"Founding Sprints"}).click()
+        assert.equal(await page.locator(".fl-offer:visible").count(),3)
+      }finally{fixture.courses.data=original;delete fixture.careerQuotes}
     })
     if(viewport.width===1366) await step("Approved CMS profiles reveal the founder portrait and industry mentor row",async()=>{
       const original=fixture.site.data.content.mentors.cards
@@ -1196,7 +1221,7 @@ async function runFoundingLaunch(viewport) {
     })
     await step("Unconfirmed founding batches cannot take payment",async()=>{
       await go("/sprint?track=applied")
-      await page.getByText("Request a place at the founding fee.",{exact:true}).waitFor()
+      await page.getByText("This batch is not currently open for payment.",{exact:true}).waitFor()
       assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
       assert.match(await page.locator(".fl-price").innerText(),/₹499/)
       await noOverflow()
@@ -1204,7 +1229,7 @@ async function runFoundingLaunch(viewport) {
       await page.locator(".fl-track-tabs").getByRole("link",{name:/Live Business Deployment/}).click()
       await page.waitForURL(url=>url.searchParams.get("track")==="deployment")
       await page.locator(".fl-offer-detail h2").filter({hasText:"Live Business Deployment"}).waitFor()
-      await page.getByText("Request a place at the founding fee.",{exact:true}).waitFor()
+      await page.getByText("This batch is not currently open for payment.",{exact:true}).waitFor()
       assert.match(await page.locator(".fl-price").innerText(),/₹4,999/)
       assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
       await noOverflow()
@@ -1214,21 +1239,46 @@ async function runFoundingLaunch(viewport) {
       const slug="founding-applied-work-sprint"
       fixture.foundingQuote={slug,title:"Fixture applied sprint",price:99}
       await go("/sprint?track=applied")
-      await page.getByText("Request a place at the founding fee.",{exact:true}).waitFor()
+      await page.getByText("This batch is not currently open for payment.",{exact:true}).waitFor()
       assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
       fixture.foundingQuote.price=499
       fixture.foundingEvent={slug,title:"Fixture applied sprint",status:"PUBLISHED",foundingFee:499,foundingCheckoutOpen:true,hostName:"Fixture mentor",description:"Synthetic batch for test only",startTime:new Date(Date.now()+86400000).toISOString(),endTime:new Date(Date.now()+172800000).toISOString(),isOnline:true,location:null}
       await page.reload({waitUntil:"domcontentloaded"})
-      const pay=page.getByRole("link",{name:/Review PayU checkout/})
+      const checkout=page.locator("#sprint-payment")
+      const pay=checkout.getByRole("button",{name:/Pay ₹499 via PayU/})
       await pay.waitFor()
-      assert.equal(await pay.getAttribute("href"),"/checkout?kind=workshop&slug="+slug)
+      assert(await pay.isDisabled(),"Consent required before direct PayU")
+      await checkout.getByLabel("Full name",{exact:true}).fill("Fixture guest")
+      await checkout.getByLabel("Email",{exact:true}).fill("fixture-guest@example.test")
+      await checkout.getByLabel("Mobile number",{exact:true}).fill("5555550100")
+      assert.match(await checkout.innerText(),/100% no-questions-asked refund/)
+      await checkout.locator("input[type=checkbox]").check()
       await screenshot("confirmed-batch-fixture")
       await pay.click()
+      await checkout.getByText("Synthetic payment unavailable",{exact:true}).waitFor()
+      const order=fixture.guestOrders.at(-1)
+      assert.equal(order.targetSlug,slug);assert.equal(order.amount,499);assert.equal(order.guestEmail,"fixture-guest@example.test");assert.equal(order.consent.accepted,true)
+      await checkout.getByRole("link",{name:/Open full checkout/}).click()
       await page.locator("#checkout-name").waitFor()
-      await page.locator("#checkout-name").fill("Fixture guest")
-      await page.locator("#checkout-email").fill("fixture-guest@example.test")
-      assert.equal(await page.getByRole("button",{name:"Continue to PayU",exact:true}).count(),1,"Founding checkout renders guest fields without sign in")
+      assert.equal(await page.getByRole("button",{name:"Continue to PayU",exact:true}).count(),1)
       await screenshot("guest-checkout-fixture")
+      // Repeat direct UI for the flagship fee without sending any external payment.
+      const deployment="founding-live-business-deployment"
+      fixture.foundingQuote={slug:deployment,title:"Fixture deployment",price:4999}
+      fixture.foundingEvent={...fixture.foundingEvent,slug:deployment,title:"Fixture deployment",foundingFee:4999}
+      await go("/sprint?track=deployment")
+      const second=page.locator("#sprint-payment")
+      const flagshipPay=second.getByRole("button",{name:/Pay ₹4,999 via PayU/})
+      await flagshipPay.waitFor()
+      await second.getByLabel("Full name",{exact:true}).fill("Fixture guest")
+      await second.getByLabel("Email",{exact:true}).fill("fixture-guest@example.test")
+      await second.getByLabel("Mobile number",{exact:true}).fill("5555550100")
+      await second.locator("input[type=checkbox]").check()
+      await flagshipPay.click()
+      await second.getByText("Synthetic payment unavailable",{exact:true}).waitFor()
+      assert.equal(fixture.guestOrders.at(-1).amount,4999)
+      assert.equal(fixture.guestOrders.at(-1).targetSlug,deployment)
+      await noOverflow();await screenshot("deployment-checkout-fixture")
     })
     await step("College proposal and zero-fee enquiry are usable",async()=>{
       await go("/colleges")

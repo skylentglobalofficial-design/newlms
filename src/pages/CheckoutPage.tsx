@@ -2,8 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { CareerHeader, CareerFooter, useLegacyPublicChrome } from "../components/CareerPublicChrome"
 import { useAuth } from "../context/AuthContext"
-import { ensureCsrfToken } from "../lib/auth-api"
-import { consentPayload } from "../lib/policy"
+import { startPayuCheckout } from "../lib/payu-checkout"
 import { foundingOfferForSlug } from "../../server/src/lib/founding-offers"
 import "./founding/FoundingLaunch.css"
 import { TermsConsent } from "../components/legal/TermsConsent"
@@ -190,39 +189,10 @@ export default function CheckoutPage() {
     if(!user&&(!guestName.trim()||guestName.trim().length>120||!/^\S+@\S+\.\S+$/.test(guestEmail.trim())||guestEmail.length>200)){setError("Enter your name and valid email address.");return}
     setSubmitting(true)
     try {
-      const token = await ensureCsrfToken()
-      const res = await fetch(user?"/api/v1/payments/payu/initiate":"/api/v1/payments/payu/guest-initiate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
-        credentials: "include",
-        body: JSON.stringify({
-          targetKind: kind,
-          targetSlug: slug,
-          amount: totalPayable,
-          couponCode: applicableCoupon?.code,
-          consent: consentPayload(),
-          phone,
-          ...(!user?{guestName:guestName.trim(),guestEmail:guestEmail.trim()}:{}),
-        }),
+      await startPayuCheckout({
+        targetKind:kind,targetSlug:slug,amount:totalPayable,couponCode:applicableCoupon?.code,phone,
+        guest:!user,guestName:guestName.trim(),guestEmail:guestEmail.trim(),
       })
-      const payload = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        throw new Error(payload.error || "Unable to initiate checkout right now.")
-      }
-
-      if(!["https://secure.payu.in/_payment","https://test.payu.in/_payment"].includes(payload.actionUrl)||!payload.params)throw Error("Payment gateway could not be verified.")
-      const form = document.createElement("form")
-      form.method = "POST"
-      form.action = payload.actionUrl
-      for (const [k, v] of Object.entries(payload.params)) {
-        const input = document.createElement("input")
-        input.type = "hidden"
-        input.name = k
-        input.value = String(v ?? "")
-        form.appendChild(input)
-      }
-      document.body.appendChild(form)
-      form.submit()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not connect to payment gateway.")
       setSubmitting(false)
@@ -627,7 +597,7 @@ export default function CheckoutPage() {
           </button>
 
           <p style={{ fontSize: 14, color: "var(--sk-public-ink)" }}>
-            See the <Link to="/terms#enrolment">payment and refund terms</Link> for this order.
+            {founding&&<>100% no-questions-asked refund within 24 hours of Session 1. </>}See the <Link to="/terms#enrolment">payment and refund terms</Link> for this order.
           </p>
         </section>
       </main>
