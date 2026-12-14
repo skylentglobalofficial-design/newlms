@@ -1,10 +1,10 @@
 import type { CatalogueCardRow } from "./catalogue-presentation"
 
 export const CAREER_PATHWAYS = [
-  {key:"analytics",title:"Data Analytics",aliases:/^data analytics(?! (?:with )?(?:gen(?:erative)? ?ai|ai|generative artificial intelligence))\b/,short:"Excel · SQL · BI",description:"Turn business data into clear reports, dashboards and evidence-based decisions.",tools:["Excel","SQL","Power BI","Python Basics"],roles:["Data Analyst","Business Analyst"],capstone:"End-to-End Business Analytics Dashboard"},
-  {key:"genai",title:"Data Analytics with Gen AI",aliases:/^data analytics (?:with )?(?:gen(?:erative)? ?ai|ai|generative artificial intelligence)\b/,short:"SQL · Python · GenAI",description:"Explore how analytics and AI workflows can automate reporting and help explain business insights.",tools:["SQL","Python","Power BI","GenAI Workflows & Prompting"],roles:["AI-Enabled Data Analyst","BI Analyst"],capstone:"Automated Reporting & AI Insights Pipeline"},
-  {key:"web",title:"Full Stack Web Development",aliases:/^full stack(?: web)?(?: development| developer| engineering)?\b/,short:"React · Node.js · APIs",description:"Build web interfaces, server APIs and database-backed applications with a focus on practical engineering.",tools:["React","Node.js","Databases","REST APIs","Deployment"],roles:["Full Stack Developer","Software Engineer"],capstone:"Production Web Application"},
-  {key:"product",title:"Product Management",aliases:/^product management\b/,short:"Research · PRDs · Metrics",description:"Investigate user needs, prioritise product decisions and translate evidence into a testable launch specification.",tools:["PRDs","User Research","Product Metrics","Roadmapping","AI Prototyping"],roles:["Associate Product Manager","Product Analyst"],capstone:"Live Product Case Study & Launch Spec"},
+  {key:"analytics",title:"Data Analytics",aliases:/^data analytics(?! (?:with )?(?:gen(?:erative)? ?ai|ai|generative artificial intelligence))\b/,short:"Excel · SQL · BI",description:"Turn business data into clear reports, dashboards and evidence-based decisions.",tools:["Excel","SQL","Power BI","Python Basics"],roles:["Data Analyst","Business Analyst"],capstone:"Retail & Operations KPI Dashboard"},
+  {key:"genai",title:"Data Analytics with Gen AI",aliases:/^data analytics (?:with )?(?:gen(?:erative)? ?ai|ai|generative artificial intelligence)\b/,short:"SQL · Python · GenAI",description:"Explore how analytics and AI workflows can automate reporting and help explain business insights.",tools:["SQL","Python","Power BI","GenAI Workflows"],roles:["AI-Enabled Data Analyst","BI Engineer"],capstone:"Automated AI Reporting Assistant"},
+  {key:"web",title:"Full Stack Web Development",aliases:/^full stack(?: web)?(?: development| developer| engineering)?\b/,short:"React · Node.js · APIs",description:"Build web interfaces, server APIs and database-backed applications with a focus on practical engineering.",tools:["React","Node.js","REST APIs","PostgreSQL","Git"],roles:["Full Stack Developer","Frontend/Backend Dev"],capstone:"Deployed Multi-User SaaS Web App"},
+  {key:"product",title:"Product Management",aliases:/^product management\b/,short:"Research · PRDs · Metrics",description:"Investigate user needs, prioritise product decisions and translate evidence into a testable launch specification.",tools:["PRDs","Product Metrics","User Research","SQL Basics","AI Prototyping"],roles:["APM","Product Analyst"],capstone:"Live Product Case Study & Prototype"},
 ] as const
 export type CareerPathway = (typeof CAREER_PATHWAYS)[number]
 const normal=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g," ").trim()
@@ -23,4 +23,12 @@ export function featuredCareerRows(rows:readonly CatalogueCardRow[]){
 export function hasWeekendLiveFormat(row:Pick<CatalogueCardRow,"format">){
   const mode=normal(row.format)
   return /\bweekends?\b/.test(mode)&&/\blive\b/.test(mode)&&!/\b(?:no live|not live|self paced|recorded only)\b/.test(mode)
+}
+
+/** A marketing plan never replaces the published catalogue contract or fee. */
+export const CAREER_TIERS=[{key:"sprint",label:"6-Week Sprint",weeks:6,price:4999},{key:"full",label:"12-Week Full Track",weeks:12,price:11999}] as const
+export type CareerTier=(typeof CAREER_TIERS)[number]
+export function matchesCareerTier(row:Pick<CatalogueCardRow,"duration"|"format">,tier:CareerTier){
+  const duration=normal(row.duration),format=normal(row.format)
+  return new RegExp("^"+tier.weeks+" (?:week|weeks|wk|wks)$").test(duration)&&/\blive\b/.test(format)&&!/\b(?:no live|not live|recorded only)\b/.test(format)
 }

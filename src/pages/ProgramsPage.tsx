@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { useSearchParams, useLocation, useNavigate } from "react-router-dom"
+import { Link, useSearchParams, useLocation, useNavigate } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import { useCatalogCourses, useCatalogPrograms } from "../hooks/useCatalog"
 import { useSiteContent } from "../hooks/useSiteContent"
@@ -89,6 +89,7 @@ export function CatalogueContent({ embedded = false }: { embedded?: boolean }) {
             <span className="course-catalogue__eyebrow">{copy.eyebrow || "Courses & programmes"}</span>
             <h1 id="course-catalogue-title">{copy.title}</h1>
             {copy.description && <p>{copy.description}</p>}
+            {!(import.meta.env.DEV&&(import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST==="1"||import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST==="1"))&&<p>Current published catalogue · each course has its own confirmed fee. <Link to="/#programmes">Explore planned 6- and 12-week cohorts →</Link></p>}
           </>}
           <label className="course-catalogue__search"><span className="course-catalogue__sr">Search courses</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" value={query} onChange={event => setFilter("q", event.target.value)} placeholder="Search by course or subject" /></label></div></section>
       <div className="course-catalogue__container course-catalogue__body" id="catalogue">
