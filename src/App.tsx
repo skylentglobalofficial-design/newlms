@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from "react"
 import { usesEditorialWorkspace } from "./lib/editorial-theme"
+import { isNativeAppShell } from "./lib/api-base"
 import { isPublicMarketingPath } from "../server/src/lib/public-maintenance"
 import {
   BrowserRouter,
@@ -55,8 +56,8 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/dashboard/curriculum", "Course builder"],
   ["/account/password", "Change password"],
   ["/checkout", "Order Details"],
-  ["/sprint", "Founding sprints"],
-  ["/diagnostic", "Skill Diagnostic"],
+  ["/sprint", "Live Workshops"],
+  ["/diagnostic", "Free Skill Assessment"],
   ["/colleges", "College partnerships"],
   ["/business", "Business partnerships"],
   ["/learn", "Lesson"],
@@ -102,7 +103,7 @@ const PAGE_TITLES: Array<[string, string]> = [
 ]
 
 function titleForPath(pathname: string): string {
-  if (pathname === "/") return DEFAULT_TITLE
+  if (pathname === "/") return import.meta.env.DEV&&(import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST==="1"||import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST==="1")?DEFAULT_TITLE:"Skylent — Career Programmes in Tech, Data & AI"
   if (["/courses", "/programmes", "/programs"].includes(pathname.replace(/\/$/, ""))) return "Courses · Skylent"
   const match = PAGE_TITLES.find(
     ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`),
@@ -237,7 +238,10 @@ function AppRoutes() {
   useLayoutEffect(() => {
     const root = document.documentElement
     root.toggleAttribute("data-skylent-editorial", usesEditorialWorkspace(pathname))
-    return () => root.removeAttribute("data-skylent-editorial")
+    const legacy=import.meta.env.DEV&&(import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST==="1"||import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST==="1")
+    const publicBrand=!legacy&&!isNativeAppShell()&&pathname!=="/preview/homepage"&&(isPublicMarketingPath(pathname)||["/labs","/contact","/terms","/privacy","/verify","/checkout","/login","/signup","/reset-password"].some(path=>pathname===path||pathname.startsWith(path+"/")))
+    root.toggleAttribute("data-skylent-career-brand",publicBrand)
+    return () => {root.removeAttribute("data-skylent-editorial");root.removeAttribute("data-skylent-career-brand")}
   }, [pathname])
   if (blockedPublicNavigation) return <RouteFallback />
   return (

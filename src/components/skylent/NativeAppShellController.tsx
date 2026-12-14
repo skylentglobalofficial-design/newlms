@@ -389,7 +389,7 @@ export function NativeAppShellController() {
     },
     {
       id: "workshops",
-      label: isFoundingWeb ? "Sprints" : "Workshops",
+      label: "Workshops",
       to: isFoundingWeb ? "/sprint" : "/events",
       match: (p) => p.startsWith("/event") || p.startsWith("/workshop") || p === "/sprint",
     },
@@ -578,7 +578,7 @@ export function NativeAppShellController() {
         <nav
           aria-label="Mobile quick navigation"
           className="skylent-mobile-tabbar"
-          data-brand={!isNative && ["/", "/preview/homepage", "/sprint", "/diagnostic", "/colleges", "/business"].includes(location.pathname) ? "homepage-teal" : undefined}
+          data-brand={isFoundingWeb ? "career-purple" : !isNative && ["/", "/preview/homepage", "/sprint", "/diagnostic", "/colleges", "/business"].includes(location.pathname) ? "homepage-teal" : undefined}
         >
           {tabs.map((tab) => {
             const active = tab.match(location.pathname)

@@ -143,3 +143,49 @@
   .skylent-public-canvas :is(.skn__mark,.skf__mark) {font-size:22px!important}
   .skylent-public-canvas .se-lab-intro {padding-top:32px}
 }
+
+/* Current web brand only: legacy review routes and authenticated app shells stay unchanged. */
+html[data-skylent-career-brand] :is(.skylent-public-canvas,.entry,.checkout-brand),html[data-skylent-career-brand] .skylent-public-canvas:has(>.career-header){
+  --sk-public-brand:#4C1D95;
+  --sk-public-brand-hsl:263.50000 67.41573% 34.90196%;
+  --sk-public-innovation:#4C1D95;
+  --sk-public-innovation-hsl:263.50000 67.41573% 34.90196%;
+  --sk-public-innovation-tint:#F5F3FF;
+  --sk-public-innovation-tint-hsl:250.00000 100.00000% 97.64706%;
+  --sk-public-highlight:#DDD6FE;
+  --sk-public-highlight-hsl:250.50000 95.23810% 91.76471%;
+  --sk-public-on-dark-muted:#DDD6FE;
+  --sk-public-on-dark-muted-hsl:250.50000 95.23810% 91.76471%;
+  --sk-public-dark-line:#5B477C;
+  --sk-public-dark-line-hsl:262.64151 27.17949% 38.23529%;
+  --sk-public-innovation-on-dark:#DDD6FE;
+  --sk-public-innovation-on-dark-hsl:250.50000 95.23810% 91.76471%;
+  --sk-public-hover:#6D28D9;
+  --sk-public-hover-hsl:263.38983 69.96047% 50.39216%;
+  --sk-public-focus:#6D28D9;
+  --sk-public-focus-hsl:263.38983 69.96047% 50.39216%;
+  --sk-public-ink:#111827;
+  --sk-public-ink-hsl:220.90909 39.28571% 10.98039%;
+  --sk-public-muted:#4B5563;
+  --sk-public-muted-hsl:215.00000 13.79310% 34.11765%;
+  --sk-public-wash:#F5F3FF;
+  --sk-public-wash-hsl:250.00000 100.00000% 97.64706%;
+  --sk-public-paper:#FFFFFF;
+  --sk-public-paper-hsl:0.00000 0.00000% 100.00000%;
+  --sk-public-section:#F5F3FF;
+  --sk-public-section-hsl:250.00000 100.00000% 97.64706%;
+  --sk-public-tint:#EDE9FE;
+  --sk-public-tint-hsl:251.42857 91.30435% 95.49020%;
+  --sk-public-line:#E5E7EB;
+  --sk-public-line-hsl:220.00000 13.04348% 90.98039%;
+  --sk-public-strong-line:#DDD6FE;
+  --sk-public-strong-line-hsl:250.50000 95.23810% 91.76471%;
+  --sk-public-art:#DDD6FE;
+  --sk-public-art-hsl:250.50000 95.23810% 91.76471%;
+  --sk-public-hero-arch:#DDD6FE;
+  --sk-public-hero-arch-hsl:250.50000 95.23810% 91.76471%;
+  --sk-public-subtle:#FAF5FF;
+  --sk-public-subtle-hsl:270.00000 100.00000% 98.03922%;
+  --sk-public-shadow:#1E103814;--sk-public-shadow-light:#1E10380B;--sk-public-shadow-strong:#1E103825;--sk-public-backdrop:#1E103873;
+}
+html[data-skylent-career-brand] .skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active{background:#EDE9FE;color:#4C1D95}
