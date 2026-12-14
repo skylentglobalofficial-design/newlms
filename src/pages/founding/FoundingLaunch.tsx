@@ -4,7 +4,7 @@ import { CareerHeader, CareerFooter, whatsappUrl, PortalHeader, CONTACT, CAMPUS_
 import { useSiteContent } from "@/hooks/useSiteContent"
 import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
 import { catalogueCardRows, orderCatalogueRows, type CatalogueCardRow } from "@/components/programme/catalogue-presentation"
-import { MODULES, type StudioModule, CAREER_TIERS, pathwayFor, matchesCareerTier, hasWeekendLiveFormat, type CareerPathway, type CareerTier } from "@/components/programme/career-marketing"
+import { WEEKEND_WORKSHOP, MODULES, type StudioModule, CAREER_TIERS, pathwayFor, matchesCareerTier, hasWeekendLiveFormat, type CareerPathway, type CareerTier } from "@/components/programme/career-marketing"
 import CatalogueDetailPanel from "@/components/programme/CatalogueDetailPanel"
 import type { CatalogueSelection } from "@/lib/learner-discovery"
 import { apiV1 } from "@/lib/api-base"
@@ -19,6 +19,7 @@ import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "..
 import "./FoundingLaunch.css"
 
 const money=(amount:number)=>"₹"+amount.toLocaleString("en-IN")
+const workshopFee=money(WEEKEND_WORKSHOP.fee)
 const arrow=<span aria-hidden="true">→</span>
 function Action({to,children,secondary=false}:{to:string;children:ReactNode;secondary?:boolean}){return <Link className={"fl-button"+(secondary?" fl-secondary":"")} to={to}>{children}</Link>}
 function WhatsApp({message,children="WhatsApp enquiry"}:{message:string;children?:ReactNode}){return <a className="fl-button fl-secondary" href={whatsappUrl(message)} target="_blank" rel="noopener noreferrer">{children} {arrow}</a>}
@@ -143,7 +144,8 @@ function PortalShell({children, campus=false, onSearch}:{children:ReactNode; cam
 }
 
 function QuickCheck({close}:{close:()=>void}){
-  const sample=questions.slice(0,3)
+  // One practice question per domain. Keep hypothetical sales figures out of the tuition page.
+  const sample=[questions[3],questions[1],questions[2]]
   const [answers,setAnswers]=useState<number[]>([])
   const question=sample[answers.length]
   return <Dialog title="2-Min Skill Check" close={close}>
@@ -178,7 +180,7 @@ function Hero({campus=false}:{campus?:boolean}){
           <h1>Build real production projects with <em>senior engineers.</em></h1>
           <p>For college graduates and working professionals. Write SQL, build with AI and get your code reviewed live in SkyLab.</p>
           <div className="portal-actions">
-            <Link className="portal-button" to="/sprint">Reserve Weekend Seat · ₹499 {arrow}</Link>
+            <Link className="portal-button" to="/sprint">Reserve Weekend Seat · {workshopFee} {arrow}</Link>
             <button type="button" className="portal-button secondary" onClick={()=>setDialog("check")}>Take 2-Min Skill Check</button>
           </div>
         </>}
@@ -204,6 +206,37 @@ function Hero({campus=false}:{campus?:boolean}){
     {dialog==="tour"&&<Walkthrough close={()=>setDialog(null)}/>}
     {dialog==="check"&&<QuickCheck close={()=>setDialog(null)}/>}
   </div></section>
+}
+
+function StudentGoals(){
+  return <section id="goals" className="stone" aria-labelledby="goal-heading">
+    <div className="portal-width">
+      <h2 id="goal-heading">What’s <em>your goal?</em></h2>
+      <div className="portal-goals">
+        <article>
+          <p className="portal-label">01 / Skills</p>
+          <h3>Learn a Skill / Course</h3>
+          <p>Try the {workshopFee} weekend workshop or build a project in a six-week skill sprint for {money(CAREER_TIERS[0].price)}.</p>
+          <Link to="#modules">Explore modules {arrow}</Link>
+        </article>
+        <article>
+          <p className="portal-label">02 / Career</p>
+          <h3>Land a Job / Switch Career</h3>
+          <p>Build a SkyLab portfolio and practise in three mock interviews on the {money(CAREER_TIERS[1].price)} full career track.</p>
+          <Link to="#career-track">View the 12-week track {arrow}</Link>
+        </article>
+        <article>
+          <p className="portal-label">03 / Campus</p>
+          <h3>College / Degree Add-on</h3>
+          <p>Work on a project alongside your B.Tech, BCA or MBA. Your college decides whether it counts for credit or an internship.</p>
+          <div className="portal-actions">
+            <Link to="/colleges">For colleges {arrow}</Link>
+            <Link to="/sprint?track=deployment#internship-sprint">Internship Sprint {arrow}</Link>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 }
 
 function Journey(){
@@ -272,14 +305,14 @@ function Studio({search,close}:{search:boolean;close:()=>void}){
         <div role="group" aria-label="Choose a module">
           {visible.map(m=><button type="button" key={m.id} aria-pressed={item.id===m.id} onClick={()=>setItem(m)}>
             <span className="portal-label">{m.id}</span>
-            <span>{m.title}<small>{m.path?m.path.short:"₹499 · "+PROPOSED_WORKSHOP_DATES}</small></span>
+            <span>{m.title}<small>{m.path?m.path.short:workshopFee+" · "+PROPOSED_WORKSHOP_DATES}</small></span>
             <span aria-hidden="true">↗︎</span>
           </button>)}
         </div>
         <article aria-live="polite" data-pathway={item.path?.key??"workshop"}>
           <img key={item.image} loading="lazy" src={"/images/"+item.image+".jpg"} alt="" width="1600" height="900"/>
           <h3>{item.title}</h3>
-          {!item.path&&<p>₹499 · {PROPOSED_WORKSHOP_DATES} · Sat–Sun · ₹500 sprint credit</p>}
+          {!item.path&&<p>{workshopFee} · {PROPOSED_WORKSHOP_DATES} · Sat–Sun · ₹500 sprint credit</p>}
           <p><strong>Tools</strong> · {moduleTools(item).join(" / ")}</p>
           <p><strong>Target job roles</strong> · {item.roles.join(" / ")}</p>
           <ol>{item.lessons.map((text,i)=><li key={text}><span className="portal-label">{item.path?"Week":"Day"} {i+1}</span>{text}</li>)}</ol>
@@ -295,7 +328,7 @@ function Studio({search,close}:{search:boolean;close:()=>void}){
               {plan.row?<button className="fl-button fl-secondary" onClick={()=>setSelection(plan.row!.selection)}>View Syllabus {arrow}</button>:<Action to="/programmes" secondary>View Syllabus {arrow}</Action>}
               <PlanAction path={item.path} tier={tier} plan={plan}/>
             </div>
-          </div>:<Link to="/sprint" className="portal-button">Reserve · ₹499 {arrow}</Link>}
+          </div>:<Link to="/sprint" className="portal-button">Reserve · {workshopFee} {arrow}</Link>}
         </article>
       </div>
     </Tabs>
@@ -309,10 +342,10 @@ function Tuition(){
     <p className="portal-label">05 / Tuition</p><h2>Choose your <em>starting point.</em></h2>
     <p className="portal-refund"><strong>24-hour full refund guarantee</strong> on all paid seats. Email <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a> within 24 hours of Session 1.</p>
     <div className="portal-prices">{[
-      ["₹499","2-Day Live Weekend Workshop",PROPOSED_WORKSHOP_DATES+" · Sat–Sun","Live AI & data mini-project","₹500 sprint credit towards the 6-week sprint","/sprint","Reserve · ₹499"],
-      [money(CAREER_TIERS[0].price),"6-Week Live Builder Sprint","Starts "+PROPOSED_DEPLOYMENT_START,"Maximum 20 seats","Guided build and senior project review","/sprint?track=deployment","Explore the sprint"],
-      [money(CAREER_TIERS[1].price),"12-Week Full Career Track","Check published batches","3 mock interviews","Capstone and portfolio review","/programmes","View programmes"],
-    ].map(([price,title,date,first,second,href,label])=><article key={price}>
+      [workshopFee,WEEKEND_WORKSHOP.title,PROPOSED_WORKSHOP_DATES+" · Sat–Sun","Live AI & data mini-project","₹500 sprint credit towards the 6-week sprint","/sprint","Reserve · "+workshopFee],
+      [money(CAREER_TIERS[0].price),CAREER_TIERS[0].title,"Starts "+PROPOSED_DEPLOYMENT_START,"Maximum 20 seats","Guided build and senior project review","/sprint?track=deployment","Explore the sprint"],
+      [money(CAREER_TIERS[1].price),CAREER_TIERS[1].title,"Check published batches","3 mock interviews","SkyLab capstone and portfolio review","/programmes","View programmes"],
+    ].map(([price,title,date,first,second,href,label])=><article key={price} id={href==="/programmes"?"career-track":undefined}>
       <h3>{title}</h3><strong>{price}</strong><p>{date}</p><ul><li>{first}</li><li>{second}</li></ul>
       <Link className={"portal-button"+(href==="/sprint"?"":" secondary")} to={href}>{label} {arrow}</Link>
       <a className="portal-enquiry" href={whatsappUrl("Hello Skylent, please confirm enrolment and dates for the "+title+" ("+price+").")} target="_blank" rel="noopener noreferrer">Enquire on WhatsApp ↗</a>
@@ -334,7 +367,7 @@ export function FoundingHome(){
     return ()=>document.removeEventListener("keydown",shortcut)
   },[])
   return <PortalShell onSearch={()=>setSearch(true)}>
-    <Hero/><Journey/><Studio search={search} close={()=>setSearch(false)}/><SkyLab/><Tuition/><Trust/>
+    <Hero/><StudentGoals/><Journey/><Studio search={search} close={()=>setSearch(false)}/><SkyLab/><Tuition/><Trust/>
   </PortalShell>
 }
 
@@ -362,9 +395,9 @@ function Diagnostic() {
   </div></section></Shell>
 }
 
-type LeadMode = "applied"|"deployment"|"college"|"business"
+type LeadMode = "applied"|"deployment"|"college"
 function LeadForm({ mode }: { mode:LeadMode }) {
-  const institutional=mode==="college"||mode==="business"
+  const institutional=mode==="college"
   const [name,setName]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[org,setOrg]=useState(""),[message,setMessage]=useState(""),[accepted,setAccepted]=useState(false)
   const [state,setState]=useState<{status:"idle"|"sending"|"sent"|"failed";message?:string}>({status:"idle"})
   const busy=useRef(false)
@@ -375,7 +408,7 @@ function LeadForm({ mode }: { mode:LeadMode }) {
     if(busy.current||!accepted)return
     busy.current=true;setState({status:"sending"})
     try{
-      const title=mode==="college"?"College pilot":mode==="business"?"Business challenge":foundingOfferForKey(mode).title
+      const title=mode==="college"?"College pilot":foundingOfferForKey(mode).title
       const result=await sendEnquiry({kind:institutional?"institution":"enquiry",name,email,phone:phone.trim()||undefined,acceptedTerms:true,message:["Founding launch: "+title,institutional?"Organisation: "+org.trim():"",message.trim()].filter(Boolean).join("\n\n")})
       if(!result?.id)throw new Error("No enquiry reference came back. Please contact Skylent.")
       setState({status:"sent",message:result.id})
@@ -384,14 +417,14 @@ function LeadForm({ mode }: { mode:LeadMode }) {
   }
   return <div className="fl-panel fl-lead"><p className="fl-kicker">{institutional?"Partnership enquiry":"Free expression of interest"}</p><h2>{institutional?"Tell us about your organisation.":"Request a place."}</h2>
     {state.status==="sent"?<><p ref={statusRef} tabIndex={-1} role="status" className="fl-success">Enquiry received. Reference: <strong>{state.message}</strong></p><p>Keep this reference for follow-up. {institutional?"The team can discuss the pilot scope with you.":"This is not a paid booking or a reserved seat."}</p><button className="fl-button fl-secondary" type="button" onClick={()=>{setName("");setEmail("");setPhone("");setOrg("");setMessage("");setAccepted(false);setState({status:"idle"})}}>Send another enquiry</button></>:<form onSubmit={submit} aria-busy={state.status==="sending"}>
-      <div className="fl-form-grid"><label>Full name<input required maxLength={120} value={name} autoComplete="name" onChange={e=>setName(e.target.value)}/></label><label>Email<input required type="email" maxLength={200} value={email} autoComplete="email" onChange={e=>setEmail(e.target.value)}/></label><label>Phone (optional)<input type="tel" maxLength={20} value={phone} autoComplete="tel" onChange={e=>setPhone(e.target.value)}/></label>{institutional&&<label>{mode==="college"?"College / institution":"Business name"}<input required maxLength={120} value={org} autoComplete="organization" onChange={e=>setOrg(e.target.value)}/></label>}</div>
-      <label>{mode==="college"?"Department, cohort size, preferred dates":mode==="business"?"Problem to solve (no sensitive client data)":"Your learning goal (optional)"}<textarea rows={4} maxLength={1200} required={institutional} value={message} onChange={e=>setMessage(e.target.value)}/></label>
+      <div className="fl-form-grid"><label>Full name<input required maxLength={120} value={name} autoComplete="name" onChange={e=>setName(e.target.value)}/></label><label>Email<input required type="email" maxLength={200} value={email} autoComplete="email" onChange={e=>setEmail(e.target.value)}/></label><label>Phone (optional)<input type="tel" maxLength={20} value={phone} autoComplete="tel" onChange={e=>setPhone(e.target.value)}/></label>{institutional&&<label>College / institution<input required maxLength={120} value={org} autoComplete="organization" onChange={e=>setOrg(e.target.value)}/></label>}</div>
+      <label>{mode==="college"?"Department, cohort size, preferred dates":"Your learning goal (optional)"}<textarea rows={4} maxLength={1200} required={institutional} value={message} onChange={e=>setMessage(e.target.value)}/></label>
       <TermsConsent checked={accepted} onChange={setAccepted} action="sending the enquiry"/>
       {state.status==="failed"&&<p ref={statusRef} tabIndex={-1} role="alert" className="fl-error">{state.message}</p>}
       <button className="fl-button" type="submit" disabled={state.status==="sending"||!accepted}>{state.status==="sending"?"Sending…":institutional?"Send partnership enquiry":"Send my request"} {arrow}</button>
       <p className="fl-note">No payment is collected through this form. You can also contact us directly.</p>
     </form>}
-    <WhatsApp message={"Hello Skylent, I would like to discuss "+(mode==="college"?"a college pilot":mode==="business"?"a business challenge":workshopTitle(foundingOfferForKey(mode)))+"."}/>
+    <WhatsApp message={"Hello Skylent, I would like to discuss "+(mode==="college"?"a college pilot":workshopTitle(foundingOfferForKey(mode)))+"."}/>
   </div>
 }
 type ConfirmedBatch={title:string;startTime:string;endTime:string;hostName:string;description:string;isOnline:boolean;location:string|null}
@@ -447,7 +480,7 @@ function SprintCheckout({offer}:{offer:FoundingOffer}){
     <Link className="fl-text-link" to={"/checkout?kind=workshop&slug="+offer.slug}>Open full checkout {arrow}</Link>
   </aside>
 }
-const workshopTitle=(offer:FoundingOffer)=>offer.key==="applied"?"2-Day Live Weekend Workshop":"6-Week Live Builder Sprint"
+const workshopTitle=(offer:FoundingOffer)=>offer.key==="applied"?offer.title:CAREER_TIERS[0].title
 function Sprint(){
   const [params]=useSearchParams()
   const offer=foundingOfferForKey(params.get("track"))
@@ -458,6 +491,11 @@ function Sprint(){
     <div className="fl-two-col"><div className="fl-panel fl-offer-detail"><div className="fl-offer-art"><OfferIcon type={offer.key}/><span>{offer.duration}</span></div><p className="fl-kicker">{offer.key==="applied"?"Learn by practising":"Build a portfolio project"}</p><h2>{workshopTitle(offer)}</h2><p className="fl-price">{money(offer.fee)} <small>per student</small></p><p>{offer.description}</p>
       <h3>Learning & work plan</h3><ol className="fl-deliverables">{(offer.key==="applied"?["Frame a business problem and understand the relevant concepts.","Complete a guided practical task and submit an artifact.","Review the work and identify a next learning step."]:["Agree the scoped business brief, access permissions and acceptance criteria.","Develop, test and document the solution with a nominated mentor.","Review the output with the client before any deployment and handoff."]).map(text=><li key={text}>{text}</li>)}</ol>
       {loading?<p role="status">Checking batch availability…</p>:batch?<div className="fl-batch"><p className="fl-kicker">Published batch</p><h3>{batch.title}</h3><p>{new Date(batch.startTime).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST – {new Date(batch.endTime).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST</p><p>Mentor / host: {batch.hostName} · {batch.isOnline?"Online":batch.location}</p><p className="fl-preline">{batch.description}</p><Link className="fl-text-link" to="/terms#enrolment">Review payment & refund terms</Link><p className="fl-batch-open">Enrolment open · Pay securely</p></div>:<div className="fl-batch"><strong>This batch is not currently open for payment.</strong><p>{offer.key==="applied"?PROPOSED_WORKSHOP_DATES+" (Saturday–Sunday)": "Starts "+PROPOSED_DEPLOYMENT_START} · Proposed dates; schedule pending.</p><p>Check again for the next confirmed batch and live fee.</p><button type="button" className="fl-button fl-secondary" onClick={retry}>Check availability again</button></div>}
+      {offer.key==="deployment"&&<section id="internship-sprint" aria-labelledby="internship-heading">
+        <h3 id="internship-heading">Internship Sprint</h3>
+        <p>Ask whether a Builder Sprint project fits your college’s internship requirements. Share your department, timetable and project brief before enrolling. Skylent does not award degrees or academic credit. Your college must approve any internship recognition.</p>
+        <WhatsApp message="Hello Skylent, I’d like to discuss an Internship Sprint project with my college.">Ask about an Internship Sprint</WhatsApp>
+      </section>}
       <h3>Review & refund standard</h3><p>Mentors review the problem definition, practical artifact, test evidence and explanation. Live deployment also requires client acceptance.</p><p>100% no-questions-asked refund within 24 hours of Session 1. Email support@skylent.live with your payment reference. {offer.key==="deployment"?"Maximum 20 seats per batch.":""}</p><p className="fl-note">No job guarantee. Live client work requires the client's scope and approval.</p>
     </div>{batch?<SprintCheckout key={offer.key} offer={offer}/>:loading?<div className="fl-panel" role="status">Checking secure payment availability…</div>:<LeadForm key={offer.key} mode={offer.key}/>}</div>
   </div></section></Shell>
@@ -513,27 +551,11 @@ function Colleges(){
   </PortalShell>
 }
 
-function Business(){
-  return <Shell><section className="fl-subpage"><div className="fl-wrap">
-    <p className="fl-kicker">For local businesses</p><h1>Bring a business challenge.</h1>
-    <p className="fl-sublead">Bring scoped AI, Data &amp; Automation challenges to senior-mentored Skylent teams. Agree access, delivery and acceptance terms before work starts.</p>
-    <div className="fl-row fl-partner-actions"><WhatsApp message="Hello Skylent, I would like to discuss a business challenge."/><Link className="fl-text-link" to="/colleges">For colleges {arrow}</Link></div>
-    <div className="fl-two-col"><div className="fl-panel"><p className="fl-kicker">Pilot scope</p>
-      <h2>Define the work before delivery.</h2>
-      <p>Examples of suitable problems include a read-only reporting dashboard, a non-sensitive enquiry assistant and a customer follow-up workflow. No access to live production or personal data without permission.</p>
-      <ol className="fl-deliverables">{["Share a non-sensitive description of the problem.","Agree data permissions, mentor, scope and acceptance criteria.","Review the test output and approve any production handoff."].map(text=><li key={text}>{text}</li>)}</ol>
-      <div className="fl-pilot-examples">{[["Business Assistant","Answer approved enquiries and route exceptions to staff."],["Operations Dashboard","Summarise approved sales or attendance data."],["Customer CRM","Track consented leads and follow-up status."]].map(([title,description])=><div key={title}><strong>{title}</strong><p>{description}</p></div>)}</div>
-      <p className="fl-note">Delivery begins after signed scope and readiness review.</p>
-    </div><LeadForm mode="business"/></div>
-  </div></section></Shell>
-}
-
 export default function FoundingLaunchPage(){
   const location=useLocation()
   const pathname=location.pathname.replace(/\/$/,"")
   if(pathname==="/diagnostic")return <Diagnostic/>
   if(pathname==="/sprint")return <Sprint/>
-  if(pathname==="/business"||(pathname==="/colleges"&&new URLSearchParams(location.search).get("for")==="business"))return <Business/>
   if(pathname==="/colleges")return <Colleges/>
   return <FoundingHome/>
 }

@@ -335,7 +335,6 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   brand: { name: "Skylent", tagline: "Build real skills. Prove your work." },
   navigation: [
     { id: "courses", label: "Courses", href: "/courses" },
-    { id: "degrees", label: "Degrees", href: "/education" },
     { id: "skylab", label: "SkyLab", href: "/#skylab" },
     { id: "skyai", label: "SkyAI", href: "/#skyai" },
     { id: "mentors", label: "Learning support", href: "/#mentors" },
@@ -378,7 +377,6 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     supportEmail: "support@skylent.live", address: "Patia, Bhubaneswar, Odisha 751024",
     columns: [
       { title: "Courses", links: [{ label: "All courses", href: "/courses" }, { label: "Skill Courses", href: "/courses?type=certification" }, { label: "Pro Programmes", href: "/courses?type=professional" }] },
-      { title: "Degrees", links: [{ label: "Undergraduate (UG)", href: "/education?level=ug" }, { label: "Postgraduate (PG)", href: "/education?level=pg" }, { label: "Online & Campus", href: "/education" }] },
       { title: "Verify & Access", links: [{ label: "Verify a certificate", href: "/verify" }, { label: "Sign in to SkyLab", href: "/login" }, { label: "Create free account", href: "/signup" }] },
       { title: "Skylent", links: [{ label: "About Us", href: "/about" }, { label: "For Colleges", href: "/institutions" }, { label: "For Employers", href: "/employers" }, { label: "Contact", href: "/contact" }] },
     ],

@@ -10,31 +10,30 @@
 
 :root {
   color-scheme: light;
-  /*
-   * Skylent light-first violet design system, recovered Oct 2026:
-   *   Paper  #FFFFFF
-   *   Soft   #F7F6FC
-   *   Ink    #171717
-   *   Muted  #6B7280
-   *   Accent #5142B5
-   *   Hover  #43349F
-   *   Deep navy structure #3B2D96 for rails and the lesson stage only
-   *   Sky blue #3E96D6 is the secondary accent (AI mark and supporting details)
-   *   Red #9F2A24 is reserved for errors and alerts
-   */
+  /* Shared public and secondary page palette */
+  --skylent-royal: #4C1D95;
+  --skylent-royal-hover: #2E1065;
+  --skylent-obsidian: #0A0A0D;
+  --skylent-stone: #F6F4EF;
+  --skylent-lavender: #F6F3FF;
+  --skylent-lavender-active: #EDE7FE;
+  --skylent-porcelain: #FFFFFF;
+  --skylent-ink: #0E0E11;
+  --skylent-muted: #646770;
+  --skylent-rule: rgba(14, 14, 17, 0.10);
 
   /* ── Surfaces ── */
-  --skylent-surface-paper: #ffffff;
-  --skylent-surface-cream: #ffffff;
-  --skylent-surface-cream-warm: #f7f6fc;
-  --skylent-surface-soft: #f7f6fc;
-  --skylent-surface-sand: #eae6ff;
-  --skylent-surface-elevated: #ffffff;
+  --skylent-surface-paper: var(--skylent-porcelain);
+  --skylent-surface-cream: var(--skylent-porcelain);
+  --skylent-surface-cream-warm: var(--skylent-stone);
+  --skylent-surface-soft: var(--skylent-stone);
+  --skylent-surface-sand: var(--skylent-lavender-active);
+  --skylent-surface-elevated: var(--skylent-porcelain);
   --skylent-surface-inverse: #3B2D96;
 
   /* Proof surfaces — evidence and certificates only */
-  --skylent-surface-proof: #f7f6fc;
-  --skylent-surface-proof-2: #f2f0fc;
+  --skylent-surface-proof: var(--skylent-stone);
+  --skylent-surface-proof-2: var(--skylent-lavender);
   --skylent-color-proof-line: #ddd7ff;
 
   /* Violet anchors — shell rail, product top bars, workbench */
@@ -62,12 +61,12 @@
   --skylent-color-elevated: var(--skylent-surface-elevated);
 
   /* ── Text ── */
-  --skylent-color-ink: #171717;
-  --skylent-color-ink-2: #171717;
+  --skylent-color-ink: var(--skylent-ink);
+  --skylent-color-ink-2: var(--skylent-ink);
   --skylent-color-ink-3: #555b7d;
   --skylent-color-slate: #555b7d;
-  --skylent-color-muted: #6b7280;
-  --skylent-color-text-subtle: #6b7280;
+  --skylent-color-muted: var(--skylent-muted);
+  --skylent-color-text-subtle: var(--skylent-muted);
   --skylent-color-text-inverse: #ffffff;
   --skylent-color-text-inverse-muted: #b7c9d6;
 
@@ -76,13 +75,13 @@
   --skylent-color-border: #e5e7eb;
   --skylent-color-border-strong: #ddd7ff;
 
-  /* ── Action — brand violet #5142B5, hover #43349F ── */
-  --skylent-color-accent: #5142b5;
-  --skylent-color-accent-hover: #43349f;
-  --skylent-color-accent-text: #43349f;
-  --skylent-color-accent-soft: #eae6ff;
+  /* ── Action — royal purple ── */
+  --skylent-color-accent: var(--skylent-royal);
+  --skylent-color-accent-hover: var(--skylent-royal-hover);
+  --skylent-color-accent-text: var(--skylent-royal);
+  --skylent-color-accent-soft: var(--skylent-lavender);
   --skylent-color-accent-border: #ddd7ff;
-  --skylent-color-accent-strong: #43349f;
+  --skylent-color-accent-strong: var(--skylent-royal-hover);
   --skylent-color-text-on-accent: #ffffff;
 
   /* Legacy "orange" names resolve to violet: there is no second accent. */

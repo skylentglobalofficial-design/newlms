@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { isNativeAppShell } from "../lib/api-base"
 import { CONTACT, FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
+import { WEEKEND_WORKSHOP } from "./programme/career-marketing"
 import "./CareerPublicChrome.css"
 
 export { CONTACT, FOUNDER_WHATSAPP }
@@ -87,7 +88,7 @@ export function PortalHeader({ campus, onSearch }: { campus: boolean; onSearch?:
             <Link to="/diagnostic">Skill Check</Link>
           </>}
         </nav>
-        {campus ? <a className="portal-button" href={CAMPUS_PROPOSAL} download>Campus Proposal</a> : <Link className="portal-button" to="/sprint">Reserve · ₹499</Link>}
+        {campus ? <a className="portal-button" href={CAMPUS_PROPOSAL} download>Campus Proposal</a> : <Link className="portal-button" to="/sprint">Reserve · ₹{WEEKEND_WORKSHOP.fee}</Link>}
       </div>
     </header>
   </>

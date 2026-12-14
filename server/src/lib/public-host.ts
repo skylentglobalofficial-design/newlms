@@ -1,4 +1,4 @@
-import { portalForPath } from "./portal-info.js"
+import { canonicalPublicPath, portalForPath } from "./portal-info.js"
 
 /** Public site origin. www is an alias; pages and redirects use the apex. */
 export const CANONICAL_ORIGIN = "https://skylent.live"
@@ -28,7 +28,7 @@ export function publicUrl(value: string, dropSearch = false): string {
 }
 
 export function canonicalUrlForPath(pathname: string): string {
-  return publicUrl(pathname.replace(/^\/(?:programmes|programs)(?=\/|$)/, "/courses"), true)
+  return publicUrl(canonicalPublicPath(pathname), true)
 }
 
 /** 301/308 target when the browser asked for www. Null on the apex and on local hosts. */
@@ -55,7 +55,6 @@ const SHARE_IMAGES = {
 const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: keyof typeof SHARE_IMAGES }> = {
   "/diagnostic": { title: "Free Skill Diagnostic · Skylent", desc: "Twelve practice questions across data, product and applied AI with immediate feedback." },
   "/sprint": { title: "Live Weekend Workshop and Builder Sprint · Skylent", desc: "Explore guided practical work and a supervised deployment pathway. Confirm batch details before enrolling." },
-  "/business": { title: "Business Partnerships · Skylent", desc: "Discuss a scoped applied-work challenge with Skylent." },
   "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
   "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting.", image: "study" },
   "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },
@@ -94,7 +93,7 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
   } else if (route === "/events" || route === "/workshops" || route.startsWith("/events/")) {
     ogTitle = "Workshops and Events · Skylent"
     ogDesc = "See the published schedule, price and registration availability for Skylent workshops."
-  } else if (route === "/courses" || route.startsWith("/courses/")) {
+  } else if (route === "/programmes" || route.startsWith("/courses/")) {
     ogTitle = "Courses and Career Tracks · Skylent"
     ogDesc = "Compare the published learning paths, see enrolment availability and try the browser SQL lab."
   } else if (route.startsWith("/career-os")) {

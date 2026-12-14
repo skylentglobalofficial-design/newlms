@@ -6,7 +6,7 @@ import { HeaderWalletAndNotifications } from './learner/HeaderWalletAndNotificat
 import { HomepageAnnouncement } from './HomepageAnnouncement'
 import { useSiteContent } from '../hooks/useSiteContent'
 import { HomepageLinksContext, useHomepageSectionAvailability } from '../context/HomepageLinksContext'
-import { HOMEPAGE_OVERVIEW_HASH, resolveHomepageHref, resolveHomepageLinks, type HomepageSectionAvailability } from '../lib/homepage-links'
+import { HOMEPAGE_OVERVIEW_HASH, visiblePublicLink, resolveHomepageHref, resolveHomepageLinks, type HomepageSectionAvailability } from '../lib/homepage-links'
 import { catalogueCardRows } from './programme/catalogue-presentation'
 import {
   courseEnrollmentMessage,
@@ -498,23 +498,19 @@ function dashRoute(role: UserRole): string {
 }
 
 /* Generic destinations complement the current published catalogue fetched by the search UI. */
-type SearchEntry = { label: string; to: string; group: 'Courses' | 'Programmes' | 'Degrees' | 'Explore'; keywords?: string }
+type SearchEntry = { label: string; to: string; group: 'Courses' | 'Programmes' | 'Explore'; keywords?: string }
 const SEARCH_INDEX: readonly SearchEntry[] = [
   { label: 'Workshops & Elixir Case Store', to: '/events', group: 'Explore', keywords: 'workshop webinar elixir coins case study cashback' },
   { label: 'All courses', to: '/courses', group: 'Courses', keywords: 'all courses programmes certification professional catalogue' },
   { label: 'Certification programmes', to: '/courses?type=certification', group: 'Programmes', keywords: 'certificate short' },
   { label: 'Professional programmes', to: '/courses?type=professional', group: 'Programmes', keywords: 'capstone career' },
-  { label: 'Undergraduate degrees', to: '/education?level=ug', group: 'Degrees', keywords: 'ug bachelor degree' },
-  { label: 'Postgraduate degrees', to: '/education?level=pg', group: 'Degrees', keywords: 'pg postgraduate degree' },
-  { label: 'Online degrees', to: '/education?mode=online', group: 'Degrees', keywords: 'distance remote' },
-  { label: 'Campus degrees', to: '/education?mode=campus', group: 'Degrees', keywords: 'offline in person college' },
   { label: 'Pro Programmes', to: '/courses?type=professional', group: 'Explore', keywords: 'career profile resume jobs projects evidence' },
-  { label: 'For institutions', to: '/institutions', group: 'Explore', keywords: 'college university partner' },
+  { label: 'For institutions', to: '/colleges', group: 'Explore', keywords: 'college university partner' },
   { label: 'Check a certificate', to: '/verify', group: 'Explore', keywords: 'verify certificate' },
   { label: 'For Employers', to: '/employers', group: 'Explore', keywords: 'verify candidate recruiting early access' },
   { label: 'Contact', to: '/contact', group: 'Explore', keywords: 'help support call counselling' },
 ]
-const SEARCH_DEFAULT_GROUPS: readonly SearchEntry['group'][] = ['Courses', 'Degrees']
+const SEARCH_DEFAULT_GROUPS: readonly SearchEntry['group'][] = ['Courses', 'Programmes']
 
 function searchSuggestionsFor(query: string, index: readonly SearchEntry[] = SEARCH_INDEX): SearchEntry[] {
   const q = query.trim().toLowerCase()
@@ -581,7 +577,7 @@ function LegacyNav() {
     }
   }, [])
 
-  const navGroups: readonly PublicNavGroup[] = resolveHomepageLinks(content.navigation, content, homeAvailability, location.search).map(item => ({
+  const navGroups: readonly PublicNavGroup[] = resolveHomepageLinks(content.navigation.filter(visiblePublicLink), content, homeAvailability, location.search).map(item => ({
     label: item.label, to: item.href, tagline: item.label,
     match: item.href === '/courses' ? ['/courses', '/course', '/programmes', '/programs']
       : item.href.startsWith('/') && !item.href.includes('#') ? [item.href.split('?')[0]] : [],
@@ -955,7 +951,7 @@ function LegacyFooter() {
   const { content } = useSiteContent()
   const location = useLocation()
   const homeAvailability = useHomepageSectionAvailability()
-  const columns = content.footer.columns.map(column => ({ ...column, links: resolveHomepageLinks(column.links, content, homeAvailability, location.search) })).filter(column => column.links.length)
+  const columns = content.footer.columns.map(column => ({ ...column, links: resolveHomepageLinks(column.links.filter(visiblePublicLink), content, homeAvailability, location.search) })).filter(column => column.links.length)
   return (
     <footer className="skylent-site-footer skf">
       <div className="skf__top">

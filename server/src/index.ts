@@ -7,6 +7,7 @@ import express from "express"
 
 import { assertProductionEnv, redactSecrets } from "./lib/env.js"
 import { describeAiReadiness } from "./lib/skylent-ai/service.js"
+import { campusRedirectLocation } from "./lib/portal-info.js"
 import { apexRedirectLocation, injectCanonicalLink, injectOpenGraphMeta } from "./lib/public-host.js"
 import { isPublicMarketingPath, publicMaintenanceEnabled, MAINTENANCE_HTML, MAINTENANCE_META } from "./lib/public-maintenance.js"
 import { checkMigrationState, decideStartup } from "./lib/migration-guard.js"
@@ -124,6 +125,10 @@ if (process.env.NODE_ENV === "production") {
       return
     }
     next()
+  })
+
+  app.get("/business", (request, response) => {
+    response.redirect(301, campusRedirectLocation(request.originalUrl) ?? "/colleges")
   })
 
   app.use(
