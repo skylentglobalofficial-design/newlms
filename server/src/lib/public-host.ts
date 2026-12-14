@@ -45,17 +45,24 @@ export function injectCanonicalLink(html: string, pathname: string): string {
   return html.replace("</head>", `    ${tag}\n  </head>`)
 }
 
+export const PORTAL_META = {
+  title: "Skylent — Practical Tech, Data & AI Career Programmes",
+  desc: "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches.",
+}
+
 const SHARE_IMAGES = {
+  studio: { path: "/images/hero-studio.jpg", width: 1600, height: 900, alt: "Sunlit studio with a laptop and notebook" },
+  campus: { path: "/images/campus-innovation-hall.jpg", width: 1600, height: 900, alt: "Daylight in a university innovation hall" },
   workspace: { path: "/images/home-hero-workspace.jpg", width: 1400, height: 933, alt: "Skylent learning workspace" },
   study: { path: "/images/home-workflow-study.jpg", width: 1800, height: 1200, alt: "Students working together" },
 }
 
 const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: keyof typeof SHARE_IMAGES }> = {
-  "": { title: "Skylent — Build skills. Put them to work.", desc: "Education-led, execution-driven learning. Take a free skill diagnostic, explore founding applied-work sprints and discuss a college pilot." },
+  "": { ...PORTAL_META, image: "studio" },
   "/diagnostic": { title: "Free Skill Diagnostic · Skylent", desc: "Twelve practice questions across data, product and applied AI with immediate feedback." },
   "/sprint": { title: "Founding Applied Work Sprints · Skylent", desc: "Explore guided practical work and a supervised deployment pathway. Confirm batch details before enrolling." },
   "/business": { title: "Business Partnerships · Skylent", desc: "Discuss a scoped applied-work challenge with Skylent." },
-  "/colleges": { title: "College & Business Partnerships · Skylent", desc: "Discuss an introductory campus pilot, download the proposal or submit a business challenge." },
+  "/colleges": { ...PORTAL_META, image: "campus" },
   "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
   "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting.", image: "study" },
   "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },
@@ -97,8 +104,8 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
       "Unite your graded projects, verifiable certificates, and role skill-gap match in one recruiter-ready profile."
   }
 
-  const escTitle = ogTitle.replace(/"/g, "&quot;")
-  const escDesc = ogDesc.replace(/"/g, "&quot;")
+  const escTitle = ogTitle.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+  const escDesc = ogDesc.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
 
   // Replace the static tags so crawlers see a single preview per route.
   const cleaned = html

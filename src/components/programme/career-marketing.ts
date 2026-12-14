@@ -32,3 +32,43 @@ export function matchesCareerTier(row:Pick<CatalogueCardRow,"duration"|"format">
   const duration=normal(row.duration),format=normal(row.format)
   return new RegExp("^"+tier.weeks+" (?:week|weeks|wk|wks)$").test(duration)&&/\blive\b/.test(format)&&!/\b(?:no live|not live|recorded only)\b/.test(format)
 }
+
+// The studio previews project work. A published catalogue entry still owns enrolment.
+export const MODULES = [
+  {
+    id: "01", title: "Live AI & Data Workshop", image: "hero-studio", path: null,
+    roles: ["Data Analyst", "Business Analyst"],
+    lessons: ["Clean retail sales data, join tables and calculate revenue in SQL.", "Build an AI summary, check it against the totals and publish to GitHub."],
+    capstone: "A retail revenue mini-app with an AI summary that links back to the SQL.",
+    audience: "both",
+  },
+  {
+    id: "02", title: "Data Analytics & SQL", image: "data-analytics", path: CAREER_PATHWAYS[0],
+    roles: CAREER_PATHWAYS[0].roles,
+    lessons: ["Join order tables and handle missing values.", "Measure retention with CTEs and window functions.", "Clean repeatable extracts in Python and pandas.", "Define Power BI measures with DAX.", "Build a retail dashboard and check its totals.", "Publish the SQL repository and present the dashboard."],
+    capstone: "An executive Power BI dashboard with a reproducible SQL repository.",
+    audience: "grad",
+  },
+  {
+    id: "03", title: "Data Analytics with Gen AI", image: "genai-workspace", path: CAREER_PATHWAYS[1],
+    roles: CAREER_PATHWAYS[1].roles,
+    lessons: ["Extract structured JSON from text.", "Verify each result against a SQL query.", "Connect a Python reporting script to an AI model.", "Automate a weekly business brief.", "Test the assistant for unsupported claims.", "Deploy the assistant and address review comments."],
+    capstone: "A business data assistant that answers questions and cites the underlying rows.",
+    audience: "both",
+  },
+  {
+    id: "04", title: "Full Stack Engineering", image: "full-stack-dev", path: CAREER_PATHWAYS[2],
+    roles: CAREER_PATHWAYS[2].roles,
+    lessons: ["Model application state in React.", "Connect the interface to a REST API.", "Build Node.js routes with Express.", "Add PostgreSQL and authenticated sessions.", "Test user permissions and open a pull request.", "Resolve review comments and deploy the app."],
+    capstone: "A multi-user project tracker with sign-in, PostgreSQL and a live URL.",
+    audience: "both",
+  },
+  {
+    id: "05", title: "Product Management", image: "product-management", path: CAREER_PATHWAYS[3],
+    roles: ["Associate Product Manager", "Product Analyst"],
+    lessons: ["Interview users and define a problem.", "Map friction in an existing product.", "Sketch and test wireframes.", "Write a product requirements document.", "Define funnel metrics and a launch test.", "Present the decision and defend the trade-offs."],
+    capstone: "A product teardown with tested wireframes, a requirements document and launch metrics.",
+    audience: "both",
+  },
+] as const
+export type StudioModule = (typeof MODULES)[number]

@@ -3,3 +3,62 @@
 @media(max-width:520px){.career-utility>.career-width{flex-direction:column;align-items:flex-start;gap:3px;padding:6px 0}.career-utility nav{gap:5px 10px;font-size:10px;flex-wrap:wrap}.career-utility>.career-width>a{display:block;font-size:10px}.career-mainnav{min-height:56px}}
 
 .career-utility{background:#F8F7F4;border-color:#E4E4E7;color:#52525B}.career-header,.career-footer{font-family:Inter,var(--font-body,system-ui),sans-serif;color:#18181B}.career-brand{color:#18181B!important}.career-action,.career-menu{border-radius:8px}.career-action:hover{background:#5B21B6;border-color:#5B21B6}.career-footer{background:#F8F7F4;border-color:#E4E4E7}.career-footer a:not(.career-brand),.career-footer p,.career-footer-bottom{color:#52525B}.career-footer-bottom{border-color:#E4E4E7}
+
+.portal-width { width:min(1216px,calc(100% - 80px)); margin-inline:auto; min-width:0 }
+.portal-strip,.portal-strip a,.portal-strip span { font-family:var(--portal-sans)!important }
+.portal-strip { background:var(--skylent-obsidian); font-size:12px; color:var(--skylent-porcelain) }
+.portal-strip .portal-width,.portal-strip nav,.portal-contact,.portal-nav .portal-width,.portal-nav nav,.portal .portal-brand,.portal .portal-button,.portal-nav button {
+  display:flex; align-items:center;
+}
+.portal-strip .portal-width,.portal-nav .portal-width { justify-content:space-between }
+.portal-strip nav { gap:28px }
+.portal-strip nav a { display:block; line-height:38px; border-bottom:2px solid transparent; text-decoration:none; color:#bbbbc3; font-weight:500 }
+.portal-strip nav a[aria-current],.portal-strip nav a:hover { color:white; border-color:#DCD1FE }
+.portal-strip nav span { color:#c5c5ca; margin-left:4px; font-weight:400 }
+.portal-contact { gap:16px }
+.portal-contact span,.portal-contact a { font:11px var(--portal-mono)!important; text-decoration:none; color:white }
+.portal-contact span { text-transform:uppercase; color:#c5c5ca; letter-spacing:.05em; padding-right:16px; border-right:1px solid #ffffff42 }
+.portal-contact a:hover { text-decoration:underline }
+.portal-nav { position:sticky; top:0; z-index:90; background:var(--skylent-porcelain); border-bottom:1px solid var(--skylent-rule) }
+.portal-nav .portal-width { height:66px; gap:20px; font-size:13px; font-weight:550 }
+.portal .portal-brand { gap:9px; font:800 18px var(--portal-display)!important; letter-spacing:-.04em }
+.portal .portal-brand span { font:500 11px var(--portal-mono)!important; padding-left:14px; margin-left:5px; border-left:1px solid #0002; text-transform:uppercase; letter-spacing:.12em; color:var(--skylent-royal) }
+.portal-nav nav { gap:clamp(16px,2vw,32px); flex:1; justify-content:flex-end; color:var(--skylent-muted) }
+.portal-nav nav a:last-child { color:var(--skylent-ink) }
+.portal-nav nav a:hover,.portal-nav nav button:hover { color:var(--skylent-royal) }
+.portal-nav nav button { border:1px solid var(--skylent-rule); border-radius:6px; padding:7px 10px; gap:8px; font:12px var(--portal-mono)!important; margin-left:clamp(0px,5vw - 44px,44px) }
+.portal .portal-button { display:inline-flex; justify-content:center; gap:10px; min-height:46px; padding:10px 18px; background:var(--skylent-royal); color:white; font-size:13px; font-weight:600; line-height:1.3; border-radius:6px; border:1px solid transparent; text-align:center }
+.portal .portal-button:hover { background:var(--skylent-royal-hover) }
+.portal .portal-button.secondary { background:var(--skylent-porcelain); color:var(--skylent-ink); border-color:#0e0e1133 }
+.portal .portal-button.secondary:hover { border-color:var(--skylent-ink) }
+.portal .portal-nav .portal-button { min-height:40px }
+.portal-nav button.portal-menu { display:none }
+.portal .career-footer { background:var(--skylent-porcelain); border-color:var(--skylent-rule); padding-top:54px }
+.portal .career-footer h2 { font:700 14px/1.4 var(--portal-display)!important; letter-spacing:-.01em!important }
+.portal .career-width { width:min(1216px,calc(100% - 80px)) }
+.portal .portal-strip :focus-visible,.portal .obsidian :focus-visible { outline-color:white }
+@media(max-width:1060px) {
+  .portal-width,.portal .career-width { width:calc(100% - 48px) }
+  .portal-nav .portal-button { margin-left:auto }
+  .portal-nav button.portal-menu { display:flex; justify-content:center; width:40px; height:44px; order:1 }
+  .portal-nav nav { display:none; position:absolute; top:100%; left:0; right:0; border-block:1px solid var(--skylent-rule); background:white; padding:12px 24px; max-height:65vh; overflow:auto }
+  .portal-nav nav.is-open { display:grid; gap:0; justify-content:stretch }
+  .portal-nav nav a,.portal-nav nav button { min-height:44px; display:flex; align-items:center; margin:0 }
+  .portal-nav nav button::before { content:"Search modules"; font:14px var(--portal-sans) }
+}
+@media(max-width:900px) { .portal-contact span { display:none } }
+@media(max-width:680px) {
+  .portal-width,.portal .career-width { width:calc(100% - 36px) }
+  .portal-nav .portal-width { gap:9px; height:60px }
+  .portal-contact,.portal-strip nav span,.portal .portal-brand span { display:none }
+  .portal-strip nav { gap:12px; width:100%; justify-content:space-between; font-size:11.5px }
+  .portal .portal-brand { font-size:16px!important; gap:6px }
+  .portal .portal-brand img { width:26px; height:26px }
+  .portal .portal-nav .portal-button { margin-left:auto; padding-inline:12px; font-size:12px }
+  .portal-nav button.portal-menu { width:32px; margin-left:0 }
+}
+@media(max-width:360px) {
+  .portal-strip nav { font-size:10.5px; gap:0 }
+  .portal .portal-brand { font-size:14px!important }
+  .portal .portal-nav .portal-button { padding-inline:8px; font-size:11px }
+}

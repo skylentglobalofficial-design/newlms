@@ -171,7 +171,9 @@ if (process.env.NODE_ENV === "production") {
     if (publicMaintenanceEnabled(request.hostname, process.env.SKYLENT_PUBLIC_MAINTENANCE)) {
       html = html.replace("</head>", MAINTENANCE_META + "\n</head>")
     }
-    response.type("html").send(injectOpenGraphMeta(injectCanonicalLink(html, request.path), request.path))
+    // Apply the same route metadata to hard refreshes and crawler requests.
+    const canonicalHtml = injectCanonicalLink(html, request.path)
+    response.type("html").send(injectOpenGraphMeta(canonicalHtml, request.path))
   })
 }
 
