@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Skylent — Build skills. Put them to work.",
+  "name": "Skylent — Practical Tech, Data & AI Career Programmes",
   "short_name": "Skylent",
-  "description": "Courses and notes, guided practice and real-world tasks. Explore Skylent programmes and learning workspaces.",
+  "description": "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -13,7 +13,7 @@
   ],
   "orientation": "any",
   "background_color": "#FFFFFF",
-  "theme_color": "#007B78",
+  "theme_color": "#4C1D95",
   "categories": [
     "education",
     "productivity",
@@ -40,7 +40,7 @@
       "purpose": "maskable"
     },
     {
-      "src": "/favicon.svg",
+      "src": "/favicon.svg?v=royal-purple-20261214",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -61,9 +61,9 @@
       ]
     },
     {
-      "name": "₹99 Live Workshops",
+      "name": "Live Workshops",
       "short_name": "Workshops",
-      "description": "Join a ₹99 Live Weekend Workshop and earn 99 Elixir Coins",
+      "description": "Explore published workshops and current availability",
       "url": "/events",
       "icons": [
         {

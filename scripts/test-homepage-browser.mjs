@@ -1108,6 +1108,12 @@ async function runFoundingLaunch(viewport) {
     const noOverflow=async()=>{const g=await geometry(page);assert(g.scrollWidth<=g.clientWidth+1,"Founding page horizontal overflow: "+g.scrollWidth+" / "+g.clientWidth)}
     await step("White editorial home and exact audiences",async()=>{
       await go("/")
+      assert.equal(await page.title(),"Skylent — Practical Tech, Data & AI Career Programmes")
+      assert.equal(await page.locator('meta[property="og:title"]').getAttribute("content"),"Skylent — Practical Tech, Data & AI Career Programmes")
+      assert.equal(await page.locator('meta[name="twitter:title"]').getAttribute("content"),"Skylent — Practical Tech, Data & AI Career Programmes")
+      assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"/favicon.svg?v=royal-purple-20261214")
+      assert.match(await page.locator('meta[name="description"]').getAttribute("content"),/grad students and working professionals, plus campus workshops for colleges/)
+      await page.locator("#start-small").getByText(/26–27 Dec 2026 · Proposed dates/).waitFor()
       assert.equal((await page.locator(".fl-hero h1").innerText()).replace(/\s+/g," ").trim(),"Practical tech & AI programmes built for real careers.")
       assert.deepEqual(await page.locator(".fl main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","roadmap","programmes","start-small","partners","trust"])
       assert.deepEqual(await page.locator(".fl main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),["rgb(255, 255, 255)","rgb(248, 247, 244)","rgb(255, 255, 255)","rgb(248, 247, 244)","rgb(255, 255, 255)","rgb(248, 247, 244)"])

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { DEFAULT_SITE_CONTENT } from "../src/lib/site-content"
 import { resolveHomepageHref, resolveHomepageLinks } from "../src/lib/homepage-links"
 
@@ -40,3 +41,24 @@ content.testimonials.entries.push({ id: "consented-example", name: "Test learner
 assert.equal(resolveHomepageHref("/#testimonials", content), "/#learner-stories")
 assert.equal(resolveHomepageHref("/#learner-stories", content), "/#learner-stories")
 console.log("Homepage links: hidden sections, empty data, route fallbacks and republishing verified.")
+
+// Initial HTML is what social crawlers receive; runtime route title is covered in browser CI.
+const html=readFileSync("index.html","utf8")
+const newTitle="Skylent — Practical Tech, Data &amp; AI Career Programmes"
+assert(html.includes("<title>"+newTitle+"</title>"))
+assert(html.includes('property="og:title" content="'+newTitle+'"'))
+assert(html.includes('name="twitter:title" content="'+newTitle+'"'))
+assert(html.includes('/favicon.svg?v=royal-purple-20261214'))
+assert(!html.includes('/favicon.svg?v=teal'))
+const icon=readFileSync("public/favicon.svg","utf8")
+assert(icon.includes('flood-color="#4C1D95"'))
+assert(!icon.includes('flood-color="#007B78"'))
+const pwa=JSON.parse(readFileSync("public/manifest.webmanifest","utf8"))
+assert.equal(pwa.name,"Skylent — Practical Tech, Data & AI Career Programmes")
+assert.equal(pwa.theme_color,"#4C1D95")
+assert(pwa.icons.some((item:{src:string})=>item.src==="/favicon.svg?v=royal-purple-20261214"))
+const landing=readFileSync("src/pages/founding/FoundingLaunch.tsx","utf8")
+assert(landing.includes('PROPOSED_WORKSHOP_DATES="26–27 Dec 2026"'))
+assert(landing.includes('PROPOSED_DEPLOYMENT_START="3 Jan 2027"'))
+assert(!landing.includes("20–21 Dec 2026"))
+console.log("Public metadata, favicon, manifest and proposed workshop dates verified.")
