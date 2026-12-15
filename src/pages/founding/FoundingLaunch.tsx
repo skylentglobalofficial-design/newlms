@@ -351,7 +351,7 @@ function useConfirmedBatch(offer:FoundingOffer){
     setState({slug:offer.slug,batch:null,loading:true})
     const check=async()=>{
       try{
-        const params=new URLSearchParams({targetKind:"workshop",targetSlug:offer.slug})
+        const params=new URLSearchParams({targetKind:"workshop",targetSlug:offer.slug,availability:"1"})
         const quote=await fetch("/api/v1/payments/offer?"+params,{signal:controller.signal,cache:"no-store"})
         if(!quote.ok)throw new Error("Not open")
         const data=(await quote.json()).data

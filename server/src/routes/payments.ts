@@ -659,6 +659,10 @@ paymentsRouter.get("/offer", async (req, res) => {
   try {
     await hydratePaymentsAdminConfig()
     const offer = await resolvePaymentOffer(target.data)
+    // A closed batch is a normal state for public availability checks. Quotes remain strict.
+    if (!offer && req.query.availability === "1" && target.data.targetKind === "workshop" && foundingOfferForSlug(target.data.targetSlug)) {
+      return res.set("Cache-Control", "no-store").json({ data: null })
+    }
     if (!offer) return res.status(404).json({ error: "This offer is not open for purchase." })
     if(target.data.targetKind==="workshop"&&foundingOfferForSlug(target.data.targetSlug)){await ensurePayuConfigHydrated();await ensureEmailConfigHydrated();const config=getPayuConfig();if(!cachedGatewaySettings.payuEnabled||!config.key||!config.salt||!isEmailConfigured()||!(await capabilityAvailable("passwordReset")))return res.status(503).json({error:"Founding checkout is not available. Request a place."})}
     res.set("Cache-Control", "no-store").json({ data: { title: offer.title, tier: offer.tier, price: offer.price } })

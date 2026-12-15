@@ -7,6 +7,8 @@ import { prisma } from "../lib/prisma.js"
 import { recordAdminAudit } from "../lib/admin-audit.js"
 import {
   BCRYPT_ROUNDS,
+  attachAuth,
+  type AuthContext,
   clearSessionCookies,
   createSession,
   extractBearerToken,
@@ -669,15 +671,9 @@ async function recordNameChangeLock(userId: string, previousName: string, newNam
   return nextAllowed
 }
 
-authRouter.get("/me", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const auth = req.auth
-  if (!auth) {
-    return res.status(401).json({ error: "Unauthorized" })
-  }
-
+async function sessionPayload(auth: AuthContext) {
   const nameChangeLockedUntil = await getNameChangeLockedUntil(auth.user.id)
-
-  res.json({
+  return {
     user: {
       ...toSafeUser(auth.user),
       nameChangeLockedUntil,
@@ -686,7 +682,21 @@ authRouter.get("/me", requireAuth, async (req: AuthenticatedRequest, res) => {
     role: primaryRole(auth.roles),
     mustChangePassword: auth.user.mustChangePassword,
     nameChangeLockedUntil,
-  })
+  }
+}
+
+// A signed-out visitor is a normal state during page load. Keep /me strict.
+authRouter.get("/session", async (req, res) => {
+  res.set("Cache-Control", "private, no-store")
+  const auth = await attachAuth(req)
+  if (!auth) return res.status(204).end()
+  res.json(await sessionPayload(auth))
+})
+
+authRouter.get("/me", requireAuth, async (req: AuthenticatedRequest, res) => {
+  if (!req.auth) return res.status(401).json({ error: "Unauthorized" })
+  res.set("Cache-Control", "private, no-store")
+  res.json(await sessionPayload(req.auth))
 })
 
 const changePasswordSchema = z.object({

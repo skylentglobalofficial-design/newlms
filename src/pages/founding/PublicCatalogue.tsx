@@ -181,7 +181,7 @@ async function confirmedTarget(item:Programme, signal:AbortSignal) {
     if(!response.ok)throw Error("Enrolment unavailable")
     return (await response.json()).data
   }
-  const quote=await read("/payments/offer?"+new URLSearchParams({targetKind:kind,targetSlug:slug}))
+  const quote=await read("/payments/offer?"+new URLSearchParams({targetKind:kind,targetSlug:slug,availability:"1"}))
   if (quote?.price!==fee) return false
   if (kind==="workshop") {
     const event:Batch=await read("/events/"+encodeURIComponent(slug))

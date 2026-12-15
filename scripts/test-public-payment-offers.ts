@@ -132,6 +132,9 @@ try{
   assert.equal(blocked.status,400,"Guest endpoint must not open other programme checkout")
   for(const offer of reserved){
     assert.equal((await quote("workshop",offer.slug)).status,404,"No public quote until a real batch is published")
+    const availability = await fetch(api+"/payments/offer?"+new URLSearchParams({targetKind:"workshop",targetSlug:offer.slug,availability:"1"}))
+    assert.equal(availability.status, 200)
+    assert.deepEqual(await availability.json(), { data: null })
     const start=new Date(Date.now()+86400000)
     const event=await prisma.event.create({data:{slug:offer.slug,title:"QA founding fixture",description:"QA-only agreed scope",status:"PUBLISHED",eventType:"WORKSHOP",hostName:"QA mentor",startTime:start,endTime:new Date(start.getTime()+offer.days*86400000),capacity:20,isOnline:true}})
     created.push(event.id)
