@@ -151,10 +151,14 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
           <h1>Build real production projects with <em>senior engineers.</em></h1>
           <p>For college graduates and working professionals. Write SQL, build with AI and get your code reviewed live in SkyLab.</p>
           <div className="portal-actions">
-            {offer?<Link className="portal-button" to="/sprint"><span>Reserve <span className="reserve-weekend">Weekend </span>Seat · {money(offer.fee_inr)}</span> {arrow}</Link>:<Link className="portal-button" to="/courses">Explore skills {arrow}</Link>}
+            {offer?<Link className="portal-button" to="/sprint"><span>Reserve Seat · {money(offer.fee_inr)}</span> {arrow}</Link>:<Link className="portal-button" to="/courses">Explore skills {arrow}</Link>}
             <button type="button" className="portal-button secondary" onClick={()=>setDialog("check")}>Take 2-Min Skill Check</button>
           </div>
         </>}
+      </div>
+      <div className="portal-proof">
+        <p><strong>1,000+</strong> live student tech demos delivered across SSU &amp; JKU, Jan–Apr 2026</p>
+        {campus?<span className="portal-label">Odisha campuses</span>:<Link to="/courses">Explore skills →</Link>}
       </div>
       <div className={"portal-frame"+(campus?"":" portal-frame--workspace")}>
         {campus?<img width={1600} height={900} fetchPriority="high" src="/images/campus-innovation-hall.jpg" alt="Sunlit Indian university innovation hall with shared worktables"/>:<HeroWorkspace workshopDate={offer?batchDate(offer):null}/>}
@@ -168,10 +172,6 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
           </button>
         </div>}
       </div>
-    </div>
-    <div className="portal-proof">
-      <p><strong>1,000+</strong> live student tech demos delivered across SSU &amp; JKU, Jan–Apr 2026</p>
-      {campus?<span className="portal-label">Odisha campuses</span>:<Link to="/courses">Explore skills →</Link>}
     </div>
     {dialog==="tour"&&<Walkthrough close={()=>setDialog(null)}/>}
     {dialog==="check"&&<QuickCheck close={()=>setDialog(null)}/>}

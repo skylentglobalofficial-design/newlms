@@ -1246,10 +1246,9 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await actions.first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)")
       assert.deepEqual(await actions.evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/sprint",null])
       assert.equal(await page.locator("#hero a[href='/courses']").count(),1)
-      const reserveCopy=await actions.first().innerText()
-      assert(reserveCopy.includes(viewport.width<=680?"Reserve Seat · ₹499":"Reserve Weekend Seat · ₹499"),reserveCopy)
+      assert.equal(await page.locator("#hero").getByRole("link",{name:"Reserve Seat · ₹499",exact:true}).count(),1)
+      assert.equal(await actions.first().locator("span").first().innerText(),"Reserve Seat · ₹499")
       if(viewport.width===390){
-        assert.equal(await page.getByRole("link",{name:"Reserve Seat · ₹499",exact:true}).count(),1)
         const lines=await actions.evaluateAll(nodes=>nodes.map(node=>{
           const range=document.createRange()
           range.selectNodeContents(node.querySelector("span")??node)
@@ -1288,9 +1287,9 @@ async function runFoundingLaunch(viewport) {
       assert(dock.height>=44,"Walkthrough must retain a usable tap target")
       if(viewport.width>820)assert(dock.y+dock.height<=bottom,"Desktop walkthrough dock fits above the fold")
       if(viewport.width===390){
-        await page.locator(".portal-proof a").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}))
+        assert.equal(await page.evaluate(()=>window.scrollY),0,"Check the first viewport before scrolling")
         const skills=await page.locator(".portal-proof a").boundingBox()
-        assert(skills.y+skills.height+6<=bottom,"Explore skills overlaps the bottom bar: "+JSON.stringify({skills,bottom}))
+        assert(skills.y>=0 && skills.height>=44 && skills.y+skills.height+6<=bottom,"Explore skills overlaps the bottom bar: "+JSON.stringify({skills,bottom}))
         const cdp=await page.context().newCDPSession(page)
         try {
           await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{bottom:34}})
@@ -1301,11 +1300,13 @@ async function runFoundingLaunch(viewport) {
             const initialGap=gap(skills)
             const rect=skills.getBoundingClientRect()
             const clickable=skills.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2))
+            skills.scrollIntoView({block:"end",behavior:"instant"})
+            const skillsGap=gap(skills)
             const card=document.querySelector("#tuition article:last-child a.portal-button")
             card.scrollIntoView({block:"end",behavior:"instant"})
-            return {initialGap,clickable,cardGap:gap(card),padding:parseFloat(getComputedStyle(document.querySelector(".fl.portal")).paddingBottom)}
+            return {initialGap,clickable,skillsGap,cardGap:gap(card),padding:parseFloat(getComputedStyle(document.querySelector(".fl.portal")).paddingBottom)}
           })
-          assert(clearance.padding>=96+34 && clearance.initialGap>=12 && clearance.clickable && clearance.cardGap>=6,
+          assert(clearance.padding>=96+34 && clearance.initialGap>=12 && clearance.clickable && clearance.skillsGap>=6 && clearance.cardGap>=6,
             "Keep links clear of the mobile bar with a bottom inset: "+JSON.stringify(clearance))
         } finally {
           await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{}})
