@@ -68,12 +68,16 @@ try {
       await page.locator(".student-heading-action").click()
       const cards = page.locator('#explore-programmes .sk-course-card__link[href^="/courses/"]')
       await cards.first().waitFor()
+      // Client-side navigation does not reset the document load state. Wait for
+      // the catalogue and panel to settle before closing either one.
+      await page.locator(".course-catalogue__results").getByText(/\d+ open for enrolment/).waitFor()
       await check("catalogue")
       const card = cards.locator("h3").first()
       const title = await card.innerText()
       await card.click()
       const detail = page.locator("dialog.catalogue-detail-panel[open]")
       await detail.getByRole("heading", { name: title, exact: true }).first().waitFor()
+      await detail.getByText("Checking the current enrolment offer", { exact: false }).first().waitFor({ state: "hidden" })
       await check("programme detail")
       await detail.getByRole("button", { name: "Close details" }).click()
       const nav = page.locator(mobile ? ".auth-shell-bottom-nav" : ".auth-shell-nav")
