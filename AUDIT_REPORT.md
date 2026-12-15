@@ -24,3 +24,10 @@
 - Authenticated Playwright: student/admin/college/faculty with isolated QA identities; screenshots and exact per-tab errors required. Not verified in the production browser. No credentials available in this chat and the container could not resolve GitHub or skylent.live, so local execution was blocked. The supplied QA script is loopback-only and records navigation results and control inventory, not a claim that every mutation is tested.
 
 **Release decision: HOLD until new-commit checks and four-role screenshot evidence pass. Do not merge/deploy or change production PayU flags merely because a previous release passed.**
+
+## CI run 49594558699 — first patch commit
+- Failed: frontend TypeScript TS2550 (`Object.hasOwn` requires a newer lib); fixed with `Object.prototype.hasOwnProperty.call` without changing compiler target.
+- Failed: dashboard navigation static assertion for the original unfiltered route expression; updated to assert both exact focused route and legacy/unfiltered fallback.
+- Passed: backend typecheck, production build, Prisma validation, QA migration replay, auth/LMS, role authorization, AI integration, labs, projects, PayU sandbox fixture and learner journey.
+- Homepage presentation run 49594558628 passed link/state checks; browser step was still running when this update was prepared.
+- These results are from the first commit, not the corrected branch tip. Full rerun required.

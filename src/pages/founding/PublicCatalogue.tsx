@@ -359,7 +359,7 @@ export default function PublicCatalogue(){
   const {pathname,search}=useLocation()
   if(pathname.replace(/\/$/,"")==="/programmes"){
     const alias=new URLSearchParams(search).get("track")??""
-    const selected=Object.hasOwn(TRACK_SLUGS,alias)?TRACK_SLUGS[alias as keyof typeof TRACK_SLUGS]:null
+    const selected=Object.prototype.hasOwnProperty.call(TRACK_SLUGS,alias)?TRACK_SLUGS[alias as keyof typeof TRACK_SLUGS]:null
     return selected?<FocusedTrack key={selected} slug={selected}/>:<PortalShell focused><section className="pc-heading"><div className="portal-width"><h1>Specialization unavailable</h1><p>This track link is not recognized.</p></div></section></PortalShell>
   }
   if(slug)return <ProgrammeDetail slug={slug}/>
