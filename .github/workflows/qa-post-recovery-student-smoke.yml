@@ -50,6 +50,10 @@ jobs:
         run: |
           npx prisma migrate deploy
           npm run db:seed
+          # Existing runtime configuration table is lazily initialized by the app.
+          # Initialize its empty shape once in this throwaway DB to avoid concurrent first-use DDL.
+          # No migration files, production connections, configuration values or payment flags are changed.
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE TABLE IF NOT EXISTS "_skylent_runtime_config" ("key" TEXT PRIMARY KEY, "value" TEXT NOT NULL, "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW())'
       - name: Start compiled app against loopback database
         run: |
           NODE_ENV=production node server.js > "$RUNNER_TEMP/qa-server.log" 2>&1 &
@@ -116,5 +120,22 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/qa-playwright" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.58.2
           node "$RUNNER_TEMP/qa-playwright/node_modules/playwright/cli.js" install --with-deps chromium
           echo "HOMEPAGE_PLAYWRIGHT_MODULE=$RUNNER_TEMP/qa-playwright/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+      - name: Check out QA harness separately from the pinned deployed app
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .qa-harness
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/qa-post-recovery-student-smoke.mjs
+          sparse-checkout-cone-mode: false
       - name: Authenticated student browser smoke at 390px and 1440px
-        run: node scripts/smoke-student.mjs
+        run: node .qa-harness/scripts/qa-post-recovery-student-smoke.mjs
+      - name: Preserve QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: authenticated-student-smoke-${{ github.run_id }}
+          path: artifacts/qa-student-smoke/
+          if-no-files-found: warn
+          retention-days: 7
