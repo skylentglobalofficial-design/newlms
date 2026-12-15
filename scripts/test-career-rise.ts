@@ -185,7 +185,7 @@ async function main() {
   const outsiderRows = await prisma.careerRiseEnrolment.count({ where: { userId: other.userId } })
   assert(outsiderRows === 0, "A refused enrolment must not create a row")
   const osGrants = await prisma.careerOsAccess.count({ where: { userId: { in: [learner.userId, other.userId] } } })
-  assert(osGrants === 0, "Career Rise enrolment must not grant Career OS access")
+  assert(osGrants === 0, "Career Rise enrolment must not grant Career Prep access")
 
   const outsider = await request(other.jar, `/career-rise/workspace?courseSlug=${course.slug}`)
   assert(outsider.response.status === 403, "Another learner must not open the Career Rise workspace")

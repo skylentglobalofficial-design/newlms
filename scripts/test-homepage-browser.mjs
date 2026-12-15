@@ -1219,20 +1219,31 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"/favicon.svg?v=royal-purple-20261214")
       for(const tag of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])assert.match(await page.locator(tag).getAttribute("content"),/grad students and working professionals, plus campus workshops for colleges/)
       assert.match(await page.locator("#hero h1").textContent(),/Build real production projects with senior engineers\./)
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","goals","featured","how-it-works","what-you-get","skylab","tuition","trust"])
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","goals","featured","what-you-get","how-it-works","modules","skylab","tuition","trust"])
       const white="rgb(255, 255, 255)",stone="rgb(246, 244, 239)"
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),[white,stone,white,white,stone,"rgb(10, 10, 13)",white,stone])
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),[white,stone,white,stone,white,stone,"rgb(10, 10, 13)",white,stone])
       const actions=page.locator("#hero .portal-actions > *")
       assert.equal(await actions.first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)")
       assert.deepEqual(await actions.evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/sprint",null])
       assert.equal(await page.locator("#hero a[href='/courses']").count(),1)
-      assert.match(await actions.first().textContent(),/Reserve Weekend Seat · ₹499/)
+      const reserveCopy=await actions.first().innerText()
+      assert(reserveCopy.includes(viewport.width<=680?"Reserve Seat · ₹499":"Reserve Weekend Seat · ₹499"),reserveCopy)
+      if(viewport.width===390){
+        const lines=await actions.evaluateAll(nodes=>nodes.map(node=>{
+          const range=document.createRange()
+          range.selectNodeContents(node.querySelector("span")??node)
+          return {top:node.getBoundingClientRect().top,lines:new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top))).size}
+        }))
+        assert.equal(lines[0].top,lines[1].top)
+        assert.deepEqual(lines.map(row=>row.lines),[1,1])
+      }
       assert.equal(await actions.last().textContent(),"Take 2-Min Skill Check")
       assert.equal(await page.locator(".cohort").textContent(),"26–27 Dec 2026 · Live online")
       assert.equal(await page.locator(".fl-dossier,#video-testimonials,.portal a[href='/business']").count(),0)
       assert.deepEqual(await page.locator("#how-it-works li h3").allTextContents(),["Join the 2-Day Live Workshop","Build & Ship Inside SkyLab","Senior Engineer PR & SQL Reviews","GitHub Portfolio + Mock Interviews"])
       assert.deepEqual(await page.locator("#what-you-get article h3").allTextContents(),["College Graduates & Freshers","Working Professionals"])
       assert.equal(await page.locator("#what-you-get li").count(),8)
+      assert.deepEqual(await page.locator("#what-you-get article .portal-label").allTextContents(),["Weekday Evening + Sat–Sun","Sat–Sun Only"])
       assert.deepEqual(await page.locator("#tuition article strong").allTextContents(),["₹499","₹4,999","₹11,999"])
       assert.deepEqual(await page.locator("#tuition article a.portal-button").evaluateAll(es=>es.map(a=>a.getAttribute("href"))),["/courses/weekend-workshop","/courses/builder-sprint","/courses/full-career-track"])
       assert.equal(await page.locator("#tuition .portal-enquiry").count(),3)
@@ -1251,6 +1262,10 @@ async function runFoundingLaunch(viewport) {
         bottom=(await page.locator(".skylent-mobile-tabbar").boundingBox()).y
       }
       assert(dock.y+dock.height<=bottom,"Full walkthrough dock fits above the fold")
+      if(viewport.width===390){
+        const skills=await page.locator(".portal-proof a").boundingBox()
+        assert(skills.y+skills.height+6<=bottom,"Explore skills overlaps the bottom bar: "+JSON.stringify({skills,bottom}))
+      }
       if(viewport.width===1366)assert.equal((await page.locator(".portal-frame").boundingBox()).height,510)
       await screenshot("homepage")
       await actions.last().click()
@@ -1285,17 +1300,35 @@ async function runFoundingLaunch(viewport) {
       await checkFaq("#trust",5)
       await noOverflow()
     })
-    await step("Goal cards open the three independent catalogues",async()=>{
+    await step("Goal cards link to four published paths and all three catalogues remain reachable",async()=>{
       await go("/")
       await verifySurfaceTokens()
-      assert.deepEqual(await page.locator("#goals h3").allTextContents(),["Learn a Skill","Switch / Get Job-Ready","Advanced Cert / Degree Add-on"])
+      await page.locator("#goals article").first().waitFor()
+      assert.deepEqual(await page.locator("#goals h3").allTextContents(),["Build a Job-Ready Skill","Switch or Land a Tech Role","Campus & College Add-On"])
+      const goals=await page.locator("#goals article").allTextContents()
+      for(const text of ["₹499","26–27 Dec 2026","₹4,999","Starts 3 Jan 2027","Max 20 seats"])assert(goals[0].includes(text),text)
+      for(const text of ["12-Week Full Career Track","3 mock interviews","₹11,999"])assert(goals[1].includes(text),text)
+      for(const text of ["₹0 cost to college","₹499/student","NAAC-aligned"])assert(goals[2].includes(text),text)
+      assert.doesNotMatch(goals[2],/degree|UGC/i)
+      const targets=["/sprint","/sprint?track=deployment","/courses/full-career-track","/colleges"]
+      assert.deepEqual(await page.locator("#goals a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),targets)
       assert.doesNotMatch(await page.locator(".portal").innerText(),/₹(?:500|10,000|12,000|14,000|2,000)/)
       await page.locator("#goals").evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}))
       assert(await page.locator("#goals article").evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+1)))
       await screenshot("goals")
       assert.deepEqual(await page.locator("#featured .pc-card h3").allTextContents(),fixture.programmesV2.filter(p=>p.is_featured).map(p=>p.title))
-      for(const path of ["/courses","/tracks","/certifications"]){
+      for(const path of targets){
         await page.locator('#goals a[href="'+path+'"]').click()
+        await page.waitForURL(origin+path)
+        await page.locator("main h1").first().waitFor()
+        if(path.startsWith("/sprint"))await page.locator(".fl-price").filter({hasText:path.includes("?")?"₹4,999":"₹499"}).waitFor()
+        if(path.startsWith("/courses/"))await page.locator(".pc-spec").filter({hasText:"₹11,999"}).waitFor()
+        if(path==="/colleges")await page.locator(".campus-dock").filter({hasText:"₹499"}).waitFor()
+        await noOverflow()
+        await go("/")
+      }
+      for(const path of ["/courses","/tracks","/certifications"]){
+        await page.locator('#featured .pc-browse a[href="'+path+'"]').click()
         await page.waitForURL(origin+path)
         await page.locator(".pc-filters").waitFor()
         await settle(page)
@@ -1319,6 +1352,37 @@ async function runFoundingLaunch(viewport) {
         }
         await go("/")
       }
+    })
+    await step("Home curriculum studio uses the published modules, audiences, projects and prices",async()=>{
+      await go("/")
+      const studio=page.locator("#modules")
+      const buttons=studio.getByRole("group",{name:"Select a skill"}).getByRole("button")
+      await buttons.first().waitFor()
+      const skills=fixture.programmesV2.filter(p=>p.type==="skill_course")
+      const tabs=studio.getByRole("tab")
+      assert.deepEqual(await tabs.allTextContents(),["All","Graduates","Working Pros"])
+      for(const [i,group] of [[1,"Graduate"],[2,"Working Pro"],[0,null]]){
+        await tabs.nth(i).click()
+        assert.equal(await tabs.nth(i).getAttribute("aria-selected"),"true")
+        const expected=skills.filter(row=>!group||row.audience.includes(group))
+        assert.deepEqual(await buttons.locator("span:nth-child(2)").evaluateAll(nodes=>nodes.map(e=>e.firstChild.textContent)),expected.map(row=>row.title))
+      }
+      for(const [i,row] of skills.entries()){
+        await buttons.nth(i).click()
+        assert.equal(await buttons.nth(i).getAttribute("aria-pressed"),"true")
+        const panel=studio.locator("#module-preview")
+        assert.equal(await panel.locator("h3").textContent(),row.title)
+        assert.equal(await panel.locator("summary").count(),row.curriculum_modules.length)
+        assert.equal(await panel.locator("a").getAttribute("href"),"/courses/"+row.slug)
+        const copy=await panel.textContent()
+        for(const text of [...row.target_roles,...row.tools_stack,row.capstone_project.title,"₹"+row.fee_inr.toLocaleString("en-IN")])assert(copy.includes(text),text)
+        const last=panel.locator("details").last()
+        await last.locator("summary").click()
+        assert((await last.innerText()).includes(row.curriculum_modules.at(-1).deliverable))
+        await noOverflow()
+      }
+      await studio.evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}))
+      await screenshot("module-studio")
     })
     await step("Filter published skills and inspect all five curriculum and project records",async()=>{
       await go("/")
@@ -1612,6 +1676,15 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await page.locator(".fl h1").textContent(),"Campus partnerships for hands-on learning.")
       const intro=await page.locator("#hero").textContent()
       for(const term of ["₹0","₹499","1,000+","Odisha campuses","Optional registration","Explore bootcamps","Schedule a call"])assert(intro.includes(term),term)
+      const orphan=await page.locator("#hero .campus-title span").evaluate(node=>{
+        const word=document.createRange()
+        word.selectNodeContents(node.firstChild)
+        const phrase=document.createRange()
+        phrase.selectNodeContents(node.querySelector("em"))
+        const a=word.getBoundingClientRect(),b=phrase.getClientRects()[0]
+        return a.bottom<=b.top||b.bottom<=a.top
+      })
+      assert.equal(orphan,false,"Keep for on the same line as hands-on")
       await screenshot("campus-hero")
       await visit("/colleges/bootcamps")
       await page.locator(".pc-bootcamp").waitFor()

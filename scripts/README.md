@@ -24,7 +24,7 @@ All integration tests automatically boot an embedded test API server if port `30
 
 | Script | Command | Coverage |
 | :--- | :--- | :--- |
-| `test-release-readiness-hardening.ts` | `npm run test:release-readiness-hardening` | 22-phase release gate covering RBAC, LMS, Elixir, Career OS, security headers, and UI contracts. |
+| `test-release-readiness-hardening.ts` | `npm run test:release-readiness-hardening` | 22-phase release gate covering RBAC, LMS, Elixir, Career Prep, security headers, and UI contracts. |
 | `test-lms.ts` | `npm run test:lms` | Course enrollment, lesson progression, quizzes, assignments, and certificate issuance. |
 | `test-role-provisioning.ts` | `npm run test:roles` | 6-role authentication, role isolation, and dashboard access guards. |
 | `test-college-isolation.ts` | `npm run test:college-isolation` | Multi-tenant college cohort isolation and analytics privacy. |

@@ -54,6 +54,8 @@ const icon=readFileSync("public/favicon.svg","utf8")
 assert(Buffer.byteLength(icon)<3000,"Favicon must stay under 3 KB")
 assert.match(icon,/<path [^>]*fill="#4C1D95"[^>]* d="M/)
 assert.doesNotMatch(icon,/<image|base64|data:|#007B78/i)
+assert.match(readFileSync("public/.htaccess","utf8"),/^\s*AddType application\/manifest\+json \.webmanifest\s*$/m)
+assert.match(readFileSync("server/src/index.ts","utf8"),/manifest\.webmanifest.*"Content-Type", "application\/manifest\+json"/)
 const pwa=JSON.parse(readFileSync("public/manifest.webmanifest","utf8"))
 assert.equal(pwa.name,"Skylent — Practical Tech, Data & AI Career Programmes")
 assert.equal(pwa.theme_color,"#4C1D95")
@@ -111,7 +113,16 @@ for (const path of routes) assert.equal(canonicalUrlForPath(path),"https://skyle
 assert.deepEqual(records.filter(p=>p.tuition_slot&&p.tuition_slot!=="campus").map(p=>p.fee_inr),[499,4999,11999])
 assert.equal(workshop.title,"2-Day Live Weekend Workshop")
 assert.equal(workshop.checkout_slug,"founding-applied-work-sprint")
-for(const offer of FOUNDING_OFFERS)assert.equal(records.find(p=>p.checkout_slug===offer.slug)?.fee_inr,offer.fee)
+for(const offer of FOUNDING_OFFERS){
+  const record=records.find(p=>p.checkout_slug===offer.slug)
+  assert.equal(record?.fee_inr,offer.fee)
+  assert.equal(record?.title,offer.title)
+  assert.equal(record?.duration_label,offer.duration)
+}
+assert.equal(records.find(p=>p.tuition_slot==="builder")?.seat_limit,20)
+for(const goal of ["Build a Job-Ready Skill","Switch or Land a Tech Role","Campus &amp; College Add-On"])assert(landing.includes(goal))
+assert(!landing.includes("Advanced Cert / Degree Add-on"))
+assert(landing.includes("<ModuleStudio catalogue={catalogue}/>"))
 const {id,tuition_slot,revision,updated_at,...fields}=workshop
 for(const invalid of [{slug:"../draft"},{status:"unlisted"},{fee_inr:2000},{hero_image_url:"javascript:alert(1)"},{curriculum_modules:[]},{checkout_kind:null}]){
   assert.equal(programmeInput.safeParse({...fields,...invalid}).success,false)

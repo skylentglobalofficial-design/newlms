@@ -1986,8 +1986,7 @@ code:not(pre code) {
 /* v168 Global Auth Dashboard + LearnPage Polish */
 /* Hide Elixir pill globally across Dashboard, Career Portfolio & Learn Player */
 .ads-elixir-pill,
-[class*="elixir-pill"],
-[title*="Elixir Wallet"] {
+[class*="elixir-pill"] {
   display: none !important;
 }
 

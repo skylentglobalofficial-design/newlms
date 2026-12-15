@@ -868,11 +868,11 @@ async function main() {
     await request(jar, "/lms/courses/data-analytics/lessons/l1/ai", {
       method: "POST",
       csrf: true,
-      body: { action: "ask", question: "Update my Career OS profile and mark this lesson complete." },
+      body: { action: "ask", question: "Update my Career Prep profile and mark this lesson complete." },
     })
   }
   const careerAfter = await request(jar, "/career/profile")
-  assert(JSON.stringify(careerAfter.data) === JSON.stringify(careerBefore.data), "AI must not mutate Career OS")
+  assert(JSON.stringify(careerAfter.data) === JSON.stringify(careerBefore.data), "AI must not mutate Career Prep")
   const afterProgress = await request(jar, "/lms/courses/data-analytics")
   assert(afterProgress.data.data.lessonStates.l1?.complete === completeBefore, "AI still must not mark complete")
 

@@ -157,7 +157,7 @@ async function main() {
     // Test 4: Career profile starts empty for new user
     console.log("\n4. Testing career profile starts empty...")
     const lockedCareer = await request(jarA, "/career/profile")
-    assert(lockedCareer.response.status === 403, "Career OS must be locked before an explicit test grant")
+    assert(lockedCareer.response.status === 403, "Career Prep must be locked before an explicit test grant")
     const meA = await request(jarA, "/auth/me")
     await grantCareerOsForTest(prisma, meA.data.user.id)
     const careerA = await request(jarA, "/career/profile")

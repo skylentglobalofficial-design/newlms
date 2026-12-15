@@ -292,7 +292,7 @@ async function main() {
   })
   assert(updated.response.ok, "project reflection updated")
   const synced = await request(jar, `/career/projects/${careerId}`)
-  assert(synced.data.data.reflection.finding === updatedFinding, "career OS shows latest reflection")
+  assert(synced.data.data.reflection.finding === updatedFinding, "career prep shows latest reflection")
   assert(synced.data.data.reflection.finding !== FINDING, "stale reflection not kept")
   assert(synced.data.data.eligible === true, "still complete")
 

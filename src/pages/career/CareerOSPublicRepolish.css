@@ -1,4 +1,4 @@
-/* Public Career OS — V32 Soft Lavender (var(--sk-public-wash,#fafaf7)) + Crisp White (#FFFFFF) + Royal Purple (var(--sk-public-brand,#454e32)) + Mint Emerald (#DCFCE7) */
+/* Public Career Prep — V32 Soft Lavender (var(--sk-public-wash,#fafaf7)) + Crisp White (#FFFFFF) + Royal Purple (var(--sk-public-brand,#454e32)) + Mint Emerald (#DCFCE7) */
 .cpx .cpx-hero {
   background:
     radial-gradient(48% 80% at 82% 18%, rgba(81, 66, 181, 0.12), transparent 68%),
@@ -250,7 +250,7 @@
   color: var(--sk-public-muted,#5a6253);
 }
 
-/* ── Differentiated 9-Module Career OS Grid (Fixes Screenshot 8) ──────── */
+/* ── Differentiated 9-Module Career Prep Grid (Fixes Screenshot 8) ──────── */
 .cpx .cpx-parts {
   padding-block: var(--hx-y);
   background: linear-gradient(180deg, var(--sk-public-wash,#fafaf7) 0%, #FFFFFF 100%);

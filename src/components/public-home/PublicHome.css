@@ -999,7 +999,7 @@
 
 /* Homepage nav rules used to live here. This stylesheet only loads with the
    degree page chunk, so on a fresh visit to / the nav rendered unstyled
-   ("PathProgrammesEducationCareer OSAbout"). They now live in
+   ("PathProgrammesEducationCareer PrepAbout"). They now live in
    src/skylent-public.css, which is always loaded with the public shell. */
 
 @media (prefers-reduced-motion: reduce) {

@@ -22,6 +22,18 @@ export function batchDate(item:Programme) {
   return "Starts "+format(start)
 }
 
+export function schedule(item:Programme) {
+  return batchDate(item)+(item.seat_limit?" · Max "+item.seat_limit+" seats":"")
+}
+
+export function Curriculum({item}:{item:Programme}){
+  return <div className="fl-faq pc-modules">{item.curriculum_modules.map((m,i)=><details key={i} open={i===0}>
+        <summary><span className="portal-label">{m.period}</span>{m.title}</summary>
+        <ul>{m.topics.map((topic,j)=><li key={j}>{topic}</li>)}</ul>
+        <p><strong>Deliverable</strong> · {m.deliverable}</p>
+      </details>)}</div>
+}
+
 export function PortalShell({children,campus=false}:{children:ReactNode;campus?:boolean}) {
   const {pathname}=useLocation()
   useEffect(()=>{window.scrollTo({top:0,behavior:"instant"})},[pathname])
@@ -91,7 +103,7 @@ export function ProgrammeCard({item}:{item:Programme}){
       <span className="portal-label">{item.category} · {item.duration_label}</span>
       <h3><Link to={"/courses/"+item.slug}>{item.title}</Link></h3>
       <p>{item.short_summary}</p>
-      <footer><span>{batchDate(item)}</span><strong>{money(item.fee_inr)} ↗</strong></footer>
+      <footer><span>{schedule(item)}</span><strong>{money(item.fee_inr)} ↗</strong></footer>
     </div>
   </article>
 }
@@ -237,7 +249,7 @@ function Detail({item}:{item:Programme}){
       <div className="portal-copy">
         <Link className="portal-label" to={listing.route}>{listing.label} / {item.category}</Link>
         <h1>{item.title}</h1><p>{item.short_summary}</p>
-        <div className="pc-spec"><strong>{money(item.fee_inr)}</strong><span>{item.duration_label}</span><span>{batchDate(item)}</span></div>
+        <div className="pc-spec"><strong>{money(item.fee_inr)}</strong><span>{item.duration_label}</span><span>{schedule(item)}</span></div>
         {actions}
       </div>
       <div className="portal-frame"><img src={item.hero_image_url} alt="" fetchPriority="high"/></div>
@@ -252,11 +264,7 @@ function Detail({item}:{item:Programme}){
     <SkyLab/>
     <section><div className="portal-width portal-split">
       <div><p className="portal-label">02 / Curriculum</p><h2>Module by <em>module.</em></h2></div>
-      <div className="fl-faq pc-modules">{item.curriculum_modules.map((m,i)=><details key={i} open={i===0}>
-        <summary><span className="portal-label">{m.period}</span>{m.title}</summary>
-        <ul>{m.topics.map((topic,j)=><li key={j}>{topic}</li>)}</ul>
-        <p><strong>Deliverable</strong> · {m.deliverable}</p>
-      </details>)}</div>
+      <Curriculum item={item}/>
     </div></section>
     <section className="stone"><div className="portal-width portal-split">
       <div><p className="portal-label">03 / Tools and technology</p><h2>Your project <em>toolkit.</em></h2>

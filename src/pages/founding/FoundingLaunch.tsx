@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link, useLocation, useSearchParams } from "react-router-dom"
 import { CareerHeader, CareerFooter, whatsappUrl, CONTACT, CAMPUS_PROPOSAL, FOUNDER_WHATSAPP } from "@/components/CareerPublicChrome"
 import { useSiteContent } from "@/hooks/useSiteContent"
-import { Dialog, Walkthrough, SkyLab, Report } from "./PortalPreviews"
+import { Dialog, Walkthrough, SkyLab, Report, Tabs } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
 import { startPayuCheckout } from "@/lib/payu-checkout"
 import { TermsConsent } from "@/components/legal/TermsConsent"
@@ -11,7 +11,7 @@ import { foundingOfferForKey, type FoundingOffer } from "../../../server/src/lib
 import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "../../../server/src/lib/founding-diagnostic"
 import "./FoundingLaunch.css"
 
-import { batchDate, Featured, Loading, money, PortalShell, useProgrammes } from "./PublicCatalogue"
+import { batchDate, Featured, Loading, money, PortalShell, schedule, useProgrammes, Curriculum } from "./PublicCatalogue"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 const arrow=<span aria-hidden="true">→</span>
 function Action({to,children,secondary=false}:{to:string;children:ReactNode;secondary?:boolean}){return <Link className={"fl-button"+(secondary?" fl-secondary":"")} to={to}>{children}</Link>}
@@ -78,7 +78,7 @@ function Trust() {
       <Link id="campus-link" className="fl-text-link" to="/colleges">Explore the college bootcamp {arrow}</Link>
     </div><div className="fl-faq"><h3>Learner FAQs</h3>{([
     ["Can beginners join?","Yes. Try the two-minute check above or start with the workshop. The full diagnostic gives feedback across 12 practice questions."],
-    ["When are the live sessions?","The workshop runs on the published Saturday and Sunday. Look for the confirmed session times in IST on the batch page before paying."],
+    ["When are the live sessions?","The workshop runs Saturday and Sunday. Graduates can join weekday evenings and weekends. Working professionals attend on weekends only. Check the confirmed times in IST before paying."],
     ["How can I reach learner support?",<a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone} for help choosing a module or checking a batch.</a>],
     ["How do I request a refund?","All paid seats carry a 24-hour full refund guarantee. Email support@skylent.live within 24 hours of Session 1 with your payment reference."],
     ["What career support is included?","The 12-week track includes three mock interviews and a portfolio review. Employment and placement are not guaranteed."],
@@ -113,7 +113,7 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
     <div className="portal-intro">
       <div className="portal-copy">
         {campus?<><p className="portal-label">For TPOs, deans &amp; department heads</p>
-          <h1>Campus partnerships for <em>hands-on learning.</em></h1>
+          <h1 className="campus-title">Campus partnerships <span>for <em>hands-on learning.</em></span></h1>
           <p>Host a live AI and data bootcamp. Students deploy a project and your placement cell gets a department-wise report.</p>
           <div className="portal-actions">
             <Link className="portal-button" to="/colleges/bootcamps">Explore bootcamps {arrow}</Link>
@@ -124,7 +124,7 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
           <h1>Build real production projects with <em>senior engineers.</em></h1>
           <p>For college graduates and working professionals. Write SQL, build with AI and get your code reviewed live in SkyLab.</p>
           <div className="portal-actions">
-            {offer?<Link className="portal-button" to="/sprint">Reserve Weekend Seat · {money(offer.fee_inr)} {arrow}</Link>:<Link className="portal-button" to="/courses">Explore skills {arrow}</Link>}
+            {offer?<Link className="portal-button" to="/sprint"><span>Reserve <span className="reserve-weekend">Weekend </span>Seat · {money(offer.fee_inr)}</span> {arrow}</Link>:<Link className="portal-button" to="/courses">Explore skills {arrow}</Link>}
             <button type="button" className="portal-button secondary" onClick={()=>setDialog("check")}>Take 2-Min Skill Check</button>
           </div>
         </>}
@@ -153,38 +153,104 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
 }
 
 
-function StudentGoals(){
+type Catalogue = ReturnType<typeof useProgrammes>
+
+function SkillLink({item,to}:{item:Programme;to:string}){
+  return <Link className="goal-offer" to={to}>
+    <span>{item.title}<small>{schedule(item)}</small></span>
+    <strong>{money(item.fee_inr)} {arrow}</strong>
+  </Link>
+}
+
+function StudentGoals({catalogue}:{catalogue:Catalogue}){
+  const slot=(name:Programme["tuition_slot"])=>catalogue.items.find(item=>item.tuition_slot===name)
+  const workshop=slot("workshop"),builder=slot("builder"),full=slot("full"),campus=slot("campus")
   return <section id="goals" className="stone" aria-labelledby="goal-heading">
     <div className="portal-width">
       <h2 id="goal-heading">What’s <em>your goal?</em></h2>
-      <div className="portal-goals">
+      <Loading catalogue={catalogue}/>
+      {catalogue.status==="ready"&&<div className="portal-goals">
         <article>
           <p className="portal-label">01 / Skills</p>
-          <h3>Learn a Skill</h3>
-          <p>Choose a subject, inspect the tools and see a project you can build.</p>
-          <Link to="/courses">Browse all skills {arrow}</Link>
+          <h3>Build a Job-Ready Skill</h3>
+          <div className="goal-options">
+            {workshop&&<SkillLink item={workshop} to="/sprint"/>}
+            {builder&&<SkillLink item={builder} to="/sprint?track=deployment"/>}
+            {!workshop&&!builder&&<Link to="/courses">Browse published skills {arrow}</Link>}
+          </div>
         </article>
         <article>
           <p className="portal-label">02 / Career</p>
-          <h3>Switch / Get Job-Ready</h3>
-          <p>Compare live cohorts, SkyLab project reviews and mock interview preparation.</p>
-          <Link to="/tracks">Compare career tracks {arrow}</Link>
+          <h3>Switch or Land a Tech Role</h3>
+          {full?<><p>Get senior feedback on a SkyLab project and practise explaining your work in 3 mock interviews.</p>
+            <Link className="goal-offer" to={"/courses/"+full.slug}><span>{full.title}</span><strong>{money(full.fee_inr)} {arrow}</strong></Link></>:
+            <Link to="/tracks">Browse career tracks {arrow}</Link>}
         </article>
         <article>
-          <p className="portal-label">03 / College</p>
-          <h3>Advanced Cert / Degree Add-on</h3>
-          <p>Explore hands-on projects alongside your B.Tech, BCA or MBA. Your college decides academic credit.</p>
-          <Link to="/certifications">Explore certifications {arrow}</Link>
+          <p className="portal-label">03 / Campus</p>
+          <h3>Campus &amp; College Add-On</h3>
+          <p>Bring a hands-on AI and data bootcamp to campus, with a project report for NAAC-aligned documentation.</p>
+          <Link className="goal-offer" to="/colleges"><span>₹0 cost to college{campus&&<small>Optional registration · {money(campus.fee_inr)}/student</small>}</span>{arrow}</Link>
         </article>
-      </div>
+      </div>}
+    </div>
+  </section>
+}
+
+function ModuleStudio({catalogue}:{catalogue:Catalogue}){
+  const [audience,setAudience]=useState(0)
+  const [selected,setSelected]=useState("")
+  const courses=catalogue.items.filter(item=>item.type==="skill_course")
+  const filtered=courses.filter(item=>audience===0||item.audience.includes(audience===1?"Graduate":"Working Pro"))
+  const current=filtered.find(item=>item.id===selected)??filtered[0]
+  if(!courses.length)return null
+  return <section id="modules" className="stone" aria-labelledby="studio-title">
+    <div className="portal-width">
+      <p className="portal-label">03 / Curriculum studio</p>
+      <h2 id="studio-title">Module by <em>module.</em></h2>
+      <Tabs label="Curriculum by audience" items={["All","Graduates","Working Pros"]} current={audience}
+        onSelect={index=>{setAudience(index);setSelected("")}}>
+        {current?<div className="portal-studio">
+          <div role="group" aria-label="Select a skill">
+            {filtered.map(item=><button key={item.id} type="button" aria-pressed={item.id===current.id}
+              aria-controls="module-preview" onClick={()=>setSelected(item.id)}>
+              <span className="portal-label">{String(courses.indexOf(item)+1).padStart(2,"0")}</span>
+              <span>{item.title}<small>{item.duration_label} · {money(item.fee_inr)}</small></span>
+              <span aria-hidden="true">+</span>
+            </button>)}
+          </div>
+          <article id="module-preview" key={current.id+current.revision} aria-labelledby="module-title">
+            <p className="portal-label">{current.category} · {schedule(current)}</p>
+            <h3 id="module-title" aria-live="polite">{current.title}</h3>
+            {current.target_roles.length>0&&<p><strong>Target roles</strong> · {current.target_roles.join(" / ")}</p>}
+            <p><strong>Tools</strong> · {current.tools_stack.join(", ")}</p>
+            <Curriculum item={current}/>
+            <div className="studio-project">
+              <img src={current.capstone_project.preview_image_url} loading="lazy" alt=""/>
+              <div><strong>Capstone · {current.capstone_project.title}</strong><p>{current.capstone_project.description}</p></div>
+            </div>
+            <Link to={"/courses/"+current.slug} className="portal-button">View course · {money(current.fee_inr)} {arrow}</Link>
+          </article>
+        </div>:<p role="status">No courses are published for this audience yet.</p>}
+      </Tabs>
     </div>
   </section>
 }
 
 function Journey(){
   return <>
+    <section id="what-you-get" className="stone"><div className="portal-width">
+      <p className="portal-label">01 / What you receive</p>
+      <h2>What you <em>receive.</em></h2>
+      <div className="portal-pair">{[
+        ["College Graduates & Freshers","Weekday Evening + Sat–Sun","GitHub commits that show how your solution changed","Deployed projects you can open in an interview","Résumé-ready case studies with the problem, method and result","Mock technical interviews on the full career track"],
+        ["Working Professionals","Sat–Sun Only","Weekend live sessions keep weekdays free for work","Production SQL, GenAI and full-stack workflows","Senior code reviews with specific changes to make","Role-switch preparation using your project and work experience"],
+      ].map(([title,label,...items])=><article key={title}><p className="portal-label">{label}</p><h3>{title}</h3>
+        <ul>{items.map(text=><li key={text}>{text}</li>)}</ul>
+      </article>)}</div>
+    </div></section>
     <section id="how-it-works"><div className="portal-width">
-      <p className="portal-label">01 / How it works</p>
+      <p className="portal-label">02 / How it works</p>
       <h2>From a workshop to <em>your portfolio.</em></h2>
       <ol className="portal-steps">{[
         ["Join the 2-Day Live Workshop","Start with a retail dataset. Work out which orders count towards sales and why."],
@@ -192,16 +258,6 @@ function Journey(){
         ["Senior Engineer PR & SQL Reviews","Open a pull request. Fix the issues your reviewer flags and show the test that caught each one."],
         ["GitHub Portfolio + Mock Interviews","Document your decisions on GitHub. Practise explaining them in the full track’s three mock interviews."],
       ].map(([title,body],i)=><li key={title}><span className="portal-label">0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
-    </div></section>
-    <section id="what-you-get" className="stone"><div className="portal-width">
-      <p className="portal-label">02 / What you get</p>
-      <h2>What you’ll <em>take away.</em></h2>
-      <div className="portal-pair">{[
-        ["College Graduates & Freshers","First-Job Track","GitHub commits that show how your solution changed","Deployed projects you can open in an interview","Résumé-ready case studies with the problem, method and result","Mock technical interviews on the full career track"],
-        ["Working Professionals","Sat–Sun Only","Weekend live sessions keep weekdays free for work","Production SQL, GenAI and full-stack workflows","Senior code reviews with specific changes to make","Role-switch preparation using your project and work experience"],
-      ].map(([title,label,...items])=><article key={title}><p className="portal-label">{label}</p><h3>{title}</h3>
-        <ul>{items.map(text=><li key={text}>{text}</li>)}</ul>
-      </article>)}</div>
     </div></section>
   </>
 }
@@ -227,7 +283,7 @@ export function FoundingHome(){
   const catalogue=useProgrammes()
   return <PortalShell>
     <Hero offer={catalogue.items.find(item=>item.tuition_slot==="workshop")}/>
-    <StudentGoals/><Featured catalogue={catalogue}/><Journey/><SkyLab/><Tuition catalogue={catalogue}/><Trust/>
+    <StudentGoals catalogue={catalogue}/><Featured catalogue={catalogue}/><Journey/><ModuleStudio catalogue={catalogue}/><SkyLab/><Tuition catalogue={catalogue}/><Trust/>
   </PortalShell>
 }
 function Diagnostic() {
@@ -365,7 +421,7 @@ function SprintOffer({item,offer}:{item:Programme;offer:FoundingOffer}){
     <div className="fl-offer-art"><OfferIcon type={offer.key}/><span>{item.duration_label}</span></div>
     <h2>{item.title}</h2><p className="fl-price">{money(item.fee_inr)} <small>per student</small></p><p>{item.short_summary}</p>
     <h3>Learning & work plan</h3><ol className="fl-deliverables">{item.curriculum_modules.map((m,i)=><li key={i}>{m.deliverable}</li>)}</ol>
-      {loading?<p role="status">Checking batch availability…</p>:batch?<div className="fl-batch"><p className="fl-kicker">Published batch</p><h3>{batch.title}</h3><p>{new Date(batch.startTime).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST – {new Date(batch.endTime).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST</p><p>Mentor / host: {batch.hostName} · {batch.isOnline?"Online":batch.location}</p><p className="fl-preline">{batch.description}</p><Link className="fl-text-link" to="/terms#enrolment">Review payment & refund terms</Link><p className="fl-batch-open">Enrolment open · Pay securely</p></div>:<div className="fl-batch"><strong>This batch is not currently open for payment.</strong><p>{batchDate(item)} · Proposed dates; schedule pending.</p><p>Check again for the next confirmed batch and live fee.</p><button type="button" className="fl-button fl-secondary" onClick={retry}>Check availability again</button></div>}
+      {loading?<p role="status">Checking batch availability…</p>:batch?<div className="fl-batch"><p className="fl-kicker">Published batch</p><h3>{batch.title}</h3><p>{new Date(batch.startTime).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST – {new Date(batch.endTime).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST</p><p>Mentor / host: {batch.hostName} · {batch.isOnline?"Online":batch.location}</p><p className="fl-preline">{batch.description}</p><Link className="fl-text-link" to="/terms#enrolment">Review payment & refund terms</Link><p className="fl-batch-open">Enrolment open · Pay securely</p></div>:<div className="fl-batch"><strong>This batch is not currently open for payment.</strong><p>{schedule(item)} · Session times pending.</p><p>Check again for the next confirmed batch and live fee.</p><button type="button" className="fl-button fl-secondary" onClick={retry}>Check availability again</button></div>}
       {offer.key==="deployment"&&<section id="internship-sprint" aria-labelledby="internship-heading">
         <h3 id="internship-heading">Internship Sprint</h3>
         <p>Ask whether a Builder Sprint project fits your college’s internship requirements. Share your department, timetable and project brief before enrolling. Skylent does not award degrees or academic credit. Your college must approve any internship recognition.</p>

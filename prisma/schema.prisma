@@ -571,7 +571,7 @@ model AssignmentProgress {
   @@index([nodeId, status])
 }
 
-/// Explicit Career OS entitlement. No row is created by signup, demo provisioning, course completion, or Career Rise.
+/// Explicit Career Prep entitlement. No row is created by signup, demo provisioning, course completion, or Career Rise.
 model CareerOsAccess {
   id        String   @id @default(uuid()) @db.Uuid
   userId    String   @unique @db.Uuid
@@ -873,7 +873,7 @@ model EmployerMembership {
 }
 
 
-/// Employer-specific, learner-controlled permission to view selected Career OS evidence.
+/// Employer-specific, learner-controlled permission to view selected Career Prep evidence.
 /// A consent row is never treated as proof that a skill is verified.
 model CapabilityConsent {
   id            String   @id @default(uuid()) @db.Uuid

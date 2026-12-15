@@ -115,7 +115,7 @@ assert(!/workshop\.date|workshop\.price|originalPrice/.test(workshopsPage + work
 assert(blogPosts.some((post) => post.date.includes("August 2026")), "Blog publication dates stay in place")
 
 const journey = read("src/pages/home/Repolish.tsx")
-assert((journey.match(/Illustrative preview · Not connected/g) ?? []).length >= 2, "Career OS walkthrough must label the sample profile as not connected")
+assert((journey.match(/Illustrative preview · Not connected/g) ?? []).length >= 2, "Career Prep walkthrough must label the sample profile as not connected")
 assert(/Illustrative preview, not connected/.test(journey), "The walkthrough must expose the disclosure to assistive technology")
 
 console.log("public catalogue copy: ok")

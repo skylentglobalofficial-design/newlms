@@ -1,6 +1,6 @@
 # Skylent production runbook
 
-This is the current merged student product (catalogue, LMS, Labs, Career OS, Skylent AI chrome). It is a single Node.js process that serves the Vite client from `dist/` and the Express API from `/api/v1`.
+This is the current merged student product (catalogue, LMS, Labs, Career Prep, Skylent AI chrome). It is a single Node.js process that serves the Vite client from `dist/` and the Express API from `/api/v1`.
 
 Do not commit secrets. Do not point DNS until credentials and a Postgres database exist.
 
@@ -55,7 +55,7 @@ Optional:
 | `MAILGUN_API_KEY` / `MAILGUN_DOMAIN` | When `EMAIL_PROVIDER=mailgun`. |
 | `SENDGRID_API_KEY` | When `EMAIL_PROVIDER=sendgrid`. |
 | `STORAGE_PROVIDER` / `STORAGE_BUCKET` | Do not enable in production until a cloud provider is implemented. `local` is refused when `NODE_ENV=production`. |
-| `SKYLENT_RELEASE_SHA` | Deployed git commit SHA (7–40 hex characters) reported by `GET /api/v1/health`, `/api/v1/health/live`, and `/api/v1/health/ready`. |
+| `SKYLENT_RELEASE_SHA` | Optional per-deployment override for the web build stamp. Use the deployed git commit SHA (7–40 hex characters) reported by `GET /api/v1/health`, `/api/v1/health/live`, and `/api/v1/health/ready`. |
 | `SKYLENT_SEPTEMBER_COMPAT` | Emergency opt-in (`1` only) allowing startup when the exact 11 October 2026 migrations (`SEPTEMBER_COMPAT_PENDING`) are pending and 0 failed. `GET /api/v1/health` still returns 503 until migrations are deployed. |
 
 ### Development only
@@ -126,9 +126,15 @@ The process binds `0.0.0.0:$PORT`, serves `/api/v1/*`, then the client `dist/` w
 
 ## 6. Health check (liveness vs. readiness)
 
-- **Liveness (`GET /api/v1/health/live`):** Returns HTTP `200` `{ "status": "ok", "live": true, "ai": "configured"|"preview"|"not_configured", "release": "<sha>|unknown" }` whenever the Node process is responsive, without failing on pending migrations.
+The backend build stamps the checked-out Git revision or a fingerprint of the compiled files in `server/dist/web-release.txt`. Deploy that file alongside the compiled API. The native app update ID remains independent. Leave `SKYLENT_RELEASE_SHA` unset on hosts without automatic per-deploy substitution.
+
+In Hostinger, store `SKYLENT_AI_API_KEY` only as a server secret. Set `SKYLENT_AI_PROVIDER=openai-compatible` and confirm the approved HTTPS base URL and model. After restart, a background GET of the configured model verifies model access. The health field stays `configured` while awaiting verification or if the provider rejects the request. Successful verification sets `ok` for five minutes. Failed checks retry on the next health request after one minute. This probe sends no learner prompts. Use the separate AI live smoke test to verify completions.
+
+Keep `SKYLENT_APPLIED_SPRINT_CHECKOUT=0` and `SKYLENT_DEPLOYMENT_CHECKOUT=0` in the Node.js environment. Both default to zero. Before enabling either individually, verify its published event, mentor, final IST session timings, availability and programme fee. After restart, verify the matching offer quote before accepting payments. To close a batch, restore its flag to zero and restart.
+
+- **Liveness (`GET /api/v1/health/live`):** Returns HTTP `200` `{ "status": "ok", "live": true, "ai": "ok"|"configured"|"preview"|"not_configured", "release": "<sha>|web-<fingerprint>|unknown" }` whenever the Node process is responsive, without failing on pending migrations.
 - **Readiness (`GET /api/v1/health` and `GET /api/v1/health/ready`):**
-  - `200` `{ "status": "ok", "db": "ok", "migrations": "ok", "ai": "configured"|"preview"|"not_configured", "release": "<sha>|unknown" }` — process and Postgres responded, and every local migration is applied. `ai` is separate: `not_configured` does not by itself fail this check. `release` is `SKYLENT_RELEASE_SHA` when that value is a git SHA, otherwise `unknown`.
+  - `200` `{ "status": "ok", "db": "ok", "migrations": "ok", "ai": "ok"|"configured"|"preview"|"not_configured", "release": "<sha>|web-<fingerprint>|unknown" }` — process and Postgres responded, and every local migration is applied. `ai` is separate: `not_configured` does not by itself fail this check. `release` is `SKYLENT_RELEASE_SHA` when that value is a git SHA, otherwise `unknown`.
   - `503` with `"migrations": "unknown"` — Postgres answered `SELECT 1`, but the migration table could not be read. Do not treat the process as ready.
   - `503` `{ "status": "error", "db": "ok", "migrations": "pending", "pendingMigrations": N, "failedMigrations": N }` — the running code is newer than the schema (for example the API was started with `node server/dist/index.js` and nothing migrated). Do not send traffic. Names are listed only outside production; the startup log names them in every environment.
   - `503` `{ "status": "error", "db": "error" }` — do not send traffic.
@@ -201,7 +207,7 @@ Against the **production** process (not `vite dev`):
 
 1. Homepage, Skills, Courses, Data Analytics, Product Management, programme page.
 2. Sign up, enrol, student dashboard, LMS lesson, quiz, assignment.
-3. Labs analysis + SQL, project workspace, Career OS.
+3. Labs analysis + SQL, project workspace, Career Prep.
 4. Product Management LMS + project.
 5. Sign out. Confirm another account cannot read the first learner’s LMS/Labs/Career resources.
 

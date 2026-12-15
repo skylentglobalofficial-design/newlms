@@ -128,9 +128,9 @@ async function main() {
 
   const meA = await request(jarA, "/auth/me")
   const lockedProfile = await request(jarA, "/career/profile")
-  assert(lockedProfile.response.status === 403, "A new account must not receive Career OS")
+  assert(lockedProfile.response.status === 403, "A new account must not receive Career Prep")
   const lockedAccess = await request(jarA, "/career/access")
-  assert(lockedAccess.response.ok && lockedAccess.data.data.locked === true && lockedAccess.data.data.entitled === false, "Career OS access must report locked")
+  assert(lockedAccess.response.ok && lockedAccess.data.data.locked === true && lockedAccess.data.data.entitled === false, "Career Prep access must report locked")
   await grantCareerOsForTest(prisma, meA.data.user.id)
   const meB = await request(jarB, "/auth/me")
   await grantCareerOsForTest(prisma, meB.data.user.id)
@@ -147,7 +147,7 @@ async function main() {
       request(jarA, "/career/applications"),
     ])
     for (const row of raced) {
-      assert(row.response.ok, `Concurrent Career OS request failed: ${row.response.status} ${JSON.stringify(row.data)}`)
+      assert(row.response.ok, `Concurrent Career Prep request failed: ${row.response.status} ${JSON.stringify(row.data)}`)
     }
     const initial = raced[0]
     assert(initial.data.data.userId, "Profile missing userId")
@@ -419,7 +419,7 @@ async function main() {
     const crossInterview = await request(jarB, `/career/interviews/${roundId}`, { method: "DELETE", csrf: true })
     assert(crossInterview.response.status === 404, "Cross-user interview delete should be forbidden")
 
-    console.log("Career OS backend API tests passed")
+    console.log("Career Prep backend API tests passed")
   } finally {
     await cleanupFixtures({ employerId: employer.id, jobId: job.id, questionId: question.id })
     await prisma.$disconnect()

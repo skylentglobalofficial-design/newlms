@@ -9,7 +9,7 @@
  *   3. Full-bleed Dark Navy Interactive Workbench Stage (#pp-stage).
  *   4. 6-Step Capstone Project Card Grid (#pp-capstone).
  *   5. Elevated Module & Lesson Syllabus Cards (#pp-curriculum).
- *   6. Practice Specs, Evidence Dossier & Career OS Integration.
+ *   6. Practice Specs, Evidence Dossier & Career Prep Integration.
  */
 
 .pp-page {
@@ -1026,7 +1026,7 @@ section.pp-practice {
 .pp-evtable__cap { display: inline-flex; align-items: center; gap: 8px; }
 .pp-evtable__cap > span { flex: none; width: 8px; height: 8px; border-radius: 2px; background: hsl(var(--site-deep)); }
 
-/* Career OS status row */
+/* Career Prep status row */
 .pp-career {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr) auto;

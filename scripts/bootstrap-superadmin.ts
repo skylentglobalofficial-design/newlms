@@ -53,7 +53,7 @@ export async function provisionSuperadmin(env: NodeJS.ProcessEnv = process.env) 
     await prisma.careerOsAccess.upsert({
       where: { userId: created.id },
       update: {},
-      create: { userId: created.id, reason: "Super Admin Career OS entitlement" },
+      create: { userId: created.id, reason: "Super Admin Career Prep entitlement" },
     }).catch(() => undefined)
     await prisma.adminAuditLog.create({
       data: {
@@ -70,7 +70,7 @@ export async function provisionSuperadmin(env: NodeJS.ProcessEnv = process.env) 
   await prisma.careerOsAccess.upsert({
     where: { userId: existing.id },
     update: {},
-    create: { userId: existing.id, reason: "Super Admin Career OS entitlement" },
+    create: { userId: existing.id, reason: "Super Admin Career Prep entitlement" },
   }).catch(() => undefined)
 
   const roleNames = existing.roles.map((entry) => entry.role.name)

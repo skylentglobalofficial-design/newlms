@@ -3,7 +3,7 @@
    Everything is scoped under .hm-page, the root of src/pages/HomePage.tsx,
    because lazy route CSS stays loaded after navigation.
    Built on the tokens and sky- primitives in src/skylent-site.css.
-   White = the offer, warm = proof (Career OS), navy = the closing band.
+   White = the offer, warm = proof (Career Prep), navy = the closing band.
    ===================================================================== */
 
 .hm-page {
@@ -458,7 +458,7 @@
    v3 PRESENTATION PASS
    Each section is its own composition. Ground alternates:
    white (hero, system) → navy (journey) → white (learn, programmes) →
-   warm (study) → white (build, prove) → navy (Career OS) → white (AI) →
+   warm (study) → white (build, prove) → navy (Career Prep) → white (AI) →
    warm (find my path) → navy (close).
    ===================================================================== */
 .hm-page {
@@ -1926,7 +1926,7 @@
   color: hsl(var(--site-dim));
 }
 
-/* ── 7. Career OS: a navy stage and one large plate ─────────────────── */
+/* ── 7. Career Prep: a navy stage and one large plate ─────────────────── */
 .hm-page .hm-cos {
   padding-block: var(--hm-y);
 }
@@ -2929,7 +2929,7 @@
     line-height: 1.6;
   }
 
-  /* Career OS */
+  /* Career Prep */
   .hm-page .hm-cos__lead {
     margin: 16px 0 22px;
   }
