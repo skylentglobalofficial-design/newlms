@@ -88,9 +88,18 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  deployed:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Verify the deployed portals, manifest and database readiness
-        if: github.event_name == 'push'
-        timeout-minutes: 6
         run: |
           # Hostinger builds from either a checkout or an archive with a timestamped fingerprint.
           since=$(git show -s --format=%ct HEAD)
@@ -102,7 +111,7 @@ jobs:
             if [[ "$attempt" == 15 ]]; then echo "Timed out waiting for release $GITHUB_SHA"; exit 1; fi
             sleep 15
           done
-          npm run smoke:public -- --expect-sha "$release"
+          node --experimental-strip-types scripts/smoke-public.ts --expect-sha "$release"
           for slug in founding-applied-work-sprint founding-live-business-deployment; do
             curl -fsS "https://skylent.live/api/v1/payments/offer?targetKind=workshop&targetSlug=$slug&availability=1" |
               jq -e --arg slug "$slug" 'if has("data") then {slug: $slug, available: (.data != null)} else error("Missing offer status") end'
@@ -156,5 +165,5 @@ jobs:
           api_pid=$!
           trap 'kill "$api_pid" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 2 -fsS "$FRONTEND_URL/api/v1/health/ready"
-          npm run smoke:public -- --base "$FRONTEND_URL" --expect-sha "$GITHUB_SHA"
+          npm run smoke:public -- --base "$FRONTEND_URL" --expect-sha "$(cat server/dist/web-release.txt)"
           node scripts/smoke-student-qa.mjs
