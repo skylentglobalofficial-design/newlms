@@ -1,7 +1,7 @@
 /**
  * Skylent design system foundation
  * Signed-in product tokens (:root). White reading surfaces, near-black ink, brand violet action.
- * Deep navy is reserved for rails, top bars, and the lesson stage. JS inline styles: keep src/tokens.ts in sync.
+ * Use dark surfaces for code and lesson playback. JS inline styles: keep src/tokens.ts in sync.
  *
  * The public shell (.skylent-public-canvas, src/skylent-public.css) re-declares the same light
  * palette, so public pages and signed-in workspaces share one brand. Dark regions set their own
@@ -12,18 +12,18 @@
   color-scheme: light;
   /* Shared public and secondary page palette */
   --skylent-royal: #4C1D95;
-  --skylent-royal-hover: #2E1065;
+  --skylent-royal-hover: #3B0764;
   --skylent-obsidian: #0A0A0D;
   --skylent-stone: #F6F4EF;
-  --skylent-lavender: #F6F3FF;
+  --skylent-lavender: #F3EEFF;
   --skylent-purple-rule: #DCD1FE;
   --skylent-lavender-active: var(--skylent-purple-rule);
   --skylent-radius: 12px;
   --skylent-control-radius: 8px;
   --skylent-porcelain: #FFFFFF;
-  --skylent-ink: #0E0E11;
-  --skylent-muted: #646770;
-  --skylent-rule: rgba(14, 14, 17, 0.10);
+  --skylent-ink: #0A0A0D;
+  --skylent-muted: #52525B;
+  --skylent-rule: #E7E5E4;
 
   /* ── Surfaces ── */
   --skylent-surface-paper: var(--skylent-porcelain);
@@ -32,7 +32,7 @@
   --skylent-surface-soft: var(--skylent-stone);
   --skylent-surface-sand: var(--skylent-lavender-active);
   --skylent-surface-elevated: var(--skylent-porcelain);
-  --skylent-surface-inverse: #2E1065;
+  --skylent-surface-inverse: #3B0764;
 
   /* Proof surfaces — evidence and certificates only */
   --skylent-surface-proof: var(--skylent-stone);
@@ -40,8 +40,8 @@
   --skylent-color-proof-line: #DCD1FE;
 
   /* Violet anchors — shell rail, product top bars, workbench */
-  --skylent-navy: #2E1065;
-  --skylent-navy-2: #2E1065;
+  --skylent-navy: #3B0764;
+  --skylent-navy-2: #3B0764;
   --skylent-navy-line: #312e81;
   --skylent-navy-line-2: #52738a;
   --skylent-on-navy: #edf5fa;
@@ -66,15 +66,15 @@
   /* ── Text ── */
   --skylent-color-ink: var(--skylent-ink);
   --skylent-color-ink-2: var(--skylent-ink);
-  --skylent-color-ink-3: #646770;
-  --skylent-color-slate: #646770;
+  --skylent-color-ink-3: #52525B;
+  --skylent-color-slate: #52525B;
   --skylent-color-muted: var(--skylent-muted);
   --skylent-color-text-subtle: var(--skylent-muted);
   --skylent-color-text-inverse: #ffffff;
   --skylent-color-text-inverse-muted: #b7c9d6;
 
   /* ── Borders (lavender hairlines on white) ── */
-  --skylent-color-border-subtle: #F6F3FF;
+  --skylent-color-border-subtle: #F3EEFF;
   --skylent-color-border: var(--skylent-rule);
   --skylent-color-border-strong: #DCD1FE;
 
@@ -95,7 +95,7 @@
 
   /* ── Semantic states. Ink carries success and warning; error is a dark red on white. ── */
   --skylent-color-success: #171717;
-  --skylent-color-success-soft: #F6F3FF;
+  --skylent-color-success-soft: #F3EEFF;
   --skylent-color-success-border: #DCD1FE;
   --skylent-color-warning: #171717;
   --skylent-color-warning-soft: #f7f6fc;
@@ -111,8 +111,8 @@
   --skylent-color-information-border: var(--skylent-color-info-border);
 
   /* ── Product / application UI on deep navy ── */
-  --skylent-product-dark: #2E1065;
-  --skylent-product-dark-surface: #2E1065;
+  --skylent-product-dark: #3B0764;
+  --skylent-product-dark-surface: #3B0764;
   --skylent-product-dark-muted: #9aa6bf;
   --skylent-product-dark-border: #26304a;
   --skylent-product-dark-accent: #3e96d6;

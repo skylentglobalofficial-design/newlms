@@ -27,7 +27,7 @@ export function workshopRewardMetadata(feeRupees = DEFAULT_WORKSHOP_FEE_RUPEES) 
 
 function eventPricing(event: { slug: string; status: string; startTime: Date; endTime: Date; hostName: string | null; description: string; capacity: number | null; isOnline: boolean; location: string | null; _count: { registrations: number } }) {
   const offer = foundingOfferForSlug(event.slug)
-  return offer ? { foundingFee: offer.fee, foundingCheckoutOpen: foundingCheckoutReady(offer, event, process.env), elixirReward: null } : { elixirReward: workshopRewardMetadata() }
+  return offer ? { foundingFee: offer.fee, foundingCheckoutOpen: foundingCheckoutReady(offer, event, process.env), elixirReward: null } : { feeRupees: DEFAULT_WORKSHOP_FEE_RUPEES, elixirReward: workshopRewardMetadata() }
 }
 
 const EVENTS_UNAVAILABLE = { error: "Events are not available yet.", code: "unavailable" as const }

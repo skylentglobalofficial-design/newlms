@@ -2,7 +2,7 @@ import { CareerHeader, CareerFooter, useLegacyPublicChrome } from "./CareerPubli
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { HeaderWalletAndNotifications } from './learner/HeaderWalletAndNotifications'
+import { HeaderNotifications } from './learner/HeaderNotifications'
 import { HomepageAnnouncement } from './HomepageAnnouncement'
 import { useSiteContent } from '../hooks/useSiteContent'
 import { HomepageLinksContext, useHomepageSectionAvailability } from '../context/HomepageLinksContext'
@@ -500,7 +500,7 @@ function dashRoute(role: UserRole): string {
 /* Generic destinations complement the current published catalogue fetched by the search UI. */
 type SearchEntry = { label: string; to: string; group: 'Courses' | 'Programmes' | 'Explore'; keywords?: string }
 const SEARCH_INDEX: readonly SearchEntry[] = [
-  { label: 'Workshops & Elixir Case Store', to: '/events', group: 'Explore', keywords: 'workshop webinar elixir coins case study cashback' },
+  { label: 'Workshops & events', to: '/events', group: 'Explore', keywords: 'workshop webinar events' },
   { label: 'All courses', to: '/courses', group: 'Courses', keywords: 'all courses programmes certification professional catalogue' },
   { label: 'Certification programmes', to: '/courses?type=certification', group: 'Programmes', keywords: 'certificate short' },
   { label: 'Professional programmes', to: '/courses?type=professional', group: 'Programmes', keywords: 'capstone career' },
@@ -788,7 +788,7 @@ function LegacyNav() {
 
           {user ? (
             <>
-            <HeaderWalletAndNotifications variant="public" />
+            <HeaderNotifications variant="public" />
             <div className="skn__account">
               <button
                 type="button"
@@ -910,9 +910,6 @@ function LegacyNav() {
             </Link>
             {user ? (
               <>
-                <Link to="/dashboard/student" onClick={closeSheet} className="sk-btn sk-btn-secondary">
-                  Rewards Wallet &amp; Case Store
-                </Link>
                 <Link to={accountPath} onClick={closeSheet} className="sk-btn sk-btn-secondary">
                   Your account
                 </Link>

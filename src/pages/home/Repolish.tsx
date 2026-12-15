@@ -587,7 +587,7 @@ export function HomeDegrees({ degrees, settled, unavailable, reload }: ReturnTyp
 /* ── TalentBridge walkthrough & Student Portfolio Showcase ──────────────────── */
 
 const JOURNEY = [
-  { key: "enrol", title: "Pick a Career Track", sub: "Start free in SkyLab (+50 Coins)", text: "Choose any of our 6 career tracks and unlock your interactive learning workspace immediately." },
+  { key: "enrol", title: "Pick a Career Track", sub: "Start free in SkyLab", text: "Choose any of our 6 career tracks and unlock your interactive learning workspace immediately." },
   { key: "learn", title: "Learn Step-by-Step", sub: "Interactive lessons + concept checks", text: "Master concepts in plain language with instant English & Hinglish AI explanations." },
   { key: "build", title: "Practise in SkyLab", sub: "SQL runner & illustrative case checks", text: "Run real SQL queries, practise written cases, and explore other local evaluators." },
   { key: "evidence", title: "Earn Verified Certificate", sub: "Issued credentials + available evidence", text: "Eligible course completions can receive a verifiable certificate. Assessed project evidence is included only where attached." },
@@ -695,7 +695,6 @@ function HomeCareerPlate({ step }: { step: JourneyKey }) {
       <div className="hx-royal-plate">
         <div className="hx-royal-plate__top">
           <span className="hx-royal-plate__gold">Step 01 · Course Workspace</span>
-          <span className="hx-royal-plate__emerald">✓ +50 Elixir Welcome Bonus</span>
         </div>
         <h3 className="hx-royal-plate__title">Start {programme} in One Click</h3>
         <p className="hx-royal-plate__sub">5 Modules · 15 Guided Lessons · Pre-Loaded SkyLab SQL Studio · Zero Setup</p>
@@ -727,7 +726,7 @@ function HomeCareerPlate({ step }: { step: JourneyKey }) {
       <div className="hx-royal-plate">
         <div className="hx-royal-plate__top">
           <span className="hx-royal-plate__gold">Step 02 · Guided Modules</span>
-          <span className="hx-royal-plate__emerald">✓ +5 to +15 Coins / Milestone</span>
+          <span className="hx-royal-plate__emerald">Project milestones</span>
         </div>
         <h3 className="hx-royal-plate__title">{facts ? facts.current.title : "SQL Joins & Revenue Hygiene"}</h3>
         <p className="hx-royal-plate__sub">Short, clear readings written in plain language — with built-in English &amp; Hinglish study notes</p>
@@ -1113,7 +1112,6 @@ export function HomeInstitutions() {
 
 const SYSTEM_POINTS = [
   { title: "Interactive Execution Over Passive Video", text: "All 6 flagship courses combine written briefings, in-browser SQL and product workspaces, timed Boardroom Cold Calls, and graded capstone deliverables." },
-  { title: "Universal Elixir Learning Economy", text: "Earn +50 Elixir on course enrolment, +5 to +25 Elixir on every completed lesson, quiz, assignment, and case study, and 100% Coin Back on ₹99 workshops." },
   { title: "Merit-Gated Career Rise & Verifiable Proof", text: "Activate Career Rise when the module threshold is met; portfolio tools require separate access. Issued credentials can be verified." },
 ] as const
 

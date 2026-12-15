@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { AuroraThemeId } from '../aurora-themes'
 import { useAuth } from '../context/AuthContext'
-import { HeaderWalletAndNotifications } from './learner/HeaderWalletAndNotifications'
+import { HeaderNotifications } from './learner/HeaderNotifications'
 import { InstallAppPrompt } from './skylent/InstallAppPrompt'
 import './AuthDashboardShell.css'
 import { usesEditorialWorkspace } from '../lib/editorial-theme'
@@ -38,11 +38,11 @@ function prefersReducedMotion() {
 
 const SUPERADMIN_DASHBOARDS = [
   { label: 'Student', href: '/dashboard/student' },
-  { label: 'Faculty TA', href: '/dashboard/faculty' },
+  { label: 'Faculty', href: '/dashboard/faculty' },
   { label: 'College', href: '/dashboard/college' },
   { label: 'Recruiter', href: '/dashboard/recruiter' },
-  { label: 'Org L&D', href: '/dashboard/organisation' },
-  { label: 'Admin OS', href: '/dashboard/admin' },
+  { label: 'Organisation', href: '/dashboard/organisation' },
+  { label: 'Admin', href: '/dashboard/admin' },
 ] as const
 
 function homeDashboardForRole(role?: string): string {
@@ -87,22 +87,38 @@ export function AuthDashboardShell({
   const drawerRef = useRef<HTMLElement>(null)
 
   const mobileNav = bottomNavItems ?? navItems.slice(0, 5)
-  const isSuperOrAdmin =
-    user?.role === 'superadmin' ||
-    user?.role === 'admin' ||
-    user?.email?.toLowerCase() === 'tariniprasadtripathy17@gmail.com'
+  const canSwitch = user?.role === "superadmin"
+  const switcher = canSwitch ? (
+    <select aria-label="Switch role view" className="auth-switch" value={SUPERADMIN_DASHBOARDS.find(item=>location.pathname===item.href)?.href??""}
+      onChange={event=>{setMobileOpen(false);navigate(event.currentTarget.value)}}>
+      <option value="" disabled>Switch role</option>
+      {SUPERADMIN_DASHBOARDS.map(({href,label})=><option key={href} value={href}>{label}</option>)}
+    </select>
+  ) : null
 
   useEffect(() => {
     if (!mobileOpen) return
     const onKey = (event: KeyboardEvent) => {
+      if(event.key==='Tab'){
+        const controls=drawerRef.current?.querySelectorAll<HTMLElement>('button, a, select')
+        if(controls?.length){
+          const first=controls[0],last=controls[controls.length-1]
+          if(event.shiftKey && document.activeElement===first){event.preventDefault();last.focus()}
+          else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first.focus()}
+        }
+      }
       if (event.key !== 'Escape') return
       setMobileOpen(false)
       menuRef.current?.focus()
     }
+    const overflow=document.body.style.overflow
+    document.body.style.overflow='hidden'
     window.addEventListener('keydown', onKey)
     drawerRef.current?.querySelector<HTMLElement>('button, a')?.focus()
-    return () =>window.removeEventListener('keydown', onKey)
+    return () => {document.body.style.overflow=overflow; window.removeEventListener('keydown', onKey)}
   }, [mobileOpen])
+
+  useEffect(()=>{const mq=window.matchMedia('(min-width: 961px)');const close=()=>setMobileOpen(false);mq.addEventListener('change',close);return ()=>mq.removeEventListener('change',close)},[])
 
   function handleNav(item: AuthNavItem) {
     onNavChange(item.id)
@@ -137,12 +153,11 @@ export function AuthDashboardShell({
 
   const railContent = (
     <>
-      <Link to={brandHref} className="auth-shell-brand" onClick={() =>setMobileOpen(false)} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ width: 30, height: 30, borderRadius: 8, background: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 3, boxShadow: "0 2px 8px rgba(0,0,0,0.22)", flexShrink: 0 }}><img src={editorial?"/skylent-purple-mark.svg":"/skylent-ribbon-mark.png"} alt="" aria-hidden="true" width={22} height={22} style={{ width: 22, height: 22, objectFit: "contain", display: "block" }} /></span>
+      <Link to={brandHref} className="auth-shell-brand" onClick={() =>setMobileOpen(false)}>
+        <img src="/skylent-purple-mark.svg" width={32} height={32} alt=""/>
         <span className="auth-shell-wordmark">Skylent</span>
       </Link>
-      {editorial ? <p className="auth-shell-section-label">Workspace</p> : null}
-
+      <p className="auth-shell-section-label">{workspaceLabel}</p>
       <nav className="auth-shell-nav" aria-label={`${workspaceLabel} sections`}>
         <ul>
           {navItems.map(item => (
@@ -161,61 +176,14 @@ export function AuthDashboardShell({
         </ul>
       </nav>
 
-      {isSuperOrAdmin ? (
-        <div className="auth-shell-switcher" aria-label="Superadmin Dashboard Switcher">
-          <span className="auth-shell-switcher__label">★ SUPERADMIN · SWITCH VIEW</span>
-          <div className="auth-shell-switcher__grid">
-            {SUPERADMIN_DASHBOARDS.map((d) => {
-              const active = location.pathname.startsWith(d.href)
-              return (
-                <Link
-                  key={d.href}
-                  to={d.href}
-                  className={active ? 'auth-shell-switcher__pill is-active' : 'auth-shell-switcher__pill'}
-                  onClick={() =>setMobileOpen(false)}
-                >
-                  {d.label}
-                </Link>
-              )
-            })}
+      <div className="auth-shell-user">
+        {switcher}
+        <div className="auth-shell-user-row">
+          <span className="auth-shell-avatar" aria-hidden="true">{user?.name?.slice(0,1).toUpperCase()}</span>
+          <div><div className="auth-shell-user-name">{user?.name || 'Signed in'}</div>
+            <div className="auth-shell-user-role">{canSwitch?"Superadmin":roleLabel}</div>
           </div>
         </div>
-      ) : null}
-
-      <div className="auth-shell-user">
-        <button
-          type="button"
-          onClick={() => {
-            setMobileOpen(false)
-            navigate('/dashboard/student#profile-settings')
-          }}
-          className="auth-shell-profile-button"
-          title="Open My Profile, Professional Details & Password Settings"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 10,
-            width: '100%',
-            padding: '8px 10px',
-            margin: '-4px -6px 8px',
-            borderRadius: 10,
-            border: location.hash === '#profile-settings' ? '1px solid #8b5cf6' : '1px solid rgba(196, 184, 255, 0.18)',
-            background: location.hash === '#profile-settings' ? 'rgba(139, 92, 246, 0.22)' : 'rgba(255, 255, 255, 0.05)',
-            color: '#ffffff',
-            textAlign: 'left',
-            cursor: 'pointer',
-          }}
-        >
-          <div className="auth-shell-user-row" style={{ flex: 1, minWidth: 0 }}>
-            <span className="auth-shell-avatar" aria-hidden="true">{user?.avatar || '··'}</span>
-            <div style={{ minWidth: 0 }}>
-              <div className="auth-shell-user-name">{user?.name || 'Signed in'}</div>
-              <div className="auth-shell-user-role">{isSuperOrAdmin ? 'SUPERADMIN · PROFILE' : `${roleLabel} · VIEW PROFILE`}</div>
-            </div>
-          </div>
-          <span aria-hidden="true" style={{ fontSize: 13, color: '#c4b8ff', fontWeight: 700 }}>•</span>
-        </button>
         <button type="button" className="auth-shell-signout" onClick={handleLogout}>
           Sign out
         </button>
@@ -246,10 +214,11 @@ export function AuthDashboardShell({
         aria-hidden={!mobileOpen}
         {...(!mobileOpen ? { inert: true } : {})}
       >
+        <button className="drawer-close" type="button" aria-label="Close navigation" onClick={()=>{setMobileOpen(false);menuRef.current?.focus()}}>×</button>
         {railContent}
       </aside>
 
-      <div className="auth-shell-main">
+      <div className="auth-shell-main" inert={mobileOpen}>
         <header className="auth-shell-topbar">
           <button
             ref={menuRef}
@@ -266,39 +235,17 @@ export function AuthDashboardShell({
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-            <span style={{ width: 28, height: 28, borderRadius: 7, background: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 3, boxShadow: "0 2px 6px rgba(0,0,0,0.2)", flexShrink: 0 }}><img src={editorial?"/skylent-purple-mark.svg":"/skylent-ribbon-mark.png"} alt="" aria-hidden="true" width={20} height={20} style={{ width: 20, height: 20, objectFit: "contain", display: "block" }} /></span>
+          <Link to={brandHref} className="auth-shell-brand">
+            <img src="/skylent-purple-mark.svg" width={26} height={26} alt=""/>
             <span className="auth-shell-wordmark">Skylent</span>
-          </span>
-          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}>
-            <HeaderWalletAndNotifications variant="dashboard" />
+          </Link>
+          <span className="auth-shell-crumb">{bar??activeItem?.label}</span>
+          <div className="auth-shell-actions">
+            <InstallAppPrompt variant="dashboard" />
+            <HeaderNotifications variant="dashboard" />
+            <Link to="/" className="shell-home">Website ↗</Link>
           </div>
         </header>
-
-        <div
-          className="auth-shell-bar"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 16,
-            padding: '10px clamp(18px, 3vw, 32px)',
-            background: '#ffffff',
-            borderBottom: '1px solid #e2e8f0',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flexWrap: 'wrap' }}>
-            {bar ?? (
-              activeItem ? (
-                <strong style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>{activeItem.label}</strong>
-              ) : null
-            )}
-          </div>
-          <div className="auth-shell-bar__desktop-actions" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <InstallAppPrompt variant="dashboard" />
-            <HeaderWalletAndNotifications variant="dashboard" />
-          </div>
-        </div>
 
         <div className="auth-shell-content">
           {header}
@@ -306,7 +253,7 @@ export function AuthDashboardShell({
         </div>
       </div>
 
-      <nav className="auth-shell-bottom-nav" aria-label={`${workspaceLabel} quick navigation`}>
+      <nav inert={mobileOpen} className="auth-shell-bottom-nav" aria-label={`${workspaceLabel} quick navigation`}>
         {mobileNav.map(item => (
           <button
             key={item.id}

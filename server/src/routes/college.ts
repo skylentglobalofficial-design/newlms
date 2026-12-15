@@ -1,3 +1,4 @@
+import { cohortReadiness } from "../lib/cohort-readiness.js"
 import { Router } from "express"
 import { z } from "zod"
 import { prisma } from "../lib/prisma.js"
@@ -154,6 +155,7 @@ collegeRouter.get("/dashboard", requireAuth, requireRoles("college", "superadmin
           programSlug: row.program?.slug ?? null,
           programName: row.program?.name ?? null,
         })),
+        departments: await cohortReadiness(memberIds,college.name),
         cohortSummary: computeCollegeCohortSummary(college.memberships.length, enrolments),
         note: "This view includes only people who belong to this college. It is not a platform directory.",
       },

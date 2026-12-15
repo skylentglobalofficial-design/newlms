@@ -1,5 +1,4 @@
 /**
- * Phase P14: Daily Execution Streak, 14-Day Proof-of-Work Activity Heatmap & Weekly Elixir Goal
  * (inspired by Duolingo, LeetCode, and Boot.dev habit loops).
  */
 
@@ -17,7 +16,6 @@ export type ExecutionStreakSummary = {
   weeklyActionsCount: number
   weeklyGoalTarget: number
   weeklyGoalPercent: number
-  streakBonusElixir: number
   heatmapDays: HeatmapDay[]
 }
 
@@ -103,7 +101,6 @@ export function computeLearnerExecutionStreak(
 
   const weeklyGoalTarget = 5
   const weeklyGoalPercent = Math.min(100, Math.round((weeklyActionsCount / weeklyGoalTarget) * 100))
-  const streakBonusElixir = currentStreakDays * 5
 
   return {
     currentStreakDays,
@@ -112,7 +109,6 @@ export function computeLearnerExecutionStreak(
     weeklyActionsCount,
     weeklyGoalTarget,
     weeklyGoalPercent,
-    streakBonusElixir,
     heatmapDays,
   }
 }

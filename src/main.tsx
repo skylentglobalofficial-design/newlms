@@ -10,6 +10,7 @@ import './styles/public-consistency.css'
 import './styles/editorial-workspace.css'
 import './styles/visual-comfort.css'
 import './styles/brand-system.css'
+import './styles/flagship.css'
 
 installNativeAppBridge()
 const removeNativeDragGuard = installNativeDragGuard()

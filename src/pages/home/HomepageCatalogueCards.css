@@ -55,7 +55,7 @@
 .slh .slh-rail-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 3px}
 .slh .slh-rail-count{font-size:12px;color:var(--muted);margin:0}
 .slh .slh-rail-progress{position:relative;flex:0 0 102px;height:3px;border-radius:3px;background:#dae6e1;overflow:hidden}
-.slh .slh-rail-progress span{position:absolute;top:0;height:3px;border-radius:3px;background:#007b78;transition:left .14s ease,width .14s ease}
+.slh .slh-rail-progress span{position:absolute;top:0;height:3px;border-radius:3px;background:#4C1D95;transition:left .14s ease,width .14s ease}
 .slh .slh-degree-feature.slh-degree-empty{padding:0;min-height:0;background:transparent;display:block;overflow:visible}
 .slh .slh-academic-pathway{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:18px;align-items:center;padding:22px;min-height:180px;background:white;border:1px solid var(--catalogue-violet-line);border-radius:12px}
 .slh .slh-pathway-content{min-width:0}
@@ -125,8 +125,8 @@
 @media(max-width:768px){
   html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-teal"]{border-top-color:#dae7e1!important;box-shadow:0 -4px 18px #17343b0a!important}
   html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item{color:#526663}
-  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item.is-active{background:#e7f3ed;color:#007b78;font-weight:650}
-  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item:focus-visible{outline:2px solid #007b78;outline-offset:-2px}
+  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item.is-active{background:#e7f3ed;color:#4C1D95;font-weight:650}
+  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item:focus-visible{outline:2px solid #4C1D95;outline-offset:-2px}
   html:not([data-native-app="true"]) .slh{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
   html:not([data-native-app="true"]) .slh .sia-launcher{bottom:calc(70px + max(8px,env(safe-area-inset-bottom,0px)));z-index:180}
   html:not([data-native-app="true"]) .slh .sia-invite{bottom:calc(130px + max(8px,env(safe-area-inset-bottom,0px)))}

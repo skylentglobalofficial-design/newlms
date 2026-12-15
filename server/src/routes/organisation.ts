@@ -1,3 +1,4 @@
+import { cohortReadiness } from "../lib/cohort-readiness.js"
 import { Router } from "express"
 import { prisma } from "../lib/prisma.js"
 import { z } from "zod"
@@ -63,10 +64,11 @@ organisationRouter.get("/dashboard", requireAuth, requireRoles("organisation", "
     }
 
     if (!membership) {
-      return res.status(403).json({ error: "No organisation membership found" })
+      return res.status(403).json({ code:"ORGANISATION_MEMBERSHIP_REQUIRED", error: "No organisation membership found" })
     }
 
-    const memberCount = await prisma.organisationMembership.count({
+    const members = await prisma.organisationMembership.findMany({
+      select:{userId:true},
       where: { organisationId: membership.organisationId },
     })
 
@@ -119,8 +121,9 @@ organisationRouter.get("/dashboard", requireAuth, requireRoles("organisation", "
           programCount: programs.length,
           courseCount: courses.length,
           enrollmentCount: scoped.enrollmentCount,
-          memberCount,
+          memberCount:members.length,
         },
+        departments:await cohortReadiness(members.map(m=>m.userId),membership.organisation.name),
         batches: [],
         batchModelRequired: "Member enrolment totals are available. Batch management, workload analytics and cohort-level proof-of-work reporting are not enabled.",
         catalogScopeMessage:

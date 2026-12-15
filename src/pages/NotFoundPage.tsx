@@ -12,14 +12,14 @@ const QUICK_DESTINATIONS = [
   {
     badge: "₹99 LIVE · 100% COIN BACK",
     title: "Workshops & Masterclasses",
-    desc: "Weekend live builder sprints with 99 Workshop Coins cashback and standalone campus topic syllabi.",
+    desc: "Weekend live builder sprints and standalone campus topic syllabi.",
     to: "/workshops",
     cta: "Open Workshops →",
   },
   {
     badge: "LIVE WEEKEND CALENDAR",
     title: "Scheduled Events & Case Store",
-    desc: "Book upcoming weekend live sessions and redeem Elixir Coins for industry Case Studies.",
+    desc: "Book upcoming weekend live sessions and explore case studies.",
     to: "/events",
     cta: "Open Events & Case Store →",
   },
@@ -33,7 +33,7 @@ const QUICK_DESTINATIONS = [
   {
     badge: "PUBLIC CREDENTIAL REGISTRY",
     title: "Verify a Certificate (/verify)",
-    desc: "Inspect any SKL-2026 certificate ID and its attached SQL, Python, or PRD Proof-of-Work Dossier.",
+    desc: "Inspect any SKL-2026 certificate ID and its attached SQL, Python, or PRD project portfolio.",
     to: "/verify",
     cta: "Open Verifier →",
   },

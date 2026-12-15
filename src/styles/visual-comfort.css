@@ -44,7 +44,7 @@ html[data-skylent-editorial] .auth-shell button:not(:disabled):active { transfor
 .skylent-public-canvas .pe-page :is(.pe-royal-card,.pe-product),
 .skylent-public-canvas .cpx :is(.cpx-card,.cpx-dossier-preview,.cpx-pillar),
 .skylent-public-canvas .course-catalogue .sk-course-card { background-color:var(--sk-public-paper,#faf7f0); }
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] :is(.auth-shell-rail,.auth-shell-topbar) { background:var(--sk-public-paper,#faf7f0) !important; }
+
 html[data-skylent-editorial] .student-workspace :is(.sh-card,.sh-card-head,.student-enrolled-card,.student-metrics>div,.student-resume-card) { background-color:var(--sk-public-paper,#faf7f0) !important; }
 html[data-skylent-editorial] .os-rail { background:var(--sk-public-paper,#faf7f0) !important; }
 html[data-skylent-editorial] .cos-access-intro { background:var(--sk-public-tint,#e8ebdf); color:var(--sk-public-ink,#343b30); border:1px solid var(--sk-public-strong-line,#c5cbb9); }

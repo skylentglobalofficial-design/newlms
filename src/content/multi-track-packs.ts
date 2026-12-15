@@ -455,7 +455,7 @@ const TRACK_SPECS: Record<MultiTrackCourseSlug, TrackPackSpec> = {
         title: "Append-Only Ledgers vs Mutable Balance Columns",
         kind: "reading",
         objective: "Pair every cached account balance with an immutable append-only transaction ledger enforced inside a database transaction.",
-        body: "Updating a single `balance` integer without an audit ledger makes financial reconciliation impossible. Learn how `ElixirAccount` and `ElixirTransaction` maintain strict invariants inside `prisma.$transaction`.",
+        body: "Updating a single `balance` integer without an audit ledger makes financial reconciliation impossible. Learn how `Account` and `LedgerEntry` maintain strict invariants inside `prisma.$transaction`.",
       },
       {
         id: "l2",

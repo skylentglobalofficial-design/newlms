@@ -42,7 +42,7 @@ export type ProofOfWorkArtifact = {
   updatedAt: string
 }
 
-export type ProofOfWorkDossier = {
+export type VerifiedWork = {
   verifiedModulesSummary: string
   verifiedSkills: string[]
   artifacts: ProofOfWorkArtifact[]
@@ -60,7 +60,7 @@ export type CertificateVerification =
       verificationStandard?: string
       evidenceSummary?: string
       credentialLevel?: "course" | "programme"
-      proofOfWork?: ProofOfWorkDossier
+      proofOfWork?: VerifiedWork
     }
   | { valid: false }
 
@@ -100,7 +100,7 @@ export async function issueProgrammeCertificate(programSlug: string): Promise<Sk
 }
 
 /**
- * GET /certificates/verify/:code — public. Returns name, course, date, and Proof-of-Work Dossier.
+ * GET /certificates/verify/:code — public. Returns name, course, date, and project portfolio.
  * 404 with { data: { valid: false } } means "no such certificate, or revoked"; 400 means a malformed ID.
  */
 export async function verifyCertificate(code: string, signal?: AbortSignal): Promise<CertificateVerification> {

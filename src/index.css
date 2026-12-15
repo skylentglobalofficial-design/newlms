@@ -1989,14 +1989,6 @@ code:not(pre code) {
 }
 
 
-
-/* v168 Global Auth Dashboard + LearnPage Polish */
-/* Hide Elixir pill globally across Dashboard, Career Portfolio & Learn Player */
-.ads-elixir-pill,
-[class*="elixir-pill"] {
-  display: none !important;
-}
-
 /* Fix My Courses & Projects dark-navy headers -> Skylent Deep Royal Purple + zero corner bleed */
 .sh-card {
   border-radius: 16px !important;

@@ -589,15 +589,15 @@ async function main() {
   const hpSrc = readFileSync(resolve(process.cwd(), "src/pages/HomePage.tsx"), "utf8")
   const repSrc = readFileSync(resolve(process.cwd(), "src/pages/home/Repolish.tsx"), "utf8")
   const evPageSrc = readFileSync(resolve(process.cwd(), "src/pages/EventsPage.tsx"), "utf8")
-  const walletSrc = readFileSync(resolve(process.cwd(), "src/components/learner/ElixirWallet.tsx"), "utf8")
+  const notifications = readFileSync(resolve(process.cwd(), "src/components/learner/HeaderNotifications.tsx"), "utf8")
   const verifySrc = readFileSync(resolve(process.cwd(), "src/pages/VerifyPage.tsx"), "utf8")
-  const collegePageSrc = readFileSync(resolve(process.cwd(), "src/pages/DashboardCollegePage.tsx"), "utf8")
+  const collegePageSrc = readFileSync(resolve(process.cwd(), "src/components/workspace/InstitutionDashboard.tsx"), "utf8")
 
   assert(hpSrc.includes("<PageShell") && readFileSync(resolve(process.cwd(), "src/components/shared.tsx"), "utf8").includes("to: '/events'"), "The public shell must retain event catalogue discovery")
-  assert(evPageSrc.includes("Redeemable with your 99 Workshop Elixir Coins"), "EventsPage.tsx must display the 4 redeemable Case Studies preview")
-  assert(walletSrc.includes("How to earn Elixir Coins (Verified Merit Schedule)"), "ElixirWallet.tsx must display the Verified Merit Schedule")
+  assert(evPageSrc.includes("CASE_STUDIES.map") && evPageSrc.includes("events-practice-title"), "Retain case study discovery")
+  assert(!/wallet|elixir/i.test(notifications), "Notifications must not surface retired rewards")
   assert(verifySrc.includes("Credential issuer") && verifySrc.includes("Verification standard"), "VerifyPage.tsx must display Credential issuer and Verification standard")
-  assert(collegePageSrc.includes("cohortSummary") && collegePageSrc.includes("Completion rate"), "DashboardCollegePage.tsx must render the college cohortSummary KPI strip")
+  assert(collegePageSrc.includes("Department readiness") && collegePageSrc.includes("Verified skill certificates"), "Retain the institution readiness matrix")
 
 
   console.log("13. All 7 Blueprint Pillars: 6-Track Cold Calls with peer %, 20-min Doubt SLA, Programme Certificates, Job Skill-Match UI, and College CSV Export")
@@ -630,7 +630,7 @@ async function main() {
   assert(aiFull.includes("Request faculty review") && aiFull.includes("Response timing depends on teaching availability") && facFull.includes("internal target"), "Keep the faculty request flow and distinguish internal response targets from guarantees")
   assert(!aiFull.includes("Flag for Faculty TA review (20-min SLA)") && !facFull.includes("20-minute doubt &amp; rubric SLA"), "Do not promise an unverified response time")
   assert(facFull.includes("doubtSequence") && facFull.includes("Request availability could not be confirmed") && facFull.includes("Teaching workspace could not be confirmed"), "Failed or stale teaching requests must not become empty work queues")
-  const adminRoleSource = readFileSync(resolve(process.cwd(), "src/pages/DashboardAdminPage.tsx"), "utf8")
+  const adminRoleSource = readFileSync(resolve(process.cwd(), "src/components/admin/AdminPeople.tsx"), "utf8")
   assert(adminRoleSource.includes("Course teaching scope must be assigned separately") && !adminRoleSource.includes("and linked all courses for lecture editing"), "Faculty role assignment must not silently grant every course")
   const careerPreviewSource = readFileSync(resolve(process.cwd(), "src/pages/career/CareerOSPublicAreaPage.tsx"), "utf8")
   assert(careerPreviewSource.includes("requires a separate entitlement") && !careerPreviewSource.includes("Verified Skills Matrix") && !careerPreviewSource.includes("Inspect Sample Graduate Dossiers"), "Public career previews must not imply verified skills or access")
@@ -643,16 +643,16 @@ async function main() {
   const jdetFull = readFileSync(resolve(process.cwd(), "src/components/career/JobDetailPanel.tsx"), "utf8")
   assert(jrowFull.includes("job.skillMatch") && jdetFull.includes("Verified Skill-Gap Match"), "JobResultRow.tsx and JobDetailPanel.tsx must render skillMatch badges and skill-gap breakdown")
 
-  const colPageFull = readFileSync(resolve(process.cwd(), "src/pages/DashboardCollegePage.tsx"), "utf8")
-  assert(colPageFull.includes("/college/dashboard/export.csv") && colPageFull.includes("Export Cohort CSV"), "DashboardCollegePage.tsx must include the Export Cohort CSV action")
+  assert(collegePageSrc.includes("/college/dashboard/export.csv") && collegePageSrc.includes("Export cohort CSV"), "DashboardCollegePage.tsx must include the Export cohort CSV action")
 
-console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Certificate Claim UI")
+console.log("14. Founder overview and student programme certificate claims")
   const adminPlatformSrc = readFileSync(resolve(process.cwd(), "src/components/admin/AdminPlatform.tsx"), "utf8")
-  const adminApiSrc = readFileSync(resolve(process.cwd(), "src/lib/admin-api.ts"), "utf8")
+  const founderSrc = readFileSync(resolve(process.cwd(), "src/components/workspace/FounderControlRoom.tsx"), "utf8")
   const skylentApiSrc = readFileSync(resolve(process.cwd(), "src/lib/skylent-api.ts"), "utf8")
   const studentPageSrc = readFileSync(resolve(process.cwd(), "src/pages/DashboardStudentPage.tsx"), "utf8")
 
-  assert(adminApiSrc.includes("AdminUnitEconomics") && adminPlatformSrc.includes("Learner activation rate") && adminPlatformSrc.includes("Elixir redemption velocity") && adminPlatformSrc.includes("Net unredeemed Elixir liability"), "AdminPlatform.tsx and admin-api.ts must surface C-Suite unit economics cards")
+  assert(["Live revenue", "Batch seat fill", "College TPO pipeline", "PayU checkout status"].every(label => founderSrc.includes(label))
+    && !/elixir|wallet/i.test(founderSrc + adminPlatformSrc + studentPageSrc), "Show operational data without retired rewards")
   assert(skylentApiSrc.includes("issueProgrammeCertificate") && skylentApiSrc.includes("/certificates/issue-programme"), "skylent-api.ts must expose issueProgrammeCertificate")
   assert(studentPageSrc.includes("claimProgrammeMasterCertificate") && studentPageSrc.includes("Claim Master Certificate"), "DashboardStudentPage.tsx must allow learners to claim their Programme Master Certificate when all courses in a programme are complete")
 
@@ -724,8 +724,8 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
 
   const evDetailSrc = readFileSync(resolve(process.cwd(), "src/pages/EventDetailPage.tsx"), "utf8")
   assert(
-    evPageSrc.includes("Workshop topics") && evDetailSrc.includes("Go to Elixir Case Study Store"),
-    "EventsPage.tsx and EventDetailPage.tsx must render the 3 Flagship Workshop Tracks and post-registration Case Study Store CTA",
+    evPageSrc.includes("Workshop topics") && evDetailSrc.includes("Open SkyLab"),
+    "EventsPage.tsx and EventDetailPage.tsx must render the 3 Flagship Workshop Tracks and post-registration SkyLab CTA",
   )
 
   const crRouteSrc = readFileSync(resolve(process.cwd(), "server/src/routes/career-rise.ts"), "utf8")
@@ -749,9 +749,9 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   )
 
 
-  console.log("17. Phases P1-P3 Verification: Homepage practice and course discovery, University Pathways, Header Rewards Wallet & Notifications, and Learner Doubts API")
+  console.log("17. Phases P1-P3 Verification: Homepage practice and course discovery, University Pathways, Header notifications, and Learner Doubts API")
   const { listLearnerDoubtTickets } = await import("../server/src/lib/doubt-sla.ts")
-  const { buildNotificationItems, formatElixirReason } = await import("../src/lib/learner-notifications.ts")
+  const { buildNotificationItems } = await import("../src/lib/learner-notifications.ts")
 
   clearFacultyDoubtStoreForTests()
   const dTicket = createFacultyDoubtTicket({
@@ -774,17 +774,6 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   clearFacultyDoubtStoreForTests()
 
   const notifItems = buildNotificationItems({
-    transactions: [
-      {
-        id: "tx-99",
-        amount: 99,
-        type: "purchase_reward",
-        activity: null,
-        note: "100% Elixir Coin cashback (99 Elixir) for workshop: AI Systems",
-        unrecovered: 0,
-        createdAt: "2026-10-30T10:00:00.000Z",
-      },
-    ],
     doubts: resolvedList,
     certificates: [
       {
@@ -798,23 +787,10 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     ],
   })
   assert(
-    notifItems.length === 3 &&
-      notifItems.some((n) => n.kind === "elixir" && n.title.includes("+99 Elixir")) &&
+    notifItems.length === 2 &&
       notifItems.some((n) => n.kind === "faculty_reply" && n.detail.includes("PyFrameObject")) &&
       notifItems.some((n) => n.kind === "certificate" && n.detail.includes("SKL-2026-PP-99887766")),
-    "buildNotificationItems must aggregate real Elixir credits, faculty doubt replies, and certificate unlocks",
-  )
-  assert(
-    formatElixirReason({
-      id: "tx-1",
-      amount: 5,
-      type: "learning_reward",
-      activity: "lesson_complete",
-      note: "lesson_complete",
-      unrecovered: 0,
-      createdAt: "2026-10-30T10:00:00.000Z",
-    }).includes("Verified lesson completion"),
-    "formatElixirReason must translate raw activity codes into human-readable earning reasons",
+    "buildNotificationItems must aggregate faculty replies and certificate unlocks",
   )
 
   const sharedNavSrc = readFileSync(resolve(process.cwd(), "src/components/shared.tsx"), "utf8")
@@ -824,8 +800,8 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   const lmsUpdated = readFileSync(resolve(process.cwd(), "server/src/routes/lms.ts"), "utf8")
 
   assert(
-    sharedNavSrc.includes("HeaderWalletAndNotifications") && authShellSrc.includes("HeaderWalletAndNotifications"),
-    "Both public Nav and AuthDashboardShell must mount HeaderWalletAndNotifications for signed-in users",
+    sharedNavSrc.includes("HeaderNotifications") && authShellSrc.includes("HeaderNotifications"),
+    "Both public Nav and AuthDashboardShell must mount HeaderNotifications for signed-in users",
   )
   assert(
     lmsUpdated.includes('"/doubts/mine"') && lmsUpdated.includes("listLearnerDoubtTickets"),
@@ -896,7 +872,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   const nwProjPageSrc = readFileSync(resolve(process.cwd(), "src/pages/NorthwindProjectPage.tsx"), "utf8")
   const recPageSrc = readFileSync(resolve(process.cwd(), "src/pages/DashboardRecruiterPage.tsx"), "utf8")
   assert(
-    nwProjPageSrc.includes("TrackInteractiveSandbox") && recPageSrc.includes("Verified Proof-of-Work"),
+    nwProjPageSrc.includes("TrackInteractiveSandbox") && recPageSrc.includes("Check a certificate") && recPageSrc.includes("encodeURIComponent(verifyCodeInput.trim())"),
     "NorthwindProjectPage.tsx and DashboardRecruiterPage.tsx must mount TrackInteractiveSandbox and Recruiter Proof-of-Work Verifier",
   )
 
@@ -1016,9 +992,8 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     streakOut.currentStreakDays === 3 &&
       streakOut.activeToday === true &&
       streakOut.weeklyActionsCount === 4 &&
-      streakOut.heatmapDays.length === 14 &&
-      streakOut.streakBonusElixir === 15,
-    `computeLearnerExecutionStreak must compute 3-day streak, 14-day heatmap, and +15 Elixir momentum, got ${JSON.stringify(streakOut)}`,
+      streakOut.heatmapDays.length === 14,
+    `computeLearnerExecutionStreak must compute 3-day streak and 14-day heatmap, got ${JSON.stringify(streakOut)}`,
   )
 
   const verifierSource = readFileSync(resolve(process.cwd(), "server/src/routes/skylent/certificates.ts"), "utf8")
@@ -1062,8 +1037,8 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
       programmeP11.includes('const guestLabHref = "/labs/sql-practice?task=returns"') &&
       pathPageP12.includes("90-Second Live Skill Diagnostic") &&
       verifyPageP13.includes("verifyCertificate(code, controller.signal)") && !verifyPageP13.includes("EXEMPLAR_DOSSIERS") &&
-      verifyPageP13.includes("Share Verified Dossier on LinkedIn") &&
-      studentPageP14.includes("14-Day Proof-of-Work Activity Grid") &&
+      verifyPageP13.includes("Share verified work on LinkedIn") &&
+      studentPageP14.includes("14-Day learning activity") &&
       studentPageP14.includes("Share on LinkedIn"),
     "Public course and college pages keep lab access, and learner and verification features stay available",
   )

@@ -972,3 +972,18 @@ paymentsRouter.post("/admin/app-update", async (req: AuthenticatedRequest, res) 
     res.status(500).json({ error: "Failed to broadcast in-app update" })
   }
 })
+
+/** Read-only launch checks. No credentials or checkout URLs leave the API. */
+export async function gatewayReadiness() {
+  await Promise.all([hydratePaymentsAdminConfig(),ensurePayuConfigHydrated(),ensureEmailConfigHydrated()])
+  const payu = getPayuConfig()
+  const checks = {
+    configuration: configLoadedFromDb,
+    gateway: cachedGatewaySettings.payuEnabled,
+    liveMode: payu.mode==="production",
+    credentials: Boolean(payu.key && payu.salt),
+    email: isEmailConfigured(),
+    accountSetup: await capabilityAvailable("passwordReset"),
+  }
+  return {checks, ready:Object.values(checks).every(Boolean)}
+}

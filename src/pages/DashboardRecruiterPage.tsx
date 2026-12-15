@@ -1,3 +1,4 @@
+import { Masthead } from "../components/workspace/Workspace"
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { C } from '../tokens'
@@ -19,7 +20,7 @@ import {
 const NAV_ITEMS: AuthNavItem[] = [
   { id: 'jobs', label: 'Jobs & Postings', short: 'Jobs' },
   { id: 'applications', label: 'Candidate Applications', short: 'Apps' },
-  { id: 'verify', label: 'Verify Dossiers (/verify)', short: 'Verify' },
+  { id: 'verify', label: 'Verification', short: 'Verify' },
 ]
 
 const panelStyle = {
@@ -217,62 +218,10 @@ export default function DashboardRecruiterPage() {
       renderNavIcon={id => <NavIcon id={id} />}
     >
       <div className="recruiter-workspace" style={{ display: 'grid', gap: 20 }}>
-        <section style={{
-          background: 'linear-gradient(135deg, var(--sk-public-tint,#eef0e7) 0%, #ffffff 65%)',
-          border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
-          borderTop: '3px solid var(--sk-public-brand,#454e32)',
-          borderRadius: 16,
-          padding: '20px 24px',
-          boxShadow: '0 4px 16px -8px rgba(15, 23, 42, 0.06)',
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-            <div>
-              <h1 style={{ color: 'var(--sk-public-ink,#20251d)', margin: '0 0 4px', fontSize: 22, fontFamily: 'var(--font-display)' }}>
-                {employers.length > 0 ? employers.map((employer) => employer.name).join(', ') : 'Recruiter Workspace'}
-              </h1>
-              <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: 0 }}>
-                {linked
-                  ? `${jobs.length} ${jobs.length === 1 ? 'job posting' : 'job postings'} · ${openCount} open on the job board`
-                  : 'Post roles, review candidate applications, and verify candidate certificates.'}
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => setActiveNav('jobs')}
-                style={{
-                  background: activeNav === 'jobs' ? 'var(--sk-public-brand,#454e32)' : 'var(--sk-public-wash,#fafaf7)',
-                  color: activeNav === 'jobs' ? '#ffffff' : 'var(--sk-public-ink,#20251d)',
-                  border: activeNav === 'jobs' ? '1px solid var(--sk-public-brand,#454e32)' : '1px solid var(--sk-public-strong-line,#c5cbb9)',
-                  padding: '9px 16px',
-                  borderRadius: 10,
-                  fontWeight: 600,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                }}
-              >
-                Job Postings
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveNav('verify')}
-                style={{
-                  background: activeNav === 'verify' ? 'var(--sk-public-brand,#454e32)' : 'var(--sk-public-wash,#fafaf7)',
-                  color: activeNav === 'verify' ? '#ffffff' : 'var(--sk-public-ink,#20251d)',
-                  border: activeNav === 'verify' ? '1px solid var(--sk-public-brand,#454e32)' : '1px solid var(--sk-public-strong-line,#c5cbb9)',
-                  padding: '9px 16px',
-                  borderRadius: 10,
-                  fontWeight: 600,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                }}
-              >
-                Verify Certificate
-              </button>
-            </div>
-          </div>
-        </section>
-
+        <Masthead label={employers.map(e=>e.name).join(", ")||"Recruiter"} title="Hiring" accent="workspace">
+          {activeNav!=="verify"&&<button className="folio-button" onClick={()=>setActiveNav("verify")}>Verify a certificate →</button>}
+        </Masthead>
+        {linked && activeNav==="jobs"&&<p>{openCount} open · {jobs.length} postings</p>}
         {message ? <p className="os-error" role="alert">{message}</p> : null}
         {status === 'loading' ? <p style={{ color: C.slate }}>Loading employer jobs…</p> : null}
         {status === 'error' ? <button type="button" className="os-btn os-btn-ghost" onClick={() => void load()}>Try again</button> : null}
@@ -282,9 +231,9 @@ export default function DashboardRecruiterPage() {
             <span style={{ display: "inline-block", fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "var(--sk-public-brand,#454e32)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 4 }}>
               Employer Workspace Setup
             </span>
-            <h2 style={{ margin: '0 0 8px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Create &amp; Link Your Company Profile to Publish Jobs</h2>
+            <h2 style={{ margin: '0 0 8px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Connect your company to publish jobs</h2>
             <p style={{ color: 'var(--sk-public-muted,#5a6253)', margin: '0 0 14px', lineHeight: 1.6, fontSize: 13.5 }}>
-              Enter your company or hiring team name below to instantly link your Recruiter account and unlock the Skill-Gap Matched Job Publisher.
+              Enter your company name and hiring location to start posting roles.
             </p>
             <form
               onSubmit={async (e) => {
@@ -334,10 +283,10 @@ export default function DashboardRecruiterPage() {
                   className="os-btn os-btn-primary"
                   style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)', fontWeight: 700, cursor: linkingCompany ? 'wait' : 'pointer' }}
                 >
-                  {linkingCompany ? 'Activating Company Workspace…' : '⚡ Activate Company Profile & Unlock Job Posting'}
+                  {linkingCompany ? 'Connecting…' : 'Connect company →'}
                 </button>
                 <button type="button" className="os-btn os-btn-ghost" onClick={() => setActiveNav('verify')}>
-                  Verify Candidate Proof-of-Work Dossier →
+                  Verify candidate work →
                 </button>
               </div>
             </form>
@@ -471,7 +420,7 @@ export default function DashboardRecruiterPage() {
         {activeNav === 'applications' ? (
           <section id="rec-applications" style={panelStyle}>
             <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
-              CANDIDATE APPLICATIONS &amp; SKILL-MATCH DOSSIERS
+              APPLICATIONS AND SKILLS
             </span>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: C.ink, margin: '2px 0 8px' }}>Shared applications</h2>
             <p style={{ color: C.slate, fontSize: 13, lineHeight: 1.6, marginTop: 0 }}>
@@ -500,19 +449,19 @@ export default function DashboardRecruiterPage() {
           </section>
         ) : null}
 
-        {activeNav === 'verify' || activeNav === 'jobs' ? (
+        {activeNav === 'verify' ? (
           <section id="rec-talent-verify" style={panelStyle}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
               <div>
                 <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
-                  INSTANT CANDIDATE PORTFOLIO LOOKUP
+                  CANDIDATE VERIFICATION
                 </span>
                 <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: C.ink, margin: '2px 0 0' }}>
-                  Verified Proof-of-Work &amp; Credential Dossier Check
+                  Check a certificate
                 </h2>
               </div>
               <a href="/verify" className="os-btn os-btn-ghost" style={{ textDecoration: 'none', fontSize: 13 }}>
-                Open Public Credential Verifier (/verify) →
+                Open public verifier →
               </a>
             </div>
             <p style={{ color: C.slate, fontSize: 13, lineHeight: 1.6, margin: '0 0 12px' }}>
@@ -522,7 +471,7 @@ export default function DashboardRecruiterPage() {
               <input
                 value={verifyCodeInput}
                 onChange={(e) => setVerifyCodeInput(e.target.value)}
-                placeholder="Enter Certificate Code (e.g. SKL-2026-DA-EXEMPLAR)"
+                placeholder="Enter certificate code"
                 style={{ ...fieldStyle, flex: '1 1 240px', width: 'auto' }}
               />
               {verifyCodeInput.trim() ? <Link
@@ -530,33 +479,8 @@ export default function DashboardRecruiterPage() {
                 className="os-btn os-btn-primary"
                 style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)', textDecoration: 'none', fontWeight: 700 }}
               >
-                Inspect Candidate Dossier →
+                Check certificate →
               </Link> : <button type="button" className="os-btn os-btn-primary" disabled>Enter certificate code</button>}
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {[
-                'Data Analytics · Retail Sales Review',
-                'Product Management · Operations Inbox Product Case',
-                'Python · Settlement Pipeline & Anomaly Audit',
-                'Data Science & AI · Out-of-Time Churn Validation',
-                'Generative AI · Enterprise Policy RAG Evaluation',
-                'Full Stack Web · Idempotent Wallet & Webhook Spec',
-              ].map((label) => (
-                <span
-                  key={label}
-                  style={{
-                    fontSize: 12,
-                    padding: '4px 10px',
-                    borderRadius: 999,
-                    background: 'var(--sk-public-wash,#fafaf7)',
-                    border: '1px solid var(--sk-public-strong-line,#c5cbb9)',
-                    color: 'var(--sk-public-brand,#454e32)',
-                    fontWeight: 600,
-                  }}
-                >
-                  Example · {label}
-                </span>
-              ))}
             </div>
           </section>
         ) : null}

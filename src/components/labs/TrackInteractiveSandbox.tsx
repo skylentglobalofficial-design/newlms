@@ -388,20 +388,20 @@ const SANDBOX_PRESETS: Record<string, SandboxPreset> = {
           }
           if (ev.amount < 0 && balance + ev.amount < 0) {
             rejected += 1
-            diagnostics.push(`InsufficientElixirError (${ev.idempotencyKey}) → 409 Rolled back (balance ${balance} < ${Math.abs(ev.amount)})`)
+            diagnostics.push(`InsufficientCreditsError (${ev.idempotencyKey}) → 409 Rolled back (balance ${balance} < ${Math.abs(ev.amount)})`)
             continue
           }
           keys.add(composite)
           balance += ev.amount
           committed += 1
-          diagnostics.push(`Committed (${ev.idempotencyKey}): ${ev.amount >0 ? `+${ev.amount}` : ev.amount} Elixir → balance = ${balance}`)
+          diagnostics.push(`Committed (${ev.idempotencyKey}): ${ev.amount >0 ? `+${ev.amount}` : ev.amount} credits → balance = ${balance}`)
         }
 
         return {
           passed: committed >0 && replays >0 && balance >= 0,
-          headline: `Atomic ledger invariant held: final balance = ${balance} Elixir (${replays} duplicate webhooks neutralized, ${rejected} overdrafts rolled back).`,
+          headline: `Atomic ledger invariant held: final balance = ${balance} credits (${replays} duplicate webhooks neutralized, ${rejected} overdrafts rolled back).`,
           metrics: [
-            { label: "Final Wallet Balance", value: `${balance} Elixir` },
+            { label: "Final balance", value: `${balance} credits` },
             { label: "P2002 Replays Neutralized", value: String(replays) },
             { label: "Overdrafts Rolled Back", value: String(rejected) },
           ],
@@ -534,19 +534,19 @@ function renderLiveOutputTable(projectType: string, input: string, passed: boole
     for (const ev of data.events ?? []) {
       const comp = `${ev.userId}:${ev.idempotencyKey}`
       if (keys.has(comp)) {
-        rows.push([`${ev.type} (replay)`, ev.idempotencyKey, "0 (No-Op)", `${bal} Elixir`])
+        rows.push([`${ev.type} (replay)`, ev.idempotencyKey, "0 (No-Op)", `${bal} credits`])
         continue
       }
       if (ev.amount < 0 && bal + ev.amount < 0) {
-        rows.push([`${ev.type} (overdraft)`, ev.idempotencyKey, "409 Rolled Back", `${bal} Elixir`])
+        rows.push([`${ev.type} (overdraft)`, ev.idempotencyKey, "409 Rolled Back", `${bal} credits`])
         continue
       }
       keys.add(comp)
       bal += ev.amount
-      rows.push([ev.type, ev.idempotencyKey, ev.amount > 0 ? `+${ev.amount}` : String(ev.amount), `${bal} Elixir`])
+      rows.push([ev.type, ev.idempotencyKey, ev.amount > 0 ? `+${ev.amount}` : String(ev.amount), `${bal} credits`])
     }
     return {
-      headers: ["event_type", "idempotency_key", "delta_elixir", "resulting_balance"],
+      headers: ["event_type", "idempotency_key", "delta_credits", "resulting_balance"],
       rows,
     }
   } catch {

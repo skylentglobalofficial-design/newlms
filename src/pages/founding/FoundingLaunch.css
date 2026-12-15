@@ -35,7 +35,7 @@
     --fl-nav-clearance:calc(96px + env(safe-area-inset-bottom,0px));
     padding-bottom:var(--fl-nav-clearance);
   }
-  .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item.is-active{background:#e7f3ed;color:#007b78}
+  .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item.is-active{background:#e7f3ed;color:#4C1D95}
 }
 @media(prefers-reduced-motion:reduce){.fl *{scroll-behavior:auto!important;transition:none!important}}
 .fl input,.fl textarea,.fl button,.fl a,.fl summary{scroll-margin-top:85px;scroll-margin-bottom:var(--fl-nav-clearance,90px)}
@@ -343,7 +343,7 @@ body:has(.portal-dialog[open]) { overflow:hidden }
   /* Put the skills link before the tall SkyLab preview on phones. */
   #hero .portal-proof:has(a) { order:0; padding:12px 0 0; row-gap:4px }
   #hero .portal-proof a { display:inline-flex; align-items:center; min-height:44px }
-  #hero .portal-intro:has(.portal-frame--workspace) { padding-bottom:20px }
+  #hero .portal-intro:has(.portal-frame--studio) { padding-bottom:20px }
   #modules .portal-tabs [role=tab] { padding:10px 12px; font-size:12px }
   .portal-studio .studio-project { grid-template-columns:minmax(0,1fr); gap:12px }
   .portal-studio .studio-project img { height:155px }
@@ -413,36 +413,12 @@ body:has(.portal-dialog[open]) { overflow:hidden }
   .portal .skill-page h1 { font-size:38px }
 }
 
-/* Scoped product-in-action hero; existing royal-purple and editorial tokens remain authoritative. */
-.portal .portal-frame--workspace{background:#121216;color:#fff;border:1px solid var(--skylent-purple-rule);min-width:0;display:flex;flex-direction:column}
-.hero-workspace{display:grid;gap:clamp(10px,1.3vw,20px);padding:clamp(16px,2.1vw,30px);min-width:0}
-.hero-workspace-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-bottom:12px;border-bottom:1px solid #ffffff26}
-.hero-workspace-head>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
-.hero-workspace-head strong{font:700 20px var(--portal-display)}
-.hero-workspace-head>div>span{font-size:12px;color:#ddd5ee}
-.hero-workspace-badge{background:var(--skylent-royal);color:white;border:1px solid #bca3e9;border-radius:4px;padding:4px 8px;font-size:10px;font-weight:600}
-.hero-workspace-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px}
-.hero-workspace-editor,.hero-workspace-output{border:1px solid #ffffff30;border-radius:8px;padding:12px;min-width:0}
-.hero-workspace-label{display:block;color:#ddd5ee;font:500 10px/1.45 var(--portal-mono)!important}
-.hero-workspace-editor pre{margin:10px 0 0;font:12px/1.6 var(--portal-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:#fff}
-.hero-workspace-output p{font-size:12px;margin-top:10px}
-.hero-workspace-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 0}
-.hero-workspace-kpis dt{font-size:11px;color:#ddd5ee}.hero-workspace-kpis dd{font:700 clamp(16px,2.15vw,28px)/1.2 var(--portal-display);margin:4px 0 0;overflow-wrap:anywhere}
-.hero-workspace-project{display:grid;gap:4px;padding:13px 14px;border:1px solid #ffffff30;background:#ffffff0b;border-radius:8px}
-.hero-workspace-project strong{display:block;font-size:16px;margin-top:4px}.hero-workspace-project p,.hero-workspace-project small{font-size:11px;color:#ddd5ee}
-.portal-frame--workspace .portal-dock{position:static;margin:auto clamp(16px,2.1vw,30px) clamp(16px,2.1vw,30px);padding:12px 14px}
 #campus-value .portal-pair{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;align-items:stretch}
 #campus-value .campus-value-note{margin-top:18px;color:var(--skylent-muted);font-size:13px}
-@media(min-width:821px){.portal-frame--workspace{min-height:clamp(408px,min(39vw,100svh - 200px),510px)}}
 @media(max-width:680px){
   #hero .portal-copy .portal-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
   #hero .portal-copy .portal-button{min-width:0;width:100%;padding-inline:3px;font-size:clamp(11px,3vw,12px);white-space:nowrap;text-wrap:nowrap}
   .portal .campus-title>span{font-size:clamp(23px,7.2vw,40px)!important}
-  .hero-workspace{padding:12px;gap:10px}.hero-workspace-head{padding-bottom:9px}
-  .hero-workspace-editor,.hero-workspace-output{padding:9px}.hero-workspace-editor pre{font-size:10px}
-  .hero-workspace-kpis{gap:5px}.hero-workspace-kpis dd{font-size:17px}
-  .hero-workspace-project{padding:10px}.hero-workspace-project strong{font-size:14px}
-  .portal-frame--workspace .portal-dock{margin:0 12px 12px;padding:9px 10px}
   #campus-value .portal-pair{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:359px){#hero .portal-copy .portal-actions{grid-template-columns:minmax(0,1fr)}.hero-workspace-body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:359px){#hero .portal-copy .portal-actions{grid-template-columns:minmax(0,1fr)}}

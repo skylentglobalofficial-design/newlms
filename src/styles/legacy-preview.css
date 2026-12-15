@@ -1,6 +1,6 @@
 /* Loaded only by the two development-only historical review builds. */
 html:root :is(.skylent-public-canvas,.entry,.checkout-brand) {
-  --sk-public-brand:#007b78;
+  --sk-public-brand:#4C1D95;
   --sk-public-innovation:#005f5d;
   --sk-public-innovation-tint:#edf6f4;
   --sk-public-highlight:#d5ece8;
@@ -8,7 +8,7 @@ html:root :is(.skylent-public-canvas,.entry,.checkout-brand) {
   --sk-public-dark-line:#457875;
   --sk-public-innovation-on-dark:#d5ece8;
   --sk-public-hover:#005f5d;
-  --sk-public-focus:#007b78;
+  --sk-public-focus:#4C1D95;
   --sk-public-ink:#17343b;
   --sk-public-muted:#516269;
   --sk-public-wash:#ffffff;

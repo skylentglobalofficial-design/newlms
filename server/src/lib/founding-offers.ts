@@ -11,12 +11,12 @@ export function foundingOfferForKey(key: string | null): FoundingOffer {
   return FOUNDING_OFFERS.find(offer => offer.key === key) ?? FOUNDING_OFFERS[0]
 }
 /** Publication and explicit operator approval are separate requirements. No fabricated batch. */
-export function foundingCheckoutReady(offer: FoundingOffer, event: {
+export function foundingBatchReady(offer: FoundingOffer, event: {
   status: string; startTime: Date | string; endTime: Date | string; hostName: string | null;
   capacity: number | null; description: string; isOnline: boolean; location: string | null;
   _count: { registrations: number };
-}, env: Record<string,string | undefined>, now = new Date()): boolean {
-  return env[offer.flag] === "1" && event.status === "PUBLISHED"
+}, now = new Date()): boolean {
+  return event.status === "PUBLISHED"
     && new Date(event.startTime).getTime() > now.getTime()
     && new Date(event.endTime).getTime() > new Date(event.startTime).getTime()
     && Boolean(event.hostName?.trim()) && Boolean(event.description.trim())
@@ -30,4 +30,9 @@ export function learningOfferPrice(pro:boolean,override?:{flagshipPrice:number;c
  const tier=pro?"flagship" as const:"certificate" as const
  const configured=pro?override?.flagshipPrice:override?.certPrice
  return {tier,price:typeof configured==="number"&&Number.isSafeInteger(configured)&&configured>0?configured:pro?11999:1499}
+}
+
+export function foundingCheckoutReady(offer: FoundingOffer, event: Parameters<typeof foundingBatchReady>[1],
+  env: Record<string,string | undefined>, now = new Date()) {
+  return env[offer.flag] === "1" && foundingBatchReady(offer,event,now)
 }

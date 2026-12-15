@@ -177,8 +177,8 @@ export default function CareerOSPublicPage() {
               </div>
             </div>
 
-            {/* Right-Hand Interactive Proof-of-Work Dossier Preview Card */}
-            <aside className="cpx-dossier-preview" aria-label="Sample Career Portfolio Proof-of-Work Dossier">
+            {/* Right-Hand Interactive project portfolio Preview Card */}
+            <aside className="cpx-dossier-preview" aria-label="Sample Career Portfolio project portfolio">
               <div className="cpx-dossier-preview__top">
                 <div>
                   <span className="cpx-dossier-preview__eyebrow">Illustrative portfolio</span>
