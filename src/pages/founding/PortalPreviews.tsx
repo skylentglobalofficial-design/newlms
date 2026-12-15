@@ -82,6 +82,50 @@ export function Walkthrough({close}:{close:()=>void}) {
 
 type Output = {headers:string[];rows:string[][];truncated:boolean} | {error:string}
 
+// Execute the real public, read-only SkyLab SQL worker against its practice dataset.
+// No learner account, AI response, private data or invented project credential.
+const heroQuery = "SELECT COUNT(*) AS orders, SUM(units) AS units\nFROM retail_sales\nWHERE returned = 'no';"
+export function HeroWorkspace({workshopDate}:{workshopDate:string|null}){
+  const [result,setResult]=useState<Output|null>(null)
+  useEffect(()=>{
+    let active=true
+    let worker:Worker|undefined
+    let timeout:number|undefined
+    const finish=(output:Output)=>{
+      if(!active)return
+      setResult(output)
+      worker?.terminate()
+      window.clearTimeout(timeout)
+    }
+    try{
+      worker=new Worker(new URL("../../lib/public-sql.worker.ts",import.meta.url),{type:"module"})
+      timeout=window.setTimeout(()=>finish({error:"Practice results unavailable"}),15000)
+      worker.onmessage=({data}:MessageEvent<Output>)=>finish(data)
+      worker.onerror=()=>finish({error:"Practice results unavailable"})
+      worker.postMessage({sql:heroQuery,csvUrl:new URL("/content/data-analytics/northwind_sales.csv",window.location.origin).href})
+    }catch{finish({error:"Practice results unavailable"})}
+    return ()=>{active=false;worker?.terminate();window.clearTimeout(timeout)}
+  },[])
+  const values=result&&!("error" in result)?result.rows[0]:null
+  return <div className="hero-workspace" aria-label="SkyLab Data Analytics and AI product preview">
+    <div className="hero-workspace-head">
+      <div><strong>SkyLab</strong><span>Data Analytics &amp; AI</span></div>
+      <span className="hero-workspace-badge">2-Day Workshop{workshopDate?" · "+workshopDate:" · Dates pending"}</span>
+    </div>
+    <div className="hero-workspace-body">
+      <div className="hero-workspace-editor"><span className="hero-workspace-label">retail_sales.sql · Live query</span><pre>{heroQuery}</pre></div>
+      <div className="hero-workspace-output" aria-live="polite">
+        <span className="hero-workspace-label">SQL output · Practice data</span>
+        {values?<dl className="hero-workspace-kpis" data-result="ready"><div><dt>Orders</dt><dd>{Number(values[0]).toLocaleString("en-IN")}</dd></div><div><dt>Units sold</dt><dd>{Number(values[1]).toLocaleString("en-IN")}</dd></div></dl>:<p role="status">{result?"Results unavailable. Open the SQL lab to retry.":"Calculating practice KPIs…"}</p>}
+      </div>
+    </div>
+    <div className="hero-workspace-project">
+      <div><span className="hero-workspace-label">Verified Project Card · Example</span><strong>Retail revenue mini-app</strong></div>
+      <p>SQL evidence · AI summary · reviewer sign-off</p><small>Verification follows project review.</small>
+    </div>
+  </div>
+}
+
 function SqlPreview(){
   const [sql,setSql]=useState(starter)
   const [result,setResult]=useState<Output|null>(null)

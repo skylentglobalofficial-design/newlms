@@ -26,8 +26,9 @@ const catalogueLinks = [
   ["All Skills","/courses"], ["Career Tracks","/tracks"], ["Advanced Certifications","/certifications"],
 ]
 
-export function CareerFooter(){
+export function CareerFooter({focused=false}:{focused?:boolean}={}){
   const account=useAccountLink()
+  if(focused)return <footer className="career-footer"><div className="portal-width career-footer-bottom"><span>{CONTACT.company} · {CONTACT.support}</span><div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></div></div></footer>
   return <footer className="career-footer">
     <div className="portal-width career-footer-grid">
       <div>
@@ -92,7 +93,7 @@ function PortalSwitcher({campus}:{campus:boolean}) {
   </div>
 }
 
-export function PortalHeader({ campus }: { campus: boolean }) {
+export function PortalHeader({ campus, focused=false }: { campus: boolean; focused?:boolean }) {
   const reserveFee=foundingOfferForKey("applied").fee
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
@@ -117,7 +118,7 @@ export function PortalHeader({ campus }: { campus: boolean }) {
           <img src="/skylent-purple-mark.svg" alt="" width="32" height="32" />SKYLENT
           <span>{campus ? "For campuses" : "Individuals"}</span>
         </Link>
-        <button ref={menu} className="portal-menu" type="button" aria-label="Menu" aria-expanded={open} aria-controls="portal-links" onClick={()=>setOpen(v=>!v)}>
+        {!focused&&<><button ref={menu} className="portal-menu" type="button" aria-label="Menu" aria-expanded={open} aria-controls="portal-links" onClick={()=>setOpen(v=>!v)}>
           <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={open ? "M3 3L17 17M17 3L3 17" : "M1 5H19M1 10H19M1 15H19"}/></svg>
         </button>
         <nav id="portal-links" aria-label={campus ? "Campus navigation" : "Individual navigation"} className={open ? "is-open" : ""} onClick={()=>setOpen(false)}>
@@ -125,7 +126,8 @@ export function PortalHeader({ campus }: { campus: boolean }) {
             <Link key={href} to={href} aria-current={href===(location.pathname.replace(/\/$/,"")||"/")+(href.includes("#")?location.hash:"") ? "page" : undefined}>{label}</Link>)}
         </nav>
         {campus ? <a className="portal-button" href={CAMPUS_PROPOSAL} download>Campus Proposal</a> :
-          <Link className="portal-button" to="/sprint">Reserve · ₹{reserveFee}</Link>}
+          <Link className="portal-button" to="/sprint">Reserve · ₹{reserveFee}</Link>}</>}
+        {focused&&<span className="portal-label">Selected specialization</span>}
       </div>
     </header>
   </>
