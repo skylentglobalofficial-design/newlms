@@ -1,0 +1,120 @@
+name: Isolated post-recovery student smoke
+on:
+  push:
+    branches: [qa/post-recovery-student-smoke-1f14d90]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: skylent
+          POSTGRES_PASSWORD: skylent_qa
+          POSTGRES_DB: skylent_qa
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U skylent -d skylent_qa" --health-interval 5s
+          --health-timeout 5s --health-retries 20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://skylent:skylent_qa@127.0.0.1:5432/skylent_qa
+      DIRECT_URL: postgresql://skylent:skylent_qa@127.0.0.1:5432/skylent_qa
+      SESSION_SECRET: disposable-qa-session-secret-0123456789abcdef
+      FRONTEND_URL: http://127.0.0.1:3099
+      COOKIE_SECURE: "false"
+      PORT: "3099"
+      API_BASE: http://127.0.0.1:3099/api/v1
+      STUDENT_SMOKE_ORIGIN: http://127.0.0.1:3099
+      SKYLENT_AI_PROVIDER: lesson-grounded
+      SKYLENT_AI_ALLOW_GROUNDED: "1"
+      SKYLENT_APPLIED_SPRINT_CHECKOUT: "0"
+      SKYLENT_DEPLOYMENT_CHECKOUT: "0"
+      EMAIL_PROVIDER: console
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1f14d9049282a998dc6a5e7ec59503102cd0e5ce
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Initialize disposable CI database only
+        run: |
+          npx prisma migrate deploy
+          npm run db:seed
+      - name: Start compiled app against loopback database
+        run: |
+          NODE_ENV=production node server.js > "$RUNNER_TEMP/qa-server.log" 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS "$API_BASE/health/ready" > /dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS "$API_BASE/health/ready"
+      - name: Verify built public HTTP responses (local only)
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          const origin=process.env.STUDENT_SMOKE_ORIGIN
+          for(const route of ['/', '/colleges']){
+            const r=await fetch(origin+route)
+            assert.equal(r.status,200)
+            assert.match(await r.text(), /\/assets\/index-/)
+            console.log('PASS',route)
+          }
+          const redirect=await fetch(origin+'/business',{redirect:'manual'})
+          assert.equal(redirect.status,301)
+          assert.equal(redirect.headers.get('location'),'/colleges')
+          const sitemap=await fetch(origin+'/sitemap.xml')
+          assert.equal(sitemap.status,200)
+          assert.equal((await sitemap.text()).match(/<loc>/g)?.length,15)
+          const manifest=await fetch(origin+'/manifest.webmanifest')
+          assert.equal(manifest.status,200)
+          assert.match(manifest.headers.get('content-type')??'',/^application\/manifest\+json;\s*charset=utf-8$/i)
+          assert.equal((await manifest.json()).theme_color,'#4C1D95')
+          const health=await fetch(origin+'/api/v1/health/ready')
+          assert.equal(health.status,200)
+          assert.equal((await health.json()).release,'1f14d9049282a998dc6a5e7ec59503102cd0e5ce')
+          console.log('PASS redirect, sitemap, manifest MIME and exact build stamp')
+          JS
+      - name: Provision one disposable enrolled student via local API
+        run: |
+          node --import tsx --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { randomBytes } from 'node:crypto'
+          import { appendFileSync } from 'node:fs'
+          import { TEST_CONSENT } from './scripts/test-consent-payload.ts'
+          const api=process.env.API_BASE
+          assert.equal(new URL(api).hostname,'127.0.0.1')
+          const jar=new Map()
+          async function call(path,body){
+            const headers={}
+            if(jar.size) headers.Cookie=[...jar].map(([k,v])=>k+'='+v).join('; ')
+            if(body){headers['Content-Type']='application/json';headers['X-CSRF-Token']=jar.get('csrf')??''}
+            const r=await fetch(api+path,{method:body?'POST':'GET',headers,...(body?{body:JSON.stringify(body)}:{})})
+            for(const line of r.headers.getSetCookie()){const pair=line.split(';')[0];const i=pair.indexOf('=');jar.set(pair.slice(0,i),pair.slice(i+1))}
+            return r
+          }
+          const email='qa-browser-'+process.env.GITHUB_RUN_ID+'@example.com'
+          const password=randomBytes(24).toString('hex')
+          console.log('::add-mask::'+password)
+          assert.equal((await call('/auth/csrf')).status,200)
+          assert.equal((await call('/auth/signup',{displayName:'Disposable QA Student',email,password,consent:TEST_CONSENT})).status,201)
+          assert.equal((await call('/lms/enrollments',{consent:TEST_CONSENT,courseSlug:'data-analytics'})).status,201)
+          appendFileSync(process.env.GITHUB_ENV,'STUDENT_SMOKE_EMAIL='+email+'\nSTUDENT_SMOKE_PASSWORD='+password+'\n')
+          console.log('PASS isolated student and active course enrollment')
+          JS
+      - name: Install isolated Playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa-playwright" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          node "$RUNNER_TEMP/qa-playwright/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "HOMEPAGE_PLAYWRIGHT_MODULE=$RUNNER_TEMP/qa-playwright/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+      - name: Authenticated student browser smoke at 390px and 1440px
+        run: node scripts/smoke-student.mjs
