@@ -68,7 +68,11 @@ const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: ke
  * Replaces or injects route-aware OpenGraph & Twitter card meta tags in-place
  * so there is NEVER a duplicate og:title or og:description on any route.
  */
-export function injectOpenGraphMeta(html: string, pathname: string): string {
+export type ProgrammePreview = {title:string; short_summary:string; hero_image_url:string}
+function escapeMetadata(value:string) {
+  return value.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+}
+export function injectOpenGraphMeta(html: string, pathname: string, programme?:ProgrammePreview|null): string {
   if (!html.includes("</head>")) return html
   const cleanUrl = canonicalUrlForPath(pathname)
   let ogTitle = "Skylent — Learn. Practise. Build. Prove it."
@@ -81,7 +85,10 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
   const image = portal
     ? { path: portal.image, width: 1600, height: 900, alt: portal.alt }
     : SHARE_IMAGES[page?.image ?? "workspace"]
-  if (portal) {
+  if (programme) {
+    ogTitle = programme.title + " · Skylent"
+    ogDesc = programme.short_summary
+  } else if (portal) {
     ogTitle = portal.title
     ogDesc = portal.desc
   } else if (page) {
@@ -102,12 +109,13 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
       "Unite your graded projects, verifiable certificates, and role skill-gap match in one recruiter-ready profile."
   }
 
-  const escTitle = ogTitle.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
-  const escDesc = ogDesc.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+  const escTitle = escapeMetadata(ogTitle)
+  const escDesc = escapeMetadata(ogDesc)
+  const imageUrl = escapeMetadata(new URL(programme?.hero_image_url ?? image.path, CANONICAL_ORIGIN).href)
 
   // Replace the static tags so crawlers see a single preview per route.
   const cleaned = html
-    .replace(/<title>[^<]*<\/title>/i, `<title>${escTitle}</title>`)
+    .replace(/<title>[^<]*<\/title>/i, () => `<title>${escTitle}</title>`)
     .replace(/\s*<meta\s+property="og:(?:title|description|url|site_name|type|image(?::(?:width|height|alt))?)"[\s\S]*?\/?>/gi, "")
     .replace(/\s*<meta\s+name="description"[\s\S]*?\/?>/gi, "")
     .replace(/\s*<meta\s+name="twitter:(?:title|description|card|image)"[\s\S]*?\/?>/gi, "")
@@ -119,15 +127,17 @@ export function injectOpenGraphMeta(html: string, pathname: string): string {
     `<meta property="og:title" content="${escTitle}">`,
     `<meta property="og:description" content="${escDesc}">`,
     `<meta property="og:url" content="${cleanUrl}">`,
-    `<meta property="og:image" content="${CANONICAL_ORIGIN}${image.path}">`,
-    `<meta property="og:image:width" content="${image.width}">`,
-    `<meta property="og:image:height" content="${image.height}">`,
-    `<meta property="og:image:alt" content="${image.alt}">`,
+    `<meta property="og:image" content="${imageUrl}">`,
+    ...programme ? [] : [
+      `<meta property="og:image:width" content="${image.width}">`,
+      `<meta property="og:image:height" content="${image.height}">`,
+    ],
+    `<meta property="og:image:alt" content="${escapeMetadata(programme?.title ?? image.alt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escTitle}">`,
     `<meta name="twitter:description" content="${escDesc}">`,
-    `<meta name="twitter:image" content="${CANONICAL_ORIGIN}${image.path}">`,
+    `<meta name="twitter:image" content="${imageUrl}">`,
   ].join("\n    ")
 
-  return cleaned.replace("</head>", `    ${metaBlock}\n  </head>`)
+  return cleaned.replace("</head>", () => `    ${metaBlock}\n  </head>`)
 }

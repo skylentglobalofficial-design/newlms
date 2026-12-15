@@ -22,7 +22,7 @@ const expected = [
   { id: "skyai", label: "SkyAI", href: "/dashboard/student#skyai" },
   { id: "career-os", label: "Career Prep", href: "/career-os" },
   { id: "certificates", label: "Certificates", href: "/dashboard/student#student-evidence" },
-  { id: "wallet", label: "Elixir Wallet", href: "/dashboard/student#elixir-wallet" },
+  { id: "wallet", label: "Rewards Wallet", href: "/dashboard/student#elixir-wallet" },
   { id: "settings", label: "Settings", href: "/dashboard/student#profile-settings" },
 ]
 
@@ -45,35 +45,31 @@ for (const { id, href } of expected) {
   strictEqual(learnerNavId(pathname, hash), id, `${href} should select ${id}`)
 }
 
-strictEqual(learnerNavId("/career-os/projects", "#skyai"), "career-os", "Career OS subroutes must retain their active navigation")
+strictEqual(learnerNavId("/career-os/projects", "#skyai"), "career-os", "Career Prep subroutes must retain their active navigation")
 strictEqual(learnerNavId("/dashboard/student", "#unknown"), "dashboard", "Unknown dashboard hashes must fall back to Dashboard")
 
 if (
   !dashboard.includes("LEARNER_NAV") ||
   !careerShell.includes("LEARNER_NAV")
 ) {
-  throw new Error("Dashboard and Career OS must share LEARNER_NAV")
+  throw new Error("Dashboard and Career Prep must share LEARNER_NAV")
 }
 
 if (
   careerShell.includes('workspace="career"') ||
   careerShell.includes("workspace='career'")
 ) {
-  throw new Error("Career OS must stay inside the learner shell")
+  throw new Error("Career Prep must stay inside the learner shell")
 }
 
 if (!dashboard.includes('to="/programmes"')) {
   throw new Error("Empty-state call to action should point to /programmes")
 }
 
-// Both public catalogue entries render the same discovery page.
-const appSource = readFileSync(
-  new URL("../src/App.tsx", import.meta.url),
-  "utf8",
-)
-for (const route of ["/courses", "/programmes"]) {
-  strictEqual(appSource.includes(`path="${route}" element={<ProgramsPage />}`), true, `${route} must open the shared catalogue`)
-}
+// Public skills use the CMS. Legacy LMS listings remain reachable.
+const appSource = readFileSync(new URL("../src/App.tsx", import.meta.url),"utf8")
+strictEqual(appSource.includes('path="/programmes" element={<ProgramsPage />}'),true)
+strictEqual(appSource.includes('path="/courses" element={legacyCatalogue ? <ProgramsPage /> : <PublicCatalogue />}'),true)
 // Verify course detail routes still work
 if (!appSource.includes('path="/courses/:slug"')) {
   throw new Error("/courses/:slug detail route must remain intact")

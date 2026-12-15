@@ -21,10 +21,23 @@ export const CAMPUS_META = {
   alt: "Daylight in a university innovation hall",
 }
 
+const publicPages:Record<string,[string,string]> = {
+  "/courses":["All Skills","Browse published skill courses by category, audience and project."],
+  "/tracks":["Career Tracks","Compare live Builder Sprints and full career tracks with SkyLab reviews and interview practice."],
+  "/certifications":["Advanced Certifications","Explore industry projects alongside a B.Tech, BCA or MBA."],
+  "/skylab":["Inside SkyLab","Run a SQL query and see a senior engineer review a pull request."],
+  "/colleges/bootcamps":["Campus Bootcamps","Review the two-day AI and data bootcamp curriculum, projects and registration details."],
+  "/colleges/tpo-report":["TPO & NAAC Report","Preview a department-wise skills report for placement and NAAC documentation."],
+  "/colleges/rollout":["Campus Rollout","Plan the 72-hour rollout, campus lab setup and agreement with Skylent."],
+  "/colleges/contact":["Schedule a Campus Call","Request a campus call, download the proposal or contact the founder."],
+}
+
 export function portalForPath(pathname: string) {
   const route = pathname.replace(/\/$/, "")
   if (route === "") return PORTAL_META
   if (route === "/colleges") return CAMPUS_META
+  const page = publicPages[route]
+  if (page) return { ...(route.startsWith("/colleges/") ? CAMPUS_META : PORTAL_META), title:page[0]+" · Skylent", desc:page[1] }
 }
 
 /** Preserve campaign parameters on the old campus entry point. */
@@ -36,6 +49,6 @@ export function campusRedirectLocation(url: string) {
 export function canonicalPublicPath(path: string) {
   const route = path.split(/[?#]/, 1)[0].replace(/\/$/, "")
   if (route === "/business") return "/colleges"
-  if (["/courses", "/programs", "/programmes"].includes(route)) return "/programmes"
+  if (["/programs", "/programmes"].includes(route)) return "/programmes"
   return path.replace(/^\/(?:programmes|programs)(?=\/|$)/, "/courses")
 }

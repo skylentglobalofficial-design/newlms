@@ -1452,3 +1452,36 @@ model AdminAuditLog {
   @@index([createdAt])
   @@index([actorId])
 }
+
+// Public marketing records. Payment targets still refer to the existing LMS and events.
+model PublicProgramme {
+  id                 String   @id @default(uuid()) @db.Uuid
+  slug               String   @unique
+  title              String
+  type               String
+  category           String
+  audience           String[]
+  status             String   @default("draft")
+  is_featured        Boolean  @default(false)
+  display_order      Int      @default(0)
+  fee_inr            Int
+  duration_label     String
+  next_batch_date    String?
+  seat_limit         Int?
+  checkout_kind      String?
+  checkout_slug      String?
+  hero_image_url     String
+  short_summary      String
+  key_outcomes       String[]
+  tools_stack        String[]
+  curriculum_modules Json
+  capstone_project   Json
+  faqs               Json
+  target_roles       String[]
+  tuition_slot       String?  @unique
+  revision           Int      @default(1)
+  updated_at         DateTime @default(now()) @updatedAt
+
+  @@index([status, display_order, slug])
+  @@map("programmes")
+}

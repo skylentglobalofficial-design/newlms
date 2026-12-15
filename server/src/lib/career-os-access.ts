@@ -4,12 +4,12 @@ import { requireAuth, type AuthenticatedRequest } from "./auth.js"
 import { isDatabaseUnavailableError, isMissingSchemaError } from "./schema-capabilities.js"
 
 export const CAREER_OS_LOCKED = {
-  error: "Career OS is locked",
+  error: "Career Prep is locked",
   code: "CAREER_OS_LOCKED",
 } as const
 
 export const CAREER_OS_UNAVAILABLE = {
-  error: "Career OS cannot be checked right now.",
+  error: "Career Prep cannot be checked right now.",
   code: "unavailable" as const,
 }
 
@@ -43,7 +43,7 @@ export function requireCareerOsAccess(req: AuthenticatedRequest, res: Response, 
         next()
       })
       .catch((error) => {
-        console.error("Career OS access check failed:", error instanceof Error ? error.name : "unknown")
+        console.error("Career Prep access check failed:", error instanceof Error ? error.name : "unknown")
         if (!res.headersSent) res.status(500).json(CAREER_OS_UNAVAILABLE)
       })
   })

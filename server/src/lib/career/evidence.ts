@@ -21,7 +21,7 @@ export class CareerEvidenceError extends Error {
   }
 }
 
-export const INCOMPLETE_CAREER_MESSAGE = "Finish the project before adding it to Career OS."
+export const INCOMPLETE_CAREER_MESSAGE = "Finish the project before adding it to Career Prep."
 export const INCOMPLETE_LINKED_MESSAGE =
   "This project is no longer complete. Finish the project to present it as evidence."
 

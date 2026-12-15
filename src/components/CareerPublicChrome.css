@@ -63,3 +63,6 @@
   .portal .portal-brand { font-size:14px!important }
   .portal .portal-nav .portal-button { padding-inline:8px; font-size:11px }
 }
+
+.portal-nav nav a[aria-current=page]{color:var(--skylent-royal);font-weight:700;text-decoration:underline;text-underline-offset:6px}
+@media(min-width:1061px) and (max-width:1180px){.portal .portal-brand span{display:none}}

@@ -1,0 +1,48 @@
+.portal .pc-heading {padding-block:clamp(42px,6vw,88px)}
+.pc-heading h1+p,.pc-detail h1+p {margin-top:18px;max-width:64ch;font-size:clamp(16px,1.5vw,19px)}
+.pc-detail h1 {margin-top:20px;overflow-wrap:anywhere}
+.pc-detail .portal-intro{margin-bottom:0}
+.portal :is(.pc-link,.pc-browse a,.pc-state button,.pc-state a){color:var(--skylent-royal);font-weight:650}
+.pc-browse{display:flex;flex-wrap:wrap;gap:12px 30px;margin-top:28px}
+.pc-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px;margin-top:30px}
+.pc-card,.pc-project{background:white;border:1px solid var(--skylent-rule);border-radius:10px;overflow:hidden;overflow-wrap:anywhere}
+.pc-card{display:flex;flex-direction:column;position:relative}
+.pc-card:hover,.pc-card:focus-within{border-color:var(--skylent-royal)}
+.pc-card h3 a:after{position:absolute;inset:0;content:""}
+.pc-card>img,.pc-project img{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;background:var(--skylent-stone)}
+.pc-card div,.pc-project figcaption{padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;align-items:start;gap:12px;flex:1}
+.pc-card p{font-size:14px;padding-bottom:14px}
+.pc-card footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:auto;gap:10px;border-top:1px solid var(--skylent-rule);padding-top:16px;width:100%;font-size:13px}
+.pc-card strong{color:var(--skylent-royal);font-size:16px}
+.pc-state{padding-block:48px}
+.pc-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-bottom:24px}
+.pc-filters label{display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}
+.pc-filters :is(input,select){background:white;padding:12px;border:1px solid #c7c7ce;border-radius:6px;font:400 15px Inter,sans-serif;width:100%;min-width:0}
+.pc-spec{display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap;margin-top:20px;font-weight:500}
+.pc-spec strong{color:var(--skylent-royal);font-size:24px}
+.pc-outcomes li{border-top:1px solid var(--skylent-rule);padding:18px 0}
+.pc-modules summary .portal-label{display:block;margin-right:12px;min-width:86px}
+.pc-modules ul{list-style:disc;padding:12px 0 12px 20px}
+.pc-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+.pc-tools li{background:white;border:1px solid var(--skylent-rule);padding:16px;border-radius:6px;font-weight:600}
+.portal-split :is(ul,p,details){overflow-wrap:anywhere}
+.portal-split .portal-actions{margin:22px 0}
+.portal main>.pc-list{padding-top:40px}
+.pc-list [role=status]{margin-bottom:16px}
+@media(max-width:980px){.pc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.pc-cards,.pc-filters{grid-template-columns:minmax(0,1fr);gap:16px}.pc-detail .portal-copy h1{font-size:36px}}
+@media print{
+  .portal-strip,.portal-nav,.portal-actions,.skylent-mobile-tabbar,.career-footer,#skylab{display:none!important}
+  .portal main>section{padding:20px 0!important}
+  .portal details::details-content{content-visibility:visible!important;display:block!important}
+  .portal details{break-inside:avoid}
+}
+.pc-bootcamp .portal-pair{margin-top:32px}
+.portal .pc-bootcamp h2+p{margin-top:14px}
+.portal main>.pc-heading h1 em{display:inline}
+.portal .portal-goals h3{overflow-wrap:anywhere}
+.portal .pc-state{max-width:100%}
+.portal .portal-prices h3{overflow-wrap:anywhere}
+.pc-modules summary{gap:10px;flex-wrap:wrap}
+.pc-detail .portal-copy{min-width:0}
+.pc-detail .portal-actions .portal-button{white-space:normal}

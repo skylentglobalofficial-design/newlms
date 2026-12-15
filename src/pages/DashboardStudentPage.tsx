@@ -1049,7 +1049,7 @@ function StudentWorkspace() {
           ) : studentTab === 'profile' ? (
             <LearnerProfileSettingsSection />
           ) : studentTab === 'wallet' ? (
-            <section className="sh-card" aria-label="Elixir wallet"><ElixirWalletPanel /></section>
+            <section className="sh-card" aria-label="rewards wallet"><ElixirWalletPanel /></section>
           ) : studentTab === 'certificates' ? (
             <div className="sh-stack">{evidence}</div>
           ) : studentTab === 'courses' ? (
@@ -1225,7 +1225,7 @@ function StudentWorkspace() {
         ) : null}
 
         {studentTab === 'wallet' ? (
-          <section className="sh-card" aria-label="Elixir wallet" style={{ marginTop: 12 }}>
+          <section className="sh-card" aria-label="rewards wallet" style={{ marginTop: 12 }}>
             <ElixirWalletPanel />
           </section>
         ) : null}

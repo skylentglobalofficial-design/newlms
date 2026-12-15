@@ -911,7 +911,7 @@ function LegacyNav() {
             {user ? (
               <>
                 <Link to="/dashboard/student" onClick={closeSheet} className="sk-btn sk-btn-secondary">
-                  Elixir Wallet &amp; Case Store
+                  Rewards Wallet &amp; Case Store
                 </Link>
                 <Link to={accountPath} onClick={closeSheet} className="sk-btn sk-btn-secondary">
                   Your account

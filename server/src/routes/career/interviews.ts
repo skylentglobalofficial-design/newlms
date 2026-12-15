@@ -32,7 +32,7 @@ interviewsRouter.get("/", requireAuth, async (req: AuthenticatedRequest, res) =>
     res.json({ data: rounds.map(serializeInterviewRound) })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-      return res.status(503).json({ error: "Career OS is temporarily unavailable.", code: "unavailable" })
+      return res.status(503).json({ error: "Career Prep is temporarily unavailable.", code: "unavailable" })
     }
     console.error("Failed to list interview rounds:", error instanceof Error ? error.name : "unknown")
     res.status(500).json({ error: "Failed to list interview rounds" })
@@ -64,7 +64,7 @@ interviewsRouter.post("/", requireAuth, requireCsrf, async (req: AuthenticatedRe
     res.status(201).json({ data: serializeInterviewRound(round) })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-      return res.status(503).json({ error: "Career OS is temporarily unavailable.", code: "unavailable" })
+      return res.status(503).json({ error: "Career Prep is temporarily unavailable.", code: "unavailable" })
     }
     console.error("Failed to create interview round:", error instanceof Error ? error.name : "unknown")
     res.status(500).json({ error: "Failed to create interview round" })
@@ -100,7 +100,7 @@ interviewsRouter.patch("/:id", requireAuth, requireCsrf, async (req: Authenticat
     res.json({ data: serializeInterviewRound(updated) })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-      return res.status(503).json({ error: "Career OS is temporarily unavailable.", code: "unavailable" })
+      return res.status(503).json({ error: "Career Prep is temporarily unavailable.", code: "unavailable" })
     }
     console.error("Failed to update interview round:", error instanceof Error ? error.name : "unknown")
     res.status(500).json({ error: "Failed to update interview round" })
@@ -119,7 +119,7 @@ interviewsRouter.delete("/:id", requireAuth, requireCsrf, async (req: Authentica
     res.json({ data: { deleted: true } })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-      return res.status(503).json({ error: "Career OS is temporarily unavailable.", code: "unavailable" })
+      return res.status(503).json({ error: "Career Prep is temporarily unavailable.", code: "unavailable" })
     }
     console.error("Failed to delete interview round:", error instanceof Error ? error.name : "unknown")
     res.status(500).json({ error: "Failed to delete interview round" })

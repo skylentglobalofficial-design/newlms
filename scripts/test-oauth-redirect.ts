@@ -161,9 +161,10 @@ try {
     canonicalUrlForPath("/programmes/data-analytics-pro") === "https://skylent.live/courses/data-analytics-pro",
     "programme detail aliases point to the public catalogue canonical",
   )
-  for (const listing of ["/programs", "/courses", "/programmes/", "/courses?q=sql"]) {
+  for (const listing of ["/programs", "/programmes/"]) {
     assert(canonicalUrlForPath(listing) === "https://skylent.live/programmes", "catalogue aliases match the sitemap")
   }
+  assert(canonicalUrlForPath("/courses?q=sql") === "https://skylent.live/courses", "skill listing is canonical")
   assert(canonicalUrlForPath("/contact?for=institution") === "https://skylent.live/contact", "canonical omits the query")
   assert(canonicalUrlForPath("//evil.example/phish") === "https://skylent.live/", "canonical rejects a protocol-relative path")
   const withCanonical = injectCanonicalLink("<head><title>Skylent</title></head>", "/courses/sql")

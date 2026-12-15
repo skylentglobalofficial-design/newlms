@@ -409,7 +409,7 @@ profileRouter.delete("/projects/:id", requireAuth, requireCsrf, async (req: Auth
     const entry = await assertOwnedProject(req.auth!.user.id, idParsed.data)
     if (!entry) return res.status(404).json({ error: "Project not found" })
     if (entry.sourceLearnerProjectId) {
-      return res.status(409).json({ error: "Remove this project from Career OS instead of deleting it here." })
+      return res.status(409).json({ error: "Remove this project from Career Prep instead of deleting it here." })
     }
     await prisma.careerProject.delete({ where: { id: entry.id } })
     res.json({ data: await reloadProfile(req.auth!.user.id) })

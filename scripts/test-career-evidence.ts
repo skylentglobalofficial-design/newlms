@@ -167,7 +167,7 @@ async function main() {
     body: { learnerProjectId: projectId, status: "Saved", skills: ["Python"] },
   })
   assert(incomplete.response.status === 400, "incomplete must be rejected")
-  assert(incomplete.data.error === "Finish the project before adding it to Career OS.", "incomplete message")
+  assert(incomplete.data.error === "Finish the project before adding it to Career Prep.", "incomplete message")
 
   console.log("2. Saved but incomplete still rejected")
   const marked = await request(jar, `/lms/projects/${projectId}/tasks/validate_data/complete`, {
@@ -189,7 +189,7 @@ async function main() {
     body: { learnerProjectId: projectId },
   })
   assert(rejectedSaved.response.status === 400, "saved incomplete rejected")
-  assert(rejectedSaved.data.error === "Finish the project before adding it to Career OS.", "saved incomplete message")
+  assert(rejectedSaved.data.error === "Finish the project before adding it to Career Prep.", "saved incomplete message")
 
   console.log("3. Complete project can be added")
   const completed = await completeNorthwindProject(jar, projectId)
@@ -228,7 +228,7 @@ async function main() {
   assert(listed.data.data[0].id === careerId, "listed id")
   assert(listed.data.data[0].evidenceCount === 3, "two analyses plus reflection")
 
-  console.log("5. Career OS project retrieval hydrates source")
+  console.log("5. Career Prep project retrieval hydrates source")
   const detail = await request(jar, `/career/projects/${careerId}`)
   assert(detail.response.ok, "detail ok")
   assert(detail.data.data.dataset === "northwind_sales.csv", "dataset from source")
@@ -267,7 +267,7 @@ async function main() {
   })
   assert(otherAddOwn.response.status === 404, "user B cannot add user A's project")
 
-  console.log("7. Ownership: cannot read or modify another user's Career OS project")
+  console.log("7. Ownership: cannot read or modify another user's Career Prep project")
   const stealGet = await request(other, `/career/projects/${careerId}`)
   assert(stealGet.response.status === 404, "cannot read another career project")
   const stealDelete = await request(other, `/career/projects/${careerId}`, { method: "DELETE", csrf: true })
@@ -353,7 +353,7 @@ async function main() {
   const lookupGone = await request(jar, `/career/projects/by-learner-project/${projectId}`)
   assert(lookupGone.data.data === null, "link lookup empty after unlink")
 
-  console.log("Career OS evidence tests passed")
+  console.log("Career Prep evidence tests passed")
 }
 
 main().catch((error) => {

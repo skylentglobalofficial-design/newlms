@@ -155,6 +155,7 @@ const HomePage = lazyWithRetry(() => import.meta.env.DEV && import.meta.env.VITE
   ? import("./pages/HomePage")
   : import("./pages/TealHomePage"))
 const HomeDirectionPreview = lazyWithRetry(() => import("./pages/home/HomeDirectionPreview"))
+const PublicCatalogue = lazyWithRetry(() => import("./pages/founding/PublicCatalogue"))
 const FoundingLaunchPage = lazyWithRetry(() => import("./pages/founding/FoundingLaunch"))
 const LegalPage = lazyWithRetry(() => import("./pages/LegalPage"))
 const PathPage = lazyWithRetry(() => import("./pages/path/PathPage"))
@@ -263,6 +264,7 @@ function AppRoutes() {
     root.toggleAttribute("data-skylent-career-brand",publicBrand)
     return () => {root.removeAttribute("data-skylent-editorial");root.removeAttribute("data-skylent-career-brand")}
   }, [pathname])
+  const legacyCatalogue = isNativeAppShell() || (import.meta.env.DEV && (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1" || import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1"))
   if (blockedPublicNavigation) return <RouteFallback />
   return (
     <Suspense fallback={<RouteFallback />}>
@@ -274,6 +276,11 @@ function AppRoutes() {
         <Route path="/diagnostic" element={<FoundingLaunchPage />} />
         <Route path="/sprint" element={<FoundingLaunchPage />} />
         <Route path="/colleges" element={<FoundingLaunchPage />} />
+        <Route path="/colleges/bootcamps" element={<FoundingLaunchPage />} />
+        <Route path="/colleges/tpo-report" element={<FoundingLaunchPage />} />
+        <Route path="/colleges/rollout" element={<FoundingLaunchPage />} />
+        <Route path="/colleges/contact" element={<FoundingLaunchPage />} />
+        <Route path="/skylab" element={<FoundingLaunchPage />} />
         <Route path="/business" element={<Navigate replace to={{ pathname: "/colleges", search, hash }} />} />
 
         {/* Dedicated Order Details & Real PayU Checkout */}
@@ -364,9 +371,10 @@ function AppRoutes() {
         <Route path="/labs/northwind" element={<PublicSqlPage />} />
         <Route path="/labs" element={<LabsPage />} />
         <Route path="/os" element={<OSPage />} />
-        <Route path="/courses" element={<ProgramsPage />} />
-        <Route path="/courses/python-programming" element={<CourseDetailPage />} />
-        <Route path="/courses/:slug" element={<ProgramPage />} />
+        <Route path="/courses" element={legacyCatalogue ? <ProgramsPage /> : <PublicCatalogue />} />
+        <Route path="/tracks" element={<PublicCatalogue />} />
+        <Route path="/certifications" element={<PublicCatalogue />} />
+        <Route path="/courses/:slug" element={legacyCatalogue ? <ProgramPage /> : <PublicCatalogue />} />
         <Route path="/workshops" element={<WorkshopsPage />} />
         <Route path="/workshops/:slug" element={<WorkshopDetailPage />} />
         <Route path="/workshop" element={<Navigate to="/workshops" replace />} />

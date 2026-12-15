@@ -24,12 +24,12 @@ careerRouter.get("/access", requireAuth, async (req: AuthenticatedRequest, res) 
         locked: !entitled,
         entitled,
         note: entitled
-          ? "This account has an explicit Career OS entitlement."
-          : "Career OS is locked. Signing in, finishing a course, or joining Career Rise does not unlock it.",
+          ? "This account has an explicit Career Prep entitlement."
+          : "Career Prep is locked. Signing in, finishing a course, or joining Career Rise does not unlock it.",
       },
     })
   } catch (error) {
-    console.error("Career OS access check failed:", error instanceof Error ? error.name : "unknown")
+    console.error("Career Prep access check failed:", error instanceof Error ? error.name : "unknown")
     res.status(500).json(CAREER_OS_UNAVAILABLE)
   }
 })
@@ -42,7 +42,7 @@ careerRouter.post("/activate", requireAuth, requireCsrf, async (req: Authenticat
     if (state !== "entitled") return res.status(403).json(CAREER_OS_LOCKED)
     return res.json({ data: { entitled: true, locked: false } })
   } catch (error) {
-    console.error("Career OS activation check failed:", error instanceof Error ? error.name : "unknown")
+    console.error("Career Prep activation check failed:", error instanceof Error ? error.name : "unknown")
     return res.status(500).json(CAREER_OS_UNAVAILABLE)
   }
 })

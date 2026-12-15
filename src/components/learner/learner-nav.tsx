@@ -30,7 +30,7 @@ export const LEARNER_NAV: AuthNavItem[] = [
   { id: "skyai", label: "SkyAI", short: "SkyAI", href: "/dashboard/student#skyai" },
   { id: "career-os", label: "Career Prep", short: "Career Prep", href: "/career-os" },
   { id: "certificates", label: "Certificates", href: "/dashboard/student#student-evidence" },
-  { id: "wallet", label: "Elixir Wallet", href: "/dashboard/student#elixir-wallet" },
+  { id: "wallet", label: "Rewards Wallet", href: "/dashboard/student#elixir-wallet" },
   { id: "settings", label: "Settings", href: "/dashboard/student#profile-settings" },
 ]
 

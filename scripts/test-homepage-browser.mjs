@@ -7,6 +7,7 @@
  * https://playwright.dev/docs/ci. Screenshots are review evidence, not pixel-golden assertions.
  */
 import assert from "node:assert/strict"
+import { initialProgrammes } from "./fixtures/homepage/programmes.ts"
 import { spawn } from "node:child_process"
 import { createHash } from "node:crypto"
 import { createWriteStream } from "node:fs"
@@ -236,6 +237,13 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (!url.pathname.startsWith("/api/")) return route.continue()
     item.apiRequests.push({ path: url.pathname + url.search, method: request.method() })
     const respond = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body), headers: { "Cache-Control": "no-store" } })
+    if (url.pathname.startsWith("/api/public/programmes") && request.method()==="GET" && fixture.programmesV2) {
+      if(fixture.catalogueUnavailable)return respond({error:"Offline"},503)
+      const published=fixture.programmesV2.filter(p=>p.status==="published")
+      if(url.pathname==="/api/public/programmes")return respond({data:published})
+      const data=published.find(item=>url.pathname==="/api/public/programmes/"+item.slug)
+      return data?respond({data}):respond({error:"Not found"},404)
+    }
     if (url.pathname === "/api/v1/enquiries" && request.method() === "POST" && fixture.foundingLeadResponse) {
       item.foundingLeadBodies ??= []
       item.foundingLeadBodies.push(request.postDataJSON())
@@ -1105,6 +1113,7 @@ async function runFoundingLaunch(viewport) {
   const fixture=createHomepageFixture()
   fixture.foundingLeadResponse={status:200,body:{data:{id:"fixture-college-001"}}}
   fixture.guestOrders=[]
+  fixture.programmesV2=initialProgrammes()
   await scenario(viewport,"founding-launch",fixture,async({page,item,step,screenshot})=>{
     const go=async(path)=>{await page.goto(origin+path,{waitUntil:"domcontentloaded"});await page.locator(".fl h1").waitFor();await settle(page)}
     const noOverflow=async()=>{const g=await geometry(page);assert(g.scrollWidth<=g.clientWidth+1,"Founding page horizontal overflow: "+g.scrollWidth+" / "+g.clientWidth)}
@@ -1132,7 +1141,7 @@ async function runFoundingLaunch(viewport) {
     }
     const portalNav=async campus=>{
       const strip=page.locator(".portal-strip")
-      assert.deepEqual(await strip.locator("nav a").allTextContents(),["For Individuals","For Colleges & Universities"])
+      assert.deepEqual(await strip.locator("nav a").allTextContents(),["For Individuals","For Colleges & Partnerships"])
       assert.deepEqual(await strip.locator("nav a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/","/colleges"])
       assert.equal(await strip.locator("[aria-current=page]").getAttribute("href"),campus?"/colleges":"/")
       assert.equal(await strip.locator(".portal-contact a").getAttribute("href"),"https://wa.me/916370044001")
@@ -1157,16 +1166,15 @@ async function runFoundingLaunch(viewport) {
       const links=nav.locator("nav a")
       await links.first().waitFor({state:"visible"})
       const expected=campus?[
-        ["2-Day Blueprint","#blueprint"],["TPO & NAAC Report","#report"],["Campus FAQ","#campus-faq"],["WhatsApp Founder","https://wa.me/916370044001"]
+        ["Overview","/colleges"],["Bootcamps","/colleges/bootcamps"],["TPO & NAAC Report","/colleges/tpo-report"],
+        ["Rollout","/colleges/rollout"],["Contact","/colleges/contact"],
       ]:[
-        ["How It Works","#how-it-works"],["What You Get","#what-you-get"],["Modules","#modules"],
-        ["SkyLab","#skylab"],["Tuition","#tuition"],["Skill Check","/diagnostic"]
+        ["All Skills","/courses"],["Career Tracks","/tracks"],["Advanced Certifications","/certifications"],["SkyLab","/skylab"],
       ]
-      assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>[a.textContent,a.getAttribute("href")])),expected.map(([name,href])=>[name,href.startsWith("#")?(campus?"/colleges":"/")+href:href]))
-      for(const [,href] of expected)if(href.startsWith("#"))assert.equal(await page.locator(href).count(),1)
-      assert.equal(await nav.locator(".portal-button").getAttribute("href"),campus?"/skylent-college-pilot.pdf":"/sprint")
-      assert.equal(await nav.locator(".portal-button").textContent(),campus?"Campus Proposal":"Reserve · ₹499")
-      assert.equal(await nav.getByRole("button",{name:"Search modules"}).count(),campus?0:1)
+      assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>[a.textContent,a.getAttribute("href")])),expected)
+      assert.equal(await nav.locator(".portal-button").getAttribute("href"),campus?"/skylent-college-pilot.pdf":"/login")
+      assert.equal(await nav.locator(".portal-button").textContent(),campus?"Campus Proposal":"Login")
+      assert.equal(await nav.locator('a[href*="#"]').count(),0)
       if(viewport.width<=1060){
         await page.keyboard.press("Escape")
         await links.first().waitFor({state:"hidden"})
@@ -1181,7 +1189,18 @@ async function runFoundingLaunch(viewport) {
       await noOverflow()
     }
     const tab=(name)=>page.getByRole("tab",{name,exact:true})
-    const track=(id)=>page.locator(".portal-studio > [role=group] button").filter({has:page.locator(".portal-label",{hasText:id})})
+    async function visit(path) {
+      if(viewport.width<=1060)await page.locator(".portal-menu").click()
+      await page.locator('#portal-links a[href="'+path+'"]').click()
+      await page.waitForURL(origin+path)
+      await page.locator('#portal-links [aria-current=page][href="'+path+'"]').waitFor({state:"attached"})
+      await page.locator("main h1").waitFor()
+      await settle(page)
+      assert.equal(new URL(page.url()).hash,"")
+      assert.equal(await page.evaluate(()=>window.scrollY),0)
+      assert.equal(await page.locator('#portal-links [aria-current=page]').getAttribute("href"),path)
+      await noOverflow()
+    }
     const checkFaq=async (id,n)=>{
       const rows=page.locator(id+" .fl-faq details")
       assert.equal(await rows.count(),n)
@@ -1194,31 +1213,32 @@ async function runFoundingLaunch(viewport) {
     }
     await step("Two-portal header, editorial hero, learning journey, tuition and learner FAQs",async()=>{
       await go("/")
+      await page.locator("#tuition article").first().waitFor()
       await portalNav(false)
       for(const tag of ['meta[property="og:title"]','meta[name="twitter:title"]'])assert.equal(await page.locator(tag).getAttribute("content"),await page.title())
       assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"/favicon.svg?v=royal-purple-20261214")
       for(const tag of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])assert.match(await page.locator(tag).getAttribute("content"),/grad students and working professionals, plus campus workshops for colleges/)
       assert.match(await page.locator("#hero h1").textContent(),/Build real production projects with senior engineers\./)
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","goals","how-it-works","what-you-get","modules","skylab","tuition","trust"])
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","goals","featured","how-it-works","what-you-get","skylab","tuition","trust"])
       const white="rgb(255, 255, 255)",stone="rgb(246, 244, 239)"
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),[white,stone,white,stone,white,"rgb(10, 10, 13)",white,stone])
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),[white,stone,white,white,stone,"rgb(10, 10, 13)",white,stone])
       const actions=page.locator("#hero .portal-actions > *")
       assert.equal(await actions.first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)")
       assert.deepEqual(await actions.evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/sprint",null])
-      assert.equal(await page.locator("#hero a[href='/#modules']").count(),1)
+      assert.equal(await page.locator("#hero a[href='/courses']").count(),1)
       assert.match(await actions.first().textContent(),/Reserve Weekend Seat · ₹499/)
       assert.equal(await actions.last().textContent(),"Take 2-Min Skill Check")
-      assert.equal(await page.locator(".cohort").textContent(),"26–27 Dec 2026 · Sat–Sun Live")
+      assert.equal(await page.locator(".cohort").textContent(),"26–27 Dec 2026 · Live online")
       assert.equal(await page.locator(".fl-dossier,#video-testimonials,.portal a[href='/business']").count(),0)
       assert.deepEqual(await page.locator("#how-it-works li h3").allTextContents(),["Join the 2-Day Live Workshop","Build & Ship Inside SkyLab","Senior Engineer PR & SQL Reviews","GitHub Portfolio + Mock Interviews"])
       assert.deepEqual(await page.locator("#what-you-get article h3").allTextContents(),["College Graduates & Freshers","Working Professionals"])
       assert.equal(await page.locator("#what-you-get li").count(),8)
       assert.deepEqual(await page.locator("#tuition article strong").allTextContents(),["₹499","₹4,999","₹11,999"])
-      assert.deepEqual(await page.locator("#tuition article a.portal-button").evaluateAll(es=>es.map(a=>a.getAttribute("href"))),["/sprint","/sprint?track=deployment","/programmes"])
+      assert.deepEqual(await page.locator("#tuition article a.portal-button").evaluateAll(es=>es.map(a=>a.getAttribute("href"))),["/courses/weekend-workshop","/courses/builder-sprint","/courses/full-career-track"])
       assert.equal(await page.locator("#tuition .portal-enquiry").count(),3)
       for(const article of await page.locator("#tuition article").all())await verifyWhatsApp(article)
       const tuition=await page.locator("#tuition").innerText()
-      for(const term of ["26–27 Dec 2026 · Sat–Sun","₹500 sprint credit","24-hour full refund guarantee on all paid seats","within 24 hours of Session 1","Starts 3 Jan 2027","Maximum 20 seats","3 mock interviews","Payments open only after batch and fee confirmation"])assert(tuition.includes(term),term)
+      for(const term of ["26–27 Dec 2026","24-hour full refund guarantee on all paid seats","within 24 hours of Session 1","Starts 3 Jan 2027","Maximum 20 seats","three mock interviews","Payments open only after batch and fee confirmation"])assert(tuition.includes(term),term)
       assert.match(await page.locator(".fl-founder-card").innerText(),/Tarini Prasad Tripathy/)
       assert.equal(await page.locator(".fl-founder-card .fl-person-initials").innerText(),"TP")
       assert.equal(await page.locator(".fl-founder-card img,.fl-founder-link,#industry-mentors").count(),0)
@@ -1265,88 +1285,96 @@ async function runFoundingLaunch(viewport) {
       await checkFaq("#trust",5)
       await noOverflow()
     })
-    await step("Goal cards lead to skills, the career track and campus project enquiries",async()=>{
+    await step("Goal cards open the three independent catalogues",async()=>{
       await go("/")
       await verifySurfaceTokens()
-      const goals=page.locator("#goals")
-      assert.deepEqual(await goals.locator("h3").allTextContents(),["Learn a Skill / Course","Land a Job / Switch Career","College / Degree Add-on"])
-      const cards=goals.locator("article")
-      assert.match(await cards.nth(0).innerText(),/₹499.*₹4,999/)
-      assert.match(await cards.nth(1).innerText(),/SkyLab.*mock interviews.*₹11,999/)
-      assert.match(await cards.nth(2).innerText(),/B.Tech, BCA or MBA.*college decides/)
-      assert.doesNotMatch(await page.locator(".portal").innerText(),/₹(?:10|12|14|2),000/)
-      await goals.evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}))
-      assert(await cards.evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+1)))
+      assert.deepEqual(await page.locator("#goals h3").allTextContents(),["Learn a Skill","Switch / Get Job-Ready","Advanced Cert / Degree Add-on"])
+      assert.doesNotMatch(await page.locator(".portal").innerText(),/₹(?:500|10,000|12,000|14,000|2,000)/)
+      await page.locator("#goals").evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}))
+      assert(await page.locator("#goals article").evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+1)))
       await screenshot("goals")
-      for(const id of ["modules","career-track"]){
-        await goals.locator('a[href="/#'+id+'"]').click()
-        await page.waitForURL(origin+"/#"+id)
-        await page.waitForFunction(id=>{
-          const y=document.getElementById(id).getBoundingClientRect().top
-          return y>=0&&y<innerHeight/2
-        },id)
-      }
-      const track=await page.locator("#career-track").innerText()
-      for(const text of ["12-Week Full Career Track","₹11,999","SkyLab","3 mock interviews"])assert(track.includes(text),text)
-      await goals.locator('a[href="/colleges"]').click()
-      await page.waitForURL(origin+"/colleges")
-      await page.locator("#blueprint").waitFor()
-      await go("/")
-      await goals.getByRole("link",{name:/Internship Sprint/}).click()
-      await page.waitForURL(origin+"/sprint?track=deployment#internship-sprint")
-      const section=page.locator("#internship-sprint")
-      await page.getByText("This batch is not currently open for payment.",{exact:true}).waitFor()
-      await settle(page)
-      assert.match(await section.innerText(),/does not award degrees or academic credit/)
-      assert(await section.evaluate(el=>el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().top<innerHeight))
-      await verifyWhatsApp(section)
-      assert.equal(await page.locator('#sprint-payment,a[href^="/checkout"]').count(),0)
-      await noOverflow()
-      await screenshot("internship-enquiry")
-    })
-    await step("Search, filter and select all five modules with real projects",async()=>{
-      await go("/")
-      await page.locator("#hero a[href='/#modules']").click()
-      await page.waitForURL("**/#modules")
-      const panel=page.locator(".portal-studio article")
-      const titles=["2-Day Live Workshop","Data Analytics & SQL","Data Analytics with Generative AI","Full Stack Engineering (React & Node)","Product Management Foundations"]
-      const images=new Set()
-      for(const [i,title] of titles.entries()){
-        const choice=track("0"+(i+1))
-        await choice.click()
-        assert.equal(await choice.getAttribute("aria-pressed"),"true")
-        assert.equal(await panel.locator("h3").innerText(),title)
-        assert.equal(await panel.locator("ol li").count(),i===0?2:6)
-        assert.match(await panel.innerText(),/Target job roles/)
-        assert.match(await panel.innerText(),/Tools · /)
-        if(i===0)assert.match(await panel.innerText(),/₹499 · 26–27 Dec 2026 · Sat–Sun · ₹500 sprint credit/)
-        if(i>0)await verifyWhatsApp(panel)
-        assert.match(await panel.innerText(),/Capstone/)
-        images.add(await panel.locator("img").evaluate(async img=>{img.loading="eager";await img.decode();return img.src}))
+      assert.deepEqual(await page.locator("#featured .pc-card h3").allTextContents(),fixture.programmesV2.filter(p=>p.is_featured).map(p=>p.title))
+      for(const path of ["/courses","/tracks","/certifications"]){
+        await page.locator('#goals a[href="'+path+'"]').click()
+        await page.waitForURL(origin+path)
+        await page.locator(".pc-filters").waitFor()
+        await settle(page)
         await noOverflow()
+        if(path==="/certifications"){
+          assert.match(await page.locator("main").innerText(),/does not award university degrees/)
+          await page.getByRole("link",{name:/Ask about an internship project/}).click()
+          await page.waitForURL(origin+"/sprint?track=deployment#internship-sprint")
+          const section=page.locator("#internship-sprint")
+          await page.getByText("This batch is not currently open for payment.",{exact:true}).waitFor()
+          await settle(page)
+          assert.match(await section.innerText(),/does not award degrees or academic credit/)
+          assert(await section.evaluate(el=>el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().top<innerHeight))
+          await verifyWhatsApp(section)
+          assert.equal(await page.locator('#sprint-payment,a[href^="/checkout"]').count(),0)
+          await noOverflow()
+          await screenshot("internship-enquiry")
+        }else{
+          const type=path==="/courses"?"skill_course":"career_track"
+          assert.deepEqual(await page.locator(".pc-card h3").allTextContents(),fixture.programmesV2.filter(p=>p.type===type).map(p=>p.title))
+        }
+        await go("/")
       }
-      assert.equal(images.size,5)
-      await tab("Graduates").click()
-      assert.equal(await track("02").getAttribute("aria-pressed"),"true")
-      await tab("Working Pros").click()
-      assert.equal(await track("02").count(),0)
-      assert.match(await panel.innerText(),/Weekend-live schedule pending/)
-      await tab("Working Pros").press("Home")
-      assert.equal(await tab("All").getAttribute("aria-selected"),"true")
-      assert.equal(await page.locator(".portal-studio > [role=group] button").count(),5)
-      await page.keyboard.press("Control+k")
-      const search=page.getByRole("searchbox",{name:"Search by module, tool or role"})
-      await search.fill("no-such-item")
-      await page.getByText(/No matches\. Try SQL/).waitFor()
+    })
+    await step("Filter published skills and inspect all five curriculum and project records",async()=>{
+      await go("/")
+      await visit("/courses")
+      const search=page.getByRole("searchbox")
+      await search.fill("no-such-course")
+      await page.getByRole("button",{name:"Clear filters"}).click()
+      await page.getByText("5 published programmes",{exact:true}).waitFor()
       await search.fill("React")
-      await page.getByRole("dialog").getByRole("link",{name:/Full Stack Engineering/}).click()
-      await search.waitFor({state:"detached"})
-      assert.match(await panel.innerText(),/multi-user project tracker/)
-      await screenshot("modules")
-      await noOverflow()
+      await page.getByText("1 published programme",{exact:true}).waitFor()
+      await page.locator('.pc-card a[href="/courses/full-stack-engineering"]').waitFor()
+      assert.equal(await page.locator(".pc-card").count(),1)
+      await search.fill("")
+      await page.getByText("5 published programmes",{exact:true}).waitFor()
+      await page.getByLabel("Category",{exact:true}).selectOption("Full Stack")
+      await page.getByText("1 published programme",{exact:true}).waitFor()
+      assert.equal(await page.locator(".pc-card").count(),1)
+      await page.getByLabel("Category",{exact:true}).selectOption("")
+      await page.getByText("5 published programmes",{exact:true}).waitFor()
+      for(const audience of ["Graduate","Working Pro"]){
+        await page.getByLabel("Audience",{exact:true}).selectOption(audience)
+        await page.waitForURL(url=>url.searchParams.get("audience")===audience)
+        await settle(page)
+        assert.deepEqual(await page.locator(".pc-card h3").allTextContents(),fixture.programmesV2.filter(row=>row.type==="skill_course"&&row.audience.includes(audience)).map(row=>row.title))
+      }
+      await page.getByLabel("Audience",{exact:true}).selectOption("")
+      await page.getByText("5 published programmes",{exact:true}).waitFor()
+      await screenshot("skill-catalogue")
+      for(const row of fixture.programmesV2.filter(p=>p.type==="skill_course")){
+        await page.locator('.pc-card a[href="/courses/'+row.slug+'"]').click()
+        await page.waitForURL(origin+"/courses/"+row.slug)
+        await page.locator(".pc-detail").waitFor()
+        assert.equal(await page.locator("h1").textContent(),row.title)
+        assert.equal(await page.locator(".pc-modules summary").count(),row.curriculum_modules.length)
+        assert.deepEqual(await page.locator(".pc-tools li").allTextContents(),row.tools_stack)
+        assert.equal(await page.locator(".pc-project h3").innerText(),row.capstone_project.title)
+        assert.match(await page.locator("main").innerText(),/No job guarantee. Employment and placement are not guaranteed./)
+        for(const role of row.target_roles)assert((await page.locator("main").innerText()).includes(role))
+        for(const img of await page.locator("main img").all())await img.evaluate(i=>{i.loading="eager";return i.decode()})
+        const last=page.locator(".pc-modules details").last()
+        await last.locator("summary").click()
+        assert((await last.innerText()).includes(row.curriculum_modules.at(-1).deliverable))
+        await page.locator(".pc-faq summary").first().click()
+        assert(await page.locator(".pc-faq details p").first().isVisible())
+        await verifyWhatsApp(page.locator(".pc-detail"))
+        await noOverflow()
+        await page.locator(".pc-detail a[href='/courses']").click()
+        await page.locator(".pc-card").first().waitFor()
+      }
+      await visit("/tracks")
+      assert.match(await page.locator("main").innerText(),/three mock interviews/)
+      await visit("/certifications")
+      await visit("/skylab")
     })
     await step("Read-only SQL worker returns practice data and PR review has annotated changes",async()=>{
-      await go("/#skylab")
+      await go("/skylab")
       const lab=page.locator("#skylab")
       await lab.scrollIntoViewIfNeeded()
       assert.equal(await lab.locator("a").getAttribute("href"),"/labs")
@@ -1368,51 +1396,85 @@ async function runFoundingLaunch(viewport) {
       await tab("Live SQL Lab").click()
       await lab.locator("tbody tr").first().waitFor()
     })
-    if(viewport.width===1366||viewport.width===390)await step("Editorial plans gate checkout on matching fee, duration and confirmed batch",async()=>{
-      const original=fixture.courses.data
-      const names=["Data Analytics","Data Analytics with Gen AI","Full Stack Web Development","Product Management"]
+    if(viewport.width===1366||viewport.width===390)await step("All three CMS prices require a matching PayU quote",async()=>{
+      const rows=fixture.programmesV2
+      const full=rows.find(p=>p.tuition_slot==="full")
+      const originalDates=rows.map(row=>row.next_batch_date)
       try{
-        fixture.courses.data=names.map((title,index)=>({...original[0],slug:"fixture-career-"+index,title,enrollable:true,duration:index===0?"6 weeks":index===1?"12 weeks":"8 weeks",mode:index%2?"Weekend Live":"Live online",description:"Repeated CMS description fixture"}))
-        fixture.careerQuotes=Object.fromEntries(fixture.courses.data.map((course,index)=>[course.slug,{title:course.title,price:index===0?4999:index===1?11999:1499,tier:"certificate"}]))
-        fixture.careerBatches=[0,1].map(index=>({slug:"fixture-batch-"+index,status:"PUBLISHED",eventType:"WORKSHOP",hostName:"Synthetic mentor",startTime:new Date(Date.now()+86400000).toISOString(),endTime:new Date(Date.now()+172800000).toISOString(),capacity:20,spotsRemaining:20,isOnline:true,courseSlug:"fixture-career-"+index,programSlug:null}))
-        await go("/")
-        const studio=page.locator(".portal-studio")
-        const analytics=studio.locator('article[data-pathway="analytics"]'),genai=studio.locator('article[data-pathway="genai"]')
-        const enroll=studio.getByRole("link",{name:/^Enrol/})
-        const switchTier=async label=>studio.getByRole("button",{name:label,exact:true}).click()
-        await track("02").click()
-        await analytics.getByRole("link",{name:/^Enrol/}).waitFor()
-        assert.equal(await enroll.getAttribute("href"),"/checkout?kind=course&slug=fixture-career-0")
-        await analytics.getByRole("button",{name:/View Syllabus/}).click()
-        await page.locator(".catalogue-detail-panel[open] .pld h1").waitFor()
-        assert.match(await page.locator(".catalogue-detail-panel[open] .pld h1").innerText(),/Data Analytics/)
-        await page.getByRole("button",{name:"Close details"}).click()
-        await page.locator(".catalogue-detail-panel").waitFor({state:"detached"})
-        for(const [label,eligible] of [["6-Week Sprint · ₹4,999","02"],["12-Week Full Track · ₹11,999","03"]]){
-          await switchTier(label)
-          for(const id of ["02","03","04","05"]){
-            await track(id).click()
-            assert.equal(await studio.getByRole("button",{name:label,exact:true}).getAttribute("aria-pressed"),"true")
-            assert.equal(await studio.getByText("Repeated CMS description fixture").count(),0)
-            assert.equal(await enroll.count(),id===eligible?1:0,id+" · "+label)
-            if(id!==eligible)assert.equal(await studio.getByRole("link",{name:/Notify me/}).count(),1)
+        full.checkout_kind="course"
+        full.checkout_slug="full-stack-web"
+        const target={...fixture.courses.data[0],slug:full.checkout_slug,enrollable:true,mode:"Live online",duration:"12 weeks"}
+        fixture.courses.data.push(target)
+        for(const row of rows.filter(p=>["workshop","builder","full"].includes(p.tuition_slot))){
+          row.next_batch_date=new Date(Date.now()+7*86400000).toISOString().slice(0,10)
+          const slug=row.checkout_slug
+          const quote={slug,title:row.title,price:row.fee_inr-1,tier:row===full?"flagship":"certificate"}
+          fixture.careerQuotes={[slug]:quote}
+          fixture.foundingQuote=quote
+          await go("/courses/"+row.slug)
+          await verifyWhatsApp(page.locator(".pc-detail"))
+          assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
+          quote.price=row.fee_inr
+          const start=row.next_batch_date?Date.parse(row.next_batch_date+"T05:00:00Z"):Date.now()+86400000
+          const batch={slug,hostName:"Fixture host",eventType:"WORKSHOP",status:"PUBLISHED",isOnline:true,
+            startTime:new Date(start).toISOString(),endTime:new Date(start+7200000).toISOString(),foundingFee:row.fee_inr,
+            capacity:20,spotsRemaining:0,courseSlug:slug,foundingCheckoutOpen:false}
+          fixture.foundingEvent=batch
+          fixture.careerBatches=[batch]
+          await Promise.all([page.waitForResponse(r=>r.url().includes("/api/v1/events")),page.reload({waitUntil:"domcontentloaded"})])
+          await settle(page)
+          await verifyWhatsApp(page.locator(".pc-detail"))
+          assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
+          batch.foundingCheckoutOpen=true
+          batch.spotsRemaining=8
+          if(row===full){
+            target.duration="6 weeks"
+            await Promise.all([page.waitForResponse(r=>r.url().includes("/catalog/courses/"+slug)),page.reload({waitUntil:"domcontentloaded"})])
+            await settle(page)
+            await verifyWhatsApp(page.locator(".pc-detail"))
+            assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
+            target.duration="12 weeks"
           }
+          await page.reload({waitUntil:"domcontentloaded"})
+          const link=page.locator('.pc-detail a[href^="/checkout"]')
+          await link.waitFor()
+          assert.equal(await link.getAttribute("href"),"/checkout?kind="+row.checkout_kind+"&slug="+slug)
+          await link.click()
+          await page.waitForURL("**/checkout?*")
+          await page.getByText(row.title,{exact:true}).first().waitFor()
+          assert((await page.locator("body").innerText()).includes("₹"+row.fee_inr.toLocaleString("en-IN")))
+          await noOverflow()
         }
-        await tab("Working Pros").click()
-        assert.equal(await genai.getByRole("link",{name:/^Enrol/}).getAttribute("href"),"/checkout?kind=course&slug=fixture-career-1")
-        assert.match(await genai.innerText(),/Confirmed batch/)
-        await noOverflow();await page.locator("#modules").scrollIntoViewIfNeeded();await screenshot("career-programmes")
-        fixture.careerQuotes["fixture-career-0"].price=1499;fixture.careerBatches[1].status="DRAFT"
-        await go("/")
-        await track("02").click()
-        await analytics.getByRole("button",{name:/View Syllabus/}).waitFor()
-        await analytics.getByRole("link",{name:/Notify me/}).waitFor()
-        assert.equal(await enroll.count(),0)
-        await switchTier("12-Week Full Track · ₹11,999")
-        await track("03").click()
-        await genai.getByRole("link",{name:/Notify me/}).waitFor()
-        assert.equal(await enroll.count(),0)
-      }finally{fixture.courses.data=original;delete fixture.careerQuotes;delete fixture.careerBatches}
+      }finally{
+        rows.forEach((row,i)=>row.next_batch_date=originalDates[i])
+        full.checkout_kind=null;full.checkout_slug=null
+        fixture.courses.data.pop()
+        delete fixture.careerQuotes;delete fixture.foundingQuote;delete fixture.careerBatches;delete fixture.foundingEvent
+      }
+    })
+    await step("A newly published category updates without a deploy and failed reads never invent listings",async()=>{
+      const custom={...fixture.programmesV2[0],id:"new-skill",slug:"digital-marketing-mastery",title:"Digital Marketing Mastery",category:"Digital Marketing",tuition_slot:null,checkout_kind:null,checkout_slug:null,status:"draft"}
+      fixture.programmesV2.push(custom)
+      try{
+        await go("/courses")
+        assert.equal(await page.locator('.pc-card a[href="/courses/digital-marketing-mastery"]').count(),0)
+        custom.status="published"
+        await page.evaluate(()=>window.dispatchEvent(new Event("focus")))
+        await page.getByRole("link",{name:custom.title,exact:true}).waitFor()
+        await page.getByLabel("Category",{exact:true}).selectOption(custom.category)
+        await page.getByRole("link",{name:custom.title,exact:true}).click()
+        await page.locator(".pc-detail").waitFor()
+        await page.reload({waitUntil:"domcontentloaded"})
+        await page.locator(".pc-detail").waitFor()
+        assert.equal(await page.locator("h1").innerText(),custom.title)
+        fixture.catalogueUnavailable=true
+        await go("/courses")
+        await page.getByRole("button",{name:"Try again"}).waitFor()
+        assert.equal(await page.locator(".pc-card").count(),0)
+        fixture.catalogueUnavailable=false
+        await page.getByRole("button",{name:"Try again"}).click()
+        await page.locator(".pc-card").first().waitFor()
+      }finally{fixture.programmesV2.pop();fixture.catalogueUnavailable=false}
     })
     if(viewport.width===1366) await step("Approved CMS profiles reveal the founder portrait and industry mentor row",async()=>{
       const original=fixture.site.data.content.mentors.cards
@@ -1540,24 +1602,26 @@ async function runFoundingLaunch(viewport) {
       await go("/")
       await page.locator('.portal-strip a[href="/colleges"]').click()
       await page.waitForURL("**/colleges")
-      await page.locator("#blueprint").waitFor()
+      await page.locator(".campus-dock").waitFor()
       await verifyPortalMeta(true)
       await page.reload({waitUntil:"domcontentloaded"})
-      await page.locator("#blueprint").waitFor()
+      await page.locator(".campus-dock").waitFor()
       await settle(page)
       await portalNav(true)
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","blueprint","report","campus-faq"])
-      assert.equal(await page.locator(".fl h1").textContent(),"2-Day On-Campus Live AI & Data Bootcamp")
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero",""])
+      assert.equal(await page.locator(".fl h1").textContent(),"Campus partnerships for hands-on learning.")
       const intro=await page.locator("#hero").textContent()
-      for(const term of ["₹0 cost to the college","₹499","1,000+","Odisha campuses","Optional registration","Request Campus Proposal","WhatsApp Founder"])assert(intro.includes(term),term)
-      assert.equal(await page.locator("#blueprint .portal-pair article").count(),2)
-      assert.equal(await page.locator("#blueprint .portal-pair article strong").count(),4)
-      assert.equal(await page.locator("#blueprint .portal-steps li").count(),3)
-      assert.match(await page.locator("#blueprint").innerText(),/72-hour campus rollout/)
-      assert.equal(await page.locator("#hero a[download]").getAttribute("href"),"/skylent-college-pilot.pdf")
-      assert.equal(await page.locator("#hero a:not([download])").getAttribute("href"),"https://wa.me/916370044001")
-      for(const address of ["ceo@skylent.in","support@skylent.live"])assert.equal(await page.locator('#campus-faq a[href="mailto:'+address+'"]').count(),1)
+      for(const term of ["₹0","₹499","1,000+","Odisha campuses","Optional registration","Explore bootcamps","Schedule a call"])assert(intro.includes(term),term)
       await screenshot("campus-hero")
+      await visit("/colleges/bootcamps")
+      await page.locator(".pc-bootcamp").waitFor()
+      assert.equal(await page.locator(".pc-bootcamp .portal-pair article").count(),2)
+      assert.equal(await page.locator(".pc-bootcamp .portal-pair article p").filter({hasText:/3 hrs/}).count(),4)
+      assert.match(await page.locator(".pc-bootcamp").textContent(),/12 hours/)
+      await visit("/colleges/rollout")
+      assert.equal(await page.locator(".portal-steps li").count(),3)
+      for(const word of ["72 hours","MoU","projector","Wi-Fi"])assert((await page.locator("main").innerText()).includes(word))
+      await visit("/colleges/tpo-report")
       const report=page.locator("#report")
       assert.equal(await report.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(10, 10, 13)")
       assert.match(await report.innerText(),/All scores are illustrative/)
@@ -1574,6 +1638,9 @@ async function runFoundingLaunch(viewport) {
       }
       await report.evaluate(el=>el.scrollIntoView({behavior:"instant"}))
       await screenshot("department-report")
+      await visit("/colleges/contact")
+      for(const address of ["ceo@skylent.in","support@skylent.live"])assert.equal(await page.locator('#campus-faq a[href="mailto:'+address+'"]').count(),1)
+      assert.equal(await page.locator("#campus-faq address a").first().getAttribute("href"),"https://wa.me/916370044001")
       await checkFaq("#campus-faq",5)
       assert.match(await page.locator("#campus-faq").textContent(),/projector/)
       assert.match(await page.locator("#campus-faq").textContent(),/72 hours/)
@@ -1586,12 +1653,12 @@ async function runFoundingLaunch(viewport) {
       assert.match(await page.getByRole("link",{name:/WhatsApp enquiry/i}).first().getAttribute("href"),/^https:\/\/wa\.me\/916370044001/)
       await noOverflow()
       await screenshot("colleges")
-      const send=page.getByRole("button",{name:/Send partnership enquiry/})
+      const send=page.getByRole("button",{name:/Request campus call/})
       assert(await send.isDisabled())
       await page.getByLabel("Full name",{exact:true}).fill("Fixture TPO")
       await page.getByLabel("Email",{exact:true}).fill("fixture@example.test")
       await page.getByLabel("College / institution",{exact:true}).fill("Fixture college")
-      await page.getByLabel("Department, cohort size, preferred dates").fill("Fixture cohort, 20 students")
+      await page.getByLabel("Department, cohort size and preferred call times (IST)").fill("Fixture cohort, 20 students")
       await page.locator(".fl-lead input[type=checkbox]").check()
       await send.click()
       await page.getByText("fixture-college-001",{exact:true}).waitFor()
@@ -1601,7 +1668,7 @@ async function runFoundingLaunch(viewport) {
       assert.equal(collegeLead[0].consent?.policyVersion,"2026-12-15")
       await screenshot("college-enquiry-confirmed-fixture")
       await page.locator('.portal-strip a[href="/"]').click()
-      await page.locator("#modules").waitFor()
+      await page.locator("#featured").waitFor()
       await verifyPortalMeta(false)
       await noOverflow()
       for (const method of ["GET","HEAD"]) {
@@ -1611,7 +1678,7 @@ async function runFoundingLaunch(viewport) {
       }
       await go("/business")
       assert.equal(page.url(),origin+"/colleges")
-      assert.equal(await page.locator(".fl h1").textContent(),"2-Day On-Campus Live AI & Data Bootcamp")
+      assert.equal(await page.locator(".fl h1").textContent(),"Campus partnerships for hands-on learning.")
       await verifyPortalMeta(true)
       await noOverflow()
       await screenshot("business")
