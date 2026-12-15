@@ -10,6 +10,8 @@ on:
       - "server/src/lib/public-site-content.ts"
       - "scripts/test-homepage-*.ts"
       - "scripts/test-homepage-browser.mjs"
+      - "scripts/smoke-student*.mjs"
+      - "scripts/smoke-public.ts"
       - "scripts/fixtures/homepage/**"
       - "package.json"
       - "package-lock.json"
@@ -24,6 +26,8 @@ on:
       - "server/src/lib/public-site-content.ts"
       - "scripts/test-homepage-*.ts"
       - "scripts/test-homepage-browser.mjs"
+      - "scripts/smoke-student*.mjs"
+      - "scripts/smoke-public.ts"
       - "scripts/fixtures/homepage/**"
       - "package.json"
       - "package-lock.json"
@@ -83,3 +87,83 @@ jobs:
           path: artifacts/homepage-presentation/
           retention-days: 14
           if-no-files-found: warn
+
+  deployed:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the deployed portals, manifest and database readiness
+        run: |
+          # Hostinger builds from either a checkout or an archive with a timestamped fingerprint.
+          since=$(git show -s --format=%ct HEAD)
+          earliest=$(date -u -d "@$since" +%Y%m%dT%H%M%SZ)
+          for attempt in {1..15}; do
+            release=$(curl -fsS --max-time 10 https://skylent.live/api/v1/health/ready | jq -r .release) || release=""
+            if [[ "$release" == "$GITHUB_SHA" ]]; then break; fi
+            if [[ "$release" =~ ^web-([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{16}$ ]] && [[ "${BASH_REMATCH[1]}" > "$earliest" ]]; then break; fi
+            if [[ "$attempt" == 15 ]]; then echo "Timed out waiting for release $GITHUB_SHA"; exit 1; fi
+            sleep 15
+          done
+          node --experimental-strip-types scripts/smoke-public.ts --expect-sha "$release"
+          for slug in founding-applied-work-sprint founding-live-business-deployment; do
+            curl -fsS "https://skylent.live/api/v1/payments/offer?targetKind=workshop&targetSlug=$slug&availability=1" |
+              jq -e --arg slug "$slug" 'if has("data") then {slug: $slug, available: (.data != null)} else error("Missing offer status") end'
+          done
+
+  student:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: skylent
+          POSTGRES_PASSWORD: local_qa
+          POSTGRES_DB: skylent_qa
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U skylent -d skylent_qa"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://skylent:local_qa@127.0.0.1:5432/skylent_qa
+      DIRECT_URL: postgresql://skylent:local_qa@127.0.0.1:5432/skylent_qa
+      FRONTEND_URL: http://127.0.0.1:3099
+      PORT: "3099"
+      COOKIE_SECURE: "false"
+      SKYLENT_APPLIED_SPRINT_CHECKOUT: "0"
+      SKYLENT_DEPLOYMENT_CHECKOUT: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build and prepare an isolated staging database
+        run: |
+          npm ci
+          npm run build
+          npx prisma migrate deploy
+          npm run db:seed
+      - name: Sign in and open SkyLab in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/student-playwright" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          node "$RUNNER_TEMP/student-playwright/node_modules/playwright/cli.js" install --with-deps chromium
+          export HOMEPAGE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/student-playwright/node_modules/playwright/index.mjs"
+          export STUDENT_SMOKE_ORIGIN="$FRONTEND_URL"
+          SESSION_SECRET="$(openssl rand -hex 32)" NODE_ENV=production node server.js &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS "$FRONTEND_URL/api/v1/health/ready"
+          npm run smoke:public -- --base "$FRONTEND_URL" --expect-sha "$(cat server/dist/web-release.txt)"
+          node scripts/smoke-student-qa.mjs
