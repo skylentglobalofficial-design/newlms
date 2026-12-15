@@ -182,14 +182,14 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
       className={`skn-UtilityCluster skn-UtilityCluster--${variant}`}
       style={{ display: "inline-flex", alignItems: "center", gap: 8, position: "relative" }}
     >
-      {/* Elixir Wallet Chip */}
+      {/* Rewards Wallet Chip */}
       <div style={{ position: "relative" }}>
         <button
           type="button"
           className="skn__elixir-chip"
           aria-expanded={openMenu === "wallet"}
           aria-haspopup="dialog"
-          aria-label={`Elixir wallet balance: ${balanceLabel} Elixir`}
+          aria-label={`rewards wallet balance: ${balanceLabel} Elixir`}
           onClick={() => {
             const next = openMenu === "wallet" ? null : "wallet"
             setOpenMenu(next)
@@ -218,7 +218,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
           <div
             className="skn-popover skn-popover--wallet"
             role="dialog"
-            aria-label="Elixir Wallet & Verified Transactions"
+            aria-label="Rewards Wallet & Verified Transactions"
             style={{
               position: "absolute",
               right: 0,
@@ -237,7 +237,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
               <div>
                 <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--sk-public-brand,#5142B5)" }}>
-                  Verified Elixir Wallet
+                  Verified Rewards Wallet
                 </span>
                 <div style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>
                   {wallet ? `${wallet.balance} Elixir` : walletUnavailable ? "Unavailable" : "Loading…"}
@@ -252,7 +252,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
 
             {walletUnavailable ? (
               <p style={{ fontSize: 13, color: "var(--sk-public-muted,#475569)", margin: "8px 0 12px" }}>
-                Elixir wallet is temporarily unavailable until the database update is applied.
+                rewards wallet is temporarily unavailable until the database update is applied.
               </p>
             ) : (
               <>

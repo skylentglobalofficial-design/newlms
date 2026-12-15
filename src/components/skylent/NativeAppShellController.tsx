@@ -368,7 +368,8 @@ export function NativeAppShellController() {
               : "/dashboard/student"
     : "/login"
 
-  const isFoundingWeb = !isNative && ["/","/sprint","/diagnostic","/colleges","/business"].includes(location.pathname) && !(import.meta.env.DEV && (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1" || import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1"))
+  const isCampusWeb = !isNative && /^\/colleges(?:\/|$)/.test(location.pathname)
+  const isFoundingWeb = !isNative && (isCampusWeb || ["/","/sprint","/diagnostic","/courses","/certifications","/tracks","/skylab","/business"].includes(location.pathname) || location.pathname.startsWith("/courses/")) && !(import.meta.env.DEV && (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1" || import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1"))
   const tabs: Array<{
     id: "home" | "courses" | "workshops" | "labs" | "account"
     label: string
@@ -384,8 +385,8 @@ export function NativeAppShellController() {
     {
       id: "courses",
       label: isNative && !user ? "Programmes" : "Courses",
-      to: user ? "/dashboard/student#explore-programmes" : "/programmes",
-      match: (p) => p.startsWith("/programme") || p.startsWith("/education") || location.hash === "#explore-programmes",
+      to: isFoundingWeb ? "/courses" : user ? "/dashboard/student#explore-programmes" : "/programmes",
+      match: (p) => p.startsWith("/courses") || p.startsWith("/programme") || p.startsWith("/education") || location.hash === "#explore-programmes",
     },
     {
       id: "workshops",
@@ -396,8 +397,8 @@ export function NativeAppShellController() {
     {
       id: "labs",
       label: "Labs",
-      to: "/labs",
-      match: (p) => p.startsWith("/labs") || p.startsWith("/os/") || p.startsWith("/path"),
+      to: isFoundingWeb ? "/skylab" : "/labs",
+      match: (p) => p === "/skylab" || p.startsWith("/labs") || p.startsWith("/os/") || p.startsWith("/path"),
     },
     {
       id: "account",
@@ -574,7 +575,7 @@ export function NativeAppShellController() {
         </div>
       ) : null}
 
-      {!isWorkspaceOrAuthRoute ? (
+      {!isWorkspaceOrAuthRoute && !isCampusWeb ? (
         <nav
           aria-label="Mobile quick navigation"
           className="skylent-mobile-tabbar"

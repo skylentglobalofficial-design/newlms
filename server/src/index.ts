@@ -49,6 +49,7 @@ import { paymentsRouter } from "./routes/payments.js"
 import { capabilityRouter } from "./routes/capability.js"
 import { siteContentRouter } from "./routes/site-content.js"
 import { adminProgramsRouter } from "./routes/admin-programs.js"
+import { publicProgrammes, programmeAdmin } from "./routes/public-programmes.js"
 
 assertProductionEnv()
 
@@ -79,6 +80,8 @@ app.use("/api/v1/auth/login", authCredentialsRateLimit)
 app.use("/api/v1/auth/signup", authCredentialsRateLimit)
 app.use("/api/v1/health", healthRouter)
 app.use("/api/v1/catalog", catalogRouter)
+app.use("/api/public/programmes", publicProgrammes)
+app.use("/api/v1/admin/programmes", programmeAdmin)
 app.use("/api/v1/site-content", siteContentRouter)
 app.use("/api/v1/auth", authRouter)
 app.use("/api/v1/lms", skylentAiRouter)
@@ -148,7 +151,7 @@ if (process.env.NODE_ENV === "production") {
     }),
   )
 
-  app.get(/^(?!\/api(?:\/|$)).*/, (request, response, next) => {
+  app.get(/^(?!\/api(?:\/|$)).*/, async (request, response, next) => {
     if (request.method !== "GET" && request.method !== "HEAD") {
       next()
       return
@@ -178,7 +181,12 @@ if (process.env.NODE_ENV === "production") {
     }
     const canonicalHtml = injectCanonicalLink(html, request.path)
     // Inject the requested portal’s preview into the shared HTML before React loads.
-    const pageHtml = injectOpenGraphMeta(canonicalHtml, request.path)
+    const slug = /^\/courses\/([a-z0-9-]{1,100})\/?$/.exec(request.path)?.[1]
+    const programme = slug ? await prisma.publicProgramme.findFirst({
+      where: {slug, status:"published"},
+      select: {title:true, short_summary:true, hero_image_url:true},
+    }).catch(() => null) : null
+    const pageHtml = injectOpenGraphMeta(canonicalHtml, request.path, programme)
     response.type("html").send(pageHtml)
   })
 }

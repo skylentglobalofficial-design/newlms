@@ -40,7 +40,7 @@ supportRouter.get("/", requireAuth, async (req: AuthenticatedRequest, res) => {
     res.json({ data: requests.map(serializeSupportRequest) })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-      return res.status(503).json({ error: "Career OS is temporarily unavailable.", code: "unavailable" })
+      return res.status(503).json({ error: "Career Prep is temporarily unavailable.", code: "unavailable" })
     }
     console.error("Failed to list support requests:", error instanceof Error ? error.name : "unknown")
     res.status(500).json({ error: "Failed to list support requests" })
@@ -65,7 +65,7 @@ supportRouter.post("/", requireAuth, requireCsrf, async (req: AuthenticatedReque
     res.status(201).json({ data: serializeSupportRequest(request) })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-      return res.status(503).json({ error: "Career OS is temporarily unavailable.", code: "unavailable" })
+      return res.status(503).json({ error: "Career Prep is temporarily unavailable.", code: "unavailable" })
     }
     console.error("Failed to create support request:", error instanceof Error ? error.name : "unknown")
     res.status(500).json({ error: "Failed to create support request" })
@@ -87,7 +87,7 @@ supportRouter.get("/:id", requireAuth, async (req: AuthenticatedRequest, res) =>
     res.json({ data: serializeSupportRequest(request!) })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-      return res.status(503).json({ error: "Career OS is temporarily unavailable.", code: "unavailable" })
+      return res.status(503).json({ error: "Career Prep is temporarily unavailable.", code: "unavailable" })
     }
     console.error("Failed to load support request:", error instanceof Error ? error.name : "unknown")
     res.status(500).json({ error: "Failed to load support request" })
@@ -117,7 +117,7 @@ supportRouter.patch("/:id", requireAuth, requireCsrf, async (req: AuthenticatedR
     res.json({ data: serializeSupportRequest(updated) })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-      return res.status(503).json({ error: "Career OS is temporarily unavailable.", code: "unavailable" })
+      return res.status(503).json({ error: "Career Prep is temporarily unavailable.", code: "unavailable" })
     }
     console.error("Failed to update support request:", error instanceof Error ? error.name : "unknown")
     res.status(500).json({ error: "Failed to update support request" })

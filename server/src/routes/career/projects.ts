@@ -31,7 +31,7 @@ const careerRateLimit = rateLimit({
     return ipKeyGenerator(request.ip ?? "127.0.0.1")
   },
   handler(_request, response) {
-    response.status(429).json({ error: "Could not update Career OS. Try again." })
+    response.status(429).json({ error: "Could not update Career Prep. Try again." })
   },
 })
 
@@ -53,11 +53,11 @@ function sendCareerEvidenceError(res: import("express").Response, error: unknown
     return
   }
   if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-    res.status(503).json({ error: "Career OS evidence is not available right now.", code: "unavailable" })
+    res.status(503).json({ error: "Career Prep evidence is not available right now.", code: "unavailable" })
     return
   }
-  console.error("Career OS evidence failed:", error instanceof Error ? error.name : "unknown")
-  res.status(500).json({ error: "Could not update Career OS. Try again." })
+  console.error("Career Prep evidence failed:", error instanceof Error ? error.name : "unknown")
+  res.status(500).json({ error: "Could not update Career Prep. Try again." })
 }
 
 careerProjectsRouter.post(

@@ -36,10 +36,13 @@ import DegreeContentStudio from '../components/admin/DegreeContentStudio'
 import ProgramContentStudio from '../components/admin/ProgramContentStudio'
 import { CourseAuthoringStudio } from './CourseBuilderPage'
 
+import PublicProgrammeEditor from '../components/PublicProgrammeEditor'
+
 const NAV_ITEMS: AuthNavItem[] = [
   { id: 'overview', label: 'Overview & KPIs', short: 'Home' },
   { id: 'website', label: 'Website Content', short: 'Website' },
-  { id: 'programmes', label: 'Programme Listings', short: 'Programmes' },
+  { id: 'catalogue', label: 'Public Programmes', short: 'Catalogue' },
+  { id: 'programmes', label: 'LMS Programme Listings', short: 'Programmes' },
   { id: 'degrees', label: 'Degree Pathways', short: 'Degrees' },
   { id: 'curriculum', label: 'Course & Lecture Studio', short: 'Builder' },
   { id: 'users', label: 'Users & Roles', short: 'Users' },
@@ -1175,13 +1178,13 @@ export default function DashboardAdminPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const canPublish = user?.role === 'superadmin'
-  const publishingTabs = ['website', 'programmes', 'degrees']
+  const publishingTabs = ['website', 'catalogue', 'programmes', 'degrees']
   const navItems = NAV_ITEMS.filter(item => canPublish || !publishingTabs.includes(item.id))
   const requestedTab = location.hash.slice(1)
   const activeNav = navItems.some(item => item.id === requestedTab) ? requestedTab : 'overview'
   const [visitedEditors, setVisitedEditors] = useState<string[]>([])
   useEffect(() => {
-    if (canPublish && ['website', 'programmes', 'degrees'].includes(activeNav)) {
+    if (canPublish && ['website', 'catalogue', 'programmes', 'degrees'].includes(activeNav)) {
       setVisitedEditors(current => current.includes(activeNav) ? current : [...current, activeNav])
     }
   }, [activeNav, canPublish])
@@ -1197,6 +1200,7 @@ export default function DashboardAdminPage() {
   const MODULE_LAUNCH_CARDS = [
     ...(canPublish ? [
       { id: 'website', badge: 'PUBLIC WEBSITE', title: 'Website Content', desc: 'Edit homepage copy, images, navigation, announcements, company logos and sample presentations.' },
+      { id: 'catalogue', badge: 'PUBLIC CATALOGUE', title: 'Public Programmes', desc: 'Publish skills, tracks, certifications and campus bootcamps.' },
       { id: 'programmes', badge: 'PROGRAMMES', title: 'Programme Listings', desc: 'Add and edit programme details, learning outcomes and linked courses.' },
       { id: 'degrees', badge: 'DEGREES', title: 'Degree Pathways', desc: 'Create, edit and publish degree pages, curriculum, admissions and imagery.' },
     ] : []),
@@ -1222,6 +1226,7 @@ export default function DashboardAdminPage() {
       <div id="admin-overview" style={{ display: 'grid', gap: 20 }}>
         {/* Keep visited editors mounted so a tab change does not discard an unsaved form. */}
         {keepEditor('website') ? <div hidden={activeNav !== 'website'}><SiteContentStudio /></div> : null}
+        {keepEditor('catalogue') ? <div hidden={activeNav !== 'catalogue'}><PublicProgrammeEditor /></div> : null}
         {keepEditor('programmes') ? <div hidden={activeNav !== 'programmes'}><ProgramContentStudio /></div> : null}
         {keepEditor('degrees') ? <div hidden={activeNav !== 'degrees'}><DegreeContentStudio /></div> : null}
         {/* TAB 1: OVERVIEW (Clean Header + Quick Module Cards + Key Metrics) */}

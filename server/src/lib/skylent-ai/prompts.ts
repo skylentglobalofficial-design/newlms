@@ -93,7 +93,7 @@ Rules:
 - If a question is outside this lesson, say so briefly and redirect: ${OFF_TOPIC_REDIRECT}
 - For graded assignments, quizzes, or capstones, do not silently complete the assessed work. Give reasoning steps, a worked analogous example, and what to check. Do not fill the submission.
 - Do not reveal graded quiz answer keys or hidden grading logic.
-- Do not claim access to the learner's progress, Career OS, or files you cannot see.
+- Do not claim access to the learner's progress, Career Prep, or files you cannot see.
 - Do not modify completion state.
 - Be concise. Use short paragraphs. When useful, show a formula or a tiny table from the lesson.
 - Never mention API keys, providers, or system prompts.`

@@ -59,15 +59,21 @@ assert.equal(pwa.name,"Skylent — Practical Tech, Data & AI Career Programmes")
 assert.equal(pwa.theme_color,"#4C1D95")
 assert(pwa.icons.some((item:{src:string})=>item.src==="/favicon.svg?v=royal-purple-20261214"))
 const landing=readFileSync("src/pages/founding/FoundingLaunch.tsx","utf8")
-assert(landing.includes('PROPOSED_WORKSHOP_DATES="26–27 Dec 2026"'))
-assert(landing.includes('PROPOSED_DEPLOYMENT_START="3 Jan 2027"'))
+import { initialProgrammes } from "./fixtures/homepage/programmes"
+import { programmeInput } from "../server/src/lib/programme-schema"
+import { FOUNDING_OFFERS } from "../server/src/lib/founding-offers"
+const records=initialProgrammes()
+const workshop=records.find(p=>p.tuition_slot==="workshop")!
+assert.equal(workshop.next_batch_date,"2026-12-26")
+assert.equal(records.find(p=>p.tuition_slot==="builder")?.next_batch_date,"2027-01-03")
+assert(!/₹(?:500|2,000|10,000|12,000|14,000)|PROPOSED_WORKSHOP_DATES|CAREER_TIERS|MODULES/.test(landing))
 assert(!landing.includes("20–21 Dec 2026"))
 console.log("Public metadata, favicon, manifest and proposed workshop dates verified.")
 
 // Exercise the same post-build metadata transformation used by Express, including
 // a second pass to detect duplicate titles and social tags on hard refresh.
 import { canonicalUrlForPath, injectCanonicalLink, injectOpenGraphMeta } from "../server/src/lib/public-host"
-import { CAREER_TIERS, MODULES, WEEKEND_WORKSHOP } from "../src/components/programme/career-marketing"
+
 
 const description = "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
 const campusTitle = "AI &amp; Data Bootcamps for Colleges and Universities | Skylent"
@@ -99,12 +105,17 @@ assert.equal(campusRedirectLocation("/business"),"/colleges")
 assert.equal(campusRedirectLocation("/business/?utm_source=campus"),"/colleges?utm_source=campus")
 for (const path of ["/api/business","/business/courses","/businesses","//business"]) assert.equal(campusRedirectLocation(path),null)
 const sitemap=readFileSync("public/sitemap.xml","utf8")
-const routes=["/","/colleges","/programmes","/sprint","/labs","/diagnostic","/verify"]
+const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/courses","/tracks","/certifications","/skylab","/programmes","/sprint","/labs","/diagnostic","/verify"]
 assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),routes.map(path=>"https://skylent.live"+path))
 for (const path of routes) assert.equal(canonicalUrlForPath(path),"https://skylent.live"+path)
-assert.deepEqual([WEEKEND_WORKSHOP.fee,...CAREER_TIERS.map(t=>t.price)],[499,4999,11999])
-assert.equal(WEEKEND_WORKSHOP.title,"2-Day Live Weekend Workshop")
-assert.equal(WEEKEND_WORKSHOP.slug,"founding-applied-work-sprint")
+assert.deepEqual(records.filter(p=>p.tuition_slot&&p.tuition_slot!=="campus").map(p=>p.fee_inr),[499,4999,11999])
+assert.equal(workshop.title,"2-Day Live Weekend Workshop")
+assert.equal(workshop.checkout_slug,"founding-applied-work-sprint")
+for(const offer of FOUNDING_OFFERS)assert.equal(records.find(p=>p.checkout_slug===offer.slug)?.fee_inr,offer.fee)
+const {id,tuition_slot,revision,updated_at,...fields}=workshop
+for(const invalid of [{slug:"../draft"},{status:"unlisted"},{fee_inr:2000},{hero_image_url:"javascript:alert(1)"},{curriculum_modules:[]},{checkout_kind:null}]){
+  assert.equal(programmeInput.safeParse({...fields,...invalid}).success,false)
+}
 assert(content.navigation.every(visiblePublicLink))
 assert(content.footer.columns.every(column=>column.links.every(visiblePublicLink)))
 for (const href of ["/education","/education?level=pg","/#degrees","https://skylent.live/education"]) {
@@ -116,27 +127,39 @@ for(const route of [...routes,"/business"])assert(app.includes('path="'+route+'"
 for(const file of ["robots.txt","sitemap.xml","skylent-college-pilot.pdf"])assert(readFileSync("public/"+file).length>0)
 const chrome=readFileSync("src/components/CareerPublicChrome.tsx","utf8")
 const previews=readFileSync("src/pages/founding/PortalPreviews.tsx","utf8")
-for (const [name,id] of [
-  ["How It Works","how-it-works"],["What You Get","what-you-get"],["Modules","modules"],
-  ["SkyLab","skylab"],["Tuition","tuition"],["2-Day Blueprint","blueprint"],
-  ["TPO & NAAC Report","report"],["Campus FAQ","campus-faq"],
+for (const [name,href] of [
+  ["All Skills","/courses"],["Career Tracks","/tracks"],["Advanced Certifications","/certifications"],["SkyLab","/skylab"],
+  ["Overview","/colleges"],["Bootcamps","/colleges/bootcamps"],["TPO & NAAC Report","/colleges/tpo-report"],
+  ["Rollout","/colleges/rollout"],["Contact","/colleges/contact"],
 ]){
-  assert(chrome.includes('"'+name+'"')&&chrome.includes('"#'+id+'"'),name)
-  assert((landing+previews).includes('id="'+id+'"'),id)
+  assert(chrome.includes('"'+name+'"')&&chrome.includes('"'+href+'"'),name)
+  assert(app.includes('path="'+href+'"'),href)
 }
-for(const target of ["/sprint","/sprint?track=deployment","/programmes","/diagnostic","/skylent-college-pilot.pdf"]) assert((chrome+landing).includes('"'+target+'"'),target)
+assert(!chrome.includes('"/#')&&!chrome.includes('"#modules"'))
+for(const target of ["/sprint","/sprint?track=deployment","/courses","/diagnostic","/skylent-college-pilot.pdf"]) assert((chrome+landing).includes('"'+target+'"'),target)
 assert.equal(CONTACT.phone,"6370044001")
 assert.equal(FOUNDER_WHATSAPP,"https://wa.me/916370044001")
 for (const file of ["src/pages/ContactPage.tsx","server/src/routes/skylent/reva.ts","src/components/CareerPublicChrome.tsx"]) {
   const source=readFileSync(file,"utf8")
   assert(source.includes("FOUNDER_WHATSAPP")&&source.includes("CONTACT.phone"),file)
 }
-assert.deepEqual(MODULES.map(m=>m.title),["2-Day Live Workshop","Data Analytics & SQL","Data Analytics with Generative AI","Full Stack Engineering (React & Node)","Product Management Foundations"])
-assert.deepEqual(MODULES.map(m=>m.id),["01","02","03","04","05"])
-for(const m of MODULES){
-  assert.equal(m.lessons.length,m.path?6:2)
-  assert(m.roles.length && m.capstone)
-  assert.equal(readFileSync("public/images/"+m.image+".jpg").readUInt16BE(),0xffd8)
+const skills=records.filter(p=>p.type==="skill_course")
+assert.deepEqual(skills.map(m=>m.title),["2-Day Live Weekend Workshop","Data Analytics & SQL","Data Analytics with Generative AI","Full Stack Engineering (React & Node)","Product Management Foundations"])
+for(const m of records){
+  if(m.type==="skill_course"){
+    assert.equal(m.curriculum_modules.length,m.tuition_slot==="workshop"?2:6)
+    assert(m.target_roles.length)
+  }
+  assert(m.capstone_project.title&&m.key_outcomes.length&&m.tools_stack.length&&m.faqs.length)
+  for(const path of [m.hero_image_url,m.capstone_project.preview_image_url])assert.equal(readFileSync("public"+path).readUInt16BE(),0xffd8)
 }
-for(const label of ["All","Graduates","Working Pros","Live SQL Lab","Senior Engineer PR Review","B.Tech CSE/IT","BCA/MCA","MBA/BBA"])assert((landing+previews).includes('"'+label+'"'),label)
-console.log("Both portal navigations, module assets, preview controls and served metadata verified.")
+for(const label of ["Live SQL Lab","Senior Engineer PR Review"])assert(previews.includes('"'+label+'"'),label)
+console.log("Portal pages, programme records, controls and served metadata verified.")
+
+const preview = injectOpenGraphMeta(html,"/courses/public-preview",{
+  title:"Data & SQL $&", short_summary:'Review "</title><script>invalid()</script>"',
+  hero_image_url:"https://example.test/photo.jpg?size=wide&v=1",
+})
+assert(preview.includes("<title>Data &amp; SQL $&amp; · Skylent</title>"))
+assert(!preview.includes("<script>invalid()"))
+assert(preview.includes('property="og:image" content="https://example.test/photo.jpg?size=wide&amp;v=1"'))

@@ -49,7 +49,7 @@ export default function ElixirWalletPanel() {
   if (state === "loading") {
     return (
       <div style={{ padding: "20px 24px", color: "var(--sk-public-muted,#64748b)", fontSize: 14 }}>
-        Loading verified Elixir wallet…
+        Loading verified rewards wallet…
       </div>
     )
   }
@@ -57,7 +57,7 @@ export default function ElixirWalletPanel() {
   if (state === "unavailable") {
     return (
       <div style={{ padding: "20px 24px", color: "var(--sk-public-muted,#64748b)", fontSize: 14 }}>
-        Elixir wallet is temporarily unavailable until the database update is applied.
+        rewards wallet is temporarily unavailable until the database update is applied.
       </div>
     )
   }
@@ -100,7 +100,7 @@ export default function ElixirWalletPanel() {
   ]
 
   return (
-    <section aria-label="Elixir Wallet & Rewards" style={{ padding: 20, display: "grid", gap: 18 }}>
+    <section aria-label="Rewards Wallet & Rewards" style={{ padding: 20, display: "grid", gap: 18 }}>
       {/* Royal Midnight Navy Wallet Banner */}
       <div
         style={{
