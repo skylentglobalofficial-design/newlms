@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { DEFAULT_SITE_CONTENT } from "../src/lib/site-content"
 import { resolveHomepageHref, resolveHomepageLinks, visiblePublicLink } from "../src/lib/homepage-links"
 
@@ -57,7 +57,8 @@ assert.doesNotMatch(icon,/<image|base64|data:|#007B78/i)
 assert.match(readFileSync("public/.htaccess","utf8"),/^\s*AddType application\/manifest\+json \.webmanifest\s*$/m)
 assert.match(readFileSync("public/.htaccess","utf8"),/^\s*AddCharset utf-8 \.webmanifest\s*$/m)
 assert.match(readFileSync("server/src/index.ts","utf8"),/manifest\.webmanifest.*"Content-Type", "application\/manifest\+json; charset=utf-8"/)
-const pwa=JSON.parse(readFileSync("public/manifest.webmanifest","utf8"))
+assert(!existsSync("public/manifest.webmanifest"), "Hostinger must pass manifest requests to Express")
+const pwa=JSON.parse(readFileSync("pwa/manifest.webmanifest","utf8"))
 assert.equal(pwa.name,"Skylent — Practical Tech, Data & AI Career Programmes")
 assert.equal(pwa.theme_color,"#4C1D95")
 assert(pwa.icons.some((item:{src:string})=>item.src==="/favicon.svg?v=royal-purple-20261214"))
