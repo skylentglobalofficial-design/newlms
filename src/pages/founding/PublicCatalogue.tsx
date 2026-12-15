@@ -34,14 +34,14 @@ export function Curriculum({item}:{item:Programme}){
       </details>)}</div>
 }
 
-export function PortalShell({children,campus=false}:{children:ReactNode;campus?:boolean}) {
-  const {pathname}=useLocation()
-  useEffect(()=>{window.scrollTo({top:0,behavior:"instant"})},[pathname])
+export function PortalShell({children,campus=false,focused=false}:{children:ReactNode;campus?:boolean;focused?:boolean}) {
+  const {pathname,search}=useLocation()
+  useEffect(()=>{window.scrollTo({top:0,behavior:"instant"})},[pathname,focused?search:""])
   return <div className="fl portal">
     <a href="#main-content" className="fl-skip">Skip to content</a>
-    <PortalHeader campus={campus}/>
+    <PortalHeader campus={campus} focused={focused}/>
     <main id="main-content" tabIndex={-1}>{children}</main>
-    <CareerFooter/>
+    <CareerFooter focused={focused}/>
   </div>
 }
 
@@ -309,9 +309,59 @@ export function ProgrammeDetail({slug}:{slug:string}){
   </PortalShell>
 }
 
+// Public aliases resolve only to the existing published CMS programme, never a guessed payment target.
+export const TRACK_SLUGS = {
+  "data-analytics":"analytics-sql",
+  "data-analytics-genai":"analytics-generative-ai",
+  "full-stack":"full-stack-engineering",
+  "product-management":"product-management-foundations",
+} as const
+export function trackHref(slug:string){
+  const entry=Object.entries(TRACK_SLUGS).find(([,value])=>value===slug)
+  return entry?"/programmes?track="+entry[0]:null
+}
+function FocusedTrackDetail({item}:{item:Programme}){
+  const checkout=useEnrolment(item)
+  const project=item.capstone_project
+  const enquiry=whatsappUrl("I would like to enrol in "+item.title+". Please confirm this course's batch, schedule and fee ("+money(item.fee_inr)+").")
+  return <>
+    <section className="pc-detail"><div className="portal-width portal-split">
+      <div className="portal-copy"><p className="portal-label">Single-course enrolment / {item.category}</p><h1>{item.title}</h1><p>{item.short_summary}</p><div className="pc-spec"><strong>{money(item.fee_inr)}</strong><span>{item.duration_label}</span><span>{schedule(item)}</span></div></div>
+      <figure className="pc-project"><img src={project.preview_image_url} alt="" loading="lazy"/><figcaption><span className="portal-label">Capstone project</span><h3>{project.title}</h3><p>{project.description}</p></figcaption></figure>
+    </div></section>
+    <section className="stone"><div className="portal-width portal-split">
+      <div><p className="portal-label">01 / Curriculum</p><h2>Your learning <em>plan.</em></h2><p>{item.tools_stack.join(" · ")}</p><ul className="pc-outcomes">{item.key_outcomes.map((outcome,i)=><li key={i}>{outcome}</li>)}</ul></div>
+      <Curriculum item={item}/>
+    </div></section>
+    <section><div className="portal-width portal-split">
+      <div><p className="portal-label">02 / Schedule &amp; enrolment</p><h2>Plan your <em>sessions.</em></h2><p>{schedule(item)} · {item.duration_label}</p>
+        <p>Working professionals: Sat–Sun. College add-on and graduate batches: weekday evenings and/or weekends, coordinated with your college. Exact session times and dates require confirmation.</p>
+        <p>College recognition is subject to institutional approval. No university degree or job guarantee.</p>
+      </div><div><h3>{money(item.fee_inr)} · {item.title}</h3>
+        {checkout?<Link className="portal-button" data-track-enrol to={checkout}>Enrol · {money(item.fee_inr)}</Link>:<a className="portal-button" data-track-enrol href={enquiry} target="_blank" rel="noopener noreferrer">Enrol — request a seat</a>}
+        <p>{checkout?"Review the confirmed fee and batch before paying.":"Payment for this course is not open. Request its confirmed batch and fee; no payment is collected here."}</p>
+        <Link className="pc-link" to="/terms#enrolment">Payment and refund terms</Link>
+      </div>
+    </div></section>
+  </>
+}
+function FocusedTrack({slug}:{slug:string}){
+  const catalogue=useProgrammes(slug)
+  const item=catalogue.items[0]
+  useEffect(()=>{if(item)document.title=item.title+" · Skylent"},[item])
+  return <PortalShell focused>{catalogue.status==="missing"?<section className="pc-heading"><div className="portal-width"><h1>Course unavailable</h1><p>This specialization is not currently published.</p></div></section>:<Loading catalogue={catalogue}/>}
+    {item?.type==="skill_course"&&<FocusedTrackDetail key={item.id+item.revision} item={item}/>}
+  </PortalShell>
+}
+
 export default function PublicCatalogue(){
   const {slug}=useParams()
-  const {pathname}=useLocation()
+  const {pathname,search}=useLocation()
+  if(pathname.replace(/\/$/,"")==="/programmes"){
+    const alias=new URLSearchParams(search).get("track")??""
+    const selected=Object.hasOwn(TRACK_SLUGS,alias)?TRACK_SLUGS[alias as keyof typeof TRACK_SLUGS]:null
+    return selected?<FocusedTrack key={selected} slug={selected}/>:<PortalShell focused><section className="pc-heading"><div className="portal-width"><h1>Specialization unavailable</h1><p>This track link is not recognized.</p></div></section></PortalShell>
+  }
   if(slug)return <ProgrammeDetail slug={slug}/>
   const route=pathname.replace(/\/$/,"")
   return <Listing type={route==="/tracks"?"career_track":route==="/certifications"?"advanced_cert":"skill_course"}/>

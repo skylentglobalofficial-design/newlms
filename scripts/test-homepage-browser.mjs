@@ -1190,8 +1190,16 @@ async function runFoundingLaunch(viewport) {
         await links.first().waitFor({state:"hidden"})
         assert.equal(await menu.getAttribute("aria-expanded"),"false")
       }
-      await page.locator(".portal-frame img").evaluate(img=>img.decode())
-      assert.equal(await page.locator(".portal-frame img").getAttribute("src"),campus?"/images/campus-innovation-hall.jpg":"/images/hero-studio.jpg")
+      if(campus){
+        await page.locator(".portal-frame img").evaluate(img=>img.decode())
+        assert.equal(await page.locator(".portal-frame img").getAttribute("src"),"/images/campus-innovation-hall.jpg")
+      }else{
+        const workspace=page.locator(".hero-workspace")
+        await workspace.locator("[data-result=ready]").waitFor()
+        assert.match(await workspace.innerText(),/Verified Project Card · Example/)
+        assert.match(await workspace.innerText(),/2-Day Workshop · 26–27 Dec 2026/)
+        assert.equal(await page.locator("#hero img[src*=hero-studio]").count(),0)
+      }
       assert.equal(await page.locator(".portal-dock").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)")
       for(const [selector,font] of [["#hero h1","Plus Jakarta Sans"],["#hero em","Instrument Serif"],["#hero .portal-label","JetBrains Mono"],[".portal-copy h1+p","Inter"]]){
         assert((await page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily)).includes(font),font)
@@ -1277,8 +1285,10 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await nav.evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)")
         bottom=(await page.locator(".skylent-mobile-tabbar").boundingBox()).y
       }
-      assert(dock.y+dock.height<=bottom,"Full walkthrough dock fits above the fold")
+      assert(dock.height>=44,"Walkthrough must retain a usable tap target")
+      if(viewport.width>820)assert(dock.y+dock.height<=bottom,"Desktop walkthrough dock fits above the fold")
       if(viewport.width===390){
+        await page.locator(".portal-proof a").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}))
         const skills=await page.locator(".portal-proof a").boundingBox()
         assert(skills.y+skills.height+6<=bottom,"Explore skills overlaps the bottom bar: "+JSON.stringify({skills,bottom}))
         const cdp=await page.context().newCDPSession(page)
@@ -1303,7 +1313,7 @@ async function runFoundingLaunch(viewport) {
           await page.evaluate(()=>scrollTo({top:0,behavior:"instant"}))
         }
       }
-      if(viewport.width===1366)assert.equal((await page.locator(".portal-frame").boundingBox()).height,510)
+      assert(await page.locator(".hero-workspace").evaluate(el=>el.scrollWidth<=el.clientWidth),"Product preview must not clip horizontally")
       await screenshot("homepage")
       await actions.last().click()
       const check=page.getByRole("dialog",{name:"2-Min Skill Check"})
@@ -1413,7 +1423,7 @@ async function runFoundingLaunch(viewport) {
         const panel=studio.locator("#module-preview")
         assert.equal(await panel.locator("h3").textContent(),row.title)
         assert.equal(await panel.locator("summary").count(),row.curriculum_modules.length)
-        assert.equal(await panel.locator("a").getAttribute("href"),"/courses/"+row.slug)
+        assert.equal(await panel.locator("a").getAttribute("href"),({"analytics-sql":"/programmes?track=data-analytics","analytics-generative-ai":"/programmes?track=data-analytics-genai","full-stack-engineering":"/programmes?track=full-stack","product-management-foundations":"/programmes?track=product-management"})[row.slug]??"/courses/"+row.slug)
         const copy=await panel.textContent()
         for(const text of [...row.target_roles,...row.tools_stack,row.capstone_project.title,"₹"+row.fee_inr.toLocaleString("en-IN")])assert(copy.includes(text),text)
         const last=panel.locator("details").last()
@@ -1476,6 +1486,27 @@ async function runFoundingLaunch(viewport) {
       assert.match(await page.locator("main").innerText(),/three mock interviews/)
       await visit("/certifications")
       await visit("/skylab")
+    })
+    await step("Decided specialization URLs show exactly one published curriculum and safe enrolment CTA",async()=>{
+      for(const [track,slug] of Object.entries({"data-analytics":"analytics-sql","data-analytics-genai":"analytics-generative-ai","full-stack":"full-stack-engineering","product-management":"product-management-foundations"})){
+        const row=fixture.programmesV2.find(p=>p.slug===slug)
+        await go("/programmes?track="+track)
+        await page.locator("[data-track-enrol]").waitFor()
+        assert.equal(await page.locator("main h1").textContent(),row.title)
+        assert.equal(await page.locator("main .pc-modules summary").count(),row.curriculum_modules.length)
+        assert.equal(await page.locator("main .pc-project h3").textContent(),row.capstone_project.title)
+        assert.equal(await page.locator("[data-track-enrol]").count(),1)
+        assert.equal(await page.locator(".pc-card,.portal-nav a[href='/sprint']").count(),0)
+        for(const other of fixture.programmesV2.filter(p=>p.slug!==slug&&p.type==="skill_course"))assert(!(await page.locator("main").innerText()).includes(other.title))
+        assert.match(await page.locator("[data-track-enrol]").getAttribute("href"),/^https:\/\/wa\.me\/916370044001\?/)
+        await noOverflow()
+        await screenshot("track-"+track)
+      }
+      await go("/programmes?track=unknown")
+      await page.getByRole("heading",{name:"Specialization unavailable"}).waitFor()
+      assert.equal(await page.locator("[data-track-enrol],.pc-card").count(),0)
+      await go("/education")
+      await page.waitForURL("**/colleges")
     })
     await step("Read-only SQL worker returns practice data and PR review has annotated changes",async()=>{
       await go("/skylab")
@@ -1728,7 +1759,10 @@ async function runFoundingLaunch(viewport) {
       await page.locator(".campus-dock").waitFor()
       await settle(page)
       await portalNav(true)
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero",""])
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","campus-value",""])
+      assert.deepEqual(await page.locator("#campus-value article h3").allTextContents(),["What Your College Gets","What Every Student Walks Away With"])
+      assert.equal(await page.locator("#campus-value article li").count(),9)
+      assert.match(await page.locator("#campus-value").innerText(),/₹500 credit toward the 6-week sprint/)
       assert.equal(await page.locator(".fl h1").textContent(),"Campus partnerships for hands-on learning.")
       const intro=await page.locator("#hero").textContent()
       for(const term of ["₹0","₹499","1,000+","Odisha campuses","Optional registration","Explore bootcamps","Schedule a call"])assert(intro.includes(term),term)

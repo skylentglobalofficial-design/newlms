@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link, useLocation, useSearchParams } from "react-router-dom"
 import { CareerHeader, CareerFooter, whatsappUrl, CONTACT, CAMPUS_PROPOSAL, FOUNDER_WHATSAPP } from "@/components/CareerPublicChrome"
 import { useSiteContent } from "@/hooks/useSiteContent"
-import { Dialog, Walkthrough, SkyLab, Report, Tabs } from "./PortalPreviews"
+import { Dialog, Walkthrough, SkyLab, Report, Tabs, HeroWorkspace } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
 import { startPayuCheckout } from "@/lib/payu-checkout"
 import { TermsConsent } from "@/components/legal/TermsConsent"
@@ -10,8 +10,9 @@ import { enquiryErrorMessage, sendEnquiry } from "@/lib/skylent-api"
 import { foundingOfferForKey, type FoundingOffer } from "../../../server/src/lib/founding-offers"
 import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "../../../server/src/lib/founding-diagnostic"
 import "./FoundingLaunch.css"
+import { CampusValueBlock } from "./CampusValueBlock"
 
-import { batchDate, Featured, Loading, money, PortalShell, schedule, useProgrammes, Curriculum } from "./PublicCatalogue"
+import { batchDate, Featured, Loading, money, PortalShell, schedule, useProgrammes, Curriculum, trackHref } from "./PublicCatalogue"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 const arrow=<span aria-hidden="true">→</span>
 function Action({to,children,secondary=false}:{to:string;children:ReactNode;secondary?:boolean}){return <Link className={"fl-button"+(secondary?" fl-secondary":"")} to={to}>{children}</Link>}
@@ -155,9 +156,8 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
           </div>
         </>}
       </div>
-      <div className="portal-frame">
-        <img width={1600} height={900} fetchPriority="high" src={campus?"/images/campus-innovation-hall.jpg":"/images/hero-studio.jpg"}
-          alt={campus?"Sunlit Indian university innovation hall with shared worktables":"Open notebook on a desk in a sunlit studio"}/>
+      <div className={"portal-frame"+(campus?"":" portal-frame--workspace")}>
+        {campus?<img width={1600} height={900} fetchPriority="high" src="/images/campus-innovation-hall.jpg" alt="Sunlit Indian university innovation hall with shared worktables"/>:<HeroWorkspace workshopDate={offer?batchDate(offer):null}/>}
         {campus?<dl className="portal-dock campus-dock">
           <div><dt>Cost to College</dt><dd>₹0</dd></div>
           <div><dt>Optional registration</dt><dd>{offer?money(offer.fee_inr):"Enquire"} <small>per student</small></dd></div>
@@ -257,7 +257,7 @@ function ModuleStudio({catalogue}:{catalogue:Catalogue}){
                   <img src={item.capstone_project.preview_image_url} loading="lazy" alt=""/>
                   <div><strong>Capstone · {item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
                 </div>
-                <Link to={"/courses/"+item.slug} className="portal-button">View course · {money(item.fee_inr)} {arrow}</Link>
+                <Link to={trackHref(item.slug)??"/courses/"+item.slug} className="portal-button">View course · {money(item.fee_inr)} {arrow}</Link>
             </article>)}
           </div>
         </div>:<p role="status">No courses are published for this audience yet.</p>}
@@ -471,6 +471,7 @@ function CampusOverview(){
   const catalogue=useProgrammes()
   return <PortalShell campus>
     <Hero campus offer={catalogue.items.find(p=>p.tuition_slot==="campus")}/>
+    <CampusValueBlock/>
     <section><div className="portal-width">
       <h2>Plan a <em>campus visit.</em></h2>
       <div className="portal-goals">

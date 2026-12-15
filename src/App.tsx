@@ -266,6 +266,11 @@ function AppRoutes() {
   }, [pathname])
   const legacyCatalogue = isNativeAppShell() || (import.meta.env.DEV && (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1" || import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1"))
   if (blockedPublicNavigation) return <RouteFallback />
+  // Public degree marketing remains unavailable until an approved university agreement is implemented.
+  // Do not change admin authoring, underlying degree data, or native/legacy compatibility.
+  if (!legacyCatalogue && /^\/(?:degrees?|universities)(?:\/|$)|^\/education(?:\/?$|\/(?:online(?:-degree)?|campus|degrees|offline-degree|undergraduate|postgraduate)(?:\/|$))/i.test(pathname)) {
+    return <Navigate to="/colleges" replace />
+  }
   return (
     <Suspense fallback={<RouteFallback />}>
       <DocumentTitle />
@@ -335,7 +340,7 @@ function AppRoutes() {
         <Route path="/exams/:slug" element={<PathComingPage />} />
 
         {/* Programmes are the learner-facing product layer; keep /programs for compatibility. */}
-        <Route path="/programmes" element={<ProgramsPage />} />
+        <Route path="/programmes" element={!legacyCatalogue&&new URLSearchParams(search).has("track")?<PublicCatalogue/>:<ProgramsPage />} />
         <Route path="/programmes/:slug" element={<ProgramPage />} />
         <Route
           path="/programs"
