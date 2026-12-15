@@ -2,6 +2,11 @@ export type SmokeObservation = {
   healthStatus: number | null
   healthBody: Record<string, unknown> | null
   homeStatus: number | null
+  collegesStatus: number | null
+  collegesPage: boolean
+  manifestStatus: number | null
+  manifestType: string
+  manifestTheme: unknown
   asset: string | null
   elixirStatus: number | null
   elixirBody: Record<string, unknown> | null
@@ -17,10 +22,20 @@ export function decideSmoke(observation: SmokeObservation, expectSha?: string): 
     if (health.status !== "ok") reasons.push(`health status is ${String(health.status)}`)
     if (health.db !== "ok") reasons.push(`database is ${String(health.db)}`)
     if (health.migrations !== "ok") reasons.push(`migrations are ${String(health.migrations)}`)
+    if (typeof health.release !== "string" || !/^(?:[a-f0-9]{7,40}|web-(?:\d{8}T\d{6}Z-)?[a-f0-9]{16})$/i.test(health.release)) {
+      reasons.push("readiness did not identify the running web build")
+    }
     if (expectSha && health.release !== expectSha) reasons.push(`release is ${String(health.release ?? "missing")}, expected ${expectSha}`)
   }
   if (observation.homeStatus !== 200 || !observation.asset?.startsWith("/assets/index-")) {
     reasons.push("homepage did not serve the built client")
+  }
+  if (observation.collegesStatus !== 200 || !observation.collegesPage) {
+    reasons.push("college portal is missing its canonical URL or the matching client build")
+  }
+  if (observation.manifestStatus !== 200 || observation.manifestTheme !== "#4C1D95" ||
+      !/^application\/manifest\+json;\s*charset=utf-8$/i.test(observation.manifestType)) {
+    reasons.push("manifest response must be UTF-8 manifest JSON with the brand theme")
   }
   const elixirUnavailable = observation.elixirStatus === 503 && observation.elixirBody?.code === "unavailable"
   if (elixirUnavailable) reasons.push("Elixir tables are not available")

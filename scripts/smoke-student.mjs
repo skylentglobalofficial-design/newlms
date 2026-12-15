@@ -1,4 +1,4 @@
-// Read-only after password login. Use an isolated QA student, never a learner's account.
+// Password login and logout with read-only navigation in between. Use an isolated QA student, never a learner's account.
 // Set STUDENT_SMOKE_ORIGIN, STUDENT_SMOKE_EMAIL and STUDENT_SMOKE_PASSWORD.
 // Like the homepage suite, accept a standalone Playwright installation.
 import assert from "node:assert/strict"
@@ -50,6 +50,13 @@ try {
       console.log(width, step, { overflow, responses, errors })
       assert.equal(overflow, 0, step + " overflows horizontally")
     }
+    const nav = page.locator(mobile ? ".auth-shell-bottom-nav" : ".auth-shell-rail--desktop .auth-shell-nav")
+    const goToTab = async (name, path) => {
+      const button = nav.getByRole("button", { name, exact: true })
+      await button.click()
+      await page.waitForURL(origin + path)
+      await button.and(page.locator('[aria-current="page"]')).waitFor()
+    }
     try {
       const login = await page.goto(origin + "/login", { waitUntil: "domcontentloaded" })
       assert.equal(login?.status(), 200)
@@ -81,9 +88,15 @@ try {
       await detail.getByText("Checking the current enrolment offer", { exact: false }).first().waitFor({ state: "hidden" })
       await check("programme detail")
       await detail.getByRole("button", { name: "Close details" }).click()
-      const nav = page.locator(mobile ? ".auth-shell-bottom-nav" : ".auth-shell-nav")
-      await nav.getByRole("button", { name: "SkyLab", exact: true }).click()
-      await page.waitForURL("**/dashboard/student#student-projects")
+      await goToTab(mobile ? "Home" : "Dashboard", "/dashboard/student")
+      await page.locator(".student-heading-action").waitFor()
+      await check("return to dashboard")
+      await goToTab(mobile ? "Courses" : "My Courses", "/dashboard/student#sh-my-learning")
+      const courses = page.getByRole("region", { name: "My Courses", exact: true })
+      await courses.getByRole("heading", { name: "My Courses", exact: true }).waitFor()
+      await courses.locator('.student-enrolled-card a[href^="/learn/"]').first().waitFor()
+      await check("My Courses")
+      await goToTab("SkyLab", "/dashboard/student#student-projects")
       const lab = page.locator("#live-lab-workbench")
       await lab.getByRole("heading", { name: "SkyLab SQL Practice" }).waitFor()
       await check("SkyLab")
@@ -91,6 +104,30 @@ try {
       await page.getByRole("button", { name: "Run query", exact: true }).click()
       await page.locator(".public-sql__table-scroll tbody tr").first().waitFor()
       await check("SQL results")
+
+      await page.goBack()
+      await page.waitForURL(origin + "/dashboard/student#student-projects")
+      await lab.getByRole("heading", { name: "SkyLab SQL Practice" }).waitFor()
+      await check("back to SkyLab")
+      if (mobile) await page.getByRole("button", { name: "Open menu", exact: true }).click()
+      const rail = page.locator(mobile ? ".auth-shell-rail--drawer.is-open" : ".auth-shell-rail--desktop")
+      const logout = page.waitForResponse(r => r.url() === origin + "/api/v1/auth/logout" && r.request().method() === "POST")
+      await rail.getByRole("button", { name: "Sign out", exact: true }).click()
+      const signedOut = await logout
+      assert.equal(signedOut.status(), 200)
+      assert.equal((await signedOut.json()).ok, true)
+      await page.waitForURL(origin + "/login")
+      await page.locator("#si-email").waitFor()
+      await check("signed out")
+
+      // A hard navigation must see a signed-out server session even if React cleared its own state.
+      const session = page.waitForResponse(r => r.url() === origin + "/api/v1/auth/session" && r.request().method() === "GET")
+      await page.goto(origin + "/dashboard/student", { waitUntil: "domcontentloaded" })
+      assert.equal((await session).status(), 204)
+      await page.waitForURL(origin + "/login")
+      await page.locator("#si-email").waitFor()
+      assert.equal(await page.locator(".student-heading-action").count(), 0)
+      await check("protected dashboard redirected to login")
       assert.deepEqual(errors, [], "Browser or API failures")
     } finally {
       await context.close()

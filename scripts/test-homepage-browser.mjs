@@ -1237,6 +1237,7 @@ async function runFoundingLaunch(viewport) {
       const reserveCopy=await actions.first().innerText()
       assert(reserveCopy.includes(viewport.width<=680?"Reserve Seat · ₹499":"Reserve Weekend Seat · ₹499"),reserveCopy)
       if(viewport.width===390){
+        assert.equal(await page.getByRole("link",{name:"Reserve Seat · ₹499",exact:true}).count(),1)
         const lines=await actions.evaluateAll(nodes=>nodes.map(node=>{
           const range=document.createRange()
           range.selectNodeContents(node.querySelector("span")??node)
@@ -1282,12 +1283,15 @@ async function runFoundingLaunch(viewport) {
           const clearance=await page.evaluate(()=>{
             const nav=document.querySelector(".skylent-mobile-tabbar")
             const gap=el=>nav.getBoundingClientRect().top-el.getBoundingClientRect().bottom
-            const initialGap=gap(document.querySelector(".portal-proof a"))
+            const skills=document.querySelector(".portal-proof a")
+            const initialGap=gap(skills)
+            const rect=skills.getBoundingClientRect()
+            const clickable=skills.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2))
             const card=document.querySelector("#tuition article:last-child a.portal-button")
             card.scrollIntoView({block:"end",behavior:"instant"})
-            return {initialGap,cardGap:gap(card),padding:parseFloat(getComputedStyle(document.querySelector(".fl.portal")).paddingBottom)}
+            return {initialGap,clickable,cardGap:gap(card),padding:parseFloat(getComputedStyle(document.querySelector(".fl.portal")).paddingBottom)}
           })
-          assert(clearance.padding>=96+34 && clearance.initialGap>=6 && clearance.cardGap>=6,
+          assert(clearance.padding>=96+34 && clearance.initialGap>=12 && clearance.clickable && clearance.cardGap>=6,
             "Keep links clear of the mobile bar with a bottom inset: "+JSON.stringify(clearance))
         } finally {
           await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{}})
@@ -1705,6 +1709,7 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await page.locator(".fl h1").textContent(),"Campus partnerships for hands-on learning.")
       const intro=await page.locator("#hero").textContent()
       for(const term of ["₹0","₹499","1,000+","Odisha campuses","Optional registration","Explore bootcamps","Schedule a call"])assert(intro.includes(term),term)
+      assert.equal(await page.locator("#hero .campus-title").evaluate(el=>getComputedStyle(el).textWrapStyle),"balance")
       const orphan=await page.locator("#hero .campus-title span").evaluate(node=>{
         const word=document.createRange()
         word.selectNodeContents(node.firstChild)

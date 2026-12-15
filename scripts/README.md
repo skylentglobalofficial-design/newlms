@@ -20,7 +20,9 @@ This directory contains database preflight utilities, account provisioning tools
 
 ## 2. Primary Integration & Release Test Suites
 
-Run `node scripts/smoke-student.mjs` with `STUDENT_SMOKE_ORIGIN`, `STUDENT_SMOKE_EMAIL` and `STUDENT_SMOKE_PASSWORD` supplied through the environment. Use a dedicated QA student because login replaces prior sessions. Use the same Playwright installation as the homepage browser suite via `HOMEPAGE_PLAYWRIGHT_MODULE`. The smoke checks the dashboard, programme panel, SkyLab and SQL results at 390 and 1440 pixels without enrolling or paying.
+Run `node scripts/smoke-student.mjs` with `STUDENT_SMOKE_ORIGIN`, `STUDENT_SMOKE_EMAIL` and `STUDENT_SMOKE_PASSWORD` supplied through the environment. Use a dedicated QA student with an active course enrolment because login replaces prior sessions. Use the same Playwright installation as the homepage browser suite via `HOMEPAGE_PLAYWRIGHT_MODULE`. The smoke checks the dashboard, programme panel, My Courses, SkyLab and SQL results at 390 and 1440 pixels. It signs out via the visible menu, then revisits the protected route and requires a signed-out session and login redirect. It performs no enrolment or payment.
+
+After deploying, run `node --import tsx scripts/smoke-public.ts --expect-sha <deployed-commit>`. This reads both portal URLs, checks the manifest type and theme and validates web readiness. For an archive deployment without a Git checkout, omit the SHA and verify the printed build fingerprint.
 
 All integration tests automatically boot an embedded test API server if port `3000` is not already running:
 
