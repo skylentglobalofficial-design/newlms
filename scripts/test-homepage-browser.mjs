@@ -1245,7 +1245,7 @@ async function runFoundingLaunch(viewport) {
         assert.equal(lines[0].top,lines[1].top)
         assert.equal(lines[0].height,lines[1].height)
         assert(lines.every(row=>!row.clipped))
-        assert(await page.locator(".fl.portal").evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom)>=80))
+        assert(await page.locator(".fl.portal").evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom)>=96))
         assert.deepEqual(lines.map(row=>row.lines),[1,1])
       }
       assert.equal(await actions.last().textContent(),"Take 2-Min Skill Check")
@@ -1276,6 +1276,24 @@ async function runFoundingLaunch(viewport) {
       if(viewport.width===390){
         const skills=await page.locator(".portal-proof a").boundingBox()
         assert(skills.y+skills.height+6<=bottom,"Explore skills overlaps the bottom bar: "+JSON.stringify({skills,bottom}))
+        const cdp=await page.context().newCDPSession(page)
+        try {
+          await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{bottom:34}})
+          const clearance=await page.evaluate(()=>{
+            const nav=document.querySelector(".skylent-mobile-tabbar")
+            const gap=el=>nav.getBoundingClientRect().top-el.getBoundingClientRect().bottom
+            const initialGap=gap(document.querySelector(".portal-proof a"))
+            const card=document.querySelector("#tuition article:last-child a.portal-button")
+            card.scrollIntoView({block:"end",behavior:"instant"})
+            return {initialGap,cardGap:gap(card),padding:parseFloat(getComputedStyle(document.querySelector(".fl.portal")).paddingBottom)}
+          })
+          assert(clearance.padding>=96+34 && clearance.initialGap>=6 && clearance.cardGap>=6,
+            "Keep links clear of the mobile bar with a bottom inset: "+JSON.stringify(clearance))
+        } finally {
+          await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{}})
+          await cdp.detach()
+          await page.evaluate(()=>scrollTo({top:0,behavior:"instant"}))
+        }
       }
       if(viewport.width===1366)assert.equal((await page.locator(".portal-frame").boundingBox()).height,510)
       await screenshot("homepage")

@@ -30,9 +30,15 @@
 @media(max-width:1050px){.fl-wrap{width:calc(100% - 56px)}}
 @media(max-width:850px){.fl-section{padding:35px 0}.fl-trust{gap:23px}}
 @media(max-width:680px){.fl-wrap{width:calc(100% - 32px)}.fl-section{padding:28px 0}.fl-offer-art{min-height:100%;padding:8px 5px;justify-content:center;flex-direction:column;border-bottom:0;border-right:1px solid #E4E4E7}.fl-offer-art svg{flex:0 0 auto;width:65px;height:54px}.fl-offer-art span{font-size:9.5px;text-align:center}.fl-price{font-size:23px!important}.fl-trust,.fl-two-col{grid-template-columns:1fr}.fl-panel{padding:17px}.fl-subpage{padding:29px 0 36px}.fl-subpage h1{font-size:36px}.fl-sublead{font-size:14px}.fl-track-tabs a{display:flex;flex-direction:column;align-items:flex-start;padding:10px;font-size:13px}.fl-offer-detail .fl-offer-art{margin:-17px -17px 16px;flex-direction:row;min-height:76px;border-right:0;border-bottom:1px solid #E4E4E7;justify-content:space-between;padding:5px 13px}.fl-offer-detail .fl-offer-art svg{width:88px;height:70px}.fl-form-grid{grid-template-columns:1fr}.fl-panel h2{font-size:23px}}
-@media(max-width:768px){.fl{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}.skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item.is-active{background:#e7f3ed;color:#007b78}}
+@media(max-width:768px){
+  .fl {
+    --fl-nav-clearance:calc(96px + env(safe-area-inset-bottom,0px));
+    padding-bottom:var(--fl-nav-clearance);
+  }
+  .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item.is-active{background:#e7f3ed;color:#007b78}
+}
 @media(prefers-reduced-motion:reduce){.fl *{scroll-behavior:auto!important;transition:none!important}}
-.fl input,.fl textarea,.fl button,.fl a{scroll-margin-top:85px;scroll-margin-bottom:90px}
+.fl input,.fl textarea,.fl button,.fl a{scroll-margin-top:85px;scroll-margin-bottom:var(--fl-nav-clearance,90px)}
 .checkout-brand-founding{--sk-public-brand:var(--skylent-royal)!important;--sk-public-ink:var(--skylent-ink)!important;--sk-public-wash:#faf8fc!important;--sk-public-tint:var(--skylent-lavender)!important;--sk-public-paper:#fff!important}
 .fl{font-family:Inter,var(--font-body,system-ui),sans-serif}.fl h1,.fl h2,.fl h3{font-family:"Plus Jakarta Sans",Inter,var(--font-display,system-ui),sans-serif}.fl-section{padding:96px 0}.fl-kicker{color:var(--skylent-muted)!important}.fl-offer-art{background:var(--skylent-lavender);border-color:#E4E4E7}.fl-tint{background:var(--skylent-lavender);border-color:#E4E4E7}.fl-pilot-examples>div{padding:13px 0;border-top:1px solid #E4E4E7}.fl-lead>button{margin-top:12px}.fl-panel{border-color:#E4E4E7}.fl-subpage{padding:64px 0 96px}.fl-subpage h1{max-width:22ch}.fl input,.fl textarea,.fl button,.fl a{scroll-margin-top:115px}.fl-section{scroll-margin-top:110px}
 @media(max-width:1000px){.fl-section{padding:64px 0}}@media(max-width:760px){.fl-section{padding:42px 0}.fl-offer-art{background:var(--skylent-lavender)}.fl-subpage{padding:32px 0 42px}}
@@ -341,9 +347,10 @@ body:has(.portal-dialog[open]) { overflow:hidden }
   #hero .reserve-weekend { display:none }
   #hero .portal-actions > [href="/sprint"] > span:first-child { white-space:nowrap }
   #hero .portal-proof:has(a) { padding-bottom:calc(24px + env(safe-area-inset-bottom)); row-gap:4px }
-  #hero .portal-proof a { display:inline-flex; align-items:center; min-height:32px; scroll-margin-bottom:90px }
+  #hero .portal-proof a { display:inline-flex; align-items:center; min-height:32px }
   #hero .portal-intro:has(.portal-play) { margin-bottom:16px }
-  #hero .portal-intro:has(.portal-play) .portal-frame img { height:clamp(177px,22svh,228px) }
+  /* Make room for the taller tab bar without shrinking either tap target. */
+  #hero .portal-intro:has(.portal-play) .portal-frame img { height:clamp(168px,calc(22svh - env(safe-area-inset-bottom,0px)),228px) }
   #modules .portal-tabs [role=tab] { padding:10px 12px; font-size:12px }
   .portal-studio .studio-project { grid-template-columns:minmax(0,1fr); gap:12px }
   .portal-studio .studio-project img { height:155px }

@@ -29,9 +29,10 @@ try {
     page.on("pageerror", error => errors.push("uncaught " + error.name))
     page.on("response", response => {
       const { pathname } = new URL(response.url())
-      if (!pathname.startsWith("/api/")) return
-      responses++
-      if (response.status() >= 400) errors.push(response.status() + " " + pathname)
+      const api = pathname.startsWith("/api/")
+      if (api) responses++
+      const status = response.status()
+      if (status >= 500 || (api && status >= 400)) errors.push(status + " " + pathname)
     })
     page.on("requestfailed", request => {
       const path = new URL(request.url()).pathname
