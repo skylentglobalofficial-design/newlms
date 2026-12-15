@@ -207,7 +207,7 @@ const projectRecords = buildVerifiedEvidenceRecords({
 assert(projectRecords.some((row) => row.kind === "project_completed"), "project_completed evidence")
 assert(
   projectRecords.some((row) => row.trust === "career_evidence" && row.kind === "portfolio_evidence"),
-  "career OS portfolio evidence when eligible",
+  "career prep portfolio evidence when eligible",
 )
 
 const manual = buildManualEvidenceRecord({

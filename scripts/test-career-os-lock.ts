@@ -63,7 +63,7 @@ async function expectLocked(jar: CookieJar, label: string) {
   const access = await request(jar, "/career/access")
   assert(access.response.status === 200 && access.data.data.locked === true && access.data.data.entitled === false, `${label} access must be locked`)
   const activate = await request(jar, "/career/activate", { method: "POST", csrf: true, body: {} })
-  assert(activate.response.status === 403 && activate.data.code === "CAREER_OS_LOCKED", `${label} cannot self-grant Career OS`)
+  assert(activate.response.status === 403 && activate.data.code === "CAREER_OS_LOCKED", `${label} cannot self-grant Career Prep`)
   const profile = await request(jar, "/career/profile")
   assert(profile.response.status === 403 && profile.data.code === "CAREER_OS_LOCKED", `${label} profile must be locked`)
   const projects = await request(jar, "/career/projects")
@@ -78,7 +78,7 @@ async function assertAccessStates() {
     appPrisma.careerOsAccess.findUnique = (async () => {
       throw new Prisma.PrismaClientKnownRequestError("missing table", { code: "P2021", clientVersion: "test" })
     }) as typeof original
-    assert(await readCareerOsAccess("missing-table") === "unavailable", "A missing Career OS table must not be reported as an entitlement or a lock decision")
+    assert(await readCareerOsAccess("missing-table") === "unavailable", "A missing Career Prep table must not be reported as an entitlement or a lock decision")
 
     appPrisma.careerOsAccess.findUnique = (async () => {
       throw new Prisma.PrismaClientInitializationError("database unreachable", "test", "P1001")
@@ -93,7 +93,7 @@ async function assertAccessStates() {
   } finally {
     appPrisma.careerOsAccess.findUnique = original
   }
-  console.log("PASS Career OS check distinguishes entitled, locked, and unavailable")
+  console.log("PASS Career Prep check distinguishes entitled, locked, and unavailable")
 }
 
 async function main() {
@@ -123,11 +123,11 @@ async function main() {
   }
 
   const anon = await fetch(`${API_BASE}/career/profile`)
-  assert(anon.status === 401, "Anonymous Career OS access must be unauthorised")
+  assert(anon.status === 401, "Anonymous Career Prep access must be unauthorised")
 
   const ids = [student.userId, teacher.userId, organisation.userId, admin.userId, superadmin.userId]
   const grants = await prisma.careerOsAccess.count({ where: { userId: { in: ids } } })
-  assert(grants === 0, "Role assignment and activation requests must not create Career OS access")
+  assert(grants === 0, "Role assignment and activation requests must not create Career Prep access")
 
   await prisma.careerOsAccess.create({ data: { userId: student.userId, reason: "explicit test entitlement" } })
   const granted = await request(sessions.get(student.userId)!, "/career/access")
@@ -141,7 +141,7 @@ async function main() {
   const demos = await provisionDemoAccounts()
   const demoIds = demos.accounts.map((account) => account.id)
   const demoGrants = await prisma.careerOsAccess.count({ where: { userId: { in: demoIds } } })
-  assert(demoGrants === 0, "Demo provisioning must not unlock Career OS")
+  assert(demoGrants === 0, "Demo provisioning must not unlock Career Prep")
   const riseRows = await prisma.careerRiseEnrolment.count({ where: { userId: { in: demoIds } } })
   assert(riseRows === 0, "Demo provisioning must not enrol Career Rise")
   const credentialText = await fs.readFile(demos.file, "utf8")
@@ -167,7 +167,7 @@ async function main() {
   const demoAdminUsers = await request(demoAdminJar, "/admin/users")
   assert(demoAdminUsers.response.status === 403, "Demo admin must not manage users")
   await fs.unlink(demos.file).catch(() => undefined)
-  console.log("PASS Career OS stays locked for every role, including Super Admin and demo accounts")
+  console.log("PASS Career Prep stays locked for every role, including Super Admin and demo accounts")
 }
 
 main()

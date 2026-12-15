@@ -316,3 +316,38 @@ body:has(.portal-dialog[open]) { overflow:hidden }
   .portal .portal-label { letter-spacing:.04em }
   .portal .portal-intro .portal-button { font-size:11px }
 }
+
+/* Keep the preposition with the editorial line at every viewport. */
+.portal .campus-title > span { display:block; font:inherit!important; letter-spacing:inherit; text-wrap:balance }
+.portal .campus-title em { display:inline }
+#goals .portal-goals article { min-width:0 }
+#goals .portal-goals h3 { text-wrap:balance }
+.goal-options { margin-top:auto; padding-top:14px }
+.portal-goals .goal-offer { width:100%; justify-content:space-between; border-top:1px solid var(--skylent-rule); padding-block:14px 0; line-height:1.42 }
+.goal-options .goal-offer + .goal-offer { margin-top:14px }
+.goal-offer strong { white-space:nowrap }
+.goal-offer small { display:block; margin-top:5px; font-size:12px; font-weight:450; color:var(--skylent-muted) }
+.portal-studio { align-items:start }
+.portal-studio [role=group] { min-width:0; overflow-wrap:anywhere }
+.portal-studio article { border:1px solid var(--skylent-rule); border-radius:12px; background:var(--skylent-porcelain); padding:clamp(18px,2.3vw,32px); overflow-wrap:anywhere }
+.portal-studio article h3 { margin:0 0 12px }
+.portal-studio article>p+p { margin-top:6px }
+.portal-studio .pc-modules { margin:20px 0; padding:0 }
+.portal-studio .pc-modules li { display:list-item; padding:0; border:0 }
+.studio-project { display:grid; grid-template-columns:110px 1fr; gap:16px; align-items:center; margin-top:22px }
+.portal-studio .studio-project img { height:94px; width:100%; object-fit:cover; border-radius:6px }
+.studio-project p { font-size:13px; line-height:1.55; margin-top:5px }
+@media(max-width:680px){
+  #hero .reserve-weekend { display:none }
+  #hero .portal-actions > [href="/sprint"] > span:first-child { white-space:nowrap }
+  #hero .portal-proof:has(a) { padding-bottom:calc(24px + env(safe-area-inset-bottom)); row-gap:4px }
+  #hero .portal-proof a { display:inline-flex; align-items:center; min-height:32px; scroll-margin-bottom:90px }
+  #hero .portal-intro:has(.portal-play) { margin-bottom:16px }
+  #hero .portal-intro:has(.portal-play) .portal-frame img { height:clamp(177px,22svh,228px) }
+  #modules .portal-tabs [role=tab] { padding:10px 12px; font-size:12px }
+  .portal-studio .studio-project { grid-template-columns:minmax(0,1fr); gap:12px }
+  .portal-studio .studio-project img { height:155px }
+}
+@media(min-width:360px) and (max-width:680px){
+  #hero .portal-actions .portal-button { white-space:nowrap; text-wrap:nowrap }
+}

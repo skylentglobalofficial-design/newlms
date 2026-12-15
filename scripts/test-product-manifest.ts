@@ -109,11 +109,11 @@ check(new Set(PRODUCT_AREAS.map((area) => area.id)).size === PRODUCT_AREAS.lengt
 check(new Set(CAREER_OS_NAV.map((item) => item.id)).size === CAREER_OS_NAV.length, "duplicate nav ids")
 check(new Set(LESSON_AI.modes.map((mode) => mode.id)).size === LESSON_AI.modes.length, "duplicate Skylent AI modes")
 
-/* ── Career OS architecture order ── */
+/* ── Career Prep architecture order ── */
 const order = ["profile", "skills", "projects", "evidence", "certificates", "opportunities", "next-step"]
 const positions = order.map((id) => CAREER_OS_FEATURES.findIndex((item) => item.id === id))
-check(positions.every((pos) => pos >= 0), "Career OS is missing an architecture step")
-check(positions.every((pos, i) => i === 0 || pos > positions[i - 1]), "Career OS order must be Profile → Skills → Projects → Evidence → Certificates → Opportunities → Next step")
+check(positions.every((pos) => pos >= 0), "Career Prep is missing an architecture step")
+check(positions.every((pos, i) => i === 0 || pos > positions[i - 1]), "Career Prep order must be Profile → Skills → Projects → Evidence → Certificates → Opportunities → Next step")
 
 /* ── Public specimens never carry learner data or invented numbers ── */
 const FORBIDDEN = /\d+\s*%|\bscore\b|\bmatch(ed)?\b|salary|₹|\$\s*\d|\bLPA\b|ready to (apply|hire)/i

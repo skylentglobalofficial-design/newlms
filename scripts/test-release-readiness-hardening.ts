@@ -487,7 +487,7 @@ async function main() {
   assert(envExample.includes("SKYLENT_RELEASE_SHA"), ".env.example must document SKYLENT_RELEASE_SHA")
 
 
-  console.log("9. Competitive moat modules: Certificate issuer transparency, Boardroom Cold Call, Socratic quick prompts, and Career OS Skill-Gap Match")
+  console.log("9. Competitive moat modules: Certificate issuer transparency, Boardroom Cold Call, Socratic quick prompts, and Career Prep Skill-Gap Match")
   const { buildCertificateEvidenceSummary, SKYLENT_CREDENTIAL_ISSUER, SKYLENT_CREDENTIAL_STANDARD } = await import("../server/src/routes/skylent/certificates.ts")
   const certSummary = buildCertificateEvidenceSummary({
     code: "SKL-2026-DA-1234ABCD",
@@ -876,7 +876,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
     buildCareerRiseMockDefenseHref("generative-ai") === "/career-os/interviews?track=generative-ai" &&
       crCardSrc.includes('to="/career-os/interviews"') && crCardSrc.includes("Interview preparation (access required)") &&
       careerLayoutSrc.includes("/career/access") && careerLayoutSrc.includes('if (access === "open") return <CareerOSShell><Outlet />'),
-    "Career Rise must link to interview preparation without treating a milestone as Career OS entitlement",
+    "Career Rise must link to interview preparation without treating a milestone as Career Prep entitlement",
   )
 
 
@@ -921,7 +921,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
       assert(Boolean(assignment && assignment.rubric.length >= 3), `Course ${track} l14 capstone must include a structured rubric`)
     }
     assert(Boolean(getCourseQuiz(track, "l3") && getCourseQuiz(track, "l9") && getCourseQuiz(track, "l15")), `Course ${track} must have quiz banks for l3, l9, and l15`)
-    assert(Boolean(getCareerEvidence(track, "l14")), `Course ${track} l14 must expose Career OS evidence metadata`)
+    assert(Boolean(getCareerEvidence(track, "l14")), `Course ${track} l14 must expose Career Prep evidence metadata`)
     assert(Boolean(getPracticeQuizPrompt(track, "l3")), `Course ${track} l3 must expose a practice quiz prompt`)
   }
 

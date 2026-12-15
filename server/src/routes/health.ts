@@ -2,22 +2,18 @@ import { Router, type Request, type Response } from "express"
 import { prisma } from "../lib/prisma.js"
 import { checkMigrationState } from "../lib/migration-guard.js"
 import { redactSecrets } from "../lib/env.js"
-import { describeAiReadiness } from "../lib/skylent-ai/service.js"
+import { publicAiHealth } from "../lib/skylent-ai/health.js"
+import { webRelease } from "../lib/web-release.js"
 
 const router = Router()
 
 export const DEPLOYED_APP_VERSION = "9.3.0"
 export const DEPLOYED_BUILD_ID = "v93-202611071530"
 
-function releaseSha(): string {
-  const sha = process.env.SKYLENT_RELEASE_SHA?.trim() ?? ""
-  return /^[0-9a-f]{7,40}$/i.test(sha) ? sha : DEPLOYED_BUILD_ID
-}
-
 function readinessFields() {
   return {
-    ai: describeAiReadiness().publicStatus,
-    release: releaseSha(),
+    ai: publicAiHealth(),
+    release: webRelease,
   }
 }
 

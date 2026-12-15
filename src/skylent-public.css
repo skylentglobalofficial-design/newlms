@@ -1174,7 +1174,7 @@ body:has(.skylent-public-canvas) {
 .skylent-public-canvas .skf__title { font-family: var(--sk-font-body) !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .06em !important; }
 
 
-/* ── Mobile-safe Header Elixir Wallet & Notification Popovers ── */
+/* ── Mobile-safe Header Rewards Wallet & Notification Popovers ── */
 @media (max-width: 640px) {
   .skn-popover {
     position: fixed !important;

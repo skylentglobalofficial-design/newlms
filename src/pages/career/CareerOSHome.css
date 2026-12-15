@@ -1,4 +1,4 @@
-/* Career OS home (signed-in). Scoped under .cosh; built on the --site-* tokens in skylent-site.css.
+/* Career Prep home (signed-in). Scoped under .cosh; built on the --site-* tokens in skylent-site.css.
    White = workspace, warm = proof (the evidence ledger), navy = Skylent AI head, cobalt = action. */
 
 .cosh {
@@ -266,7 +266,7 @@
   .cosh *, .cosh *::before, .cosh *::after { transition: none !important; }
 }
 
-/* ── V21 Signed-In Career OS Royal Midnight Navy + Gold + Emerald Polish ── */
+/* ── V21 Signed-In Career Prep Royal Midnight Navy + Gold + Emerald Polish ── */
 .cosh .cosh-intro {
   padding: 24px 26px;
   border-radius: 18px;
@@ -352,7 +352,7 @@
   font-weight: 600 !important;
 }
 
-/* V33 Signed-In Career OS Soft Lavender + Crisp White + Royal Purple Polish */
+/* V33 Signed-In Career Prep Soft Lavender + Crisp White + Royal Purple Polish */
 .cosh .cosh-intro {
   background: linear-gradient(180deg, #F6F4FF 0%, #FFFFFF 100%) !important;
   border: 1.5px solid #DDD7FF !important;

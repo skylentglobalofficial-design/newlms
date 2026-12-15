@@ -1,7 +1,7 @@
-/* Career OS specimen (src/components/product/CareerOSSpecimen.tsx).
-   The signed-in Career OS overview's language: target role and one next step on top, a ruled grid
+/* Career Prep specimen (src/components/product/CareerOSSpecimen.tsx).
+   The signed-in Career Prep overview's language: target role and one next step on top, a ruled grid
    of numbered steps below, mono labels, light-ground truth chips. Sized by its own width (container
-   queries), so the homepage plate and the public Career OS plate lay out the same way. */
+   queries), so the homepage plate and the public Career Prep plate lay out the same way. */
 
 .cspec {
   container-type: inline-size;

@@ -148,7 +148,7 @@
 .hx-page .hx-lab__title { margin: 0; font-family: var(--sk-font-heading); font-size: 21px; font-weight: 650; letter-spacing: -0.015em; color: hsl(var(--site-ink)); }
 .hx-page .hx-lab__text { margin: 0; font-size: 15px; line-height: 1.55; color: hsl(var(--site-muted)); }
 
-/* ── Career OS walkthrough ── */
+/* ── Career Prep walkthrough ── */
 .hx-page .hx-journey { position: relative; padding-block: var(--hx-y); background: linear-gradient(135deg, #3B2D96 0%, #5142B5 100%); color: #f0edff; overflow: hidden; }
 .hx-page .hx-journey::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 60% at 90% 90%, hsl(252 76% 62% / .16), transparent 65%); }
 .hx-page .hx-journey > .sky-container { position: relative; }
@@ -280,7 +280,7 @@
 }
 
 /* ══ Light-first homepage hero with violet accents ═════
-   Scoped to .hx-page--home so About and Career OS keep their own heroes.
+   Scoped to .hx-page--home so About and Career Prep keep their own heroes.
    Desktop: copy left (headline, lead, two CTAs, community) | large student photo with floating cards right.
    White background with a subtle cool-blue atmosphere. */
 .hx-page--home { background: #FAF9FF; }
@@ -448,7 +448,7 @@
 .hx-page--home .hx-degrees { padding-block: clamp(36px, 4vw, 56px); }
 .hx-page--home .hx-inside, .hx-page--home .hx-degrees, .hx-page--home .hx-ai { background: hsl(var(--site-paper)); }
 
-/* Walkthrough controls (Career OS) */
+/* Walkthrough controls (Career Prep) */
 .hx-page .hx-walk { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .hx-page .hx-walk__btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid hsl(var(--site-border-strong)); background: hsl(var(--site-white)); color: hsl(var(--site-ink)); cursor: pointer; transition: border-color var(--sk-fast) var(--sk-ease), background-color var(--sk-fast) var(--sk-ease); }
 .hx-page .hx-walk__btn:hover { border-color: hsl(var(--site-deep)); color: hsl(var(--site-deep)); }
@@ -530,7 +530,7 @@
 .hx-page--home .hx-door__modes span { padding: 3px 10px; border-radius: 999px; background: hsl(var(--site-soft-blue)); color: hsl(var(--site-ocean)); font-size: 12.5px; font-weight: 600; }
 .hx-page--home .hx-door__go { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; font-size: 15px; font-weight: 600; color: hsl(var(--site-deep)); }
 
-/* ── Career OS: realistic screens, controls beside the link ── */
+/* ── Career Prep: realistic screens, controls beside the link ── */
 .hx-page .hx-screen__tag { flex: none; white-space: nowrap; padding: 3px 9px; border-radius: 999px; background: hsl(var(--site-soft-blue)); color: hsl(var(--site-ocean)); font-size: 12px; font-weight: 600; }
 .hx-page .hx-screen__item { display: flex; align-items: center; gap: 10px; font-size: 14px; color: hsl(var(--site-ink)); }
 .hx-page .hx-screen__item--rule { align-items: flex-start; padding-top: 12px; border-top: 1px solid hsl(var(--site-border)); }
@@ -739,7 +739,7 @@
 .hx-page--home .hx-ai__chat .hx-chat { padding: 12px 14px; }
 .hx-page--home .hx-chat__live { z-index: 1; }
 
-/* Homepage Career OS: the six real steps, on the light page, beside one stable preview. */
+/* Homepage Career Prep: the six real steps, on the light page, beside one stable preview. */
 .hx-page--home .hx-career { padding-block: clamp(36px, 4vw, 56px); background: hsl(var(--site-proof)); }
 .hx-page--home .hx-career__grid { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); align-items: start; }
 .hx-page--home .hx-career__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

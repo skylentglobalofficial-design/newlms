@@ -1,4 +1,4 @@
-/* Career OS — professional workspace, not a landing page. */
+/* Career Prep — professional workspace, not a landing page. */
 
 .cos-page {
   width: min(1120px, 100%);
@@ -617,7 +617,7 @@
 }
 
 /* =====================================================================
-   Signed-in Career OS, inside the shared learner shell.
+   Signed-in Career Prep, inside the shared learner shell.
    White sheets, near-black type, brand blue for action. The navy rail
    belongs to AuthDashboardShell and is not restyled here.
    ===================================================================== */
@@ -732,7 +732,7 @@
   outline-offset: 2px;
 }
 
-/* Legacy Career OS classes in the same language: hairline panels, no shadows, Space Grotesk headings. */
+/* Legacy Career Prep classes in the same language: hairline panels, no shadows, Space Grotesk headings. */
 .cos-scope .cos-page h1,
 .cos-scope .cos-page h2 { font-family: var(--sk-font-heading); font-weight: 600; letter-spacing: -0.01em; color: hsl(var(--site-ink)); }
 .cos-scope .cos-artifact,
@@ -742,7 +742,7 @@
 .cos-scope .cos-empty-cta { display: inline-flex; align-items: center; min-height: 44px; color: hsl(var(--site-ocean)); font-weight: 600; }
 
 /* =====================================================================
-   Public Career OS entry (signed out). Prefix cosp-. Sits inside .site-light.
+   Public Career Prep entry (signed out). Prefix cosp-. Sits inside .site-light.
    ===================================================================== */
 .cosp { background: hsl(var(--site-white)); color: hsl(var(--site-ink)); }
 .cosp-hero { padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem); }
@@ -769,7 +769,7 @@
 
 /* ───────────────────────────────────────────────────────────────────────────
    Signed-in visual pass — one page header and one card language for every
-   Career OS screen, matching the Career OS overview (.cosh) and the public
+   Career Prep screen, matching the Career Prep overview (.cosh) and the public
    CareerOSSpecimen plate: mono eyebrow, Space Grotesk title, 1px hairlines,
    12px panels / 8px controls, no drop shadows on flat workspace surfaces.
    ─────────────────────────────────────────────────────────────────────────── */

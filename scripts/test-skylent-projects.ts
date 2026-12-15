@@ -251,7 +251,7 @@ async function main() {
   assert(task(reopened.data.data, "category_revenue").evidence?.labWorkId === categoryWork.id, "evidence persisted")
   assert(reopened.data.data.progress.complete === 6, "reopen keeps completion")
 
-  console.log("3. Ownership, LMS, lab, Career OS isolation")
+  console.log("3. Ownership, LMS, lab, Career Prep isolation")
   const other = new Map<string, string>()
   await signup(other, "b")
   await enrollDataAnalytics(other)
@@ -284,7 +284,7 @@ async function main() {
   assert((workAfter.data.data as unknown[]).length === workCountBefore + 3, "attach does not rewrite lab work")
 
   const careerAfter = await request(jar, "/career/profile")
-  assert(JSON.stringify(careerAfter.data.data.projects) === JSON.stringify(careerBefore.data.data.projects), "Career OS unchanged")
+  assert(JSON.stringify(careerAfter.data.data.projects) === JSON.stringify(careerBefore.data.data.projects), "Career Prep unchanged")
 
   const unknownType = await request(jar, "/lms/projects", {
     method: "POST",

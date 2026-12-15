@@ -21,6 +21,8 @@ import {
 } from "./lib/security-middleware.js"
 import catalogRouter from "./routes/catalog.js"
 import healthRouter from "./routes/health.js"
+import { webRelease } from "./lib/web-release.js"
+import { publicAiHealth } from "./lib/skylent-ai/health.js"
 import { adminRouter } from "./routes/admin.js"
 import { adminPlatformRouter } from "./routes/admin-platform.js"
 import { elixirRouter } from "./routes/elixir.js"
@@ -138,6 +140,7 @@ if (process.env.NODE_ENV === "production") {
     express.static(clientDist, {
       index: false,
       setHeaders(response, filePath) {
+        if (filePath.endsWith("manifest.webmanifest")) response.setHeader("Content-Type", "application/manifest+json")
         if (filePath.endsWith("index.html") || filePath.endsWith("sw.js") || filePath.endsWith("manifest.webmanifest")) {
           response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate")
           response.setHeader("Pragma", "no-cache")
@@ -240,9 +243,8 @@ async function start(): Promise<void> {
 
   server = app.listen(port, "0.0.0.0", () => {
     const ai = describeAiReadiness()
-    const release = process.env.SKYLENT_RELEASE_SHA?.trim()
     console.log(`API listening on port ${port}`)
-    console.log(`AI readiness: ${ai.publicStatus} (${ai.reason}). Release: ${release && /^[0-9a-f]{7,40}$/i.test(release) ? release : "unknown"}`)
+    console.log(`AI readiness: ${publicAiHealth()} (${ai.reason}). Release: ${webRelease}`)
   })
 }
 

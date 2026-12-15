@@ -1,7 +1,7 @@
 /**
- * Career OS sample data seed.
+ * Career Prep sample data seed.
  *
- * Creates sample employers and job listings so Career OS is not empty.
+ * Creates sample employers and job listings so Career Prep is not empty.
  * Run with: npx tsx prisma/seed-career.ts
  *
  * Safe to run multiple times (upserts by slug).
@@ -198,7 +198,7 @@ const JOBS = [
 ]
 
 async function main() {
-  console.log("Seeding Career OS sample data...")
+  console.log("Seeding Career Prep sample data...")
 
   // Seed employers
   for (const employer of EMPLOYERS) {
@@ -241,7 +241,7 @@ async function main() {
   }
   console.log(`Seeded ${JOBS.length} jobs`)
 
-  console.log("Career OS seed complete.")
+  console.log("Career Prep seed complete.")
 }
 
 main()

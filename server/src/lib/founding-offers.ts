@@ -1,7 +1,7 @@
 /** Reserved, founder-approved founding pilot offers. No automatic publication or payment. */
 export const FOUNDING_OFFERS = [
   { key: "applied", slug: "founding-applied-work-sprint", title: "2-Day Live Weekend Workshop", fee: 499, duration: "2 days", flag: "SKYLENT_APPLIED_SPRINT_CHECKOUT", description: "Guided problem solving, a practical task and reviewed work." },
-  { key: "deployment", slug: "founding-live-business-deployment", title: "Live Business Deployment", fee: 4999, duration: "6 weeks", flag: "SKYLENT_DEPLOYMENT_CHECKOUT", description: "Supervised team delivery against an agreed business brief." },
+  { key: "deployment", slug: "founding-live-business-deployment", title: "6-Week Live Builder Sprint", fee: 4999, duration: "6 weeks", flag: "SKYLENT_DEPLOYMENT_CHECKOUT", description: "Supervised team delivery against an agreed business brief." },
 ] as const
 export type FoundingOffer = (typeof FOUNDING_OFFERS)[number]
 export function foundingOfferForSlug(slug: string): FoundingOffer | undefined {

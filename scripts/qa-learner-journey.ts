@@ -295,12 +295,12 @@ async function main() {
     body: { learnerProjectId: projectId, skills: ["Invented skill"], readiness: 99 },
   })
   record(
-    "30 career OS from real project",
+    "30 career prep from real project",
     career.response.status === 201 && career.data?.data?.title === "Retail Sales Review" && !JSON.stringify(career.data).includes("Invented skill"),
     `status ${career.response.status}`,
   )
   const careerList = await request(sessionJar, "/career/projects")
-  record("31-32 career OS lists the project", careerList.response.ok && careerList.data?.data?.length === 1, `count ${careerList.data?.data?.length}`)
+  record("31-32 career prep lists the project", careerList.response.ok && careerList.data?.data?.length === 1, `count ${careerList.data?.data?.length}`)
 
   const loggedOut = await request(sessionJar, "/auth/logout", { method: "POST", csrf: true })
   const afterLogout = await request(sessionJar, "/auth/me")
@@ -322,7 +322,7 @@ async function main() {
   record("35 enrolment persists", enrolments.response.ok && JSON.stringify(enrolments.data).includes("data-analytics"), "enrolment list")
   record("36 lesson progress persists", progress.data?.data?.lessonStates?.l1?.complete === true && progress.data?.data?.lessonStates?.l3?.complete === true, "l1 and l3")
   record("37 project persists", projects.response.ok && projects.data?.data?.some((row: { id: string }) => row.id === projectId), projectId)
-  record("38 career OS persists", careerAgain.response.ok && careerAgain.data?.data?.length === 1, "career list")
+  record("38 career prep persists", careerAgain.response.ok && careerAgain.data?.data?.length === 1, "career list")
   const labPersisted = await prisma.labWork.count({ where: { userId: user.id } })
   record("22/37 lab work persists in db", labs.response.ok && labPersisted >= 2, `db rows ${labPersisted}`)
   const protectedMe = await request(restored, "/lms/dashboard")
