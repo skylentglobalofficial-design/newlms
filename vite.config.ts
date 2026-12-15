@@ -2,6 +2,7 @@ import { defineConfig, type Connect, type HtmlTagDescriptor, type Plugin } from 
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
+import { readFileSync } from 'node:fs'
 import { campusRedirectLocation, PORTAL_META } from './server/src/lib/portal-info.ts'
 
 const redirectCampusVisitors: Connect.NextHandleFunction = (request, response, next) => {
@@ -9,6 +10,26 @@ const redirectCampusVisitors: Connect.NextHandleFunction = (request, response, n
   if (!location || (request.method !== 'GET' && request.method !== 'HEAD')) return next()
   response.writeHead(301, { Location: location })
   response.end()
+}
+
+// Hostinger serves public/ files before Node sees the request. Emit the manifest
+// directly to dist/ so Express controls its content type and cache headers.
+const webManifest: Plugin = {
+  name: 'skylent-web-manifest',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: readManifest() })
+  },
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.url?.split('?')[0] !== '/manifest.webmanifest' || !['GET', 'HEAD'].includes(req.method ?? '')) return next()
+      res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8')
+      res.end(readManifest())
+    })
+  },
+}
+
+function readManifest() {
+  return readFileSync(path.resolve(import.meta.dirname, 'pwa/manifest.webmanifest'))
 }
 
 const siteConfiguration: FigmaSiteConfiguration = {
@@ -39,6 +60,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     plugins: [
+      webManifest,
       {
         name: 'skylent-campus-redirect',
         configureServer(server) { server.middlewares.use(redirectCampusVisitors) },
