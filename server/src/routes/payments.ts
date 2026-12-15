@@ -746,7 +746,7 @@ async function initiatePayment(req: AuthenticatedRequest, res: Response, guestMo
       await tx.$executeRaw`
         INSERT INTO "_skylent_runtime_config" ("key", "value", "updatedAt")
         VALUES (${`payu_txn_${txnid}`}, ${JSON.stringify({
-          txnid, userId: user?.id??null, email, amount: finalAmount, targetKind, targetSlug,
+          txnid, userId: user?.id??null, email, amount: finalAmount, targetKind, targetSlug, payuMode: payu.mode,
           guest:guestMode, guestName:guestMode?fullName:undefined, policyVersion:consent.policyVersion,
           tier, offer, status: "initiated", createdAt: new Date().toISOString(),
         })}, NOW())
@@ -986,4 +986,29 @@ export async function gatewayReadiness() {
     accountSetup: await capabilityAvailable("passwordReset"),
   }
   return {checks, ready:Object.values(checks).every(Boolean)}
+}
+
+// One record per transaction, even after a repeated callback. Gross receipts
+// and manually verified net payments may overlap and must never be added.
+// Older orders have no environment marker, so their mode cannot be inferred.
+export async function livePayuReceipts() {
+  try {
+    const [result] = await prisma.$queryRaw<Array<{gross:string; orders:number}>>`
+      WITH transactions AS MATERIALIZED (
+        SELECT "value"::jsonb AS receipt
+        FROM "_skylent_runtime_config"
+        WHERE starts_with("key", 'payu_txn_')
+      )
+      SELECT COALESCE(SUM((receipt->>'amount')::numeric), 0)::text AS gross, COUNT(*)::int AS orders
+      FROM transactions
+      WHERE receipt->>'status' = 'fulfilled'
+        AND receipt->>'payuMode' = 'production'
+        AND jsonb_typeof(receipt->'amount') = 'number'
+    `
+    return {gross:Number(result.gross), orders:result.orders}
+  } catch {
+    // A missing store or unreadable legacy order is not evidence of zero revenue.
+    console.error("PayU receipt summary unavailable")
+    return null
+  }
 }

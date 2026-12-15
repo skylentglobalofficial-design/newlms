@@ -15,6 +15,7 @@ type Overview = {
   }>
   verified: number
   transactions: number
+  payu: { gross: number; orders: number } | null
   pipeline: Record<string, number>
 }
 const rupees = (n: number) => "₹" + n.toLocaleString("en-IN")
@@ -59,7 +60,10 @@ export default function FounderControlRoom({
             <Metric
               label="Live revenue"
               value={rupees(data.verified)}
-              note={data.transactions + " verified payments · net"}
+              note={
+                data.transactions +
+                (data.transactions === 1 ? " verified payment · net" : " verified payments · net")
+              }
             />
             <Metric label="Founding checkouts" value={open + " / 2"} note="Ready and enabled" />
             <Metric
@@ -102,6 +106,16 @@ export default function FounderControlRoom({
             <section id="checkout-status" className="folio-panel">
               <span className="folio-kicker">Payments</span>
               <h2>PayU checkout status</h2>
+              <div className="folio-row">
+                <strong>PayU gross</strong>
+                <code>{data.payu ? rupees(data.payu.gross) : "Unavailable"}</code>
+              </div>
+              {data.payu && (
+                <p>
+                  {data.payu.orders} fulfilled live {data.payu.orders === 1 ? "order" : "orders"} since
+                  tracking began. This may include payments already verified above.
+                </p>
+              )}
               <p>{data.gateway.ready ? "Gateway checks passed." : "Gateway checks pending."}</p>
               {data.batches
                 .filter((b) => b.flag !== null)

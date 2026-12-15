@@ -3,7 +3,7 @@ import { requireAuth, type AuthenticatedRequest } from "../lib/auth.js"
 import { requireRoles } from "../lib/roles.js"
 import { prisma } from "../lib/prisma.js"
 import { FOUNDING_OFFERS, foundingBatchReady } from "../lib/founding-offers.js"
-import { gatewayReadiness } from "./payments.js"
+import { gatewayReadiness, livePayuReceipts } from "./payments.js"
 
 export const workspaceRouter = Router()
 workspaceRouter.use(requireAuth, (_req, res, next) => {
@@ -156,6 +156,7 @@ workspaceRouter.get("/operations", requireRoles("admin", "superadmin"), async (_
   res.json({
     data: {
       gateway,
+      payu: gateway.checks.configuration ? await livePayuReceipts() : null,
       batches,
       verified: receipts._sum.eligibleNetRupees ?? 0,
       transactions: receipts._count,

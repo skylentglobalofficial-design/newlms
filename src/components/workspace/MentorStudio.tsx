@@ -7,7 +7,7 @@ export function MentorStudio({ pending, select }: { pending: number; select: (va
     <>
       <Masthead label="Faculty / teaching" title="Mentor" accent="Studio">
         <button className="folio-button" onClick={() => select("curriculum")}>
-          Upload material ↗
+          Upload material →
         </button>
       </Masthead>
       {!data ? (

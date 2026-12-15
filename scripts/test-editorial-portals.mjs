@@ -20,6 +20,27 @@ await mkdir(out, { recursive: true })
 const prisma = new PrismaClient()
 const { chromium } = await import(runner ? pathToFileURL(runner).href : "playwright")
 const browser = await chromium.launch({ headless: true, executablePath })
+// Exercise the aggregate in the loopback QA database without initiating a payment.
+async function checkReceipts(request) {
+  const prefix = "payu_txn_qa_" + randomUUID()
+  const fixtures = [
+    { amount: 499, status: "fulfilled", payuMode: "production" },
+    { amount: 4999, status: "fulfilled", payuMode: "test" },
+    { amount: 499, status: "paid_pending", payuMode: "production" },
+    { amount: 4999, status: "fulfilled" },
+  ]
+  try {
+    for (const [i, row] of fixtures.entries()) {
+      await prisma.$executeRaw`INSERT INTO "_skylent_runtime_config" ("key", "value") VALUES (${prefix + i}, ${JSON.stringify(row)})`
+    }
+    const response = await request.get(origin + "/api/v1/workspace/operations")
+    assert.equal(response.status(), 200)
+    assert.deepEqual((await response.json()).data.payu, { gross: 499, orders: 1 })
+  } finally {
+    await prisma.$executeRaw`DELETE FROM "_skylent_runtime_config" WHERE starts_with("key", ${prefix})`
+  }
+}
+
 const runs = []
 const temporary = []
 try {
@@ -172,6 +193,9 @@ try {
                 [11999, null],
               ],
             )
+            // The disposable QA database has no live gateway receipts.
+            assert.deepEqual(data.payu, { gross: 0, orders: 0 })
+            if (!mobile) await checkReceipts(context.request)
             assert(Object.values(data.gateway.checks).every((v) => typeof v === "boolean"))
             const nav = page.locator(mobile ? ".auth-shell-bottom-nav" : ".auth-shell-rail--desktop")
             await nav.getByRole("button", { name: /payu/i }).click()
