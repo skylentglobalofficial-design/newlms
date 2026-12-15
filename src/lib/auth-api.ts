@@ -173,8 +173,8 @@ function rememberIssuedCsrf(payload: unknown) {
 }
 
 export async function fetchCurrentUser(): Promise<AuthResponse | null> {
-  const response = await fetch(`${API_BASE}/auth/me`, { credentials: "include" })
-  if (response.status === 401) return null
+  const response = await fetch(`${API_BASE}/auth/session`, { credentials: "include", cache: "no-store" })
+  if (response.status === 204) return null
   return parseJson<AuthResponse>(response)
 }
 

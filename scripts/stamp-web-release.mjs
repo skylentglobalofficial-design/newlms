@@ -22,7 +22,8 @@ function fingerprint() {
   for (const file of readdirSync("server/dist", { recursive: true }).filter(f => f.endsWith(".js")).sort()) {
     hash.update(file).update(readFileSync(resolve("server/dist", file)))
   }
-  return "web-" + hash.digest("hex").slice(0, 16)
+  const builtAt = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "") + "Z"
+  return `web-${builtAt}-${hash.digest("hex").slice(0, 16)}`
 }
 
 const sha = checkoutSha()

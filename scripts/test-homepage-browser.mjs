@@ -275,7 +275,7 @@ async function scenario(viewport, name, fixture, callback, gate) {
     }
     if (url.pathname === "/api/v1/degrees") { if (gate) await gate.promise; return respond(fixture.degrees) }
     if (url.pathname === "/api/v1/health/app-config") return respond(fixture.appConfig)
-    if (url.pathname === "/api/v1/auth/me") return respond({ error: "Synthetic anonymous visitor" }, 401)
+    if (url.pathname === "/api/v1/auth/session") return route.fulfill({ status: 204 })
     if (url.pathname === "/api/v1/payments/offer" && url.searchParams.get("targetKind") === "workshop" && url.searchParams.get("targetSlug")?.startsWith("founding-") && fixture.foundingLeadResponse) {
       const quote = fixture.foundingQuote
       return quote && quote.slug === url.searchParams.get("targetSlug") ? respond({data:{title:quote.title,price:quote.price,tier:"certificate"}}) : respond({error:"Not open"},404)
@@ -766,6 +766,14 @@ async function remainingPublicRoutes(viewport) {
         assert.equal(brand.background,"rgb(255, 255, 255)")
         assert.equal(brand.frame,"rgb(255, 255, 255)")
         assert.equal(brand.image,"/skylent-teal-mark.svg")
+        if (route === "/signup") {
+          const consent = await page.locator(".entry-form .tc__row").evaluate(row => {
+            const box = row.querySelector("input").getBoundingClientRect()
+            const text = row.querySelector(".tc__text").getBoundingClientRect()
+            return box.right < text.left && text.right <= innerWidth && row.scrollWidth <= row.clientWidth
+          })
+          assert(consent, "Signup terms and checkbox must both fit the row")
+        }
         await screenshot(route.slice(1))
       })
     }
@@ -1232,9 +1240,12 @@ async function runFoundingLaunch(viewport) {
         const lines=await actions.evaluateAll(nodes=>nodes.map(node=>{
           const range=document.createRange()
           range.selectNodeContents(node.querySelector("span")??node)
-          return {top:node.getBoundingClientRect().top,lines:new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top))).size}
+          return {height:node.getBoundingClientRect().height, clipped:node.scrollWidth>node.clientWidth, top:node.getBoundingClientRect().top,lines:new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top))).size}
         }))
         assert.equal(lines[0].top,lines[1].top)
+        assert.equal(lines[0].height,lines[1].height)
+        assert(lines.every(row=>!row.clipped))
+        assert(await page.locator(".fl.portal").evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom)>=80))
         assert.deepEqual(lines.map(row=>row.lines),[1,1])
       }
       assert.equal(await actions.last().textContent(),"Take 2-Min Skill Check")

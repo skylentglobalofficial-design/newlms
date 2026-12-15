@@ -127,6 +127,11 @@ async function main() {
   const meAfterSignup = await request(jar, "/auth/me")
   assert(meAfterSignup.response.ok, "/auth/me failed after signup")
   assertNoSecrets(meAfterSignup.data)
+  const restored = await request(jar, "/auth/session")
+  assert(restored.response.status === 200, "Session should restore after signup")
+  assert(restored.response.headers.get("cache-control")?.includes("no-store"), "Session must not be cached")
+  assert(JSON.stringify(restored.data) === JSON.stringify(meAfterSignup.data), "Session and /me must agree")
+  assertNoSecrets(restored.data)
 
   const logout = await request(jar, "/auth/logout", { method: "POST", csrf: true, body: {} })
   assert(logout.response.ok, "Logout failed")
@@ -173,6 +178,9 @@ async function main() {
   assert(meValid.response.ok, "/auth/me should work with valid session")
 
   jar.delete("sid")
+  const guest = await request(jar, "/auth/session")
+  assert(guest.response.status === 204 && guest.data === null, "Signed-out session should be empty")
+  assert(guest.response.headers.get("cache-control")?.includes("no-store"), "Guest session must not be cached")
   const meNoCookie = await request(jar, "/auth/me")
   assert(meNoCookie.response.status === 401, "/auth/me should fail without session cookie")
 
@@ -189,6 +197,8 @@ async function main() {
     where: { secretHash: hashSessionToken(activeSid) },
     data: { expiresAt: new Date(Date.now() - 1000) },
   })
+  const expired = await request(jar, "/auth/session")
+  assert(expired.response.status === 204 && expired.data === null, "Expired session should be empty")
   const meExpired = await request(jar, "/auth/me")
   assert(meExpired.response.status === 401, "Expired session should be rejected")
 

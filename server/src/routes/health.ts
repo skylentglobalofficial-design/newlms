@@ -18,6 +18,7 @@ function readinessFields() {
 }
 
 async function handleReadiness(_request: Request, response: Response) {
+  response.set("Cache-Control", "no-store")
   const exposeDetail = process.env.NODE_ENV !== "production"
   try {
     await prisma.$queryRaw`SELECT 1`

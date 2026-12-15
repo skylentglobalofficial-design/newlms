@@ -10,4 +10,5 @@
 </IfModule>
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
+  AddCharset utf-8 .webmanifest
 </IfModule>

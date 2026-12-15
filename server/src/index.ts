@@ -140,7 +140,7 @@ if (process.env.NODE_ENV === "production") {
     express.static(clientDist, {
       index: false,
       setHeaders(response, filePath) {
-        if (filePath.endsWith("manifest.webmanifest")) response.setHeader("Content-Type", "application/manifest+json")
+        if (filePath.endsWith("manifest.webmanifest")) response.setHeader("Content-Type", "application/manifest+json; charset=utf-8")
         if (filePath.endsWith("index.html") || filePath.endsWith("sw.js") || filePath.endsWith("manifest.webmanifest")) {
           response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate")
           response.setHeader("Pragma", "no-cache")
