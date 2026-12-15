@@ -16,6 +16,7 @@ assert(base.origin === origin && (origin === "https://skylent.live" ||
   ["localhost", "127.0.0.1"].includes(base.hostname)), "Use the live origin or a loopback server")
 const { chromium } = await import(runner ? pathToFileURL(runner).href : "playwright")
 const browser = await chromium.launch({ headless: true })
+const failedViewports = []
 try {
   // Login revokes older sessions for this account. Run viewports in sequence.
   for (const width of [390, 1440]) {
@@ -68,9 +69,11 @@ try {
           if (verified.has(url)) continue
           const probe = await context.request.get(url, { timeout: 15000, maxRedirects: 0 })
           try {
-            assert.equal(probe.status(), 200, "Cancelled GET replay failed: " + path)
             const payload = await probe.json()
-            assert(payload && typeof payload === "object", "Cancelled GET did not return JSON: " + path)
+            const closedQuote = path === "/api/v1/payments/offer" &&
+              probe.status() === 404 && payload?.error === "This offer is not open for purchase."
+            assert(probe.status() === 200 || closedQuote, "Cancelled GET replay failed: " + path + " (" + probe.status() + ")")
+            assert(payload && typeof payload === "object" && (closedQuote || !payload.error), "Cancelled GET did not return usable JSON: " + path)
             verified.add(url)
             console.log(width, "verified cancelled GET", path, probe.status())
           } finally { await probe.dispose() }
@@ -171,6 +174,11 @@ try {
       assert.deepEqual([...cancelled].filter(([url])=>!verified.has(url)).map(([,path])=>path), [], "Unverified cancelled GETs")
       assert.deepEqual(errors, [], "Browser or API failures")
       console.log("PASS", width, "authenticated student smoke; zero console, runtime or unverified API errors")
+    } catch (error) {
+      // A failing viewport must not prevent collecting evidence for the other.
+      failedViewports.push(width)
+      console.error("FAIL", width, error instanceof Error ? error.message : String(error))
+      await page.screenshot({path:join(artifactDir,width+"-failure.png"),animations:"disabled"}).catch(()=>{})
     } finally {
       await context.close()
     }
@@ -178,3 +186,4 @@ try {
 } finally {
   await browser.close()
 }
+assert.deepEqual(failedViewports, [], "Authenticated smoke failed on viewport(s)")
