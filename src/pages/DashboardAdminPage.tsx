@@ -224,7 +224,7 @@ function AdminUsersSection({ currentUserId }: { currentUserId: string }) {
 
   return (
     <section id="admin-users" style={cardStyle}>
-      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5', textTransform: 'uppercase' }}>
+      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#4C1D95', textTransform: 'uppercase' }}>
         IDENTITY &amp; ROLE PROVISIONING
       </span>
       <h2 style={{ margin: '2px 0 12px', fontSize: 18, color: '#0f172a' }}>Users &amp; Role Management</h2>
@@ -239,7 +239,7 @@ function AdminUsersSection({ currentUserId }: { currentUserId: string }) {
           aria-label="Search users"
           style={{ ...adminFieldStyle, flex: "1 1 220px", width: 'auto' }}
         />
-        <button type="submit" className="os-btn os-btn-primary" style={{ background: '#5142b5', color: '#ffffff', borderColor: '#5142b5', fontWeight: 700 }}>Search</button>
+        <button type="submit" className="os-btn os-btn-primary" style={{ background: '#4C1D95', color: '#ffffff', borderColor: '#4C1D95', fontWeight: 700 }}>Search</button>
       </form>
       {message ? <p className="os-error" role="alert">{message}</p> : null}
       {status === "loading" ? <p style={{ color: C.slate, fontSize: 13 }}>Loading users…</p> : null}
@@ -257,7 +257,7 @@ function AdminUsersSection({ currentUserId }: { currentUserId: string }) {
                     <div style={{ color: '#475569', fontSize: 12.5 }}>{user.email}</div>
                     <div style={{ color: '#64748b', fontSize: 11, fontFamily: 'var(--font-mono)', wordBreak: 'break-all' }}>UUID: {user.id}</div>
                   </div>
-                  <span style={{ padding: '3px 10px', borderRadius: 999, background: '#f5f3ff', border: '1px solid #ddd6fe', color: '#5142b5', fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase' }}>
+                  <span style={{ padding: '3px 10px', borderRadius: 999, background: '#f5f3ff', border: '1px solid #ddd6fe', color: '#4C1D95', fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase' }}>
                     {user.role}
                   </span>
                 </div>
@@ -284,7 +284,7 @@ function AdminUsersSection({ currentUserId }: { currentUserId: string }) {
                         {organisations.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}
                       </select>
                     ) : null}
-                    <button type="button" className="os-btn os-btn-primary" style={{ background: '#5142b5', color: '#ffffff', borderColor: '#5142b5' }} onClick={() => void saveRole(user)}>Save role</button>
+                    <button type="button" className="os-btn os-btn-primary" style={{ background: '#4C1D95', color: '#ffffff', borderColor: '#4C1D95' }} onClick={() => void saveRole(user)}>Save role</button>
                     {user.role !== "student" ? (
                       <button type="button" className="os-btn os-btn-ghost" onClick={() => void makeStudent(user)}>Set to student</button>
                     ) : null}
@@ -336,7 +336,7 @@ function AdminOrganisationsSection() {
 
   return (
     <section id="admin-orgs" style={cardStyle}>
-      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5', textTransform: 'uppercase' }}>
+      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#4C1D95', textTransform: 'uppercase' }}>
         MULTI-TENANT B2B &amp; CAMPUS ISOLATION
       </span>
       <h2 style={{ margin: '2px 0 12px', fontSize: 18, color: '#0f172a' }}>Organisations &amp; Colleges</h2>
@@ -357,7 +357,7 @@ function AdminOrganisationsSection() {
       <form onSubmit={(event) => void create(event)} style={{ display: "grid", gap: 10, maxWidth: 480 }}>
         <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Organisation name" aria-label="Organisation name" required style={adminFieldStyle} />
         <input value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="slug" aria-label="Organisation slug" required style={adminFieldStyle} />
-        <button type="submit" className="os-btn os-btn-primary" style={{ justifySelf: "start", background: '#5142b5', color: '#ffffff', borderColor: '#5142b5' }}>Create organisation</button>
+        <button type="submit" className="os-btn os-btn-primary" style={{ justifySelf: "start", background: '#4C1D95', color: '#ffffff', borderColor: '#4C1D95' }}>Create organisation</button>
       </form>
     </section>
   )
@@ -386,7 +386,7 @@ function AdminEnquiriesSection() {
 
   return (
     <section id="admin-enquiries" style={cardStyle}>
-      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5', textTransform: 'uppercase' }}>
+      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#4C1D95', textTransform: 'uppercase' }}>
         INBOUND ADMISSIONS &amp; INSTITUTIONAL LEADS
       </span>
       <h2 style={{ margin: '2px 0 8px', fontSize: 18, color: '#0f172a' }}>Enquiries</h2>
@@ -496,7 +496,7 @@ function AdminEmployersSection() {
 
   return (
     <section id="admin-employers" style={cardStyle}>
-      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5', textTransform: 'uppercase' }}>
+      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#4C1D95', textTransform: 'uppercase' }}>
         TALENTBRIDGE HIRING PARTNERS &amp; RECRUITER LINKING
       </span>
       <h2 style={{ margin: '2px 0 8px', fontSize: 18, color: '#0f172a' }}>Employers</h2>
@@ -554,7 +554,7 @@ function AdminEmployersSection() {
           <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Employer name" aria-label="Employer name" required minLength={2} style={adminFieldStyle} />
           <input value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="employer-slug" aria-label="Employer slug" required style={adminFieldStyle} />
           <input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Location" aria-label="Employer location" style={adminFieldStyle} />
-          <button type="submit" className="os-btn os-btn-primary" style={{ justifySelf: 'start', background: '#5142b5', color: '#ffffff', borderColor: '#5142b5' }}>Create employer</button>
+          <button type="submit" className="os-btn os-btn-primary" style={{ justifySelf: 'start', background: '#4C1D95', color: '#ffffff', borderColor: '#4C1D95' }}>Create employer</button>
         </form>
         <form onSubmit={(event) => void linkMember(event)} style={{ display: 'grid', gap: 8 }}>
           <strong style={{ fontSize: 13.5, color: '#0f172a' }}>Link Recruiter User to Employer</strong>
@@ -631,7 +631,7 @@ function AdminPracticeSection() {
 
   return (
     <section id="admin-practice" style={cardStyle}>
-      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5', textTransform: 'uppercase' }}>
+      <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#4C1D95', textTransform: 'uppercase' }}>
         BROWSER EXECUTION SANDBOXES &amp; CASE WORKSPACES
       </span>
       <h2 style={{ margin: '2px 0 8px', fontSize: 18, color: '#0f172a' }}>Practice workspaces</h2>
@@ -642,7 +642,7 @@ function AdminPracticeSection() {
         <input value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="course-slug" aria-label="Practice course slug" required style={adminFieldStyle} />
         <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Case title" aria-label="Case title" required style={adminFieldStyle} />
         <textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Case notes for this course" aria-label="Case notes" required minLength={40} rows={4} style={{ ...adminFieldStyle, minHeight: 96 }} />
-        <button type="submit" className="os-btn os-btn-primary" disabled={pending} style={{ justifySelf: "start", background: '#5142b5', color: '#ffffff', borderColor: '#5142b5' }}>Recommend workspace</button>
+        <button type="submit" className="os-btn os-btn-primary" disabled={pending} style={{ justifySelf: "start", background: '#4C1D95', color: '#ffffff', borderColor: '#4C1D95' }}>Recommend workspace</button>
       </form>
       {message ? <p style={{ color: C.slate, fontSize: 13 }}>{message}</p> : null}
       <ul style={{ listStyle: "none", padding: 0, margin: "16px 0 0", display: "grid", gap: 10 }}>
@@ -655,7 +655,7 @@ function AdminPracticeSection() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <button type="button" className="os-btn os-btn-ghost" onClick={() => void act(row.id, "test")}>Test</button>
               <button type="button" className="os-btn os-btn-ghost" onClick={() => void act(row.id, "approve")}>Approve</button>
-              <button type="button" className="os-btn os-btn-primary" style={{ background: '#5142b5', color: '#ffffff', borderColor: '#5142b5' }} onClick={() => void act(row.id, "publish")}>Publish</button>
+              <button type="button" className="os-btn os-btn-primary" style={{ background: '#4C1D95', color: '#ffffff', borderColor: '#4C1D95' }} onClick={() => void act(row.id, "publish")}>Publish</button>
               <button type="button" className="os-btn os-btn-ghost" onClick={() => void act(row.id, "unpublish")}>Unpublish</button>
               <button type="button" className="os-btn os-btn-ghost" onClick={() => void act(row.id, "revalidate")}>Revalidate</button>
             </div>
@@ -876,7 +876,7 @@ function AdminLessonMediaSection() {
       <section id="admin-upload-studio" style={cardStyle}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
           <div>
-            <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#4C1D95', textTransform: 'uppercase' }}>
               DIRECT VIDEO, PDF, SLIDES &amp; DATASET UPLOAD STUDIO (ADMIN &amp; TEACHER SYNCED)
             </span>
             <h2 style={{ margin: '2px 0 4px', fontSize: 20, color: '#0f172a' }}>Upload Lecture Videos (.mp4), PDFs, PPTX Slides &amp; Study Files</h2>
@@ -890,7 +890,7 @@ function AdminLessonMediaSection() {
               style={{
                 padding: '9px 16px',
                 borderRadius: 999,
-                background: '#5142b5',
+                background: '#4C1D95',
                 color: '#ffffff',
                 fontSize: 12.5,
                 fontWeight: 700,
@@ -957,8 +957,8 @@ function AdminLessonMediaSection() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginTop: 16 }}>
           {/* Box 1: Direct File Upload from Device */}
-          <div style={{ padding: 16, borderRadius: 14, background: '#f5f3ff', border: '1.5px dashed #5142b5', display: 'grid', gap: 10 }}>
-            <strong style={{ fontSize: 14, color: '#5142b5' }}>📤 Option A: Direct File Upload from Computer / Phone</strong>
+          <div style={{ padding: 16, borderRadius: 14, background: '#f5f3ff', border: '1.5px dashed #4C1D95', display: 'grid', gap: 10 }}>
+            <strong style={{ fontSize: 14, color: '#4C1D95' }}>📤 Option A: Direct File Upload from Computer / Phone</strong>
             <p style={{ margin: 0, fontSize: 12.5, color: '#475569', lineHeight: 1.5 }}>
               Upload a Lecture Video (<code>.mp4</code>, <code>.webm</code>), PDF Notes, PPTX Slides, Word Doc, or CSV Dataset directly to the selected lecture:
             </p>
@@ -970,7 +970,7 @@ function AdminLessonMediaSection() {
                 gap: 8,
                 padding: '11px 18px',
                 borderRadius: 10,
-                background: '#5142b5',
+                background: '#4C1D95',
                 color: '#ffffff',
                 fontWeight: 700,
                 fontSize: 13.5,
@@ -1057,7 +1057,7 @@ function AdminLessonMediaSection() {
             </strong>
             {courseDetail.modules.map((m) => (
               <div key={m.id} style={{ padding: 12, borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                <strong style={{ fontSize: 13, color: '#5142b5', display: 'block', marginBottom: 8 }}>
+                <strong style={{ fontSize: 13, color: '#4C1D95', display: 'block', marginBottom: 8 }}>
                   Module {m.position}: {m.title}
                 </strong>
                 <div style={{ display: 'grid', gap: 6 }}>
@@ -1098,12 +1098,12 @@ function AdminLessonMediaSection() {
                                   borderRadius: 6,
                                   background: '#f5f3ff',
                                   border: '1px solid #ddd6fe',
-                                  color: '#5142b5',
+                                  color: '#4C1D95',
                                   fontSize: 11,
                                   fontWeight: 700,
                                 }}
                               >
-                                <a href={`/api/v1/lms/materials/${mat.id}?download=1`} target="_blank" rel="noopener noreferrer" style={{ color: '#5142b5', textDecoration: 'none' }}>
+                                <a href={`/api/v1/lms/materials/${mat.id}?download=1`} target="_blank" rel="noopener noreferrer" style={{ color: '#4C1D95', textDecoration: 'none' }}>
                                   📥 {mat.fileName} ({Math.max(1, Math.round(mat.byteSize / 1024))} KB)
                                 </a>
                                 <button
@@ -1122,7 +1122,7 @@ function AdminLessonMediaSection() {
                         style={{
                           padding: '5px 11px',
                           borderRadius: 6,
-                          background: '#5142b5',
+                          background: '#4C1D95',
                           color: '#ffffff',
                           fontSize: 11.5,
                           fontWeight: 700,
@@ -1147,7 +1147,7 @@ function AdminLessonMediaSection() {
       </section>
 
       <section id="admin-courses" style={cardStyle}>
-        <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#5142b5', textTransform: 'uppercase' }}>
+        <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#4C1D95', textTransform: 'uppercase' }}>
           OPTIONAL · MUX VIDEO STREAM BINDING
         </span>
         <h2 style={{ margin: '2px 0 8px', fontSize: 18, color: '#0f172a' }}>Mux Playback ID Binding</h2>
@@ -1163,7 +1163,7 @@ function AdminLessonMediaSection() {
           <input value={lessonKey} onChange={(event) => setLessonKey(event.target.value)} aria-label="Lesson key" placeholder="Lesson key (e.g. l1)" required style={adminFieldStyle} />
           <input value={playbackId} onChange={(event) => setPlaybackId(event.target.value)} aria-label="Mux playback id" placeholder="Public Mux playback id" style={adminFieldStyle} />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="submit" className="os-btn os-btn-primary" style={{ background: '#5142b5', color: '#ffffff', borderColor: '#5142b5' }} disabled={pending}>{pending ? 'Saving…' : 'Save playback id'}</button>
+            <button type="submit" className="os-btn os-btn-primary" style={{ background: '#4C1D95', color: '#ffffff', borderColor: '#4C1D95' }} disabled={pending}>{pending ? 'Saving…' : 'Save playback id'}</button>
             <button type="button" className="os-btn os-btn-ghost" disabled={pending} onClick={() => void save(null)}>Clear playback id</button>
           </div>
         </form>
@@ -1254,7 +1254,7 @@ export default function DashboardAdminPage() {
                     <h3 style={{ margin: '0 0 4px', fontSize: 16, color: '#0f172a' }}>{card.title}</h3>
                     <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.5 }}>{card.desc}</p>
                   </div>
-                  <span style={{ fontSize: 12.5, fontWeight: 600, color: '#5142b5' }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 600, color: '#4C1D95' }}>
                     Open →
                   </span>
                 </button>

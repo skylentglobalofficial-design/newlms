@@ -46,7 +46,7 @@ export function AdminCatalogLockStudio() {
               type="button"
               onClick={() => setTab(c.id as CatalogCategory)}
               style={{
-                background: tab === c.id ? "linear-gradient(135deg, #3b2d96, #1d4ed8)" : "#f1f5f9",
+                background: tab === c.id ? "linear-gradient(135deg, #2E1065, #1d4ed8)" : "#f1f5f9",
                 color: tab === c.id ? "#ffffff" : "#334155",
                 border: "none",
                 borderRadius: 8,
@@ -108,7 +108,7 @@ export function AdminCatalogLockStudio() {
                         type="button"
                         onClick={() => setItems(toggleDegreeSemesterLock(item.id, sem))}
                         style={{
-                          background: open ? "linear-gradient(135deg, #3b2d96, #1d4ed8)" : "#f1f5f9",
+                          background: open ? "linear-gradient(135deg, #2E1065, #1d4ed8)" : "#f1f5f9",
                           color: open ? "#fff" : "#64748b",
                           border: open ? "none" : "1px solid #cbd5e1",
                           borderRadius: 6,

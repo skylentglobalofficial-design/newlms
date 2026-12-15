@@ -59,9 +59,9 @@ html[data-native-app="true"] .entry-top {
   overflow: hidden;
   background: var(--sk-public-paper,#faf7f0);
   border: 1px solid var(--sk-public-line,#e0e3d8);
-  border-top: 4px solid var(--sk-public-brand,#5142b5);
+
   border-radius: 16px;
-  box-shadow: 0 20px 50px -18px rgba(15, 23, 42, 0.12);
+  box-shadow: none;
 }
 
 .entry-pane {
@@ -119,8 +119,8 @@ html[data-native-app="true"] .entry-top {
 
 .entry-field input:focus-visible {
   background: #ffffff;
-  border-color: var(--sk-public-brand,#5142b5);
-  outline: 2px solid color-mix(in srgb,var(--sk-public-brand,#5142b5) 25%,transparent);
+  border-color: var(--sk-public-brand,#4C1D95);
+  outline: 2px solid color-mix(in srgb,var(--sk-public-brand,#4C1D95) 25%,transparent);
   outline-offset: 1px;
 }
 
@@ -149,16 +149,16 @@ html[data-native-app="true"] .entry-top {
 .entry-submit,
 .entry-btn-primary {
   margin-top: 4px;
-  background: var(--sk-public-brand,#5142b5);
-  border: 1px solid var(--sk-public-brand,#5142b5);
+  background: var(--sk-public-brand,#4C1D95);
+  border: 1px solid var(--sk-public-brand,#4C1D95);
   color: #ffffff;
-  box-shadow: 0 8px 20px -8px color-mix(in srgb,var(--sk-public-brand,#5142b5) 45%,transparent);
+  box-shadow: none;
 }
 
 .entry-submit:hover:not(:disabled),
 .entry-btn-primary:hover:not(:disabled) {
-  background: var(--sk-public-hover,#43349f);
-  border-color: var(--sk-public-hover,#43349f);
+  background: var(--sk-public-hover,#2E1065);
+  border-color: var(--sk-public-hover,#2E1065);
 }
 
 .entry-submit:disabled,
@@ -202,7 +202,7 @@ html[data-native-app="true"] .entry-top {
 
 .entry-forgot a,
 .entry-link {
-  color: var(--sk-public-brand,#5142b5);
+  color: var(--sk-public-brand,#4C1D95);
   font-weight: 600;
   text-decoration: none;
 }
@@ -249,7 +249,7 @@ html[data-native-app="true"] .entry-top {
   background: none;
   border: none;
   padding: 0;
-  color: var(--sk-public-brand,#5142b5);
+  color: var(--sk-public-brand,#4C1D95);
   font: 700 13.5px/1.5 var(--font-body);
   cursor: pointer;
 }
@@ -274,7 +274,7 @@ html[data-native-app="true"] .entry-top {
 
 .entry-notice {
   border-color: var(--sk-public-strong-line,#cbd5e1);
-  border-left-color: var(--sk-public-brand,#5142b5);
+  border-left-color: var(--sk-public-brand,#4C1D95);
   background: var(--sk-public-wash,#f8fafc);
   color: var(--sk-public-ink,#0f172a);
 }
@@ -418,5 +418,5 @@ html[data-native-app="true"] .entry-top {
 .entry-mode-tab[aria-selected="true"] {
   background: #ffffff !important;
   color: var(--sk-public-ink,#0f172a) !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: none;
 }

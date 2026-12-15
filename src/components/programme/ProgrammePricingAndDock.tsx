@@ -103,11 +103,11 @@ export default function ProgrammePricingAndDock({
                     borderRadius: 18,
                     padding: "28px 26px",
                     background: isProCard
-                      ? "linear-gradient(160deg, #2e1065 0%, #4c1d95 55%, #5142b5 100%)"
+                      ? "linear-gradient(160deg, #2e1065 0%, #4c1d95 55%, #4C1D95 100%)"
                       : "#ffffff",
                     color: isProCard ? "#ffffff" : "#0f172a",
                     border: isProCard ? "2px solid #6d28d9" : "1px solid #e2e8f0",
-                    borderTop: isProCard ? "2px solid #6d28d9" : "4px solid #5142b5",
+                    borderTop: isProCard ? "2px solid #6d28d9" : "4px solid #4C1D95",
                     boxShadow: isProCard
                       ? "0 20px 44px -14px rgba(76, 29, 149, 0.42)"
                       : "0 12px 30px -14px rgba(15, 23, 42, 0.08)",
@@ -158,7 +158,7 @@ export default function ProgrammePricingAndDock({
                             padding: "4px 10px",
                             borderRadius: 999,
                             background: "#f5f3ff",
-                            color: "#5142b5",
+                            color: "#4C1D95",
                           }}
                         >
                           {tier.shortBadge}
@@ -194,9 +194,9 @@ export default function ProgrammePricingAndDock({
                         padding: "13px 18px",
                         borderRadius: 10,
                         border: "none",
-                        background: isProCard ? "#ffffff" : "#5142b5",
+                        background: isProCard ? "#ffffff" : "#4C1D95",
                         color: isProCard ? "#3b0764" : "#ffffff",
-                        boxShadow: isProCard ? "0 6px 16px rgba(0,0,0,0.12)" : "0 8px 20px -6px rgba(81, 66, 181, 0.45)",
+                        boxShadow: isProCard ? "0 6px 16px rgba(0,0,0,0.12)" : "0 8px 20px -6px rgba(76, 29, 149, 0.45)",
                         fontSize: 14.5,
                         fontWeight: 700,
                         cursor: "pointer",

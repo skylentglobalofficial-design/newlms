@@ -2,7 +2,7 @@
 .sk-ecosystem,.se-embedded,.se-degree-hero,.se-stats {
   --se-ink:var(--sk-public-ink,#171333);--se-muted:var(--sk-public-muted,#68647c);--se-violet:var(--sk-public-brand,#6c36dd);--se-deep:var(--sk-public-hover,#5122be);--se-mid:var(--sk-public-focus,#9467ed);
   --se-lavender:var(--sk-public-art,#d8c6fa);--se-wash:var(--sk-public-wash,#f6f2fd);--se-line:var(--sk-public-line,#e6e0ee);--se-radius:8px;
-  color:var(--se-ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--se-ink);font-family:Inter, sans-serif;
 }
 :where(.sk-ecosystem,.se-embedded,.se-degree-hero,.se-stats) :is(h1,h2,h3,h4,p,a,button,input,textarea,select,span,b,strong,small,li,dt,dd){font-family:inherit}
 .sk-ecosystem{background:#fff;line-height:1.5}
@@ -11,7 +11,7 @@
 .sk-ecosystem :is(.se-wrap,.pe-wrap,.hx-explore-links){width:var(--se-page-width);max-width:none}
 .skn.skn--home .skn__bar{width:var(--se-page-width);max-width:none;padding-inline:0!important}
 .skylent-public-canvas .skn.skn--home .skn__mark{
-  color:var(--sk-public-ink,#171333);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--sk-public-ink,#171333);font-family:Inter, sans-serif;
   font-size:clamp(22px,1.9vw,26px);font-weight:750;letter-spacing:-.04em!important;text-transform:none;
 }
 /* Match the hero action without changing primary buttons on other routes.

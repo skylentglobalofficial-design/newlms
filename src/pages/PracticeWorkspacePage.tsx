@@ -171,7 +171,7 @@ function PracticeWorkspace() {
             }}
           >
             <div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: "#5142b5", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: "#4C1D95", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                 Case Practice Studio · {workspace.courseTitle}
               </span>
               <h1 style={{ margin: "4px 0 4px", fontSize: 22, color: "#0f172a" }}>{workspace.caseTitle || workspace.title}</h1>

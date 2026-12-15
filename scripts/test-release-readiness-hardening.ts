@@ -749,7 +749,7 @@ console.log("14. Admin C-Suite Unit Economics UI and Student Programme Master Ce
   )
 
 
-  console.log("17. Phases P1-P3 Verification: Homepage practice and course discovery, University Pathways, Header Elixir Wallet & Notifications, and Learner Doubts API")
+  console.log("17. Phases P1-P3 Verification: Homepage practice and course discovery, University Pathways, Header Rewards Wallet & Notifications, and Learner Doubts API")
   const { listLearnerDoubtTickets } = await import("../server/src/lib/doubt-sla.ts")
   const { buildNotificationItems, formatElixirReason } = await import("../src/lib/learner-notifications.ts")
 

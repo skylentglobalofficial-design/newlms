@@ -74,7 +74,7 @@ try {
       await page.locator(".student-heading-action").waitFor()
       await check("student dashboard")
       await page.locator(".student-heading-action").click()
-      const cards = page.locator('#explore-programmes .sk-course-card__link[href^="/courses/"]')
+      const cards = page.locator('#explore-programmes .sk-course-card__link[href^="/programmes/"]')
       await cards.first().waitFor()
       // Client-side navigation does not reset the document load state. Wait for
       // the catalogue and panel to settle before closing either one.

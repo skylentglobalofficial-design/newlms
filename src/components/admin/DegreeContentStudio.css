@@ -1,4 +1,4 @@
-.dcs { color:#211936; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.dcs { color:#211936; font-family:Inter, sans-serif; }
 .dcs * { box-sizing:border-box; }
 .dcs-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:22px; }
 .dcs .dcs-eyebrow { color:#8054bd; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin:0 0 7px; }
@@ -25,7 +25,7 @@
 .dcs-field { display:flex; flex-direction:column; gap:7px; min-width:0; font-size:12px; color:#61506f; }
 .dcs-field>span { font-weight:650; }
 .dcs-field--wide { grid-column:1/-1; }
-.dcs-field input,.dcs-field textarea,.dcs-field select { width:100%; border:1px solid #ddd4e8; border-radius:7px; background:#fff; color:#2e203c; padding:10px 11px; font:400 13px/1.5 system-ui,sans-serif; min-height:41px; }
+.dcs-field input,.dcs-field textarea,.dcs-field select { width:100%; border:1px solid #ddd4e8; border-radius:7px; background:#fff; color:#2e203c; padding:10px 11px; font:400 13px/1.5 Inter,sans-serif; min-height:41px; }
 .dcs-field textarea { resize:vertical; }
 .dcs-field input:disabled { background:#f7f3fb; color:#887793; }
 .dcs-field small,.dcs .dcs-hint { font-size:11px; line-height:1.6; color:#8d7c9a; margin:0; }

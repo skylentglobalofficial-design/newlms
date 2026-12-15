@@ -1,17 +1,17 @@
 .portal .pc-heading {padding-block:clamp(42px,6vw,88px)}
-.pc-heading h1+p,.pc-detail h1+p {margin-top:18px;max-width:64ch;font-size:clamp(16px,1.5vw,19px)}
+.pc-heading h1+p,.pc-detail h1+p {margin-top:18px;max-width:62ch;font-size:16px}
 .pc-detail h1 {margin-top:20px;overflow-wrap:anywhere}
 .pc-detail .portal-intro{margin-bottom:0}
 .portal :is(.pc-link,.pc-browse a,.pc-state button,.pc-state a){color:var(--skylent-royal);font-weight:650}
 .pc-browse{display:flex;flex-wrap:wrap;gap:12px 30px;margin-top:28px}
-.pc-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px;margin-top:30px}
-.pc-card,.pc-project{background:white;border:1px solid var(--skylent-rule);border-radius:10px;overflow:hidden;overflow-wrap:anywhere}
+.pc-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px;margin-top:32px}
+.pc-card,.pc-project{background:white;border:1px solid var(--skylent-rule);border-radius:12px;overflow:hidden;overflow-wrap:anywhere}
 .pc-card{display:flex;flex-direction:column;position:relative}
 .pc-card:hover,.pc-card:focus-within{border-color:var(--skylent-royal)}
 .pc-card h3 a:after{position:absolute;inset:0;content:""}
 .pc-card>img,.pc-project img{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;background:var(--skylent-stone)}
-.pc-card div,.pc-project figcaption{padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;align-items:start;gap:12px;flex:1}
-.pc-card p{font-size:14px;padding-bottom:14px}
+.pc-card div,.pc-project figcaption{padding:24px;display:flex;flex-direction:column;align-items:start;gap:12px;flex:1}
+.pc-card p{font-size:15px;padding-bottom:16px}
 .pc-card footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:auto;gap:10px;border-top:1px solid var(--skylent-rule);padding-top:16px;width:100%;font-size:13px}
 .pc-card strong{color:var(--skylent-royal);font-size:16px}
 .pc-state{padding-block:48px}

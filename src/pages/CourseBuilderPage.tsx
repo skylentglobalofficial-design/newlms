@@ -143,7 +143,7 @@ const labelStyle = {
 const NODE_TYPE_META: Record<string, { badge: string; color: string; bg: string; desc: string }> = {
   NOTES: {
     badge: "NOTES / READING",
-    color: "#5142b5",
+    color: "#4C1D95",
     bg: "#f5f3ff",
     desc: "Written lesson notes with integrated English & Hinglish guided study support.",
   },
@@ -711,12 +711,12 @@ export function CourseAuthoringStudio({
       {/* Clean Admin Course Builder Header */}
       <section
         style={{
-          background: "linear-gradient(135deg, #3b2d96 0%, #5142b5 100%)",
+          background: "linear-gradient(135deg, #2E1065 0%, #4C1D95 100%)",
           border: "1px solid rgba(196, 184, 255, 0.42)",
           borderRadius: 18,
           padding: "clamp(20px, 2.8vw, 28px)",
           color: "#ffffff",
-          boxShadow: "0 14px 32px -14px rgba(59, 45, 150, 0.3)",
+          boxShadow: "0 14px 32px -14px rgba(46, 16, 101, 0.3)",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
@@ -739,7 +739,7 @@ export function CourseAuthoringStudio({
                   padding: "10px 16px",
                   borderRadius: 999,
                   background: "#ffffff",
-                  color: "#5142b5",
+                  color: "#4C1D95",
                   fontWeight: 600,
                   fontSize: 13,
                   textDecoration: "none",
@@ -813,7 +813,7 @@ export function CourseAuthoringStudio({
         }}
       >
         <div style={{ padding: "10px 14px", borderRadius: 10, background: "#f5f3ff", border: "1px solid #ddd6fe" }}>
-          <strong style={{ display: "block", fontSize: 12, fontFamily: "var(--font-mono)", color: "#5142b5", textTransform: "uppercase" }}>
+          <strong style={{ display: "block", fontSize: 12, fontFamily: "var(--font-mono)", color: "#4C1D95", textTransform: "uppercase" }}>
             👑 Admin Role (/dashboard/admin &amp; /dashboard/curriculum)
           </strong>
           <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "#334155", lineHeight: 1.5 }}>
@@ -862,8 +862,8 @@ export function CourseAuthoringStudio({
               style={{
                 padding: "8px 15px",
                 borderRadius: 999,
-                border: active ? "1px solid #5142b5" : "1px solid #cbd5e1",
-                background: active ? "#5142b5" : "#ffffff",
+                border: active ? "1px solid #4C1D95" : "1px solid #cbd5e1",
+                background: active ? "#4C1D95" : "#ffffff",
                 color: active ? "#ffffff" : "#334155",
                 fontSize: 12.5,
                 fontWeight: 700,
@@ -890,7 +890,7 @@ export function CourseAuthoringStudio({
           <section style={cardStyle}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
               <div>
-                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5", textTransform: "uppercase" }}>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95", textTransform: "uppercase" }}>
                   STEP 1 · SELECT ACTIVE COURSE
                 </span>
                 <h2 style={{ margin: "2px 0 0", fontSize: 18, color: "#0f172a" }}>Open a course to manage</h2>
@@ -904,9 +904,9 @@ export function CourseAuthoringStudio({
                     style={{
                       padding: "4px 10px",
                       borderRadius: 999,
-                      border: filterStatus === st ? "1px solid #5142b5" : "1px solid #cbd5e1",
+                      border: filterStatus === st ? "1px solid #4C1D95" : "1px solid #cbd5e1",
                       background: filterStatus === st ? "#f5f3ff" : "#ffffff",
-                      color: filterStatus === st ? "#5142b5" : "#475569",
+                      color: filterStatus === st ? "#4C1D95" : "#475569",
                       fontSize: 11,
                       fontWeight: 700,
                       cursor: "pointer",
@@ -991,9 +991,9 @@ export function CourseAuthoringStudio({
                       style={{
                         padding: "8px 14px",
                         borderRadius: 999,
-                        border: "1px solid #5142b5",
+                        border: "1px solid #4C1D95",
                         background: "#ffffff",
-                        color: "#5142b5",
+                        color: "#4C1D95",
                         fontWeight: 700,
                         fontSize: 12.5,
                         cursor: "pointer",
@@ -1006,9 +1006,9 @@ export function CourseAuthoringStudio({
                       type="button"
                       onClick={() => void onPublish()}
                       style={{
-                        background: "#5142b5",
+                        background: "#4C1D95",
                         color: "#ffffff",
-                        borderColor: "#5142b5",
+                        borderColor: "#4C1D95",
                         fontWeight: 700,
                         padding: "8px 16px",
                         borderRadius: 999,
@@ -1128,7 +1128,7 @@ export function CourseAuthoringStudio({
                         style={{
                           padding: "8px 16px",
                           borderRadius: 8,
-                          background: "#5142b5",
+                          background: "#4C1D95",
                           color: "#ffffff",
                           border: "none",
                           fontWeight: 700,
@@ -1169,7 +1169,7 @@ export function CourseAuthoringStudio({
             <section style={cardStyle}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
                 <div>
-                  <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+                  <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
                     COURSE SYLLABUS TREE · MODULES &amp; LECTURES UNDER EACH MODULE
                   </span>
                   <h2 style={{ margin: "2px 0 0", fontSize: 18, color: "#0f172a" }}>
@@ -1183,9 +1183,9 @@ export function CourseAuthoringStudio({
                     style={{
                       padding: "6px 12px",
                       borderRadius: 999,
-                      border: "1px solid #5142b5",
+                      border: "1px solid #4C1D95",
                       background: "#f5f3ff",
-                      color: "#5142b5",
+                      color: "#4C1D95",
                       fontSize: 12,
                       fontWeight: 700,
                       cursor: "pointer",
@@ -1199,8 +1199,8 @@ export function CourseAuthoringStudio({
                     style={{
                       padding: "6px 12px",
                       borderRadius: 999,
-                      border: "1px solid #5142b5",
-                      background: "#5142b5",
+                      border: "1px solid #4C1D95",
+                      background: "#4C1D95",
                       color: "#ffffff",
                       fontSize: 12,
                       fontWeight: 700,
@@ -1233,7 +1233,7 @@ export function CourseAuthoringStudio({
                       >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
                           <div>
-                            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+                            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
                               MODULE 0{module.position} · {module.lectures.length} {module.lectures.length === 1 ? "LECTURE" : "LECTURES"}
                             </span>
                             <strong style={{ display: "block", fontSize: 16, color: "#0f172a", marginTop: 2 }}>
@@ -1295,8 +1295,8 @@ export function CourseAuthoringStudio({
                               style={{
                                 padding: "5px 11px",
                                 borderRadius: 6,
-                                border: "1px solid #5142b5",
-                                background: "#5142b5",
+                                border: "1px solid #4C1D95",
+                                background: "#4C1D95",
                                 color: "#ffffff",
                                 fontSize: 11.5,
                                 fontWeight: 700,
@@ -1338,7 +1338,7 @@ export function CourseAuthoringStudio({
                               gap: 8,
                             }}
                           >
-                            <strong style={{ fontSize: 12, color: "#5142b5" }}>Edit Module {module.position}</strong>
+                            <strong style={{ fontSize: 12, color: "#4C1D95" }}>Edit Module {module.position}</strong>
                             <input
                               value={editModuleTitle}
                               onChange={(e) => setEditModuleTitle(e.target.value)}
@@ -1358,7 +1358,7 @@ export function CourseAuthoringStudio({
                                 style={{
                                   padding: "6px 14px",
                                   borderRadius: 8,
-                                  background: "#5142b5",
+                                  background: "#4C1D95",
                                   color: "#ffffff",
                                   border: "none",
                                   fontWeight: 700,
@@ -1399,13 +1399,13 @@ export function CourseAuthoringStudio({
                               padding: 14,
                               borderRadius: 12,
                               background: "#ffffff",
-                              border: "2px solid #5142b5",
+                              border: "2px solid #4C1D95",
                               display: "grid",
                               gap: 10,
                             }}
                           >
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                              <strong style={{ fontSize: 13, color: "#5142b5" }}>
+                              <strong style={{ fontSize: 13, color: "#4C1D95" }}>
                                 Add New Lecture Under Module {module.position}: {module.title}
                               </strong>
                               <span style={{ fontSize: 11, color: "#64748b" }}>
@@ -1476,7 +1476,7 @@ export function CourseAuthoringStudio({
                                 style={{
                                   padding: "8px 16px",
                                   borderRadius: 8,
-                                  background: "#5142b5",
+                                  background: "#4C1D95",
                                   color: "#ffffff",
                                   border: "none",
                                   fontWeight: 700,
@@ -1561,7 +1561,7 @@ export function CourseAuthoringStudio({
                                         </p>
                                       ) : null}
                                       {lecture.referenceUrl ? (
-                                        <p style={{ margin: "3px 0 0", fontSize: 11.5, color: "#5142b5", fontWeight: 600 }}>
+                                        <p style={{ margin: "3px 0 0", fontSize: 11.5, color: "#4C1D95", fontWeight: 600 }}>
                                           Video / Link: {lecture.referenceUrl}
                                         </p>
                                       ) : null}
@@ -1579,7 +1579,7 @@ export function CourseAuthoringStudio({
                                                 borderRadius: 6,
                                                 background: "#f5f3ff",
                                                 border: "1px solid #ddd6fe",
-                                                color: "#5142b5",
+                                                color: "#4C1D95",
                                                 fontWeight: 700,
                                               }}
                                             >
@@ -1587,7 +1587,7 @@ export function CourseAuthoringStudio({
                                                 href={`/api/v1/lms/materials/${mat.id}?download=1`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                style={{ color: "#5142b5", textDecoration: "none" }}
+                                                style={{ color: "#4C1D95", textDecoration: "none" }}
                                               >
                                                 📥 {mat.fileName} ({Math.max(1, Math.round(mat.byteSize / 1024))} KB)
                                               </a>
@@ -1636,8 +1636,8 @@ export function CourseAuthoringStudio({
                                         style={{
                                           padding: "5px 11px",
                                           borderRadius: 6,
-                                          border: "1px solid #5142b5",
-                                          background: "#5142b5",
+                                          border: "1px solid #4C1D95",
+                                          background: "#4C1D95",
                                           color: "#ffffff",
                                           fontSize: 11,
                                           fontWeight: 700,
@@ -1725,9 +1725,9 @@ export function CourseAuthoringStudio({
                                             gap: 6,
                                             padding: "8px 12px",
                                             borderRadius: 8,
-                                            border: "1px dashed #5142b5",
+                                            border: "1px dashed #4C1D95",
                                             background: "#f5f3ff",
-                                            color: "#5142b5",
+                                            color: "#4C1D95",
                                             fontSize: 12,
                                             fontWeight: 700,
                                             cursor: "pointer",
@@ -1748,7 +1748,7 @@ export function CourseAuthoringStudio({
                                           style={{
                                             padding: "6px 14px",
                                             borderRadius: 8,
-                                            background: "#5142b5",
+                                            background: "#4C1D95",
                                             color: "#ffffff",
                                             border: "none",
                                             fontWeight: 700,
@@ -1796,7 +1796,7 @@ export function CourseAuthoringStudio({
           {studioTab === "course" || studioTab === "all" ? (
             <form onSubmit={onCreateCourse} style={{ ...cardStyle, display: "grid", gap: 12 }}>
               <div>
-                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
                   CREATE NEW COURSE (STARTS IN DRAFT)
                 </span>
                 <h2 style={{ margin: "2px 0 0", fontSize: 18, color: "#0f172a" }}>New course</h2>
@@ -1912,9 +1912,9 @@ export function CourseAuthoringStudio({
                 className="os-btn os-btn-primary"
                 type="submit"
                 style={{
-                  background: "#5142b5",
+                  background: "#4C1D95",
                   color: "#ffffff",
-                  borderColor: "#5142b5",
+                  borderColor: "#4C1D95",
                   fontWeight: 700,
                   padding: "11px 18px",
                   borderRadius: 10,
@@ -1930,7 +1930,7 @@ export function CourseAuthoringStudio({
           {(studioTab === "modules" || studioTab === "all") && selected ? (
             <form onSubmit={onAddModule} style={{ ...cardStyle, display: "grid", gap: 12 }}>
               <div>
-                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
                   ADD MODULE UNDER COURSE: {selected.title.toUpperCase()}
                 </span>
                 <h2 style={{ margin: "2px 0 0", fontSize: 18, color: "#0f172a" }}>Add module</h2>
@@ -1979,9 +1979,9 @@ export function CourseAuthoringStudio({
                 className="os-btn os-btn-primary"
                 type="submit"
                 style={{
-                  background: "#5142b5",
+                  background: "#4C1D95",
                   color: "#ffffff",
-                  borderColor: "#5142b5",
+                  borderColor: "#4C1D95",
                   fontWeight: 700,
                   padding: "10px 18px",
                   borderRadius: 10,
@@ -1997,7 +1997,7 @@ export function CourseAuthoringStudio({
           {(studioTab === "lectures" || studioTab === "all") && selected ? (
             <form onSubmit={onAddLecture} style={{ ...cardStyle, display: "grid", gap: 12 }}>
               <div>
-                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
                   ADD LECTURE UNDER MODULE ({selected.title.toUpperCase()})
                 </span>
                 <h2 style={{ margin: "2px 0 0", fontSize: 18, color: "#0f172a" }}>Add lecture</h2>
@@ -2045,7 +2045,7 @@ export function CourseAuthoringStudio({
                   padding: "8px 12px",
                   borderRadius: 8,
                   background: NODE_TYPE_META[lectureNodeType]?.bg ?? "#f5f3ff",
-                  color: NODE_TYPE_META[lectureNodeType]?.color ?? "#5142b5",
+                  color: NODE_TYPE_META[lectureNodeType]?.color ?? "#4C1D95",
                   fontSize: 12,
                   fontWeight: 600,
                 }}
@@ -2130,9 +2130,9 @@ export function CourseAuthoringStudio({
                       style={{
                         padding: "5px 12px",
                         borderRadius: 999,
-                        border: "1px solid #5142b5",
+                        border: "1px solid #4C1D95",
                         background: "#f5f3ff",
-                        color: "#5142b5",
+                        color: "#4C1D95",
                         fontSize: 12,
                         fontWeight: 700,
                         cursor: "pointer",
@@ -2180,7 +2180,7 @@ export function CourseAuthoringStudio({
                       }}
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span style={{ fontSize: 11.5, fontWeight: 700, color: "#5142b5" }}>Question {qIdx + 1}</span>
+                        <span style={{ fontSize: 11.5, fontWeight: 700, color: "#4C1D95" }}>Question {qIdx + 1}</span>
                         {quizQuestions.length > 1 ? (
                           <button
                             type="button"
@@ -2254,9 +2254,9 @@ export function CourseAuthoringStudio({
                 className="os-btn os-btn-primary"
                 type="submit"
                 style={{
-                  background: "#5142b5",
+                  background: "#4C1D95",
                   color: "#ffffff",
-                  borderColor: "#5142b5",
+                  borderColor: "#4C1D95",
                   fontWeight: 700,
                   padding: "11px 18px",
                   borderRadius: 10,
@@ -2272,7 +2272,7 @@ export function CourseAuthoringStudio({
           {(studioTab === "faculty" || studioTab === "all") && selected ? (
             <section style={{ ...cardStyle, display: "grid", gap: 12 }}>
               <div>
-                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
                   FACULTY / TA ASSIGNMENT
                 </span>
                 <h2 style={{ margin: "2px 0 0", fontSize: 18, color: "#0f172a" }}>
@@ -2303,9 +2303,9 @@ export function CourseAuthoringStudio({
                   type="submit"
                   className="os-btn os-btn-primary"
                   style={{
-                    background: "#5142b5",
+                    background: "#4C1D95",
                     color: "#ffffff",
-                    borderColor: "#5142b5",
+                    borderColor: "#4C1D95",
                     fontWeight: 700,
                     padding: "10px 18px",
                     borderRadius: 10,

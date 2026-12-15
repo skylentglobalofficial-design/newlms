@@ -217,7 +217,7 @@ export function LessonContentView({
         <LessonDocument markdown={notes} accent={accent} skipHeading={lesson.title} />
         {uploadedMaterials.length > 0 ? (
           <div className="os-resources" style={{ marginTop: 18, padding: "14px 16px", borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
-            <p className="os-eyebrow" style={{ margin: "0 0 8px", fontSize: 11, fontWeight: 700, color: "#5142b5", textTransform: "uppercase" }}>
+            <p className="os-eyebrow" style={{ margin: "0 0 8px", fontSize: 11, fontWeight: 700, color: "#4C1D95", textTransform: "uppercase" }}>
               Uploaded Lecture Materials, Slides &amp; Files
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

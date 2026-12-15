@@ -57,12 +57,12 @@ export default function NotFoundPage() {
       >
         <section
           style={{
-            background: "linear-gradient(135deg, #3b2d96 0%, #5142b5 100%)",
+            background: "linear-gradient(135deg, #2E1065 0%, #4C1D95 100%)",
             border: "1px solid rgba(196, 184, 255, 0.45)",
             borderRadius: 20,
             padding: "clamp(26px, 4vw, 38px)",
             color: "#ffffff",
-            boxShadow: "0 20px 44px -16px rgba(59, 45, 150, 0.35)",
+            boxShadow: "0 20px 44px -16px rgba(46, 16, 101, 0.35)",
             marginBottom: 28,
           }}
         >
@@ -105,7 +105,7 @@ export default function NotFoundPage() {
                 padding: "10px 20px",
                 borderRadius: 999,
                 background: "#ffffff",
-                color: "#5142b5",
+                color: "#4C1D95",
                 fontWeight: 600,
                 fontSize: 13.5,
                 textDecoration: "none",
@@ -153,7 +153,7 @@ export default function NotFoundPage() {
                 border: "1px solid #ddd6fe",
                 color: "#0f172a",
                 textDecoration: "none",
-                boxShadow: "0 10px 26px -14px rgba(81, 66, 181, 0.14)",
+                boxShadow: "0 10px 26px -14px rgba(76, 29, 149, 0.14)",
               }}
             >
               <div>
@@ -162,7 +162,7 @@ export default function NotFoundPage() {
                     fontSize: 10.5,
                     fontFamily: "var(--font-mono)",
                     fontWeight: 600,
-                    color: "#5142b5",
+                    color: "#4C1D95",
                     letterSpacing: "0.06em",
                   }}
                 >
@@ -173,7 +173,7 @@ export default function NotFoundPage() {
                 </h2>
                 <p style={{ margin: 0, fontSize: 13.5, color: "#475569", lineHeight: 1.55 }}>{item.desc}</p>
               </div>
-              <span style={{ fontSize: 13, fontWeight: 600, color: "#5142b5" }}>{item.cta}</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "#4C1D95" }}>{item.cta}</span>
             </Link>
           ))}
         </div>

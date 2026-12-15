@@ -116,7 +116,7 @@ export default function StoriesPage() {
           <p style={{ color: "#334155", maxWidth: 780, margin: "0 0 14px", fontSize: 15, lineHeight: 1.6 }}>
             These are <strong>illustrative case examples and a proposed fieldwork model</strong>. They are not issued credentials, verified assessments, partner commitments or learner outcomes.
           </p>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 999, background: "#F5F3FF", border: "1px solid rgba(196, 184, 255, 0.45)", color: "#5142B5", fontSize: 11.5, fontFamily: "var(--font-mono)", fontWeight: 700, marginBottom: 8 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 999, background: "#F5F3FF", border: "1px solid rgba(196, 184, 255, 0.45)", color: "#4C1D95", fontSize: 11.5, fontFamily: "var(--font-mono)", fontWeight: 700, marginBottom: 8 }}>
              DISCLOSURE: ILLUSTRATIVE BENCHMARK PREVIEWS · NOT PUBLISHED GRADUATE OUTCOME CLAIMS
           </div>
           <div className="pe-royal-grid">
@@ -127,7 +127,7 @@ export default function StoriesPage() {
                 <strong>5-Dimension Rubric:</strong>Execution (30%) + Judgement (20%) + V1→V2 Revision (20%).<br />
                 <strong>Sample V1 → V2 Revision:</strong>Excluded returned orders and tiered discount rows before computing Q3 gross margin.
               </p>
-              <Link to="/verify" style={{ marginTop: "auto", color: "#5142B5", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
+              <Link to="/verify" style={{ marginTop: "auto", color: "#4C1D95", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
                 Look up an issued certificate →
               </Link>
             </article>
@@ -138,7 +138,7 @@ export default function StoriesPage() {
                 <strong>5-Dimension Rubric:</strong>Oral Defence (15%) + Stakeholder Trade-Off Judgement (20%).<br />
                 <strong>Sample V1 → V2 Revision:</strong>Scoped out custom SSO to protect the 2-engineer reliability sprint constraint.
               </p>
-              <Link to="/verify" style={{ marginTop: "auto", color: "#5142B5", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
+              <Link to="/verify" style={{ marginTop: "auto", color: "#4C1D95", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
                 Look up an issued certificate →
               </Link>
             </article>

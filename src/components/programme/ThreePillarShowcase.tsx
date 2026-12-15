@@ -17,7 +17,7 @@ export function ThreePillarShowcase() {
   const degreeItems = items.filter((i) => i.category === "degree-sem");
 
   return (
-    <section style={{ maxWidth: 1240, margin: "36px auto", padding: "0 20px", fontFamily: "Inter, system-ui, sans-serif" }}>
+    <section style={{ maxWidth: 1240, margin: "36px auto", padding: "0 20px", fontFamily: "Inter, sans-serif" }}>
       <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 12, padding: "12px 18px", marginBottom: 24, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
         <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
           Clear Visual Guide — How Skylent Programs Are Structured:
@@ -42,7 +42,7 @@ export function ThreePillarShowcase() {
             type="button"
             onClick={() => setSelectedTier(t.id as any)}
             style={{
-              background: selectedTier === t.id ? "linear-gradient(135deg, #3b2d96 0%, #1d4ed8 100%)" : "#ffffff",
+              background: selectedTier === t.id ? "linear-gradient(135deg, #2E1065 0%, #1d4ed8 100%)" : "#ffffff",
               color: selectedTier === t.id ? "#ffffff" : "#1e293b",
               border: selectedTier === t.id ? "none" : "1px solid #cbd5e1",
               borderRadius: 10,
@@ -140,7 +140,7 @@ export function ThreePillarShowcase() {
               <div
                 key={item.id}
                 style={{
-                  background: "linear-gradient(145deg, #1e1b4b 0%, #3b2d96 50%, #1d4ed8 100%)",
+                  background: "linear-gradient(145deg, #1e1b4b 0%, #2E1065 50%, #1d4ed8 100%)",
                   color: "#ffffff",
                   borderRadius: 16,
                   padding: 24,
@@ -199,8 +199,8 @@ export function ThreePillarShowcase() {
 
       {(selectedTier === "all" || selectedTier === "degree-sem") && (
         <div>
-          <div style={{ borderLeft: "4px solid #3b2d96", paddingLeft: 14, marginBottom: 18 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", color: "#3b2d96", textTransform: "uppercase" }}>
+          <div style={{ borderLeft: "4px solid #2E1065", paddingLeft: 14, marginBottom: 18 }}>
+            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", color: "#2E1065", textTransform: "uppercase" }}>
               CATEGORY 03 · UNIVERSITY DEGREE SKELETON (SEMESTER LOCK CONTROLLED)
             </span>
             <h2 style={{ margin: "4px 0", fontSize: 22, fontWeight: 800, color: "#0f172a" }}>
@@ -219,7 +219,7 @@ export function ThreePillarShowcase() {
                 <div key={deg.id} style={{ background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: 14, padding: 20 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                     <div>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: "#3b2d96", background: "#ede9fe", padding: "3px 9px", borderRadius: 6 }}>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: "#2E1065", background: "#ede9fe", padding: "3px 9px", borderRadius: 6 }}>
                         {deg.tierLabel}
                       </span>
                       <h3 style={{ margin: "6px 0 4px", fontSize: 18, fontWeight: 800, color: "#0f172a" }}>{deg.title}</h3>

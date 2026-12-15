@@ -456,7 +456,7 @@ export default function AdminPricingAndCouponsPanel() {
       <section style={cardStyle}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
           <div>
-            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#5142b5", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#4C1D95", textTransform: "uppercase" }}>
               LIVE COURSE FEE &amp; TIER PRICING ENGINE
             </span>
             <h2 style={{ margin: "4px 0 4px", fontSize: 19, color: "#0f172a" }}>
@@ -543,7 +543,7 @@ export default function AdminPricingAndCouponsPanel() {
                     padding: "10px 16px",
                     borderRadius: 10,
                     border: "none",
-                    background: "#5142b5",
+                    background: "#4C1D95",
                     color: "#ffffff",
                     fontSize: 13,
                     fontWeight: 600,
@@ -678,9 +678,9 @@ export default function AdminPricingAndCouponsPanel() {
             style={{
               padding: "7px 14px",
               borderRadius: 8,
-              border: "1px solid #5142b5",
-              background: showCounselorRequestForm ? "#5142b5" : "#ffffff",
-              color: showCounselorRequestForm ? "#ffffff" : "#5142b5",
+              border: "1px solid #4C1D95",
+              background: showCounselorRequestForm ? "#4C1D95" : "#ffffff",
+              color: showCounselorRequestForm ? "#ffffff" : "#4C1D95",
               fontSize: 12.5,
               fontWeight: 700,
               cursor: "pointer",
@@ -786,7 +786,7 @@ export default function AdminPricingAndCouponsPanel() {
                   padding: "10px 18px",
                   borderRadius: 10,
                   border: "none",
-                  background: "#5142b5",
+                  background: "#4C1D95",
                   color: "#ffffff",
                   fontSize: 13.5,
                   fontWeight: 600,
@@ -878,7 +878,7 @@ export default function AdminPricingAndCouponsPanel() {
 
         {/* STEP 2: DIRECT ADMIN MASTER COUPON CREATION */}
         <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 18 }}>
-          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#5142b5", textTransform: "uppercase" }}>
+          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#4C1D95", textTransform: "uppercase" }}>
             STEP 2: DIRECT ADMIN MASTER COUPON GENERATOR
           </span>
           <h3 style={{ margin: "4px 0 4px", fontSize: 17, color: "#0f172a" }}>
@@ -979,7 +979,7 @@ export default function AdminPricingAndCouponsPanel() {
                   padding: "10px 16px",
                   borderRadius: 10,
                   border: "none",
-                  background: "#5142b5",
+                  background: "#4C1D95",
                   color: "#ffffff",
                   fontSize: 13.5,
                   fontWeight: 600,
@@ -994,7 +994,7 @@ export default function AdminPricingAndCouponsPanel() {
 
         {/* ACTIVE ADMIN-APPROVED COUPONS TABLE */}
         <div>
-          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#5142b5", textTransform: "uppercase" }}>
+          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#4C1D95", textTransform: "uppercase" }}>
             ACTIVE ADMIN-APPROVED COUPONS ({coupons.length})
           </span>
           <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
@@ -1022,7 +1022,7 @@ export default function AdminPricingAndCouponsPanel() {
                       borderRadius: 8,
                       background: "#f5f3ff",
                       border: "1px solid #ddd6fe",
-                      color: "#5142b5",
+                      color: "#4C1D95",
                     }}
                   >
                     {c.code}
@@ -1094,7 +1094,7 @@ export default function AdminPricingAndCouponsPanel() {
 
       {/* SECTION 3: PAYMENT GATEWAY & PAYMENT METHODS CONTROL */}
       <section style={cardStyle}>
-        <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#5142b5", textTransform: "uppercase" }}>
+        <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#4C1D95", textTransform: "uppercase" }}>
           PAYMENT METHODS &amp; GATEWAY CONFIGURATION
         </span>
         <h2 style={{ margin: "4px 0 4px", fontSize: 19, color: "#0f172a" }}>
@@ -1120,7 +1120,7 @@ export default function AdminPricingAndCouponsPanel() {
                   gap: 8,
                   padding: "10px 14px",
                   borderRadius: 10,
-                  border: gateway[item.key] ? "1.5px solid #5142b5" : "1px solid #cbd5e1",
+                  border: gateway[item.key] ? "1.5px solid #4C1D95" : "1px solid #cbd5e1",
                   background: gateway[item.key] ? "#f5f3ff" : "#ffffff",
                   fontSize: 13,
                   fontWeight: 700,
@@ -1196,7 +1196,7 @@ export default function AdminPricingAndCouponsPanel() {
                 padding: "11px 20px",
                 borderRadius: 10,
                 border: "none",
-                background: "#5142b5",
+                background: "#4C1D95",
                 color: "#ffffff",
                 fontSize: 13.5,
                 fontWeight: 600,

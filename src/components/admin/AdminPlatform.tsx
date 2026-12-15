@@ -203,7 +203,7 @@ export default function AdminPlatform({
             borderRadius: 12,
             background: "#f5f3ff",
             border: "1px solid #c4b8ff",
-            color: "#5142b5",
+            color: "#4C1D95",
             fontWeight: 700,
           }}
         >
@@ -215,7 +215,7 @@ export default function AdminPlatform({
         <section id="admin-reports" style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
             <div>
-              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5", textTransform: "uppercase" }}>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95", textTransform: "uppercase" }}>
                 C-SUITE UNIT ECONOMICS &amp; LIVE PLATFORM TELEMETRY
               </span>
               <h2 style={{ margin: "2px 0 0", fontSize: 18, color: "#0f172a" }}>Reports and system checks</h2>
@@ -226,9 +226,9 @@ export default function AdminPlatform({
               style={{
                 padding: "7px 14px",
                 borderRadius: 999,
-                border: "1px solid #5142b5",
+                border: "1px solid #4C1D95",
                 background: "#f5f3ff",
-                color: "#5142b5",
+                color: "#4C1D95",
                 fontSize: 12,
                 fontWeight: 700,
                 cursor: "pointer",
@@ -249,7 +249,7 @@ export default function AdminPlatform({
               aria-label="C-Suite unit economics"
             >
               <div style={{ padding: 16, borderRadius: 12, border: "1px solid #ddd6fe", background: "#f6f4ff" }}>
-                <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", opacity: 0.75, display: "block", color: "#5142b5", fontWeight: 700 }}>
+                <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", opacity: 0.75, display: "block", color: "#4C1D95", fontWeight: 700 }}>
                   Learner activation rate
                 </span>
                 <strong style={{ fontSize: 24, display: "block", marginTop: 4, color: "#0f172a" }}>
@@ -257,7 +257,7 @@ export default function AdminPlatform({
                 </strong>
               </div>
               <div style={{ padding: 16, borderRadius: 12, border: "1px solid #ddd6fe", background: "#f6f4ff" }}>
-                <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", opacity: 0.75, display: "block", color: "#5142b5", fontWeight: 700 }}>
+                <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", opacity: 0.75, display: "block", color: "#4C1D95", fontWeight: 700 }}>
                   Elixir redemption velocity
                 </span>
                 <strong style={{ fontSize: 24, display: "block", marginTop: 4, color: "#0f172a" }}>
@@ -265,10 +265,10 @@ export default function AdminPlatform({
                 </strong>
               </div>
               <div style={{ padding: 16, borderRadius: 12, border: "1px solid #ddd6fe", background: "#f6f4ff" }}>
-                <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", opacity: 0.75, display: "block", color: "#5142b5", fontWeight: 700 }}>
+                <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.06em", opacity: 0.75, display: "block", color: "#4C1D95", fontWeight: 700 }}>
                   Net unredeemed Elixir liability
                 </span>
-                <strong style={{ fontSize: 24, display: "block", marginTop: 4, color: "#5142b5" }}>
+                <strong style={{ fontSize: 24, display: "block", marginTop: 4, color: "#4C1D95" }}>
                   {unitEconomics.netUnredeemedElixirLiability} Coins
                 </strong>
               </div>
@@ -277,15 +277,15 @@ export default function AdminPlatform({
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
             <div style={{ padding: 14, borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
-              <strong style={{ display: "block", fontSize: 12, color: "#5142b5", marginBottom: 4 }}>Platform &amp; Ledger Totals</strong>
+              <strong style={{ display: "block", fontSize: 12, color: "#4C1D95", marginBottom: 4 }}>Platform &amp; Ledger Totals</strong>
               <p style={{ margin: 0, fontSize: 13, color: "#334155", lineHeight: 1.5 }}>{reports}</p>
             </div>
             <div style={{ padding: 14, borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
-              <strong style={{ display: "block", fontSize: 12, color: "#5142b5", marginBottom: 4 }}>Catalogue Inventory</strong>
+              <strong style={{ display: "block", fontSize: 12, color: "#4C1D95", marginBottom: 4 }}>Catalogue Inventory</strong>
               <p style={{ margin: 0, fontSize: 13, color: "#334155", lineHeight: 1.5 }}>{catalogue}</p>
             </div>
             <div style={{ padding: 14, borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
-              <strong style={{ display: "block", fontSize: 12, color: "#5142b5", marginBottom: 4 }}>Skylent AI Provider Readiness</strong>
+              <strong style={{ display: "block", fontSize: 12, color: "#4C1D95", marginBottom: 4 }}>Skylent AI Provider Readiness</strong>
               <p style={{ margin: 0, fontSize: 13, color: "#334155", lineHeight: 1.5 }}>{ai}</p>
             </div>
           </div>
@@ -295,7 +295,7 @@ export default function AdminPlatform({
       {showPayments ? (
         <div id="admin-payments" style={{ display: "grid", gap: 20 }}>
           <section style={cardStyle}>
-            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
               ELIXIR MERIT SCHEDULE &amp; REWARD RULES
             </span>
             <h2 style={{ margin: "2px 0 12px", fontSize: 18, color: "#0f172a" }}>Learning reward rules</h2>
@@ -333,9 +333,9 @@ export default function AdminPlatform({
                     type="submit"
                     style={{
                       marginLeft: "auto",
-                      background: "#5142b5",
+                      background: "#4C1D95",
                       color: "#ffffff",
-                      borderColor: "#5142b5",
+                      borderColor: "#4C1D95",
                       fontWeight: 700,
                       padding: "7px 14px",
                       borderRadius: 8,
@@ -350,7 +350,7 @@ export default function AdminPlatform({
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18 }}>
             <form onSubmit={(event) => void onPayment(event)} style={{ ...cardStyle, display: "grid", gap: 10 }}>
-              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
                 VERIFIED PAYMENT LEDGER
               </span>
               <h3 style={{ margin: 0, fontSize: 17, color: "#0f172a" }}>Record verified payment</h3>
@@ -365,14 +365,14 @@ export default function AdminPlatform({
               <button
                 className="os-btn os-btn-primary"
                 type="submit"
-                style={{ background: "#5142b5", color: "#ffffff", borderColor: "#5142b5", fontWeight: 700 }}
+                style={{ background: "#4C1D95", color: "#ffffff", borderColor: "#4C1D95", fontWeight: 700 }}
               >
                 Record payment
               </button>
             </form>
 
             <form onSubmit={(event) => void onRefund(event)} style={{ ...cardStyle, display: "grid", gap: 10 }}>
-              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
                 REVERSAL &amp; REFUND GUARD
               </span>
               <h3 style={{ margin: 0, fontSize: 17, color: "#0f172a" }}>Refund or reverse payment</h3>
@@ -386,7 +386,7 @@ export default function AdminPlatform({
             </form>
 
             <form onSubmit={(event) => void onAdjust(event)} style={{ ...cardStyle, display: "grid", gap: 10 }}>
-              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
                 MANUAL WALLET CREDIT / DEBIT
               </span>
               <h3 style={{ margin: 0, fontSize: 17, color: "#0f172a" }}>Adjust learner Elixir</h3>
@@ -396,7 +396,7 @@ export default function AdminPlatform({
               <button
                 className="os-btn os-btn-primary"
                 type="submit"
-                style={{ background: "#5142b5", color: "#ffffff", borderColor: "#5142b5", fontWeight: 700 }}
+                style={{ background: "#4C1D95", color: "#ffffff", borderColor: "#4C1D95", fontWeight: 700 }}
               >
                 Apply adjustment
               </button>
@@ -404,7 +404,7 @@ export default function AdminPlatform({
           </div>
 
           <form onSubmit={(event) => void onResource(event)} style={{ ...cardStyle, display: "grid", gap: 10 }}>
-            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
               ELIXIR CASE STUDY STORE PUBLISHER
             </span>
             <h3 style={{ margin: 0, fontSize: 17, color: "#0f172a" }}>Publish learning resource</h3>
@@ -423,7 +423,7 @@ export default function AdminPlatform({
             <button
               className="os-btn os-btn-primary"
               type="submit"
-              style={{ background: "#5142b5", color: "#ffffff", borderColor: "#5142b5", fontWeight: 700, justifySelf: "start" }}
+              style={{ background: "#4C1D95", color: "#ffffff", borderColor: "#4C1D95", fontWeight: 700, justifySelf: "start" }}
             >
               Publish resource
             </button>
@@ -433,7 +433,7 @@ export default function AdminPlatform({
 
       {showSystem ? (
         <section id="admin-system" style={cardStyle}>
-          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5" }}>
+          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
             IMMUTABLE ADMIN AUDIT LOG &amp; SYSTEM DIAGNOSTICS
           </span>
           <h2 style={{ margin: "2px 0 12px", fontSize: 18, color: "#0f172a" }}>System &amp; Security Audit Trail</h2>

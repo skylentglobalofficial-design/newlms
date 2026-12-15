@@ -19,17 +19,17 @@
   --site-soft: 42.85714 28% 95.09804%; /* #F6F4EF warm stone */
   --site-raised: 255 100% 97.64706%;   /* #F6F3FF muted fill, progress track */
   --site-border: 220 14% 90%;          /* #E5E7EB hairline */
-  --site-border-strong: 252 30% 85.5%;  /* #DDD7FF inputs, secondary buttons */
+  --site-border-strong: 252 30% 85.5%;  /* #DCD1FE inputs, secondary buttons */
   --site-ink: 240 9.67742% 6.07843%; /* #0E0E11 ink */
-  --site-navy: 249 54% 38%;             /* #3B2D96 deep navy for compact product surfaces */
+  --site-navy: 249 54% 38%;             /* #2E1065 deep navy for compact product surfaces */
   --site-deep: 263.5 67.41573% 34.90196%; /* #4C1D95 brand action */
   --site-ocean: 261.17647 72.64957% 22.94118%; /* #2E1065 hover / pressed */
   --site-highlight: 249 76% 62%;        /* #6657E8 focus ring */
-  --site-soft-blue: 252 100% 96%;       /* #EAE6FF quiet violet fill */
-  --site-light-blue: 252 62% 87.5%;     /* #DDD7FF quiet accent rules */
+  --site-soft-blue: 252 100% 96%;       /* #F6F3FF quiet violet fill */
+  --site-light-blue: 252 62% 87.5%;     /* #DCD1FE quiet accent rules */
   --site-orange: var(--site-deep);    /* brand action */
   --site-warm: var(--site-deep);      /* brand action */
-  --site-muted: 227 16% 41%;           /* #555B7D body text */
+  --site-muted: 227 16% 41%;           /* #646770 body text */
   --site-dim: 225 5.66038% 41.56863%; /* #646770 labels and metadata */
   --site-green: 152 55% 30%;           /* success */
   --site-amber: 32 90% 34%;            /* warning text */
@@ -51,8 +51,8 @@
   --sk-fast: 150ms;
   --sk-base: 250ms;
   --ed-ease: var(--sk-ease);
-  --sk-font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
-  --sk-font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --sk-font-heading: Inter, sans-serif;
+  --sk-font-body: Inter, sans-serif;
 
   /* Skylent v2: proof surfaces stay near-white; navy is only for compact product chrome */
   --site-proof: 252 40% 97.5%;          /* #F7F6FC evidence surface */
@@ -65,7 +65,7 @@
   --site-on-navy-muted: 250 30% 80%;   /* labels on deep navy */
   --site-cyan: 205 65% 54%;             /* #3E96D6 sky blue, secondary to violet */
   --site-data-rest: 252 20% 80%;        /* receded chart marks */
-  --sk-font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --sk-font-mono: Inter, sans-serif;
   --sk-radius-plate: 16px;
   --sk-radius-mat: 22px;
   --sk-shadow-plate: 0 1px 2px hsl(var(--site-ink) / .06), 0 28px 56px -28px hsl(var(--site-ink) / .26);
@@ -108,8 +108,8 @@
   --color-site-cyan: hsl(var(--site-cyan));
   --color-site-data-rest: hsl(var(--site-data-rest));
 
-  --font-heading: var(--sk-font-heading);
-  --font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
   --radius-card: var(--sk-radius-card);
   --radius-sk-lg: var(--sk-radius-lg);
   --shadow-sk: var(--sk-shadow);
@@ -276,13 +276,13 @@
 .sk-btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .sk-btn-primary,
 .site-cta-primary {
-  background: #5142b5;
+  background: #4C1D95;
   color: #fff !important;
   border-radius: 10px;
-  box-shadow: 0 2px 8px -2px rgba(81,66,181,.25);
+  box-shadow: 0 2px 8px -2px rgba(76, 29, 149,.25);
 }
 .sk-btn-primary:hover,
-.site-cta-primary:hover { background: #43349f; }
+.site-cta-primary:hover { background: #2E1065; }
 .sk-btn-secondary {
   background: transparent;
   color: hsl(var(--site-navy));

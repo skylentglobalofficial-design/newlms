@@ -1,16 +1,16 @@
 # Career Portfolio follow-through
 
-Baseline: PR #257. Scope: signed-in Career OS and Career Rise, preserving the approved Heritage Olive public and student workspace, course authoring, and admin styling.
+Baseline: PR #257. Scope: signed-in Career Prep and Career Rise, preserving the approved Heritage Olive public and student workspace, course authoring, and admin styling.
 
 ## Decisions
 
-The existing backend access contract and existing `test-career-os-lock` / `test-career-rise` assertions define an explicit CareerOsAccess grant. Career Rise's measured module threshold is a separate activation; no role, local storage, email, or mocked quiz/project progress grants Career OS access. The legacy /career/activate endpoint confirms an existing entitlement and never inserts a grant. Existing grants are unchanged. A different commercial self-enrolment policy needs a separately approved server-side rule, including actual offer, quiz, evidence and validity checks.
+The existing backend access contract and existing `test-career-os-lock` / `test-career-rise` assertions define an explicit CareerOsAccess grant. Career Rise's measured module threshold is a separate activation; no role, local storage, email, or mocked quiz/project progress grants Career Prep access. The legacy /career/activate endpoint confirms an existing entitlement and never inserts a grant. Existing grants are unchanged. A different commercial self-enrolment policy needs a separately approved server-side rule, including actual offer, quiz, evidence and validity checks.
 
 The signed-in overview displays real API counts independently. No sample job applications, fixed match percentages, assumed completion, or promise of extra practice. Employer listings remain searchable, including when no jobs are published, and saved jobs have their own empty state. Existing application sharing actions remain in the job detail panel. Interview questions use the existing role-tag API and support additional pages. No Finance or Marketing questions are invented.
 
 ## Release checklist
 
-- Exact-head CI: release gate and homepage presentation; added Career Rise and Career OS lock tests.
+- Exact-head CI: release gate and homepage presentation; added Career Rise and Career Prep lock tests.
 - Two users in one browser: account A explicitly entitled, B locked; no earlier account data displayed, including on refresh and logout.
 - Locked: no course, partially complete modules, eligible Career Rise, activated Career Rise, API failure and retry.
 - Entitled: direct nested routes, empty real profile/evidence/jobs/applications/interviews/support, role-tag question search, load more, real saved listing and application persistence. No sample opportunities.
@@ -31,6 +31,6 @@ This is a source-level implementation and CI test expansion, not a claim that a 
 No new subject-specific lab engine, real Finance/Marketing question bank, organisation batch administration, or AI provider credentials were invented. Those require actual authored content or infrastructure and are shown only when supported.
 
 ### CI follow-up
-Exact-head 7a4be94: TypeScript and Career OS access integration passed. Browser artifact metrics showed only the standalone Labs page heading checks failed (desktop and mobile); the release hardening test still expected an unconditional mock-defence label. Added a semantic standalone h1 (embedded stays h2), an explicitly gated interview-preparation link and matching regression assertion. Organisation API now states that cohort analytics are unavailable when its own flag is false. Re-run both exact-head gates.
+Exact-head 7a4be94: TypeScript and Career Prep access integration passed. Browser artifact metrics showed only the standalone Labs page heading checks failed (desktop and mobile); the release hardening test still expected an unconditional mock-defence label. Added a semantic standalone h1 (embedded stays h2), an explicitly gated interview-preparation link and matching regression assertion. Organisation API now states that cohort analytics are unavailable when its own flag is false. Re-run both exact-head gates.
 
 Visual review of the previous run's desktop and mobile screenshots exposed a missing University editorial CSS layer (unstyled heading, buttons, photo and jump links). Restored scoped responsive university layout and introduced browser geometry checks. Aligned public Career Portfolio and its shared journey copy with the entitlement contract; no unconditional placement, internship or automatic portfolio unlock is promised. Retained the existing public homepage composition.

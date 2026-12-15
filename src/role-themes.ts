@@ -26,11 +26,11 @@ export type LmsTabId = 'video' | 'notes' | 'quiz' | 'assignment' | 'lab'
 
 /** Contextual micro-accents for LMS tabs — do not recolor the whole app. */
 export const LMS_TAB_ACCENTS: Record<LmsTabId, { primary: string; subtle: string; border: string }> = {
-  video: { primary: '#5142B5', subtle: 'rgba(81,66,181,0.10)', border: 'rgba(81,66,181,0.28)' },
-  notes: { primary: '#5142B5', subtle: 'rgba(81,66,181,0.10)', border: 'rgba(81,66,181,0.28)' },
-  quiz: { primary: '#5142B5', subtle: 'rgba(81,66,181,0.10)', border: 'rgba(81,66,181,0.28)' },
-  assignment: { primary: '#5142B5', subtle: 'rgba(81,66,181,0.10)', border: 'rgba(81,66,181,0.28)' },
-  lab: { primary: '#5142B5', subtle: 'rgba(81,66,181,0.10)', border: 'rgba(81,66,181,0.28)' },
+  video: { primary: '#4C1D95', subtle: 'rgba(76, 29, 149,0.10)', border: 'rgba(76, 29, 149,0.28)' },
+  notes: { primary: '#4C1D95', subtle: 'rgba(76, 29, 149,0.10)', border: 'rgba(76, 29, 149,0.28)' },
+  quiz: { primary: '#4C1D95', subtle: 'rgba(76, 29, 149,0.10)', border: 'rgba(76, 29, 149,0.28)' },
+  assignment: { primary: '#4C1D95', subtle: 'rgba(76, 29, 149,0.10)', border: 'rgba(76, 29, 149,0.28)' },
+  lab: { primary: '#4C1D95', subtle: 'rgba(76, 29, 149,0.10)', border: 'rgba(76, 29, 149,0.28)' },
 }
 
 export function getRoleThemeId(role: UserRole): AuroraThemeId {

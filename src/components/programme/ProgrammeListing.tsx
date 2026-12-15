@@ -393,8 +393,8 @@ export default function ProgrammeListing({ program, truth, cta, honesty, afterEn
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 14, marginTop: 20 }}>
               {pathwaySpec.steps.map((step) => (
-                <div key={step.num} style={{ padding: "18px", borderRadius: 14, background: "#FFFFFF", border: "1px solid #E2E8F0", boxShadow: "0 10px 24px -14px rgba(81, 66, 181, 0.25)" }}>
-                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#5142B5", fontFamily: "var(--font-mono)" }}>
+                <div key={step.num} style={{ padding: "18px", borderRadius: 14, background: "#FFFFFF", border: "1px solid #E2E8F0", boxShadow: "0 10px 24px -14px rgba(76, 29, 149, 0.25)" }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#4C1D95", fontFamily: "var(--font-mono)" }}>
                     STEP {step.num}
                   </span>
                   <strong style={{ display: "block", margin: "6px 0", fontSize: 15.5, fontWeight: 600, color: "#0F172A" }}>
@@ -436,20 +436,20 @@ export default function ProgrammeListing({ program, truth, cta, honesty, afterEn
                   border: "1px solid #E2E8F0",
                   color: "#0F172A",
                   textDecoration: "none",
-                  boxShadow: "0 10px 26px -14px rgba(81, 66, 181, 0.14)",
+                  boxShadow: "0 10px 26px -14px rgba(76, 29, 149, 0.14)",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 11.5, fontWeight: 700, color: "#15803D", background: "#DCFCE7", border: "1px solid #86EFAC", padding: "3px 10px", borderRadius: 999 }}>
                     ✓ Open now · 5 Modules · 15 Lessons
                   </span>
-                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#5142B5", fontFamily: "var(--font-mono)" }}>From ₹1,499</span>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#4C1D95", fontFamily: "var(--font-mono)" }}>From ₹1,499</span>
                 </div>
                 <strong style={{ fontSize: 19, fontWeight: 600, color: "#0F172A" }}>{item.title}</strong>
                 <span style={{ fontSize: 13.5, color: "#475569" }}>
                   3 module quizzes · 3 applied briefs · 1 graded capstone · Verifiable Certificate
                 </span>
-                <span style={{ marginTop: "auto", paddingTop: 8, fontSize: 14, fontWeight: 600, color: "#5142B5", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <span style={{ marginTop: "auto", paddingTop: 8, fontSize: 14, fontWeight: 600, color: "#4C1D95", display: "inline-flex", alignItems: "center", gap: 6 }}>
                   Start {item.title} <ArrowRight />
                 </span>
               </Link>
@@ -472,7 +472,7 @@ export default function ProgrammeListing({ program, truth, cta, honesty, afterEn
             <div key={course.slug} style={{ border: "1px solid #e2e8f0", borderRadius: 16, padding: "22px 24px", background: "#ffffff" }}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 16, paddingBottom: 12, borderBottom: "1px solid #f1f5f9" }}>
                 <div>
-                  <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#5142b5" }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#4C1D95" }}>
                     {course.category} · {course.duration}
                   </span>
                   <h3 style={{ margin: "2px 0 0", fontSize: 20, fontWeight: 600, color: "#0f172a" }}>{course.title}</h3>
@@ -484,7 +484,7 @@ export default function ProgrammeListing({ program, truth, cta, honesty, afterEn
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
                 {course.modules.map((mod, idx) => (
                   <div key={mod.id} style={{ padding: "14px 16px", borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: "#5142b5", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: "#4C1D95", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                       Module 0{idx + 1} · {mod.lessons.length} Lessons
                     </span>
                     <strong style={{ display: "block", margin: "4px 0 8px", fontSize: 15, fontWeight: 700, color: "#0f172a" }}>

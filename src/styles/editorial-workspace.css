@@ -107,7 +107,7 @@ html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switc
 html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switcher__pill {background:white;border-color:var(--sk-public-line);color:var(--sk-public-muted)}
 html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switcher__pill.is-active {background:var(--sk-public-brand);border-color:var(--sk-public-brand);color:white}
 html[data-skylent-editorial] .auth-shell[data-editorial-shell] :is(.auth-shell-rail,.auth-shell-topbar) :is(a,button):focus-visible {outline-color:var(--sk-public-focus)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-main {background:var(--sk-public-wash)}
+html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-main {background:var(--sk-public-paper)}
 html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-bar {min-height:65px;border-color:var(--sk-public-line)!important}
 html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-content {max-width:1540px;margin-inline:auto;padding:28px clamp(18px,2.5vw,38px) 72px}
 @media(max-width:900px){
@@ -117,7 +117,7 @@ html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-conte
   html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-bottom-nav button[aria-current="page"] {color:var(--sk-public-brand)!important;background:var(--sk-public-tint)}
   html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-content {padding:20px 16px calc(90px + env(safe-area-inset-bottom,0px))!important}
 }
-@media(max-width:480px){html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-content {padding:16px 12px calc(84px + env(safe-area-inset-bottom,0px))!important}}
+@media(max-width:480px){html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-content {padding:16px 12px calc(96px + env(safe-area-inset-bottom,0px))!important}}
 /* Learner view hierarchy: clear headings, compact summaries and roomy cards. */
 .student-workspace.sh {max-width:none;width:100%;min-width:0;--sk-public-rail:100%}
 .student-page-heading {display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}
@@ -232,5 +232,4 @@ html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-botto
 @media(max-width:380px){.student-welcome-photo{display:none}}
 
 .student-workspace .student-enrolled-card__main>.student-enrolled-card__image {padding:0}
-.student-resume-cover{width:128px;height:84px;flex:none;border:1px solid var(--sk-public-line);border-radius:12px;overflow:hidden}
-@media(max-width:720px){.student-resume-cover{width:88px;height:66px}}
+.student-resume-cover{flex:none;border:1px solid var(--sk-public-line);border-radius:12px;overflow:hidden}

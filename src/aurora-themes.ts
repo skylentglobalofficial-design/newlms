@@ -28,8 +28,8 @@ export type AuroraTheme = {
 }
 
 // Shared light-first palette: violet primary, deeper violet for pressed states.
-const INDIGO = '#5142B5'
-const BLUE = '#43349F'
+const INDIGO = '#4C1D95'
+const BLUE = '#2E1065'
 
 export const AURORA_THEMES: Record<AuroraThemeId, AuroraTheme> = {
   general: { id: 'general', primary: INDIGO, secondary: BLUE, strength: '08' },

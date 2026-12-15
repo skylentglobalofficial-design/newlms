@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { isNativeAppShell } from "../lib/api-base"
 import { CONTACT, FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
+import { foundingOfferForKey } from "../../server/src/lib/founding-offers"
 import "./CareerPublicChrome.css"
 
 export { CONTACT, FOUNDER_WHATSAPP }
@@ -11,27 +12,66 @@ export function useLegacyPublicChrome(){
   const {pathname}=useLocation()
   return isNativeAppShell() || pathname==="/preview/homepage" || (import.meta.env.DEV&&(import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST==="1"||import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST==="1"))
 }
-export function CareerHeader(){
+function useAccountLink() {
   const {user}=useAuth()
-  const location=useLocation()
-  const [open,setOpen]=useState(false)
-  const ref=useRef<HTMLElement>(null),button=useRef<HTMLButtonElement>(null)
-  const account=user?(user.role==="admin"?"/dashboard/curriculum":user.role==="superadmin"?"/dashboard/admin":"/dashboard/"+user.role):"/login"
-  useEffect(()=>setOpen(false),[location.key])
-  useEffect(()=>{if(!open)return;const fn=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);button.current?.focus()}};document.addEventListener("keydown",fn);return()=>document.removeEventListener("keydown",fn)},[open])
-  useLayoutEffect(()=>{const node=ref.current;const canvas=node?.closest<HTMLElement>(".skylent-public-canvas");if(!node||!canvas)return;const update=()=>canvas.style.setProperty("--site-header-h",Math.ceil(node.getBoundingClientRect().height)+"px");update();const ro=new ResizeObserver(update);ro.observe(node);return()=>{ro.disconnect();canvas.style.removeProperty("--site-header-h")}},[])
-  return <header className="career-header" ref={ref}><PortalSwitcher campus={false}/><div className="career-width career-mainnav"><Link to="/" className="career-brand" aria-label="Skylent home"><img src="/skylent-purple-mark.svg" width="30" height="30" alt=""/>Skylent</Link><button ref={button} type="button" className="career-menu" aria-expanded={open} aria-controls="career-navigation" onClick={()=>setOpen(v=>!v)}>Menu</button><nav id="career-navigation" className={"career-links"+(open?" is-open":"")} aria-label="Main navigation">{individualLinks.map(([label,href])=><Link key={href} to={href}>{label}</Link>)}<Link className="career-mobile-only" to={account}>{user?"My workspace":"Sign in"}</Link><Link className="career-mobile-only career-action" to="/diagnostic">Free Skill Test</Link></nav><div className="career-nav-actions"><Link to={account}>{user?"My workspace":"Sign in"}</Link><Link className="career-action" to="/diagnostic">Free Skill Test</Link></div></div></header>
+  return !user ? "/login" : user.role==="superadmin" ? "/dashboard/admin"
+    : user.role==="admin" ? "/dashboard/curriculum" : "/dashboard/"+user.role
 }
+
+export function CareerHeader() {
+  return <PortalHeader campus={false}/>
+}
+
+const catalogueLinks = [
+  ["All Skills","/courses"], ["Career Tracks","/tracks"], ["Advanced Certifications","/certifications"],
+]
+
 export function CareerFooter(){
-  const {user}=useAuth()
-  const account=user?(user.role==="admin"?"/dashboard/curriculum":user.role==="superadmin"?"/dashboard/admin":"/dashboard/"+user.role):"/login"
-  return <footer className="career-footer"><div className="career-width career-footer-grid"><div><Link to="/" className="career-brand"><img src="/skylent-purple-mark.svg" width="25" height="25" alt=""/>Skylent</Link><p>Practical tech, data and AI skills for your next career step.</p><p>{CONTACT.address}</p></div><div><h2>Learn & work</h2><Link to={account}>{user?"My workspace":"Sign in"}</Link><Link to="/courses">All Skills</Link><Link to="/tracks">Career Tracks</Link><Link to="/certifications">Advanced Certifications</Link><Link to="/sprint">Workshops</Link><Link to="/diagnostic">Skill Assessment</Link><Link to="/skylab">SkyLab</Link></div><div><h2>Who we serve</h2><Link to="/courses?audience=Graduate">For Grad Students</Link><Link to="/courses?audience=Working+Pro">For Working Professionals</Link><Link to="/colleges">For Colleges &amp; TPOs</Link><Link to="/about">About Skylent</Link><Link to="/contact">Contact</Link></div><div><h2>Contact</h2><a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a><a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a><a href={"tel:+91"+CONTACT.phone}>+91 {CONTACT.phone}</a><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">WhatsApp enquiry</a></div></div><div className="career-width career-footer-bottom"><span>{CONTACT.company} · Built in India.</span><div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></div></div></footer>}
+  const account=useAccountLink()
+  return <footer className="career-footer">
+    <div className="portal-width career-footer-grid">
+      <div>
+        <Link to="/" className="portal-brand"><img src="/skylent-purple-mark.svg" width="28" height="28" alt=""/>SKYLENT</Link>
+        <p>{CONTACT.company}</p>
+        <p>{CONTACT.address}</p>
+      </div>
+      <div>
+        <h2>Learn &amp; work</h2>
+        {catalogueLinks.map(([name,path])=><NavLink key={path} to={path}>{name}</NavLink>)}
+        <Link to="/programmes">All programmes</Link>
+        <Link to="/sprint">Workshops</Link>
+        <Link to="/skylab">SkyLab</Link>
+        <Link to="/labs">Practice labs</Link>
+      </div>
+      <div>
+        <h2>Who we serve</h2>
+        <Link to="/courses?audience=Graduate">Graduates</Link>
+        <Link to="/courses?audience=Working+Pro">Working professionals</Link>
+        <Link to="/colleges">Colleges &amp; universities</Link>
+        <Link to="/diagnostic">Skill Check</Link>
+        <Link to="/verify">Verify a certificate</Link>
+        <Link to={account}>{account==="/login"?"Sign in":"My workspace"}</Link>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone}</a>
+        <a href={"tel:+91"+CONTACT.phone}>Call +91 {CONTACT.phone}</a>
+        <a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a>
+        <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a>
+      </div>
+    </div>
+    <div className="portal-width career-footer-bottom">
+      <span>No job guarantee — outcomes depend on shipped work and interview readiness</span>
+      <div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></div>
+    </div>
+  </footer>
+}
 
 export const CAMPUS_PROPOSAL = "/skylent-college-pilot.pdf"
 
 const individualLinks = [
-  ["All Skills", "/courses"], ["Career Tracks", "/tracks"],
-  ["Advanced Certifications", "/certifications"], ["SkyLab", "/skylab"],
+  ["How It Works","/#how-it-works"], ["What You Get","/#what-you-get"],
+  ["Modules","/#modules"], ["SkyLab","/skylab"], ["Tuition","/#tuition"], ["Skill Check","/diagnostic"],
 ]
 const campusLinks = [
   ["Overview","/colleges"], ["Bootcamps","/colleges/bootcamps"],
@@ -40,20 +80,20 @@ const campusLinks = [
 ]
 
 function PortalSwitcher({campus}:{campus:boolean}) {
+  const account=useAccountLink()
   return <div className="portal-strip">
     <div className="portal-width">
       <nav aria-label="Choose a portal">
         <Link to="/" aria-current={!campus ? "page" : undefined} aria-label="For Individuals"><span>For </span>Individuals</Link>
-        <Link to="/colleges" aria-current={campus ? "page" : undefined} aria-label="For Colleges &amp; Partnerships"><span>For </span>Colleges<span> &amp; Partnerships</span></Link>
+        <Link to="/colleges" aria-current={campus ? "page" : undefined} aria-label="For Colleges &amp; Universities"><span>For </span>Colleges<span> &amp; Universities</span></Link>
       </nav>
-      <div className="portal-contact"><span>Bhubaneswar · Live Online</span><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">+91 {CONTACT.phone}</a></div>
+      <div className="portal-contact"><span>Bhubaneswar · Live Online</span><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">+91 {CONTACT.phone}</a><Link className="portal-login" to={account}>{account==="/login"?"Login":"Dashboard"}</Link></div>
     </div>
   </div>
 }
 
 export function PortalHeader({ campus }: { campus: boolean }) {
-  const {user}=useAuth()
-  const account = !user ? "/login" : user.role==="superadmin" ? "/dashboard/admin" : user.role==="admin" ? "/dashboard/curriculum" : "/dashboard/"+user.role
+  const reserveFee=foundingOfferForKey("applied").fee
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
   const location = useLocation()
@@ -71,7 +111,7 @@ export function PortalHeader({ campus }: { campus: boolean }) {
   }, [open])
   return <>
     <PortalSwitcher campus={campus} />
-    <header className="portal-nav">
+    <header className="portal-nav career-header">
       <div className="portal-width">
         <Link className="portal-brand" to={campus ? "/colleges" : "/"}>
           <img src="/skylent-purple-mark.svg" alt="" width="32" height="32" />SKYLENT
@@ -82,10 +122,10 @@ export function PortalHeader({ campus }: { campus: boolean }) {
         </button>
         <nav id="portal-links" aria-label={campus ? "Campus navigation" : "Individual navigation"} className={open ? "is-open" : ""} onClick={()=>setOpen(false)}>
           {(campus ? campusLinks : individualLinks).map(([label, href]) =>
-            <NavLink end={href==="/colleges"} key={href} to={href}>{label}</NavLink>)}
+            <Link key={href} to={href} aria-current={href===(location.pathname.replace(/\/$/,"")||"/")+(href.includes("#")?location.hash:"") ? "page" : undefined}>{label}</Link>)}
         </nav>
         {campus ? <a className="portal-button" href={CAMPUS_PROPOSAL} download>Campus Proposal</a> :
-          <Link className="portal-button" to={account}>{user?"Dashboard":"Login"}</Link>}
+          <Link className="portal-button" to="/sprint">Reserve · ₹{reserveFee}</Link>}
       </div>
     </header>
   </>

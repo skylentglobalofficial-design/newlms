@@ -369,7 +369,7 @@ export default function PathPage() {
               padding: "20px 22px",
               borderRadius: 18,
               border: "1px solid #E2E8F0",
-              borderTop: "3px solid #5142B5",
+              borderTop: "3px solid #4C1D95",
               background: "#FFFFFF",
             }}
           >
@@ -397,7 +397,7 @@ export default function PathPage() {
                 const chosenOpt = q.options.find((o) => o.id === chosen)
                 return (
                   <article key={q.id} style={{ padding: 14, borderRadius: 14, background: "#ffffff", border: "1px solid #E5E7EB", display: "flex", flexDirection: "column", gap: 8 }}>
-                    <span style={{ fontSize: 11, fontWeight: 750, textTransform: "uppercase", letterSpacing: "0.06em", color: "#5142B5" }}>
+                    <span style={{ fontSize: 11, fontWeight: 750, textTransform: "uppercase", letterSpacing: "0.06em", color: "#4C1D95" }}>
                       Q0{idx + 1} · {q.domainLabel}
                     </span>
                     <strong style={{ fontSize: 13.5, lineHeight: 1.4, color: "#171717" }}>{q.prompt}</strong>
@@ -416,7 +416,7 @@ export default function PathPage() {
                               borderRadius: 8,
                               fontSize: 12.5,
                               fontWeight: isPicked ? 700 : 500,
-                              border: isPicked ? "1.5px solid #5142B5" : "1px solid #E5E7EB",
+                              border: isPicked ? "1.5px solid #4C1D95" : "1px solid #E5E7EB",
                               background: isPicked ? "#F5F3FF" : "#ffffff",
                               color: "#171717",
                               cursor: "pointer",
@@ -440,7 +440,7 @@ export default function PathPage() {
             {Object.keys(diagAnswers).length > 0 ? (() => {
               const evalOut = evaluateSkillDiagnostic(diagAnswers)
               return (
-                <div style={{ marginTop: 14, padding: "8px 12px", borderRadius: 12, background: "#ffffff", border: "1px solid #DDD7FF", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                <div style={{ marginTop: 14, padding: "8px 12px", borderRadius: 12, background: "#ffffff", border: "1px solid #DCD1FE", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                   <div>
                     <strong style={{ fontSize: 14.5, color: "#171717" }}>
                       Diagnostic Score: {evalOut.scorePercent}% ({evalOut.correctCount}/3) · Tier: {evalOut.readinessTier}

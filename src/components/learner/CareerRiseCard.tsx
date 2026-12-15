@@ -69,7 +69,7 @@ export default function CareerRiseCard() {
     <section className="sh-card" aria-labelledby="career-rise-title">
       <header className="sh-card-head">
         <h2 id="career-rise-title">Mock Interview &amp; Portfolio Milestones</h2>
-        <span style={{ fontSize: 11.5, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: "var(--sk-public-tint,#f3f0ff)", color: "var(--sk-public-brand,#5142b5)" }}>
+        <span style={{ fontSize: 11.5, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: "var(--sk-public-tint,#f3f0ff)", color: "var(--sk-public-brand,#4C1D95)" }}>
           Career Prep
         </span>
       </header>

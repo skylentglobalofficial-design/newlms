@@ -554,12 +554,12 @@ export function buildLoginOtpEmail(code: string, targetLabel: string): Pick<Emai
 <html lang="en">
 <head><meta charset="utf-8"><title>Your Skylent Verification Code</title></head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; line-height: 1.6; max-width: 520px; margin: 0 auto; padding: 24px;">
-  <div style="border: 1px solid #e2e8f0; border-top: 4px solid #5142b5; border-radius: 16px; padding: 28px; background: #ffffff;">
-    <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5142b5;">Skylent Security Verification</p>
+  <div style="border: 1px solid #e2e8f0; border-top: 4px solid #4C1D95; border-radius: 16px; padding: 28px; background: #ffffff;">
+    <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #4C1D95;">Skylent Security Verification</p>
     <h1 style="font-size: 20px; margin: 0 0 12px; color: #0f172a;">Verify your Skylent account</h1>
     <p style="margin: 0 0 20px; font-size: 14px; color: #475569;">Enter the 6-digit verification code below on Skylent (${targetLabel}):</p>
     <div style="padding: 16px 20px; border-radius: 12px; background: #f5f3ff; border: 1.5px solid #c4b5fd; text-align: center; margin-bottom: 20px;">
-      <span style="font-size: 28px; font-weight: 800; letter-spacing: 0.24em; color: #3b2d96; font-family: monospace;">${code}</span>
+      <span style="font-size: 28px; font-weight: 800; letter-spacing: 0.24em; color: #2E1065; font-family: monospace;">${code}</span>
     </div>
     <p style="font-size: 12.5px; color: #64748b; margin: 0;">This verification code is valid for 10 minutes. If you did not request this code, you can safely ignore this email.</p>
   </div>
@@ -585,12 +585,12 @@ export function buildPasswordResetEmail(resetUrl: string): Pick<EmailMessage, "s
 <html lang="en">
 <head><meta charset="utf-8"><title>Reset your Skylent password</title></head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; line-height: 1.6; max-width: 540px; margin: 0 auto; padding: 24px;">
-  <div style="border: 1px solid #e2e8f0; border-top: 4px solid #5142b5; border-radius: 16px; padding: 28px; background: #ffffff;">
-    <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5142b5;">Skylent Account Security</p>
+  <div style="border: 1px solid #e2e8f0; border-top: 4px solid #4C1D95; border-radius: 16px; padding: 28px; background: #ffffff;">
+    <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #4C1D95;">Skylent Account Security</p>
     <h1 style="font-size: 20px; margin: 0 0 12px; color: #0f172a;">Reset your Skylent password</h1>
     <p style="font-size: 14px; color: #475569; margin: 0 0 20px;">You requested a password reset for your Skylent account. Click the button below to choose a new password. This link is valid for 60 minutes and can only be used once.</p>
     <p style="margin: 24px 0;">
-      <a href="${safeUrl}" style="display: inline-block; background: #5142b5; color: #ffffff; text-decoration: none; padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14.5px;">Set a New Password →</a>
+      <a href="${safeUrl}" style="display: inline-block; background: #4C1D95; color: #ffffff; text-decoration: none; padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14.5px;">Set a New Password →</a>
     </p>
     <p style="font-size: 12.5px; color: #64748b; margin: 0;">If you did not request this reset, you can safely ignore this email.</p>
   </div>

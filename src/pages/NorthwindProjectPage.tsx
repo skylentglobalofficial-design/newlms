@@ -356,7 +356,7 @@ function LearnerProject() {
                   padding: "3px 10px",
                   borderRadius: 999,
                   background: "#f5f3ff",
-                  color: "#5142b5",
+                  color: "#4C1D95",
                   textTransform: "uppercase",
                   letterSpacing: "0.06em",
                 }}
@@ -425,7 +425,7 @@ function LearnerProject() {
           >
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>
               <span>Studio Progress</span>
-              <span style={{ color: "#5142b5" }}>{pct}%</span>
+              <span style={{ color: "#4C1D95" }}>{pct}%</span>
             </div>
             <div className="os-progress-bar" style={{ height: 7, marginBottom: 8 }}>
               <span style={{ width: `${pct}%` }} />
@@ -468,7 +468,7 @@ function LearnerProject() {
                   borderRadius: 8,
                   border: active ? "1px solid #cbd5e1" : "none",
                   background: active ? "#ffffff" : "transparent",
-                  color: active ? "#5142b5" : "#475569",
+                  color: active ? "#4C1D95" : "#475569",
                   fontSize: 12.5,
                   fontWeight: 600,
                   cursor: "pointer",
@@ -520,7 +520,7 @@ function LearnerProject() {
                 padding: "20px 22px",
               }}
             >
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#5142b5", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#4C1D95", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
                 Step 1 · Project Milestones
               </div>
               <h2 style={{ margin: "0 0 12px", fontSize: 18, color: "#0f172a" }}>
@@ -540,7 +540,7 @@ function LearnerProject() {
                           textAlign: "left",
                           padding: "11px 14px",
                           borderRadius: 10,
-                          border: active ? "1.5px solid #5142b5" : "1px solid #e2e8f0",
+                          border: active ? "1.5px solid #4C1D95" : "1px solid #e2e8f0",
                           background: active ? "#f5f3ff" : "#ffffff",
                           display: "flex",
                           alignItems: "center",
@@ -555,7 +555,7 @@ function LearnerProject() {
                               width: 24,
                               height: 24,
                               borderRadius: 999,
-                              background: done ? "#059669" : active ? "#5142b5" : "#e2e8f0",
+                              background: done ? "#059669" : active ? "#4C1D95" : "#e2e8f0",
                               color: done || active ? "#ffffff" : "#475569",
                               fontSize: 11.5,
                               fontWeight: 700,
@@ -597,7 +597,7 @@ function LearnerProject() {
                   padding: "20px 22px",
                 }}
               >
-                <div style={{ fontSize: 11, fontWeight: 700, color: "#5142b5", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "#4C1D95", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
                   Milestone {selected.number} · {selected.toolLabel}
                 </div>
                 <h3 style={{ margin: "0 0 8px", fontSize: 18, color: "#0f172a" }}>{selected.title}</h3>
@@ -706,7 +706,7 @@ function LearnerProject() {
             }}
           >
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#5142b5", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#4C1D95", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
                 Step 2 · Final Capstone Submission
               </div>
               <h2 style={{ margin: "0 0 4px", fontSize: 18, color: "#0f172a" }}>

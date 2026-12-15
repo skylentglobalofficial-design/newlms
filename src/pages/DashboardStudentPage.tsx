@@ -35,7 +35,7 @@ function ProgressRing({
   percent,
   size = 54,
   stroke = 5,
-  color = 'var(--sk-public-brand,#5142b5)',
+  color = 'var(--sk-public-brand,#4C1D95)',
   label,
 }: {
   percent: number
@@ -285,7 +285,7 @@ function LearnerProfileSettingsSection() {
           borderRadius: 16,
           background: "linear-gradient(135deg, var(--sk-public-tint,#f5f3ff) 0%, #ffffff 65%)",
           border: "1px solid var(--sk-public-line,#e2e8f0)",
-          borderTop: "3px solid var(--sk-public-brand,#5142b5)",
+          borderTop: "3px solid var(--sk-public-brand,#4C1D95)",
           color: "var(--sk-public-ink,#0f172a)",
           display: "flex",
           flexWrap: "wrap",
@@ -772,9 +772,9 @@ function StudentWorkspace() {
               style={{
                 padding: '5px 12px',
                 borderRadius: 999,
-                border: courseFilter === f.id ? '1.5px solid var(--sk-public-brand,#5142b5)' : '1px solid var(--sk-public-strong-line,#cbd5e1)',
+                border: courseFilter === f.id ? '1.5px solid var(--sk-public-brand,#4C1D95)' : '1px solid var(--sk-public-strong-line,#cbd5e1)',
                 background: courseFilter === f.id ? 'var(--sk-public-tint,#f5f3ff)' : '#ffffff',
-                color: courseFilter === f.id ? 'var(--sk-public-brand,#5142b5)' : 'var(--sk-public-muted,#475569)',
+                color: courseFilter === f.id ? 'var(--sk-public-brand,#4C1D95)' : 'var(--sk-public-muted,#475569)',
                 fontSize: 12,
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -1178,7 +1178,7 @@ function StudentWorkspace() {
             <div><span>Current course progress</span><strong>{progressPct}%</strong><small>{course.title}</small></div>
             <div><span>My courses</span><strong>{allMyCourses.length}</strong><small><Link to="/dashboard/student#sh-my-learning">View courses</Link></small></div>
             <div><span>Lessons completed</span><strong>{completedCount}<em> / {totalLessons}</em></strong><small>{course.title}</small></div>
-            <div><span>Learning streak</span><strong>{streak.currentStreakDays}<em> days</em></strong><small>Recorded activity</small></div>
+            <div><span>Learning streak</span><strong>{streak.currentStreakDays}<em>{streak.currentStreakDays === 1 ? " day" : " days"}</em></strong><small>Recorded activity</small></div>
           </div>
         ) : null}
         {studentTab === 'skyai' && <><section className="sh-card" aria-label="SkyAI availability"><header className="sh-card-head"><h2>Ask about your current lesson</h2></header><p className="sh-body">{aiStatus === 'checking' ? 'Checking service status…' : aiStatus === 'available' ? 'Open your lesson to ask SkyAI with the correct course context.' : aiStatus === 'unavailable' ? 'Live AI is currently unavailable. Prepared examples below still work.' : 'Could not check live AI status. Open your lesson to retry.'}</p><Link className="os-btn os-btn-primary" to={resumeHref}>Open current lesson</Link></section><SkyAIExperience embedded resumeHref={resumeHref} progress={progressPct} /></>}

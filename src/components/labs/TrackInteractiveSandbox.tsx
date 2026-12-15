@@ -582,7 +582,7 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
-        <span className="os-eyebrow" style={{ margin: 0, color: "var(--sk-public-brand,#5142b5)", fontWeight: 700 }}>{preset.badge}</span>
+        <span className="os-eyebrow" style={{ margin: 0, color: "var(--sk-public-brand,#4C1D95)", fontWeight: 700 }}>{preset.badge}</span>
         <button
           type="button"
           className="os-btn os-btn-ghost"

@@ -3,14 +3,14 @@
 //
 // Light workspaces (public site, login, dashboards, lesson reading, TalentBridge):
 //   white paper · near-black ink · violet #4C1D95 for action · deep navy reserved for rails and the lesson stage.
-// Type: Inter (headings + body), DM Mono (labels, numbers, code). No serif.
+// Type: Plus Jakarta Sans headings, Inter body, Instrument Serif accents, JetBrains Mono data.
 // Deep navy is reserved for the shell rail, product top bars and the code workbench.
 
 export const C = {
   // Themeable tokens resolve through the CSS custom properties in
   // src/styles/design-system.css (:root = the signed-in product). Inside the public shell
   // (.skylent-public-canvas, src/skylent-public.css) the same properties are re-declared.
-  // Legacy names are kept so call sites stay stable: `orange` and `indigo` are cobalt,
+  // Legacy names are kept so call sites stay stable: `orange` and `indigo` use royal purple,
   // `cream` and `warmWhite` are white.
   ink: 'var(--skylent-color-ink)',
   ink2: 'var(--skylent-color-ink-2)',
@@ -33,21 +33,21 @@ export const C = {
   warning: 'var(--skylent-color-warning)',
   information: 'var(--skylent-color-info)',
   danger: 'var(--skylent-color-error)',
-  surfaceProductDark: '#3B2D96',
+  surfaceProductDark: '#2E1065',
   textOnDark: '#EDF5FA',
   mutedOnDark: '#B7C9D6',
   textOnAccent: '#FFFFFF',
   // `cyan` is the sky-blue secondary accent. Purple stays the action colour.
-  navy: '#3B2D96',
-  navyRaised: '#43349F',
+  navy: '#2E1065',
+  navyRaised: '#2E1065',
   navyLine: '#312E81',
   onNavy: '#EDF5FA',
   onNavyMuted: '#B7C9D6',
   cobalt: '#4C1D95',
-  cobaltTint: '#EDE7FE',
+  cobaltTint: '#F6F3FF',
   proof: '#F6F4EF',
   proofInset: '#F6F3FF',
-  proofLine: '#DDD7FF',
+  proofLine: '#DCD1FE',
   sky: '#3E96D6',
   skySoft: '#E7F4FC',
   cyan: '#3E96D6',
@@ -388,10 +388,10 @@ export const type = {
 } as const
 
 export const fonts = {
-  heading: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif",
-  serif: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif",
-  sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif",
-  mono: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif",
+  heading: '"Plus Jakarta Sans", sans-serif',
+  serif: '"Instrument Serif", serif',
+  sans: "Inter, sans-serif",
+  mono: '"JetBrains Mono", monospace',
 } as const
 
 export type GlassLevel = 1 | 2 | 3
