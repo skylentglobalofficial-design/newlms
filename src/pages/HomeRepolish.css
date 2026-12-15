@@ -3247,7 +3247,6 @@ section[class*="pp-"][style*="#102a43"] {
   min-height: clamp(480px, 70vh, 630px);
 }
 .hx-hero-v159__title {
-  font-family: "Newsreader", Georgia, "Times New Roman", serif !important;
   font-size: clamp(42px, 5.8vw, 68px) !important;
   font-weight: 600 !important;
   line-height: 1.04 !important;

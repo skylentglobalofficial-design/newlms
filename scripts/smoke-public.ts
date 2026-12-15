@@ -4,7 +4,7 @@
  *   npx tsx scripts/smoke-public.ts
  *   npx tsx scripts/smoke-public.ts --base https://skylent.live --expect-sha <commit>
  *
- * Exit 0 only when the public health check says the process, database, and migrations are ready.
+ * Verify both built portals, manifest response and the running web release alongside API readiness.
  * AI configuration is reported separately and does not by itself pass this check.
  * Exit 1 when the site is unreachable or not ready. Missing data is BLOCKED, never invented.
  */
@@ -38,13 +38,15 @@ function jsonBody(body: string): Record<string, unknown> | null {
 
 async function main() {
   let health: Awaited<ReturnType<typeof get>> | null = null
-  let home: Awaited<ReturnType<typeof get>> | null = null
+  let home, colleges, manifest
   let elixir: Awaited<ReturnType<typeof get>> | null = null
   let adminAi: Awaited<ReturnType<typeof get>> | null = null
   try {
-    ;[health, home, elixir, adminAi] = await Promise.all([
-      get("/api/v1/health"),
+    ;[health, home, colleges, manifest, elixir, adminAi] = await Promise.all([
+      get("/api/v1/health/ready"),
       get("/"),
+      get("/colleges"),
+      get("/manifest.webmanifest"),
       get("/api/v1/elixir"),
       get("/api/v1/admin/ai"),
     ])
@@ -58,6 +60,12 @@ async function main() {
     healthStatus: health.status,
     healthBody: jsonBody(health.body),
     homeStatus: home.status,
+    collegesStatus: colleges.status,
+    collegesPage: Boolean(asset && colleges.body.includes('src="' + asset + '"') &&
+      colleges.body.includes('<link rel="canonical" href="https://skylent.live/colleges"')),
+    manifestStatus: manifest.status,
+    manifestType: manifest.contentType,
+    manifestTheme: jsonBody(manifest.body)?.theme_color,
     asset,
     elixirStatus: elixir.status,
     elixirBody: jsonBody(elixir.body),

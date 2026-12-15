@@ -38,9 +38,9 @@
   .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item.is-active{background:#e7f3ed;color:#007b78}
 }
 @media(prefers-reduced-motion:reduce){.fl *{scroll-behavior:auto!important;transition:none!important}}
-.fl input,.fl textarea,.fl button,.fl a{scroll-margin-top:85px;scroll-margin-bottom:var(--fl-nav-clearance,90px)}
+.fl input,.fl textarea,.fl button,.fl a,.fl summary{scroll-margin-top:85px;scroll-margin-bottom:var(--fl-nav-clearance,90px)}
 .checkout-brand-founding{--sk-public-brand:var(--skylent-royal)!important;--sk-public-ink:var(--skylent-ink)!important;--sk-public-wash:#faf8fc!important;--sk-public-tint:var(--skylent-lavender)!important;--sk-public-paper:#fff!important}
-.fl{font-family:Inter,var(--font-body,system-ui),sans-serif}.fl h1,.fl h2,.fl h3{font-family:"Plus Jakarta Sans",Inter,var(--font-display,system-ui),sans-serif}.fl-section{padding:96px 0}.fl-kicker{color:var(--skylent-muted)!important}.fl-offer-art{background:var(--skylent-lavender);border-color:#E4E4E7}.fl-tint{background:var(--skylent-lavender);border-color:#E4E4E7}.fl-pilot-examples>div{padding:13px 0;border-top:1px solid #E4E4E7}.fl-lead>button{margin-top:12px}.fl-panel{border-color:#E4E4E7}.fl-subpage{padding:64px 0 96px}.fl-subpage h1{max-width:22ch}.fl input,.fl textarea,.fl button,.fl a{scroll-margin-top:115px}.fl-section{scroll-margin-top:110px}
+.fl{font-family:Inter,var(--font-body,system-ui),sans-serif}.fl h1,.fl h2,.fl h3{font-family:"Plus Jakarta Sans",Inter,var(--font-display,system-ui),sans-serif}.fl-section{padding:96px 0}.fl-kicker{color:var(--skylent-muted)!important}.fl-offer-art{background:var(--skylent-lavender);border-color:#E4E4E7}.fl-tint{background:var(--skylent-lavender);border-color:#E4E4E7}.fl-pilot-examples>div{padding:13px 0;border-top:1px solid #E4E4E7}.fl-lead>button{margin-top:12px}.fl-panel{border-color:#E4E4E7}.fl-subpage{padding:64px 0 96px}.fl-subpage h1{max-width:22ch}.fl input,.fl textarea,.fl button,.fl a,.fl summary{scroll-margin-top:115px}.fl-section{scroll-margin-top:110px}
 @media(max-width:1000px){.fl-section{padding:64px 0}}@media(max-width:760px){.fl-section{padding:42px 0}.fl-offer-art{background:var(--skylent-lavender)}.fl-subpage{padding:32px 0 42px}}
 .fl{--fl-line:#E4E4E7;--fl-polish-wash:var(--skylent-lavender);--fl-polish-shadow:0 1px 3px rgba(30,16,56,0.07)}
 .fl-panel,.fl-founder-card,.fl-mentor-card{box-shadow:var(--fl-polish-shadow)}
@@ -324,7 +324,8 @@ body:has(.portal-dialog[open]) { overflow:hidden }
 }
 
 /* Keep the preposition with the editorial line at every viewport. */
-.portal .campus-title > span { display:block; font:inherit!important; letter-spacing:inherit; text-wrap:balance }
+.portal-copy h1.campus-title { text-wrap:balance }
+.portal .campus-title > span { display:block; font:inherit!important; letter-spacing:inherit; text-wrap:inherit }
 .portal .campus-title em { display:inline }
 #goals .portal-goals article { min-width:0 }
 #goals .portal-goals h3 { text-wrap:balance }
@@ -350,7 +351,7 @@ body:has(.portal-dialog[open]) { overflow:hidden }
   #hero .portal-proof a { display:inline-flex; align-items:center; min-height:32px }
   #hero .portal-intro:has(.portal-play) { margin-bottom:16px }
   /* Make room for the taller tab bar without shrinking either tap target. */
-  #hero .portal-intro:has(.portal-play) .portal-frame img { height:clamp(168px,calc(22svh - env(safe-area-inset-bottom,0px)),228px) }
+  #hero .portal-intro:has(.portal-play) .portal-frame img { height:clamp(160px,calc(22svh - env(safe-area-inset-bottom,0px)),228px) }
   #modules .portal-tabs [role=tab] { padding:10px 12px; font-size:12px }
   .portal-studio .studio-project { grid-template-columns:minmax(0,1fr); gap:12px }
   .portal-studio .studio-project img { height:155px }
