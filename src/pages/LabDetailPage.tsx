@@ -17,10 +17,10 @@ const labTypeLabels: Record<LabType, string> = {
 }
 
 const labTypeColors: Record<LabType, { bg: string; text: string; border: string }> = {
-  coding: { bg: 'rgba(81, 66, 181,0.08)', text: '#5142b5', border: 'rgba(81, 66, 181,0.28)' },
-  data: { bg: 'rgba(81,66,181,0.08)', text: '#5142B5', border: 'rgba(81,66,181,0.28)' },
+  coding: { bg: 'rgba(76, 29, 149,0.08)', text: '#4C1D95', border: 'rgba(76, 29, 149,0.28)' },
+  data: { bg: 'rgba(76, 29, 149,0.08)', text: '#4C1D95', border: 'rgba(76, 29, 149,0.28)' },
   business: { bg: 'rgba(21,23,26,0.04)', text: '#15171A', border: 'rgba(21,23,26,0.14)' },
-  simulation: { bg: 'rgba(81,66,181,0.08)', text: '#5142B5', border: 'rgba(81,66,181,0.22)' },
+  simulation: { bg: 'rgba(76, 29, 149,0.08)', text: '#4C1D95', border: 'rgba(76, 29, 149,0.22)' },
 }
 
 const statusColors: Record<LabExperimentStatus, { color: string; label: string }> = {

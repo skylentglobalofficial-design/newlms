@@ -395,7 +395,7 @@
 
 /* ── V21 Superadmin Role Switcher & Royal Midnight Navy Sidebar Polish ── */
 .auth-shell-rail {
-  background: linear-gradient(180deg, #3B2D96 0%, #5142B5 100%) !important;
+  background: linear-gradient(180deg, #2E1065 0%, #4C1D95 100%) !important;
 }
 
 .auth-shell-switcher {
@@ -444,7 +444,7 @@
 }
 
 .auth-shell-switcher__pill.is-active {
-  background: #5142b5;
+  background: #4C1D95;
   border-color: #c4b8ff;
   color: #ffffff;
   font-weight: 600;
@@ -456,7 +456,7 @@
     display: flex !important;
     min-height: calc(56px + env(safe-area-inset-top, 0px));
     padding: env(safe-area-inset-top, 0px) 14px 0 8px;
-    background: linear-gradient(90deg, #1E1B4B 0%, #3B2D96 100%) !important;
+    background: linear-gradient(90deg, #1E1B4B 0%, #2E1065 100%) !important;
     box-shadow: 0 2px 12px rgba(15, 23, 42, 0.16);
   }
 
@@ -504,7 +504,7 @@
 
   .auth-shell-bottom-nav button[aria-current="page"] {
     background: #f3f0ff;
-    color: #5142b5 !important;
+    color: #4C1D95 !important;
     font-weight: 600;
   }
 

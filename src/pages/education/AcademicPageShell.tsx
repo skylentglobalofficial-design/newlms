@@ -25,7 +25,7 @@ export default function AcademicPageShell({
             className="arch-section"
             style={{
               marginTop: 24,
-              background: "linear-gradient(135deg, #3B2D96 0%, #5142B5 100%)",
+              background: "linear-gradient(135deg, #2E1065 0%, #4C1D95 100%)",
               border: "1px solid rgba(196, 184, 255, 0.38)",
               borderRadius: 18,
               padding: "26px 28px",

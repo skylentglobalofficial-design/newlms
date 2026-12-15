@@ -82,7 +82,7 @@ export default function ExamsPage() {
           margin: "20px 0 28px",
           padding: "24px 28px",
           borderRadius: 18,
-          background: "linear-gradient(135deg, #3B2D96 0%, #5142B5 100%)",
+          background: "linear-gradient(135deg, #2E1065 0%, #4C1D95 100%)",
           border: "1px solid rgba(196, 184, 255, 0.35)",
           color: "#ffffff",
           display: "flex",
@@ -105,7 +105,7 @@ export default function ExamsPage() {
           </p>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-          <Link to="/path" className="sk-btn sk-btn-primary" style={{ background: "#5142B5", color: "#ffffff", border: "1px solid #C4B8FF" }}>
+          <Link to="/path" className="sk-btn sk-btn-primary" style={{ background: "#4C1D95", color: "#ffffff", border: "1px solid #C4B8FF" }}>
             Start 90-Second Diagnostic →
           </Link>
           <Link to="/programmes" className="sk-btn sk-btn-secondary" style={{ background: "rgba(255,255,255,0.1)", color: "#ffffff", borderColor: "rgba(255,255,255,0.24)" }}>

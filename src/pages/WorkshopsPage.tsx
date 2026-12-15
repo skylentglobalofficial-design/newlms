@@ -27,12 +27,12 @@ export default function WorkshopsPage() {
           <div className="cat-rail">
             <div
               style={{
-                background: "linear-gradient(135deg, #3b2d96 0%, #5142b5 100%)",
+                background: "linear-gradient(135deg, #2E1065 0%, #4C1D95 100%)",
                 border: "1px solid rgba(196, 184, 255, 0.45)",
                 borderRadius: 20,
                 padding: "clamp(26px, 4vw, 38px)",
                 color: "#ffffff",
-                boxShadow: "0 20px 44px -16px rgba(59, 45, 150, 0.35)",
+                boxShadow: "0 20px 44px -16px rgba(46, 16, 101, 0.35)",
               }}
             >
               <p
@@ -75,7 +75,7 @@ export default function WorkshopsPage() {
                     padding: "11px 20px",
                     borderRadius: 999,
                     background: "#ffffff",
-                    color: "#5142b5",
+                    color: "#4C1D95",
                     fontWeight: 600,
                     fontSize: 13.5,
                     textDecoration: "none",
@@ -165,12 +165,12 @@ export default function WorkshopsPage() {
                         border: "1px solid #ddd6fe",
                         textDecoration: "none",
                         color: "#0f172a",
-                        boxShadow: "0 10px 26px -14px rgba(81, 66, 181, 0.14)",
+                        boxShadow: "0 10px 26px -14px rgba(76, 29, 149, 0.14)",
                       }}
                     >
                       <div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-                          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142b5", textTransform: "uppercase" }}>
+                          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95", textTransform: "uppercase" }}>
                             {workshop.category} · {workshop.mode} ·{" "}
                             <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>
                               Date not set
@@ -188,7 +188,7 @@ export default function WorkshopsPage() {
                           {workshop.desc}
                         </p>
                       </div>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: "#5142b5" }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: "#4C1D95" }}>
                         View workshop syllabus →
                       </span>
                     </Link>

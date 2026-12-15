@@ -383,7 +383,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                       borderRadius: 999,
                       background: "#f5f3ff",
                       border: "1px solid #ddd6fe",
-                      color: "#5142b5",
+                      color: "#4C1D95",
                     }}
                   >
                     {role}
@@ -393,26 +393,26 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
 
               {/* 4-Card Key EdTech Programme Highlights (Zero Literal Quotes!) */}
               <div className="pp-metrics-grid" aria-label="Programme structure at a glance">
-                <div className="pp-metric-card" style={{ borderTop: "3px solid #5142b5" }}>
+                <div className="pp-metric-card" style={{ borderTop: "3px solid #4C1D95" }}>
                   <span className="pp-metric-card__label">Duration &amp; Pace</span>
                   <strong className="pp-metric-card__val">{programmeStudyDuration(program) || "To be confirmed"}</strong>
                   <span className="pp-metric-card__sub">{facts.format} · + SkyLab Case Studies</span>
                 </div>
-                <div className="pp-metric-card" style={{ borderTop: "3px solid #5142b5" }}>
+                <div className="pp-metric-card" style={{ borderTop: "3px solid #4C1D95" }}>
                   <span className="pp-metric-card__label">Curriculum</span>
                   <strong className="pp-metric-card__val">
                     {moduleCount > 0 ? `${moduleCount} Modules` : "5 Modules"} · {lessonCount > 0 ? `${lessonCount} Lessons` : "15 Lessons"}
                   </strong>
                   <span className="pp-metric-card__sub">Step-by-step guided modules</span>
                 </div>
-                <div className="pp-metric-card" style={{ borderTop: "3px solid #5142b5" }}>
+                <div className="pp-metric-card" style={{ borderTop: "3px solid #4C1D95" }}>
                   <span className="pp-metric-card__label">Hands-On Projects</span>
                   <strong className="pp-metric-card__val">
                     {content.evidence.rows.length > 0 ? plural(content.evidence.rows.length, "project") : "Practical work"}
                   </strong>
                   <span className="pp-metric-card__sub">{content.evidence.rows.some(row => row.capstone) ? "Including the final capstone" : "In-browser practice"}</span>
                 </div>
-                <div className="pp-metric-card" style={{ borderTop: "3px solid #5142b5" }}>
+                <div className="pp-metric-card" style={{ borderTop: "3px solid #4C1D95" }}>
                   <span className="pp-metric-card__label">Certification</span>
                   <strong className="pp-metric-card__val">Verified Certificate</strong>
                   <span className="pp-metric-card__sub">Shareable on your résumé</span>
@@ -451,7 +451,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                 style={{
                   background: "#ffffff",
                   border: "1px solid #e2e8f0",
-                  borderTop: "4px solid #5142b5",
+                  borderTop: "4px solid #4C1D95",
                   borderRadius: 18,
                   overflow: "hidden",
                   boxShadow: "0 20px 44px -16px rgba(15, 23, 42, 0.12)",
@@ -721,8 +721,8 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                     padding: "22px 24px",
                     borderRadius: 16,
                     background: "#ffffff",
-                    border: row.capstone ? "1.5px solid #5142b5" : "1px solid #e2e8f0",
-                    borderTop: "3px solid #5142b5",
+                    border: row.capstone ? "1.5px solid #4C1D95" : "1px solid #e2e8f0",
+                    borderTop: "3px solid #4C1D95",
                     boxShadow: "0 8px 24px -14px rgba(15, 23, 42, 0.08)",
                     display: "flex",
                     flexDirection: "column",
@@ -730,7 +730,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 11.5, fontWeight: 700, color: "#5142b5", letterSpacing: "0.05em" }}>
+                    <span style={{ fontSize: 11.5, fontWeight: 700, color: "#4C1D95", letterSpacing: "0.05em" }}>
                       PROJECT 0{idx + 1}
                     </span>
                     <span
@@ -739,8 +739,8 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
                         fontWeight: 700,
                         padding: "3px 10px",
                         borderRadius: 999,
-                        background: row.capstone ? "#5142b5" : "#f5f3ff",
-                        color: row.capstone ? "#ffffff" : "#5142b5",
+                        background: row.capstone ? "#4C1D95" : "#f5f3ff",
+                        color: row.capstone ? "#ffffff" : "#4C1D95",
                       }}
                     >
                       {row.capstone ? "★ Final Capstone" : "Hands-On Project"}

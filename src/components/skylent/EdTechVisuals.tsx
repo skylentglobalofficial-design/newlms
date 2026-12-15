@@ -263,7 +263,7 @@ export function BrandTrustRibbon({ compact = false }: { compact?: boolean }) {
       aria-label="Production stack and evaluation standard"
     >
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#5142B5" }}>
+        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#4C1D95" }}>
           Production Stack &amp; Evaluation Standard Across SkyLab
         </span>
         <span style={{ fontSize: 11.5, fontWeight: 600, color: "#475569" }}>
@@ -310,7 +310,7 @@ export function CertificateTrophyShowcase() {
         marginTop: 28,
         padding: "24px",
         borderRadius: 16,
-        background: "linear-gradient(135deg, #0f172a 0%, #43349F 100%)",
+        background: "linear-gradient(135deg, #0f172a 0%, #2E1065 100%)",
         color: "#f8fafc",
         border: "1px solid rgba(165, 180, 252, 0.25)",
         display: "grid",
@@ -347,13 +347,13 @@ export function CertificateTrophyShowcase() {
           borderRadius: 12,
           background: "#ffffff",
           color: "#0f172a",
-          border: "2px solid #5142b5",
+          border: "2px solid #4C1D95",
           boxShadow: "0 20px 40px -15px rgba(0,0,0,0.45)",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #e2e8f0", paddingBottom: 10, marginBottom: 12 }}>
           <div>
-            <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.1em", color: "#5142B5", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.1em", color: "#4C1D95", textTransform: "uppercase" }}>
               SKYLENT GLOBAL PVT. LTD. · VERIFIED CREDENTIAL
             </span>
             <strong style={{ display: "block", fontSize: 16, fontWeight: 600, color: "#0f172a" }}>
@@ -380,7 +380,7 @@ export function CertificateTrophyShowcase() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, color: "#475569", fontFamily: "var(--font-mono)" }}>
           <span>ID: SKL-2026-DA-EXEMPLAR</span>
-          <span style={{ color: "#5142B5", fontWeight: 700 }}>skylent.live/verify ✓</span>
+          <span style={{ color: "#4C1D95", fontWeight: 700 }}>skylent.live/verify ✓</span>
         </div>
       </div>
     </div>
@@ -398,7 +398,7 @@ export function FacultyTaShowcaseStrip() {
       role: "Principal SQL & Analytics TA",
       sla: "Avg reply: 9 mins",
       specialty: "Retail Sales SQL Grain, CTEs & Cohort Margin Audits",
-      color: "#43349f",
+      color: "#2E1065",
     },
     {
       initials: "VK",
@@ -421,7 +421,7 @@ export function FacultyTaShowcaseStrip() {
   return (
     <div style={{ marginTop: 22 }} aria-label="Human Faculty TA Desk">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 10 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#5142B5" }}>
+        <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#4C1D95" }}>
           Live Human Faculty TA Desk · 20-Minute Response SLA
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5, fontWeight: 600, color: "#15803d" }}>
@@ -468,7 +468,7 @@ export function FacultyTaShowcaseStrip() {
                   {m.sla}
                 </span>
               </div>
-              <span style={{ display: "block", fontSize: 11.5, fontWeight: 600, color: "#5142B5", margin: "1px 0 3px" }}>
+              <span style={{ display: "block", fontSize: 11.5, fontWeight: 600, color: "#4C1D95", margin: "1px 0 3px" }}>
                 {m.role}
               </span>
               <span style={{ display: "block", fontSize: 11.5, color: "#64748b", lineHeight: 1.35 }}>
@@ -561,7 +561,7 @@ Completing 60% of this curriculum unlocks Career Rise (skill-gap role matching &
 export function RoleOutcomeStrip({ roles }: { roles: readonly string[] }) {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 12 }}>
-      <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#5142B5" }}>
+      <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#4C1D95" }}>
         Target Roles:
       </span>
       {roles.map((r) => (
@@ -572,7 +572,7 @@ export function RoleOutcomeStrip({ roles }: { roles: readonly string[] }) {
             fontWeight: 600,
             padding: "3px 10px",
             borderRadius: 999,
-            background: "#eae6ff",
+            background: "#F6F3FF",
             color: "#3730a3",
             border: "1px solid #c7d2fe",
           }}
@@ -602,7 +602,7 @@ export type ToolBadgeId =
 
 const TOOL_PILL_STYLE: Record<ToolBadgeId, { label: string; bg: string; border: string; text: string; kind: "sql" | "python" | "react" | "node" | "ai" | "product" }> = {
   sql: { label: "SQL & Joins", bg: "#eff6ff", border: "#bfdbfe", text: "#1d4ed8", kind: "sql" },
-  postgres: { label: "PostgreSQL 16", bg: "#eae6ff", border: "#c7d2fe", text: "#3730a3", kind: "sql" },
+  postgres: { label: "PostgreSQL 16", bg: "#F6F3FF", border: "#c7d2fe", text: "#3730a3", kind: "sql" },
   python: { label: "Python 3.12", bg: "#fefce8", border: "#fde047", text: "#854d0e", kind: "python" },
   pytest: { label: "ETL & Pytest", bg: "#ecfdf5", border: "#a7f3d0", text: "#065f46", kind: "python" },
   react: { label: "React 18", bg: "#ecfeff", border: "#a5f3fc", text: "#155e75", kind: "react" },
@@ -610,7 +610,7 @@ const TOOL_PILL_STYLE: Record<ToolBadgeId, { label: string; bg: string; border: 
   node: { label: "Node & Express", bg: "#f0fdf4", border: "#bbf7d0", text: "#166534", kind: "node" },
   genai: { label: "LLM Systems", bg: "#f5f3ff", border: "#ddd6fe", text: "#5b21b6", kind: "ai" },
   rag: { label: "Grounded RAG", bg: "#faf5ff", border: "#e9d5ff", text: "#6b21a8", kind: "ai" },
-  prd: { label: "PRD & Roadmaps", bg: "#fffbeb", border: "#eae6ff", text: "#92400e", kind: "product" },
+  prd: { label: "PRD & Roadmaps", bg: "#fffbeb", border: "#F6F3FF", text: "#92400e", kind: "product" },
   sheets: { label: "Spreadsheets & BI", bg: "#f0fdfa", border: "#99f6e4", text: "#115e59", kind: "sql" },
   cohort: { label: "Cohort & Churn ML", bg: "#fdf2f8", border: "#fbcfe8", text: "#9d174d", kind: "python" },
 }
@@ -684,7 +684,7 @@ export function TargetRolesBadge({ slug }: { slug: string }) {
         marginTop: 4,
       }}
     >
-      <strong style={{ color: "#5142b5" }}>Target Roles:</strong> {meta.roles}
+      <strong style={{ color: "#4C1D95" }}>Target Roles:</strong> {meta.roles}
     </span>
   )
 }

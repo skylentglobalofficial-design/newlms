@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 export function SkillTalentGoalCards() {
   return (
-    <section className="skylent-goal-split-section" style={{ maxWidth: 1220, margin: "28px auto 40px", padding: "0 20px", fontFamily: "Inter, system-ui, sans-serif" }}>
+    <section className="skylent-goal-split-section" style={{ maxWidth: 1220, margin: "28px auto 40px", padding: "0 20px", fontFamily: "Inter, sans-serif" }}>
       <div style={{ textAlign: "center", marginBottom: 24 }}>
         <h2 style={{ margin: "0 0 6px", fontSize: 28, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.02em" }}>
           Choose your learning goal
@@ -95,7 +95,7 @@ export function SkillTalentGoalCards() {
         <div
           className="skylent-smooth-card"
           style={{
-            background: "linear-gradient(135deg, #1e1b4b 0%, #3b2d96 52%, #1d4ed8 100%)",
+            background: "linear-gradient(135deg, #1e1b4b 0%, #2E1065 52%, #1d4ed8 100%)",
             color: "#ffffff",
             borderRadius: 18,
             padding: "26px",
@@ -175,7 +175,7 @@ export function SkillTalentGoalCards() {
         <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 1.2fr", background: "#f8fafc", borderBottom: "1px solid #e2e8f0", fontSize: 13, fontWeight: 800, color: "#0f172a" }}>
           <div style={{ padding: "14px 20px" }}>How You Learn & Grow</div>
           <div style={{ padding: "14px 16px", textAlign: "center", color: "#64748b" }}>Ordinary Video Courses</div>
-          <div style={{ padding: "14px 16px", textAlign: "center", background: "linear-gradient(135deg, #3b2d96, #1d4ed8)", color: "#ffffff" }}>Skylent (SkyLab + Skylent Career Support)</div>
+          <div style={{ padding: "14px 16px", textAlign: "center", background: "linear-gradient(135deg, #2E1065, #1d4ed8)", color: "#ffffff" }}>Skylent (SkyLab + Skylent Career Support)</div>
         </div>
         {[
           "Recorded Lessons + Live In-Browser Practice (SkyLab)",

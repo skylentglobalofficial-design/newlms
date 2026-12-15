@@ -28,13 +28,13 @@ Skylent is a full-stack EdTech platform built with:
 │   │   ├── auth.ts         # Authentication
 │   │   ├── catalog.ts      # Public catalogue
 │   │   ├── lms.ts          # Learning management
-│   │   ├── career/         # Career OS routes
+│   │   ├── career/         # Career Prep routes
 │   │   ├── skylent/        # Enquiries, certificates
 │   │   └── admin*.ts       # Admin routes
 │   └── lib/                # Business logic
 │       ├── auth.ts         # Session management
 │       ├── lms.ts          # LMS business logic
-│       ├── career/         # Career OS logic
+│       ├── career/         # Career Prep logic
 │       └── skylent-*       # AI, Labs, Projects
 │
 ├── prisma/
@@ -87,7 +87,7 @@ Skylent is a full-stack EdTech platform built with:
      └──▶ AssignmentProgress (per assignment)
 ```
 
-### Career OS
+### Career Prep
 
 ```
 ┌──────────┐     ┌───────────────┐
@@ -139,7 +139,7 @@ All API routes are mounted at `/api/v1/`.
 - `POST /courses/:slug/lessons/:key/assignment` — Submit assignment
 - `POST /courses/:slug/lessons/:key/progress` — Update progress
 
-### Career OS (`/career/*`)
+### Career Prep (`/career/*`)
 - `GET /profile` — Career profile
 - `PATCH /profile` — Update profile
 - `GET /profile/completeness` — Profile completeness

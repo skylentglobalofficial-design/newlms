@@ -1,0 +1,95 @@
+/* One type scale for marketing, authentication and the learner workspace.
+   Keep semantic feedback colours and keyboard outlines independent. */
+:is(html[data-skylent-career-brand],html[data-skylent-editorial]) #root {
+  font-family:var(--portal-sans);
+  font-variant-numeric:tabular-nums;
+  color:var(--skylent-ink);
+  background:var(--skylent-porcelain);
+}
+:is(html[data-skylent-career-brand],html[data-skylent-editorial]) #root :is(h1,h2,h3) {
+  font-family:var(--portal-display)!important;
+  letter-spacing:-.036em!important;
+  line-height:1.08!important;
+  text-wrap:balance;
+}
+html[data-skylent-career-brand] #root :is(h1,h2) em {
+  font:italic 400 1.08em/1 var(--portal-serif)!important;
+  color:var(--skylent-royal); letter-spacing:-.012em!important;
+}
+:is(html[data-skylent-career-brand],html[data-skylent-editorial]) #root :is(.course-catalogue__eyebrow,.fl-kicker,.portal-label,.sky-label,.student-page-eyebrow,.auth-shell-nav-label,.student-resume-card>div:first-child,.entry-field>label,.vfy-diploma__meta-k) {
+  font:500 11px/1.55 var(--portal-mono)!important;
+  text-transform:uppercase; letter-spacing:.14em!important;
+  color:var(--label-ink,var(--skylent-royal));
+}
+html[data-skylent-career-brand] #root .obsidian { --label-ink:var(--skylent-purple-rule) }
+html[data-skylent-career-brand] #root :is(p,li) { text-wrap:pretty }
+html[data-skylent-career-brand] #root :where(.portal,.fl,.vfy,.entry,.lab-intro,.course-catalogue) p { max-width:62ch }
+html[data-skylent-career-brand] #root :is(.portal-nav,.career-footer,.portal-strip) { font-family:var(--portal-sans) }
+html[data-skylent-career-brand] #root .portal-nav a:not([aria-current]) { text-decoration:none }
+html[data-skylent-career-brand] #root .portal-nav .portal-button { color:white; white-space:nowrap }
+html[data-skylent-career-brand] #root .portal-nav .portal-brand { color:var(--skylent-ink) }
+html[data-skylent-career-brand] #root .portal-strip a { text-decoration:none }
+html[data-skylent-career-brand] #root .portal-strip nav a[aria-current] { color:white }
+html[data-skylent-career-brand] #root .portal-strip .portal-contact a { color:white }
+.skylent-public-canvas:has(.portal-nav) .sk-shell-locator { display:none }
+html[data-skylent-career-brand] .skylent-public-canvas { --site-header-h:67px }
+html[data-skylent-career-brand] #root :is(.course-catalogue__container,.cat-rail,.vfy-wrap,.fl-subpage .fl-wrap:not(.fl-narrow)) { width:min(1216px,calc(100% - 80px)); max-width:1216px; padding-inline:0; margin-inline:auto }
+html[data-skylent-career-brand] #root :is(.course-catalogue__hero,.fl-subpage,.vfy,.lab-intro) { background:var(--skylent-stone); color:var(--skylent-ink) }
+html[data-skylent-career-brand] #root :is(.course-catalogue__hero,.fl-subpage,.vfy) { padding-block:64px }
+html[data-skylent-career-brand] #root :is(.course-catalogue__hero,.fl-subpage,.vfy,.lab-intro) h1 { font-size:clamp(36px,4.2vw,60px); color:var(--skylent-ink); margin:16px 0; font-weight:750 }
+html[data-skylent-career-brand] #root :is(.course-catalogue__hero,.lab-intro,.vfy-intro) p { font-size:15px; max-width:60ch; line-height:1.6 }
+html[data-skylent-career-brand] #root :is(.course-catalogue__hero a,.course-catalogue__career-link) { color:var(--skylent-royal); font-weight:600 }
+html[data-skylent-career-brand] #root :is(.course-catalogue,.cat-page,.cat-hero) { background:white }
+html[data-skylent-career-brand] #root .lab-intro { padding:32px; border-radius:12px; border:1px solid var(--skylent-rule) }
+html[data-skylent-career-brand] #root :is(.vfy-state,.vfy-record,.entry-col,.fl-panel,.sk-course-card,.course-catalogue__search) { background:white; border:1px solid var(--skylent-rule); border-radius:var(--skylent-radius); box-shadow:none }
+html[data-skylent-career-brand] #root .vfy-state { display:grid; gap:16px; padding:32px; line-height:1.6; color:var(--skylent-muted) }
+html[data-skylent-career-brand] #root .vfy-state strong { color:var(--skylent-ink); font:700 22px/1.15 var(--portal-display) }
+html[data-skylent-career-brand] #root :is(.entry-submit,.vfy .sk-btn-primary,.fl-button:not(.fl-secondary)) { color:white; background:var(--skylent-royal); border:1px solid transparent; box-shadow:none; border-radius:8px }
+html[data-skylent-career-brand] #root :is(.entry-submit,.vfy .sk-btn-primary,.fl-button:not(.fl-secondary)):hover:not(:disabled) { background:var(--skylent-royal-hover) }
+html[data-skylent-career-brand] #root .entry { background:white }
+html[data-skylent-career-brand] #root .entry-col { background:var(--skylent-stone); padding:24px; max-width:480px }
+html[data-skylent-career-brand] #root :is(.entry-frame,.entry-pane) { border:0; background:transparent; box-shadow:none; padding:0 }
+html[data-skylent-career-brand] #root .entry input { background:white; border:1px solid var(--skylent-rule); border-radius:8px }
+html[data-skylent-editorial] #root .student-workspace :is(.sh-card,.student-metrics>div,.student-resume-card,.student-enrolled-card) {
+  border:1px solid var(--skylent-rule)!important; border-radius:12px; box-shadow:none!important;
+}
+html[data-skylent-editorial] #root .student-workspace :is(.student-metrics>div,.student-resume-card) { background-color:var(--skylent-stone)!important }
+html[data-skylent-editorial] #root .auth-shell :is(.auth-shell-nav,.auth-shell-bottom-nav) [aria-current=page] { background:var(--skylent-lavender)!important; color:var(--skylent-royal)!important }
+html[data-skylent-editorial] #root .student-workspace .student-page-heading h1 { font-size:clamp(28px,3vw,40px) }
+@media(max-width:1060px) {
+  html[data-skylent-career-brand] #root :is(.course-catalogue__container,.cat-rail,.vfy-wrap,.fl-subpage .fl-wrap:not(.fl-narrow)) { width:calc(100% - 48px) }
+}
+@media(max-width:768px) {
+  html[data-skylent-career-brand] .skylent-public-canvas { --site-header-h:61px }
+  html[data-skylent-career-brand] #root :is(.skylent-public-canvas:has(.portal-nav),.fl) { padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)) }
+  html[data-skylent-career-brand] #root :is(.course-catalogue__hero,.fl-subpage,.vfy) { padding-block:40px }
+  html[data-skylent-career-brand] #root :is(.course-catalogue__container,.cat-rail,.vfy-wrap,.fl-subpage .fl-wrap:not(.fl-narrow)) { width:calc(100% - 36px) }
+  html[data-skylent-career-brand] #root :is(.vfy-state,.entry-col,.lab-intro) { padding:20px }
+  html[data-skylent-career-brand] #root .portal-label { font-size:10px!important }
+  html[data-skylent-career-brand] #root .vfy-form__row>* { width:100% }
+}
+html[data-skylent-editorial] #root .auth-shell .auth-shell-main { background:var(--skylent-porcelain) }
+#root :is(.portal,.fl,.auth-shell,.entry,.skylent-public-main) :is(strong,dd,time,meter,.portal-label,.student-metrics,.fl-price,.report-table,.portal-console,.portal-proof,.goal-offer,.pc-card footer,.portal-prices) { font-variant-numeric:tabular-nums }
+#root :is(.auth-shell,.fl,.entry,.skylent-public-main) :is([class$="-dot"],[class$="__dot"]):empty {
+  width:6px; height:6px; border-radius:50%; box-shadow:none; animation:none;
+}
+
+/* Catalogue cover defaults arrive with a lazy chunk. Keep the learner thumbnail
+   independent of that chunk's full-size card height. */
+.student-workspace .sk-course-cover.student-resume-cover { height:84px; width:128px }
+.student-workspace .sk-course-cover.student-resume-cover>img { width:100%; height:100%; object-fit:cover }
+@media(max-width:720px) {
+  .student-workspace .sk-course-cover.student-resume-cover { width:88px; height:66px }
+}
+@media(max-width:768px) {
+  html[data-skylent-career-brand]:has(.skylent-mobile-tabbar) .sia {
+    --guide-clearance:calc(88px + env(safe-area-inset-bottom,0px));
+  }
+  html[data-skylent-career-brand] .sia .sia-launcher { bottom:var(--guide-clearance,16px); box-shadow:none }
+  html[data-skylent-career-brand] .sia .sia-invite { bottom:calc(var(--guide-clearance,16px) + 56px) }
+  html[data-skylent-career-brand] .sia .sia-panel {
+    bottom:var(--guide-clearance,0px);
+    max-height:calc(100dvh - var(--guide-clearance,0px) - 16px);
+  }
+  html[data-skylent-career-brand] #root .skylent-mobile-tabbar { box-shadow:none!important; border-top:1px solid var(--skylent-rule)!important }
+}

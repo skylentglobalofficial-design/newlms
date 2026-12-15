@@ -201,9 +201,9 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
             gap: 6,
             padding: "6px 12px",
             borderRadius: 999,
-            border: "1px solid color-mix(in srgb,var(--sk-public-brand,#5142b5) 28.000000000000004%,transparent)",
-            background: "color-mix(in srgb,var(--sk-public-brand,#5142b5) 8%,transparent)",
-            color: variant === "dashboard" ? "var(--sk-public-hover,#43349F)" : "inherit",
+            border: "1px solid color-mix(in srgb,var(--sk-public-brand,#4C1D95) 28.000000000000004%,transparent)",
+            background: "color-mix(in srgb,var(--sk-public-brand,#4C1D95) 8%,transparent)",
+            color: variant === "dashboard" ? "var(--sk-public-hover,#2E1065)" : "inherit",
             fontSize: 13,
             fontWeight: 600,
             cursor: "pointer",
@@ -211,7 +211,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
           }}
         >
           
-          <span>Elixir · {balanceLabel}</span>
+          <span>Rewards · {balanceLabel}</span>
         </button>
 
         {openMenu === "wallet" ? (
@@ -236,7 +236,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
               <div>
-                <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--sk-public-brand,#5142B5)" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--sk-public-brand,#4C1D95)" }}>
                   Verified Rewards Wallet
                 </span>
                 <div style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>
@@ -304,7 +304,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                       alignItems: "center",
                       padding: "8px 12px",
                       borderRadius: 8,
-                      background: "var(--sk-public-brand,#5142B5)",
+                      background: "var(--sk-public-brand,#4C1D95)",
                       color: "#ffffff",
                       fontSize: 13,
                       fontWeight: 600,
@@ -424,7 +424,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                   style={{
                     background: "none",
                     border: "none",
-                    color: "var(--sk-public-brand,#5142B5)",
+                    color: "var(--sk-public-brand,#4C1D95)",
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: "pointer",
@@ -458,8 +458,8 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                           textAlign: "left",
                           padding: "9px 10px",
                           borderRadius: 8,
-                          border: isUnread ? "1px solid color-mix(in srgb,var(--sk-public-brand,#5142b5) 35%,transparent)" : "1px solid var(--sk-public-line,#e2e8f0)",
-                          background: isUnread ? "color-mix(in srgb,var(--sk-public-brand,#5142b5) 5%,transparent)" : "var(--sk-public-wash,#f8fafc)",
+                          border: isUnread ? "1px solid color-mix(in srgb,var(--sk-public-brand,#4C1D95) 35%,transparent)" : "1px solid var(--sk-public-line,#e2e8f0)",
+                          background: isUnread ? "color-mix(in srgb,var(--sk-public-brand,#4C1D95) 5%,transparent)" : "var(--sk-public-wash,#f8fafc)",
                           cursor: "pointer",
                           display: "grid",
                           gap: 3,
@@ -470,7 +470,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                             {badgeIcon} {item.title}
                           </span>
                           {isUnread ? (
-                            <span style={{ width: 7, height: 7, borderRadius: 999, background: "var(--sk-public-brand,#5142B5)", flexShrink: 0 }} />
+                            <span style={{ width: 7, height: 7, borderRadius: 999, background: "var(--sk-public-brand,#4C1D95)", flexShrink: 0 }} />
                           ) : null}
                         </div>
                         <span style={{ fontSize: 12, color: "var(--sk-public-ink,#334155)", lineHeight: 1.4 }}>{item.detail}</span>

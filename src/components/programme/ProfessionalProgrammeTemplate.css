@@ -111,7 +111,7 @@
 /* ── 1. Above-the-Fold 2-Column EdTech Programme Hero ─────────────────────── */
 .pp-hero-band {
   background:
-    radial-gradient(900px 380px at 85% 12%, rgba(81, 66, 181, 0.08), transparent 70%),
+    radial-gradient(900px 380px at 85% 12%, rgba(76, 29, 149, 0.08), transparent 70%),
     linear-gradient(180deg, #f6f8fc 0%, #ffffff 100%);
   border-bottom: 1px solid hsl(var(--site-border));
 }
@@ -156,9 +156,9 @@
   text-transform: uppercase;
 }
 .pp-badge--track {
-  background: rgba(81, 66, 181, 0.1);
+  background: rgba(76, 29, 149, 0.1);
   color: #4335a7;
-  border: 1px solid rgba(81, 66, 181, 0.24);
+  border: 1px solid rgba(76, 29, 149, 0.24);
 }
 .pp-badge--pilot {
   background: #ecfdf5;
@@ -289,7 +289,7 @@
 
 .pp-enrol-card__top {
   padding: 18px 20px;
-  background: linear-gradient(160deg, #2e1065 0%, #4c1d95 55%, #5142b5 100%);
+  background: linear-gradient(160deg, #2e1065 0%, #4c1d95 55%, #4C1D95 100%);
   color: #ffffff;
 }
 
@@ -821,7 +821,7 @@
   flex: none;
   padding: 4px 10px;
   border-radius: 6px;
-  background: rgba(81, 66, 181, 0.1);
+  background: rgba(76, 29, 149, 0.1);
   font-family: var(--sk-font-mono);
   font-size: 0.7rem;
   font-weight: 700;
@@ -913,7 +913,7 @@
   color: #92400e;
 }
 .pp-mod__kind--assignment {
-  background: #eae6ff;
+  background: #F6F3FF;
   color: #5b21b6;
 }
 
@@ -1154,12 +1154,12 @@ section.pp-practice {
 }
 
 .pp-enrol-card__top {
-  background: linear-gradient(135deg, #3B2D96 0%, #5142B5 100%);
+  background: linear-gradient(135deg, #2E1065 0%, #4C1D95 100%);
   border-bottom: 1px solid rgba(196, 184, 255, 0.28);
 }
 
 .pp-enrol-card__eyebrow {
-  color: #EAE6FF;
+  color: #F6F3FF;
 }
 
 .pp-enrol-card__sub {
@@ -1168,12 +1168,12 @@ section.pp-practice {
 }
 
 .pp-enrol-card__jump {
-  color: #EAE6FF !important;
+  color: #F6F3FF !important;
   font-weight: 700;
 }
 
 .pp-subnav-bar {
-  background: linear-gradient(90deg, #3B2D96 0%, #5142B5 100%);
+  background: linear-gradient(90deg, #2E1065 0%, #4C1D95 100%);
   border-bottom: 1px solid rgba(196, 184, 255, 0.28);
 }
 
@@ -1202,14 +1202,14 @@ section.pp-practice {
   padding: 20px 22px;
   border-radius: 16px;
   background: #ffffff;
-  border: 1.5px solid #DDD7FF;
-  border-top: 4px solid #5142B5;
-  box-shadow: 0 10px 26px -14px rgba(81, 66, 181, 0.14);
+  border: 1.5px solid #DCD1FE;
+  border-top: 4px solid #4C1D95;
+  box-shadow: 0 10px 26px -14px rgba(76, 29, 149, 0.14);
 }
 
 .pp-port-card--cap {
   background: linear-gradient(180deg, #F6F4FF 0%, #FFFFFF 100%);
-  border-color: #5142B5;
+  border-color: #4C1D95;
   border-top-width: 5px;
 }
 
@@ -1225,18 +1225,18 @@ section.pp-practice {
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #5142B5;
+  color: #4C1D95;
 }
 
 .pp-port-card__tag {
   padding: 3px 10px;
   border-radius: 999px;
   background: #F5F3FF;
-  border: 1px solid #DDD7FF;
+  border: 1px solid #DCD1FE;
   font-family: var(--sk-font-mono);
   font-size: 0.68rem;
   font-weight: 700;
-  color: #5142B5;
+  color: #4C1D95;
 }
 
 .pp-port-card__tag--cap {
@@ -1271,7 +1271,7 @@ section.pp-practice {
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #5142B5;
+  color: #4C1D95;
   margin-bottom: 3px;
 }
 
@@ -1305,12 +1305,12 @@ section.pp-practice {
   padding: 4px 12px;
   border-radius: 999px;
   background: #EDE9FE;
-  border: 1px solid #DDD7FF;
+  border: 1px solid #DCD1FE;
   font-family: var(--sk-font-mono);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #5142B5;
+  color: #4C1D95;
   text-transform: uppercase;
 }
 
@@ -1325,7 +1325,7 @@ section.pp-practice {
 
 .pp-plans-h2 em {
   font-style: normal;
-  color: #5142B5;
+  color: #4C1D95;
 }
 
 .pp-plans-sub {
@@ -1362,7 +1362,7 @@ section.pp-practice {
 
 .pp-mode-btn.is-active {
   background: #FFFFFF;
-  color: #5142B5;
+  color: #4C1D95;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
 }
 
@@ -1392,12 +1392,12 @@ section.pp-practice {
 
 .pp-plan-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 18px 40px -16px rgba(81, 66, 181, 0.18);
+  box-shadow: 0 18px 40px -16px rgba(76, 29, 149, 0.18);
 }
 
 .pp-plan-card--pro {
-  border: 2px solid #5142B5;
-  box-shadow: 0 18px 44px -16px rgba(81, 66, 181, 0.24);
+  border: 2px solid #4C1D95;
+  box-shadow: 0 18px 44px -16px rgba(76, 29, 149, 0.24);
   position: relative;
 }
 
@@ -1501,24 +1501,24 @@ section.pp-practice {
 
 .pp-plan-card__btn--soft {
   background: #F5F3FF;
-  border: 1px solid #DDD7FF;
-  color: #5142B5;
+  border: 1px solid #DCD1FE;
+  color: #4C1D95;
 }
 
 .pp-plan-card__btn--soft:hover {
   background: #EDE9FE;
-  border-color: #5142B5;
+  border-color: #4C1D95;
 }
 
 .pp-plan-card__btn--primary {
-  background: #5142B5;
-  border: 1px solid #5142B5;
+  background: #4C1D95;
+  border: 1px solid #4C1D95;
   color: #FFFFFF;
-  box-shadow: 0 8px 20px -6px rgba(81, 66, 181, 0.45);
+  box-shadow: 0 8px 20px -6px rgba(76, 29, 149, 0.45);
 }
 
 .pp-plan-card__btn--primary:hover {
-  background: #43349F;
+  background: #2E1065;
 }
 
 .pp-plan-card__features {
@@ -1654,7 +1654,7 @@ section.pp-practice {
   padding: 8px 18px;
   border-radius: 10px;
   border: 0;
-  background: #5142B5;
+  background: #4C1D95;
   color: #FFFFFF;
   font-family: var(--sk-font-heading);
   font-size: 0.85rem;

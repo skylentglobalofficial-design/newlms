@@ -219,11 +219,11 @@ authRouter.get("/google/callback", async (req, res) => {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Returning to Skylent App…</title>
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; display: grid; place-items: center; min-height: 100vh; padding: 24px; text-align: center; }
+    body { margin: 0; font-family: Inter, sans-serif; background: #0f172a; color: #f8fafc; display: grid; place-items: center; min-height: 100vh; padding: 24px; text-align: center; }
     .card { max-width: 380px; width: 100%; background: #1e293b; border: 1px solid rgba(196,184,255,0.28); border-radius: 16px; padding: 28px 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
     h1 { font-size: 20px; margin: 0 0 8px; color: #ffffff; }
     p { font-size: 14px; color: #cbd5e1; margin: 0 0 20px; line-height: 1.5; }
-    .btn { display: block; width: 100%; box-sizing: border-box; padding: 13px 18px; border-radius: 10px; background: #5142b5; color: #ffffff; font-weight: 700; font-size: 14.5px; text-decoration: none; margin-bottom: 10px; }
+    .btn { display: block; width: 100%; box-sizing: border-box; padding: 13px 18px; border-radius: 10px; background: #4C1D95; color: #ffffff; font-weight: 700; font-size: 14.5px; text-decoration: none; margin-bottom: 10px; }
     .sub { display: block; font-size: 12.5px; color: #94a3b8; text-decoration: none; margin-top: 8px; }
   </style>
 </head>

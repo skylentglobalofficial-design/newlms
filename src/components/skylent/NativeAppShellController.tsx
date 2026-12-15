@@ -427,7 +427,7 @@ export function NativeAppShellController() {
             fontSize: 12.5,
             fontWeight: 600,
             textAlign: "center",
-            borderBottom: "2px solid #5142b5",
+            borderBottom: "2px solid #4C1D95",
           }}
         >
           Offline mode — your local drafts are saved safely. Reconnecting...
@@ -465,7 +465,7 @@ export function NativeAppShellController() {
           role="region"
           aria-label="Skylent announcement"
           style={{
-            background: "#3B2D96",
+            background: "#2E1065",
             color: "#ffffff",
             padding: "7px 16px",
             fontSize: 12.5,
@@ -506,7 +506,7 @@ export function NativeAppShellController() {
             position: "fixed",
             inset: 0,
             zIndex: 999999,
-            background: "linear-gradient(165deg, #0f172a 0%, #1e1b4b 55%, #3b2d96 100%)",
+            background: "linear-gradient(165deg, #0f172a 0%, #1e1b4b 55%, #2E1065 100%)",
             color: "#ffffff",
             display: "flex",
             alignItems: "center",
@@ -527,7 +527,7 @@ export function NativeAppShellController() {
               boxShadow: "0 24px 60px rgba(0, 0, 0, 0.45)",
             }}
           >
-            <img src="/icon-192.png" alt="Skylent" width={56} height={56} style={{ width: 56, height: 56, margin: "0 auto 14px", borderRadius: 14, display: "block", boxShadow: "0 10px 24px rgba(81, 66, 181, 0.45)" }} />
+            <img src="/icon-192.png" alt="Skylent" width={56} height={56} style={{ width: 56, height: 56, margin: "0 auto 14px", borderRadius: 14, display: "block", boxShadow: "0 10px 24px rgba(76, 29, 149, 0.45)" }} />
             <h3 id="skylent-auto-update-title" style={{ margin: "0 0 6px", fontSize: 18, fontWeight: 600, color: "#ffffff" }}>
               Updating Skylent…
             </h3>

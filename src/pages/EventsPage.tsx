@@ -196,7 +196,7 @@ export default function EventsPage() {
                 <a className="cat-btn cat-btn-primary" href="#events-launch-tracks-title">
                   Browse upcoming sprints ↓
                 </a>
-                <Link className="cat-btn" to="/courses" style={{ background: "#FFFFFF", border: "1.5px solid #DDD7FF", color: "#5142B5", fontWeight: 700 }}>
+                <Link className="cat-btn" to="/courses" style={{ background: "#FFFFFF", border: "1.5px solid #DCD1FE", color: "#4C1D95", fontWeight: 700 }}>
                   Explore all courses →
                 </Link>
               </div>
@@ -209,13 +209,13 @@ export default function EventsPage() {
                 borderRadius: 18,
                 background: "#FFFFFF",
                 border: "1px solid #E2E8F0",
-                borderTop: "4px solid #5142B5",
+                borderTop: "4px solid #4C1D95",
                 color: "#0F172A",
                 boxShadow: "0 14px 32px -16px rgba(15, 23, 42, 0.1)",
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12 }}>
-                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142B5", letterSpacing: "0.08em" }}>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95", letterSpacing: "0.08em" }}>
                   HOW ₹99 WORKSHOPS WORK
                 </span>
                 <span style={{ padding: "3px 10px", borderRadius: 999, background: "#DCFCE7", color: "#15803D", fontSize: 11, fontWeight: 600 }}>
@@ -234,7 +234,7 @@ export default function EventsPage() {
                   ["STEP 03", "Unlock Cases", "Redeem in dashboard"],
                 ].map(([step, head, sub]) => (
                   <div key={step} style={{ padding: "10px 12px", borderRadius: 12, background: "#F8FAFC", border: "1px solid #E2E8F0" }}>
-                    <span style={{ display: "block", fontSize: 10, fontFamily: "var(--font-mono)", color: "#5142B5", fontWeight: 700 }}>{step}</span>
+                    <span style={{ display: "block", fontSize: 10, fontFamily: "var(--font-mono)", color: "#4C1D95", fontWeight: 700 }}>{step}</span>
                     <strong style={{ display: "block", fontSize: 13, color: "#0F172A", marginTop: 2 }}>{head}</strong>
                     <span style={{ display: "block", fontSize: 11, color: "#64748B", marginTop: 2 }}>{sub}</span>
                   </div>
@@ -264,14 +264,14 @@ export default function EventsPage() {
                     padding: "22px 24px",
                     borderRadius: 18,
                     background: "#FFFFFF",
-                    border: "1.5px solid #DDD7FF",
-                    boxShadow: "0 12px 28px -16px rgba(81, 66, 181, 0.18)",
+                    border: "1.5px solid #DCD1FE",
+                    boxShadow: "0 12px 28px -16px rgba(76, 29, 149, 0.18)",
                     textDecoration: "none",
                     color: "#0F172A",
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#5142B5" }}>
+                    <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "#4C1D95" }}>
                       {track.badge}
                     </span>
                     <span style={{ padding: "3px 9px", borderRadius: 999, background: "#DCFCE7", border: "1px solid #86EFAC", color: "#15803D", fontSize: 11, fontWeight: 700 }}>
@@ -284,7 +284,7 @@ export default function EventsPage() {
                   <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: "#475569", flex: 1 }}>
                     {track.desc}
                   </p>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 12, borderTop: "1px solid #F1F5F9", fontSize: 12.5, fontWeight: 700, color: "#5142B5" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 12, borderTop: "1px solid #F1F5F9", fontSize: 12.5, fontWeight: 700, color: "#4C1D95" }}>
                     <span>{track.lab}</span>
                     <span>Inspect Track →</span>
                   </div>
@@ -317,14 +317,14 @@ export default function EventsPage() {
                     padding: "20px",
                     borderRadius: 16,
                     background: "#FFFFFF",
-                    border: "1.5px solid #DDD7FF",
+                    border: "1.5px solid #DCD1FE",
                     textDecoration: "none",
                     color: "#0F172A",
-                    boxShadow: "0 8px 22px -14px rgba(81, 66, 181, 0.14)",
+                    boxShadow: "0 8px 22px -14px rgba(76, 29, 149, 0.14)",
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <span style={{ padding: "3px 10px", borderRadius: 999, background: "#F5F3FF", border: "1px solid #DDD7FF", color: "#5142B5", fontFamily: "var(--font-mono)", fontSize: 11, fontWeight: 600 }}>
+                    <span style={{ padding: "3px 10px", borderRadius: 999, background: "#F5F3FF", border: "1px solid #DCD1FE", color: "#4C1D95", fontFamily: "var(--font-mono)", fontSize: 11, fontWeight: 600 }}>
                       {item.coins}
                     </span>
                     <span style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>{item.kind}</span>
@@ -335,7 +335,7 @@ export default function EventsPage() {
                   <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: "#475569", flex: 1 }}>
                     {item.desc}
                   </p>
-                  <span style={{ paddingTop: 8, fontSize: 12.5, fontWeight: 700, color: "#5142B5" }}>
+                  <span style={{ paddingTop: 8, fontSize: 12.5, fontWeight: 700, color: "#4C1D95" }}>
                     Unlock in Dashboard →
                   </span>
                 </Link>
@@ -400,15 +400,15 @@ export default function EventsPage() {
                       padding: "20px 24px",
                       borderRadius: 16,
                       background: "#FFFFFF",
-                      border: "1.5px solid #DDD7FF",
-                      borderLeft: "5px solid #5142B5",
+                      border: "1.5px solid #DCD1FE",
+                      borderLeft: "5px solid #4C1D95",
                       textDecoration: "none",
                       color: "#0F172A",
-                      boxShadow: "0 8px 22px -14px rgba(81, 66, 181, 0.12)",
+                      boxShadow: "0 8px 22px -14px rgba(76, 29, 149, 0.12)",
                     }}
                   >
                     <div>
-                      <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#5142B5" }}>
+                      <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#4C1D95" }}>
                         {formatDate(event.startTime)}
                       </span>
                       <span style={{ display: "block", fontSize: 12, color: "#64748B", marginTop: 2 }}>
@@ -417,7 +417,7 @@ export default function EventsPage() {
                     </div>
                     <div>
                       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                        <span style={{ padding: "2px 8px", borderRadius: 999, background: "#F5F3FF", border: "1px solid #DDD7FF", color: "#5142B5", fontSize: 10.5, fontFamily: "var(--font-mono)", fontWeight: 700 }}>
+                        <span style={{ padding: "2px 8px", borderRadius: 999, background: "#F5F3FF", border: "1px solid #DCD1FE", color: "#4C1D95", fontSize: 10.5, fontFamily: "var(--font-mono)", fontWeight: 700 }}>
                           {event.eventType}
                         </span>
                         <span style={{ fontSize: 12, color: "#475569", fontWeight: 600 }}>
@@ -435,7 +435,7 @@ export default function EventsPage() {
                       <span style={{ padding: "4px 10px", borderRadius: 999, background: "#DCFCE7", border: "1px solid #86EFAC", color: "#15803D", fontSize: 11.5, fontWeight: 600 }}>
                         {event.foundingFee ? `₹${event.foundingFee.toLocaleString("en-IN")} founding fee` : event.elixirReward ? `₹${event.elixirReward.feeRupees} per seat` : "See event details"}
                       </span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: "#5142B5" }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: "#4C1D95" }}>
                         {event.spotsRemaining === 0
                           ? "Session Full"
                           : event.spotsRemaining

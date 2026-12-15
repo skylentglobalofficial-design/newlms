@@ -336,10 +336,10 @@ public class MainActivity extends BridgeActivity {
                             "<title>Skylent — Offline</title><style>" +
                             "body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0F172A;color:#F8FAFC;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:24px;box-sizing:border-box;text-align:center}" +
                             ".card{max-width:360px;width:100%;background:#1E293B;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:28px 22px;box-shadow:0 20px 50px rgba(0,0,0,0.4)}" +
-                            ".logo{width:48px;height:48px;margin:0 auto 14px;border-radius:12px;background:#5142B5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}" +
+                            ".logo{width:48px;height:48px;margin:0 auto 14px;border-radius:12px;background:#4C1D95;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}" +
                             "h1{margin:0 0 8px;font-size:19px;font-weight:800;color:#fff}" +
                             "p{margin:0 0 20px;font-size:13.5px;line-height:1.55;color:#CBD5E1}" +
-                            "button{width:100%;padding:12px 18px;border-radius:10px;border:none;background:#5142B5;color:#fff;font-weight:700;font-size:14px;cursor:pointer}" +
+                            "button{width:100%;padding:12px 18px;border-radius:10px;border:none;background:#4C1D95;color:#fff;font-weight:700;font-size:14px;cursor:pointer}" +
                             "</style></head><body><div class=\"card\"><div class=\"logo\">S</div><h1>You&apos;re Offline</h1>" +
                             "<p>Please check your mobile data or Wi-Fi connection to load your Skylent courses and workspace.</p>" +
                             "<button onclick=\"window.location.href='https://skylent.live/programmes'\">Retry Connection</button></div></body></html>";
@@ -452,9 +452,9 @@ $cleanStylesXml = @"
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
-        <item name="colorPrimary">#5142B5</item>
+        <item name="colorPrimary">#4C1D95</item>
         <item name="colorPrimaryDark">#0F172A</item>
-        <item name="colorAccent">#5142B5</item>
+        <item name="colorAccent">#4C1D95</item>
         <item name="android:statusBarColor">#0F172A</item>
     </style>
 

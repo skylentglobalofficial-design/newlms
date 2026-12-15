@@ -492,15 +492,15 @@
   padding: 20px 20px 18px;
   border-radius: 16px;
   background: #FFFFFF;
-  border: 1.5px solid #DDD7FF;
-  border-top: 4px solid #5142B5;
-  box-shadow: 0 10px 24px -14px rgba(81, 66, 181, 0.14);
+  border: 1.5px solid #DCD1FE;
+  border-top: 4px solid #4C1D95;
+  box-shadow: 0 10px 24px -14px rgba(76, 29, 149, 0.14);
 }
 .skills-p4 .sk-intent.is-selected {
-  background: linear-gradient(135deg, #3B2D96 0%, #5142B5 100%);
-  border-color: #5142B5;
+  background: linear-gradient(135deg, #2E1065 0%, #4C1D95 100%);
+  border-color: #4C1D95;
   border-top: 4px solid #34D399;
-  box-shadow: 0 16px 32px -14px rgba(81, 66, 181, 0.35);
+  box-shadow: 0 16px 32px -14px rgba(76, 29, 149, 0.35);
 }
 .skills-p4 .sk-intent.is-selected .sk-intent-label {
   color: #FFFFFF;
@@ -518,7 +518,7 @@
   padding: 20px;
   border-radius: 16px;
   background: #FFFFFF;
-  border: 1.5px solid #DDD7FF;
-  border-top: 4px solid #5142B5;
-  box-shadow: 0 8px 22px -14px rgba(81, 66, 181, 0.12);
+  border: 1.5px solid #DCD1FE;
+  border-top: 4px solid #4C1D95;
+  box-shadow: 0 8px 22px -14px rgba(76, 29, 149, 0.12);
 }

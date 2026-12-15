@@ -144,7 +144,7 @@ export function SkyLab(){
   const [active,setActive]=useState(0)
   return <section className="obsidian" id="skylab"><div className="portal-width">
     <p className="portal-label">04 / Hands-on preview</p>
-    <div className="portal-line"><h2>Inside SkyLab</h2><Link to="/labs">Explore SkyLab Workspace ↗︎</Link></div>
+    <div className="portal-line"><h2>Inside SkyLab</h2><Link to="/labs">Explore SkyLab Workspace →</Link></div>
     <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior Engineer PR Review"]} current={active} onSelect={setActive}>
       {active===0?<SqlPreview/>:<div className="portal-console">
         <div><p className="portal-label">sales.sql · Sample pull request</p>
@@ -167,14 +167,21 @@ export const departments=[
 export function Report(){
   const [active,setActive]=useState(0)
   const department=departments[active]
-  return <section className="obsidian" id="report"><div className="portal-width">
-    <p className="portal-label">02 / Placement cell preview</p>
+  return <section className="stone" id="report"><div className="portal-width">
+    <p className="portal-label">Placement cell preview</p>
     <h2>TPO &amp; NAAC Batch Skill Report</h2>
     <p>Sample report · All scores are illustrative. No student records are shown.</p>
     <Tabs label="Department" items={departments.map(d=>d.name)} current={active} onSelect={setActive}>
       <div className="portal-console">
         <div><p className="portal-label">Sample proficiency scores</p><h3>{department.project}</h3>
-          {department.scores.map(([name,score])=><div className="portal-score" key={name}><div className="portal-line">{name}<strong>{score}%</strong></div><meter aria-label={name} min={0} max={100} value={score}/></div>)}
+          <table className="report-table">
+            <caption>Illustrative results · {department.name}</caption>
+            <thead><tr><th scope="col">Skill</th><th scope="col">Proficiency</th></tr></thead>
+            <tbody>{department.scores.map(([name,score])=><tr key={name}>
+              <th scope="row">{name}</th>
+              <td><meter aria-label={name} min={0} max={100} value={score}/>{score}%</td>
+            </tr>)}</tbody>
+          </table>
         </div>
         <div><p className="portal-label">Faculty action</p>
           <h3>Skill gap</h3><p>{department.gap}</p>

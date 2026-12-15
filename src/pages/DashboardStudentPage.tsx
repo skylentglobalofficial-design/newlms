@@ -35,7 +35,7 @@ function ProgressRing({
   percent,
   size = 54,
   stroke = 5,
-  color = 'var(--sk-public-brand,#5142b5)',
+  color = 'var(--sk-public-brand,#4C1D95)',
   label,
 }: {
   percent: number
@@ -285,7 +285,7 @@ function LearnerProfileSettingsSection() {
           borderRadius: 16,
           background: "linear-gradient(135deg, var(--sk-public-tint,#f5f3ff) 0%, #ffffff 65%)",
           border: "1px solid var(--sk-public-line,#e2e8f0)",
-          borderTop: "3px solid var(--sk-public-brand,#5142b5)",
+          borderTop: "3px solid var(--sk-public-brand,#4C1D95)",
           color: "var(--sk-public-ink,#0f172a)",
           display: "flex",
           flexWrap: "wrap",
@@ -772,9 +772,9 @@ function StudentWorkspace() {
               style={{
                 padding: '5px 12px',
                 borderRadius: 999,
-                border: courseFilter === f.id ? '1.5px solid var(--sk-public-brand,#5142b5)' : '1px solid var(--sk-public-strong-line,#cbd5e1)',
+                border: courseFilter === f.id ? '1.5px solid var(--sk-public-brand,#4C1D95)' : '1px solid var(--sk-public-strong-line,#cbd5e1)',
                 background: courseFilter === f.id ? 'var(--sk-public-tint,#f5f3ff)' : '#ffffff',
-                color: courseFilter === f.id ? 'var(--sk-public-brand,#5142b5)' : 'var(--sk-public-muted,#475569)',
+                color: courseFilter === f.id ? 'var(--sk-public-brand,#4C1D95)' : 'var(--sk-public-muted,#475569)',
                 fontSize: 12,
                 fontWeight: 700,
                 cursor: 'pointer',

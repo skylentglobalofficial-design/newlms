@@ -3,7 +3,7 @@
  *
  * Visual Identity (V18 Royal Midnight Navy + Gold + Emerald on Crisp White):
  *   - Page background: Crisp White (#ffffff) & Soft Ice (#f8fafc)
- *   - Feature Cards: Royal Midnight Navy (linear-gradient(135deg, #5142b5 0%, #5142B5 100%))
+ *   - Feature Cards: Royal Midnight Navy (linear-gradient(135deg, #4C1D95 0%, #4C1D95 100%))
  *   - Accents: Warm Gold (#c4b8ff), Emerald Verified Badges (#34d399), Periwinkle (#a5b4fc),
  *     and Crisp Pure White Skill Pills (#ffffff with #0f172a ink).
  */
@@ -195,14 +195,14 @@ function LmsCanvas({ stage }: { stage: number }) {
       <div className="hx-canvas" style={{ padding: "8px 4px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
           <div>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#5142b5", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#4C1D95", letterSpacing: "0.04em", textTransform: "uppercase" }}>
               Step 1 · Structured Curriculum
             </span>
             <h3 style={{ margin: "4px 0 0", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>
               {facts?.title ?? "Data Analytics"} — 5 Modules · 15 Guided Lessons
             </h3>
           </div>
-          <span style={{ padding: "5px 12px", borderRadius: 999, background: "#f5f3ff", border: "1px solid #ddd6fe", color: "#5142b5", fontSize: 12.5, fontWeight: 600 }}>
+          <span style={{ padding: "5px 12px", borderRadius: 999, background: "#f5f3ff", border: "1px solid #ddd6fe", color: "#4C1D95", fontSize: 12.5, fontWeight: 600 }}>
             Recorded + Live SkyLab · Browser Lab Included
           </span>
         </div>
@@ -219,17 +219,17 @@ function LmsCanvas({ stage }: { stage: number }) {
                 padding: "13px 16px",
                 borderRadius: 12,
                 background: module.state === "current" ? "#f5f3ff" : "#ffffff",
-                border: module.state === "current" ? "1.5px solid #5142b5" : "1px solid #e2e8f0",
+                border: module.state === "current" ? "1.5px solid #4C1D95" : "1px solid #e2e8f0",
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: "#5142b5", minWidth: 72 }}>{module.label}</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: "#4C1D95", minWidth: 72 }}>{module.label}</span>
                 <div>
                   <strong style={{ display: "block", fontSize: 14.5, color: "#0f172a" }}>{module.title}</strong>
                   <span style={{ fontSize: 12.5, color: "#64748b" }}>{module.lessons.length} lessons · Notes, Browser Lab &amp; Project Brief</span>
                 </div>
               </div>
-              <span style={{ fontSize: 12, fontWeight: 600, color: module.state === "current" ? "#5142b5" : "#475569" }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: module.state === "current" ? "#4C1D95" : "#475569" }}>
                 {module.state === "current" ? "Active Module" : module.state === "complete" ? "✓ Completed" : "3 Lessons"}
               </span>
             </li>
@@ -244,7 +244,7 @@ function LmsCanvas({ stage }: { stage: number }) {
       <div className="hx-canvas" style={{ padding: "8px 4px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
           <div>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#5142b5", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#4C1D95", letterSpacing: "0.04em", textTransform: "uppercase" }}>
               Step 2 · Interactive Lesson &amp; Study Notes
             </span>
             <h3 style={{ margin: "4px 0 0", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>
@@ -272,9 +272,9 @@ GROUP BY category;`}
             </pre>
           </div>
 
-          <div style={{ padding: "20px", borderRadius: 14, background: "#f8fafc", border: "1px solid #e2e8f0", borderTop: "3px solid #5142b5", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 14 }}>
+          <div style={{ padding: "20px", borderRadius: 14, background: "#f8fafc", border: "1px solid #e2e8f0", borderTop: "3px solid #4C1D95", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 14 }}>
             <div>
-              <span style={{ display: "inline-block", fontSize: 11.5, fontWeight: 700, color: "#5142b5", marginBottom: 6 }}>
+              <span style={{ display: "inline-block", fontSize: 11.5, fontWeight: 700, color: "#4C1D95", marginBottom: 6 }}>
                 SIMPLE HINGLISH EXPLANATION
               </span>
               <p style={{ margin: 0, fontSize: 14, color: "#334155", lineHeight: 1.6 }}>
@@ -283,7 +283,7 @@ GROUP BY category;`}
             </div>
             <div style={{ paddingTop: 12, borderTop: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, color: "#475569" }}>
               <span>Need help with a query?</span>
-              <strong style={{ color: "#5142b5" }}>Sign in to open full SkyLab →</strong>
+              <strong style={{ color: "#4C1D95" }}>Sign in to open full SkyLab →</strong>
             </div>
           </div>
         </div>
@@ -296,7 +296,7 @@ GROUP BY category;`}
       <div className="hx-canvas" style={{ padding: "8px 4px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
           <div>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#5142b5", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#4C1D95", letterSpacing: "0.04em", textTransform: "uppercase" }}>
               Step 3 · In-SkyLab SQL Studio
             </span>
             <h3 style={{ margin: "4px 0 0", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>
@@ -337,14 +337,14 @@ GROUP BY category;`}
       <div className="hx-canvas" style={{ padding: "8px 4px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
           <div>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#5142b5", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#4C1D95", letterSpacing: "0.04em", textTransform: "uppercase" }}>
               Step 4 · Guided Capstone Project
             </span>
             <h3 style={{ margin: "4px 0 0", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>
               {title}
             </h3>
           </div>
-          <span style={{ padding: "5px 12px", borderRadius: 999, background: "#f5f3ff", border: "1px solid #ddd6fe", color: "#5142b5", fontSize: 12.5, fontWeight: 600 }}>
+          <span style={{ padding: "5px 12px", borderRadius: 999, background: "#f5f3ff", border: "1px solid #ddd6fe", color: "#4C1D95", fontSize: 12.5, fontWeight: 600 }}>
             Faculty Reviewed
           </span>
         </div>
@@ -371,7 +371,7 @@ GROUP BY category;`}
     <div className="hx-canvas" style={{ padding: "8px 4px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
         <div>
-          <span style={{ fontSize: 12, fontWeight: 700, color: "#5142b5", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: "#4C1D95", letterSpacing: "0.04em", textTransform: "uppercase" }}>
             Step 5 · Shareable Certificate &amp; Portfolio
           </span>
           <h3 style={{ margin: "4px 0 0", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>
@@ -383,7 +383,7 @@ GROUP BY category;`}
         </span>
       </div>
 
-      <div style={{ padding: "20px", borderRadius: 14, background: "#ffffff", border: "1px solid #e2e8f0", borderTop: "3px solid #5142b5" }}>
+      <div style={{ padding: "20px", borderRadius: 14, background: "#ffffff", border: "1px solid #e2e8f0", borderTop: "3px solid #4C1D95" }}>
         <dl className="hx-record" style={{ margin: 0 }}>
           <div><dt>Certificate ID</dt><dd>SKL-2026-DA-EXEMPLAR · Issued by Skylent Global Pvt. Ltd.</dd></div>
           <div><dt>Project Included</dt><dd>{record?.workShown}</dd></div>
@@ -1162,8 +1162,8 @@ export function HomeInstitutionalArchitecture() {
       aria-labelledby="hx-inst-arch-title"
       style={{
         background: "linear-gradient(180deg, #F6F4FF 0%, #FFFFFF 100%)",
-        borderTop: "1px solid #DDD7FF",
-        borderBottom: "1px solid #DDD7FF",
+        borderTop: "1px solid #DCD1FE",
+        borderBottom: "1px solid #DCD1FE",
         padding: "clamp(44px, 5.2vw, 72px) 0",
         color: "#0F172A",
       }}
@@ -1171,11 +1171,11 @@ export function HomeInstitutionalArchitecture() {
       <div className="sky-container">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 20, flexWrap: "wrap", marginBottom: 24 }}>
           <div>
-            <p style={{ margin: "0 0 8px", color: "#5142B5", font: "700 11.5px/1.4 var(--font-mono)", letterSpacing: "0.12em", textTransform: "uppercase" }}>
+            <p style={{ margin: "0 0 8px", color: "#4C1D95", font: "700 11.5px/1.4 var(--font-mono)", letterSpacing: "0.12em", textTransform: "uppercase" }}>
               SKYLENT APPLIED WORK MODEL · SIMULATED LABS TO REAL PARTNER FIELDWORK
             </p>
             <h2 id="hx-inst-arch-title" style={{ margin: 0, fontSize: "clamp(24px, 3vw, 36px)", color: "#0F172A", fontFamily: "var(--sk-font-heading)", fontWeight: 750, lineHeight: 1.14, letterSpacing: "-0.02em" }}>
-              From Simulated Enterprise Units to <span style={{ color: "#5142B5" }}>Real Partner Fieldwork</span>
+              From Simulated Enterprise Units to <span style={{ color: "#4C1D95" }}>Real Partner Fieldwork</span>
             </h2>
           </div>
           <div role="tablist" aria-label="Institutional Environments" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -1187,13 +1187,13 @@ export function HomeInstitutionalArchitecture() {
               style={{
                 padding: "10px 18px",
                 borderRadius: 999,
-                border: activeTab === "envB" ? "1.5px solid #5142B5" : "1px solid #DDD7FF",
-                background: activeTab === "envB" ? "#5142B5" : "#FFFFFF",
-                color: activeTab === "envB" ? "#FFFFFF" : "#43349F",
+                border: activeTab === "envB" ? "1.5px solid #4C1D95" : "1px solid #DCD1FE",
+                background: activeTab === "envB" ? "#4C1D95" : "#FFFFFF",
+                color: activeTab === "envB" ? "#FFFFFF" : "#2E1065",
                 fontWeight: 700,
                 fontSize: 13,
                 cursor: "pointer",
-                boxShadow: activeTab === "envB" ? "0 6px 16px -6px rgba(81, 66, 181, 0.35)" : "none",
+                boxShadow: activeTab === "envB" ? "0 6px 16px -6px rgba(76, 29, 149, 0.35)" : "none",
               }}
             >
               01 · Real Partner Fieldwork (Work Exchange)
@@ -1206,13 +1206,13 @@ export function HomeInstitutionalArchitecture() {
               style={{
                 padding: "10px 18px",
                 borderRadius: 999,
-                border: activeTab === "envA" ? "1.5px solid #5142B5" : "1px solid #DDD7FF",
-                background: activeTab === "envA" ? "#5142B5" : "#FFFFFF",
-                color: activeTab === "envA" ? "#FFFFFF" : "#43349F",
+                border: activeTab === "envA" ? "1.5px solid #4C1D95" : "1px solid #DCD1FE",
+                background: activeTab === "envA" ? "#4C1D95" : "#FFFFFF",
+                color: activeTab === "envA" ? "#FFFFFF" : "#2E1065",
                 fontWeight: 700,
                 fontSize: 13,
                 cursor: "pointer",
-                boxShadow: activeTab === "envA" ? "0 6px 16px -6px rgba(81, 66, 181, 0.35)" : "none",
+                boxShadow: activeTab === "envA" ? "0 6px 16px -6px rgba(76, 29, 149, 0.35)" : "none",
               }}
             >
               02 · 6 Simulated Enterprise Labs (Env A)
@@ -1225,13 +1225,13 @@ export function HomeInstitutionalArchitecture() {
               style={{
                 padding: "10px 18px",
                 borderRadius: 999,
-                border: activeTab === "rubric" ? "1.5px solid #5142B5" : "1px solid #DDD7FF",
-                background: activeTab === "rubric" ? "#5142B5" : "#FFFFFF",
-                color: activeTab === "rubric" ? "#FFFFFF" : "#43349F",
+                border: activeTab === "rubric" ? "1.5px solid #4C1D95" : "1px solid #DCD1FE",
+                background: activeTab === "rubric" ? "#4C1D95" : "#FFFFFF",
+                color: activeTab === "rubric" ? "#FFFFFF" : "#2E1065",
                 fontWeight: 700,
                 fontSize: 13,
                 cursor: "pointer",
-                boxShadow: activeTab === "rubric" ? "0 6px 16px -6px rgba(81, 66, 181, 0.35)" : "none",
+                boxShadow: activeTab === "rubric" ? "0 6px 16px -6px rgba(76, 29, 149, 0.35)" : "none",
               }}
             >
               03 · L1–L5 &amp; 5-Dimension Flight Recorder
@@ -1241,12 +1241,12 @@ export function HomeInstitutionalArchitecture() {
 
         {activeTab === "envB" ? (
           <div style={{ display: "grid", gap: 18 }}>
-            <div style={{ background: "#FFFFFF", border: "1.5px solid #DDD7FF", borderLeft: "5px solid #5142B5", borderRadius: 16, padding: "20px 24px", boxShadow: "0 8px 24px -12px rgba(81, 66, 181, 0.12)" }}>
+            <div style={{ background: "#FFFFFF", border: "1.5px solid #DCD1FE", borderLeft: "5px solid #4C1D95", borderRadius: 16, padding: "20px 24px", boxShadow: "0 8px 24px -12px rgba(76, 29, 149, 0.12)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 10 }}>
                 <span style={{ padding: "4px 12px", borderRadius: 999, background: "#DCFCE7", border: "1px solid #86EFAC", color: "#15803D", fontSize: 11.5, fontFamily: "var(--font-mono)", fontWeight: 700 }}>
                   ✓ ENVIRONMENT B · SKYLENT WORK ASSIGNMENT EXCHANGE (CUTTACK–BHUBANESWAR &amp; INDIA-WIDE HYBRID)
                 </span>
-                <Link to="/contact?for=institution" style={{ color: "#5142B5", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
+                <Link to="/contact?for=institution" style={{ color: "#4C1D95", fontWeight: 700, fontSize: 13.5, textDecoration: "none" }}>
                   Submit a Partner Organisation Problem →
                 </Link>
               </div>
@@ -1255,8 +1255,8 @@ export function HomeInstitutionalArchitecture() {
               </p>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
-              <article style={{ background: "#FFFFFF", border: "1.5px solid #DDD7FF", borderTop: "1px solid #E2E8F0", borderRadius: 14, padding: 20, boxShadow: "0 8px 22px -12px rgba(81, 66, 181, 0.12)" }}>
-                <span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 6, background: "#F5F3FF", border: "1px solid #DDD7FF", color: "#5142B5", fontSize: 10.5, fontFamily: "var(--font-mono)", fontWeight: 700 }}>
+              <article style={{ background: "#FFFFFF", border: "1.5px solid #DCD1FE", borderTop: "1px solid #E2E8F0", borderRadius: 14, padding: 20, boxShadow: "0 8px 22px -12px rgba(76, 29, 149, 0.12)" }}>
+                <span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 6, background: "#F5F3FF", border: "1px solid #DCD1FE", color: "#4C1D95", fontSize: 10.5, fontFamily: "var(--font-mono)", fontWeight: 700 }}>
                   FIELDWORK ARCHETYPE 01 · MSME &amp; DISTRIBUTION
                 </span>
                 <h3 style={{ margin: "10px 0 8px", fontSize: 17.5, fontWeight: 750, color: "#0F172A" }}>Regional Distributor Margin &amp; Return Leakage Audit</h3>
@@ -1264,8 +1264,8 @@ export function HomeInstitutionalArchitecture() {
                   <strong style={{ color: "#0F172A" }}>Problem Scope:</strong> 4,000+ anonymised invoice rows with falling SKU margins. Learners isolate discount leakage, submit V1 SQL/sheet memo, and incorporate supervisor V2 critique.
                 </p>
               </article>
-              <article style={{ background: "#FFFFFF", border: "1.5px solid #DDD7FF", borderTop: "1px solid #E2E8F0", borderRadius: 14, padding: 20, boxShadow: "0 8px 22px -12px rgba(81, 66, 181, 0.12)" }}>
-                <span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 6, background: "#F5F3FF", border: "1px solid #DDD7FF", color: "#5142B5", fontSize: 10.5, fontFamily: "var(--font-mono)", fontWeight: 700 }}>
+              <article style={{ background: "#FFFFFF", border: "1.5px solid #DCD1FE", borderTop: "1px solid #E2E8F0", borderRadius: 14, padding: 20, boxShadow: "0 8px 22px -12px rgba(76, 29, 149, 0.12)" }}>
+                <span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 6, background: "#F5F3FF", border: "1px solid #DCD1FE", color: "#4C1D95", fontSize: 10.5, fontFamily: "var(--font-mono)", fontWeight: 700 }}>
                   FIELDWORK ARCHETYPE 02 · STARTUP &amp; SaaS OPS
                 </span>
                 <h3 style={{ margin: "10px 0 8px", fontSize: 17.5, fontWeight: 750, color: "#0F172A" }}>Onboarding Drop-Off &amp; Support Ticket Triage</h3>
@@ -1273,8 +1273,8 @@ export function HomeInstitutionalArchitecture() {
                   <strong style={{ color: "#0F172A" }}>Problem Scope:</strong> Categorise 150 support escalations, write a 2-week engineering fix PRD, and defend trade-offs before the partner product lead.
                 </p>
               </article>
-              <article style={{ background: "#FFFFFF", border: "1.5px solid #DDD7FF", borderTop: "1px solid #E2E8F0", borderRadius: 14, padding: 20, boxShadow: "0 8px 22px -12px rgba(81, 66, 181, 0.12)" }}>
-                <span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 6, background: "#F5F3FF", border: "1px solid #DDD7FF", color: "#5142B5", fontSize: 10.5, fontFamily: "var(--font-mono)", fontWeight: 700 }}>
+              <article style={{ background: "#FFFFFF", border: "1.5px solid #DCD1FE", borderTop: "1px solid #E2E8F0", borderRadius: 14, padding: 20, boxShadow: "0 8px 22px -12px rgba(76, 29, 149, 0.12)" }}>
+                <span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 6, background: "#F5F3FF", border: "1px solid #DCD1FE", color: "#4C1D95", fontSize: 10.5, fontFamily: "var(--font-mono)", fontWeight: 700 }}>
                   FIELDWORK ARCHETYPE 03 · NGO &amp; CLINIC WORKFLOWS
                 </span>
                 <h3 style={{ margin: "10px 0 8px", fontSize: 17.5, fontWeight: 750, color: "#0F172A" }}>Non-Clinical Appointment Queue &amp; Impact Reporting</h3>
@@ -1296,7 +1296,7 @@ export function HomeInstitutionalArchitecture() {
               ["05 · PulseAI", "AI & Evaluation Lab", "RAG reliability, prompt evaluation rubrics, data hygiene, and hallucination checks."],
               ["06 · Skylent Digital Systems", "Computing & Full-Stack", "API contracts, automated QA assertions, deployment readiness, and security checks."],
             ].map(([title, school, desc]) => (
-              <div key={title} style={{ background: "#FFFFFF", border: "1.5px solid #DDD7FF", borderTop: "1px solid #E2E8F0", borderRadius: 14, padding: 18, boxShadow: "0 8px 22px -12px rgba(81, 66, 181, 0.1)" }}>
+              <div key={title} style={{ background: "#FFFFFF", border: "1.5px solid #DCD1FE", borderTop: "1px solid #E2E8F0", borderRadius: 14, padding: 18, boxShadow: "0 8px 22px -12px rgba(76, 29, 149, 0.1)" }}>
                 <span style={{ display: "inline-block", padding: "3px 9px", borderRadius: 999, background: "#DCFCE7", border: "1px solid #86EFAC", color: "#15803D", fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700 }}>{school}</span>
                 <h3 style={{ margin: "8px 0 6px", fontSize: 17, fontWeight: 750, color: "#0F172A" }}>{title}</h3>
                 <p style={{ margin: 0, fontSize: 13.5, color: "#334155", lineHeight: 1.55 }}>{desc}</p>
@@ -1315,17 +1315,17 @@ export function HomeInstitutionalArchitecture() {
                 ["15% · Oral Defence", "Boardroom Cold Call & stakeholder clarity"],
                 ["20% · V1 → V2 Revision", "Measurable improvement after faculty critique"],
               ].map(([k, v]) => (
-                <div key={k} style={{ background: "#FFFFFF", border: "1.5px solid #DDD7FF", borderTop: "1px solid #E2E8F0", borderRadius: 12, padding: 16, boxShadow: "0 6px 18px -10px rgba(81, 66, 181, 0.1)" }}>
-                  <strong style={{ color: "#5142B5", fontSize: 17, fontWeight: 600, display: "block", marginBottom: 4 }}>{k}</strong>
+                <div key={k} style={{ background: "#FFFFFF", border: "1.5px solid #DCD1FE", borderTop: "1px solid #E2E8F0", borderRadius: 12, padding: 16, boxShadow: "0 6px 18px -10px rgba(76, 29, 149, 0.1)" }}>
+                  <strong style={{ color: "#4C1D95", fontSize: 17, fontWeight: 600, display: "block", marginBottom: 4 }}>{k}</strong>
                   <span style={{ fontSize: 13, color: "#334155", lineHeight: 1.45, display: "block" }}>{v}</span>
                 </div>
               ))}
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", background: "#FFFFFF", border: "1.5px solid #DDD7FF", borderRadius: 14, padding: "16px 20px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", background: "#FFFFFF", border: "1.5px solid #DCD1FE", borderRadius: 14, padding: "16px 20px" }}>
               <span style={{ fontSize: 13.5, color: "#334155" }}>
                 <strong style={{ color: "#0F172A" }}>5 Internal Competency Levels:</strong> L1 Foundation → L2 Guided Practice → L3 Independent Execution → L4 Professional Practice → L5 Advanced Practice
               </span>
-              <Link to="/verify" style={{ padding: "8px 16px", borderRadius: 999, background: "#5142B5", color: "#FFFFFF", fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
+              <Link to="/verify" style={{ padding: "8px 16px", borderRadius: 999, background: "#4C1D95", color: "#FFFFFF", fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
                 Open Public Flight Recorder Registry →
               </Link>
             </div>

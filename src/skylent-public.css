@@ -57,7 +57,7 @@ body:has(.skylent-public-canvas) {
   --skylent-surface-cream: var(--sk-public-paper);
   --skylent-surface-cream-warm: var(--sk-public-wash,#f7f6fc);
   --skylent-surface-soft: var(--sk-public-wash,#f7f6fc);
-  --skylent-surface-sand: var(--sk-public-tint,#eae6ff);
+  --skylent-surface-sand: var(--sk-public-tint,#F6F3FF);
   --skylent-surface-elevated: var(--sk-public-paper);
   --skylent-surface-inverse: var(--sk-public-ink,#10263d);
 
@@ -87,7 +87,7 @@ body:has(.skylent-public-canvas) {
   /* Accent — violet for actions, links, focus and state */
   --skylent-color-accent: hsl(var(--site-deep));
   --skylent-color-accent-hover: hsl(var(--site-ocean));
-  --skylent-color-accent-text: var(--sk-public-hover,#43349f);
+  --skylent-color-accent-text: var(--sk-public-hover,#2E1065);
   --skylent-color-accent-soft: hsl(var(--site-soft-blue) / 0.55);
   --skylent-color-accent-border: hsl(var(--site-light-blue));
   --skylent-color-accent-strong: hsl(var(--site-ocean));
@@ -140,7 +140,7 @@ body:has(.skylent-public-canvas) {
      Tracking is relaxed: the old values were tuned for a serif. */
   --font-brand: var(--sk-font-heading);
   --display-font: var(--sk-font-heading);
-  --skylent-font-serif: var(--sk-font-heading);
+  --skylent-font-serif: "Instrument Serif", serif;
   --skylent-type-display-family: var(--sk-font-heading);
   --skylent-type-heading-family: var(--sk-font-heading);
 
@@ -1295,7 +1295,7 @@ html[data-native-app="true"] .skylent-mobile-tabbar {
   padding: 4px 2px;
   border-radius: 8px;
   color: #64748b;
-  font-family: var(--sk-font-body, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif);
+  font-family: var(--sk-font-body, Inter, sans-serif);
   font-size: 11px;
   font-weight: 500;
   text-decoration: none;
@@ -1303,7 +1303,7 @@ html[data-native-app="true"] .skylent-mobile-tabbar {
 }
 
 .skylent-mobile-tabbar__item.is-active {
-  color: var(--sk-public-brand,#5142b5);
+  color: var(--sk-public-brand,#4C1D95);
   font-weight: 600;
 }
 
@@ -1385,7 +1385,7 @@ html[data-native-app="true"] .skylent-site-nav.skn {
 
   .skylent-mobile-tabbar__item.is-active {
     background: var(--sk-public-wash,#f3f0ff);
-    color: var(--sk-public-brand,#5142b5);
+    color: var(--sk-public-brand,#4C1D95);
     font-weight: 600;
   }
 }
@@ -1450,28 +1450,28 @@ body,
 .auth-shell,
 .cat-page,
 .cos-shell {
-  --skylent-font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-brand: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --skylent-font-serif: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --skylent-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --sk-font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --sk-font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --sk-font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --skylent-font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --path-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --display-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --skylent-t-eyebrow-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --skylent-t-caption-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
+  --skylent-font-heading: "Plus Jakarta Sans", sans-serif;
+  --font-brand: Inter, sans-serif !important;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-heading: "Plus Jakarta Sans", sans-serif;
+  --font-body: Inter, sans-serif !important;
+  --font-sans: Inter, sans-serif !important;
+  --skylent-font-serif: "Instrument Serif", serif;
+  --skylent-font-sans: Inter, sans-serif !important;
+  --sk-font-heading: Inter, sans-serif !important;
+  --sk-font-body: Inter, sans-serif !important;
+  --sk-font-mono: Inter, sans-serif !important;
+  --font-mono: "JetBrains Mono", monospace;
+  --skylent-font-mono: "JetBrains Mono", monospace;
+  --path-mono: Inter, sans-serif !important;
+  --display-font: Inter, sans-serif !important;
+  --skylent-t-eyebrow-family: Inter, sans-serif !important;
+  --skylent-t-caption-family: Inter, sans-serif !important;
+  font-family: Inter, sans-serif !important;
 }
 
 body, h1, h2, h3, h4, h5, h6, p, span, a, li, td, th, label, button, input, select, textarea, code:not(pre code) {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
+  font-family: Inter, sans-serif !important;
 }
 
 
@@ -1514,8 +1514,8 @@ html[data-native-app="true"] .skylent-site-nav.skn {
     min-height: 34px !important;
     padding: 0 14px !important;
     border-radius: 999px !important;
-    background: var(--sk-public-brand,#5142b5) !important;
-    border: 1px solid var(--sk-public-brand,#5142b5) !important;
+    background: var(--sk-public-brand,#4C1D95) !important;
+    border: 1px solid var(--sk-public-brand,#4C1D95) !important;
     color: #ffffff !important;
     font-size: 12.5px !important;
     font-weight: 600 !important;
@@ -1636,7 +1636,7 @@ html[data-native-app="true"] .skylent-site-nav.skn {
 .pgx .pgx-royal-step__code,
 .pgx .pgx-close__eyebrow,
 .hx-royal-ai-card__who {
-  color: var(--sk-public-brand,#5142b5) !important;
+  color: var(--sk-public-brand,#4C1D95) !important;
 }
 
 .hx-royal-card__badge,
@@ -1678,7 +1678,7 @@ html[data-native-app="true"] .skylent-site-nav.skn {
 }
 
 .hx-royal-card__cta {
-  color: var(--sk-public-brand,#5142b5) !important;
+  color: var(--sk-public-brand,#4C1D95) !important;
 }
 
 /* ── V93 Meaningful Brand Refinement (Clean Hairline Borders, Refined Typography, Zero AI Card Stripes) ── */

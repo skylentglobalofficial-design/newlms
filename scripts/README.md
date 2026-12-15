@@ -35,3 +35,14 @@ All integration tests automatically boot an embedded test API server if port `30
 | `test-employer-jobs.ts` | `npm run test:employer` | Recruiter onboarding, job creation, and candidate application workflows. |
 | `test-skylent-ai.ts` | `npm run test:ai` | Grounded in-lesson tutor responses, guardrails, and refusal checks. |
 | `test-elixir.ts` | `npm run test:elixir` | Elixir coin ledger idempotency, reward caps, and scholarship redemptions. |
+
+## Portal and learner browser audit
+
+Run `node scripts/test-brand-routes.mjs` with the same Playwright installation and
+`STUDENT_SMOKE_ORIGIN`, `STUDENT_SMOKE_EMAIL` and `STUDENT_SMOKE_PASSWORD` as
+`smoke-student.mjs`. Use an isolated, enrolled test student. Signing in replaces
+that account’s sessions. The audit checks both viewport sizes, walks links, saves
+screenshots and writes results to `BRAND_ARTIFACT_DIR` (default
+`artifacts/brand-routes`). Keep authenticated captures private.
+After deployment, `BRAND_PUBLIC_ONLY=1` repeats the anonymous checks without
+signing in. Use the full student run before release.

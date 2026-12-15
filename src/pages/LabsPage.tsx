@@ -81,26 +81,10 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
       <div className={"cat-page" + (embedded ? " cat-page--embedded" : "")}>
         <section className="cat-hero" style={{ paddingTop: 16, paddingBottom: 18 }}>
           <div className="cat-rail">
-            <div
-              className="sky-on-navy"
-              style={{
-                background: "var(--sk-public-brand,#454e32)",
-                border: "1px solid var(--sk-public-strong-line,#c5cbb9)",
-                borderRadius: 18,
-                padding: "clamp(18px, 3vw, 28px)",
-                color: "#ffffff",
-                boxShadow: "0 16px 36px -16px rgba(30, 27, 75, 0.4)",
-              }}
-            >
-              <p style={{ margin: "0 0 6px", color: "#e1e8a7", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                SKYLAB · GUIDED PRACTICE
-              </p>
-              <Heading style={{ margin: "0 0 8px", fontSize: "clamp(22px, 3vw, 32px)", color: "#ffffff", fontWeight: 700, lineHeight: 1.15 }}>
-                Learn by doing.
-              </Heading>
-              <p style={{ margin: 0, color: "#fafaf7", fontSize: 14, lineHeight: 1.55, maxWidth: 680 }}>
-                Try six prepared case examples without setup. Run actual SQL in the dedicated runner, or explore a written case studio. Local checks are not a runtime, a grade, or saved course progress.
-              </p>
+            <div className="lab-intro">
+              <p className="portal-label">SkyLab · Guided practice</p>
+              <Heading>Learn <em>by doing.</em></Heading>
+              <p>Try six practice cases, run SQL in your browser or write a project brief. Local checks don’t count towards a course grade or save progress.</p>
             </div>
 
             {/* Interactive Workbench Front-and-Center at the Top of /labs */}
@@ -117,7 +101,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
             >
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
                 <div>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: "var(--sk-public-brand,#5142b5)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: "var(--sk-public-brand,#4C1D95)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                     Local case checker · {currentTrack.courseTitle}
                   </span>
                   <h2 style={{ margin: "2px 0 0", fontSize: 18, fontWeight: 600, color: "var(--sk-public-ink,#0f172a)" }}>
@@ -132,7 +116,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                     borderRadius: 8,
                     background: "var(--sk-public-tint,#f5f3ff)",
                     border: "1px solid var(--sk-public-strong-line,#c4b5fd)",
-                    color: "var(--sk-public-brand,#5142b5)",
+                    color: "var(--sk-public-brand,#4C1D95)",
                     fontSize: 12.5,
                     fontWeight: 600,
                     textDecoration: "none",
@@ -165,8 +149,8 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                       style={{
                         padding: "7px 13px",
                         borderRadius: 999,
-                        border: active ? "1.5px solid var(--sk-public-brand,#5142b5)" : "1px solid var(--sk-public-strong-line,#cbd5e1)",
-                        background: active ? "var(--sk-public-brand,#5142b5)" : "var(--sk-public-wash,#f8fafc)",
+                        border: active ? "1.5px solid var(--sk-public-brand,#4C1D95)" : "1px solid var(--sk-public-strong-line,#cbd5e1)",
+                        background: active ? "var(--sk-public-brand,#4C1D95)" : "var(--sk-public-wash,#f8fafc)",
                         color: active ? "#ffffff" : "var(--sk-public-ink,#334155)",
                         fontSize: 12.5,
                         fontWeight: 600,
@@ -188,7 +172,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
 
         <section className="cat-section" aria-labelledby="labs-live-title" style={{ paddingTop: 12 }}>
           <div className="cat-rail">
-            <p className="cat-label" style={{ color: "var(--sk-public-brand,#5142b5)" }}>Dedicated Course Workspaces</p>
+            <p className="cat-label" style={{ color: "var(--sk-public-brand,#4C1D95)" }}>Dedicated Course Workspaces</p>
             <h2 id="labs-live-title">Practice cases & available workspaces</h2>
             <ul
               style={{
@@ -215,12 +199,12 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                   }}
                 >
                   <div>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--sk-public-brand,#5142b5)", textTransform: "uppercase" }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--sk-public-brand,#4C1D95)", textTransform: "uppercase" }}>
                       {environment.statusLabel}
                     </span>
                     <h3 style={{ margin: "4px 0 6px", fontSize: 17, color: "var(--sk-public-ink,#0f172a)" }}>{environment.title}</h3>
                     <p style={{ margin: 0, fontSize: 13.5, color: "var(--sk-public-muted,#475569)", lineHeight: 1.5 }}>{environment.summary}</p>
-                    <p style={{ margin: "8px 0 0", fontSize: 12, fontWeight: 600, color: "var(--sk-public-brand,#5142b5)" }}>
+                    <p style={{ margin: "8px 0 0", fontSize: 12, fontWeight: 600, color: "var(--sk-public-brand,#4C1D95)" }}>
                       {environment.tools.join(" · ")}
                     </p>
                   </div>
@@ -236,7 +220,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                         padding: "7px 12px",
                         borderRadius: 8,
                         border: "none",
-                        background: "var(--sk-public-brand,#5142b5)",
+                        background: "var(--sk-public-brand,#4C1D95)",
                         color: "#ffffff",
                         fontSize: 12.5,
                         fontWeight: 600,
@@ -266,7 +250,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                   }}
                 >
                   <div>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--sk-public-brand,#5142b5)", textTransform: "uppercase" }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--sk-public-brand,#4C1D95)", textTransform: "uppercase" }}>
                       In-browser evaluator · {item.courseTitle}
                     </span>
                     <h3 style={{ margin: "4px 0 6px", fontSize: 17, color: "var(--sk-public-ink,#0f172a)" }}>{item.label}</h3>
@@ -283,7 +267,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                         padding: "7px 12px",
                         borderRadius: 8,
                         border: "none",
-                        background: "var(--sk-public-brand,#5142b5)",
+                        background: "var(--sk-public-brand,#4C1D95)",
                         color: "#ffffff",
                         fontSize: 12.5,
                         fontWeight: 600,

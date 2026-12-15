@@ -37,12 +37,12 @@ export default function WorkshopDetailPage() {
             <div
               style={{
                 marginTop: 12,
-                background: "linear-gradient(135deg, #3b2d96 0%, #5142b5 100%)",
+                background: "linear-gradient(135deg, #2E1065 0%, #4C1D95 100%)",
                 border: "1px solid rgba(196, 184, 255, 0.45)",
                 borderRadius: 20,
                 padding: "clamp(26px, 4vw, 36px)",
                 color: "#ffffff",
-                boxShadow: "0 20px 44px -16px rgba(59, 45, 150, 0.35)",
+                boxShadow: "0 20px 44px -16px rgba(46, 16, 101, 0.35)",
               }}
             >
               <p style={{ margin: "0 0 8px", color: "#e9d5ff", font: "700 11.5px/1.4 var(--font-mono)", letterSpacing: "0.12em", textTransform: "uppercase" }}>
@@ -93,7 +93,7 @@ export default function WorkshopDetailPage() {
                     padding: "11px 20px",
                     borderRadius: 999,
                     background: "#ffffff",
-                    color: "#5142b5",
+                    color: "#4C1D95",
                     fontWeight: 600,
                     fontSize: 13.5,
                     textDecoration: "none",
@@ -134,7 +134,7 @@ export default function WorkshopDetailPage() {
                   boxShadow: "0 10px 28px -12px rgba(15, 23, 42, 0.08)",
                 }}
               >
-                <p className="cat-label" style={{ color: "#5142b5", margin: 0 }}>Session syllabus</p>
+                <p className="cat-label" style={{ color: "#4C1D95", margin: 0 }}>Session syllabus</p>
                 <h2 id="ws-outline-title" style={{ margin: "4px 0 6px" }}>Core topics covered in this module</h2>
                 <p className="cat-fine" style={{ marginBottom: 16 }}>Structured topic breakdown for cohort and campus sessions.</p>
                 <ul className="pd-outcomes">

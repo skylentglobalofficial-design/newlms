@@ -66,7 +66,7 @@ function VisualDiplomaPreview({
       <div className="vfy-diploma__frame">
         <div className="vfy-diploma__top">
           <div>
-            <span className="vfy-diploma__brand">SKYLENT GLOBAL PVT. LTD.</span>
+            <span className="vfy-diploma__brand">Skylent Global Private Limited</span>
             <span className="vfy-diploma__sub">{credentialLevel === "programme" ? "Programme completion certificate" : "Course completion certificate"}</span>
           </div>
           <span className="vfy-diploma__seal">✓ VERIFIED CREDENTIAL</span>
@@ -165,7 +165,7 @@ export default function VerifyPage() {
               <span className="sky-label">Certificates</span>
               <TruthChip state={truthOf("certificates")} />
             </div>
-            <h1>Check a Skylent certificate</h1>
+            <h1>Check a <em>Skylent certificate</em></h1>
             <p className="vfy-lead">
               Enter the certificate ID printed on the certificate. The check returns the learner name, the course and the issue date held
               by Skylent.
@@ -209,8 +209,9 @@ export default function VerifyPage() {
 
             {check.kind === "idle" ? (
               <div className="sky-empty vfy-state">
-                <strong>No certificate checked yet.</strong>
-                The result appears here after you enter an ID.
+                <span className="portal-label">Verification record</span>
+                <strong>Awaiting a certificate ID</strong>
+                <p>Check the learner’s name, programme and issue date against the original certificate.</p>
               </div>
             ) : null}
 

@@ -796,14 +796,14 @@ export function BoardroomColdCallCard({ courseSlug }: { courseSlug: string }) {
   return (
     <aside className="os-cold-call" aria-label={scenario.kicker} style={{ padding: "10px 14px", marginBottom: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: "#5142b5" }}>Quick Case Poll · {scenario.kicker.split("·").pop()?.trim()}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: "#4C1D95" }}>Quick Case Poll · {scenario.kicker.split("·").pop()?.trim()}</span>
         <button
           type="button"
           onClick={() =>setOpen((v) => !v)}
           style={{
             background: "#f5f3ff",
             border: "1px solid #ddd6fe",
-            color: "#5142b5",
+            color: "#4C1D95",
             borderRadius: 6,
             padding: "4px 10px",
             fontSize: 11.5,

@@ -113,7 +113,7 @@ export function Cards({items}:{items:Programme[]}) {
 export function Featured({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}){
   const featured=catalogue.items.filter(row=>row.is_featured)
   return <section id="featured"><div className="portal-width">
-    <p className="portal-label">Featured programmes</p>
+    <p className="portal-label" id="programmes">Featured programmes</p>
     <h2>Choose your <em>next project.</em></h2>
     <Loading catalogue={catalogue}/>
     {catalogue.status==="ready"&&(featured.length?<Cards items={featured}/>:<p>More programmes will appear here when featured.</p>)}

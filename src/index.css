@@ -7,6 +7,13 @@
 @import './skylent-site.css';
 
 @theme inline {
+  --font-sans: "Inter", sans-serif;
+  --font-serif: "Instrument Serif", serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --color-porcelain: var(--skylent-porcelain);
+  --color-stone: var(--skylent-stone);
+  --color-royal: var(--skylent-royal);
+  --color-obsidian: var(--skylent-obsidian);
   --color-ink: var(--skylent-color-ink);
   --color-ink-2: var(--skylent-color-ink-2);
   --color-ink-3: var(--skylent-color-ink-3);
@@ -38,7 +45,7 @@
   --font-mono: "JetBrains Mono", monospace;
   --display-font: var(--font-brand);
 
-  /* One public primary CTA language — indigo, not charcoal. */
+  /* Shared primary action. */
   --btn-bg: var(--skylent-color-accent);
   --btn-fg: #ffffff;
   --btn-radius: 6px;
@@ -1939,7 +1946,7 @@ body,
   --font-body: Inter, sans-serif;
   --font-sans: Inter, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-  --skylent-font-serif: "Instrument Serif", Georgia, serif;
+  --skylent-font-serif: "Instrument Serif", serif;
   --skylent-font-sans: Inter, sans-serif;
   --skylent-font-mono: "JetBrains Mono", monospace;
   --sk-font-heading: "Plus Jakarta Sans", sans-serif;

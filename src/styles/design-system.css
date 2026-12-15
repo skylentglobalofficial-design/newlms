@@ -16,7 +16,10 @@
   --skylent-obsidian: #0A0A0D;
   --skylent-stone: #F6F4EF;
   --skylent-lavender: #F6F3FF;
-  --skylent-lavender-active: #EDE7FE;
+  --skylent-purple-rule: #DCD1FE;
+  --skylent-lavender-active: var(--skylent-purple-rule);
+  --skylent-radius: 12px;
+  --skylent-control-radius: 8px;
   --skylent-porcelain: #FFFFFF;
   --skylent-ink: #0E0E11;
   --skylent-muted: #646770;
@@ -29,16 +32,16 @@
   --skylent-surface-soft: var(--skylent-stone);
   --skylent-surface-sand: var(--skylent-lavender-active);
   --skylent-surface-elevated: var(--skylent-porcelain);
-  --skylent-surface-inverse: #3B2D96;
+  --skylent-surface-inverse: #2E1065;
 
   /* Proof surfaces — evidence and certificates only */
   --skylent-surface-proof: var(--skylent-stone);
   --skylent-surface-proof-2: var(--skylent-lavender);
-  --skylent-color-proof-line: #ddd7ff;
+  --skylent-color-proof-line: #DCD1FE;
 
   /* Violet anchors — shell rail, product top bars, workbench */
-  --skylent-navy: #3B2D96;
-  --skylent-navy-2: #43349F;
+  --skylent-navy: #2E1065;
+  --skylent-navy-2: #2E1065;
   --skylent-navy-line: #312e81;
   --skylent-navy-line-2: #52738a;
   --skylent-on-navy: #edf5fa;
@@ -63,24 +66,24 @@
   /* ── Text ── */
   --skylent-color-ink: var(--skylent-ink);
   --skylent-color-ink-2: var(--skylent-ink);
-  --skylent-color-ink-3: #555b7d;
-  --skylent-color-slate: #555b7d;
+  --skylent-color-ink-3: #646770;
+  --skylent-color-slate: #646770;
   --skylent-color-muted: var(--skylent-muted);
   --skylent-color-text-subtle: var(--skylent-muted);
   --skylent-color-text-inverse: #ffffff;
   --skylent-color-text-inverse-muted: #b7c9d6;
 
   /* ── Borders (lavender hairlines on white) ── */
-  --skylent-color-border-subtle: #eae6ff;
-  --skylent-color-border: #e5e7eb;
-  --skylent-color-border-strong: #ddd7ff;
+  --skylent-color-border-subtle: #F6F3FF;
+  --skylent-color-border: var(--skylent-rule);
+  --skylent-color-border-strong: #DCD1FE;
 
   /* ── Action — royal purple ── */
   --skylent-color-accent: var(--skylent-royal);
   --skylent-color-accent-hover: var(--skylent-royal-hover);
   --skylent-color-accent-text: var(--skylent-royal);
   --skylent-color-accent-soft: var(--skylent-lavender);
-  --skylent-color-accent-border: #ddd7ff;
+  --skylent-color-accent-border: #DCD1FE;
   --skylent-color-accent-strong: var(--skylent-royal-hover);
   --skylent-color-text-on-accent: #ffffff;
 
@@ -92,24 +95,24 @@
 
   /* ── Semantic states. Ink carries success and warning; error is a dark red on white. ── */
   --skylent-color-success: #171717;
-  --skylent-color-success-soft: #eae6ff;
-  --skylent-color-success-border: #ddd7ff;
+  --skylent-color-success-soft: #F6F3FF;
+  --skylent-color-success-border: #DCD1FE;
   --skylent-color-warning: #171717;
   --skylent-color-warning-soft: #f7f6fc;
   --skylent-color-warning-border: #c5cedd;
   --skylent-color-error: #9f2a24;
   --skylent-color-error-soft: rgba(182, 37, 32, 0.08);
   --skylent-color-error-border: rgba(159, 42, 36, 0.35);
-  --skylent-color-info: #5142b5;
-  --skylent-color-info-soft: rgba(81, 66, 181, 0.12);
-  --skylent-color-info-border: rgba(81, 66, 181, 0.35);
+  --skylent-color-info: #4C1D95;
+  --skylent-color-info-soft: rgba(76, 29, 149, 0.12);
+  --skylent-color-info-border: rgba(76, 29, 149, 0.35);
   --skylent-color-information: var(--skylent-color-info);
   --skylent-color-information-soft: var(--skylent-color-info-soft);
   --skylent-color-information-border: var(--skylent-color-info-border);
 
   /* ── Product / application UI on deep navy ── */
-  --skylent-product-dark: #3B2D96;
-  --skylent-product-dark-surface: #43349F;
+  --skylent-product-dark: #2E1065;
+  --skylent-product-dark-surface: #2E1065;
   --skylent-product-dark-muted: #9aa6bf;
   --skylent-product-dark-border: #26304a;
   --skylent-product-dark-accent: #3e96d6;
@@ -137,15 +140,15 @@
   --color-line-strong: var(--skylent-color-border-strong);
 
   /* ── Typography: three voices — Space Grotesk (headings), DM Sans (body), DM Mono (labels, numbers, code). No serif. ── */
-  --skylent-font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --skylent-font-heading: "Plus Jakarta Sans", sans-serif;
   --font-brand: var(--skylent-font-heading);
-  --font-display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
-  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-body: Inter, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
   /* Legacy name: the former serif display voice is Space Grotesk. */
-  --skylent-font-serif: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
-  --skylent-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
-  --skylent-font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --skylent-font-serif: "Instrument Serif", serif;
+  --skylent-font-sans: Inter, sans-serif;
+  --skylent-font-mono: "JetBrains Mono", monospace;
 
   /* ── Typography: readable measure ── */
   --skylent-measure-prose: 42rem;
@@ -348,9 +351,9 @@
   --border-subtle: 1px solid var(--skylent-color-border);
   --border-subtle-strong: 1px solid var(--skylent-color-border-strong);
   --shadow-none: none;
-  --shadow-subtle: 0 1px 2px rgba(11, 18, 32, 0.05);
-  --shadow-raised: 0 4px 12px rgba(11, 18, 32, 0.08);
-  --shadow-overlay: 0 8px 20px rgba(11, 18, 32, 0.12);
+  --shadow-subtle: none;
+  --shadow-raised: none;
+  --shadow-overlay: none;
 
   /* Raised surfaces (solid; no blur) */
   --glass-01-bg: var(--skylent-color-cream);
@@ -389,13 +392,13 @@
 html:root {
   --font-brand: var(--skylent-font-heading);
   --display-font: var(--skylent-font-heading);
-  --font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
   --btn-radius: 8px;
   --border-subtle: 1px solid var(--skylent-color-border);
   --border-subtle-strong: 1px solid var(--skylent-color-border-strong);
-  --shadow-subtle: 0 1px 2px rgba(11, 18, 32, 0.05);
-  --shadow-raised: 0 1px 2px rgba(11, 18, 32, 0.05), 0 18px 40px -24px rgba(11, 18, 32, 0.22);
-  --shadow-overlay: 0 1px 2px rgba(11, 18, 32, 0.06), 0 28px 56px -28px rgba(11, 18, 32, 0.3);
+  --shadow-subtle: none;
+  --shadow-raised: none;
+  --shadow-overlay: none;
   --glass-01-border: var(--skylent-color-border);
   --glass-02-border: var(--skylent-color-border);
   --glass-03-border: var(--skylent-color-border);
@@ -922,60 +925,31 @@ html:root {
 }
 
 
-/* ── V96 True System-Wide Adaptive Brand Typography (Coursera / Stripe / Linear / Apple Standard) ── */
-:root,
-html,
-body,
-.skylent-public-canvas,
-.site-light,
-.auth-shell,
-.cat-page,
-.cos-shell {
-  --skylent-font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-brand: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --skylent-font-serif: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --skylent-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --skylent-font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --sk-font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --sk-font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --sk-font-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --path-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --path-mono: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --display-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --skylent-t-eyebrow-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  --skylent-t-caption-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
+/* Consistent face aliases across product shells and legacy stylesheets. */
+:root, html, body, .skylent-public-canvas, .site-light, .auth-shell, .cat-page, .cos-shell {
+  --skylent-font-heading: "Plus Jakarta Sans", sans-serif;
+  --skylent-font-serif: "Instrument Serif", serif;
+  --skylent-font-sans: Inter, sans-serif;
+  --skylent-font-mono: "JetBrains Mono", monospace;
+  --font-brand: var(--skylent-font-heading);
+  --font-display: var(--skylent-font-heading);
+  --font-heading: var(--skylent-font-heading);
+  --font-body: var(--skylent-font-sans);
+  --font-sans: var(--skylent-font-sans);
+  --font-mono: var(--skylent-font-mono);
+  --sk-font-heading: var(--skylent-font-heading);
+  --sk-font-body: var(--skylent-font-sans);
+  --sk-font-mono: var(--skylent-font-mono);
+  --path-sans: var(--skylent-font-sans);
+  --path-mono: var(--skylent-font-mono);
+  --display-font: var(--skylent-font-heading);
+  --skylent-t-eyebrow-family: var(--skylent-font-mono);
+  --skylent-t-caption-family: var(--skylent-font-mono);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
 }
-
-body, h1, h2, h3, h4, h5, h6, p, span, a, li, td, th, label, button, input, select, textarea, code:not(pre code) {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif !important;
-}
-
-/* Refined Brand Heading & Eyebrow Hierarchy (No bloated 800/900 weights or wide typewriter tracking) */
-h1 {
-  font-weight: 700 !important;
-  letter-spacing: -0.022em !important;
-  line-height: 1.12 !important;
-}
-h2 {
-  font-weight: 600 !important;
-  letter-spacing: -0.018em !important;
-  line-height: 1.18 !important;
-}
-h3, h4 {
-  font-weight: 600 !important;
-  letter-spacing: -0.012em !important;
-  line-height: 1.28 !important;
-}
-code:not(pre code) {
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
+h1, h2, h3 { font-family:var(--font-display); text-wrap:balance; letter-spacing:-.036em; line-height:1.08 }
+code, pre, kbd, samp { font-family:var(--font-mono) }

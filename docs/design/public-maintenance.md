@@ -4,7 +4,7 @@ User requested that skylent.live display an under-construction page while the ne
 
 Production Express serves a standalone branded HTML page with HTTP 503, Retry-After and no-store for public marketing pages, including the homepage and direct catalogue links. On the canonical skylent.live domain this temporary release defaults to maintenance. Local development, CI and other preview hosts remain open unless explicitly opted in. A meta flag also takes in-app public marketing navigation to the server's maintenance response on the updated SPA.
 
-Operational routes are deliberately preserved: login/signup/reset, dashboards, lessons, labs, Career OS, checkout, APIs, credential verification, legal and contact pages. This is a presentation switch, not a security boundary or a registration/payment shutdown. Old already-loaded browser tabs may need a refresh. No database records, DNS, credentials or payment settings are changed.
+Operational routes are deliberately preserved: login/signup/reset, dashboards, lessons, labs, Career Prep, checkout, APIs, credential verification, legal and contact pages. This is a presentation switch, not a security boundary or a registration/payment shutdown. Old already-loaded browser tabs may need a refresh. No database records, DNS, credentials or payment settings are changed.
 
 ## Deploy and reopen
 

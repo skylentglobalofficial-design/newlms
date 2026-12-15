@@ -375,7 +375,7 @@
 
 /* Visual pass: the resume card is the one object that lifts off the page */
 .sh-next {
-  box-shadow: 0 1px 2px color-mix(in srgb,var(--sk-public-brand,#5142b5) 4%,transparent), 0 10px 28px -18px color-mix(in srgb,var(--sk-public-brand,#5142b5) 18%,transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb,var(--sk-public-brand,#4C1D95) 4%,transparent), 0 10px 28px -18px color-mix(in srgb,var(--sk-public-brand,#4C1D95) 18%,transparent);
 }
 
 /* Certificate name (DashboardStudentPage CertificateName) */
@@ -389,7 +389,7 @@
 
 /* Fix raw monospace font on descriptions */
 .sh .sh-note {
-  font-family: var(--font-body, system-ui, sans-serif);
+  font-family: var(--font-body, Inter, sans-serif);
   font-size: 13.5px;
   line-height: 1.5;
   letter-spacing: 0;
@@ -412,9 +412,9 @@
   max-width: none;
   padding: 26px 28px;
   border-radius: 18px;
-  background: linear-gradient(135deg, var(--sk-public-ink,#3b2d96) 0%, var(--sk-public-brand,#5142b5) 100%);
+  background: linear-gradient(135deg, var(--sk-public-ink,#2E1065) 0%, var(--sk-public-brand,#4C1D95) 100%);
   border: 1px solid color-mix(in srgb,var(--sk-public-on-dark-muted,#c4b8ff) 48%,transparent);
-  box-shadow: 0 20px 44px -18px rgba(59, 45, 150, 0.38);
+  box-shadow: 0 20px 44px -18px rgba(46, 16, 101, 0.38);
   color: #ffffff;
 }
 
@@ -511,7 +511,7 @@
 
 .sh .sh-royal-cta {
   background: #ffffff !important;
-  color: var(--sk-public-brand,#5142b5) !important;
+  color: var(--sk-public-brand,#4C1D95) !important;
   font-weight: 600 !important;
   border-color: #ffffff !important;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16) !important;
@@ -519,7 +519,7 @@
 
 .sh .sh-royal-cta:hover {
   background: var(--sk-public-tint,#f5f3ff) !important;
-  color: var(--sk-public-hover,#43349f) !important;
+  color: var(--sk-public-hover,#2E1065) !important;
 }
 
 .sh .sh-royal-secondary {
@@ -560,8 +560,8 @@
 }
 
 .sh .sh-card--focused {
-  border: 2px solid var(--sk-public-brand,#5142b5);
-  box-shadow: 0 14px 32px -16px color-mix(in srgb,var(--sk-public-brand,#5142b5) 28.000000000000004%,transparent);
+  border: 2px solid var(--sk-public-brand,#4C1D95);
+  box-shadow: 0 14px 32px -16px color-mix(in srgb,var(--sk-public-brand,#4C1D95) 28.000000000000004%,transparent);
 }
 
 .sh .sh-card--focused > .sh-card-head {
@@ -582,8 +582,8 @@
 .sh .sh-ai.sh-royal-ai {
   background: linear-gradient(180deg, var(--sk-public-wash,#f6f4ff) 0%, #ffffff 100%);
   border: 1px solid var(--sk-public-strong-line,#ddd6fe);
-  border-top: 4px solid var(--sk-public-brand,#5142b5);
-  box-shadow: 0 12px 30px -14px color-mix(in srgb,var(--sk-public-brand,#5142b5) 14.000000000000002%,transparent);
+  border-top: 4px solid var(--sk-public-brand,#4C1D95);
+  box-shadow: 0 12px 30px -14px color-mix(in srgb,var(--sk-public-brand,#4C1D95) 14.000000000000002%,transparent);
   color: var(--sk-public-ink,#0f172a);
 }
 
@@ -634,7 +634,7 @@
   border-radius: 999px;
   background: var(--sk-public-tint,#f5f3ff);
   border: 1px solid var(--sk-public-strong-line,#ddd6fe);
-  color: var(--sk-public-brand,#5142b5);
+  color: var(--sk-public-brand,#4C1D95);
   font-size: 11px;
   font-weight: 700;
 }
@@ -644,7 +644,7 @@
   align-items: center;
   gap: 6px;
   margin-top: 4px;
-  color: var(--sk-public-brand,#5142b5);
+  color: var(--sk-public-brand,#4C1D95);
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;

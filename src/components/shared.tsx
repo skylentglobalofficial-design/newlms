@@ -201,7 +201,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
               style={{
                 fontSize: 11.5,
                 fontWeight: 600,
-                color: "#5142b5",
+                color: "#4C1D95",
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
                 display: "block",
@@ -267,7 +267,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                     borderRadius: 16,
                     padding: "24px 22px",
                     background: isProCard
-                      ? "linear-gradient(160deg, #2e1065 0%, #4c1d95 55%, #5142b5 100%)"
+                      ? "linear-gradient(160deg, #2e1065 0%, #4c1d95 55%, #4C1D95 100%)"
                       : "#ffffff",
                     color: isProCard ? "#ffffff" : "#0f172a",
                     border: isProCard ? "2px solid #6d28d9" : "1px solid #e2e8f0",
@@ -322,7 +322,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                             padding: "3px 9px",
                             borderRadius: 999,
                             background: tier.includesCareerOS ? "#f5f3ff" : "#f1f5f9",
-                            color: tier.includesCareerOS ? "#5142b5" : "#475569",
+                            color: tier.includesCareerOS ? "#4C1D95" : "#475569",
                           }}
                         >
                           {tier.shortBadge}
@@ -361,7 +361,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                         borderRadius: 10,
                         border: isProCard ? "none" : "1px solid #ddd6fe",
                         background: isProCard ? "#ffffff" : "#ede9fe",
-                        color: isProCard ? "#3b0764" : "#5142b5",
+                        color: isProCard ? "#3b0764" : "#4C1D95",
                         fontSize: 14.5,
                         fontWeight: 600,
                         cursor: "pointer",

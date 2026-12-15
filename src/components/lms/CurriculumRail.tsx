@@ -141,7 +141,7 @@ export default function CurriculumRail({
                 onClick={() => setOpenModules((current) => ({ ...current, [mod.id]: !current[mod.id] }))}
               >
                 <span className="os-module-name" style={{ display: 'grid', gap: 2, textAlign: 'left' }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: '#5142b5', fontFamily: 'var(--font-mono)', textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: '#4C1D95', fontFamily: 'var(--font-mono)', textTransform: 'uppercase' }}>
                     Module {modNum} · {mp.completed}/{mp.total} Done
                   </span>
                   <span className="os-module-label" style={{ fontWeight: 700 }}>{mod.title}</span>
