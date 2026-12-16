@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef, lazy, Suspense, type ReactNode } from 'react'
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { HeaderWalletAndNotifications } from '../components/learner/HeaderWalletAndNotifications'
+import { HeaderNotifications } from '../components/learner/HeaderNotifications'
 import { EMPTY_LESSON_STATE } from '../demo/DemoStateContext'
 import CurriculumRail from '../components/lms/CurriculumRail'
 import { LessonContentView, LessonNavigation } from '../components/lms/LessonContent'
@@ -708,7 +708,7 @@ function LearnerCourse() {
               {completedCount}/{totalLessons} Lessons
             </span>
           </div>
-          <HeaderWalletAndNotifications variant="dashboard" />
+          <HeaderNotifications variant="dashboard" />
         </div>
       </header>
 

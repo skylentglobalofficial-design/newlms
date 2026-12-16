@@ -120,7 +120,7 @@ export default function UniversitiesPage() {
           </p>
           <div className="pe-royal-grid">
             <article className="pe-royal-card">
-              <span className="pe-royal-badge">60 NOTIONAL HOURS · WORKLOAD DESIGN</span>
+              <span className="pe-royal-badge">COURSE SCHEDULE</span>
               <h3 style={{ margin: 0, fontSize: 18, color: "var(--sk-public-ink,#20251d)" }}>Illustrative 60-Hour Applied Track</h3>
               <p style={{ margin: 0, fontSize: 13.5, color: "var(--sk-public-ink,#20251d)", lineHeight: 1.55 }}>
                 <strong>12h</strong> Guided Instruction · <strong>12h</strong> Independent Study · <strong>18h</strong> Simulated Enterprise Work · <strong>12h</strong> Supervised Project / Fieldwork · <strong>6h</strong> Oral Defence &amp; Revision (Total: <strong>60 Hours</strong>).

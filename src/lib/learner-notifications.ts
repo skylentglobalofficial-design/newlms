@@ -1,13 +1,3 @@
-export type ElixirReasonInput = {
-  id: string
-  amount: number
-  type: string
-  activity: string | null
-  note: string | null
-  unrecovered: number
-  createdAt: string
-}
-
 export type LearnerDoubtRecord = {
   id: string
   courseSlug: string
@@ -33,49 +23,18 @@ export type CertificateNotificationInput = {
 
 export type SkylentNotificationItem = {
   id: string
-  kind: "elixir" | "faculty_reply" | "doubt_open" | "certificate"
+  kind: "faculty_reply" | "doubt_open" | "certificate"
   title: string
   detail: string
   timestamp: string
   href: string
 }
 
-export function formatElixirReason(tx: ElixirReasonInput): string {
-  if (tx.note && tx.note.trim().length > 0) {
-    if (tx.note === "lesson_complete") return "Verified lesson completion reward"
-    if (tx.note === "quiz_score") return "Module quiz high score (>=80%) reward"
-    if (tx.note === "assignment_complete") return "Written case / assignment submission reward"
-    if (tx.note === "case_study_complete") return "Elixir Case Study completion reward"
-    return tx.note
-  }
-  if (tx.activity === "lesson_complete") return "Verified lesson completion reward"
-  if (tx.activity === "quiz_score") return "Module quiz high score (>=80%) reward"
-  if (tx.activity === "assignment_complete") return "Written case / assignment submission reward"
-  if (tx.activity === "case_study_complete") return "Elixir Case Study completion reward"
-  if (tx.type === "purchase_reward") return "Verified purchase / workshop cashback reward"
-  if (tx.type === "resource_spend") return "Redeemed in Elixir Case Study Store"
-  return "Verified Elixir ledger transaction"
-}
-
 export function buildNotificationItems(input: {
-  transactions: ElixirReasonInput[]
   doubts: LearnerDoubtRecord[]
   certificates: CertificateNotificationInput[]
 }): SkylentNotificationItem[] {
   const items: SkylentNotificationItem[] = []
-
-  for (const tx of input.transactions) {
-    if (tx.amount > 0) {
-      items.push({
-        id: `elixir:${tx.id}`,
-        kind: "elixir",
-        title: `+${tx.amount} Elixir credited`,
-        detail: formatElixirReason(tx),
-        timestamp: tx.createdAt,
-        href: "/dashboard/student",
-      })
-    }
-  }
 
   for (const doubt of input.doubts) {
     if (doubt.status === "resolved") {

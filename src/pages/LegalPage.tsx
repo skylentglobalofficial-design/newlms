@@ -47,7 +47,7 @@ const TERMS: Section[] = [
     id: "your-work",
     title: "Your work and evidence",
     body: [
-      "Work you submit (answers, lab queries, project files, and written reflections) stays yours. You allow Skylent to store and display it to you, and to show it on your public verification dossier (/verify/:code) only where you choose to share it.",
+      "Work you submit (answers, lab queries, project files, and written reflections) stays yours. You allow Skylent to store and display it to you, and to show it on your public verification page (/verify/:code) only where you choose to share it.",
       "An issued Skylent certificate confirms course completion. Assessment results and project evidence appear when recorded and shared on the credential. The verification page identifies the issuer and the evidence held for that certificate.",
     ],
   },

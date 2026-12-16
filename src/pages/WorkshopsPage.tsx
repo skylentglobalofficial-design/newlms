@@ -44,7 +44,7 @@ export default function WorkshopsPage() {
                   textTransform: "uppercase",
                 }}
               >
-                WORKSHOPS &amp; TOPIC INTENSIVES · ₹99 LIVE SESSIONS = 99 Workshop Coins (100% COIN BACK)
+                WORKSHOPS &amp; TOPIC INTENSIVES · ₹99 LIVE SESSIONS
               </p>
               <h1
                 style={{
@@ -66,7 +66,7 @@ export default function WorkshopsPage() {
                   maxWidth: 720,
                 }}
               >
-                Want to join our scheduled weekend ₹99 live builder sessions (with 100% Elixir Coin Back)? Open the Events &amp; Webinars calendar, or explore our standalone workshop syllabi below for campus cohorts and upcoming drops.
+                Want to join our scheduled weekend ₹99 live builder sessions? Open the Events &amp; Webinars calendar, or explore our standalone workshop syllabi below for campus cohorts and upcoming drops.
               </p>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <Link
@@ -82,7 +82,7 @@ export default function WorkshopsPage() {
                     boxShadow: "0 8px 20px rgba(0,0,0,0.16)",
                   }}
                 >
-                  Book Scheduled ₹99 Live Workshops (100% Elixir Coin Back) →
+                  Book Scheduled ₹99 Live Workshops →
                 </Link>
                 <Link
                   to="/programmes"
@@ -178,7 +178,7 @@ export default function WorkshopsPage() {
                             {workshop.duration}
                           </span>
                           <span style={{ padding: "3px 10px", borderRadius: 999, background: "#dcfce7", border: "1px solid #86efac", color: "#166534", fontSize: 11, fontWeight: 600 }}>
-                            ★ +99 Elixir Eligible
+                            Live workshop
                           </span>
                         </div>
                         <strong style={{ display: "block", fontSize: 18, fontWeight: 600, color: "#0f172a", lineHeight: 1.3 }}>
@@ -197,7 +197,7 @@ export default function WorkshopsPage() {
               </ul>
             )}
             <p className="cat-fine" style={{ marginTop: 22 }}>
-              To book an upcoming weekend live slot with +99 Workshop Coins cashback, open the{" "}
+              To book an upcoming weekend live slot, open the{" "}
               <Link to="/events">Events &amp; Bootcamps page →</Link>
             </p>
           </div>

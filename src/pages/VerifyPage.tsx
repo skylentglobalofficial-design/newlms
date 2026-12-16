@@ -7,7 +7,7 @@ import { useEffect, useId, useState, type FormEvent } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import { TruthChip } from "../components/skylent/primitives"
-import { CERTIFICATE_CODE_PATTERN, verifyCertificate, type ProofOfWorkDossier } from "../lib/skylent-api"
+import { CERTIFICATE_CODE_PATTERN, verifyCertificate, type VerifiedWork } from "../lib/skylent-api"
 import { truthOf } from "../lib/truth"
 import "./VerifyPage.css"
 
@@ -21,7 +21,7 @@ type ValidRecord = {
   verificationStandard?: string
   evidenceSummary?: string
   credentialLevel?: "course" | "programme"
-  proofOfWork?: ProofOfWorkDossier
+  proofOfWork?: VerifiedWork
 }
 
 type Check =
@@ -362,7 +362,7 @@ export default function VerifyPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Share Verified Dossier on LinkedIn ↗
+                      Share verified work on LinkedIn ↗
                     </a>
                     <button
                       type="button"

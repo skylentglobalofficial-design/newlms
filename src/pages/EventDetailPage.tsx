@@ -23,7 +23,7 @@ type EventDetail = {
   location: string | null
   registrationCount: number
   spotsRemaining: number | null
-  elixirReward?: { feeRupees: number; elixirCashback: number } | null
+  feeRupees?: number | null
   foundingFee?: number
   foundingCheckoutOpen?: boolean
   userRegistration: {
@@ -186,11 +186,10 @@ export default function EventDetailPage() {
                       {formatTime(event.startTime)} - {formatTime(event.endTime)}
                     </strong>
                   </div>
-                  {founding ? <div className="cat-fact"><span>Founding student fee</span><strong>₹{event.foundingFee ?? founding.fee}</strong></div> : event.elixirReward ? (
+                  {founding ? <div className="cat-fact"><span>Founding student fee</span><strong>₹{event.foundingFee ?? founding.fee}</strong></div> : event.feeRupees ? (
                     <div className="cat-fact">
                       <span>Registration fee</span>
-                      <strong>₹{event.elixirReward.feeRupees}</strong>
-                      <small>Includes {event.elixirReward.elixirCashback} Workshop Coins as platform credit</small>
+                      <strong>₹{event.feeRupees}</strong>
                     </div>
                   ) : null}
                   <div className="cat-fact">
@@ -217,7 +216,7 @@ export default function EventDetailPage() {
                       <p className="cat-note" style={{ marginBottom: 12 }}>
                         You are registered.
                       </p>
-                      {!founding && <Link className="cat-btn cat-btn-ghost" to="/dashboard/student" style={{ marginBottom: 8 }}>Go to Elixir Case Study Store →</Link> }
+                      {!founding && <Link className="cat-btn cat-btn-ghost" to="/dashboard/student#student-projects" style={{ marginBottom: 8 }}>Open SkyLab →</Link> }
                       {event.meetingUrl && (
                         <a
                           className="cat-btn cat-btn-primary cat-btn-lg"
@@ -243,7 +242,7 @@ export default function EventDetailPage() {
                     </button>
                   ) : founding ? (
                     <Link className="cat-btn cat-btn-primary cat-btn-lg" to={"/sprint?track="+founding.key}>Review founding sprint</Link>
-                  ) : event.elixirReward ? (
+                  ) : event.feeRupees ? (
                     <Link className="cat-btn cat-btn-primary cat-btn-lg" to={`/checkout?kind=workshop&slug=${encodeURIComponent(event.slug)}`}>
                       Review registration
                     </Link>

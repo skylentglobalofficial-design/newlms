@@ -1,663 +1,287 @@
-/*
- * Signed-in shell — navy rail, slim white bar, white workspace.
- * The rail is the product anchor; the current item carries the only cobalt in it.
- * Small screens: the rail becomes a navy top bar with a drawer; phones also get a bottom nav.
- */
-
 .auth-shell {
-  --shell-rail-w: 248px;
-  position: relative;
-  min-height: 100vh;
-  background: var(--skylent-surface-paper);
-  color: var(--skylent-color-ink);
-  font-family: var(--font-body);
+  --rail: 244px;
+  --gutter: clamp(24px, 4vw, 68px);
+  color: var(--skylent-ink);
+  background: var(--skylent-porcelain);
+  font: 14px/1.55 var(--portal-sans);
+  min-height: 100dvh;
 }
-
-/* ── Rail ── */
+.auth-shell :where(button, select, a) {
+  touch-action: manipulation;
+}
+.auth-shell :focus-visible {
+  outline: 3px solid var(--skylent-royal);
+  outline-offset: 3px;
+}
+.auth-shell :where(button, a, input, textarea, summary, section) {
+  scroll-margin-block: 92px calc(94px + env(safe-area-inset-bottom));
+}
 .auth-shell-rail {
+  background: var(--skylent-stone);
   position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 120;
+  inset: 0 auto 0 0;
   display: flex;
   flex-direction: column;
-  width: var(--shell-rail-w);
-  background: var(--skylent-navy);
-  color: var(--skylent-on-navy);
-  --skylent-color-accent-text: #c4b8ff;
+  width: var(--rail);
+  z-index: 120;
+  border-right: 1px solid var(--skylent-rule);
+  padding: 0 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
-
-.auth-shell-rail--drawer {
-  display: none;
-  z-index: 210;
-  width: min(86vw, 300px);
-  transform: translateX(-100%);
-  transition: transform 220ms ease, visibility 0s linear 220ms;
-  visibility: hidden;
-}
-
-.auth-shell-rail--drawer.is-open {
-  transform: translateX(0);
-  transition: transform 220ms ease, visibility 0s;
-  visibility: visible;
-}
-
-.auth-shell-brand {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  box-sizing: border-box;
-  min-height: 56px;
-  padding: 18px 22px 14px;
-  border-bottom: 1px solid var(--skylent-navy-line);
-  color: #ffffff;
-  text-decoration: none;
-}
-
-.auth-shell-wordmark {
-  font-family: var(--skylent-font-heading);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #ffffff;
-}
-
-.auth-shell-workspace {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--skylent-on-navy-muted);
-}
-
-.auth-shell-nav {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 14px 12px 16px;
-}
-
-.auth-shell-nav ul {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.auth-shell-nav-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 0 10px 0 14px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--skylent-on-navy);
-  font: 500 14px/1.3 var(--font-body);
-  text-align: left;
-  cursor: pointer;
-  transition: background 150ms ease, color 150ms ease;
-}
-
-.auth-shell-nav-item:hover {
-  background: var(--skylent-navy-2);
-  color: #ffffff;
-}
-
-.auth-shell-nav-item[aria-current="page"] {
-  background: var(--skylent-navy-2);
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.auth-shell-nav-item[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 13px;
-  bottom: 13px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--skylent-color-accent);
-}
-
-.auth-shell-user {
-  padding: 12px 16px 16px 22px;
-  border-top: 1px solid var(--skylent-navy-line);
-}
-
-.auth-shell-user-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.auth-shell-main {
+  margin-left: var(--rail);
   min-width: 0;
 }
-
-.auth-shell-avatar {
-  flex: none;
+.auth-shell-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  box-sizing: border-box;
-  border: 1px solid var(--skylent-navy-line);
-  border-radius: 6px;
-  background: var(--skylent-navy-2);
-  color: #ffffff;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
+  gap: 10px;
+  color: var(--skylent-ink);
+  text-decoration: none;
 }
-
-.auth-shell-user-name {
-  overflow: hidden;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.auth-shell-rail .auth-shell-brand {
+  min-height: 76px;
+  padding-left: 10px;
 }
-
-.auth-shell-user-role {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
+.auth-shell-wordmark {
+  font: 800 23px/1 var(--portal-sans);
+  letter-spacing: -0.05em;
+}
+.auth-shell-section-label {
+  margin: 24px 12px 12px;
+  font: 500 11px/1.5 var(--portal-mono);
+  letter-spacing: 0.12em;
+  color: var(--skylent-muted);
   text-transform: uppercase;
-  color: var(--skylent-on-navy-muted);
 }
-
-.auth-shell-signout {
-  width: 100%;
-  min-height: 44px;
-  margin-top: 12px;
-  border: 1px solid var(--skylent-navy-line-2);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--skylent-on-navy);
-  font: 500 13px/1 var(--font-body);
-  cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease;
+.auth-shell-nav {
+  flex: 1;
+  padding-bottom: 28px;
 }
-
-.auth-shell-signout:hover {
-  background: var(--skylent-navy-2);
-  border-color: var(--skylent-on-navy-muted);
-}
-
-.auth-shell-rail :is(a, button):focus-visible,
-.auth-shell-topbar :is(a, button):focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
-
-.auth-shell-bottom-nav button:focus-visible {
-  outline: 2px solid var(--skylent-color-accent);
-  outline-offset: -2px;
-}
-
-.auth-shell-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  border: 0;
-  background: var(--skylent-overlay-scrim);
-}
-
-/* ── Main column ── */
-.auth-shell-main {
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
-  margin-left: var(--shell-rail-w);
-  overflow-x: hidden;
-  background: var(--skylent-surface-paper);
-}
-
-/* Small screens: the navy anchor moves to the top */
-.auth-shell-topbar {
-  display: none;
-  position: sticky;
-  top: 0;
-  z-index: 90;
-  align-items: center;
+.auth-shell-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
   gap: 4px;
-  min-height: 56px;
-  padding: 0 16px 0 6px;
-  background: var(--skylent-navy);
-  color: #ffffff;
 }
-
-.auth-shell-menu {
+.auth-shell-nav-item,
+.auth-shell-signout,
+.auth-shell-menu,
+.drawer-close,
+.auth-shell-bottom-nav button {
+  display: flex;
+  align-items: center;
+  background: none;
+  color: var(--skylent-muted);
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  gap: 12px;
+  min-height: 44px;
+  font: 600 13px/1.35 var(--portal-sans);
+  text-align: left;
+  width: 100%;
+}
+.auth-shell-nav-item:hover,
+.auth-shell-signout:hover {
+  color: var(--skylent-royal);
+  background: var(--skylent-porcelain);
+}
+.auth-shell-nav-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
+  width: 19px;
+  flex: none;
+}
+.auth-shell-nav-item[aria-current="page"] {
+  box-shadow: inset 3px 0 var(--skylent-royal);
+}
+.auth-shell-user {
+  border-top: 1px solid var(--skylent-rule);
+  padding: 18px 6px calc(14px + env(safe-area-inset-bottom));
+}
+.auth-switch {
+  border: 1px solid var(--skylent-rule);
+  font: 600 13px var(--portal-sans);
+  background: var(--skylent-porcelain);
+  padding: 10px;
   border-radius: 6px;
-  background: none;
-  color: #ffffff;
-  cursor: pointer;
+  color: var(--skylent-royal);
+  width: 100%;
+  margin-bottom: 16px;
 }
-
-.auth-shell-topbar .auth-shell-wordmark {
-  font-size: 16px;
-}
-
-.auth-shell-topbar .auth-shell-workspace {
-  margin-left: 10px;
-}
-
-/* Slim white bar: where this screen sits */
-.auth-shell-bar {
-  display: flex;
-  flex-wrap: wrap;
+.auth-shell-user-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 10px;
   align-items: center;
-  justify-content: space-between;
-  gap: 2px 24px;
-  box-sizing: border-box;
-  min-height: 52px;
-  padding: 8px clamp(16px, 2.6vw, 36px);
-  border-bottom: 1px solid var(--skylent-color-border);
-  background: var(--skylent-surface-paper);
 }
-
+.auth-shell-avatar {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--skylent-royal);
+  aspect-ratio: 1;
+  font-weight: 700;
+}
+.auth-shell-user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+.auth-shell-user-role,
+.auth-shell-signout {
+  color: var(--skylent-muted);
+  font-size: 12px;
+}
+.auth-shell-signout {
+  padding: 6px 0 6px 46px;
+}
+.auth-shell-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 75;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--skylent-porcelain);
+  min-height: 72px;
+  padding: 8px var(--gutter);
+  border-bottom: 1px solid var(--skylent-rule);
+}
+.auth-shell-crumb {
+  font-weight: 650;
+  min-width: 0;
+}
+.auth-shell-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+.auth-shell-actions .shell-home {
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--skylent-royal);
+  font-weight: 650;
+}
+.auth-shell-actions .skn__notif-btn {
+  background: var(--skylent-lavender) !important;
+  color: var(--skylent-royal) !important;
+  border: 0 !important;
+}
 .auth-shell-content {
+  width: 100%;
+  max-width: 1480px;
+  padding: 36px var(--gutter) 70px;
+  margin-inline: auto;
   min-width: 0;
-  padding: clamp(18px, 2.4vw, 28px) clamp(16px, 2.6vw, 36px) 96px;
 }
-
-/* Phone bottom nav */
-.auth-shell-bottom-nav {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 100;
-  display: none;
-  justify-content: space-around;
-  padding: 4px 4px max(4px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--skylent-color-border);
-  background: var(--skylent-surface-paper);
-}
-
-.auth-shell-bottom-nav button {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
-  min-height: 52px;
-  padding: 6px 2px;
-  border: 0;
-  border-top: 2px solid transparent;
-  background: none;
-  color: var(--skylent-color-muted);
-  font: 500 10.5px/1.1 var(--font-body);
-  cursor: pointer;
-}
-
-.auth-shell-bottom-nav button[aria-current="page"] {
-  border-top-color: var(--skylent-color-accent);
-  color: var(--skylent-color-accent-text);
-  font-weight: 600;
-}
-
-/* Shared two-column dashboard layout */
 .auth-dashboard-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-  gap: clamp(16px, 2vw, 24px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
   align-items: start;
+  gap: 24px;
 }
-
 .auth-dashboard-primary,
 .auth-dashboard-rail {
   min-width: 0;
 }
-
-@media (max-width: 900px) {
-  .auth-shell-rail--desktop {
-    display: none;
+.auth-shell-rail--drawer,
+.auth-shell-menu,
+.auth-shell-topbar .auth-shell-brand,
+.auth-shell-bottom-nav {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .auth-dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  .auth-shell-rail--drawer {
-    display: flex;
+}
+@media (max-width: 960px) {
+  .auth-shell {
+    --gutter: clamp(16px, 4vw, 34px);
+    --rail: min(82vw, 310px);
   }
-
   .auth-shell-main {
     margin-left: 0;
   }
-
-  .auth-shell-topbar {
-    display: flex;
-  }
-
-  .auth-dashboard-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .auth-dashboard-rail {
-    order: 2;
-  }
-}
-
-@media (max-width: 600px) {
-  .auth-shell-bottom-nav {
-    display: flex;
-  }
-
   .auth-shell-content {
-    padding-bottom: 96px;
+    padding: 24px var(--gutter) calc(106px + env(safe-area-inset-bottom));
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-shell-rail--drawer,
-  .auth-shell-nav-item,
-  .auth-shell-signout {
-    transition: none;
-  }
-}
-
-/* The rail is fixed; this navy column under it keeps the anchor continuous on
-   long pages (print, full-page capture, overscroll) without changing layout. */
-.auth-shell::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--shell-rail-w);
-  background: var(--skylent-navy);
-  pointer-events: none;
-}
-
-@media (max-width: 900px) {
-  .auth-shell::before {
+  .auth-shell-rail--desktop,
+  .auth-shell-crumb,
+  .auth-shell-actions .shell-home {
     display: none;
   }
-}
-
-/* ── V21 Superadmin Role Switcher & Royal Midnight Navy Sidebar Polish ── */
-.auth-shell-rail {
-  background: linear-gradient(180deg, #2E1065 0%, #4C1D95 100%) !important;
-}
-
-.auth-shell-switcher {
-  margin: 0 12px 12px;
-  padding: 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(196, 184, 255, 0.35);
-}
-
-.auth-shell-switcher__label {
-  display: block;
-  font-family: var(--font-mono, monospace);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #c4b8ff;
-  margin-bottom: 8px;
-}
-
-.auth-shell-switcher__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.auth-shell-switcher__pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 8px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #e2e8f0;
-  font-size: 11px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 150ms ease;
-}
-
-.auth-shell-switcher__pill:hover {
-  background: rgba(196, 184, 255, 0.18);
-  border-color: rgba(196, 184, 255, 0.55);
-  color: #ffffff;
-}
-
-.auth-shell-switcher__pill.is-active {
-  background: #4C1D95;
-  border-color: #c4b8ff;
-  color: #ffffff;
-  font-weight: 600;
-}
-
-/* ── V74 Native APK & Mobile Dashboard UI Polish ── */
-@media (max-width: 900px) {
+  .auth-shell-overlay {
+    position: fixed;
+    inset: 0;
+    border: none;
+    z-index: 110;
+    background: rgb(10 10 13/0.42);
+  }
+  .auth-shell-rail--drawer.is-open,
+  .auth-shell-menu,
+  .auth-shell-topbar .auth-shell-brand {
+    display: flex;
+  }
+  .auth-shell-menu,
+  .drawer-close {
+    width: 44px;
+    justify-content: center;
+    color: var(--skylent-ink);
+  }
+  .auth-shell-menu {
+    margin-left: -10px;
+  }
+  .drawer-close {
+    position: absolute;
+    right: 8px;
+    top: 16px;
+    font-size: 24px;
+  }
   .auth-shell-topbar {
-    display: flex !important;
-    min-height: calc(56px + env(safe-area-inset-top, 0px));
-    padding: env(safe-area-inset-top, 0px) 14px 0 8px;
-    background: linear-gradient(90deg, #1E1B4B 0%, #2E1065 100%) !important;
-    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.16);
+    min-height: 62px;
+    gap: 6px;
   }
-
-  /* High-contrast white Elixir chip & Notification Bell inside the dark navy mobile topbar */
-  .auth-shell-topbar .skn__elixir-chip {
-    background: rgba(255, 255, 255, 0.16) !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
-    color: #ffffff !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    padding: 5px 10px !important;
+  .auth-shell-wordmark {
+    font-size: 20px;
   }
-
-  .auth-shell-topbar .skn__notif-btn {
-    border-color: rgba(255, 255, 255, 0.28) !important;
-    background: rgba(255, 255, 255, 0.1) !important;
-    color: #ffffff !important;
-    width: 34px !important;
-    height: 34px !important;
+  .auth-shell-actions {
+    gap: 8px;
   }
-
-  /* Show the 5-item bottom bar on all screens <= 900px (matching when the desktop left rail hides) */
   .auth-shell-bottom-nav {
-    display: flex !important;
-    height: calc(62px + env(safe-area-inset-bottom, 0px));
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-    background: #ffffff !important;
-    border-top: 1px solid #e2e8f0 !important;
-    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
-    z-index: 180;
+    position: fixed;
+    z-index: 80;
+    inset: auto 0 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--skylent-rule);
+    background: var(--skylent-porcelain);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    gap: 2px;
   }
-
   .auth-shell-bottom-nav button {
-    border-top: none !important;
-    border-radius: 12px;
-    margin: 0 2px;
-    padding: 5px 2px;
-    color: #64748b;
-    font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: clamp(9px, 2.6vw, 12px);
+    min-height: 54px;
+    gap: 5px;
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    padding: 5px 1px;
+    overflow-wrap: anywhere;
   }
-
-  .auth-shell-bottom-nav button[aria-current="page"] {
-    background: #f3f0ff;
-    color: #4C1D95 !important;
-    font-weight: 600;
-  }
-
-  .auth-shell-content {
-    padding: 14px 12px calc(88px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-
-  .auth-shell-bar {
-    min-height: 44px !important;
-    padding: 8px 14px !important;
-  }
-}
-
-
-/* ── V78 Premium Auto-Adaptive Mobile & 5-Inch Phone Viewport Engine + Notification Bar Safe-Area Guard ── */
-:root {
-  --sk-safe-top: env(safe-area-inset-top, 0px);
-  --sk-safe-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-.auth-shell,
-.auth-shell-main {
-  min-height: 100dvh;
-}
-
-@media (max-width: 900px) {
-  /* Ensure slide-out mobile drawer never overlaps top notification bar */
-  .auth-shell-rail--drawer {
-    padding-top: var(--sk-safe-top);
-    height: 100dvh;
-    max-height: 100dvh;
-    box-sizing: border-box;
-  }
-
-  /* Single sleek glassmorphic top app bar on mobile — hide redundant second .auth-shell-bar to save 44px height on 5-inch phones! */
-  .auth-shell-topbar {
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 150 !important;
-    min-height: calc(50px + var(--sk-safe-top)) !important;
-    padding: var(--sk-safe-top) 12px 0 6px !important;
-    background: linear-gradient(90deg, #161336 0%, #312582 60%, #4636a3 100%) !important;
-    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.18) !important;
-  }
-
-  .auth-shell-bar {
-    display: none !important;
-  }
-
-  /* Frosted-glass premium bottom navigation bar */
-  .auth-shell-bottom-nav {
-    height: calc(56px + var(--sk-safe-bottom)) !important;
-    padding: 4px 6px calc(4px + var(--sk-safe-bottom)) !important;
-    background: rgba(255, 255, 255, 0.96) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border-top: 1px solid rgba(226, 232, 240, 0.9) !important;
-    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08) !important;
-  }
-
-  .auth-shell-bottom-nav button {
-    min-height: 44px !important;
-    border-radius: 10px !important;
-    font-size: clamp(10px, 2.7vw, 11px) !important;
-    gap: 2px !important;
-  }
-}
-
-/* Compact & 5-Inch Phone Auto-Adaptive Scaling (320px–480px width & compact height) */
-@media (max-width: 480px) {
-  .auth-shell-content {
-    padding: 10px 10px calc(74px + var(--sk-safe-bottom)) !important;
-  }
-
-  .sh h1 {
-    font-size: clamp(20px, 5.5vw, 24px) !important;
-    line-height: 1.2 !important;
-  }
-
-  .sh h2 {
-    font-size: clamp(16px, 4.5vw, 19px) !important;
-    line-height: 1.25 !important;
-  }
-
-  .sh-card,
-  .sh-next,
-  .sh-royal-hero {
-    padding: clamp(12px, 3.5vw, 16px) !important;
-    border-radius: 14px !important;
-  }
-
-  .sh-grid,
-  .sh-stack {
-    gap: 12px !important;
-    margin-top: 12px !important;
-  }
-
-  .os-btn,
-  .sh-royal-cta {
-    padding: 9px 14px !important;
-    font-size: 13px !important;
-    border-radius: 10px !important;
-  }
-}
-
-/* Ultra-compact 5-inch phones (<= 375px width or <= 680px height) */
-@media (max-width: 375px), (max-height: 680px) and (max-width: 900px) {
-  .auth-shell-topbar {
-    min-height: calc(46px + var(--sk-safe-top)) !important;
-  }
-
-  .auth-shell-topbar .auth-shell-wordmark {
-    font-size: 14.5px !important;
-    letter-spacing: 0.1em !important;
-  }
-
-  .auth-shell-topbar .auth-shell-workspace {
-    display: none !important;
-  }
-
-  .auth-shell-bottom-nav {
-    height: calc(52px + var(--sk-safe-bottom)) !important;
-  }
-
-  .auth-shell-bottom-nav button {
-    min-height: 40px !important;
-    font-size: 9.8px !important;
-    padding: 3px 1px !important;
-  }
-
-  .auth-shell-content {
-    padding: 8px 8px calc(66px + var(--sk-safe-bottom)) !important;
-  }
-}
-
-/* ── V80 Native Android WindowInsets Dedup Guard (Prevents 28dp + 28px Double Gap) ── */
-html[data-native-insets="android"] {
-  --sk-safe-top: 0px !important;
-  --sk-safe-bottom: 0px !important;
-}
-
-/* ── V99 Solid Opaque Dashboard Bottom Tabbar & Safe Content Clearance ── */
-@media (max-width: 900px) {
-  .auth-shell-mobile-tabs {
-    background: #ffffff !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border-top: 1px solid #e2e8f0 !important;
-    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06) !important;
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px) !important;
-    z-index: 9990 !important;
-  }
-  .auth-shell-content {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 16px)) !important;
+  .auth-shell-bottom-nav svg {
+    width: 19px;
+    height: 19px;
   }
 }

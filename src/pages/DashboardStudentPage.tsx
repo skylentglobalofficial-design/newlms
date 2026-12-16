@@ -1,3 +1,4 @@
+import { StudentHub } from "../components/workspace/StudentHub"
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { CatalogueContent } from './ProgramsPage'
@@ -19,7 +20,6 @@ import CareerRiseCard from '../components/learner/CareerRiseCard'
 import { findProjectForCourse, listLearnerProjects, learnerProjectPath, projectStatusLabel, type ProjectSummary } from '../lib/projects-api'
 import { fetchMyCertificates, issueCertificate, issueProgrammeCertificate, type SkylentCertificate } from '../lib/skylent-api'
 import { fetchSkylentAiStatus } from '../lib/skylent-ai-api'
-import ElixirWalletPanel from '../components/learner/ElixirWallet'
 import { computeLearnerExecutionStreak } from '../lib/execution-streak'
 import { truthOf } from '../lib/truth'
 import { courseProductProfile } from '../lib/course-product'
@@ -188,7 +188,7 @@ function CertificateName() {
 
 type Loaded<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error' }
 type AiAvailability = 'checking' | 'available' | 'unavailable' | 'unknown'
-type StudentTabId = 'overview' | 'courses' | 'explore' | 'projects' | 'certificates' | 'wallet' | 'profile' | 'skyai'
+type StudentTabId = 'overview' | 'courses' | 'explore' | 'projects' | 'certificates' | 'profile' | 'skyai'
 
 function ListError({ what, onRetry }: { what: string; onRetry: () => void }) {
   return (
@@ -494,7 +494,7 @@ function StudentWorkspace() {
   const activeNav = learnerNavId(pathname, hash || (new URLSearchParams(search).get('tab') === 'explore' ? '#explore-programmes' : ''))
   const studentTab: StudentTabId = ({
     'my-courses': 'courses', 'projects': 'projects', 'explore-programmes': 'explore',
-    'skyai': 'skyai', 'certificates': 'certificates', 'wallet': 'wallet', 'settings': 'profile',
+    'skyai': 'skyai', 'certificates': 'certificates', 'settings': 'profile',
   } as Record<string, StudentTabId>)[activeNav] ?? 'overview'
   const [courseFilter, setCourseFilter] = useState<'all' | 'in_progress' | 'completed'>('all')
 
@@ -626,8 +626,6 @@ function StudentWorkspace() {
             ? 'Projects & Labs'
             : studentTab === 'certificates'
               ? 'Certificates & Proof'
-              : studentTab === 'wallet'
-                ? 'Learning Credits'
                 : 'Dashboard'
 
   const effectiveActiveNav = activeNav
@@ -725,16 +723,15 @@ function StudentWorkspace() {
 
   const pageHeading = (
     <header className="student-page-heading">
-      <div><p className="student-page-eyebrow">My learning</p>
-        <h1>{studentTab === 'overview' ? `Welcome, ${user.name.split(/\s+/)[0] || 'learner'}` : crumbSection}</h1>
+      <div><p className="student-page-eyebrow">Student / My learning</p>
+        <h1>{studentTab === 'overview' ? <>Welcome, <em>{user.name.split(/\s+/)[0] || 'learner'}</em></> : crumbSection}</h1>
         <p>{({
-          overview: 'Pick up where you left off and make progress at your own pace.',
+          overview: 'Your live classes, code reviews and portfolio.',
           courses: 'Your enrolled courses, progress and learning materials.',
           explore: 'Find your next course in the current published catalogue.',
           projects: 'Practise your skills and build work you can explain.',
           skyai: 'Get guidance inside your lessons, or explore prepared examples.',
           certificates: 'Your issued certificates and eligible awards.',
-          wallet: 'Manage your learning credits and available resources.',
           profile: 'Manage your account, professional details and security.',
         } satisfies Record<StudentTabId, string>)[studentTab]}</p>
       </div>
@@ -1048,8 +1045,6 @@ function StudentWorkspace() {
             <LabsContent embedded />
           ) : studentTab === 'profile' ? (
             <LearnerProfileSettingsSection />
-          ) : studentTab === 'wallet' ? (
-            <section className="sh-card" aria-label="rewards wallet"><ElixirWalletPanel /></section>
           ) : studentTab === 'certificates' ? (
             <div className="sh-stack">{evidence}</div>
           ) : studentTab === 'courses' ? (
@@ -1057,7 +1052,7 @@ function StudentWorkspace() {
           ) : studentTab === 'explore' ? (
             exploreProgrammesSection
           ) : (
-            <>{nextLearningPanel}<div className="student-overview-grid">{myLearning}{upcomingEventsWidget}</div></>
+            <><StudentHub projects={projects}/>{nextLearningPanel}</>
           )}
         </div>
       </AuthDashboardShell>
@@ -1172,7 +1167,7 @@ function StudentWorkspace() {
     <AuthDashboardShell {...shell}>
       <div className="sh student-workspace" data-student-view={studentTab}>
         {pageHeading}
-        {studentTab === 'overview' ? nextLearningPanel : null}
+        {studentTab === 'overview' ? <><StudentHub projects={projects} course={course.title}/>{nextLearningPanel}</> : null}
         {studentTab === 'overview' ? (
           <div className="student-metrics" aria-label="Your current learning">
             <div><span>Current course progress</span><strong>{progressPct}%</strong><small>{course.title}</small></div>
@@ -1189,7 +1184,7 @@ function StudentWorkspace() {
               <section className="sh-card student-activity" aria-label="Recorded learning activity">
                 <header className="sh-card-head"><h2>Learning activity</h2><span className="sh-note">Last 14 days · UTC</span></header>
                 <div className="student-activity-body">
-                  <div className="student-activity-grid" role="list" aria-label="14-Day Proof-of-Work Activity Grid">
+                  <div className="student-activity-grid" role="list" aria-label="14-Day learning activity">
                     {streak.heatmapDays.map(day => <div key={day.date} role="listitem" title={`${day.label}: ${day.count} recorded actions`} aria-label={`${day.label}: ${day.count} recorded actions`} data-active={day.active || undefined}/>)}
                   </div>
                   <p className="sh-note">Based on available lesson, project and certificate timestamps. No activity is assumed for missing dates.</p>
@@ -1224,11 +1219,6 @@ function StudentWorkspace() {
           </div>
         ) : null}
 
-        {studentTab === 'wallet' ? (
-          <section className="sh-card" aria-label="rewards wallet" style={{ marginTop: 12 }}>
-            <ElixirWalletPanel />
-          </section>
-        ) : null}
 
         {studentTab === 'profile' ? <LearnerProfileSettingsSection /> : null}
       </div>

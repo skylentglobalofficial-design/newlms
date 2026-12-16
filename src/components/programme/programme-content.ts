@@ -546,7 +546,7 @@ const DATA_SCIENCE_AI: AuthoredProgrammeContent = {
       { label: "Datasets included", value: "northwind_sales.csv · customer_cohorts.json", mono: true },
       { label: "Core skills built", value: "SQL joins & aggregations, Python 3 ETL scripts, pytest checks, and cohort retention analysis." },
       { label: "Support when stuck", value: "Instant Hinglish guided study hints inside every lesson + 20-minute human Faculty TA help." },
-      { label: "What you walk away with", value: "Saved SQL queries, a working Python validator, and a verified Dual-Track Capstone dossier." },
+      { label: "What you walk away with", value: "Saved SQL queries, a working Python validator, and a verified Dual-Track Capstone report." },
     ],
     disclaimer:
       "Every query and Python check you complete attaches directly to your verifiable Skylent Career Support profile.",
@@ -653,7 +653,7 @@ const FULL_STACK: AuthoredProgrammeContent = {
       { label: "Stack covered", value: "React 18 · TypeScript · Node.js & Express · PostgreSQL", mono: true },
       { label: "What you build", value: "Interactive UI forms, validated REST endpoints, and safe database transactions." },
       { label: "Support when stuck", value: "Instant Hinglish guided study hints + 20-minute human Faculty TA help." },
-      { label: "What you keep", value: "A complete Full-Stack Architecture Dossier and verifiable SKL credential." },
+      { label: "What you keep", value: "A complete Full-Stack Architecture report and verifiable SKL credential." },
     ],
     disclaimer:
       "Every completed engineering check and architecture write-up is saved to your Skylent Career Support profile.",
@@ -683,7 +683,7 @@ const FULL_STACK: AuthoredProgrammeContent = {
       },
       {
         lessonId: "l14",
-        produce: "Complete Payment Ledger Web App Architecture Dossier",
+        produce: "Complete Payment Ledger Web App Architecture report",
         reviewer: "An end-to-end full-stack project ready to walk through in SDE interviews.",
         capstone: true,
       },
@@ -777,7 +777,7 @@ const GENERATIVE_AI: AuthoredProgrammeContent = {
       { label: "Skills you build", value: "Structured Prompting · Document Search (RAG) · AI Agents · Hallucination Testing", mono: true },
       { label: "Safety standard", value: "Every claim must cite a verified [chunk_id] or cleanly abstain." },
       { label: "Support when stuck", value: "Instant Hinglish guided study hints + 20-minute human Faculty TA help." },
-      { label: "What you keep", value: "A verified AI Evaluation Dossier and cryptographic SKL credential." },
+      { label: "What you keep", value: "A verified AI Evaluation report and cryptographic SKL credential." },
     ],
     disclaimer:
       "Every evaluation run and system specification you complete is saved to your Skylent Career Support profile.",
@@ -807,7 +807,7 @@ const GENERATIVE_AI: AuthoredProgrammeContent = {
       },
       {
         lessonId: "l14",
-        produce: "Complete Enterprise RAG Assistant & Evaluation Dossier",
+        produce: "Complete Enterprise RAG Assistant & Evaluation report",
         reviewer: "An end-to-end AI engineering project ready to demonstrate in technical interviews.",
         capstone: true,
       },

@@ -1,9 +1,6 @@
-/**
- * Presentation scope, never an access decision. Admin and curriculum routes keep
- * their existing design. The public homepage continues to own its approved scope.
- */
+// Presentation only. Role permissions are checked separately.
 const EDITORIAL_ROOTS = [
-  "/dashboard/student", "/dashboard/faculty", "/dashboard/organisation", "/dashboard/college", "/dashboard/recruiter",
+  "/dashboard/admin", "/dashboard/student", "/dashboard/faculty", "/dashboard/organisation", "/dashboard/college", "/dashboard/recruiter",
   "/learn", "/os", "/career-os", "/labs", "/account/password",
 ] as const
 export function usesEditorialWorkspace(pathname: string): boolean {

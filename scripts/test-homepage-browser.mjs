@@ -524,7 +524,7 @@ async function runViewport(viewport) {
       assert.notEqual(treatment.hero.background, "rgba(0, 0, 0, 0)", "The reference primary action must have a filled background")
       assert(parseFloat(treatment.hero.radius) > 0, "The reference primary action must have rounded corners")
       assert.equal(treatment.skyai.background, treatment.hero.background, "A login destination must not remove the shared primary fill")
-      assert.equal(treatment.hero.background, "rgb(0, 123, 120)", "The homepage primary action must use approved Skylent teal")
+      assert.equal(treatment.hero.background, "rgb(76, 29, 149)", "The homepage primary action must use royal purple")
       // The hero intentionally uses a slightly larger radius than section actions.
       assert(parseFloat(treatment.skyai.radius) > 0, "A login destination must not reset the section action to square corners")
       const accents = await page.evaluate(() => {
@@ -642,7 +642,7 @@ async function runPublicDetails(viewport) {
   // attached, visible control rather than an ElementHandle from a prior render.
   // A real, nonempty incorrect colour still fails immediately.
   const expectTeal = async (locator, label) => {
-    const expected = "rgb(0, 123, 120)"
+    const expected = "rgb(76, 29, 149)"
     const deadline = Date.now() + 7000
     let consecutive = 0
     let last = null
@@ -664,7 +664,7 @@ async function runPublicDetails(viewport) {
       } else consecutive = 0
       await sleep(100)
     }
-    assert.fail(label + ": no stable visible teal control; last sample " + JSON.stringify(last))
+    assert.fail(label + ": no stable visible purple control; last sample " + JSON.stringify(last))
   }
   const noOverflow = async page => {
     const sizes = await page.evaluate(() => [Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), document.documentElement.clientWidth])
@@ -905,7 +905,7 @@ async function runTealHomepage(viewport) {
       assert.equal(await page.locator(".slh-hero h1").textContent(),"Build skills.Put them to work.")
       assert.equal(await page.title(),"Skylent — Practical Tech, Data & AI Career Programmes")
       assert.equal(await page.locator(".slh").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)")
-      assert.equal(await page.locator(".slh-hero .slh-btn").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(0, 123, 120)")
+      assert.equal(await page.locator(".slh-hero .slh-btn").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)")
       assert.equal(await page.getByText("Homepage design preview · not the live website",{exact:true}).count(),0)
       assert.equal(await page.locator("#journey iframe").count(),0,"No unapproved YouTube source")
       assert.equal(await page.locator("#companies").count(),0,"No empty partnership claims")
@@ -959,7 +959,7 @@ async function runTealHomepage(viewport) {
       if(viewport.width>=1280)assert(geometry.every(item=>item.height<=480),"Desktop cards must remain compact with published metadata")
       const filters=page.locator("#programmes .slh-filters")
       assert.equal(await filters.evaluate(el=>getComputedStyle(el).flexWrap),"nowrap","Filters stay on one horizontally scrollable row")
-      assert.equal(await filters.locator('button[aria-pressed="true"]').evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(0, 123, 120)","Keep the approved teal filter button")
+      assert.equal(await filters.locator('button[aria-pressed="true"]').evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)","Keep the purple filter button")
       await filters.getByRole("button",{name:fixture.courses.data[0].category,exact:true}).click()
       assert.equal(await page.locator("#programmes .slh-offer").count(),fixture.courses.data.filter(course=>course.category===fixture.courses.data[0].category).length)
       const single=filters.getByRole("button",{name:"Marketing",exact:true})
@@ -1029,7 +1029,7 @@ async function runTealHomepage(viewport) {
       assert.equal(await empty.getByRole("link",{name:/Explore PG pathways/}).getAttribute("href"),"/education?level=pg")
       if(viewport.width>680){await page.waitForFunction(()=>!document.querySelector("#degrees .slh-rail-controls"));assert.equal(await empty.locator(".slh-rail-progress").count(),0,"No redundant controls when both pathways fit")}
       else {await page.waitForFunction(()=>document.querySelector('button[aria-label="Next degree pathways"]')?.disabled===false);assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Narrow cards give academic text the full width")}
-      if(viewport.width<=768){const homeNav=page.locator('.skylent-mobile-tabbar[data-brand="homepage-teal"] .is-active');await homeNav.waitFor({state:"visible"});assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).color),"rgb(0, 123, 120)");assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(231, 243, 237)")}
+      if(viewport.width<=768){const homeNav=page.locator('.skylent-mobile-tabbar[data-brand="homepage-teal"] .is-active');await homeNav.waitFor({state:"visible"});assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)");assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(231, 243, 237)")}
       assert(await page.locator("#degrees .slh-academic-pathway").evaluateAll(cards=>cards.every(card=>card.scrollWidth<=card.clientWidth+1)),"Degree discovery cards have no clipped text")
       assert(await empty.locator("h3").evaluateAll(headings=>headings.every(el=>{const node=el.firstChild;if(!node||!node.textContent)return false;const range=document.createRange();range.setStart(node,0);range.setEnd(node,node.textContent.split(" ")[0].length);return range.getClientRects().length===1})),"Undergraduate and postgraduate words must not break mid-word")
       if(viewport.width<=1000)assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Tablet and mobile prioritise academic text over decoration")
@@ -1129,7 +1129,7 @@ async function runFoundingLaunch(viewport) {
       assert.deepEqual(await page.evaluate(()=>{
         const root=getComputedStyle(document.documentElement)
         return ["surface-paper","surface-soft","color-accent","color-accent-hover"].map(token=>root.getPropertyValue("--skylent-"+token).trim().toUpperCase())
-      }),["#FFFFFF","#F6F4EF","#4C1D95","#2E1065"])
+      }),["#FFFFFF","#F6F4EF","#4C1D95","#3B0764"])
       assert.equal(await page.locator('header a[href^="/education"],nav a[href^="/education"],footer a[href^="/education"]').count(),0)
     }
     const verifyPortalMeta=async campus=>{
@@ -1194,14 +1194,13 @@ async function runFoundingLaunch(viewport) {
         await page.locator(".portal-frame img").evaluate(img=>img.decode())
         assert.equal(await page.locator(".portal-frame img").getAttribute("src"),"/images/campus-innovation-hall.jpg")
       }else{
-        const workspace=page.locator(".hero-workspace")
-        await workspace.locator("[data-result=ready]").waitFor()
-        assert.match(await workspace.innerText(),/Verified Project Card · Example/)
-        assert.match(await workspace.innerText(),/2-Day Workshop · 26–27 Dec 2026/)
-        assert.equal(await page.locator("#hero img[src*=hero-studio]").count(),0)
+        const photo=page.locator(".portal-frame--studio img")
+        await photo.evaluate(img=>img.decode())
+        assert.equal(await photo.getAttribute("src"),"/images/full-stack-dev.jpg")
+        assert(await photo.evaluate(img=>img.naturalWidth>0))
       }
       assert.equal(await page.locator(".portal-dock").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)")
-      for(const [selector,font] of [["#hero h1","Plus Jakarta Sans"],["#hero em","Instrument Serif"],["#hero .portal-label","JetBrains Mono"],[".portal-copy h1+p","Inter"]]){
+      for(const [selector,font] of [["#hero h1","Instrument Serif"],["#hero em","Instrument Serif"],["#hero .portal-label","JetBrains Mono"],[".portal-copy h1+p","Plus Jakarta Sans"]]){
         assert((await page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily)).includes(font),font)
       }
       await noOverflow()
@@ -1314,7 +1313,7 @@ async function runFoundingLaunch(viewport) {
           await page.evaluate(()=>scrollTo({top:0,behavior:"instant"}))
         }
       }
-      assert(await page.locator(".hero-workspace").evaluate(el=>el.scrollWidth<=el.clientWidth),"Product preview must not clip horizontally")
+      assert(await page.locator(".portal-frame--studio").evaluate(el=>el.scrollWidth<=el.clientWidth),"Product preview must not clip horizontally")
       await screenshot("homepage")
       await actions.last().click()
       const check=page.getByRole("dialog",{name:"2-Min Skill Check"})
@@ -1908,7 +1907,7 @@ try {
   assert.equal(metadata.version, PLAYWRIGHT_VERSION, "Use the same pinned Playwright version as the workflow")
   const { chromium } = await import(moduleUrl)
   await startVite()
-  browser = await chromium.launch({ headless: true })
+  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH })
   await Promise.race([
     (async () => {
       for (const viewport of portalViewports) await runFoundingLaunch(viewport)

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link, useLocation, useSearchParams } from "react-router-dom"
 import { CareerHeader, CareerFooter, whatsappUrl, CONTACT, CAMPUS_PROPOSAL, FOUNDER_WHATSAPP } from "@/components/CareerPublicChrome"
 import { useSiteContent } from "@/hooks/useSiteContent"
-import { Dialog, Walkthrough, SkyLab, Report, Tabs, HeroWorkspace } from "./PortalPreviews"
+import { Dialog, Walkthrough, SkyLab, Report, Tabs } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
 import { startPayuCheckout } from "@/lib/payu-checkout"
 import { TermsConsent } from "@/components/legal/TermsConsent"
@@ -160,8 +160,8 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
         <p><strong>1,000+</strong> live student tech demos delivered across SSU &amp; JKU, Jan–Apr 2026</p>
         {campus?<span className="portal-label">Odisha campuses</span>:<Link to="/courses">Explore skills →</Link>}
       </div>
-      <div className={"portal-frame"+(campus?"":" portal-frame--workspace")}>
-        {campus?<img width={1600} height={900} fetchPriority="high" src="/images/campus-innovation-hall.jpg" alt="Sunlit Indian university innovation hall with shared worktables"/>:<HeroWorkspace workshopDate={offer?batchDate(offer):null}/>}
+      <div className={"portal-frame"+(campus?"":" portal-frame--studio")}>
+        {campus?<img width={1600} height={900} fetchPriority="high" src="/images/campus-innovation-hall.jpg" alt="Sunlit Indian university innovation hall with shared worktables"/>:<img width={1600} height={1067} fetchPriority="high" src="/images/full-stack-dev.jpg" alt="Code open on a laptop at a sunlit worktable"/>}
         {campus?<dl className="portal-dock campus-dock">
           <div><dt>Cost to College</dt><dd>₹0</dd></div>
           <div><dt>Optional registration</dt><dd>{offer?money(offer.fee_inr):"Enquire"} <small>per student</small></dd></div>

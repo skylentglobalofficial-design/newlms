@@ -6,7 +6,7 @@
  * - TrackWorkbenchStrip / TrackWorkbenchOverlay: Non-overlapping dark terminal strip + SVG tool badges below card photos
  * - HeroProofStrip: Non-overlapping dark-gold proof bar below hero photography
  * - BrandTrustRibbon / EdTechTrustBar: Production stack with colored SVG logos & SLA guarantee
- * - CertificateTrophyShowcase: Visual framed dark-gold/violet Certificate & Graded Dossier Trophy preview card
+ * - CertificateTrophyShowcase: Visual framed dark-gold/violet Certificate & Graded project Trophy preview card
  * - FacultyTaShowcaseStrip: Human Faculty TA & Reviewer avatar cards with live 11-min avg response SLA
  * - SyllabusDownloadButton: 1-click printable curriculum & rubric specification download
  * - RoleOutcomeStrip: Target career roles pill bar
@@ -231,7 +231,7 @@ export function HeroProofStrip() {
       <span style={{ color: "#cbd5e1", fontSize: 11.5 }}>
         25% Checks · 35% Briefs · 40% Capstone ·{" "}
         <Link to="/verify?code=SKL-2026-DA-EXEMPLAR" style={{ color: "#a5b4fc", fontWeight: 700, textDecoration: "none" }}>
-          Inspect Exemplar Dossier →
+          View sample portfolio →
         </Link>
       </span>
     </div>
@@ -267,7 +267,7 @@ export function BrandTrustRibbon({ compact = false }: { compact?: boolean }) {
           Production Stack &amp; Evaluation Standard Across SkyLab
         </span>
         <span style={{ fontSize: 11.5, fontWeight: 600, color: "#475569" }}>
-          In-Browser Sandboxes · 20-Min Faculty TA Doubt SLA · SHA-256 Verifiable Dossiers
+          In-Browser Sandboxes · 20-Min Faculty TA Doubt SLA · Verifiable certificates
         </span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10 }}>
@@ -301,7 +301,7 @@ export function BrandTrustRibbon({ compact = false }: { compact?: boolean }) {
 export const EdTechTrustBar = BrandTrustRibbon
 
 /**
- * Visual Framed Certificate & Proof-of-Work Dossier Trophy Card (Coursera / AlmaBetter / Maven style).
+ * Visual Framed Certificate & project portfolio Trophy Card (Coursera / AlmaBetter / Maven style).
  */
 export function CertificateTrophyShowcase() {
   return (
@@ -318,21 +318,21 @@ export function CertificateTrophyShowcase() {
         gap: 24,
         alignItems: "center",
       }}
-      aria-label="Verifiable Proof-of-Work Certificate and Dossier Preview"
+      aria-label="Certificate and project preview"
     >
       <div>
         <span style={{ display: "inline-block", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#c4b8ff", background: "rgba(196, 184, 255, 0.14)", padding: "4px 10px", borderRadius: 999, marginBottom: 10 }}>
           Verifiable Employer Credential · SHA-256 Signed
         </span>
         <h3 style={{ margin: "0 0 8px", fontSize: "clamp(20px, 2.4vw, 26px)", fontWeight: 600, color: "#ffffff", lineHeight: 1.2 }}>
-          Graduate with a live Proof-of-Work Dossier — not a generic PDF.
+          Graduate with a live project portfolio — not a generic PDF.
         </h3>
         <p style={{ margin: "0 0 16px", fontSize: 14, color: "#cbd5e1", lineHeight: 1.55 }}>
           Every Skylent credential links directly to your executed SQL queries, Python test suites, 6-week PRD specs, and graded 25% · 35% · 40% rubric scores so recruiters can verify your work in one click.
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           <Link to="/verify?code=SKL-2026-DA-EXEMPLAR" className="sk-btn sk-btn-primary" style={{ fontSize: 13 }}>
-            Inspect Live Exemplar Dossier →
+            View sample portfolio →
           </Link>
           <Link to="/verify?code=SKL-2026-PM-EXEMPLAR" className="sk-btn sk-btn-secondary" style={{ fontSize: 13, background: "rgba(255,255,255,0.08)", color: "#ffffff", borderColor: "rgba(255,255,255,0.2)" }}>
             View PM Exemplar
@@ -533,7 +533,7 @@ ${course.outcomes.map((o) => `- ${o}`).join("\n")}
 ${modulesMd}
 
 ## Verification & TalentBridge Standard
-Completing 60% of this curriculum unlocks Career Rise (skill-gap role matching & mock defense). Completing 100% issues a cryptographic Proof-of-Work Dossier verifiable at https://skylent.live/verify.
+Completing 60% of this curriculum unlocks Career Rise (skill-gap role matching & mock defense). Completing 100% issues a cryptographic project portfolio verifiable at https://skylent.live/verify.
 `
     const blob = new Blob([docText], { type: "text/markdown;charset=utf-8" })
     const url = URL.createObjectURL(blob)

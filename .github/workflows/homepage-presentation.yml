@@ -11,6 +11,7 @@ on:
       - "scripts/test-homepage-*.ts"
       - "scripts/test-homepage-browser.mjs"
       - "scripts/smoke-student*.mjs"
+      - "scripts/test-editorial-portals.mjs"
       - "scripts/smoke-public.ts"
       - "scripts/fixtures/homepage/**"
       - "package.json"
@@ -27,6 +28,7 @@ on:
       - "scripts/test-homepage-*.ts"
       - "scripts/test-homepage-browser.mjs"
       - "scripts/smoke-student*.mjs"
+      - "scripts/test-editorial-portals.mjs"
       - "scripts/smoke-public.ts"
       - "scripts/fixtures/homepage/**"
       - "package.json"
@@ -167,3 +169,14 @@ jobs:
           curl --retry 10 --retry-connrefused --retry-delay 2 -fsS "$FRONTEND_URL/api/v1/health/ready"
           npm run smoke:public -- --base "$FRONTEND_URL" --expect-sha "$(cat server/dist/web-release.txt)"
           node scripts/smoke-student-qa.mjs
+          export DEMO_ACCOUNTS_PASSWORD="$(openssl rand -hex 24)"
+          node --import tsx scripts/provision-demo-accounts.ts
+          node scripts/test-editorial-portals.mjs
+      - name: Save portal screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: editorial-portals
+          path: artifacts/editorial/
+          retention-days: 7
+          if-no-files-found: ignore

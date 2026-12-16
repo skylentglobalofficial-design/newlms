@@ -30,7 +30,6 @@ export const LEARNER_NAV: AuthNavItem[] = [
   { id: "skyai", label: "SkyAI", short: "SkyAI", href: "/dashboard/student#skyai" },
   { id: "career-os", label: "Career Prep", short: "Career Prep", href: "/career-os" },
   { id: "certificates", label: "Certificates", href: "/dashboard/student#student-evidence" },
-  { id: "wallet", label: "Rewards Wallet", href: "/dashboard/student#elixir-wallet" },
   { id: "settings", label: "Settings", href: "/dashboard/student#profile-settings" },
 ]
 
@@ -44,7 +43,6 @@ export function learnerNavId(pathname: string, hash: string): string {
   if (hash === "#skyai") return "skyai"
   if (hash === "#explore-programmes") return "explore-programmes"
   if (hash === "#student-evidence" || hash === "#sh-evidence") return "certificates"
-  if (hash === "#elixir-wallet") return "wallet"
   if (hash === "#profile-settings") return "settings"
   return "dashboard"
 }
@@ -96,7 +94,6 @@ export function LearnerNavIcon({ id }: { id: string }): ReactNode {
     return <svg {...s}><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z" /></svg>
   }
   if (id === "certificates") return <svg {...s}><rect x="4" y="3" width="16" height="12" rx="2"/><path d="M8 7h8M8 11h5m1 4v6l3-2 3 2v-6"/></svg>
-  if (id === "wallet") return <svg {...s}><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 8h18m-5 4h5v4h-5z"/></svg>
   if (id === "settings") return <svg {...s}><circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3 4 2 2-2 3 3 4 3 0 1 3h4l1-3 3-1 3-4-2-2 2-3-3-4-3 0-1-3z"/></svg>
   if (id === "career-os") {
     return (

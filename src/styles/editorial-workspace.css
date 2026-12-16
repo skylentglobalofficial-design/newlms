@@ -1,4 +1,4 @@
-/* Shared route-scoped editorial workspace. No selector below targets admin routes. */
+/* Signed-in workspace and lesson surfaces. */
 html[data-skylent-editorial] {
   --site-paper:var(--sk-public-paper-hsl);
   --skylent-surface-paper:var(--sk-public-paper);
@@ -77,47 +77,6 @@ html[data-skylent-editorial] {
   --site-proof-line:var(--sk-public-line-hsl);
   --site-navy-2:var(--sk-public-brand-hsl);
 }
-/* White navigation and a quiet paper workspace, inspired by the user's layout reference.
-   Scoped selectors override the older late-loaded !important mobile shell rules. */
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] {--shell-rail-w:228px;background:var(--sk-public-wash)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell]::before {background:#fff;border-right:1px solid var(--sk-public-line)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-rail {background:#fff!important;color:var(--sk-public-ink);border-right:1px solid var(--sk-public-line);--skylent-color-accent-text:var(--sk-public-brand)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] :is(.auth-shell-brand,.auth-shell-user) {border-color:var(--sk-public-line)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-wordmark {font-size:21px;letter-spacing:-.045em;text-transform:none;color:var(--sk-public-ink)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-brand {padding:22px 18px 18px;min-height:75px}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-brand>span:first-child {box-shadow:none!important}
-.auth-shell[data-editorial-shell] .auth-shell-section-label {margin:20px 20px 0;color:var(--sk-public-muted);font-size:10px;text-transform:uppercase;letter-spacing:.10em;font-weight:650}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav {padding:12px 12px 16px}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav ul {gap:4px}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav-item {font-size:13.5px;min-height:43px;gap:12px;padding:0 12px;color:var(--sk-public-muted);border-radius:8px}
-.auth-shell-nav-icon {display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav-item:hover {background:var(--sk-public-wash);color:var(--sk-public-brand)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav-item[aria-current="page"] {background:var(--sk-public-tint);color:var(--sk-public-brand);font-weight:700}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-nav-item[aria-current="page"]::before {background:var(--sk-public-brand);top:11px;bottom:11px}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-profile-button {background:var(--sk-public-wash)!important;color:var(--sk-public-ink)!important;border:1px solid var(--sk-public-line)!important;margin:0!important}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-profile-button>span {color:var(--sk-public-brand)!important}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-user {padding:12px 14px 16px}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-user-name {color:var(--sk-public-ink)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-user-role {color:var(--sk-public-muted);letter-spacing:0;font-size:10px}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-avatar {background:var(--sk-public-tint);border-color:var(--sk-public-line);color:var(--sk-public-brand)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-signout {color:var(--sk-public-muted);border-color:var(--sk-public-line)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-signout:hover {background:var(--sk-public-tint);color:var(--sk-public-brand)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switcher {background:var(--sk-public-wash);border-color:var(--sk-public-line)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switcher__label {color:var(--sk-public-muted)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switcher__pill {background:white;border-color:var(--sk-public-line);color:var(--sk-public-muted)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-switcher__pill.is-active {background:var(--sk-public-brand);border-color:var(--sk-public-brand);color:white}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] :is(.auth-shell-rail,.auth-shell-topbar) :is(a,button):focus-visible {outline-color:var(--sk-public-focus)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-main {background:var(--sk-public-paper)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-bar {min-height:65px;border-color:var(--sk-public-line)!important}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-content {max-width:1540px;margin-inline:auto;padding:28px clamp(18px,2.5vw,38px) 72px}
-@media(max-width:900px){
-  html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-topbar {background:#fff!important;color:var(--sk-public-ink);border-bottom:1px solid var(--sk-public-line);box-shadow:0 2px 12px #20251d08!important}
-  html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-menu {color:var(--sk-public-ink)}
-  html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-topbar :is(.skn__elixir-chip,.skn__notif-btn){background:var(--sk-public-wash)!important;color:var(--sk-public-brand)!important;border-color:var(--sk-public-line)!important}
-  html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-bottom-nav button[aria-current="page"] {color:var(--sk-public-brand)!important;background:var(--sk-public-tint)}
-  html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-content {padding:20px 16px calc(90px + env(safe-area-inset-bottom,0px))!important}
-}
-@media(max-width:480px){html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-content {padding:16px 12px calc(96px + env(safe-area-inset-bottom,0px))!important}}
 /* Learner view hierarchy: clear headings, compact summaries and roomy cards. */
 .student-workspace.sh {max-width:none;width:100%;min-width:0;--sk-public-rail:100%}
 .student-page-heading {display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}
@@ -226,8 +185,6 @@ html[data-skylent-editorial] .os-ai .os-ai-head{background:var(--sk-public-ink);
 html[data-skylent-editorial] .os-ai .os-ai-head .os-ai-label{color:var(--sk-public-innovation-on-dark)}
 html[data-skylent-editorial] .os-ai .os-ai-code{background:var(--sk-public-ink);border-color:var(--sk-public-dark-line);color:#fafaf7}
 html[data-skylent-editorial] .os-ai .sky-ai-mark__dot{background:var(--sk-public-innovation)}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-menu{color:var(--sk-public-ink)!important}
-html[data-skylent-editorial] .auth-shell[data-editorial-shell] .auth-shell-bottom-nav button[aria-current="page"]{color:var(--sk-public-brand)!important}
 @media(max-width:600px){.student-workspace .student-welcome-empty{padding:18px}.student-welcome-photo{width:104px;height:122px}}
 @media(max-width:380px){.student-welcome-photo{display:none}}
 

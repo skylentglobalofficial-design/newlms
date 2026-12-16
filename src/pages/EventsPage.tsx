@@ -20,7 +20,7 @@ type EventData = {
   location: string | null
   registrationCount: number
   spotsRemaining: number | null
-  elixirReward?: { feeRupees: number; elixirCashback: number } | null
+  feeRupees?: number | null
   foundingFee?: number
 }
 
@@ -51,30 +51,30 @@ const LAUNCH_TRACKS = [
   },
 ]
 
-const CASE_STORE_ITEMS = [
+const CASE_STUDIES = [
   {
-    coins: "Live Lab",
+    format: "Live Lab",
     kind: "Case study · Data Analytics",
     title: "Retail Sales Margin & Discount Leakage Case Study",
     desc: "Full SQL solution queries, cohort margin breakdown tables, and exemplar executive memo.",
     to: "/dashboard/student",
   },
   {
-    coins: "Live Lab",
+    format: "Live Lab",
     kind: "Case study · Product Management",
     title: "Operations Inbox Weekend Exception Queue PRD Case",
     desc: "Complete 18-interview synthesis matrix, trade-off rubric, and 6-week engineering PRD.",
     to: "/dashboard/student",
   },
   {
-    coins: "Live Lab",
+    format: "Live Lab",
     kind: "Flagship case · SaaS Retention",
     title: "Enterprise B2B SaaS Onboarding & Churn Case Study",
-    desc: "End-to-end 90-day activation bottleneck teardown — redeemable with a single ₹99 workshop cashback.",
+    desc: "End-to-end 90-day activation bottleneck teardown.",
     to: "/dashboard/student",
   },
   {
-    coins: "Live Lab",
+    format: "Live Lab",
     kind: "Playbook notes · SQL",
     title: "E-Commerce SQL Cohort & Retention Playbook",
     desc: "Reusable window-function patterns, repeat-purchase SQL templates, and grain-fanout checks.",
@@ -230,8 +230,8 @@ export default function EventsPage() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
                 {[
                   ["STEP 01", "Register for Workshop", "90-min weekend sprint"],
-                  ["STEP 02", "Practise Live", "Instant wallet credit"],
-                  ["STEP 03", "Unlock Cases", "Redeem in dashboard"],
+                  ["STEP 02", "Practise Live", "Build with a mentor"],
+                  ["STEP 03", "Keep practising", "Open SkyLab"],
                 ].map(([step, head, sub]) => (
                   <div key={step} style={{ padding: "10px 12px", borderRadius: 12, background: "#F8FAFC", border: "1px solid #E2E8F0" }}>
                     <span style={{ display: "block", fontSize: 10, fontFamily: "var(--font-mono)", color: "#4C1D95", fontWeight: 700 }}>{step}</span>
@@ -247,7 +247,7 @@ export default function EventsPage() {
         {/* Section 1: Workshop topics (3-Card Grid) */}
         <section className="cat-section" aria-labelledby="events-launch-tracks-title">
           <div className="cat-rail">
-            <p className="cat-label">Launch Workshop Tracks · ₹99 Entry = 99 Workshop Coins</p>
+            <p className="cat-label">Workshop topics</p>
             <h2 id="events-launch-tracks-title">Workshop topics</h2>
             <p className="cat-lead">
               Every weekend session includes live faculty walkthroughs and browser-based SkyLab practice.
@@ -294,19 +294,19 @@ export default function EventsPage() {
           </div>
         </section>
 
-        {/* Section 2: Redeemable Case Study Store (4-Card Grid) */}
+        {/* Section 2: Case studies (4-Card Grid) */}
         <section
           className="cat-section"
-          aria-labelledby="events-elixir-store-title"
+          aria-labelledby="events-practice-title"
           style={{ background: "linear-gradient(180deg, #F6F4FF 0%, #FFFFFF 100%)", borderBlock: "1px solid #E2DCFF" }}
         >
           <div className="cat-rail">
-            <p className="cat-label">Live Guided Labs Rewards</p>
-            <h2 id="events-elixir-store-title">Included Case Studies & Playbooks</h2>
+            <p className="cat-label">Practice library</p>
+            <h2 id="events-practice-title">Included Case Studies & Playbooks</h2>
             <p className="cat-lead">
-              Practise directly on real-world case studies and playbooks inside SkyLab. Redeemable with your 99 Workshop Elixir Coins.</p>
+              Practise directly on real-world case studies and playbooks inside SkyLab.</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16, marginTop: 22 }}>
-              {CASE_STORE_ITEMS.map((item) => (
+              {CASE_STUDIES.map((item) => (
                 <Link
                   key={item.title}
                   to={item.to}
@@ -325,7 +325,7 @@ export default function EventsPage() {
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                     <span style={{ padding: "3px 10px", borderRadius: 999, background: "#F5F3FF", border: "1px solid #DCD1FE", color: "#4C1D95", fontFamily: "var(--font-mono)", fontSize: 11, fontWeight: 600 }}>
-                      {item.coins}
+                      {item.format}
                     </span>
                     <span style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>{item.kind}</span>
                   </div>
@@ -433,7 +433,7 @@ export default function EventsPage() {
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
                       <span style={{ padding: "4px 10px", borderRadius: 999, background: "#DCFCE7", border: "1px solid #86EFAC", color: "#15803D", fontSize: 11.5, fontWeight: 600 }}>
-                        {event.foundingFee ? `₹${event.foundingFee.toLocaleString("en-IN")} founding fee` : event.elixirReward ? `₹${event.elixirReward.feeRupees} per seat` : "See event details"}
+                        {event.foundingFee ? `₹${event.foundingFee.toLocaleString("en-IN")} founding fee` : event.feeRupees ? `₹${event.feeRupees} per seat` : "See event details"}
                       </span>
                       <span style={{ fontSize: 12, fontWeight: 700, color: "#4C1D95" }}>
                         {event.spotsRemaining === 0

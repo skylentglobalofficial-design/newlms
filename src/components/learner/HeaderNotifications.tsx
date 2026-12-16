@@ -1,50 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
-import { fetchElixirWallet, type ElixirWallet } from "../../lib/elixir-api"
 import { fetchMyCertificates, type SkylentCertificate } from "../../lib/skylent-api"
 import { apiV1 } from "../../lib/api-base"
 import { parseApiJson } from "../../lib/http"
 import {
   buildNotificationItems,
-  formatElixirReason,
   type LearnerDoubtRecord,
   type SkylentNotificationItem,
 } from "../../lib/learner-notifications"
 
 export {
   buildNotificationItems,
-  formatElixirReason,
   type LearnerDoubtRecord,
   type SkylentNotificationItem,
 }
 
-let doubtsInFlight: Promise<LearnerDoubtRecord[]> | null = null
-let doubtsCached: { data: LearnerDoubtRecord[]; ts: number } | null = null
-
 async function fetchLearnerDoubts(signal?: AbortSignal): Promise<LearnerDoubtRecord[]> {
-  if (doubtsCached && Date.now() - doubtsCached.ts < 8000) {
-    return doubtsCached.data
-  }
-  if (doubtsInFlight) {
-    return doubtsInFlight
-  }
-  const req = (async () => {
     const response = await fetch(`${apiV1()}/lms/doubts/mine`, {
       credentials: "include",
       signal,
     })
     const body = await parseApiJson<{ data: LearnerDoubtRecord[] }>(response)
     const rows = body.data ?? []
-    doubtsCached = { data: rows, ts: Date.now() }
     return rows
-  })().finally(() => {
-    doubtsInFlight = null
-  })
-  doubtsInFlight = req
-  return req
 }
-
 function readSeenIds(userId: string): Set<string> {
   try {
     const raw = window.localStorage.getItem(`skylent:notifications:read:${userId}`)
@@ -64,18 +44,15 @@ function writeSeenIds(userId: string, ids: Set<string>): void {
   }
 }
 
-export function HeaderWalletAndNotifications({ variant = "public" }: { variant?: "public" | "dashboard" }) {
+export function HeaderNotifications({ variant = "public" }: { variant?: "public" | "dashboard" }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const rootRef = useRef<HTMLDivElement>(null)
 
-  const [wallet, setWallet] = useState<ElixirWallet | null>(null)
-  const [walletLoading, setWalletLoading] = useState(false)
-  const [walletUnavailable, setWalletUnavailable] = useState(false)
   const [doubts, setDoubts] = useState<LearnerDoubtRecord[]>([])
   const [certificates, setCertificates] = useState<SkylentCertificate[]>([])
 
-  const [openMenu, setOpenMenu] = useState<"wallet" | "notifications" | null>(null)
+  const [openMenu, setOpenMenu] = useState<"notifications" | null>(null)
   const [seenIds, setSeenIds] = useState<Set<string>>(() => (user ? readSeenIds(user.id) : new Set()))
 
   useEffect(() => {
@@ -85,20 +62,11 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
 
   const refreshData = useCallback(async (signal?: AbortSignal) => {
     if (!user) return
-    setWalletLoading(true)
-    const [walletRes, doubtsRes, certsRes] = await Promise.allSettled([
-      fetchElixirWallet(signal),
+    const [doubtsRes, certsRes] = await Promise.allSettled([
       fetchLearnerDoubts(signal),
       fetchMyCertificates(signal),
     ])
     if (signal?.aborted) return
-
-    if (walletRes.status === "fulfilled") {
-      setWallet(walletRes.value.data)
-      setWalletUnavailable(false)
-    } else {
-      setWalletUnavailable(true)
-    }
 
     if (doubtsRes.status === "fulfilled") {
       setDoubts(doubtsRes.value)
@@ -107,16 +75,14 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
     if (certsRes.status === "fulfilled") {
       setCertificates(certsRes.value)
     }
-    setWalletLoading(false)
   }, [user])
 
   useEffect(() => {
-    if (!user) return
+    if (!user || user.role !== "student") return
     const controller = new AbortController()
-    const isStaffRole = user.role !== "student"
     const timer = window.setTimeout(() => {
       void refreshData(controller.signal)
-    }, isStaffRole ? 140 : 0)
+    }, 0)
     return () => {
       window.clearTimeout(timer)
       controller.abort()
@@ -140,23 +106,14 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
     }
   }, [])
 
-  if (!user) return null
+  if (!user || user.role !== "student") return null
 
   const notifications = buildNotificationItems({
-    transactions: wallet?.transactions ?? [],
     doubts,
     certificates,
   })
 
   const unreadCount = notifications.filter((item) => !seenIds.has(item.id)).length
-  const balanceLabel = walletUnavailable
-    ? "—"
-    : wallet !== null
-      ? String(wallet.balance)
-      : walletLoading
-        ? "…"
-        : "0"
-
   function markAllRead() {
     if (!user) return
     const next = new Set(seenIds)
@@ -182,164 +139,6 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
       className={`skn-UtilityCluster skn-UtilityCluster--${variant}`}
       style={{ display: "inline-flex", alignItems: "center", gap: 8, position: "relative" }}
     >
-      {/* Rewards Wallet Chip */}
-      <div style={{ position: "relative" }}>
-        <button
-          type="button"
-          className="skn__elixir-chip"
-          aria-expanded={openMenu === "wallet"}
-          aria-haspopup="dialog"
-          aria-label={`rewards wallet balance: ${balanceLabel} Elixir`}
-          onClick={() => {
-            const next = openMenu === "wallet" ? null : "wallet"
-            setOpenMenu(next)
-            if (next === "wallet") void refreshData()
-          }}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            padding: "6px 12px",
-            borderRadius: 999,
-            border: "1px solid color-mix(in srgb,var(--sk-public-brand,#4C1D95) 28.000000000000004%,transparent)",
-            background: "color-mix(in srgb,var(--sk-public-brand,#4C1D95) 8%,transparent)",
-            color: variant === "dashboard" ? "var(--sk-public-hover,#2E1065)" : "inherit",
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: "pointer",
-            whiteSpace: "nowrap",
-          }}
-        >
-          
-          <span>Rewards · {balanceLabel}</span>
-        </button>
-
-        {openMenu === "wallet" ? (
-          <div
-            className="skn-popover skn-popover--wallet"
-            role="dialog"
-            aria-label="Rewards Wallet & Verified Transactions"
-            style={{
-              position: "absolute",
-              right: 0,
-              top: "calc(100% + 8px)",
-              width: 340,
-              maxWidth: "92vw",
-              background: "#ffffff",
-              color: "var(--sk-public-ink,#0f172a)",
-              border: "1px solid var(--sk-public-line,#e2e8f0)",
-              borderRadius: 12,
-              boxShadow: "0 16px 36px rgba(15, 23, 42, 0.14)",
-              padding: 16,
-              zIndex: 1200,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-              <div>
-                <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--sk-public-brand,#4C1D95)" }}>
-                  Verified Rewards Wallet
-                </span>
-                <div style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>
-                  {wallet ? `${wallet.balance} Elixir` : walletUnavailable ? "Unavailable" : "Loading…"}
-                </div>
-              </div>
-              {wallet?.consistent ? (
-                <span style={{ fontSize: 11, color: "#15803d", background: "#dcfce7", padding: "2px 8px", borderRadius: 999, fontWeight: 600 }}>
-                  Ledger verified
-                </span>
-              ) : null}
-            </div>
-
-            {walletUnavailable ? (
-              <p style={{ fontSize: 13, color: "var(--sk-public-muted,#475569)", margin: "8px 0 12px" }}>
-                rewards wallet is temporarily unavailable until the database update is applied.
-              </p>
-            ) : (
-              <>
-                <div style={{ borderTop: "1px solid var(--sk-public-subtle,#f1f5f9)", paddingTop: 10, marginTop: 6 }}>
-                  <p style={{ fontSize: 12, fontWeight: 600, color: "var(--sk-public-ink,#334155)", margin: "0 0 8px" }}>
-                    Recent verified transactions &amp; earning reasons
-                  </p>
-                  {wallet && wallet.transactions.length > 0 ? (
-                    <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8, maxHeight: 210, overflowY: "auto" }}>
-                      {wallet.transactions.slice(0, 6).map((tx) => (
-                        <li
-                          key={tx.id}
-                          style={{
-                            padding: "8px 10px",
-                            borderRadius: 8,
-                            background: "var(--sk-public-wash,#f8fafc)",
-                            border: "1px solid var(--sk-public-line,#e2e8f0)",
-                            fontSize: 12,
-                          }}
-                        >
-                          <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
-                            <span style={{ color: tx.amount >= 0 ? "#15803d" : "var(--sk-public-ink,#334155)" }}>
-                              {tx.amount >= 0 ? `+${tx.amount} Elixir` : `${tx.amount} Elixir`}
-                            </span>
-                            <span style={{ color: "var(--sk-public-muted,#64748b)", fontWeight: 400 }}>
-                              {new Date(tx.createdAt).toLocaleDateString()}
-                            </span>
-                          </div>
-                          <div style={{ color: "var(--sk-public-ink,#334155)", marginTop: 3 }}>
-                            {formatElixirReason(tx)}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p style={{ fontSize: 12, color: "var(--sk-public-muted,#64748b)", margin: "0 0 8px" }}>
-                      No Elixir transactions recorded yet. Complete lessons, score 80%+ on module checks, or register for a workshop to earn Elixir.
-                    </p>
-                  )}
-                </div>
-
-                <div style={{ borderTop: "1px solid var(--sk-public-subtle,#f1f5f9)", paddingTop: 10, marginTop: 10, display: "grid", gap: 6 }}>
-                  <Link
-                    to="/dashboard/student#elixir-wallet"
-                    onClick={() => setOpenMenu(null)}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "8px 12px",
-                      borderRadius: 8,
-                      background: "var(--sk-public-brand,#4C1D95)",
-                      color: "#ffffff",
-                      fontSize: 13,
-                      fontWeight: 600,
-                      textDecoration: "none",
-                    }}
-                  >
-                    <span>Open Case Study Store</span>
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                  <Link
-                    to="/events"
-                    onClick={() => setOpenMenu(null)}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "7px 12px",
-                      borderRadius: 8,
-                      background: "var(--sk-public-subtle,#f1f5f9)",
-                      color: "#1e293b",
-                      fontSize: 12,
-                      fontWeight: 600,
-                      textDecoration: "none",
-                    }}
-                  >
-                    <span>Explore Workshops (100% Elixir Cashback)</span>
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              </>
-            )}
-          </div>
-        ) : null}
-      </div>
-
       {/* Notification Bell */}
       <div style={{ position: "relative" }}>
         <button
@@ -441,9 +240,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
                 {notifications.slice(0, 10).map((item) => {
                   const isUnread = !seenIds.has(item.id)
                   const badgeIcon =
-                    item.kind === "elixir"
-                      ? "ELX"
-                      : item.kind === "faculty_reply"
+                      item.kind === "faculty_reply"
                         ? "TA"
                         : item.kind === "certificate"
                           ? "CERT"
@@ -484,7 +281,7 @@ export function HeaderWalletAndNotifications({ variant = "public" }: { variant?:
               </ul>
             ) : (
               <p style={{ fontSize: 12, color: "var(--sk-public-muted,#64748b)", margin: 0, lineHeight: 1.5 }}>
-                No notifications yet. Real Elixir credits, faculty doubt replies, and certificate unlocks appear here automatically.
+                No notifications yet. Replies from your mentor and new certificates will appear here.
               </p>
             )}
           </div>

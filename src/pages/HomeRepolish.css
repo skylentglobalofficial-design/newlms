@@ -1043,14 +1043,7 @@
   letter-spacing: 0.06em;
   color: #646770;
 }
-.hx-page--home .hx-live-course-card__elixir {
-  font-size: 11.5px;
-  font-weight: 750;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #F3F0FF;
-  color: #4C1D95;
-}
+
 .hx-page--home .hx-live-course-card__title {
   font-family: var(--sk-font-heading);
   font-size: 17px;
@@ -1167,7 +1160,7 @@
   border-color: #4C1D95;
 }
 
-/* Fix cramped 4-column text in HomeElixirFlywheel cards */
+
 .hxw-goal--card {
   flex-direction: column !important;
   align-items: flex-start !important;
@@ -3966,11 +3959,6 @@ footer a[href="/courses"]:hover {
   color: #0f172a !important;
 }
 
-
-/* v167 Dashboard & CareerOS Polish */
-.ads-elixir-pill {
-  display: none !important;
-}
 .sh-card {
   border-radius: 16px !important;
   overflow: hidden !important;

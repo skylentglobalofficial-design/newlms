@@ -1,3 +1,4 @@
+import { workspaceRouter } from "./routes/workspace.js"
 import "dotenv/config"
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, extname, resolve, sep } from "node:path"
@@ -91,6 +92,7 @@ app.use("/api/v1/lms/projects", projectsRouter)
 app.use("/api/v1/lms", lmsRouter)
 app.use("/api/v1/labs", labsRouter)
 app.use("/api/v1/faculty", facultyRouter)
+app.use("/api/v1/workspace", workspaceRouter)
 app.use("/api/v1/organisation", organisationRouter)
 app.use("/api/v1/college", collegeRouter)
 app.use("/api/v1/lms", lmsMaterialsRouter)

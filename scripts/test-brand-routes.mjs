@@ -22,7 +22,7 @@ const report=[]
 const broken=[]
 const seen=new Set()
 const links=new Map()
-const families=["Inter","Plus Jakarta Sans","JetBrains Mono","Instrument Serif"]
+const families=["Plus Jakarta Sans","JetBrains Mono","Instrument Serif"]
 const captures=new Set(["/","/colleges","/programmes","/skylab","/diagnostic","/dashboard/student"])
 const sitemapRoutes=new Set(publicPaths)
 const widths=[1440,390]
@@ -65,7 +65,7 @@ async function inspect(page,width,path,errors) {
     assert.equal(stats.overflow,0)
     assert.deepEqual(stats.badImages,[])
     assert(stats.fonts.every(Boolean),"Missing font face")
-    assert.match(stats.heading||"",/Plus Jakarta Sans/)
+    assert.match(stats.heading||"",/Instrument Serif/)
     assert.equal(stats.balance,"balance")
     if(sitemapRoutes.has(path)){
       const campus=path.startsWith("/colleges")
