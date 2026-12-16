@@ -201,6 +201,15 @@ try {
             await nav.getByRole("button", { name: /payu/i }).click()
             await page.locator("#checkout-status").waitFor()
           }
+          if (role === "admin" || role === "owner") {
+            await page.locator("#checkout-status .folio-link").click()
+            const prices = page.locator(".price-editor").first()
+            await prices.getByRole("button", { name: "Save Price" }).waitFor()
+            await page.waitForLoadState("networkidle")
+            assert.equal(await prices.locator("input").count(), 4)
+            assert(await page.locator(".auth-shell-content").evaluate(el=>el.scrollWidth<=el.clientWidth))
+            assert(await prices.evaluate(el=>el.scrollWidth<=el.clientWidth))
+          }
           if (role === "teacher") {
             await page.getByRole("button", { name: /Upload material/ }).click()
             await page.locator(".mentor-materials input[type=file]").waitFor()

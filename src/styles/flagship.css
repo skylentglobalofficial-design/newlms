@@ -477,3 +477,37 @@ html #root .auth-shell .folio-table td {
   border-radius: 6px;
   margin-right: 8px;
 }
+
+.payment-settings {
+  container: payments / inline-size;
+  overflow-wrap: anywhere;
+}
+html #root .payment-settings h2 {
+  font: 400 34px/1.1 var(--portal-serif) !important;
+  margin: 6px 0 10px !important;
+}
+.payment-settings p {
+  font-size: 14px;
+  color: var(--skylent-muted);
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+.price-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  background: var(--skylent-stone);
+  padding: 16px;
+  border-radius: 10px;
+}
+.price-editor > :is(div, button) { grid-column: 1 / -1 }
+.price-editor > label { min-width: 0 }
+.price-editor button:hover { background: var(--skylent-royal-hover) !important }
+@container payments (min-width: 660px) {
+  .price-editor { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+}
+@container payments (min-width: 930px) {
+  .price-editor { grid-template-columns: minmax(180px, 1.6fr) repeat(4, minmax(0, 1fr)) auto }
+  .price-editor > :is(div, button) { grid-column: auto }
+}

@@ -60,7 +60,7 @@ type GatewayConfig = {
 
 const cardStyle = {
   background: "#ffffff",
-  border: "1px solid #e2e8f0",
+  border: "1px solid #E7E5E4",
   borderRadius: 16,
   padding: "22px 24px",
   boxShadow: "0 10px 28px -12px rgba(15, 23, 42, 0.08)",
@@ -71,9 +71,9 @@ const inputStyle = {
   boxSizing: "border-box" as const,
   padding: "9px 12px",
   borderRadius: 10,
-  border: "1px solid #cbd5e1",
+  border: "1px solid #E7E5E4",
   background: "#ffffff",
-  color: "#0f172a",
+  color: "#0A0A0D",
   fontSize: 13.5,
   fontFamily: "var(--font-body)",
 } as const
@@ -417,16 +417,16 @@ export default function AdminPricingAndCouponsPanel() {
   const pendingRequests = requests.filter((r) =>r.status === "PENDING")
 
   return (
-    <div style={{ display: "grid", gap: 22 }}>
+    <div className="payment-settings" style={{ display: "grid", gap: 22 }}>
       {statusMsg ? (
         <div
           role="status"
           style={{
             padding: "12px 16px",
             borderRadius: 12,
-            background: "#ecfdf5",
-            border: "1px solid #6ee7b7",
-            color: "#065f46",
+            background: "#F3EEFF",
+            border: "1px solid #E7E5E4",
+            color: "#4C1D95",
             fontWeight: 700,
             fontSize: 13.5,
           }}
@@ -454,46 +454,23 @@ export default function AdminPricingAndCouponsPanel() {
 
       {/* SECTION 1: LIVE COURSE FEE & 3-TIER PRICING CONTROLLER */}
       <section style={cardStyle}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
-          <div>
-            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#4C1D95", textTransform: "uppercase" }}>
-              LIVE COURSE FEE &amp; TIER PRICING ENGINE
-            </span>
-            <h2 style={{ margin: "4px 0 4px", fontSize: 19, color: "#0f172a" }}>
-              Change Course &amp; Plan Prices (e.g. ₹9,000 → ₹5,000)
-            </h2>
-            <p style={{ margin: 0, fontSize: 13, color: "#475569" }}>
-              Edit the fee for any course below and click <strong>Save Price</strong>. The updated price immediately reflects across all Course pages, Programme pages, Student Dashboard, and PayU Checkout.
-            </p>
-          </div>
-        </div>
-
+        <span className="folio-kicker">Payments</span>
+        <h2>Course and plan prices</h2>
+        <p>Saving a price updates the course catalogue, student dashboard and PayU checkout.</p>
         <div style={{ display: "grid", gap: 12 }}>
           {staticCourses.slice(0, 8).map((c) => {
             const row = getRowPrices(c.slug, c.price)
             return (
-              <div
-                key={c.slug}
-                style={{
-                  padding: "14px 16px",
-                  borderRadius: 12,
-                  border: "1px solid #e2e8f0",
-                  background: "#f8fafc",
-                  display: "grid",
-                  gridTemplateColumns: "minmax(200px, 1.5fr) repeat(4, minmax(110px, 1fr)) auto",
-                  gap: 10,
-                  alignItems: "end",
-                }}
-              >
+              <div key={c.slug} className="price-editor">
                 <div>
-                  <strong style={{ fontSize: 14.5, color: "#0f172a", display: "block" }}>{c.title}</strong>
-                  <span style={{ fontSize: 11.5, color: "#64748b", fontFamily: "var(--font-mono)" }}>
-                    Slug: {c.slug}
+                  <strong style={{ fontSize: 14.5, color: "#0A0A0D", display: "block" }}>{c.title}</strong>
+                  <span style={{ fontSize: 11.5, color: "#52525B", fontFamily: "var(--font-mono)" }}>
+                    {c.slug}
                   </span>
                 </div>
 
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: "#334155" }}>
-                  <span>Main / Premium (₹)</span>
+                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: "#0A0A0D" }}>
+                  <span>Premium (₹)</span>
                   <input
                     type="number"
                     min="1"
@@ -503,7 +480,7 @@ export default function AdminPricingAndCouponsPanel() {
                   />
                 </label>
 
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: "#334155" }}>
+                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: "#0A0A0D" }}>
                   <span>Basic Plan (₹)</span>
                   <input
                     type="number"
@@ -514,7 +491,7 @@ export default function AdminPricingAndCouponsPanel() {
                   />
                 </label>
 
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: "#334155" }}>
+                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: "#0A0A0D" }}>
                   <span>Pro Flagship (₹)</span>
                   <input
                     type="number"
@@ -525,8 +502,8 @@ export default function AdminPricingAndCouponsPanel() {
                   />
                 </label>
 
-                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: "#334155" }}>
-                  <span>Strikethrough MRP (₹)</span>
+                <label style={{ display: "grid", gap: 4, fontSize: 11.5, fontWeight: 700, color: "#0A0A0D" }}>
+                  <span>List price (₹)</span>
                   <input
                     type="number"
                     min="1"
@@ -561,32 +538,9 @@ export default function AdminPricingAndCouponsPanel() {
 
       {/* SECTION 2: COUNSELOR REQUEST QUEUE & ADMIN-ONLY COUPON APPROVAL */}
       <section style={cardStyle}>
-        {/* Strict Authority Warning Banner */}
-        <div
-          style={{
-            padding: "14px 18px",
-            borderRadius: 12,
-            background: "#fffbeb",
-            border: "1.5px solid #fde68a",
-            color: "#92400e",
-            marginBottom: 18,
-            display: "flex",
-            alignItems: "flex-start",
-            gap: 12,
-          }}
-        >
-          <span style={{ fontSize: 18, lineHeight: 1 }}>LOCKED</span>
-          <div>
-            <strong style={{ fontSize: 14, display: "block", marginBottom: 2 }}>
-              Strict Rule: Counselors Cannot Generate Coupons Without Admin Approval
-            </strong>
-            <span style={{ fontSize: 12.5, lineHeight: 1.45, opacity: 0.95 }}>
-              Admissions Counselors cannot create or distribute discount codes directly. If a counselor needs to offer a fee concession to a prospective learner, they must submit a formal request to the Admin. Only the Admin can review the justification, approve the discount, and issue an authorized code.
-            </span>
-          </div>
-        </div>
-
-                {/* Pillar 5: Hot Abandoned Checkout & Payment-Drop Leads for Counselors */}
+        <span className="folio-kicker">Discounts</span>
+        <h2>Coupon approvals</h2>
+        <p>Admissions counsellors need admin approval before sharing a discount code.</p>
         {abandonedLeads.length >0 ? (
           <div
             style={{
@@ -624,10 +578,10 @@ export default function AdminPricingAndCouponsPanel() {
                   }}
                 >
                   <div>
-                    <strong style={{ fontSize: 13, color: "#0f172a" }}>
+                    <strong style={{ fontSize: 13, color: "#0A0A0D" }}>
                       {lead.firstname} ({lead.email}) · {lead.phone}
                     </strong>
-                    <div style={{ fontSize: 12, color: "#475569" }}>
+                    <div style={{ fontSize: 12, color: "#52525B" }}>
                       Track: <strong>{lead.targetSlug}</strong> ({lead.tier}) · ₹{Number(lead.amount).toLocaleString("en-IN")} · Status:{" "}
                       <span style={{ color: lead.status === "CANCELLED" ? "#dc2626" : "#d97706", fontWeight: 600 }}>
                         {lead.status === "CANCELLED" ? "PAYMENT CANCELLED ON PAYU" : "CHECKOUT INITIATED"}
@@ -665,10 +619,10 @@ export default function AdminPricingAndCouponsPanel() {
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 14 }}>
           <div>
-            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#059669", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#4C1D95", textTransform: "uppercase" }}>
               STEP 1: REVIEW &amp; APPROVE COUNSELOR REQUESTS
             </span>
-            <h2 style={{ margin: "2px 0 0", fontSize: 19, color: "#0f172a" }}>
+            <h2 style={{ margin: "2px 0 0", fontSize: 19, color: "#0A0A0D" }}>
               Pending Counselor Discount Requests ({pendingRequests.length})
             </h2>
           </div>
@@ -700,12 +654,12 @@ export default function AdminPricingAndCouponsPanel() {
               gap: 12,
               padding: 16,
               borderRadius: 14,
-              background: "#f8fafc",
-              border: "1.5px solid #cbd5e1",
+              background: "#F6F4EF",
+              border: "1.5px solid #E7E5E4",
               marginBottom: 18,
             }}
           >
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>Counselor Name *</span>
               <input
                 type="text"
@@ -716,7 +670,7 @@ export default function AdminPricingAndCouponsPanel() {
               />
             </label>
 
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>Student / Lead Email *</span>
               <input
                 type="email"
@@ -728,7 +682,7 @@ export default function AdminPricingAndCouponsPanel() {
               />
             </label>
 
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>Course / Programme</span>
               <select
                 value={reqTargetCourse}
@@ -744,7 +698,7 @@ export default function AdminPricingAndCouponsPanel() {
               </select>
             </label>
 
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>Requested Concession</span>
               <div style={{ display: "flex", gap: 6 }}>
                 <select
@@ -766,7 +720,7 @@ export default function AdminPricingAndCouponsPanel() {
             </label>
 
             <div style={{ gridColumn: "1 / -1", display: "grid", gap: 4 }}>
-              <label style={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>
+              <label style={{ fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
                 <span>Justification for Admin Approval *</span>
                 <input
                   type="text"
@@ -821,11 +775,11 @@ export default function AdminPricingAndCouponsPanel() {
                   <span style={{ fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 999, background: "#fef3c7", color: "#92400e", textTransform: "uppercase" }}>
                     Pending Admin Approval
                   </span>
-                  <strong style={{ fontSize: 14, color: "#0f172a" }}>
+                  <strong style={{ fontSize: 14, color: "#0A0A0D" }}>
                     {req.counselorName} requested {req.requestedDiscountType === "PERCENT" ? `${req.requestedDiscountValue}% OFF` : `₹${req.requestedDiscountValue.toLocaleString("en-IN")} OFF`}
                   </strong>
                 </div>
-                <div style={{ fontSize: 12.5, color: "#475569" }}>
+                <div style={{ fontSize: 12.5, color: "#52525B" }}>
                   Learner: <strong>{req.studentEmail}</strong> · Target: <strong>{req.targetSlug}</strong>
                 </div>
                 <div style={{ fontSize: 12, color: "#78350f", marginTop: 4 }}>
@@ -841,7 +795,7 @@ export default function AdminPricingAndCouponsPanel() {
                     padding: "8px 16px",
                     borderRadius: 8,
                     border: "none",
-                    background: "#059669",
+                    background: "#4C1D95",
                     color: "#ffffff",
                     fontSize: 13,
                     fontWeight: 600,
@@ -856,9 +810,9 @@ export default function AdminPricingAndCouponsPanel() {
                   style={{
                     padding: "8px 14px",
                     borderRadius: 8,
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid #E7E5E4",
                     background: "#ffffff",
-                    color: "#64748b",
+                    color: "#52525B",
                     fontSize: 12.5,
                     fontWeight: 700,
                     cursor: "pointer",
@@ -870,22 +824,22 @@ export default function AdminPricingAndCouponsPanel() {
             </div>
           ))}
           {pendingRequests.length === 0 ? (
-            <div style={{ padding: "14px 16px", borderRadius: 10, background: "#f8fafc", border: "1px dashed #cbd5e1", color: "#64748b", fontSize: 13 }}>
+            <div style={{ padding: "14px 16px", borderRadius: 10, background: "#F6F4EF", border: "1px dashed #E7E5E4", color: "#52525B", fontSize: 13 }}>
               No pending counselor requests right now. Counselors must submit requests before discount codes are issued.
             </div>
           ) : null}
         </div>
 
         {/* STEP 2: DIRECT ADMIN MASTER COUPON CREATION */}
-        <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 18 }}>
+        <div style={{ borderTop: "1px solid #E7E5E4", paddingTop: 18 }}>
           <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#4C1D95", textTransform: "uppercase" }}>
             STEP 2: DIRECT ADMIN MASTER COUPON GENERATOR
           </span>
-          <h3 style={{ margin: "4px 0 4px", fontSize: 17, color: "#0f172a" }}>
+          <h3 style={{ margin: "4px 0 4px", fontSize: 17, color: "#0A0A0D" }}>
             Create Official Admin Coupon Code
           </h3>
-          <p style={{ margin: "0 0 14px", fontSize: 12.5, color: "#475569" }}>
-            As Superadmin, you can directly authorize and publish an official platform discount or counselor-attributed coupon.
+          <p style={{ margin: "0 0 14px", fontSize: 12.5, color: "#52525B" }}>
+            Issue a platform discount or assign the coupon to a counsellor.
           </p>
 
           <form
@@ -896,12 +850,12 @@ export default function AdminPricingAndCouponsPanel() {
               gap: 12,
               padding: 16,
               borderRadius: 14,
-              background: "#f8fafc",
-              border: "1px solid #e2e8f0",
+              background: "#F6F4EF",
+              border: "1px solid #E7E5E4",
               marginBottom: 18,
             }}
           >
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>Coupon Code *</span>
               <input
                 type="text"
@@ -913,7 +867,7 @@ export default function AdminPricingAndCouponsPanel() {
               />
             </label>
 
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>Discount Type</span>
               <select
                 value={discountType}
@@ -925,7 +879,7 @@ export default function AdminPricingAndCouponsPanel() {
               </select>
             </label>
 
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>{discountType === "FLAT" ? "Discount Amount (₹)" : "Discount Percent (%)"}</span>
               <input
                 type="number"
@@ -937,7 +891,7 @@ export default function AdminPricingAndCouponsPanel() {
               />
             </label>
 
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>Attributed To (Counselor / Policy)</span>
               <input
                 type="text"
@@ -948,7 +902,7 @@ export default function AdminPricingAndCouponsPanel() {
               />
             </label>
 
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>Applicable Course</span>
               <select
                 value={applicableSlug}
@@ -965,7 +919,7 @@ export default function AdminPricingAndCouponsPanel() {
             </label>
 
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8 }}>
-              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 700, color: "#334155", marginTop: 4 }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 700, color: "#0A0A0D", marginTop: 4 }}>
                 <input
                   type="checkbox"
                   checked={showOnCheckout}
@@ -1004,7 +958,7 @@ export default function AdminPricingAndCouponsPanel() {
                 style={{
                   padding: "12px 16px",
                   borderRadius: 12,
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid #E7E5E4",
                   background: "#ffffff",
                   display: "flex",
                   justifyContent: "space-between",
@@ -1020,20 +974,20 @@ export default function AdminPricingAndCouponsPanel() {
                       fontFamily: "var(--font-mono)",
                       padding: "4px 10px",
                       borderRadius: 8,
-                      background: "#f5f3ff",
-                      border: "1px solid #ddd6fe",
+                      background: "#F3EEFF",
+                      border: "1px solid #E7E5E4",
                       color: "#4C1D95",
                     }}
                   >
                     {c.code}
                   </strong>
-                  <span style={{ fontSize: 13.5, fontWeight: 700, color: "#0f172a" }}>
+                  <span style={{ fontSize: 13.5, fontWeight: 700, color: "#0A0A0D" }}>
                     {c.discountType === "PERCENT"
                       ? `${c.discountValue}% OFF`
                       : `₹${Number(c.discountValue).toLocaleString("en-IN")} OFF`}
                   </span>
-                  <span style={{ fontSize: 12.5, color: "#475569" }}>
-                    Attributed: <strong>{c.counselorName}</strong> · Approved: <strong style={{ color: "#047857" }}>{c.approvedBy || "Superadmin"}</strong>
+                  <span style={{ fontSize: 12.5, color: "#52525B" }}>
+                    Attributed: <strong>{c.counselorName}</strong> · Approved: <strong style={{ color: "#4C1D95" }}>{c.approvedBy || "Superadmin"}</strong>
                   </span>
                   <span
                     style={{
@@ -1041,8 +995,8 @@ export default function AdminPricingAndCouponsPanel() {
                       fontWeight: 700,
                       padding: "2px 8px",
                       borderRadius: 999,
-                      background: c.showOnCheckout ? "#ecfdf5" : "#f1f5f9",
-                      color: c.showOnCheckout ? "#047857" : "#475569",
+                      background: c.showOnCheckout ? "#F3EEFF" : "#F6F4EF",
+                      color: c.showOnCheckout ? "#4C1D95" : "#52525B",
                     }}
                   >
                     {c.showOnCheckout ? "Public Chip on Checkout" : "Private Authorized Code"}
@@ -1059,9 +1013,9 @@ export default function AdminPricingAndCouponsPanel() {
                     style={{
                       padding: "6px 12px",
                       borderRadius: 8,
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #E7E5E4",
                       background: "#ffffff",
-                      color: "#334155",
+                      color: "#0A0A0D",
                       fontSize: 12,
                       fontWeight: 700,
                       cursor: "pointer",
@@ -1097,10 +1051,10 @@ export default function AdminPricingAndCouponsPanel() {
         <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#4C1D95", textTransform: "uppercase" }}>
           PAYMENT METHODS &amp; GATEWAY CONFIGURATION
         </span>
-        <h2 style={{ margin: "4px 0 4px", fontSize: 19, color: "#0f172a" }}>
+        <h2 style={{ margin: "4px 0 4px", fontSize: 19, color: "#0A0A0D" }}>
           Configure Payment Methods &amp; PayU Merchant Credentials
         </h2>
-        <p style={{ margin: "0 0 16px", fontSize: 13, color: "#475569" }}>
+        <p style={{ margin: "0 0 16px", fontSize: 13, color: "#52525B" }}>
           Enable or disable payment modes shown to learners and manage your live PayU India merchant configuration.
         </p>
 
@@ -1120,11 +1074,11 @@ export default function AdminPricingAndCouponsPanel() {
                   gap: 8,
                   padding: "10px 14px",
                   borderRadius: 10,
-                  border: gateway[item.key] ? "1.5px solid #4C1D95" : "1px solid #cbd5e1",
-                  background: gateway[item.key] ? "#f5f3ff" : "#ffffff",
+                  border: gateway[item.key] ? "1.5px solid #4C1D95" : "1px solid #E7E5E4",
+                  background: gateway[item.key] ? "#F3EEFF" : "#ffffff",
                   fontSize: 13,
                   fontWeight: 700,
-                  color: "#0f172a",
+                  color: "#0A0A0D",
                   cursor: "pointer",
                 }}
               >
@@ -1145,7 +1099,7 @@ export default function AdminPricingAndCouponsPanel() {
               gap: 12,
             }}
           >
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>Gateway Environment</span>
               <select
                 value={gateway.mode}
@@ -1157,7 +1111,7 @@ export default function AdminPricingAndCouponsPanel() {
               </select>
             </label>
 
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>PayU Merchant Key</span>
               <input
                 type="text"
@@ -1167,7 +1121,7 @@ export default function AdminPricingAndCouponsPanel() {
               />
             </label>
 
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>PayU Merchant ID (MID)</span>
               <input
                 type="text"
@@ -1177,7 +1131,7 @@ export default function AdminPricingAndCouponsPanel() {
               />
             </label>
 
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>Update PayU Salt (Optional)</span>
               <input
                 type="password"
@@ -1211,19 +1165,19 @@ export default function AdminPricingAndCouponsPanel() {
 
       {/* SECTION 4: 1-CLICK IN-APP UPDATE BROADCASTER (MOBILE APK & WEB) */}
       <section style={cardStyle}>
-        <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#10b981", textTransform: "uppercase" }}>
-          MOBILE APK &amp; WEB IN-APP UPDATE ENGINE
+        <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 600, color: "#4C1D95", textTransform: "uppercase" }}>
+          Web and mobile
         </span>
-        <h2 style={{ margin: "4px 0 4px", fontSize: 19, color: "#0f172a" }}>
-          Push 1-Click In-App Update Notification to All Users
+        <h2 style={{ margin: "4px 0 4px", fontSize: 19, color: "#0A0A0D" }}>
+          Announce an app update
         </h2>
-        <p style={{ margin: "0 0 16px", fontSize: 13, color: "#475569" }}>
+        <p style={{ margin: "0 0 16px", fontSize: 13, color: "#52525B" }}>
           Whenever you deploy an update, broadcast a new version number here. Every Mobile APK and Web user will immediately see an <strong>&ldquo;Update Now&rdquo;</strong>prompt inside the app without hunting for manual downloads.
         </p>
 
         <form onSubmit={(e) =>void handlePushAppUpdate(e)} style={{ display: "grid", gap: 14 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "minmax(160px, 220px) 1fr", gap: 12 }}>
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+          <div className="folio-grid">
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>New App Version (e.g. 1.5.0, 1.5.1)</span>
               <input
                 type="text"
@@ -1232,7 +1186,7 @@ export default function AdminPricingAndCouponsPanel() {
                 style={inputStyle}
               />
             </label>
-            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#334155" }}>
+            <label style={{ display: "grid", gap: 4, fontSize: 12, fontWeight: 700, color: "#0A0A0D" }}>
               <span>What&apos;s New (Shown on In-App Update Banner)</span>
               <input
                 type="text"
@@ -1244,7 +1198,7 @@ export default function AdminPricingAndCouponsPanel() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700, color: "#0f172a", cursor: "pointer" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700, color: "#0A0A0D", cursor: "pointer" }}>
               <input
                 type="checkbox"
                 checked={appForceUpdate}
@@ -1259,7 +1213,7 @@ export default function AdminPricingAndCouponsPanel() {
                 padding: "10px 18px",
                 borderRadius: 10,
                 border: "none",
-                background: "#059669",
+                background: "#4C1D95",
                 color: "#ffffff",
                 fontSize: 13,
                 fontWeight: 600,
