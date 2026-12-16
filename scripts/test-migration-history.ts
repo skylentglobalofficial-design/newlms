@@ -29,6 +29,7 @@ const OCTOBER = [
   "20261101000000_programme_certs_and_faculty_doubts",
   "20261127000000_capability_consent_ledger",
   "20261215000000_public_programmes",
+  "20261216000000_connected_campus",
 ]
 
 const local = listLocalMigrations()
@@ -115,7 +116,7 @@ assert(!redacted.includes(decodedPassword), "redaction removes the decoded passw
 assert(!redacted.includes(encodedUserinfo), "redaction removes the encoded userinfo")
 assert(!redacted.includes("p%40ss%2Fword"), "redaction removes the encoded password")
 
-const refused = spawnSync("npx", ["tsx", "scripts/check-migration-history.ts", "--production"], {
+const refused = spawnSync(process.execPath, ["--import", "tsx", "scripts/check-migration-history.ts", "--production"], {
   cwd: fileURLToPath(new URL("..", import.meta.url)),
   env: { ...process.env, DIRECT_URL: encodedUrl },
   encoding: "utf8",

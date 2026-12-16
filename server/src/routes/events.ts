@@ -1,3 +1,4 @@
+import { listedOffer } from "../lib/portal-settings.js"
 import { Router } from "express"
 import { z } from "zod"
 import { EventStatus, EventType, EventRegistrationStatus } from "@prisma/client"
@@ -25,9 +26,10 @@ export function workshopRewardMetadata(feeRupees = DEFAULT_WORKSHOP_FEE_RUPEES) 
 }
 
 
-function eventPricing(event: { slug: string; status: string; startTime: Date; endTime: Date; hostName: string | null; description: string; capacity: number | null; isOnline: boolean; location: string | null; _count: { registrations: number } }) {
+async function eventPricing(event: { slug: string; status: string; startTime: Date; endTime: Date; hostName: string | null; description: string; capacity: number | null; isOnline: boolean; location: string | null; _count: { registrations: number } }) {
   const offer = foundingOfferForSlug(event.slug)
-  return offer ? { foundingFee: offer.fee, foundingCheckoutOpen: foundingCheckoutReady(offer, event, process.env), elixirReward: null } : { feeRupees: DEFAULT_WORKSHOP_FEE_RUPEES, elixirReward: workshopRewardMetadata() }
+  const listing = offer ? await listedOffer(offer) : null
+  return offer && listing ? { foundingFee: listing.fee, foundingCheckoutOpen: listing.enabled && foundingCheckoutReady(offer, event, process.env), elixirReward: null } : { feeRupees: DEFAULT_WORKSHOP_FEE_RUPEES, elixirReward: workshopRewardMetadata() }
 }
 
 const EVENTS_UNAVAILABLE = { error: "Events are not available yet.", code: "unavailable" as const }
@@ -96,7 +98,7 @@ eventsRouter.get("/", async (req, res) => {
   const { status, upcoming, limit = 20, offset = 0 } = parsed.data
   const now = new Date()
 
-  const where: Record<string, unknown> = {}
+  const where: Record<string, unknown> = {cohortId:null}
   if (status) {
     where.status = status
   } else {
@@ -123,7 +125,7 @@ eventsRouter.get("/", async (req, res) => {
     ])
 
     res.json({
-      data: events.map((event) => ({
+      data: await Promise.all(events.map(async (event) => ({
         id: event.id,
         slug: event.slug,
         title: event.title,
@@ -141,8 +143,8 @@ eventsRouter.get("/", async (req, res) => {
         courseSlug: event.courseSlug,
         registrationCount: event._count.registrations,
         spotsRemaining: event.capacity ? Math.max(0, event.capacity - event._count.registrations) : null,
-        ...eventPricing(event),
-      })),
+        ...await eventPricing(event),
+      }))),
       meta: { total, limit, offset },
     })
   } catch (error) {
@@ -187,6 +189,7 @@ eventsRouter.get("/:slug", async (req, res) => {
       }
     }
 
+    if(event.cohortId && !userRegistration && event.hostId!==auth?.user.id) return res.status(404).json({error:"Event not found"})
     res.json({
       data: {
         id: event.id,
@@ -207,7 +210,7 @@ eventsRouter.get("/:slug", async (req, res) => {
         courseSlug: event.courseSlug,
         registrationCount: event._count.registrations,
         spotsRemaining: event.capacity ? Math.max(0, event.capacity - event._count.registrations) : null,
-        ...eventPricing(event),
+        ...await eventPricing(event),
         userRegistration,
       },
     })
@@ -234,11 +237,11 @@ eventsRouter.post(
         },
       })
 
-      if (!event || event.status !== EventStatus.PUBLISHED) {
+      if (!event || event.cohortId || event.status !== EventStatus.PUBLISHED) {
         return res.status(404).json({ error: "Event not found or not open for registration" })
       }
 
-      if (foundingOfferForSlug(event.slug)) {
+      if (event.slug.startsWith("batch-")||foundingOfferForSlug(event.slug)) {
         return res.status(409).json({ error: "Founding sprint registration requires confirmed PayU checkout. Request a place if payment is not open." })
       }
       if (event.startTime < new Date()) {

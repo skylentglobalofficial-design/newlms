@@ -3,7 +3,7 @@ export const FOUNDING_OFFERS = [
   { key: "applied", slug: "founding-applied-work-sprint", title: "2-Day Live Weekend Workshop", fee: 499, duration: "2 days", flag: "SKYLENT_APPLIED_SPRINT_CHECKOUT", description: "Guided problem solving, a practical task and reviewed work." },
   { key: "deployment", slug: "founding-live-business-deployment", title: "6-Week Live Builder Sprint", fee: 4999, duration: "6 weeks", flag: "SKYLENT_DEPLOYMENT_CHECKOUT", description: "Supervised team delivery against an agreed business brief." },
 ] as const
-export type FoundingOffer = (typeof FOUNDING_OFFERS)[number]
+export type FoundingOffer = Omit<(typeof FOUNDING_OFFERS)[number],"fee"|"title">&{fee:number;title:string}
 export function foundingOfferForSlug(slug: string): FoundingOffer | undefined {
   return FOUNDING_OFFERS.find(offer => offer.slug === slug)
 }
@@ -34,5 +34,5 @@ export function learningOfferPrice(pro:boolean,override?:{flagshipPrice:number;c
 
 export function foundingCheckoutReady(offer: FoundingOffer, event: Parameters<typeof foundingBatchReady>[1],
   env: Record<string,string | undefined>, now = new Date()) {
-  return env[offer.flag] === "1" && foundingBatchReady(offer,event,now)
+  return /^(1|true)$/i.test(env[offer.flag]?.trim()??"true") && foundingBatchReady(offer,event,now)
 }

@@ -1,3 +1,5 @@
+import {Operations} from "../components/workspace/Operations"
+import {Cohorts} from "../components/workspace/Cohorts"
 import FounderControlRoom from "../components/workspace/FounderControlRoom"
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -18,6 +20,8 @@ import PublicProgrammeEditor from '../components/PublicProgrammeEditor'
 
 const NAV_ITEMS: AuthNavItem[] = [
   { id: 'overview', label: 'Control room', short: 'Home' },
+  { id:'operations', label:'Launch settings', short:'Launch' },
+  { id:'cohorts', label:'Live cohorts', short:'Cohorts' },
   { id: 'website', label: 'Website Content', short: 'Website' },
   { id: 'catalogue', label: 'Public Programmes', short: 'Catalogue' },
   { id: 'programmes', label: 'Learning programmes', short: 'Programmes' },
@@ -56,7 +60,7 @@ export default function DashboardAdminPage() {
     {id:'seats', label:'Batch seat fill',short:'Batches',sectionId:'batch-seats'},
     {id:'gateway', label:'PayU status',short:'PayU',sectionId:'checkout-status'},
     {id:'pipeline', label:'College pipeline',short:'Colleges',sectionId:'college-pipeline'},
-    ...NAV_ITEMS.filter(item => ['curriculum','courses','payments'].includes(item.id)),
+    ...NAV_ITEMS.filter(item => ['curriculum','courses','payments','catalogue','operations','cohorts'].includes(item.id)),
   ]
   const requestedTab = location.hash.slice(1)
   const activeNav = navItems.some(item => item.id === requestedTab) ? requestedTab : 'overview'
@@ -89,7 +93,9 @@ export default function DashboardAdminPage() {
       <div id="admin-overview" style={{ display: 'grid', gap: 20 }}>
         {/* Keep visited editors mounted so a tab change does not discard an unsaved form. */}
         {keepEditor('website') ? <div hidden={activeNav !== 'website'}><SiteContentStudio /></div> : null}
-        {keepEditor('catalogue') ? <div hidden={activeNav !== 'catalogue'}><PublicProgrammeEditor /></div> : null}
+        {activeNav==='operations'&&<Operations/>}
+        {activeNav==='cohorts'&&<Cohorts role="admin"/>}
+        {keepEditor('catalogue')||activeNav==='catalogue' ? <div hidden={activeNav !== 'catalogue'}><PublicProgrammeEditor /></div> : null}
         {keepEditor('programmes') ? <div hidden={activeNav !== 'programmes'}><ProgramContentStudio /></div> : null}
         {keepEditor('degrees') ? <div hidden={activeNav !== 'degrees'}><DegreeContentStudio /></div> : null}
         {['overview','seats','gateway','pipeline'].includes(activeNav) && <FounderControlRoom select={setActiveNav} owner={canPublish}/>}

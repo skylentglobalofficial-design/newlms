@@ -1,3 +1,4 @@
+import { listedOffer } from "../lib/portal-settings.js"
 import { publicProgrammeName } from "../lib/public-catalogue-copy.js"
 import { randomUUID } from "node:crypto"
 import { Router, type Response } from "express"
@@ -609,6 +610,9 @@ const orderOffer = z.object({
   courses: z.array(orderCourse),
   programId: z.string().uuid().optional(),
   eventId: z.string().uuid().optional(),
+  batchId: z.uuid().optional(),
+  linkedCourseId: z.uuid().optional(),
+  seatLimit: z.int().positive().optional(),
 })
 
 type PaymentTarget = z.infer<typeof paymentTargetSchema>
@@ -619,23 +623,33 @@ const PRO_COURSE_SLUGS = new Set(["full-stack-web", "data-science-ai", "generati
 async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Promise<OrderOffer | null> {
   const { targetKind, targetSlug } = target
   if (targetKind === "workshop") {
+    if(targetSlug.startsWith("batch-"))return null
     const event = await prisma.event.findFirst({
-      where: { slug: targetSlug, status: "PUBLISHED", startTime: { gt: new Date() } },
+      where: { slug: targetSlug, cohortId:null, status: "PUBLISHED", startTime: { gt: new Date() } },
       select: { id: true, title: true, capacity: true, status: true, startTime: true, endTime: true, hostName: true, description: true, isOnline: true, location: true, _count: { select: { registrations: { where: { status: "REGISTERED" } } } } },
     })
     if (!event || (event.capacity !== null && event._count.registrations >= event.capacity)) return null
     if (userId && await prisma.eventRegistration.findFirst({ where: { eventId: event.id, userId, status: "REGISTERED" }, select: { id: true } })) return null
     const founding = foundingOfferForSlug(targetSlug)
-    if (founding && !foundingCheckoutReady(founding, event, process.env)) return null
-    return { title: event.title, tier: "certificate", price: founding?.fee ?? DEFAULT_WORKSHOP_FEE_RUPEES, courses: [], eventId: event.id }
+    const listing=founding?await listedOffer(founding):null
+    if (founding && (!listing?.enabled || !foundingCheckoutReady(founding, event, process.env))) return null
+    if(listing?.programme?.seat_limit && event._count.registrations>=listing.programme.seat_limit)return null
+    return { title: event.title, tier: "certificate", price: listing?.fee ?? DEFAULT_WORKSHOP_FEE_RUPEES, courses: [], eventId: event.id, linkedCourseId:listing?.programme?.courseId??undefined, seatLimit:listing?.programme?.seat_limit??undefined }
   }
 
-  const override = Object.hasOwn(cachedPriceOverrides, targetSlug) ? cachedPriceOverrides[targetSlug] : undefined
+  const listing = await prisma.publicProgramme.findFirst({where:{checkout_slug:targetSlug,checkout_kind:targetKind},orderBy:[{status:"desc"},{display_order:"asc"}]})
+  if(listing && (!listing.checkout_enabled||listing.status!=="published"||(listing.price_inr??listing.fee_inr)<=0)) return null
+  const scheduled=listing?await prisma.event.findUnique({where:{slug:"batch-"+listing.id},select:{id:true,capacity:true,status:true,startTime:true,registrations:{where:{status:"REGISTERED"},select:{userId:true}}}}):null
+  if(listing&&(!scheduled||scheduled.status!=="PUBLISHED"||scheduled.startTime<=new Date()||!scheduled.capacity||
+    scheduled.registrations.length>=Math.min(scheduled.capacity,listing.seat_limit??Infinity)||scheduled.registrations.some(r=>r.userId===userId)||
+    new Date(scheduled.startTime.getTime()+19800000).toISOString().slice(0,10)!==listing.next_batch_date))return null
+  const allocation={batchId:scheduled?.id,seatLimit:listing?.seat_limit??undefined}
+  const override = listing?{flagshipPrice:listing.price_inr??listing.fee_inr,certPrice:listing.price_inr??listing.fee_inr}:Object.hasOwn(cachedPriceOverrides, targetSlug) ? cachedPriceOverrides[targetSlug] : undefined
   if (targetKind === "course") {
     const course = await prisma.course.findUnique({ where: { slug: targetSlug }, select: courseFields })
     if (!course || !courseIsEnrolable(course)) return null
     const {tier,price}=learningOfferPrice(PRO_COURSE_SLUGS.has(targetSlug),override)
-    return { title: course.title, tier, price, courses: [course] }
+    return { ...allocation,title: course.title, tier, price, courses: [course] }
   }
 
   if (!isAuthoredProgramme(targetSlug)) return null
@@ -650,7 +664,7 @@ async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Prom
   const courses = program.programCourses.map(({ course }) => course)
   if (!courses.every(courseIsEnrolable)) return null
   const {tier,price}=learningOfferPrice(String(program.programType)==="PROFESSIONAL" || targetSlug==="data-analytics-pro",override)
-  return { title: publicProgrammeName(targetSlug, program.name), tier, price, courses, programId: program.id }
+  return { ...allocation,title: publicProgrammeName(targetSlug, program.name), tier, price, courses, programId: program.id }
 }
 
 paymentsRouter.get("/offer", async (req, res) => {
@@ -660,11 +674,14 @@ paymentsRouter.get("/offer", async (req, res) => {
     await hydratePaymentsAdminConfig()
     const offer = await resolvePaymentOffer(target.data)
     // A closed batch is a normal state for public availability checks. Quotes remain strict.
-    if (!offer && req.query.availability === "1" && target.data.targetKind === "workshop" && foundingOfferForSlug(target.data.targetSlug)) {
+    if (!offer && req.query.availability === "1") {
       return res.set("Cache-Control", "no-store").json({ data: null })
     }
     if (!offer) return res.status(404).json({ error: "This offer is not open for purchase." })
-    if(target.data.targetKind==="workshop"&&foundingOfferForSlug(target.data.targetSlug)){await ensurePayuConfigHydrated();await ensureEmailConfigHydrated();const config=getPayuConfig();if(!cachedGatewaySettings.payuEnabled||!config.key||!config.salt||!isEmailConfigured()||!(await capabilityAvailable("passwordReset")))return res.status(503).json({error:"Founding checkout is not available. Request a place."})}
+    if(target.data.targetKind==="workshop"&&foundingOfferForSlug(target.data.targetSlug)){await ensurePayuConfigHydrated();await ensureEmailConfigHydrated();const config=getPayuConfig();if(!cachedGatewaySettings.payuEnabled||!config.key||!config.salt||!isEmailConfigured()||!(await capabilityAvailable("passwordReset"))){
+       if(req.query.availability==="1")return res.set("Cache-Control","no-store").json({data:null})
+       return res.status(503).json({error:"Founding checkout is not available. Request a place."})
+    }}
     res.set("Cache-Control", "no-store").json({ data: { title: offer.title, tier: offer.tier, price: offer.price } })
   } catch {
     res.status(503).json({ error: "Purchase availability could not be checked. Try again shortly." })
@@ -850,7 +867,7 @@ paymentsRouter.post("/payu/response", async (req, res) => {
       }
       const founding=order.targetKind==="workshop"?foundingOfferForSlug(order.targetSlug):undefined
       if(!offer||(!userId&&(!order.guest||!founding||!order.guestName||!offer.eventId)))return markPending()
-      if(order.guest&&(!founding||!offer.eventId||offer.price!==founding.fee||order.amount!==founding.fee))return markPending()
+      if(order.guest&&(!founding||!offer.eventId||order.amount!==offer.price))return markPending()
 
       let courseReward: { enrollmentId: string; course: z.infer<typeof orderCourse> } | undefined
       let eventReward: { id: string; slug: string; title: string } | undefined
@@ -860,6 +877,7 @@ paymentsRouter.post("/payu/response", async (req, res) => {
         if (!event || event.status !== "PUBLISHED" || (event.capacity !== null && event._count.registrations >= event.capacity)) {
           return markPending()
         }
+        if(offer.seatLimit&&event._count.registrations>=offer.seatLimit)return markPending()
         if(founding&&event.slug!==founding.slug)return markPending()
         if(founding&&founding.key==="deployment"&&(event.capacity===null||event.capacity>20))return markPending()
         if(!userId){
@@ -874,12 +892,24 @@ paymentsRouter.post("/payu/response", async (req, res) => {
           create: { eventId: event.id, userId, status: EventRegistrationStatus.REGISTERED },
           update: { status: EventRegistrationStatus.REGISTERED, cancelledAt: null },
         })
-        // Founding offers have their own fixed fee and no legacy ₹99 workshop coin reward.
+        if(founding){
+          if(offer.linkedCourseId){
+            const key={userId,courseId:offer.linkedCourseId}
+            await tx.userEnrollment.upsert({where:{userId_courseId:key},create:key,update:{}})
+          }
+        }
         if (!foundingOfferForSlug(event.slug)) eventReward = event
         path = order.guest ? `/checkout?payment=received&reference=${encodeURIComponent(txnid)}` : `/events/${event.slug}?registered=true`
       } else {
         const firstCourse = offer.courses[0]
         if (!firstCourse||!userId) return markPending()
+        if(offer.batchId){
+          const live=await tx.event.findUnique({where:{id:offer.batchId},select:{capacity:true,status:true,_count:{select:{registrations:{where:{status:"REGISTERED"}}}}}})
+          if(!live||live.status!=="PUBLISHED"||!live.capacity||live._count.registrations>=Math.min(live.capacity,offer.seatLimit??Infinity))return markPending()
+          const key={eventId:offer.batchId,userId}
+          if(await tx.eventRegistration.findFirst({where:{...key,status:"REGISTERED"}}))return markPending()
+          await tx.eventRegistration.upsert({where:{eventId_userId:key},create:key,update:{status:"REGISTERED",cancelledAt:null}})
+        }
         await tx.userEnrollment.updateMany({
           where: { userId, status: "withdrawn", OR: [
             { courseId: { in: offer.courses.map(course => course.id) } },

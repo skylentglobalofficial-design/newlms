@@ -424,7 +424,7 @@ export default function AdminPricingAndCouponsPanel() {
           style={{
             padding: "12px 16px",
             borderRadius: 12,
-            background: "#F3EEFF",
+            background: "#F4F0FC",
             border: "1px solid #E7E5E4",
             color: "#4C1D95",
             fontWeight: 700,
@@ -974,7 +974,7 @@ export default function AdminPricingAndCouponsPanel() {
                       fontFamily: "var(--font-mono)",
                       padding: "4px 10px",
                       borderRadius: 8,
-                      background: "#F3EEFF",
+                      background: "#F4F0FC",
                       border: "1px solid #E7E5E4",
                       color: "#4C1D95",
                     }}
@@ -995,7 +995,7 @@ export default function AdminPricingAndCouponsPanel() {
                       fontWeight: 700,
                       padding: "2px 8px",
                       borderRadius: 999,
-                      background: c.showOnCheckout ? "#F3EEFF" : "#F6F4EF",
+                      background: c.showOnCheckout ? "#F4F0FC" : "#F6F4EF",
                       color: c.showOnCheckout ? "#4C1D95" : "#52525B",
                     }}
                   >
@@ -1075,7 +1075,7 @@ export default function AdminPricingAndCouponsPanel() {
                   padding: "10px 14px",
                   borderRadius: 10,
                   border: gateway[item.key] ? "1.5px solid #4C1D95" : "1px solid #E7E5E4",
-                  background: gateway[item.key] ? "#F3EEFF" : "#ffffff",
+                  background: gateway[item.key] ? "#F4F0FC" : "#ffffff",
                   fontSize: 13,
                   fontWeight: 700,
                   color: "#0A0A0D",

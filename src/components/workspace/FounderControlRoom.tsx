@@ -1,6 +1,7 @@
 import { Masthead, Metric, useWorkspace, Waiting } from "./Workspace"
 
 type Overview = {
+  enrolled:number; active:number; pending:number
   gateway: { ready: boolean; checks: Record<string, boolean> }
   batches: Array<{
     slot: string
@@ -65,13 +66,15 @@ export default function FounderControlRoom({
                 (data.transactions === 1 ? " verified payment · net" : " verified payments · net")
               }
             />
+            <Metric label="Active enrolments" value={data.enrolled} note={data.active+" active cohorts"}/>
             <Metric label="Founding checkouts" value={open + " / 2"} note="Ready and enabled" />
             <Metric
               label="College enquiries"
               value={Object.values(pipeline).reduce((a, b) => a + b, 0)}
-              note={(pipeline.new ?? 0) + " awaiting contact"}
+              note={data.pending + " awaiting approval"}
             />
           </section>
+          <div className="campus-tools"><button className="folio-link" onClick={()=>select("catalogue")}>Manage programmes →</button><button className="folio-link" onClick={()=>select("operations")}>Approvals & checkout →</button><button className="folio-link" onClick={()=>select("cohorts")}>Cohorts & credentials →</button></div>
           <section id="batch-seats" className="folio-panel">
             <span className="folio-kicker">Admissions</span>
             <h2>Batch seat fill</h2>

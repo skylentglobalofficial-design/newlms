@@ -12,7 +12,7 @@ import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "..
 import "./FoundingLaunch.css"
 import { CampusValueBlock } from "./CampusValueBlock"
 
-import { batchDate, Featured, Loading, money, PortalShell, schedule, useProgrammes, Curriculum, trackHref } from "./PublicCatalogue"
+import { batchDate, Cards, useEnrolment, Featured, Loading, money, PortalShell, schedule, useProgrammes, Curriculum, trackHref } from "./PublicCatalogue"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 const arrow=<span aria-hidden="true">→</span>
 function Action({to,children,secondary=false}:{to:string;children:ReactNode;secondary?:boolean}){return <Link className={"fl-button"+(secondary?" fl-secondary":"")} to={to}>{children}</Link>}
@@ -134,12 +134,12 @@ function QuickCheck({close}:{close?:()=>void}){
   </PortalShell>
 }
 
-function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
+function Hero({campus=false,offer,announcement}:{campus?:boolean;offer?:Programme;announcement?:string}){
   const [dialog,setDialog]=useState<"tour"|"check"|null>(null)
   return <section id="hero"><div className="portal-width">
     <div className="portal-intro">
       <div className="portal-copy">
-        {campus?<><p className="portal-label">For TPOs, deans &amp; department heads</p>
+        {campus?<><p className="portal-label">{announcement||"For TPOs, deans & department heads"}</p>
           <h1 className="campus-title">Campus partnerships <span>for <em>hands-on learning.</em></span></h1>
           <p>Host a live AI and data bootcamp. Students deploy a project and your placement cell gets a department-wise report.</p>
           <div className="portal-actions">
@@ -147,7 +147,7 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
             <Link className="portal-button secondary" to="/colleges/contact">Schedule a call</Link>
           </div>
         </>:<>
-          <p className="portal-label cohort">{offer?batchDate(offer)+" · Sat–Sun live":"Graduate & professional programmes"}</p>
+          <p className="portal-label cohort">{announcement||(offer?batchDate(offer)+" · "+(offer.schedule_label||"Sat–Sun live"):"Graduate & professional programmes")}</p>
           <h1>Build real production projects with <em>senior engineers.</em></h1>
           <p>For college graduates and working professionals. Write SQL, build with AI and get your code reviewed live in SkyLab.</p>
           <div className="portal-actions">
@@ -183,13 +183,13 @@ type Catalogue = ReturnType<typeof useProgrammes>
 
 function SkillLink({item,to}:{item:Programme;to:string}){
   return <Link className="goal-offer" to={to}>
-    <span>{item.title}<small>{schedule(item)}{item.tuition_slot==="workshop"?" · Sat–Sun":""}</small></span>
+    <span>{item.title}<small>{schedule(item)}{item.schedule_label?" · "+item.schedule_label:item.tuition_slot==="workshop"?" · Sat–Sun":""}</small></span>
     <strong>{money(item.fee_inr)} {arrow}</strong>
   </Link>
 }
 
 function StudentGoals({catalogue}:{catalogue:Catalogue}){
-  const slot=(name:Programme["tuition_slot"])=>catalogue.items.find(item=>item.tuition_slot===name)
+  const slot=(name:Programme["tuition_slot"])=>catalogue.items.find(item=>item.tuition_slot===name&&(name==="campus"||item.portal!=="colleges"))
   const workshop=slot("workshop"),builder=slot("builder"),full=slot("full"),campus=slot("campus")
   return <section id="goals" className="stone" aria-labelledby="goal-heading">
     <div className="portal-width">
@@ -208,7 +208,7 @@ function StudentGoals({catalogue}:{catalogue:Catalogue}){
         <article>
           <p className="portal-label">02 / Career</p>
           <h3>Get Job-Ready / Switch Role</h3>
-          {full?<><p>Get senior feedback on a SkyLab project and practise explaining your work in 3 mock interviews.</p>
+          {full?<><p>Get senior feedback on a SkyLab project{full.interview_slots!==0?" and practise explaining your work in "+(full.interview_slots??3)+" mock interviews":""}.</p>
             <Link className="goal-offer" to={"/courses/"+full.slug}><span>{full.title}</span><strong>{money(full.fee_inr)} {arrow}</strong></Link></>:
             <Link to="/tracks">Browse career tracks {arrow}</Link>}
         </article>
@@ -223,10 +223,17 @@ function StudentGoals({catalogue}:{catalogue:Catalogue}){
   </section>
 }
 
+function StudioActions({item,label}:{item:Programme;label?:string}){
+ const checkout=useEnrolment(item)
+ return <div className="portal-actions">
+  {checkout&&<Link className="portal-button" to={item.checkout_kind==="workshop"?(item.tuition_slot==="builder"?"/sprint?track=deployment":"/sprint"):checkout}>Enrol via PayU · {money(item.fee_inr)}</Link>}
+  <a className="portal-enquiry" href={whatsappUrl("Please confirm the schedule and availability of "+item.title)}>{label||"WhatsApp enquiry"} ↗</a>
+ </div>
+}
 function ModuleStudio({catalogue}:{catalogue:Catalogue}){
   const [audience,setAudience]=useState(0)
   const [selected,setSelected]=useState("")
-  const courses=catalogue.items.filter(item=>item.type==="skill_course")
+  const courses=catalogue.items.filter(item=>item.portal||item.type==="skill_course")
   const filtered=courses.filter(item=>audience===0||item.audience.includes(audience===1?"Graduate":"Working Pro"))
   const current=filtered.find(item=>item.id===selected)??filtered[0]
   if(!courses.length)return null
@@ -252,7 +259,9 @@ function ModuleStudio({catalogue}:{catalogue:Catalogue}){
                 <h3 id={item===current?"module-title":undefined} aria-live="polite">{item.title}</h3>
                 {item.target_roles.length>0&&<p><strong>Target roles</strong> · {item.target_roles.join(" / ")}</p>}
                 <p><strong>Tools</strong> · {item.tools_stack.join(", ")}</p>
+                {item.portal&&<ul>{(audience===2&&item.outcomes_working?.length?item.outcomes_working:item.key_outcomes).map((x,i)=><li key={i}>{x}</li>)}</ul>}
                 <Curriculum item={item}/>
+                {item===current&&item.portal&&<StudioActions key={item.id+item.revision} item={item} label={catalogue.config?.whatsappLabel}/>}
                 <div className="studio-project">
                   <img src={item.capstone_project.preview_image_url} loading="lazy" alt=""/>
                   <div><strong>Capstone · {item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
@@ -299,7 +308,7 @@ function Tuition({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}){
     <p className="portal-refund"><strong>24-hour full refund guarantee</strong> on all paid seats. Email <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a> within 24 hours of Session 1.</p>
     <Loading catalogue={catalogue}/>
     <div className="portal-prices">{tiers.map(item=><article key={item.id}>
-      <h3>{item.title}</h3><strong>{money(item.fee_inr)}</strong><p>{batchDate(item)}{item.tuition_slot==="workshop"?" · Sat–Sun":""}</p>
+      <h3>{item.title}</h3><strong>{money(item.fee_inr)}</strong><p>{batchDate(item)}{item.schedule_label?" · "+item.schedule_label:item.tuition_slot==="workshop"?" · Sat–Sun":""}</p>
       <ul>{item.seat_limit&&<li>Maximum {item.seat_limit} seats</li>}<li>{item.short_summary}</li></ul>
       <Link className="portal-button" to={"/courses/"+item.slug}>View programme {arrow}</Link>
       <a className="portal-enquiry" href={whatsappUrl("Please confirm enrolment for "+item.title+" ("+money(item.fee_inr)+").")}>Enquire on WhatsApp ↗</a>
@@ -309,16 +318,17 @@ function Tuition({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}){
 }
 
 export function FoundingHome(){
-  const catalogue=useProgrammes()
+  const source=useProgrammes()
+  const catalogue={...source,items:source.items.filter(p=>p.portal!=="colleges")}
   const {hash,key}=useLocation()
   useEffect(()=>{
     if(!hash||catalogue.status==="loading")return
     const frame=requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView({block:"start"}))
     return ()=>cancelAnimationFrame(frame)
   },[hash,key,catalogue.status])
-  return <PortalShell>
-    <Hero offer={catalogue.items.find(item=>item.tuition_slot==="workshop")}/>
-    <StudentGoals catalogue={catalogue}/><Featured catalogue={catalogue}/><Journey/><ModuleStudio catalogue={catalogue}/><SkyLab/><Tuition catalogue={catalogue}/><Trust/>
+  return <PortalShell reserveFee={catalogue.items.find(p=>p.tuition_slot==="workshop")?.fee_inr}>
+    <Hero announcement={catalogue.config?.announcement} offer={catalogue.items.find(item=>item.tuition_slot==="workshop")}/>
+    <StudentGoals catalogue={source}/><Featured catalogue={catalogue}/><Journey/><ModuleStudio catalogue={catalogue}/><SkyLab/><Tuition catalogue={catalogue}/><Trust/>
   </PortalShell>
 }
 function Diagnostic() {
@@ -346,8 +356,9 @@ function Diagnostic() {
 }
 
 type LeadMode = "applied"|"deployment"|"college"
-function LeadForm({ mode,programme }: { mode:LeadMode;programme?:Programme }) {
+function LeadForm({ mode,programme,bootcamp=false }: { bootcamp?:boolean;mode:LeadMode;programme?:Programme }) {
   const institutional=mode==="college"
+  const [scope,setScope]=useState<"college"|"organisation">("college")
   const [name,setName]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[org,setOrg]=useState(""),[message,setMessage]=useState(""),[accepted,setAccepted]=useState(false)
   const [state,setState]=useState<{status:"idle"|"sending"|"sent"|"failed";message?:string}>({status:"idle"})
   const busy=useRef(false)
@@ -359,19 +370,20 @@ function LeadForm({ mode,programme }: { mode:LeadMode;programme?:Programme }) {
     busy.current=true;setState({status:"sending"})
     try{
       const title=mode==="college"?"Schedule campus call":programme?.title??foundingOfferForKey(mode).title
-      const result=await sendEnquiry({kind:institutional?"institution":"enquiry",name,email,phone:phone.trim()||undefined,acceptedTerms:true,message:["Founding launch: "+title,institutional?"Organisation: "+org.trim():"",message.trim()].filter(Boolean).join("\n\n")})
+      const result=await sendEnquiry({...(institutional?{institutionName:org.trim(),workspaceType:scope}:{}),kind:institutional?"institution":"enquiry",name,email,phone:phone.trim()||undefined,acceptedTerms:true,message:["Founding launch: "+title,institutional?"Organisation: "+org.trim():"",message.trim()].filter(Boolean).join("\n\n")})
       if(!result?.id)throw new Error("No enquiry reference came back. Please contact Skylent.")
       setState({status:"sent",message:result.id})
     }catch(error){setState({status:"failed",message:enquiryErrorMessage(error)})}
     finally{busy.current=false}
   }
-  return <div className="fl-panel fl-lead"><p className="fl-kicker">{institutional?"Partnership enquiry":"Free expression of interest"}</p><h2>{institutional?"Schedule a campus call":"Request a place."}</h2>
+  return <div className="fl-panel fl-lead"><p className="fl-kicker">{institutional?"Partnership enquiry":"Free expression of interest"}</p><h2>{bootcamp?"Request a 2-Day Campus Bootcamp":institutional?"Schedule a campus call":"Request a place."}</h2>
     {state.status==="sent"?<><p ref={statusRef} tabIndex={-1} role="status" className="fl-success">Enquiry received. Reference: <strong>{state.message}</strong></p><p>Keep this reference for follow-up. {institutional?"The team can discuss the pilot scope with you.":"This is not a paid booking or a reserved seat."}</p><button className="fl-button fl-secondary" type="button" onClick={()=>{setName("");setEmail("");setPhone("");setOrg("");setMessage("");setAccepted(false);setState({status:"idle"})}}>Send another enquiry</button></>:<form onSubmit={submit} aria-busy={state.status==="sending"}>
-      <div className="fl-form-grid"><label>Full name<input required maxLength={120} value={name} autoComplete="name" onChange={e=>setName(e.target.value)}/></label><label>Email<input required type="email" maxLength={200} value={email} autoComplete="email" onChange={e=>setEmail(e.target.value)}/></label><label>Phone (optional)<input type="tel" maxLength={20} value={phone} autoComplete="tel" onChange={e=>setPhone(e.target.value)}/></label>{institutional&&<label>College / institution<input required maxLength={120} value={org} autoComplete="organization" onChange={e=>setOrg(e.target.value)}/></label>}</div>
+      <div className="fl-form-grid"><label>Full name<input required maxLength={120} value={name} autoComplete="name" onChange={e=>setName(e.target.value)}/></label><label>Email<input required type="email" maxLength={200} value={email} autoComplete="email" onChange={e=>setEmail(e.target.value)}/></label><label>Phone (optional)<input type="tel" maxLength={20} value={phone} autoComplete="tel" onChange={e=>setPhone(e.target.value)}/></label>{institutional&&<label>College / institution<input required minLength={2} maxLength={120} value={org} autoComplete="organization" onChange={e=>setOrg(e.target.value)}/></label>}</div>
+      {institutional&&<label>Workspace<select value={scope} onChange={e=>setScope(e.target.value==="college"?"college":"organisation")}><option value="college">College or university</option><option value="organisation">Organisation</option></select></label>}
       <label>{mode==="college"?"Department, cohort size and preferred call times (IST)":"Your learning goal (optional)"}<textarea rows={4} maxLength={1200} required={institutional} value={message} onChange={e=>setMessage(e.target.value)}/></label>
       <TermsConsent checked={accepted} onChange={setAccepted} action="sending the enquiry"/>
       {state.status==="failed"&&<p ref={statusRef} tabIndex={-1} role="alert" className="fl-error">{state.message}</p>}
-      <button className="fl-button" type="submit" disabled={state.status==="sending"||!accepted}>{state.status==="sending"?"Sending…":institutional?"Request campus call":"Send my request"} {arrow}</button>
+      <button className="fl-button" type="submit" disabled={state.status==="sending"||!accepted}>{state.status==="sending"?"Sending…":bootcamp?"Request 2-Day Campus Bootcamp":institutional?"Request campus call":"Send my request"} {arrow}</button>
       <p className="fl-note">No payment is collected through this form. You can also contact us directly.</p>
     </form>}
     <WhatsApp message={"Hello Skylent, I would like to discuss "+(mode==="college"?"a college pilot":programme?.title??foundingOfferForKey(mode).title)+"."}/>
@@ -400,7 +412,7 @@ function useConfirmedBatch(offer:FoundingOffer){
     }
     void check()
     return ()=>controller.abort()
-  },[offer,attempt])
+  },[offer.slug,offer.fee,attempt])
   const current=state.slug===offer.slug?state:{slug:offer.slug,batch:null,loading:true}
   return {...current,retry:()=>{setState({slug:offer.slug,batch:null,loading:true});setAttempt(value=>value+1)}}
 }
@@ -436,13 +448,13 @@ function Sprint(){
   const offer=foundingOfferForKey(params.get("track"))
   const catalogue=useProgrammes()
   const programmes=catalogue.items.filter(p=>p.tuition_slot==="workshop"||p.tuition_slot==="builder")
-  const item=programmes.find(p=>p.checkout_slug===offer.slug&&p.fee_inr===offer.fee)
+  const item=programmes.find(p=>p.checkout_slug===offer.slug)
   return <Shell><section className="fl-subpage"><div className="fl-wrap">
     <p className="fl-kicker">Practical learning · Live online</p><h1>Build a project. <em>Practise your skills.</em></h1>
     <Loading catalogue={catalogue}/>
     <div className="fl-track-tabs" aria-label="Workshop and project programme type">{programmes.map(p=>
       <Link key={p.id} to={p.tuition_slot==="workshop"?"/sprint":"/sprint?track=deployment"} aria-current={item?.id===p.id?"page":undefined}>{p.title} <span>{money(p.fee_inr)}</span></Link>)}</div>
-    {item?<SprintOffer key={item.id+item.revision} item={item} offer={offer}/>:catalogue.status==="ready"&&<p>Enrolment is closed. <WhatsApp message="Please let me know when the next batch opens."/></p>}
+    {item?<SprintOffer key={item.id+item.revision} item={item} offer={{...offer,fee:item.fee_inr,title:item.title}}/>:catalogue.status==="ready"&&<p>Enrolment is closed. <WhatsApp message="Please let me know when the next batch opens."/></p>}
   </div></section></Shell>
 }
 
@@ -470,8 +482,14 @@ function SprintOffer({item,offer}:{item:Programme;offer:FoundingOffer}){
 function CampusOverview(){
   const catalogue=useProgrammes()
   return <PortalShell campus>
-    <Hero campus offer={catalogue.items.find(p=>p.tuition_slot==="campus")}/>
+    <Hero campus announcement={catalogue.config?.collegeAnnouncement} offer={catalogue.items.find(p=>p.tuition_slot==="campus")}/>
     <CampusValueBlock/>
+    <section id="campus-catalogue" className="stone"><div className="portal-width">
+      <p className="portal-label">Programmes for institutions</p><h2>Choose a <em>campus programme.</em></h2>
+      <Loading catalogue={catalogue}/>
+      <Cards items={catalogue.items.filter(p=>p.portal?p.portal!=="individuals":p.type==="campus_bootcamp")}/>
+      {!!catalogue.config?.partners.length&&<p>Campus partners · {catalogue.config.partners.join(" / ")}</p>}
+    </div></section>
     <section><div className="portal-width">
       <h2>Plan a <em>campus visit.</em></h2>
       <div className="portal-goals">
@@ -480,6 +498,7 @@ function CampusOverview(){
         <article><p className="portal-label">03 / Coordination</p><h3>From dates to delivery</h3><p>Check the room, faculty responsibilities and MoU steps.</p><Link to="/colleges/rollout">Plan the rollout →</Link></article>
       </div>
     </div></section>
+    <section id="request" className="stone"><div className="portal-width"><LeadForm mode="college" bootcamp/></div></section>
   </PortalShell>
 }
 // Suggested teaching sequence, distinct from the published timetable and programme fees.

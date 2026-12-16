@@ -28,6 +28,7 @@ export type FacultySubmissionDetail = {
   submittedAt: string | null
   grade: number | null
   feedback: string | null
+  decision?: string
   gradedAt: string | null
   student: { id: string; name: string; email: string }
   lesson: { id: string; title: string; key: string | null; moduleTitle: string }
@@ -47,6 +48,7 @@ export type FacultyCourseModule = {
     title: string
     nodeType: string
     summary?: string | null
+    dueAt?: string|null
     referenceUrl?: string | null
     materials?: Array<{ id: string; fileName: string; mimeType: string; byteSize: number }>
   }>
@@ -130,7 +132,7 @@ export async function fetchFacultySubmissionDetail(submissionId: string): Promis
 
 export async function gradeFacultySubmission(
   submissionId: string,
-  input: { grade: number; feedback?: string },
+  input: { decision?:string;grade: number; feedback?: string },
 ): Promise<{ id: string; status: string; grade: number | null; feedback: string | null; gradedAt: string | null }> {
   const token = await ensureCsrfToken()
   const response = await fetch(`${API_BASE}/faculty/submissions/${encodeURIComponent(submissionId)}/grade`, {
@@ -147,7 +149,7 @@ export async function gradeFacultySubmission(
 
 export async function createFacultyLecture(
   courseId: string,
-  input: { moduleId: string; title: string; summary?: string; referenceUrl?: string; nodeType?: "NOTES" | "VIDEO" | "LAB" | "ASSIGNMENT" | "PROJECT" },
+  input: { dueAt?:string;moduleId: string; title: string; summary?: string; referenceUrl?: string; nodeType?: "NOTES" | "VIDEO" | "LAB" | "ASSIGNMENT" | "PROJECT" },
 ): Promise<{ id: string; moduleId: string; title: string; nodeType: string }> {
   const token = await ensureCsrfToken()
   const response = await fetch(`${API_BASE}/faculty/courses/${encodeURIComponent(courseId)}/lectures`, {
@@ -179,18 +181,6 @@ export async function uploadFacultyLessonMaterial(
   return result.data
 }
 
-
-export async function claimDefaultFacultyCourses(courseSlug?: string): Promise<{ assignedCount: number }> {
-  const token = await ensureCsrfToken()
-  const response = await fetch(`${API_BASE}/faculty/claim-default-courses`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
-    body: JSON.stringify(courseSlug ? { courseSlug } : {}),
-  })
-  const result = await parseJson<{ data: { assignedCount: number } }>(response)
-  return result.data
-}
 
 export async function createFacultyModule(
   courseId: string,
@@ -229,7 +219,7 @@ export async function updateFacultyModule(
 export async function updateFacultyLecture(
   courseId: string,
   lectureId: string,
-  input: { title?: string; summary?: string | null; referenceUrl?: string | null; nodeType?: string },
+  input: { dueAt?:string|null;title?: string; summary?: string | null; referenceUrl?: string | null; nodeType?: string },
 ): Promise<{ id: string; title: string; nodeType: string; summary?: string | null; referenceUrl?: string | null }> {
   const token = await ensureCsrfToken()
   const response = await fetch(

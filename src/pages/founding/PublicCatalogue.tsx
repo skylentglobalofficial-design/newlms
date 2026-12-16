@@ -23,7 +23,7 @@ export function batchDate(item:Programme) {
 }
 
 export function schedule(item:Programme) {
-  return batchDate(item)+(item.seat_limit?" · Max "+item.seat_limit+" seats":"")
+  return batchDate(item)+(item.schedule_label?" · "+item.schedule_label:"")+(item.seat_limit?(item.seats_enrolled!=null?" · "+Math.max(0,item.seat_limit-item.seats_enrolled)+" of "+item.seat_limit+" seats left":" · Max "+item.seat_limit+" seats"):"")
 }
 
 export function Curriculum({item}:{item:Programme}){
@@ -34,20 +34,20 @@ export function Curriculum({item}:{item:Programme}){
       </details>)}</div>
 }
 
-export function PortalShell({children,campus=false,focused=false}:{children:ReactNode;campus?:boolean;focused?:boolean}) {
+export function PortalShell({children,campus=false,focused=false,reserveFee}:{children:ReactNode;campus?:boolean;focused?:boolean;reserveFee?:number}) {
   const {pathname,search}=useLocation()
   useEffect(()=>{window.scrollTo({top:0,behavior:"instant"})},[pathname,focused?search:""])
   return <div className="fl portal">
     <a href="#main-content" className="fl-skip">Skip to content</a>
-    <PortalHeader campus={campus} focused={focused}/>
+    <PortalHeader campus={campus} focused={focused} reserveFee={reserveFee}/>
     <main id="main-content" tabIndex={-1}>{children}</main>
     <CareerFooter focused={focused}/>
   </div>
 }
 
-type CatalogueState={path:string;items:Programme[];status:"loading"|"ready"|"missing"|"offline"}
+type CatalogueState={config?:{announcement:string;collegeAnnouncement:string;partners:string[];whatsappLabel:string};path:string;items:Programme[];status:"loading"|"ready"|"missing"|"offline"}
 export function useProgrammes(slug?:string){
-  const path=apiV1().replace(/\/v1$/,"")+"/public/programmes"+(slug?"/"+encodeURIComponent(slug):"")
+  const path=apiV1()+"/public/catalog"+(slug?"/"+encodeURIComponent(slug):"")
   const [retry,setRetry]=useState(0)
   const [state,setState]=useState<CatalogueState>({path,items:[],status:"loading"})
   useEffect(()=>{
@@ -63,10 +63,10 @@ export function useProgrammes(slug?:string){
           return
         }
         if(!response.ok)throw Error()
-        const {data}=await response.json()
-        const items:Programme[]=slug?[data]:data
+        const {data,config}=await response.json()
+        const items:Programme[]=(slug?[data]:data).map((p:Programme & {subject?:string;audience_labels?:Programme["audience"];seat_cap?:number})=>({...p,category:p.subject??p.category,audience:p.audience_labels??p.audience,seat_limit:p.seat_cap??p.seat_limit}))
         if(!Array.isArray(items)||items.some(x=>x.status!=="published"||slug&&x.slug!==slug))throw Error()
-        if(!signal.aborted)setState({path,items,status:"ready"})
+        if(!signal.aborted)setState({path,items,config,status:"ready"})
       }catch{
         if(!signal.aborted)setState({path,items:[],status:"offline"})
       }
@@ -75,10 +75,10 @@ export function useProgrammes(slug?:string){
     const channel=typeof BroadcastChannel==="undefined"?null:new BroadcastChannel("skylent-catalogue")
     channel?.addEventListener("message",refresh)
     window.addEventListener("focus",refresh)
-    const timer=window.setInterval(()=>{if(!document.hidden)void refresh()},60000)
+    const timer=window.setInterval(()=>{if(!document.hidden)void refresh()},10000)
     return ()=>{controller.abort();channel?.close();window.clearInterval(timer);window.removeEventListener("focus",refresh)}
   },[path,retry,slug])
-  const current=state.path===path?state:{items:[],status:"loading" as const}
+  const current:CatalogueState=state.path===path?state:{path,items:[],status:"loading"}
   return {...current,reload:()=>setRetry(n=>n+1)}
 }
 export function Loading({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}) {
@@ -201,11 +201,11 @@ async function confirmedTarget(item:Programme, signal:AbortSignal) {
 }
 
 // Publishing a programme never authorises payments. Recheck both the quote and the live batch.
-function useEnrolment(item:Programme){
+export function useEnrolment(item:Programme){
   const {checkout_kind:kind,checkout_slug:slug}=item
   const [verified,setVerified]=useState(false)
   useEffect(()=>{
-    if(!kind||!slug)return
+    if(!kind||!slug||item.checkout_enabled===false)return
     let pending:AbortController
     async function check(){
       pending?.abort()
@@ -218,7 +218,7 @@ function useEnrolment(item:Programme){
     window.addEventListener("focus",check)
     return ()=>{pending.abort();window.removeEventListener("focus",check)}
   },[kind,slug,item])
-  return verified&&kind&&slug?"/checkout?"+new URLSearchParams({kind,slug}):null
+  return verified&&item.checkout_enabled!==false&&kind&&slug?"/checkout?"+new URLSearchParams({kind,slug}):null
 }
 function Detail({item}:{item:Programme}){
   const checkout=useEnrolment(item)

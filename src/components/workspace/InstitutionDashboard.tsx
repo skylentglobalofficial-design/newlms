@@ -98,12 +98,14 @@ function Setup({ endpoint, reload }: { endpoint: string; reload: () => void }) {
   )
 }
 
+import {Cohorts} from "./Cohorts"
 export function InstitutionDashboard({ scope }: { scope: "college" | "organisation" }) {
   const college = scope === "college"
   const nav = [
     { id: "overview", label: "Readiness", short: "Home" },
     { id: "cohort", label: college ? "Enrolments" : "Programmes", short: "Cohort" },
     ...(college ? [{ id: "roster", label: "Members" }] : []),
+    {id:"manage",label:"Live cohorts",short:"Batches"},
     { id: "reports", label: "Reports" },
   ]
   const [active, setActive] = useState("overview")
@@ -248,6 +250,7 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
                 ))}
               </section>
             )}
+            {active==="manage"&&<Cohorts role={scope}/>}
             {active === "cohort" && (
               <section className="folio-panel">
                 <h2>{college ? "Enrolments" : "Programmes and courses"}</h2>

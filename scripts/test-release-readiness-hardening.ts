@@ -1065,7 +1065,8 @@ console.log("14. Founder overview and student programme certificate claims")
   for (const offer of FOUNDING_OFFERS) {
     const env = { [offer.flag]:"1" }
     assert(foundingCheckoutReady(offer,batch,env,now), "Founding checkout readiness invariant")
-    assert(!foundingCheckoutReady(offer,batch,{},now), "Founding checkout readiness invariant")
+    assert(foundingCheckoutReady(offer,batch,{},now), "Published batches default to enabled")
+    assert(!foundingCheckoutReady(offer,batch,{[offer.flag]:"false"},now), "Operator override must close checkout")
     assert(!foundingCheckoutReady(offer,{...batch,status:"DRAFT"},env,now), "Founding checkout readiness invariant")
     assert(!foundingCheckoutReady(offer,{...batch,hostName:null},env,now), "Founding checkout readiness invariant")
     assert(!foundingCheckoutReady(offer,{...batch,capacity:null},env,now), "Founding checkout readiness invariant")

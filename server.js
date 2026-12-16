@@ -6,9 +6,9 @@ if (!process.env.DIRECT_URL && process.env.DATABASE_URL) {
   process.env.DIRECT_URL = process.env.DATABASE_URL
 }
 
-// Keep both batches closed unless Hostinger explicitly enables each one.
-process.env.SKYLENT_APPLIED_SPRINT_CHECKOUT ??= "0"
-process.env.SKYLENT_DEPLOYMENT_CHECKOUT ??= "0"
+// A host-level false or 0 still overrides the catalogue and site settings.
+process.env.SKYLENT_APPLIED_SPRINT_CHECKOUT ??= "true"
+process.env.SKYLENT_DEPLOYMENT_CHECKOUT ??= "true"
 
 void (async () => {
   await import("./server/dist/index.js")

@@ -1,0 +1,153 @@
+.campus {
+  color: #0a0a0d;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.campus :is(h2, h3) {
+  text-wrap: balance;
+}
+.campus .folio-panel > h3 {
+  font-size: 1rem;
+  margin: 1.6rem 0 0.6rem;
+}
+.campus .folio-panel > label,
+.campus .folio-metrics {
+  margin: 1.2rem 0;
+}
+.campus :is(details) {
+  border-top: 1px solid #e7e5e4;
+  margin-top: 1rem;
+  padding-block: 0.9rem 0.25rem;
+}
+.campus summary {
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 0.93rem;
+}
+.campus details[open] > summary {
+  color: #4c1d95;
+  margin-bottom: 1rem;
+}
+.campus details:last-child {
+  margin-bottom: 0.35rem;
+}
+.campus .campus-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: end;
+  gap: 16px;
+  margin: 18px 0;
+}
+.campus :is(label, select, input, textarea),
+.campus-form > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.campus label {
+  display: grid;
+  gap: 7px;
+  color: #52525b;
+  font-size: 13px;
+  font-weight: 600;
+}
+#root .campus :is(input:not([type="checkbox"]), select, textarea),
+.fl-lead select {
+  width: 100%;
+  font: inherit;
+  line-height: 1.5;
+  color: #0a0a0d;
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 10px;
+}
+.campus .campus-check,
+.campus-tools,
+.campus-inline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.campus-tools {
+  margin-block: 1rem;
+}
+.campus .campus-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #4c1d95;
+}
+.campus .campus-form :is(label:has(textarea), [role="alert"]) {
+  grid-column: 1/-1;
+}
+.campus [role="alert"] {
+  font-weight: 600;
+}
+.campus :is(pre, video) {
+  max-width: 100%;
+  display: block;
+}
+.campus :is(pre, .campus-text) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.campus pre,
+.campus textarea[name="answer"] {
+  background: #f6f4ef;
+  padding: 16px;
+  font-family: "JetBrains Mono", monospace;
+}
+.journey-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 0;
+  margin: 26px 0;
+}
+.journey-steps li {
+  font-size: 13px;
+  line-height: 1.6;
+  border-top: 4px solid #e7e5e4;
+  padding: 10px 0;
+  color: #52525b;
+}
+.journey-steps li[data-reached="true"] {
+  border-color: #4c1d95;
+  color: #4c1d95;
+  font-weight: 650;
+}
+.journey-steps span {
+  font-family: "JetBrains Mono", monospace;
+}
+@media (max-width: 620px) {
+  .journey-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+  .campus .folio-row {
+    flex-wrap: wrap;
+  }
+  .campus .folio-panel {
+    padding: 18px;
+  }
+  .campus .folio-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media print {
+  body:has(.campus-report)
+    :is(header, nav, aside, button, form, .campus-report label, .campus-report details),
+  body:has(.campus-report) #root :is(.campus > .folio-panel:not(.campus-report), .folio-heading) {
+    display: none !important;
+  }
+  body:has(.campus-report) #root :has(.campus-report) {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

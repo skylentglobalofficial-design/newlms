@@ -72,11 +72,12 @@ try {
     extra[key] = email
     temporary.push(user.id)
   }
+  const sessions=new Map()
   for (const [role, path, selector] of cases)
-    for (const width of [1440, 390]) {
-      const mobile = width === 390
+    for (const width of [1440, 390, 375]) {
+      const mobile = width <= 390
       const context = await browser.newContext({
-        viewport: { width, height: mobile ? 844 : 900 },
+        storageState:sessions.get(role),viewport: { width, height: mobile ? 844 : 900 },
         isMobile: mobile,
         hasTouch: mobile,
         serviceWorkers: "block",
@@ -93,13 +94,14 @@ try {
         if (r.status() >= 400) record.errors.push(r.status() + " " + new URL(r.url()).pathname)
       })
       try {
-        if (path.startsWith("/dashboard")) {
+        if (path.startsWith("/dashboard")&&!sessions.has(role)) {
           await page.goto(origin + "/login")
           await page.locator("#si-email").fill(extra[role] ?? "demo-" + role + "@skylent.invalid")
           assert.equal(new URL(page.url()).origin, origin)
           await page.locator("#si-password").fill(password)
           await page.locator("form.entry-form .entry-submit").click()
           await page.waitForURL(origin + path)
+          sessions.set(role,await context.storageState())
         } else await page.goto(origin + path)
         await page
           .locator(selector)
@@ -188,8 +190,8 @@ try {
             assert.deepEqual(
               data.batches.map((b) => [b.fee, b.flag]),
               [
-                [499, false],
-                [4999, false],
+                [499, /^(true|1)$/i.test(process.env.SKYLENT_APPLIED_SPRINT_CHECKOUT??"true")],
+                [4999, /^(true|1)$/i.test(process.env.SKYLENT_DEPLOYMENT_CHECKOUT??"true")],
                 [11999, null],
               ],
             )
@@ -241,3 +243,5 @@ try {
   await writeFile(out + "/report.json", JSON.stringify(runs, null, 2))
 }
 assert.equal(runs.filter((r) => r.errors.length).length, 0, "Review failed viewports")
+
+await import("./test-campus-flow.mjs")

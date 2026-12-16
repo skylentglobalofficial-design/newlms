@@ -997,7 +997,7 @@ lmsRouter.post(
             responseText: bodyParsed.data.responseText ?? undefined,
             submittedAt: isSubmit ? now : undefined,
             ...(clearGrade
-              ? { grade: null, feedback: null, gradedById: null, gradedAt: null }
+              ? { grade: null, feedback: null, decision: null, gradedById: null, gradedAt: null }
               : {}),
           },
           select: { id: true, status: true, submittedAt: true },

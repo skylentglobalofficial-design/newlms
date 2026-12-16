@@ -50,6 +50,9 @@ function publicLearnerName(stored: string): string {
 }
 
 type CertificateRecord = {
+  completedAt?:Date|null
+  institution?:string|null
+  cohortCode?:string|null
   code: string
   learnerName: string
   courseTitle: string
@@ -77,6 +80,7 @@ export function buildCertificateEvidenceSummary(cert: CertificateRecord) {
     learnerName: publicLearnerName(cert.learnerName),
     courseTitle: cert.courseTitle,
     issuedAt: cert.issuedAt,
+    ...(cert.cohortCode ? {completedAt:cert.completedAt,institution:cert.institution,cohortCode:cert.cohortCode}:{}),
     issuer: SKYLENT_CREDENTIAL_ISSUER,
     credentialStandard: SKYLENT_CREDENTIAL_STANDARD,
     verificationStandard: SKYLENT_CREDENTIAL_STANDARD,
@@ -150,6 +154,10 @@ skylentCertificatesRouter.post("/issue", requireAuth, requireCsrf, async (req: A
     const existing = await prisma.skylentCertificate.findUnique({
       where: { userId_courseId: { userId: user.id, courseId: course.id } },
     })
+    if (existing?.revoked) return void res.status(409).json({error:"This credential was revoked. Contact support."})
+    if (!existing && await prisma.cohortSeat.findFirst({where:{enrollmentId:enrollment.id}})) {
+      return void res.status(409).json({error:"Your cohort certificate requires review by the programme administrator."})
+    }
     if (existing) {
       await markDirectCourseIssued(enrollment, course.id)
       return void res.json({ data: issuedLearnerView(existing, course.slug) })

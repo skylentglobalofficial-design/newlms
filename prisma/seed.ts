@@ -1,3 +1,4 @@
+import { seedCatalogue } from "./seed-catalog.js"
 import { PrismaClient, CurriculumNodeType, EnrollmentStatus, ProgramType } from '@prisma/client'
 
 import { DA_QUIZZES, daQuizSeedKey } from '../src/content/data-analytics/quizzes.ts'
@@ -244,6 +245,7 @@ async function seedProgramCourses() {
 }
 
 async function main() {
+  await seedCatalogue(prisma)
   const isProduction = process.env.NODE_ENV === "production"
   const allowDestructive = process.env.SKYLENT_ALLOW_DESTRUCTIVE_SEED === "1"
   if (isProduction && !allowDestructive) {

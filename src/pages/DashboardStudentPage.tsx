@@ -1,3 +1,4 @@
+import {Study} from "../components/workspace/Study"
 import { StudentHub } from "../components/workspace/StudentHub"
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
@@ -1052,7 +1053,7 @@ function StudentWorkspace() {
           ) : studentTab === 'explore' ? (
             exploreProgrammesSection
           ) : (
-            <><StudentHub projects={projects}/>{nextLearningPanel}</>
+            <><StudentHub projects={projects}/><Study/>{nextLearningPanel}</>
           )}
         </div>
       </AuthDashboardShell>
@@ -1167,7 +1168,7 @@ function StudentWorkspace() {
     <AuthDashboardShell {...shell}>
       <div className="sh student-workspace" data-student-view={studentTab}>
         {pageHeading}
-        {studentTab === 'overview' ? <><StudentHub projects={projects} course={course.title}/>{nextLearningPanel}</> : null}
+        {studentTab === 'overview' ? <><StudentHub projects={projects} course={course.title}/><Study/>{nextLearningPanel}</> : null}
         {studentTab === 'overview' ? (
           <div className="student-metrics" aria-label="Your current learning">
             <div><span>Current course progress</span><strong>{progressPct}%</strong><small>{course.title}</small></div>
