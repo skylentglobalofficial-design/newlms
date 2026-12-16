@@ -1159,6 +1159,8 @@ async function runFoundingLaunch(viewport) {
       await verifyPortalMeta(campus)
       const footer=await page.locator(".career-footer").innerText()
       assert.equal(await page.locator(".career-footer").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(10, 10, 13)")
+      const footerCopy=await page.locator(".career-footer-grid p").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).color))
+      assert(footerCopy.length && footerCopy.every(color=>color==="rgb(214, 216, 226)"),"Company and address must stay legible on the dark footer")
       for(const text of ["Skylent Global Private Limited","Patia, Bhubaneswar, Odisha 751024","ceo@skylent.in","support@skylent.live","+91 6370044001"])assert(footer.includes(text),text)
       assert.equal(await page.locator('.career-footer a[href="tel:+916370044001"]').count(),1)
       assert.doesNotMatch(await page.locator(".portal").innerText(),/For Businesses|For Enterprise|Career\s+OS|Verified Work Dossier|Applied\s+Work\s+Sprint|Synergistic|AI-Powered Future/i)

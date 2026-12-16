@@ -63,6 +63,7 @@
 .portal-login { padding-left:16px; border-left:1px solid #ffffff42 }
 .career-footer {
   --skylent-muted: #D6D8E2;
+  --fl-muted: var(--skylent-muted);
   --skylent-rule: #ffffff30;
   color:var(--skylent-porcelain);
   background:var(--skylent-obsidian);
