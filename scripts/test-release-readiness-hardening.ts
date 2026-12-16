@@ -597,7 +597,7 @@ async function main() {
   assert(evPageSrc.includes("CASE_STUDIES.map") && evPageSrc.includes("events-practice-title"), "Retain case study discovery")
   assert(!/wallet|elixir/i.test(notifications), "Notifications must not surface retired rewards")
   assert(verifySrc.includes("Credential issuer") && verifySrc.includes("Verification standard"), "VerifyPage.tsx must display Credential issuer and Verification standard")
-  assert(collegePageSrc.includes("Department readiness") && collegePageSrc.includes("Verified skill certificates"), "Retain the institution readiness matrix")
+  assert(collegePageSrc.includes("skill readiness") && collegePageSrc.includes("Verified certificates") && collegePageSrc.includes("Workshop completion") && collegePageSrc.includes("<CertificateCheck"), "Retain the institution readiness matrix")
 
 
   console.log("13. All 7 Blueprint Pillars: 6-Track Cold Calls with peer %, 20-min Doubt SLA, Programme Certificates, Job Skill-Match UI, and College CSV Export")
@@ -627,7 +627,7 @@ async function main() {
   const facFull = readFileSync(resolve(process.cwd(), "src/pages/DashboardFacultyPage.tsx"), "utf8")
   assert(!aiFull.includes("buildSmartLessonAnswer") && aiFull.includes("result.refused") && aiFull.includes("requestFacultyDoubt"), "SkyAI must preserve server policy responses and confirm faculty requests")
   assert(!facFull.includes("useState(\'88\')") && facFull.includes("reviewSequence"), "Faculty must review the selected submission before grading")
-  assert(aiFull.includes("Request faculty review") && aiFull.includes("Response timing depends on teaching availability") && facFull.includes("internal target"), "Keep the faculty request flow and distinguish internal response targets from guarantees")
+  assert(aiFull.includes("Request faculty review") && aiFull.includes("Response timing depends on teaching availability") && facFull.includes("Aim to reply within {item.slaMinutes} minutes"), "Keep the faculty request flow and distinguish internal response targets from guarantees")
   assert(!aiFull.includes("Flag for Faculty TA review (20-min SLA)") && !facFull.includes("20-minute doubt &amp; rubric SLA"), "Do not promise an unverified response time")
   assert(facFull.includes("doubtSequence") && facFull.includes("Request availability could not be confirmed") && facFull.includes("Teaching workspace could not be confirmed"), "Failed or stale teaching requests must not become empty work queues")
   const adminRoleSource = readFileSync(resolve(process.cwd(), "src/components/admin/AdminPeople.tsx"), "utf8")
@@ -651,7 +651,7 @@ console.log("14. Founder overview and student programme certificate claims")
   const skylentApiSrc = readFileSync(resolve(process.cwd(), "src/lib/skylent-api.ts"), "utf8")
   const studentPageSrc = readFileSync(resolve(process.cwd(), "src/pages/DashboardStudentPage.tsx"), "utf8")
 
-  assert(["Live revenue", "Batch seat fill", "College TPO pipeline", "PayU checkout status"].every(label => founderSrc.includes(label))
+  assert(["Live revenue", "Batch seat fill", "College workshop pipeline", "PayU checkout status", "Active students", "Active cohorts", "System health"].every(label => founderSrc.replace(/<\/?em>/g, "").includes(label))
     && !/elixir|wallet/i.test(founderSrc + adminPlatformSrc + studentPageSrc), "Show operational data without retired rewards")
   assert(skylentApiSrc.includes("issueProgrammeCertificate") && skylentApiSrc.includes("/certificates/issue-programme"), "skylent-api.ts must expose issueProgrammeCertificate")
   assert(studentPageSrc.includes("claimProgrammeMasterCertificate") && studentPageSrc.includes("Claim Master Certificate"), "DashboardStudentPage.tsx must allow learners to claim their Programme Master Certificate when all courses in a programme are complete")
@@ -744,7 +744,7 @@ console.log("14. Founder overview and student programme certificate claims")
       facPageUpdated.includes("FacultyDoubtQueue") &&
       facPageUpdated.includes("Faculty review requests") &&
       facPageUpdated.includes("item.slaMinutes") &&
-      facPageUpdated.includes("internal target"),
+      facPageUpdated.includes("Aim to reply within {item.slaMinutes} minutes"),
     "Faculty dashboard must load and resolve real review requests, displaying the server SLA target without promising response timing",
   )
 
@@ -871,8 +871,9 @@ console.log("14. Founder overview and student programme certificate claims")
   }
   const nwProjPageSrc = readFileSync(resolve(process.cwd(), "src/pages/NorthwindProjectPage.tsx"), "utf8")
   const recPageSrc = readFileSync(resolve(process.cwd(), "src/pages/DashboardRecruiterPage.tsx"), "utf8")
+  const verifier = readFileSync(resolve(process.cwd(), "src/components/workspace/CertificateCheck.tsx"),"utf8")
   assert(
-    nwProjPageSrc.includes("TrackInteractiveSandbox") && recPageSrc.includes("Check a certificate") && recPageSrc.includes("encodeURIComponent(verifyCodeInput.trim())"),
+    nwProjPageSrc.includes("TrackInteractiveSandbox") && recPageSrc.includes("<CertificateCheck") && verifier.includes("CERTIFICATE_CODE_PATTERN.test(code)") && /["']\/verify\/["']\s*\+\s*encodeURIComponent\(code\)/.test(verifier),
     "NorthwindProjectPage.tsx and DashboardRecruiterPage.tsx must mount TrackInteractiveSandbox and Recruiter Proof-of-Work Verifier",
   )
 

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 export function SkillTalentGoalCards() {
   return (
-    <section className="skylent-goal-split-section" style={{ maxWidth: 1220, margin: "28px auto 40px", padding: "0 20px", fontFamily: "Inter, sans-serif" }}>
+    <section className="skylent-goal-split-section" style={{ maxWidth: 1220, margin: "28px auto 40px", padding: "0 20px", fontFamily: "var(--portal-sans)" }}>
       <div style={{ textAlign: "center", marginBottom: 24 }}>
         <h2 style={{ margin: "0 0 6px", fontSize: 28, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.02em" }}>
           Choose your learning goal

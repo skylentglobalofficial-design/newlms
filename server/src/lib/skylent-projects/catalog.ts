@@ -671,7 +671,7 @@ export const FULLSTACK_LEDGER_PROJECT_DEF = {
       key: "fs_schema_constraints",
       number: "01",
       title: "Model the append-only transactional ledger",
-      summary: "Define ElixirWallet and ElixirTransaction tables with @@unique([userId, idempotencyKey]).",
+      summary: "Define Account and Transaction tables with @@unique([userId, idempotencyKey]).",
       tool: "evidence",
       toolLabel: "Database schema",
       completion: "explicit",

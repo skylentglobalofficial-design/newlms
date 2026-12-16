@@ -1,22 +1,24 @@
 import {Operations} from "../components/workspace/Operations"
 import {Cohorts} from "../components/workspace/Cohorts"
 import FounderControlRoom from "../components/workspace/FounderControlRoom"
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AuthDashboardShell, type AuthNavItem } from '../components/AuthDashboardShell'
 import { useRequireRole } from '../hooks/useRequireRole'
 import { useAuth } from '../context/AuthContext'
-import { AdminUsersSection, AdminOrganisationsSection, AdminEnquiriesSection, AdminEmployersSection } from "../components/admin/AdminPeople"
-import { AdminPracticeSection } from "../components/admin/AdminPractice"
-import { AdminLessonMediaSection } from "../components/admin/AdminMedia"
-import AdminPlatform from '../components/admin/AdminPlatform'
-import AdminPricingAndCouponsPanel from '../components/admin/AdminPricingAndCouponsPanel'
-import SiteContentStudio from '../components/admin/SiteContentStudio'
-import DegreeContentStudio from '../components/admin/DegreeContentStudio'
-import ProgramContentStudio from '../components/admin/ProgramContentStudio'
-import { CourseAuthoringStudio } from './CourseBuilderPage'
-
-import PublicProgrammeEditor from '../components/PublicProgrammeEditor'
+const AdminUsersSection = lazy(() => import("../components/admin/AdminPeople").then(m => ({ default: m.AdminUsersSection })))
+const AdminOrganisationsSection = lazy(() => import("../components/admin/AdminPeople").then(m => ({ default: m.AdminOrganisationsSection })))
+const AdminEnquiriesSection = lazy(() => import("../components/admin/AdminPeople").then(m => ({ default: m.AdminEnquiriesSection })))
+const AdminEmployersSection = lazy(() => import("../components/admin/AdminPeople").then(m => ({ default: m.AdminEmployersSection })))
+const AdminPracticeSection = lazy(() => import("../components/admin/AdminPractice").then(m => ({ default: m.AdminPracticeSection })))
+const AdminLessonMediaSection = lazy(() => import("../components/admin/AdminMedia").then(m => ({ default: m.AdminLessonMediaSection })))
+const AdminPlatform = lazy(() => import('../components/admin/AdminPlatform'))
+const AdminPricingAndCouponsPanel = lazy(() => import('../components/admin/AdminPricingAndCouponsPanel'))
+const SiteContentStudio = lazy(() => import('../components/admin/SiteContentStudio'))
+const DegreeContentStudio = lazy(() => import('../components/admin/DegreeContentStudio'))
+const ProgramContentStudio = lazy(() => import('../components/admin/ProgramContentStudio'))
+const CourseAuthoringStudio = lazy(() => import('./CourseBuilderPage').then(m => ({ default: m.CourseAuthoringStudio })))
+const PublicProgrammeEditor = lazy(() => import('../components/PublicProgrammeEditor'))
 
 const NAV_ITEMS: AuthNavItem[] = [
   { id: 'overview', label: 'Control room', short: 'Home' },
@@ -90,6 +92,7 @@ export default function DashboardAdminPage() {
       onNavChange={setActiveNav}
       renderNavIcon={id => <NavIcon id={id} />}
     >
+      <Suspense fallback={<p role="status">Loading section…</p>}>
       <div id="admin-overview" style={{ display: 'grid', gap: 20 }}>
         {/* Keep visited editors mounted so a tab change does not discard an unsaved form. */}
         {keepEditor('website') ? <div hidden={activeNav !== 'website'}><SiteContentStudio /></div> : null}
@@ -122,6 +125,7 @@ export default function DashboardAdminPage() {
         ) : null}
 
       </div>
+      </Suspense>
     </AuthDashboardShell>
   )
 }

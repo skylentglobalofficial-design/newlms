@@ -69,7 +69,7 @@ function utcDateTime(value: string) {
 function HeroEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
   const hero = draft.hero
   return <Group title="Legacy portrait hero (not used on live homepage)">
-    <p className="sc-hint">The approved centred teal hero is fixed in the live homepage. These stored fields do not change the live hero.</p>
+    <p className="sc-hint">The homepage headline and photo are managed separately. These fields do not change the live hero.</p>
     <div className="sc-pair">
       <Field label="Headline first line" value={hero.line1} onChange={(value) => edit((next) => { next.hero.line1 = value })} maxLength={80} required />
       <Field label="Headline second line" value={hero.line2} onChange={(value) => edit((next) => { next.hero.line2 = value })} maxLength={80} />

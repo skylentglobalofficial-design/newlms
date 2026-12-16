@@ -227,7 +227,7 @@ try {
     .getByText(title + " · Approved", { exact: false })
     .first()
     .click()
-  await learn.getByText(/Clear alias and correct query/).waitFor()
+  await learn.locator(".campus-text").filter({ hasText: /Clear alias and correct query/ }).waitFor()
   await learn.getByText(/Mentor review · 95/).waitFor()
   console.log("Cohorts, invitation, roster, private attendance, SQL submission, revision and feedback passed")
   const booking = await student("/campus/interviews", {

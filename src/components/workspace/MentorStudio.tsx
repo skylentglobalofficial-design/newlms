@@ -1,12 +1,21 @@
 import { Masthead, Metric, sessionTime, useWorkspace, Waiting, type Session } from "./Workspace"
 
-type Teaching = { cohorts: Array<{ title: string; learners: number; slug: string }>; sessions: Session[] }
-export function MentorStudio({ pending, select }: { pending: number; select: (value: string) => void }) {
+type Roster = { title: string; learners: number; slug: string; roster: string[] }
+type Teaching = { cohorts: Roster[]; groups: Roster[]; sessions: Session[] }
+export function MentorStudio({
+  pending,
+  select,
+  upload,
+}: {
+  pending: number
+  select: (value: string) => void
+  upload: () => void
+}) {
   const { data, ...request } = useWorkspace<Teaching>("/workspace/mentor")
   return (
     <>
       <Masthead label="Faculty / teaching" title="Mentor" accent="Studio">
-        <button className="folio-button" onClick={() => select("curriculum")}>
+        <button className="folio-button" onClick={upload}>
           Upload material →
         </button>
       </Masthead>
@@ -17,7 +26,7 @@ export function MentorStudio({ pending, select }: { pending: number; select: (va
           <div className="folio-metrics">
             <Metric
               label="Active cohorts"
-              value={data.cohorts.length}
+              value={data.groups.length}
               note="Current teaching allocations"
             />
             <Metric label="Reviews pending" value={pending} note="PR and assignment submissions" />
@@ -30,16 +39,20 @@ export function MentorStudio({ pending, select }: { pending: number; select: (va
           <div className="folio-grid">
             <section className="folio-panel">
               <span className="folio-kicker">Teaching</span>
-              <h2>Active cohorts</h2>
-              {data.cohorts.length ? (
-                data.cohorts.map((c) => (
-                  <div className="folio-row" key={c.slug}>
-                    <strong>{c.title}</strong>
-                    <code>{c.learners} enrolled</code>
-                  </div>
+              <h2>
+                Assigned <em>cohorts and courses</em>
+              </h2>
+              {data.groups.length || data.cohorts.length ? (
+                [...data.groups, ...data.cohorts].map((c) => (
+                  <details className="course-roster" key={c.slug}>
+                    <summary><strong>{c.title}</strong> <code>{c.learners} enrolled</code></summary>
+                    {c.learners ? <ol aria-label={c.title + " roster"}>
+                      {c.roster.map((name, i) => <li key={i}>{name}</li>)}
+                    </ol> : <p>No active enrolments yet.</p>}
+                  </details>
                 ))
               ) : (
-                <p>No cohorts have been assigned yet.</p>
+                <p>No cohorts or courses assigned yet.</p>
               )}
               <div className="campus-tools"><button className="folio-link" onClick={()=>select("cohorts")}>Classes & attendance →</button>
               <button className="folio-link" onClick={() => select("classes")}>
@@ -48,7 +61,9 @@ export function MentorStudio({ pending, select }: { pending: number; select: (va
             </section>
             <section className="folio-panel">
               <span className="folio-kicker">Calendar / IST</span>
-              <h2>Session schedule</h2>
+              <h2>
+                Upcoming <em>live sessions</em>
+              </h2>
               {data.sessions.length ? (
                 data.sessions.map((s) => (
                   <div className="folio-row" key={s.slug}>
@@ -59,8 +74,8 @@ export function MentorStudio({ pending, select }: { pending: number; select: (va
               ) : (
                 <p>No upcoming published sessions assigned to you.</p>
               )}
-              <button className="folio-link" onClick={() => select("curriculum")}>
-                Manage session materials →
+              <button className="folio-link" onClick={upload}>
+                Upload a lecture or PDF →
               </button>
             </section>
           </div>

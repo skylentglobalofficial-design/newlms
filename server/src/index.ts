@@ -49,6 +49,8 @@ import { revaRouter } from "./routes/skylent/reva.js"
 import { eventsRouter } from "./routes/events.js"
 import { degreesRouter } from "./routes/degrees.js"
 import { paymentsRouter } from "./routes/payments.js"
+import { foundingOfferForSlug } from "./lib/founding-offers.js"
+import { flagAllowed } from "./lib/portal-settings.js"
 import { capabilityRouter } from "./routes/capability.js"
 import { siteContentRouter } from "./routes/site-content.js"
 import { adminProgramsRouter } from "./routes/admin-programs.js"
@@ -56,6 +58,12 @@ import { campus } from "./routes/campus.js"
 import { publicProgrammes, programmeAdmin, catalogRouter as publicCatalog } from "./routes/public-programmes.js"
 
 assertProductionEnv()
+
+// Hostinger can run the compiled entry directly, bypassing server.js.
+if (process.env.NODE_ENV === "production") {
+  process.env.SKYLENT_APPLIED_SPRINT_CHECKOUT ??= "1"
+  process.env.SKYLENT_DEPLOYMENT_CHECKOUT ??= "1"
+}
 
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
@@ -115,6 +123,16 @@ app.use("/api/v1/enquiries", skylentEnquiriesRouter)
 app.use("/api/v1/reva", revaRouter)
 app.use("/api/v1/events", eventsRouter)
 app.use("/api/v1/degrees", degreesRouter)
+// This header describes the operator switch only. The payment route still checks
+// the listing, event, seat limit, gateway and account setup before quoting a fee.
+app.get("/api/v1/payments/offer", (req, res, next) => {
+  const { availability, targetKind, targetSlug } = req.query
+  if (availability === "1" && targetKind === "workshop" && typeof targetSlug === "string") {
+    const offer = foundingOfferForSlug(targetSlug)
+    if (offer) res.set("X-Skylent-Checkout", flagAllowed(offer.flag) ? "enabled" : "disabled")
+  }
+  next()
+})
 app.use("/api/v1/payments", paymentsRouter)
 app.use("/api/v1/capability", capabilityRouter)
 app.use("/api", (_request, response) => {

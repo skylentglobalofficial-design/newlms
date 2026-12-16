@@ -1,4 +1,4 @@
-/** Founder-approved teal homepage; shared by production and the isolated review route. */
+/** Catalogue layout fixture used only in the development preview. */
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"

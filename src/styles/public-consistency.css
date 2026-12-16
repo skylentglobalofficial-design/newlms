@@ -1,19 +1,19 @@
 /* Category illustrations are shared by the LMS catalogue. */
 .skylent-public-canvas,.entry,.checkout-brand,html[data-skylent-editorial] {
-  --sk-public-cover-analytics-ink:#505c73;
-  --sk-public-cover-analytics-wash:#e6ebf1;
-  --sk-public-cover-software-ink:#466477;
-  --sk-public-cover-software-wash:#e4edf0;
-  --sk-public-cover-ai-ink:#4c326b;
-  --sk-public-cover-ai-wash:#f0edf3;
-  --sk-public-cover-business-ink:#6b6155;
-  --sk-public-cover-business-wash:#eeeae5;
-  --sk-public-cover-marketing-ink:#795c54;
-  --sk-public-cover-marketing-wash:#efe9e5;
-  --sk-public-cover-finance-ink:#397e76;
-  --sk-public-cover-finance-wash:#dcf0eb;
-  --sk-public-cover-design-ink:#66556e;
-  --sk-public-cover-design-wash:#ebe8ef;
+  --sk-public-cover-analytics-ink:var(--skylent-royal);
+  --sk-public-cover-analytics-wash:var(--skylent-stone);
+  --sk-public-cover-software-ink:var(--skylent-royal);
+  --sk-public-cover-software-wash:var(--skylent-stone);
+  --sk-public-cover-ai-ink:var(--skylent-royal);
+  --sk-public-cover-ai-wash:var(--skylent-stone);
+  --sk-public-cover-business-ink:var(--skylent-royal);
+  --sk-public-cover-business-wash:var(--skylent-stone);
+  --sk-public-cover-marketing-ink:var(--skylent-royal);
+  --sk-public-cover-marketing-wash:var(--skylent-stone);
+  --sk-public-cover-finance-ink:var(--skylent-royal);
+  --sk-public-cover-finance-wash:var(--skylent-stone);
+  --sk-public-cover-design-ink:var(--skylent-royal);
+  --sk-public-cover-design-wash:var(--skylent-stone);
 }
 
 /* A shared public shell keeps the reference palette and spacing across routes. */
@@ -36,7 +36,7 @@
 }
 .skylent-public-canvas :is(.skn__mark,.skf__mark) {
   color:var(--sk-public-ink,#171333)!important;
-  font-family:Inter, sans-serif;
+  font-family:"Plus Jakarta Sans", sans-serif;
   font-size:26px;
   font-weight:750;
   letter-spacing:-.04em!important;
@@ -118,7 +118,7 @@ html[data-skylent-career-brand] .skylent-public-canvas:has(>.career-header){
   --sk-public-innovation:var(--skylent-royal);
   --sk-public-innovation-hsl:263.50000 67.41573% 34.90196%;
   --sk-public-innovation-tint:var(--skylent-lavender);
-  --sk-public-innovation-tint-hsl:255.00000 100.00000% 97.64706%;
+  --sk-public-innovation-tint-hsl:42.85714 28.00000% 95.09804%;
   --sk-public-highlight:#DDD6FE;
   --sk-public-highlight-hsl:250.50000 95.23810% 91.76471%;
   --sk-public-on-dark-muted:#DDD6FE;
@@ -128,13 +128,13 @@ html[data-skylent-career-brand] .skylent-public-canvas:has(>.career-header){
   --sk-public-innovation-on-dark:#DDD6FE;
   --sk-public-innovation-on-dark-hsl:250.50000 95.23810% 91.76471%;
   --sk-public-hover:var(--skylent-royal-hover);
-  --sk-public-hover-hsl:261.17647 72.64957% 22.94118%;
+  --sk-public-hover-hsl:263.38983 69.96047% 50.39216%;
   --sk-public-focus:var(--skylent-royal-hover);
-  --sk-public-focus-hsl:261.17647 72.64957% 22.94118%;
+  --sk-public-focus-hsl:263.38983 69.96047% 50.39216%;
   --sk-public-ink:var(--skylent-ink);
-  --sk-public-ink-hsl:240.00000 9.67742% 6.07843%;
+  --sk-public-ink-hsl:240.00000 13.04348% 4.50980%;
   --sk-public-muted:var(--skylent-muted);
-  --sk-public-muted-hsl:225.00000 5.66038% 41.56863%;
+  --sk-public-muted-hsl:240.00000 5.20231% 33.92157%;
   --sk-public-wash:var(--skylent-stone);
   --sk-public-wash-hsl:42.85714 28.00000% 95.09804%;
   --sk-public-paper:var(--skylent-porcelain);
@@ -142,11 +142,11 @@ html[data-skylent-career-brand] .skylent-public-canvas:has(>.career-header){
   --sk-public-section:var(--skylent-stone);
   --sk-public-section-hsl:42.85714 28.00000% 95.09804%;
   --sk-public-tint:var(--skylent-lavender);
-  --sk-public-tint-hsl:255.00000 100.00000% 97.64706%;
+  --sk-public-tint-hsl:42.85714 28.00000% 95.09804%;
   --sk-public-line:var(--skylent-rule);
-  --sk-public-line-hsl:240.00000 5.88235% 90.00000%;
+  --sk-public-line-hsl:40.00000 14.75410% 88.03922%;
   --sk-public-strong-line:var(--skylent-purple-rule);
-  --sk-public-strong-line-hsl:240.00000 4.87805% 83.92157%;
+  --sk-public-strong-line-hsl:40.00000 14.75410% 88.03922%;
   --sk-public-art:#DDD6FE;
   --sk-public-art-hsl:250.50000 95.23810% 91.76471%;
   --sk-public-hero-arch:#DDD6FE;

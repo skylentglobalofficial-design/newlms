@@ -3,7 +3,7 @@
 .programme-editor fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:18px 0;min-width:0;border:none;border-top:1px solid var(--skylent-rule);margin-top:24px}
 .programme-editor legend{padding-right:12px;color:var(--skylent-royal)}
 .programme-editor label{display:grid;font-size:14px;gap:6px;font-weight:600;min-width:0}
-.programme-editor :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;border:1px solid #c7c7ce;border-radius:6px;background:white;color:var(--skylent-ink);padding:10px;font:400 15px/1.5 Inter,sans-serif}
+.programme-editor :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;border:1px solid #c7c7ce;border-radius:6px;background:white;color:var(--skylent-ink);padding:10px;font:400 15px/1.5 "Plus Jakarta Sans",sans-serif}
 .programme-editor .pe-check{display:inline-flex;align-items:center;margin:4px 16px 4px 0}
 .programme-editor .pe-wide{grid-column:1/-1}
 .programme-editor button{padding:10px 15px;background:var(--skylent-lavender);color:var(--skylent-royal);border-radius:6px;font-weight:600}

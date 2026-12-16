@@ -52,14 +52,14 @@ html[data-skylent-editorial] .cos-access-intro h2,html[data-skylent-editorial] .
 html[data-skylent-editorial] .cos-access-intro .cos-access-primary { background:var(--sk-public-brand,#454e32);color:white;border-color:var(--sk-public-brand,#454e32); }
 html[data-skylent-editorial] .cos-access-intro .cos-access-secondary { background:transparent;color:var(--sk-public-brand,#454e32);border-color:var(--sk-public-strong-line,#c5cbb9); }
 
-/* White is the reading canvas; teal is reserved for purposeful accents. */
+/* White is the reading canvas; purple is reserved for purposeful accents. */
 .skylent-public-canvas .sk-ecosystem :is(.home-discovery-types,.home-discovery-names) button[aria-pressed=true] { background-color:var(--sk-public-tint,#e8ebdf); color:var(--sk-public-brand,#454e32); }
 
 /* Quiet, consistent presentation of the existing ribbon artwork. No redesign of the master logo. */
 .skylent-public-canvas .skn.skn--home .skn__mark,
 .skylent-public-canvas :is(.skn__mark,.skf__mark) {
   color:var(--sk-public-ink,#343b30) !important;
-  font-family:Inter, sans-serif;
+  font-family:"Plus Jakarta Sans", sans-serif;
   font-weight:650 !important;
   letter-spacing:-.035em !important;
   gap:7px !important;

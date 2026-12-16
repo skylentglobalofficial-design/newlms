@@ -153,8 +153,8 @@ function DocumentTitle() {
 // The old homepage remains available only to its existing Vite regression suite.
 const HomePage = lazyWithRetry(() => import.meta.env.DEV && import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1"
   ? import("./pages/HomePage")
-  : import("./pages/TealHomePage"))
-const HomeDirectionPreview = lazyWithRetry(() => import("./pages/home/HomeDirectionPreview"))
+  : import("./pages/EditorialHomePage"))
+const HomeDirectionPreview = import.meta.env.DEV ? lazyWithRetry(() => import("./pages/home/HomeDirectionPreview")) : null
 const PublicCatalogue = lazyWithRetry(() => import("./pages/founding/PublicCatalogue"))
 const FoundingLaunchPage = lazyWithRetry(() => import("./pages/founding/FoundingLaunch"))
 const LegalPage = lazyWithRetry(() => import("./pages/LegalPage"))
@@ -210,7 +210,7 @@ const CareerOSInterviewDetailPage = lazyWithRetry(
   () => import("./pages/career/CareerOSInterviewDetailPage"),
 )
 const CareerOSSupportPage = lazyWithRetry(
-  () => import("./pages/career/CareerOSupportPage" in {} ? "./pages/career/CareerOSSupportPage" : "./pages/career/CareerOSSupportPage"),
+  () => import("./pages/career/CareerOSSupportPage"),
 )
 const CareerOSSupportDetailPage = lazyWithRetry(
   () => import("./pages/career/CareerOSSupportDetailPage"),
@@ -277,7 +277,7 @@ function AppRoutes() {
       <NativeAppShellController />
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/preview/homepage" element={<HomeDirectionPreview />} />
+        <Route path="/preview/homepage" element={HomeDirectionPreview ? <HomeDirectionPreview /> : <Navigate to="/?public=1" replace />} />
         <Route path="/diagnostic" element={<FoundingLaunchPage />} />
         <Route path="/sprint" element={<FoundingLaunchPage />} />
         <Route path="/colleges" element={<FoundingLaunchPage />} />

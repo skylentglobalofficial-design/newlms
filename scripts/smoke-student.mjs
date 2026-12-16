@@ -109,10 +109,9 @@ try {
       await page.waitForURL(origin + "/dashboard/student#student-projects")
       await lab.getByRole("heading", { name: "SkyLab SQL Practice" }).waitFor()
       await check("back to SkyLab")
-      if (mobile) await page.getByRole("button", { name: "Open menu", exact: true }).click()
-      const rail = page.locator(mobile ? ".auth-shell-rail--drawer.is-open" : ".auth-shell-rail--desktop")
+      const header = page.locator(".auth-shell-topbar")
       const logout = page.waitForResponse(r => r.url() === origin + "/api/v1/auth/logout" && r.request().method() === "POST")
-      await rail.getByRole("button", { name: "Sign out", exact: true }).click()
+      await header.getByRole("button", { name: "Sign out", exact: true }).click()
       const signedOut = await logout
       assert.equal(signedOut.status(), 200)
       assert.equal((await signedOut.json()).ok, true)

@@ -1,5 +1,5 @@
 .auth-shell {
-  --rail: 244px;
+  --rail: 240px;
   --gutter: clamp(24px, 4vw, 68px);
   color: var(--skylent-ink);
   background: var(--skylent-porcelain);
@@ -98,7 +98,8 @@
   flex: none;
 }
 .auth-shell-nav-item[aria-current="page"] {
-  box-shadow: inset 3px 0 var(--skylent-royal);
+  background: var(--skylent-royal);
+  color: var(--skylent-porcelain);
 }
 .auth-shell-user {
   border-top: 1px solid var(--skylent-rule);
@@ -151,12 +152,15 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--skylent-porcelain);
+  background: var(--skylent-stone);
   min-height: 72px;
   padding: 8px var(--gutter);
   border-bottom: 1px solid var(--skylent-rule);
 }
 .auth-shell-crumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-weight: 650;
   min-width: 0;
 }
@@ -208,7 +212,7 @@
 @media (max-width: 960px) {
   .auth-shell {
     --gutter: clamp(16px, 4vw, 34px);
-    --rail: min(82vw, 310px);
+    --rail: min(82vw, 240px);
   }
   .auth-shell-main {
     margin-left: 0;
@@ -284,4 +288,50 @@
     width: 19px;
     height: 19px;
   }
+}
+
+.auth-shell-badge {
+  font: 600 11px/1.3 var(--portal-mono);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  color: var(--skylent-royal);
+  background: var(--skylent-stone);
+  border: 1px solid var(--skylent-rule);
+  padding: 6px 10px;
+  white-space: nowrap;
+  border-radius: 5px;
+}
+.auth-shell-crumb a, .auth-shell-crumb > span:first-of-type, .shell-site-link {
+  color: var(--skylent-muted);
+  text-decoration: none;
+  font-size: 13px;
+}
+.shell-site-link {
+  display: none;
+  padding: 14px 0 0;
+}
+.auth-shell-crumb a:hover, .shell-site-link:hover { color: var(--skylent-accent); }
+.shell-exit {
+  appearance: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  border: none;
+  min-height: 44px;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--skylent-ink);
+  padding: 0 3px;
+}
+.shell-exit:hover { color: var(--skylent-accent); text-decoration: underline; }
+.auth-shell-nav-item[aria-current="page"] svg { color: inherit; }
+@media (max-width: 960px) {
+  .shell-site-link { display: block; }
+  .auth-shell-badge { font-size: 10px; padding: 5px 7px; }
+  .auth-shell-topbar .auth-shell-wordmark { display:none; }
+  .auth-shell-actions { gap: 5px; }
+}
+@media (max-width: 370px) {
+  .auth-shell .auth-shell-topbar .auth-shell-brand { display: none; }
+  .shell-exit { font-size: 12px; }
 }

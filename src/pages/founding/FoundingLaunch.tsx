@@ -141,7 +141,7 @@ function Hero({campus=false,offer,announcement}:{campus?:boolean;offer?:Programm
       <div className="portal-copy">
         {campus?<><p className="portal-label">{announcement||"For TPOs, deans & department heads"}</p>
           <h1 className="campus-title">Campus partnerships <span>for <em>hands-on learning.</em></span></h1>
-          <p>Host a live AI and data bootcamp. Students deploy a project and your placement cell gets a department-wise report.</p>
+          <p>Host a live AI and data workshop. Students build a project. Your placement team gets a report for each department.</p>
           <div className="portal-actions">
             <Link className="portal-button" to="/colleges/bootcamps">Explore bootcamps {arrow}</Link>
             <Link className="portal-button secondary" to="/colleges/contact">Schedule a call</Link>
@@ -149,7 +149,7 @@ function Hero({campus=false,offer,announcement}:{campus?:boolean;offer?:Programm
         </>:<>
           <p className="portal-label cohort">{announcement||(offer?batchDate(offer)+" · "+(offer.schedule_label||"Sat–Sun live"):"Graduate & professional programmes")}</p>
           <h1>Build real production projects with <em>senior engineers.</em></h1>
-          <p>For college graduates and working professionals. Write SQL, build with AI and get your code reviewed live in SkyLab.</p>
+          <p>Write SQL, build with AI and get live feedback on your code in SkyLab.</p>
           <div className="portal-actions">
             {offer?<Link className="portal-button" to="/sprint"><span>Reserve Seat · {money(offer.fee_inr)}</span> {arrow}</Link>:<Link className="portal-button" to="/courses">Explore skills {arrow}</Link>}
             <button type="button" className="portal-button secondary" onClick={()=>setDialog("check")}>Take 2-Min Skill Check</button>
