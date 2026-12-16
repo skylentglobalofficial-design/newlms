@@ -1,7 +1,7 @@
 .pld { --pld-violet:var(--sk-public-brand,#6c36dd); --pld-ink:var(--sk-public-ink,#19132e); --pld-muted:var(--sk-public-muted,#655f77); --pld-line:var(--sk-public-line,#e8e2f2); color:var(--pld-ink); background:#fff; font-family:inherit; }
 .pld * { box-sizing:border-box; }
 .pld .pld-container { width:var(--sk-public-rail,min(1120px,calc(100% - 64px))); margin-inline:auto; }
-.pld .pld-hero { padding:34px 0 46px; background:var(--sk-public-wash,#fafaf7); }
+.pld .pld-hero { padding:34px 0 46px; background:var(--sk-public-wash,#F7F8FC); }
 .pld .pld-hero__grid { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr); gap:clamp(24px,5vw,72px); align-items:center; }
 .pld .pld-back { display:inline-flex; margin-bottom:28px; color:var(--pld-muted); font-size:13px; text-decoration:none; }
 .pld .pld-eyebrow { display:flex; align-items:center; gap:8px; color:var(--pld-violet); font-weight:650; font-size:13px; margin-bottom:13px; }

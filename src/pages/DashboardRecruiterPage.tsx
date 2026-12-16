@@ -305,7 +305,7 @@ export default function DashboardRecruiterPage() {
               ) : (
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
                   {jobs.map((job) => (
-                    <li key={job.id} style={{ padding: 14, borderRadius: 12, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
+                    <li key={job.id} style={{ padding: 14, borderRadius: 12, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'baseline' }}>
                         <strong style={{ color: C.ink, fontSize: 15 }}>{job.title}</strong>
                         <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 12, fontWeight: 700 }}>{job.status}</span>
@@ -437,7 +437,7 @@ export default function DashboardRecruiterPage() {
             {selected && applicationsStatus === 'ready' && applications.length > 0 ? (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
                 {applications.map((application) => (
-                  <li key={application.id} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
+                  <li key={application.id} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
                     <strong style={{ color: C.ink }}>{application.applicantName}</strong>
                     <div style={{ color: C.slate, fontSize: 12, marginTop: 4 }}>
                       Learner-reported status: {application.status}{application.roleTitle ? ` · ${application.roleTitle}` : ''}{application.appliedAt ? ` · ${new Date(application.appliedAt).toLocaleDateString()}` : ''}

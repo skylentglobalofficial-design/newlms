@@ -80,7 +80,7 @@ export function AdminPracticeSection() {
       {message ? <p style={{ color: C.slate, fontSize: 13 }}>{message}</p> : null}
       <ul style={{ listStyle: "none", padding: 0, margin: "16px 0 0", display: "grid", gap: 10 }}>
         {rows.map((row) => (
-          <li key={row.id} style={{ minWidth: 0, padding: "14px 16px", border: '1px solid #E7E5E4', borderRadius: 12, background: "#F6F4EF" }}>
+          <li key={row.id} style={{ minWidth: 0, padding: "14px 16px", border: '1px solid #E7E5E4', borderRadius: 12, background: "#F7F8FC" }}>
             <strong style={{ color: C.ink, fontSize: 15 }}>{row.courseSlug}</strong>
             <div style={{ color: C.slate, fontSize: 12, marginTop: 4 }}>{row.status}{row.adapterId ? ` · ${row.adapterId}` : ""} · revision {row.revision}</div>
             <p style={{ color: C.ink, fontSize: 13, lineHeight: 1.5, margin: "8px 0" }}>{row.manifest.learnerNote}</p>

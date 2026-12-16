@@ -239,27 +239,27 @@ body {
 .home-hero-product-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
 .home-hero-product-bar i { display: block; height: 100%; border-radius: inherit; background: #f36b21; }
 .home-hero-product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.home-hero-product-grid div { padding: 10px; border-radius: 8px; border: 1px solid rgba(8,9,9,.1); background: #fffdfa; }
+.home-hero-product-grid div { padding: 10px; border-radius: 8px; border: 1px solid rgba(8,9,9,.1); background: #FFFFFF; }
 .home-hero-product-grid span { display: block; color: #8a928f; font: 9px var(--font-mono); text-transform: uppercase; margin-bottom: 4px; }
 .home-hero-product-grid strong { font-size: 12px; }
 .home-hero-product-foot { margin-top: 14px; color: #8a928f; font-size: 11px; }
 .home-section-heading--center { text-align: center; max-width: var(--max-w-prose); margin: 0 auto; }
 .home-section-heading--center p { margin-top: 20px; }
-.home-problem-section { background: #fffdfa; border-block: 1px solid rgba(8,9,9,.08); }
+.home-problem-section { background: #FFFFFF; border-block: 1px solid rgba(8,9,9,.08); }
 .home-pillar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
-.home-pillar-card { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: var(--radius-md); border: var(--border-subtle); background: #fffdfa; text-decoration: none; color: inherit; transition: border-color .2s, background .2s; }
+.home-pillar-card { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: var(--radius-md); border: var(--border-subtle); background: #FFFFFF; text-decoration: none; color: inherit; transition: border-color .2s, background .2s; }
 .home-pillar-card:hover { border-color: var(--pillar-accent, rgba(8,9,9,.2)); background: #ffffff; }
-.home-pillar-card.is-featured { border-color: rgba(243,107,33,.35); background: linear-gradient(165deg, #fffdfa 0%, #fff6ef 100%); }
+.home-pillar-card.is-featured { border-color: rgba(243,107,33,.35); background: linear-gradient(165deg, #FFFFFF 0%, #F7F8FC 100%); }
 .home-pillar-label { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--pillar-accent, #080909); }
 .home-pillar-card p { margin: 0; color: #64706b; font-size: 14px; line-height: 1.65; flex: 1; }
 .home-pillar-steps { display: flex; flex-wrap: wrap; gap: 6px; }
 .home-pillar-steps span { padding: 4px 8px; border-radius: 4px; background: rgba(8,9,9,.05); font: 10px var(--font-mono); color: #69716f; text-transform: uppercase; letter-spacing: .06em; }
 .home-preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.home-preview-card { display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: var(--radius-md); border: var(--border-subtle); background: #fffdfa; text-decoration: none; color: inherit; transition: border-color .2s, background .2s; }
+.home-preview-card { display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: var(--radius-md); border: var(--border-subtle); background: #FFFFFF; text-decoration: none; color: inherit; transition: border-color .2s, background .2s; }
 .home-preview-card:hover { border-color: rgba(8,9,9,.18); background: #ffffff; }
 .home-preview-card h3 { margin: 0; font-family: var(--font-display); font-size: clamp(24px, 3vw, 32px); font-weight: 600; letter-spacing: -.03em; }
 .home-preview-card p { margin: 0; color: #64706b; font-size: 15px; line-height: 1.65; flex: 1; }
-.home-preview-card--featured { border-color: rgba(243,107,33,.3); background: linear-gradient(165deg, #fffdfa 0%, #fff4eb 100%); }
+.home-preview-card--featured { border-color: rgba(243,107,33,.3); background: linear-gradient(165deg, #FFFFFF 0%, #F7F8FC 100%); }
 .home-outcome-strip { background: #e8e5dc; }
 .home-stories-teaser { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; border-top: 1px solid rgba(8,9,9,.08); }
 .home-hero-info-visual {
@@ -860,7 +860,7 @@ html, body {
 .lms-sidebar {
   width: 280px;
   flex-shrink: 0;
-  background: #F6F4EE;
+  background: #F7F8FC;
   border-right: 1px solid rgba(8, 9, 9, 0.1);
   display: flex;
   flex-direction: column;

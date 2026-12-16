@@ -44,12 +44,12 @@ export const C = {
   onNavy: '#EDF5FA',
   onNavyMuted: '#B7C9D6',
   cobalt: '#4C1D95',
-  cobaltTint: '#F6F4EF',
-  proof: '#F6F4EF',
-  proofInset: '#F6F4EF',
-  proofLine: '#E5E2DC',
+  cobaltTint: '#F7F8FC',
+  proof: '#F7F8FC',
+  proofInset: '#F7F8FC',
+  proofLine: '#E3E6EF',
   sky: '#6D28D9',
-  skySoft: '#F6F4EF',
+  skySoft: '#F7F8FC',
   cyan: '#6D28D9',
 } as const
 

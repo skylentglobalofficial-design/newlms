@@ -1488,10 +1488,10 @@
 .lx-question { position: relative; }
 
 /* ── Repolish: purple sidebar using Skylent cobalt identity ── */
-.os-rail { background: #4C1D95; border-right-color: #4232A0; color: #F7F6FC; }
+.os-rail { background: #4C1D95; border-right-color: #4232A0; color: #F7F8FC; }
 .os-rail .os-eyebrow, .os-rail .os-rail-kicker { color: #C4B8FF; }
 .os-rail .os-module { border-top-color: #4232A0; }
-.os-rail .os-module-toggle { color: #F7F6FC; }
+.os-rail .os-module-toggle { color: #F7F8FC; }
 .os-rail .os-module-toggle:hover .os-module-label { color: #F6F3FF; }
 .os-rail .os-module-num, .os-rail .os-module-meta, .os-rail .os-lesson-num { color: #C4B8FF; }
 .os-rail .os-module.is-current .os-module-num { color: #F6F3FF; }

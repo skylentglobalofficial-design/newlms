@@ -1,6 +1,6 @@
-html:has(.skylent-home-v2), html:has(.skylent-home-v2) body { background: #fffdf8 !important; overflow-x: clip; }
+html:has(.skylent-home-v2), html:has(.skylent-home-v2) body { background: #FFFFFF !important; overflow-x: clip; }
 
-.skylent-home-v2 { --sv2-ink:#15171a; --sv2-muted:#656b73; --sv2-line:rgba(21,23,26,.12); --sv2-paper:#fffdf8; --sv2-soft:#f5f2e9; --sv2-mark:#f36f21; color:var(--sv2-ink); background:var(--sv2-paper); overflow:hidden; }
+.skylent-home-v2 { --sv2-ink:#15171a; --sv2-muted:#656b73; --sv2-line:rgba(21,23,26,.12); --sv2-paper:#FFFFFF; --sv2-soft:#F7F8FC; --sv2-mark:#f36f21; color:var(--sv2-ink); background:var(--sv2-paper); overflow:hidden; }
 .sv2-container { width:min(1180px,calc(100% - 48px)); margin:0 auto; }
 .sv2-hero { min-height:calc(100vh - 72px); display:flex; align-items:center; padding:80px 0 96px; border-bottom:1px solid var(--sv2-line); }
 .sv2-hero-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr); gap:72px; align-items:center; }
@@ -11,10 +11,10 @@ html:has(.skylent-home-v2), html:has(.skylent-home-v2) body { background: #fffdf
 .sv2-lead { max-width:680px; margin:28px 0 0; color:var(--sv2-muted); font-size:18px; line-height:1.6; }
 .sv2-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:32px; }
 .sv2-primary,.sv2-secondary { min-height:50px; padding:0 19px; display:inline-flex; align-items:center; justify-content:center; gap:10px; text-decoration:none; border-radius:999px; font-weight:650; }
-.sv2-primary { background:#15171a; color:#fffdf8; }
+.sv2-primary { background:#15171a; color:#FFFFFF; }
 .sv2-primary:hover { background:#2a2d31; }
 .sv2-secondary { border:1px solid var(--sv2-line); color:var(--sv2-ink); }
-.sv2-secondary:hover { background:#f5f2e9; }
+.sv2-secondary:hover { background:#F7F8FC; }
 .sv2-note { margin:14px 0 0; color:#858a91; font-size:12px; }
 .sv2-diagnostic { border:1px solid rgba(21,23,26,.15); background:#fff; box-shadow:0 24px 70px rgba(21,23,26,.09); }
 .sv2-diagnostic-top { display:flex; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--sv2-line); color:#777d85; font:700 10px/1 var(--font-mono); letter-spacing:.12em; }
@@ -55,7 +55,7 @@ html:has(.skylent-home-v2), html:has(.skylent-home-v2) body { background: #fffdf
 .sv2-example { display:grid; grid-template-columns:32px 1fr auto; gap:12px; align-items:baseline; padding:22px 12px 22px 0; border-bottom:1px solid var(--sv2-line); }
 .sv2-example strong { font-family:var(--font-brand); font-size:18px; font-weight:600; letter-spacing:-.02em; }
 .sv2-example em { color:#8b9097; font:500 10px/1 var(--font-mono); font-style:normal; text-transform:uppercase; }
-.sv2-proof { background:#f5f2e9; }
+.sv2-proof { background:#F7F8FC; }
 .sv2-proof-stack { border-top:1px solid var(--sv2-ink); }
 .sv2-proof-stack div { display:flex; justify-content:space-between; gap:20px; padding:20px 0; border-bottom:1px solid var(--sv2-line); }
 .sv2-proof-stack span { color:#777d85; font:700 10px/1 var(--font-mono); letter-spacing:.1em; }

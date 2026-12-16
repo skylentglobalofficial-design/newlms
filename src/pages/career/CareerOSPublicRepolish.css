@@ -1,8 +1,8 @@
-/* Public Career Prep — V32 Soft Lavender (var(--sk-public-wash,#fafaf7)) + Crisp White (#FFFFFF) + Royal Purple (var(--sk-public-brand,#454e32)) + Mint Emerald (#DCFCE7) */
+/* Public Career Prep — V32 Soft Lavender (var(--sk-public-wash,#F7F8FC)) + Crisp White (#FFFFFF) + Royal Purple (var(--sk-public-brand,#454e32)) + Mint Emerald (#DCFCE7) */
 .cpx .cpx-hero {
   background:
     radial-gradient(48% 80% at 82% 18%, rgba(76, 29, 149, 0.12), transparent 68%),
-    linear-gradient(180deg, var(--sk-public-wash,#fafaf7) 0%, #FFFFFF 100%);
+    linear-gradient(180deg, var(--sk-public-wash,#F7F8FC) 0%, #FFFFFF 100%);
   color: var(--sk-public-ink,#20251d);
   padding: clamp(44px, 6vw, 76px) 0 clamp(40px, 5.5vw, 64px);
   border-bottom: 1px solid var(--sk-public-line,#e0e3d8);
@@ -122,7 +122,7 @@
 .cpx-dossier-preview__rubric > div {
   padding: 8px 6px;
   border-radius: 10px;
-  background: var(--sk-public-wash,#fafaf7);
+  background: var(--sk-public-wash,#F7F8FC);
   border: 1px solid var(--sk-public-line,#e0e3d8);
   text-align: center;
 }
@@ -175,7 +175,7 @@
   margin: 0;
   padding: 3px 9px;
   border-radius: 6px;
-  background: var(--sk-public-wash,#fafaf7);
+  background: var(--sk-public-wash,#F7F8FC);
   border: 1px solid var(--sk-public-strong-line,#c5cbb9);
   color: var(--sk-public-ink,#20251d);
   font-size: 11px;
@@ -253,7 +253,7 @@
 /* ── Differentiated 9-Module Career Prep Grid (Fixes Screenshot 8) ──────── */
 .cpx .cpx-parts {
   padding-block: var(--hx-y);
-  background: linear-gradient(180deg, var(--sk-public-wash,#fafaf7) 0%, #FFFFFF 100%);
+  background: linear-gradient(180deg, var(--sk-public-wash,#F7F8FC) 0%, #FFFFFF 100%);
   border-top: 1px solid var(--sk-public-line,#e0e3d8);
 }
 
@@ -357,7 +357,7 @@
   margin-top: auto;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--sk-public-wash,#fafaf7);
+  background: var(--sk-public-wash,#F7F8FC);
   border: 1px solid #E2E8F0;
 }
 

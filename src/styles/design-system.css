@@ -15,7 +15,8 @@
   --skylent-accent: #6D28D9;
   --skylent-royal-hover: var(--skylent-accent);
   --skylent-obsidian: #0A0A0D;
-  --skylent-stone: #F6F4EF;
+  --skylent-stone: #F7F8FC;
+  --skylent-stone-hsl: 228 45.45455% 97.45098%;
   --skylent-lavender: var(--skylent-stone);
   --skylent-purple-rule: var(--skylent-rule);
   --skylent-lavender-active: var(--skylent-purple-rule);
@@ -24,14 +25,14 @@
   --skylent-porcelain: #FFFFFF;
   --skylent-ink: #0A0A0D;
   --skylent-muted: #52525B;
-  --skylent-rule: #E5E2DC;
+  --skylent-rule: #E3E6EF;
 
   /* ── Surfaces ── */
   --skylent-surface-paper: var(--skylent-porcelain);
   --skylent-surface-cream: var(--skylent-porcelain);
   --skylent-surface-cream-warm: var(--skylent-stone);
   --skylent-surface-soft: var(--skylent-stone);
-  --skylent-surface-sand: var(--skylent-lavender-active);
+  --skylent-surface-sand: var(--skylent-stone);
   --skylent-surface-elevated: var(--skylent-porcelain);
   --skylent-surface-inverse: var(--skylent-royal);
 
@@ -99,7 +100,7 @@
   --skylent-color-success-soft: var(--skylent-stone);
   --skylent-color-success-border: var(--skylent-rule);
   --skylent-color-warning: #171717;
-  --skylent-color-warning-soft: #f7f6fc;
+  --skylent-color-warning-soft: #F7F8FC;
   --skylent-color-warning-border: #c5cedd;
   --skylent-color-error: #9f2a24;
   --skylent-color-error-soft: rgba(182, 37, 32, 0.08);

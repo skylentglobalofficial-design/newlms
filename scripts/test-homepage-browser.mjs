@@ -395,7 +395,7 @@ async function runViewport(viewport) {
       assert.equal(sample.scroll, "auto")
       assert.deepEqual(sample.animated, [], "No visible decorative CSS animation by default")
       assert.equal(sample.headlineOpacity, "1")
-      assert.equal(sample.background, "rgb(246, 244, 239)", "Use warm stone behind the headline")
+      assert.equal(sample.background, "rgb(247, 248, 252)", "Use cool off-white behind the headline")
       assert.equal(sample.headlineWeight, "650", "Legacy bold headline styles must not override comfort typography")
       const luminance = rgb => {
         const channels = rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(v => Number(v) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
@@ -763,7 +763,7 @@ async function remainingPublicRoutes(viewport) {
         await page.goto(origin + route, { waitUntil: "domcontentloaded" })
         await page.locator(".entry h1").waitFor({ state: "visible" })
         const brand = await page.locator(".entry").evaluate(el => ({ background: getComputedStyle(el).backgroundColor, image: el.querySelector(".entry-mark img")?.getAttribute("src"), frame: getComputedStyle(el.querySelector(".entry-frame")).backgroundColor }))
-        assert.equal(brand.background,"rgb(246, 244, 239)")
+        assert.equal(brand.background,"rgb(247, 248, 252)")
         assert.equal(brand.frame,"rgb(255, 255, 255)")
         assert.equal(brand.image,"/skylent-purple-mark.svg")
         if (route === "/signup") {
@@ -781,7 +781,7 @@ async function remainingPublicRoutes(viewport) {
       await page.goto(origin + "/checkout", { waitUntil: "domcontentloaded" })
       await page.locator(".checkout-brand-status h1").waitFor({ state: "visible" })
       const wash = await page.locator(".checkout-brand-status").evaluate(el => getComputedStyle(el).getPropertyValue("--sk-public-wash").trim())
-      assert.equal(wash.toUpperCase(),"#F6F4EF")
+      assert.equal(wash.toUpperCase(),"#F7F8FC")
       await screenshot("checkout-empty")
     })
     await step("Course and checkout recover from an unavailable fee without payment writes", async () => {
@@ -942,7 +942,7 @@ async function runTealHomepage(viewport) {
       assert.equal(await linkedCourse.locator("[data-art-variant]").getAttribute("data-art-variant"),"subject")
       assert.equal(await flagship.locator(".slh-catalogue-art").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(238, 230, 247)")
       assert.equal(await linkedCourse.locator(".slh-catalogue-art").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(243, 238, 249)")
-      assert.equal(await flagship.locator(".slh-compact-action").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(246, 244, 239)","Use warm stone for the catalogue action")
+      assert.equal(await flagship.locator(".slh-compact-action").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(247, 248, 252)","Use cool off-white for the catalogue action")
       const waitlist=cards.filter({has:page.locator('a[href="/programmes/browser-example-waitlist"]')})
       assert.equal(await waitlist.getByText("Waitlist",{exact:true}).count(),1)
       assert.equal(await waitlist.getByText("Open for enrolment",{exact:true}).count(),0)
@@ -1029,7 +1029,7 @@ async function runTealHomepage(viewport) {
       assert.equal(await empty.getByRole("link",{name:/Explore PG pathways/}).getAttribute("href"),"/education?level=pg")
       if(viewport.width>680){await page.waitForFunction(()=>!document.querySelector("#degrees .slh-rail-controls"));assert.equal(await empty.locator(".slh-rail-progress").count(),0,"No redundant controls when both pathways fit")}
       else {await page.waitForFunction(()=>document.querySelector('button[aria-label="Next degree pathways"]')?.disabled===false);assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Narrow cards give academic text the full width")}
-      if(viewport.width<=768){const homeNav=page.locator('.skylent-mobile-tabbar[data-brand="homepage-preview"] .is-active');await homeNav.waitFor({state:"visible"});assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)");assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(246, 244, 239)")}
+      if(viewport.width<=768){const homeNav=page.locator('.skylent-mobile-tabbar[data-brand="homepage-preview"] .is-active');await homeNav.waitFor({state:"visible"});assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)");assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(247, 248, 252)")}
       assert(await page.locator("#degrees .slh-academic-pathway").evaluateAll(cards=>cards.every(card=>card.scrollWidth<=card.clientWidth+1)),"Degree discovery cards have no clipped text")
       assert(await empty.locator("h3").evaluateAll(headings=>headings.every(el=>{const node=el.firstChild;if(!node||!node.textContent)return false;const range=document.createRange();range.setStart(node,0);range.setEnd(node,node.textContent.split(" ")[0].length);return range.getClientRects().length===1})),"Undergraduate and postgraduate words must not break mid-word")
       if(viewport.width<=1000)assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Tablet and mobile prioritise academic text over decoration")
@@ -1048,7 +1048,7 @@ async function runTealHomepage(viewport) {
         assert.equal(await rail.locator(".slh-academic-card").count(),4)
         assert.equal(await rail.getByText("Example awarding body",{exact:true}).count(),1)
         assert.equal(await rail.locator(".slh-academic-identity").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(242, 237, 248)")
-        assert.equal(await rail.locator(".slh-compact-action").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(246, 244, 239)")
+        assert.equal(await rail.locator(".slh-compact-action").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(247, 248, 252)")
         assert.equal(await rail.getByText("Example confirmed institution",{exact:true}).count(),1)
         assert.equal(await rail.getByText("Example eligibility",{exact:true}).count(),1)
         assert.equal(await rail.getByText("Example intake",{exact:true}).count(),1)
@@ -1129,7 +1129,7 @@ async function runFoundingLaunch(viewport) {
       assert.deepEqual(await page.evaluate(()=>{
         const root=getComputedStyle(document.documentElement)
         return ["surface-paper","surface-soft","color-accent","color-accent-hover","ink","muted","rule"].map(token=>root.getPropertyValue("--skylent-"+token).trim().toUpperCase())
-      }),["#FFFFFF","#F6F4EF","#4C1D95","#6D28D9","#0A0A0D","#52525B","#E5E2DC"])
+      }),["#FFFFFF","#F7F8FC","#4C1D95","#6D28D9","#0A0A0D","#52525B","#E3E6EF"])
       assert.equal(await page.locator('header a[href^="/education"],nav a[href^="/education"],footer a[href^="/education"]').count(),0)
     }
     const verifyPortalMeta=async campus=>{
@@ -1158,6 +1158,7 @@ async function runFoundingLaunch(viewport) {
       await verifyWhatsApp(page)
       await verifyPortalMeta(campus)
       const footer=await page.locator(".career-footer").innerText()
+      assert.equal(await page.locator(".career-footer").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(10, 10, 13)")
       for(const text of ["Skylent Global Private Limited","Patia, Bhubaneswar, Odisha 751024","ceo@skylent.in","support@skylent.live","+91 6370044001"])assert(footer.includes(text),text)
       assert.equal(await page.locator('.career-footer a[href="tel:+916370044001"]').count(),1)
       assert.doesNotMatch(await page.locator(".portal").innerText(),/For Businesses|For Enterprise|Career\s+OS|Verified Work Dossier|Applied\s+Work\s+Sprint|Synergistic|AI-Powered Future/i)
@@ -1192,7 +1193,9 @@ async function runFoundingLaunch(viewport) {
       }
       if(campus){
         await page.locator(".portal-frame img").evaluate(img=>img.decode())
-        assert.equal(await page.locator(".portal-frame img").getAttribute("src"),"/images/campus-innovation-hall.jpg")
+        assert.match(await page.locator(".portal-frame img").getAttribute("src"),/campus-innovation-hall(?:-[\w-]+)?\.jpg/)
+        assert(await page.locator(".portal-frame img").evaluate(img=>img.naturalWidth>0))
+        assert.match(await page.locator(".campus-dock").innerText(),/₹499 per student/)
       }else{
         const preview=page.locator(".portal-frame--studio .lab-preview")
         const mark=preview.locator("img")
@@ -1249,7 +1252,7 @@ async function runFoundingLaunch(viewport) {
       for(const tag of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])assert.match(await page.locator(tag).getAttribute("content"),/grad students and working professionals, plus campus workshops for colleges/)
       assert.match(await page.locator("#hero h1").textContent(),/Build real production projects with senior engineers\./)
       assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","goals","featured","how-it-works","what-you-get","modules","skylab","tuition","trust"])
-      const white="rgb(255, 255, 255)",stone="rgb(246, 244, 239)"
+      const white="rgb(255, 255, 255)",stone="rgb(247, 248, 252)"
       assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),[white,stone,white,stone,white,stone,"rgb(10, 10, 13)",white,stone])
       const actions=page.locator("#hero .portal-actions > *")
       assert.equal(await actions.first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)")
@@ -1324,6 +1327,11 @@ async function runFoundingLaunch(viewport) {
         }
       }
       assert(await page.locator(".portal-frame--studio").evaluate(el=>el.scrollWidth<=el.clientWidth),"Product preview must not clip horizontally")
+      // A hidden module must be ready even before a visitor scrolls there.
+      const product=page.locator('.studio-project img[src="/images/product-management.jpg"]')
+      assert.equal(await product.getAttribute("loading"),"eager")
+      await product.evaluate(img=>img.decode())
+      assert(await product.evaluate(img=>img.naturalWidth>0))
       await screenshot("homepage")
       await actions.last().click()
       const check=page.getByRole("dialog",{name:"2-Min Skill Check"})
@@ -1334,6 +1342,8 @@ async function runFoundingLaunch(viewport) {
         await check.locator(".portal-check button").nth(option).click()
       }
       assert.match(await check.innerText(),/3 of 3 correct/)
+      await check.locator(".check-tier a").waitFor()
+      assert.equal(await check.locator(".check-tier a").getAttribute("href"),"/courses")
       assert.equal(await check.locator('a[href="/diagnostic?mode=full"]').count(),1)
       await page.keyboard.press("Escape")
       await check.waitFor({state:"detached"})
@@ -1642,7 +1652,7 @@ async function runFoundingLaunch(viewport) {
       await screenshot("diagnostic")
       for (const [answers,fee,path] of [
         [[1,0,1],"₹499","/sprint"], [[0,2,1],"₹4,999","/sprint?track=deployment"],
-        [[0,2,0],"₹11,999","/courses/full-career-track"]
+        [[0,2,0],"₹11,999","/courses"]
       ]) {
         for(const answer of answers)await page.locator(".portal-check button").nth(answer).click()
         const tier=page.locator(".check-tier")
@@ -1799,7 +1809,7 @@ async function runFoundingLaunch(viewport) {
       for(const word of ["72 hours","MoU","projector","Wi-Fi"])assert((await page.locator("main").innerText()).includes(word))
       await visit("/colleges/tpo-report")
       const report=page.locator("#report")
-      assert.equal(await report.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(246, 244, 239)")
+      assert.equal(await report.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(247, 248, 252)")
       assert.match(await report.innerText(),/All scores are illustrative/)
       for(const [dept,project,score,gap] of [["B.Tech CSE/IT","SQL & AI data assistant",82,"known SQL results"],["BCA/MCA","Retail analytics dashboard",78,"reconcile dashboard totals"],["MBA/BBA","Business decision brief",86,"forecast assumptions"]]){
         await tab(dept).click()

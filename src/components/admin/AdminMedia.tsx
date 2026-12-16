@@ -251,7 +251,7 @@ export function AdminLessonMediaSection() {
           </div>
         ) : null}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14, padding: 16, borderRadius: 14, background: '#F6F4EF', border: '1px solid #E7E5E4' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14, padding: 16, borderRadius: 14, background: '#F7F8FC', border: '1px solid #E7E5E4' }}>
           <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 700, color: '#334155' }}>
             1. Select Course
             <select
@@ -368,7 +368,7 @@ export function AdminLessonMediaSection() {
                 justifyContent: 'center',
                 padding: '9px 14px',
                 borderRadius: 10,
-                background: '#F6F4EF',
+                background: '#F7F8FC',
                 border: '1px solid #E7E5E4',
                 color: '#0A0A0D',
                 fontWeight: 700,
@@ -394,7 +394,7 @@ export function AdminLessonMediaSection() {
               All Modules &amp; Lectures in {courseDetail.title} (Click Upload on any row):
             </strong>
             {courseDetail.modules.map((m) => (
-              <div key={m.id} style={{ padding: 12, borderRadius: 12, background: '#F6F4EF', border: '1px solid #E7E5E4' }}>
+              <div key={m.id} style={{ padding: 12, borderRadius: 12, background: '#F7F8FC', border: '1px solid #E7E5E4' }}>
                 <strong style={{ fontSize: 13, color: '#4C1D95', display: 'block', marginBottom: 8 }}>
                   Module {m.position}: {m.title}
                 </strong>
