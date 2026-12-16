@@ -17,7 +17,7 @@
 .pc-state{padding-block:48px}
 .pc-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-bottom:24px}
 .pc-filters label{display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}
-.pc-filters :is(input,select){background:white;padding:12px;border:1px solid #c7c7ce;border-radius:6px;font:400 15px Inter,sans-serif;width:100%;min-width:0}
+.pc-filters :is(input,select){background:white;padding:12px;border:1px solid var(--skylent-rule);border-radius:6px;font:400 15px "Plus Jakarta Sans",sans-serif;width:100%;min-width:0}
 .pc-spec{display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap;margin-top:20px;font-weight:500}
 .pc-spec strong{color:var(--skylent-royal);font-size:24px}
 .pc-outcomes li{border-top:1px solid var(--skylent-rule);padding:18px 0}

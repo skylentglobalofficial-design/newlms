@@ -17,7 +17,7 @@ export function ThreePillarShowcase() {
   const degreeItems = items.filter((i) => i.category === "degree-sem");
 
   return (
-    <section style={{ maxWidth: 1240, margin: "36px auto", padding: "0 20px", fontFamily: "Inter, sans-serif" }}>
+    <section style={{ maxWidth: 1240, margin: "36px auto", padding: "0 20px", fontFamily: "var(--portal-sans)" }}>
       <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 12, padding: "12px 18px", marginBottom: 24, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
         <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>
           Clear Visual Guide — How Skylent Programs Are Structured:

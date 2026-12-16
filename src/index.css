@@ -7,7 +7,7 @@
 @import './skylent-site.css';
 
 @theme inline {
-  --font-sans: "Inter", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
   --font-serif: "Instrument Serif", serif;
   --font-mono: "JetBrains Mono", monospace;
   --color-porcelain: var(--skylent-porcelain);
@@ -41,7 +41,7 @@
 :root {
   --font-brand: "Plus Jakarta Sans", sans-serif;
   --font-display: "Plus Jakarta Sans", sans-serif;
-  --font-body: Inter, sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
   --display-font: var(--font-brand);
 
@@ -1943,28 +1943,28 @@ body,
   --font-brand: "Plus Jakarta Sans", sans-serif;
   --font-display: "Plus Jakarta Sans", sans-serif;
   --font-heading: "Plus Jakarta Sans", sans-serif;
-  --font-body: Inter, sans-serif;
-  --font-sans: Inter, sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
   --skylent-font-serif: "Instrument Serif", serif;
-  --skylent-font-sans: Inter, sans-serif;
+  --skylent-font-sans: "Plus Jakarta Sans", sans-serif;
   --skylent-font-mono: "JetBrains Mono", monospace;
   --sk-font-heading: "Plus Jakarta Sans", sans-serif;
-  --sk-font-body: Inter, sans-serif;
+  --sk-font-body: "Plus Jakarta Sans", sans-serif;
   --sk-font-mono: "JetBrains Mono", monospace;
-  --path-sans: Inter, sans-serif;
+  --path-sans: "Plus Jakarta Sans", sans-serif;
   --path-mono: "JetBrains Mono", monospace;
   --display-font: "Plus Jakarta Sans", sans-serif;
   --skylent-t-eyebrow-family: "JetBrains Mono", monospace;
-  --skylent-t-caption-family: Inter, sans-serif;
-  font-family: Inter, sans-serif;
+  --skylent-t-caption-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
 body, button, input, select, textarea {
-  font-family: Inter, sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 /* Refined Brand Heading & Eyebrow Hierarchy (No bloated 800/900 weights or wide typewriter tracking) */
@@ -2041,29 +2041,29 @@ code:not(pre code) {
 }
 
 /* Style /account/password standalone page cleanly */
-main:has(input[type="password"]):not(:has(.sk-login-card)):not(:has(.lp-card)) {
+main:not(.entry-main):has(input[type="password"]):not(:has(.sk-login-card)):not(:has(.lp-card)) {
   max-width: 440px;
   margin: 72px auto;
   padding: 32px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--skylent-rule);
   border-radius: 16px;
-  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+  box-shadow: none;
 }
-main:has(input[type="password"]):not(:has(.sk-login-card)):not(:has(.lp-card)) input:not([type="checkbox"]):not([type="radio"]) {
+main:not(.entry-main):has(input[type="password"]):not(:has(.sk-login-card)):not(:has(.lp-card)) input:not([type="checkbox"]):not([type="radio"]) {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--skylent-rule);
   border-radius: 10px;
   margin: 6px 0 14px;
   font-size: 14px;
 }
-main:has(input[type="password"]):not(:has(.sk-login-card)):not(:has(.lp-card)) button[type="submit"] {
+main:not(.entry-main):has(input[type="password"]):not(:has(.sk-login-card)):not(:has(.lp-card)) button[type="submit"] {
   width: 100%;
   padding: 11px 16px;
   border-radius: 10px;
   border: 0;
-  background: linear-gradient(155deg, #2E1065 0%, #4C1D95 55%, #4C1D95 100%);
+  background: var(--skylent-royal);
   color: #ffffff;
   font-weight: 700;
   cursor: pointer;
@@ -2120,9 +2120,9 @@ button:not(:disabled):active,
 /* v174.4 Disabled CTA Contrast & Degrees Purple Subtitle Polish */
 .sk-btn-primary:disabled,
 button.sk-btn-primary:disabled {
-  background: #e2e8f0 !important;
-  color: #475569 !important;
-  border-color: #cbd5e1 !important;
+  background: var(--skylent-stone) !important;
+  color: var(--skylent-muted) !important;
+  border-color: var(--skylent-rule) !important;
   opacity: 1 !important;
   cursor: not-allowed !important;
   box-shadow: none !important;

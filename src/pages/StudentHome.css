@@ -389,7 +389,7 @@
 
 /* Fix raw monospace font on descriptions */
 .sh .sh-note {
-  font-family: var(--font-body, Inter, sans-serif);
+  font-family: var(--font-body, "Plus Jakarta Sans", sans-serif);
   font-size: 13.5px;
   line-height: 1.5;
   letter-spacing: 0;

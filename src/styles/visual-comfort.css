@@ -59,7 +59,7 @@ html[data-skylent-editorial] .cos-access-intro .cos-access-secondary { backgroun
 .skylent-public-canvas .skn.skn--home .skn__mark,
 .skylent-public-canvas :is(.skn__mark,.skf__mark) {
   color:var(--sk-public-ink,#343b30) !important;
-  font-family:Inter, sans-serif;
+  font-family:"Plus Jakarta Sans", sans-serif;
   font-weight:650 !important;
   letter-spacing:-.035em !important;
   gap:7px !important;

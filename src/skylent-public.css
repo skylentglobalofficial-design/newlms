@@ -34,6 +34,7 @@ body:has(.skylent-public-canvas) {
   /* Light-first violet tokens, redeclared here so the public shell matches src/skylent-site.css. */
   --site-paper: var(--sk-public-paper-hsl);
   --site-white: 0 0% 100%;
+  --site-cyan: var(--sk-public-brand-hsl);
   --site-soft: var(--sk-public-wash-hsl,252 40% 97.5%);
   --site-raised: var(--sk-public-tint-hsl,252 28% 93%);
   --site-border: var(--sk-public-line-hsl,220 14% 90%);
@@ -1154,7 +1155,7 @@ body:has(.skylent-public-canvas) {
 }
 
 /* ---------------------------------------------------------------------
-   Repolish (Oct 2026): grouped search, footer legal links, Inter metadata
+   Repolish (Oct 2026): grouped search, footer legal links, "Plus Jakarta Sans" metadata
    --------------------------------------------------------------------- */
 .skylent-public-canvas .skn-search { width: min(340px, calc(100vw - 32px)); }
 .skylent-public-canvas .skn-search__group + .skn-search__group { margin-top: 4px; padding-top: 4px; border-top: 1px solid hsl(var(--site-border)); }
@@ -1261,7 +1262,7 @@ html[data-native-app="true"] .skylent-install-app-btn {
   right: 0;
   z-index: 190;
   background: #ffffff;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--skylent-rule);
   box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
   grid-template-columns: repeat(5, 1fr);
   padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
@@ -1291,8 +1292,8 @@ html[data-native-app="true"] .skylent-mobile-tabbar {
   min-height: 48px;
   padding: 4px 2px;
   border-radius: 8px;
-  color: #64748b;
-  font-family: var(--sk-font-body, Inter, sans-serif);
+  color: var(--skylent-muted);
+  font-family: var(--sk-font-body, "Plus Jakarta Sans", sans-serif);
   font-size: 11px;
   font-weight: 500;
   text-decoration: none;
@@ -1372,7 +1373,7 @@ html[data-native-app="true"] .skylent-site-nav.skn {
     height: calc(62px + env(safe-area-inset-bottom, 0px));
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
     background: #ffffff;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--skylent-rule);
     box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
   }
 
@@ -1435,39 +1436,13 @@ html[data-native-app="true"] body {
 }
 
 
-/* ── V85 Unified Skylent Brand Typography (Plus Jakarta Sans Everywhere · Zero Serif · Zero AI Robot) ── */
-:root,
-html:root,
-body,
-.skylent-public-canvas,
-.auth-shell,
-.cat-page,
-.cos-shell {
-  --skylent-font-heading: "Plus Jakarta Sans", sans-serif;
-  --font-brand: Inter, sans-serif !important;
-  --font-display: "Plus Jakarta Sans", sans-serif;
-  --font-heading: "Plus Jakarta Sans", sans-serif;
-  --font-body: Inter, sans-serif !important;
-  --font-sans: Inter, sans-serif !important;
-  --skylent-font-serif: "Instrument Serif", serif;
-  --skylent-font-sans: Inter, sans-serif !important;
-  --sk-font-heading: Inter, sans-serif !important;
-  --sk-font-body: Inter, sans-serif !important;
-  --sk-font-mono: Inter, sans-serif !important;
-  --font-mono: "JetBrains Mono", monospace;
-  --skylent-font-mono: "JetBrains Mono", monospace;
-  --path-mono: Inter, sans-serif !important;
-  --display-font: Inter, sans-serif !important;
-  --skylent-t-eyebrow-family: Inter, sans-serif !important;
-  --skylent-t-caption-family: Inter, sans-serif !important;
-  font-family: Inter, sans-serif !important;
+/* Let labels and nested text inherit the font of their heading, code block or control. */
+body, button, input, select, textarea {
+  font-family: var(--portal-sans);
 }
-
-body, h1, h2, h3, h4, h5, h6, p, span, a, li, td, th, label, button, input, select, textarea, code:not(pre code) {
-  font-family: Inter, sans-serif !important;
+code, pre, kbd {
+  font-family: var(--portal-mono);
 }
-
-
 
 /* ── V98 Mobile Web & APK Header, Zero-Gap Locator & Solid Bottom Tabbar ── */
 html[data-native-insets="android"] .skylent-site-nav.skn,
@@ -1524,7 +1499,7 @@ html[data-native-app="true"] .skylent-site-nav.skn {
     background: #ffffff !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    border-top: 1px solid #e2e8f0 !important;
+    border-top: 1px solid var(--skylent-rule) !important;
     box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06) !important;
     z-index: 9990 !important;
   }
@@ -1599,8 +1574,8 @@ html[data-native-app="true"] .skylent-site-nav.skn {
 .pgx .pgx-close__inner {
   background: #ffffff !important;
   color: #0f172a !important;
-  border: 1px solid #e2e8f0 !important;
-  border-top: 1px solid #e2e8f0 !important;
+  border: 1px solid var(--skylent-rule) !important;
+  border-top: 1px solid var(--skylent-rule) !important;
   box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.08) !important;
 }
 
@@ -1656,13 +1631,13 @@ html[data-native-app="true"] .skylent-site-nav.skn {
 .hx-royal-ai-card__reply,
 .hx-royal-ai-card__takeaway {
   background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid var(--skylent-rule) !important;
   color: #0f172a !important;
 }
 
 .hx-royal-plate__metrics span,
 .pgx .pgx-royal-hero-card__metrics span {
-  color: #64748b !important;
+  color: var(--skylent-muted) !important;
 }
 
 .hx-royal-plate__metrics strong,
@@ -1683,8 +1658,8 @@ html[data-native-app="true"] .skylent-site-nav.skn {
 .pgx .pgx-royal-hero-card,
 .pgx .pgx-royal-step,
 .pgx .pgx-close__inner {
-  border: 1px solid #e2e8f0 !important;
-  border-top: 1px solid #e2e8f0 !important;
+  border: 1px solid var(--skylent-rule) !important;
+  border-top: 1px solid var(--skylent-rule) !important;
   border-radius: 14px !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 24px -12px rgba(15, 23, 42, 0.06) !important;
   transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease !important;
