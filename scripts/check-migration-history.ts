@@ -6,6 +6,7 @@
  *   npm run db:preflight -- --production   # refuse any target except the session pooler on port 5432
  *
  * Uses DIRECT_URL (falls back to DATABASE_URL) inside a READ ONLY transaction.
+ * The Hostinger build uses --runtime --expect-none to check the connection the API will use.
  * Prints the database host only, never credentials. Never resolves, deletes or edits migration history.
  */
 import "dotenv/config"
@@ -25,9 +26,12 @@ const expectNone = process.argv.includes("--expect-none")
 const requireProduction = process.argv.includes("--production")
 const approveBackfill = process.argv.includes("--approve-backfill")
 const BACKFILL = "20261004180000_backfill_program_course_links"
-const url = process.env.DIRECT_URL?.trim() || process.env.DATABASE_URL?.trim()
+const runtime = process.argv.includes("--runtime")
+const url = runtime
+  ? process.env.DATABASE_URL?.trim()
+  : process.env.DIRECT_URL?.trim() || process.env.DATABASE_URL?.trim()
 if (!url) {
-  console.error("Set DIRECT_URL or DATABASE_URL to the database to inspect.")
+  console.error(runtime ? "Hostinger needs DATABASE_URL during the build." : "Set DIRECT_URL or DATABASE_URL to the database to inspect.")
   console.log("\nDECISION: BLOCKED")
   process.exit(2)
 }
@@ -75,10 +79,12 @@ async function main() {
   const existingKeys = new Set(existing.map((o) => `${o.kind}:${o.name}`))
   const blockers: string[] = []
 
-  console.log(`Database host: ${host}  database: ${database}`)
-  console.log(`Target: ${target.class}  port: ${target.port}`)
+  if (!runtime) {
+    console.log(`Database host: ${host}  database: ${database}`)
+    console.log(`Target: ${target.class}  port: ${target.port}`)
+  }
   console.log(`Release migrations: ${report.local.length}  applied: ${report.applied.length}  pending: ${report.pending.length}`)
-  for (const name of report.applied) console.log(`  applied  ${name}`)
+  if (!runtime) for (const name of report.applied) console.log(`  applied  ${name}`)
 
   if (rows.length === 0) blockers.push('"_prisma_migrations" is missing or empty. This is not the production database, or it was never migrated.')
 
@@ -101,7 +107,11 @@ async function main() {
     blockers.push(`${name} is applied in the database but is neither in this release nor in the known production-only list.`)
   }
 
-  if (expectNone && report.pending.length > 0) blockers.push(`${report.pending.length} migration(s) still pending after deploy.`)
+  if (expectNone && report.pending.length > 0) {
+    blockers.push(runtime
+      ? "Release blocked before activation. Apply the reviewed migrations separately using docs/PRODUCTION.md §8a, then rebuild."
+      : `${report.pending.length} migration(s) still pending after deploy.`)
+  }
   if (report.pending.includes(BACKFILL)) {
     const review = `${BACKFILL} inserts ProgramCourse rows and can widen access for existing programme enrolments.`
     if (requireProduction && !approveBackfill) blockers.push(`${review} Re-run with --approve-backfill only after a person accepts that.`)
@@ -126,7 +136,8 @@ async function main() {
 main()
   .catch((error) => {
     const message = error instanceof Error ? error.message : String(error)
-    console.error(`Preflight failed against host ${host}: ${redactConnectionSecrets(message, url)}`)
+    if (runtime) console.error("Cannot verify the runtime schema. Check build-time database access before activation.")
+    else console.error(`Preflight failed against host ${host}: ${redactConnectionSecrets(message, url)}`)
     console.log("\nDECISION: BLOCKED")
     process.exitCode = 2
   })

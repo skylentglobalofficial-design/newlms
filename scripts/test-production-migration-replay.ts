@@ -44,6 +44,19 @@ function run(args: string[], schema?: string) {
   return { status: result.status, output: `${result.stdout}${result.stderr}` }
 }
 
+// Use the same command as the Hostinger build. Give DIRECT_URL an unusable
+// value so a passing result must come from the runtime database.
+function hostingerCheck(runtimeUrl: string) {
+  const result = spawnSync(process.execPath, [
+    "--import", "tsx", join(root, "scripts", "check-migration-history.ts"), "--runtime", "--expect-none",
+  ], {
+    cwd: root,
+    env: { ...process.env, DATABASE_URL: runtimeUrl, DIRECT_URL: "postgresql://unused@127.0.0.1:1/unused" },
+    encoding: "utf8",
+  })
+  return { status: result.status, output: `${result.stdout}${result.stderr}` }
+}
+
 function preflight(...extra: string[]) {
   const result = spawnSync(process.execPath, ["--import", "tsx", join(root, "scripts", "check-migration-history.ts"), ...extra], {
     cwd: root,
@@ -104,6 +117,12 @@ async function main() {
   assert(before.output.includes(`pending: ${releasePending.length}`), `historical baseline must leave every 202610 migration pending:\n${before.output}`)
   assert(preflight("--expect-none").status === 1, "--expect-none must fail while migrations are pending")
 
+  const blocked = hostingerCheck(replayUrl)
+  assert(blocked.status === 1 && blocked.output.includes("blocked before activation"), "pending schema must block activation")
+  assert(hostingerCheck("").status === 2, "a missing runtime URL must block activation")
+  const unreachable = hostingerCheck("postgresql://test:do-not-print@127.0.0.1:1/unreachable")
+  assert(unreachable.status === 2 && !unreachable.output.includes("do-not-print"), "connection failures must be private and fatal")
+
   const deploy = run(["migrate", "deploy"])
   assert(deploy.status === 0, `release migrate deploy failed against production history:\n${deploy.output}`)
   for (const name of listLocalMigrations().filter((n) => n > "20261000000000")) {
@@ -113,6 +132,8 @@ async function main() {
   const again = run(["migrate", "deploy"])
   assert(again.status === 0 && again.output.includes("No pending migrations"), `second deploy must be a no-op:\n${again.output}`)
 
+  const ready = hostingerCheck(replayUrl)
+  assert(ready.status === 0 && ready.output.includes("DECISION: PASS"), `current runtime schema blocked: ${ready.output}`)
   const after = preflight("--expect-none")
   assert(after.status === 0, `preflight must pass after deploy:\n${after.output}`)
 
