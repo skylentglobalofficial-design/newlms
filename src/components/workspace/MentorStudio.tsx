@@ -1,12 +1,20 @@
 import { Masthead, Metric, sessionTime, useWorkspace, Waiting, type Session } from "./Workspace"
 
 type Teaching = { cohorts: Array<{ title: string; learners: number; slug: string }>; sessions: Session[] }
-export function MentorStudio({ pending, select }: { pending: number; select: (value: string) => void }) {
+export function MentorStudio({
+  pending,
+  select,
+  upload,
+}: {
+  pending: number
+  select: (value: string) => void
+  upload: () => void
+}) {
   const { data, ...request } = useWorkspace<Teaching>("/workspace/mentor")
   return (
     <>
       <Masthead label="Faculty / teaching" title="Mentor" accent="Studio">
-        <button className="folio-button" onClick={() => select("curriculum")}>
+        <button className="folio-button" onClick={upload}>
           Upload material →
         </button>
       </Masthead>
@@ -30,7 +38,9 @@ export function MentorStudio({ pending, select }: { pending: number; select: (va
           <div className="folio-grid">
             <section className="folio-panel">
               <span className="folio-kicker">Teaching</span>
-              <h2>Active cohorts</h2>
+              <h2>
+                Assigned <em>live cohorts</em>
+              </h2>
               {data.cohorts.length ? (
                 data.cohorts.map((c) => (
                   <div className="folio-row" key={c.slug}>
@@ -47,7 +57,9 @@ export function MentorStudio({ pending, select }: { pending: number; select: (va
             </section>
             <section className="folio-panel">
               <span className="folio-kicker">Calendar / IST</span>
-              <h2>Session schedule</h2>
+              <h2>
+                Upcoming <em>live sessions</em>
+              </h2>
               {data.sessions.length ? (
                 data.sessions.map((s) => (
                   <div className="folio-row" key={s.slug}>
@@ -58,8 +70,8 @@ export function MentorStudio({ pending, select }: { pending: number; select: (va
               ) : (
                 <p>No upcoming published sessions assigned to you.</p>
               )}
-              <button className="folio-link" onClick={() => select("curriculum")}>
-                Manage session materials →
+              <button className="folio-link" onClick={upload}>
+                Upload a lecture or PDF →
               </button>
             </section>
           </div>

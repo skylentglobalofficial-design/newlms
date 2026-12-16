@@ -1,3 +1,4 @@
+import { interviewRouter, studentBooking } from "./mock-interviews.js"
 import { Router } from "express"
 import { requireAuth, type AuthenticatedRequest } from "../lib/auth.js"
 import { requireRoles } from "../lib/roles.js"
@@ -10,6 +11,7 @@ workspaceRouter.use(requireAuth, (_req, res, next) => {
   res.set("Cache-Control", "private, no-store")
   next()
 })
+workspaceRouter.use("/interviews", interviewRouter)
 const session = { title: true, slug: true, startTime: true, endTime: true, hostName: true } as const
 
 workspaceRouter.get(
@@ -18,7 +20,7 @@ workspaceRouter.get(
   async (req: AuthenticatedRequest, res) => {
     const userId = req.auth!.user.id
     const now = new Date()
-    const [batch, next, review, interview] = await Promise.all([
+    const [batch, next, reviews, interview, booking, eligible, practice] = await Promise.all([
       prisma.event.findFirst({
         where: {
           status: "PUBLISHED",
@@ -39,10 +41,22 @@ workspaceRouter.get(
         orderBy: { startTime: "asc" },
         select: session,
       }),
-      prisma.assignmentProgress.findFirst({
-        where: { userId, status: { in: ["submitted", "graded"] }, responseText: { contains: "/pull/" } },
+      prisma.assignmentProgress.findMany({
+        where: { userId, status: { in: ["submitted", "graded"] } },
         orderBy: { updatedAt: "desc" },
-        select: { status: true, gradedAt: true, node: { select: { title: true } } },
+        select: {
+          id: true,
+          status: true,
+          feedback: true,
+          node: {
+            select: {
+              sourceId: true,
+              order: true,
+              title: true,
+              module: { select: { course: { select: { slug: true } } } },
+            },
+          },
+        },
       }),
       prisma.interviewRound.findFirst({
         where: {
@@ -55,8 +69,29 @@ workspaceRouter.get(
         orderBy: { scheduledAt: "asc" },
         select: { scheduledAt: true, title: true },
       }),
+      studentBooking(userId),
+      prisma.user.count({
+        where: {
+          id: userId,
+          OR: [{ enrollments: { some: { status: "active" } } }, { careerOsAccess: { isNot: null } }],
+        },
+      }),
+      prisma.labWork.findFirst({ where: { userId }, select: { id: true } }),
     ])
-    res.json({ data: { batch, next, review, interview } })
+    res.json({
+      data: {
+        batch,
+        next,
+        reviews: reviews.map(({ node, ...review }) => ({
+          ...review,
+          node: { title: node.title, module: node.module, id: node.sourceId ?? "l" + (node.order + 1) },
+        })),
+        interview,
+        booking,
+        eligible: !!eligible,
+        practiced: !!practice,
+      },
+    })
   },
 )
 
@@ -94,7 +129,7 @@ workspaceRouter.get(
 // Aggregate operational counts only. Payment credentials, individual payments
 // and enquiry details remain behind the existing operator routes.
 workspaceRouter.get("/operations", requireRoles("admin", "superadmin"), async (_req, res) => {
-  const [gateway, receipts, leads, programmes, events] = await Promise.all([
+  const [gateway, receipts, leads, programmes, events, students, cohorts] = await Promise.all([
     gatewayReadiness(),
     prisma.verifiedPayment.aggregate({
       where: { status: "succeeded" },
@@ -128,6 +163,14 @@ workspaceRouter.get("/operations", requireRoles("admin", "superadmin"), async (_
         _count: { select: { registrations: { where: { status: "REGISTERED" } } } },
       },
     }),
+    prisma.user.count({
+      where: { roles: { some: { role: { name: "STUDENT" } } }, enrollments: { some: { status: "active" } } },
+    }),
+    prisma.course.count({
+      where: {
+        enrollments: { some: { status: "active", user: { roles: { some: { role: { name: "STUDENT" } } } } } },
+      },
+    }),
   ])
   const batches = programmes.map((p) => {
     const offer = FOUNDING_OFFERS.find((o) => o.slug === p.checkout_slug)
@@ -155,6 +198,8 @@ workspaceRouter.get("/operations", requireRoles("admin", "superadmin"), async (_
   })
   res.json({
     data: {
+      students,
+      cohorts,
       gateway,
       payu: gateway.checks.configuration ? await livePayuReceipts() : null,
       batches,

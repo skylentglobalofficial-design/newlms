@@ -372,7 +372,7 @@ async function runViewport(viewport) {
       assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus")
       const marks = await page.locator(".skn__mark img, .skf__mark img").evaluateAll(elements => elements.map(el => ({ src:el.getAttribute("src"), filter:getComputedStyle(el).filter })))
       assert.equal(marks.length,2)
-      assert(marks.every(mark => mark.src === "/skylent-teal-mark.svg" && mark.filter === "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")
+      assert(marks.every(mark => mark.src === "/skylent-purple-mark.svg" && mark.filter === "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")
       if (viewport.width >= 961) {
         assert(layout.heroBottom <= viewport.height - 35, "The compact hero should leave a visible continuation below")
         if (layout.courseHeadingTop !== null) assert(layout.courseHeadingTop < viewport.height, "Published courses should start to enter the first desktop screen")
@@ -1029,7 +1029,7 @@ async function runTealHomepage(viewport) {
       assert.equal(await empty.getByRole("link",{name:/Explore PG pathways/}).getAttribute("href"),"/education?level=pg")
       if(viewport.width>680){await page.waitForFunction(()=>!document.querySelector("#degrees .slh-rail-controls"));assert.equal(await empty.locator(".slh-rail-progress").count(),0,"No redundant controls when both pathways fit")}
       else {await page.waitForFunction(()=>document.querySelector('button[aria-label="Next degree pathways"]')?.disabled===false);assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Narrow cards give academic text the full width")}
-      if(viewport.width<=768){const homeNav=page.locator('.skylent-mobile-tabbar[data-brand="homepage-teal"] .is-active');await homeNav.waitFor({state:"visible"});assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)");assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(231, 243, 237)")}
+      if(viewport.width<=768){const homeNav=page.locator('.skylent-mobile-tabbar[data-brand="homepage-preview"] .is-active');await homeNav.waitFor({state:"visible"});assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)");assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(246, 244, 239)")}
       assert(await page.locator("#degrees .slh-academic-pathway").evaluateAll(cards=>cards.every(card=>card.scrollWidth<=card.clientWidth+1)),"Degree discovery cards have no clipped text")
       assert(await empty.locator("h3").evaluateAll(headings=>headings.every(el=>{const node=el.firstChild;if(!node||!node.textContent)return false;const range=document.createRange();range.setStart(node,0);range.setEnd(node,node.textContent.split(" ")[0].length);return range.getClientRects().length===1})),"Undergraduate and postgraduate words must not break mid-word")
       if(viewport.width<=1000)assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Tablet and mobile prioritise academic text over decoration")
@@ -1128,8 +1128,8 @@ async function runFoundingLaunch(viewport) {
     const verifySurfaceTokens=async()=>{
       assert.deepEqual(await page.evaluate(()=>{
         const root=getComputedStyle(document.documentElement)
-        return ["surface-paper","surface-soft","color-accent","color-accent-hover"].map(token=>root.getPropertyValue("--skylent-"+token).trim().toUpperCase())
-      }),["#FFFFFF","#F6F4EF","#4C1D95","#3B0764"])
+        return ["surface-paper","surface-soft","color-accent","color-accent-hover","ink","muted","rule"].map(token=>root.getPropertyValue("--skylent-"+token).trim().toUpperCase())
+      }),["#FFFFFF","#F6F4EF","#4C1D95","#6D28D9","#0A0A0D","#52525B","#E5E2DC"])
       assert.equal(await page.locator('header a[href^="/education"],nav a[href^="/education"],footer a[href^="/education"]').count(),0)
     }
     const verifyPortalMeta=async campus=>{
@@ -1613,7 +1613,7 @@ async function runFoundingLaunch(viewport) {
     })
     if(viewport.width===1366) await step("Approved CMS profiles reveal the founder portrait and industry mentor row",async()=>{
       const original=fixture.site.data.content.mentors.cards
-      const makeProfile=(id,name)=>({id,name,role:"Fixture role",bio:"Synthetic verification fixture only.",image:{src:"/skylent-teal-mark.svg",alt:"Fixture image"},link:{label:"LinkedIn",href:"https://www.linkedin.com/in/"+id}})
+      const makeProfile=(id,name)=>({id,name,role:"Fixture role",bio:"Synthetic verification fixture only.",image:{src:"/skylent-purple-mark.svg",alt:"Fixture image"},link:{label:"LinkedIn",href:"https://www.linkedin.com/in/"+id}})
       try{
         fixture.site.data.content.mentors.cards=[...original,makeProfile("founder-tarini","Tarini Prasad Tripathy"),makeProfile("industry-mentor-one","Fixture mentor one"),makeProfile("industry-mentor-two","Fixture mentor two")]
         await go("/")

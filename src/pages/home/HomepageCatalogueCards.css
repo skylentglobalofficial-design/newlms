@@ -123,10 +123,10 @@
 }
 /* Homepage-only mobile public shell: preserve the native APK and other routes. */
 @media(max-width:768px){
-  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-teal"]{border-top-color:#dae7e1!important;box-shadow:0 -4px 18px #17343b0a!important}
-  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item{color:#526663}
-  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item.is-active{background:#e7f3ed;color:#4C1D95;font-weight:650}
-  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-teal"] .skylent-mobile-tabbar__item:focus-visible{outline:2px solid #4C1D95;outline-offset:-2px}
+  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-preview"]{border-top-color:#dae7e1!important;box-shadow:0 -4px 18px #17343b0a!important}
+  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-preview"] .skylent-mobile-tabbar__item{color:#526663}
+  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-preview"] .skylent-mobile-tabbar__item.is-active{background:var(--skylent-stone);color:#4C1D95;font-weight:650}
+  html:not([data-native-app="true"]) .skylent-mobile-tabbar[data-brand="homepage-preview"] .skylent-mobile-tabbar__item:focus-visible{outline:2px solid #4C1D95;outline-offset:-2px}
   html:not([data-native-app="true"]) .slh{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
   html:not([data-native-app="true"]) .slh .sia-launcher{bottom:calc(70px + max(8px,env(safe-area-inset-bottom,0px)));z-index:180}
   html:not([data-native-app="true"]) .slh .sia-invite{bottom:calc(130px + max(8px,env(safe-area-inset-bottom,0px)))}

@@ -1,6 +1,9 @@
+import { InterviewRequests } from "./Interviews"
 import { Masthead, Metric, useWorkspace, Waiting } from "./Workspace"
 
 type Overview = {
+  students: number
+  cohorts: number
   gateway: { ready: boolean; checks: Record<string, boolean> }
   batches: Array<{
     slot: string
@@ -43,12 +46,20 @@ export default function FounderControlRoom({
   owner: boolean
 }) {
   const { data, ...request } = useWorkspace<Overview>("/workspace/operations")
+  const health = useWorkspace<{ status: string; db: string; migrations: string; ai: string }>("/health/ready")
   const pipeline = data?.pipeline ?? {}
   const open = data?.batches.filter((b) => b.ready && b.flag).length
   return (
     <>
       <Masthead label="Operations / overview" title="Founder" accent="Control Room">
-        <button type="button" className="folio-button" onClick={request.reload}>
+        <button
+          type="button"
+          className="folio-button"
+          onClick={() => {
+            request.reload()
+            health.reload()
+          }}
+        >
           Refresh figures ↻
         </button>
       </Masthead>
@@ -65,22 +76,20 @@ export default function FounderControlRoom({
                 (data.transactions === 1 ? " verified payment · net" : " verified payments · net")
               }
             />
-            <Metric label="Founding checkouts" value={open + " / 2"} note="Ready and enabled" />
-            <Metric
-              label="College enquiries"
-              value={Object.values(pipeline).reduce((a, b) => a + b, 0)}
-              note={(pipeline.new ?? 0) + " awaiting contact"}
-            />
+            <Metric label="Active students" value={data.students} note="At least one active enrolment" />
+            <Metric label="Active cohorts" value={data.cohorts} note="Courses with active students" />
           </section>
           <section id="batch-seats" className="folio-panel">
             <span className="folio-kicker">Admissions</span>
-            <h2>Batch seat fill</h2>
+            <h2>
+              Batch <em>seat fill</em>
+            </h2>
             {data.batches.map((b) => (
               <div className="folio-row batch-row" key={b.slot}>
                 <div>
                   <strong>{b.title}</strong>
                   <p>
-                    {batchDate(b.date, b.slot === "workshop")} · {rupees(b.fee)}
+                    <time>{batchDate(b.date, b.slot === "workshop")}</time> · <code>{rupees(b.fee)}</code>
                   </p>
                 </div>
                 <div>
@@ -92,7 +101,7 @@ export default function FounderControlRoom({
                       </small>
                     </>
                   ) : (
-                    <small>{b.flag === null ? "Enquiry only" : "No linked capacity"}</small>
+                    <small>{b.capacity ? b.capacity + " planned seats" : "Capacity pending"}</small>
                   )}
                 </div>
                 <span className="folio-status">
@@ -106,6 +115,9 @@ export default function FounderControlRoom({
             <section id="checkout-status" className="folio-panel">
               <span className="folio-kicker">Payments</span>
               <h2>PayU checkout status</h2>
+              <p>
+                {open} of {data.batches.filter((b) => b.flag !== null).length} checkouts ready and enabled
+              </p>
               <div className="folio-row">
                 <strong>PayU gross</strong>
                 <code>{data.payu ? rupees(data.payu.gross) : "Unavailable"}</code>
@@ -141,7 +153,8 @@ export default function FounderControlRoom({
             </section>
             <section id="college-pipeline" className="folio-panel">
               <span className="folio-kicker">Partnerships</span>
-              <h2>College TPO pipeline</h2>
+              <h2>College workshop pipeline</h2>
+              <p>{Object.values(pipeline).reduce((a, b) => a + b, 0)} college enquiries</p>
               {["new", "contacted", "closed"].map((key) => (
                 <div key={key} className="folio-row">
                   {key[0].toUpperCase() + key.slice(1)}
@@ -154,6 +167,30 @@ export default function FounderControlRoom({
                 </button>
               )}
             </section>
+          </div>
+          <div className="folio-grid">
+            <section className="folio-panel">
+              <span className="folio-kicker">Operations</span>
+              <h2>System health</h2>
+              {health.data ? (
+                [
+                  ["API", health.data.status],
+                  ["Database", health.data.db],
+                  ["Migrations", health.data.migrations],
+                  ["AI assistant", health.data.ai],
+                ].map(([label, status]) => (
+                  <div className="folio-row" key={label}>
+                    <strong>{label}</strong>
+                    <span className="folio-status">
+                      {status === "ok" ? "Healthy" : status?.replace(/_/g, " ") || "Unknown"}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <Waiting {...health} />
+              )}
+            </section>
+            {owner && <InterviewRequests />}
           </div>
         </>
       )}

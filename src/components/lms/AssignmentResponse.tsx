@@ -72,14 +72,14 @@ export function AssignmentResponse({
 
   return (
     <div className="lx-submitted" aria-live="polite">
-      <p className="lx-assignment-status" role="status">{view.statusLabel}</p>
-      <h2>{summaryHeading(view.summary)}</h2>
+      <p className="lx-assignment-status" role="status">{view.showGrade && !gradeLabel ? "Reviewed" : view.statusLabel}</p>
+      <h2>{view.showGrade && !gradeLabel ? "Mentor feedback" : summaryHeading(view.summary)}</h2>
       {gradeLabel ? <p className="lx-assignment-grade">Grade: {gradeLabel}</p> : null}
       {feedback ? <p className="lx-assignment-feedback">{feedback}</p> : null}
-      {gradedWhen ? <p className="as-fine">Graded {gradedWhen} IST</p> : null}
+      {gradedWhen ? <p className="as-fine">{gradeLabel ? "Graded" : "Reviewed"} {gradedWhen} IST</p> : null}
       {view.summary === "graded" ? (
         <p className="dash-empty-copy">
-          You can revise this submission. The current grade is cleared when the new submission is saved.
+          You can submit a revision. A new submission clears the previous review.
         </p>
       ) : null}
       {view.summary === "unavailable" ? (

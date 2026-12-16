@@ -511,3 +511,52 @@ html #root .payment-settings h2 {
   .price-editor { grid-template-columns: minmax(180px, 1.6fr) repeat(4, minmax(0, 1fr)) auto }
   .price-editor > :is(div, button) { grid-column: auto }
 }
+
+/* Reading hierarchy shared by the portal home pages and role dashboards. */
+html #root .auth-shell .folio-panel h2 em,
+html #root .portal h2 em {
+  color: var(--skylent-royal);
+  font: italic 400 1em/1.04 var(--portal-serif);
+}
+html #root .portal .obsidian h2 em { color: inherit; }
+html #root .auth-shell .folio-feature h2 em { font: italic 400 1em/1 var(--portal-serif); color: white; }
+html #root .auth-shell .auth-shell-nav-item[aria-current=page] { color:white; background:var(--skylent-royal); }
+html #root .auth-shell .auth-shell-bottom-nav button[aria-current=page],
+html #root .skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active {
+  color:var(--skylent-royal); background:var(--skylent-stone);
+}
+html #root .auth-shell .auth-shell-badge { font-family:var(--portal-mono)!important; }
+html #root .auth-shell .folio-panel :is(input,select) { min-width:0; width:100%; max-width:100%; }
+html #root .auth-shell .folio-panel .slot-form label { margin:8px 0; }
+html #root .auth-shell .folio-panel .slot-form .folio-button { margin-top:14px; }
+html #root .auth-shell .track-panel .folio-row:last-child { padding-bottom:0; }
+html #root .auth-shell .folio-panel .folio-row time { color:var(--skylent-royal); }
+html #root .auth-shell .folio-panel .folio-row code { font-size:13px; }
+.study-steps {grid-column:1/-1; padding:22px 26px; border-radius:12px; background:var(--skylent-stone)}
+.study-steps > div:not(:first-child) {display:grid; grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.study-bar {margin:14px 0 10px}
+.study-bar span {height:5px; border-radius:2px; background:var(--skylent-rule)}
+.study-bar [data-done=true] {background:var(--skylent-accent)}
+html #root .study-steps :is(a,button) {color:var(--skylent-ink);background:none;border:0;padding:0;display:flex;gap:9px;align-items:center;text-decoration:none;cursor:pointer;font-size:14px;font-weight:650;text-align:left}
+html #root .study-steps :is(a,button):hover {color:var(--skylent-accent)}
+.study-steps code {color:var(--skylent-royal);font-size:12px}
+.material-drawer {
+  position: fixed; inset:0 0 0 auto; margin:0; padding:0 clamp(16px,3vw,32px) calc(32px + env(safe-area-inset-bottom));
+  width:min(560px,100vw); height:100dvh; max-width:100%; max-height:100dvh;
+  background:var(--skylent-porcelain); border:0; border-left:1px solid var(--skylent-rule); color:var(--skylent-ink);
+  overflow:auto; overscroll-behavior:contain; box-sizing:border-box;
+}
+.material-drawer::backdrop {background:rgb(10 10 13 / .43)}
+body:has(.material-drawer[open]) {overflow:hidden}
+.drawer-bar {display:flex; align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2; padding:16px 0; background:white;border-bottom:1px solid var(--skylent-rule);margin-bottom:22px}
+html #root .material-drawer .mentor-materials {border:none;padding:0; gap:14px}
+html #root .material-drawer .mentor-materials label {margin:0}
+html #root .material-drawer .mentor-materials :is(select,input,textarea) {font-size:14px;min-height:44px;background:var(--skylent-porcelain);border:1px solid var(--skylent-rule);border-radius:7px}
+html #root .material-drawer .mentor-materials select {text-overflow:ellipsis}
+@media(max-width:760px){
+  .study-steps {padding:16px 14px}
+  html #root .study-steps :is(a,button) {font-size:12px; flex-direction:column;align-items:start;gap:3px}
+  html #root .auth-shell .student-hub {gap:14px}
+  html #root .auth-shell .folio-table td {font-size:12px}
+  html #root .auth-shell .folio-panel .folio-row>div {flex-basis:min(100%,160px)}
+}

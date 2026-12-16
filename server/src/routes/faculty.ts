@@ -8,13 +8,17 @@ import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth
 import { hasApiRole, requireRoles } from "../lib/roles.js"
 import { capabilityAvailable, isDatabaseUnavailableError, isMissingSchemaError, readSchemaCapabilities, UNAVAILABLE_MESSAGES, unavailableBody } from "../lib/schema-capabilities.js"
 import { decodeUpload, LESSON_MATERIAL_TYPES, uploadBodySchema } from "../lib/upload-payload.js"
-import { deleteFile, generateStorageKey, uploadFile, StorageServiceError } from "../lib/storage.js"
+import { deleteFile, generateStorageKey, uploadFile, StorageServiceError, isStorageConfigured } from "../lib/storage.js"
 import { ensureCanonicalCourseCurriculumSynced } from "../lib/canonical-curriculum-sync.js"
 
 export const facultyRouter = Router()
+function lessonStorageReady() {
+  return isStorageConfigured() && (process.env.NODE_ENV!=="production" ||
+    (process.env.R2_IN_MEMORY_MODE!=="1" && process.env.R2_ENDPOINT_URL!=="memory://"))
+}
 
 const TEACHING_SCOPE_UNAVAILABLE =
-  "Faculty-to-program/course assignment is not modeled in the database yet. Teaching data and learner submissions cannot be scoped safely for this account."
+  "Ask an administrator to assign your teaching courses."
 
 async function facultyAssignedCourseIds(userId: string): Promise<string[] | null> {
   try {
@@ -166,7 +170,7 @@ async function loadAssignedFacultyDashboard(userId: string) {
         select: {
           id: true,
           title: true,
-          nodes: { orderBy: { order: "asc" }, select: { id: true, title: true, nodeType: true, moduleId: true } },
+          nodes: { orderBy: { order: "asc" }, select: { id: true, title: true, nodeType: true, moduleId: true, summary:true, referenceUrl:true, lessonMaterials:{ select:{id:true,fileName:true,mimeType:true,byteSize:true} } } },
         },
       },
     },
@@ -248,7 +252,7 @@ facultyRouter.get("/dashboard", requireAuth, requireRoles("faculty", "superadmin
     const data = hasApiRole(req, "superadmin")
       ? await loadSuperadminFacultyDashboard()
       : await loadAssignedFacultyDashboard(req.auth!.user.id)
-    res.json({ data })
+    res.json({ data:{...data, fileStorageReady:lessonStorageReady()} })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
       return res.status(503).json({ error: "Faculty dashboard is not available right now.", code: "unavailable" })
@@ -258,10 +262,10 @@ facultyRouter.get("/dashboard", requireAuth, requireRoles("faculty", "superadmin
   }
 })
 
-const gradeSchema = z.object({
-  grade: z.number().int().min(0).max(100),
-  feedback: z.string().max(10000).optional(),
-})
+const gradeSchema = z.union([
+  z.object({ grade: z.number().int().min(0).max(100), feedback: z.string().max(10000).optional() }).strict(),
+  z.object({ decision: z.enum(["Approved","Changes requested"]), feedback: z.string().trim().max(9900).optional(), submittedAt: z.string().datetime() }).strict()
+])
 
 const submissionIdSchema = z.object({
   submissionId: z.string().uuid(),
@@ -397,17 +401,21 @@ facultyRouter.post(
         return res.status(400).json({ error: "Only submitted assignments can be graded" })
       }
 
-      const updated = await prisma.assignmentProgress.update({
-        where: { id: submission.id },
+      const input = bodyParsed.data
+      const decision = "decision" in input
+      // Feedback without a numeric grade must never replace a newer submission or a grade.
+      const [updated] = await prisma.assignmentProgress.updateManyAndReturn({
+        where: { id: submission.id, ...(decision ? {status:AssignmentStatus.submitted, submittedAt:new Date(input.submittedAt)}:{}) },
         data: {
           status: AssignmentStatus.graded,
-          grade: bodyParsed.data.grade,
-          feedback: bodyParsed.data.feedback ?? null,
+          grade: decision ? null : input.grade,
+          feedback: decision ? [input.decision, input.feedback].filter(Boolean).join(" · ") : input.feedback ?? null,
           gradedById: req.auth!.user.id,
           gradedAt: new Date(),
         },
         select: { id: true, status: true, grade: true, feedback: true, gradedAt: true },
       })
+      if(!updated) return res.status(409).json({error:"The submission changed. Open it again before reviewing."})
 
       res.json({
         data: {
@@ -612,11 +620,13 @@ facultyRouter.post(
         select: { id: true },
       })
       if (!lecture) return res.status(404).json({ error: "Lecture not found on this course" })
+      if (!lessonStorageReady()) return res.status(503).json({error:"File storage is unavailable. Use a link instead."})
       const key = generateStorageKey(`courses/${params.data.courseId}/materials`, body.data.fileName)
       const stored = await uploadFile(key, decoded.data, { contentType: body.data.contentType })
       const row = await prisma.lessonMaterial.create({
         data: {
           nodeId: lecture.id,
+          uploadedById:req.auth!.user.id,
           fileName: body.data.fileName,
           mimeType: body.data.contentType,
           byteSize: decoded.data.length,

@@ -12,18 +12,19 @@
   color-scheme: light;
   /* Shared public and secondary page palette */
   --skylent-royal: #4C1D95;
-  --skylent-royal-hover: #3B0764;
+  --skylent-accent: #6D28D9;
+  --skylent-royal-hover: var(--skylent-accent);
   --skylent-obsidian: #0A0A0D;
   --skylent-stone: #F6F4EF;
-  --skylent-lavender: #F3EEFF;
-  --skylent-purple-rule: #DCD1FE;
+  --skylent-lavender: var(--skylent-stone);
+  --skylent-purple-rule: var(--skylent-rule);
   --skylent-lavender-active: var(--skylent-purple-rule);
   --skylent-radius: 12px;
   --skylent-control-radius: 8px;
   --skylent-porcelain: #FFFFFF;
   --skylent-ink: #0A0A0D;
   --skylent-muted: #52525B;
-  --skylent-rule: #E7E5E4;
+  --skylent-rule: #E5E2DC;
 
   /* ── Surfaces ── */
   --skylent-surface-paper: var(--skylent-porcelain);
@@ -32,16 +33,16 @@
   --skylent-surface-soft: var(--skylent-stone);
   --skylent-surface-sand: var(--skylent-lavender-active);
   --skylent-surface-elevated: var(--skylent-porcelain);
-  --skylent-surface-inverse: #3B0764;
+  --skylent-surface-inverse: var(--skylent-royal);
 
   /* Proof surfaces — evidence and certificates only */
   --skylent-surface-proof: var(--skylent-stone);
   --skylent-surface-proof-2: var(--skylent-lavender);
-  --skylent-color-proof-line: #DCD1FE;
+  --skylent-color-proof-line: var(--skylent-rule);
 
   /* Violet anchors — shell rail, product top bars, workbench */
-  --skylent-navy: #3B0764;
-  --skylent-navy-2: #3B0764;
+  --skylent-navy: var(--skylent-royal);
+  --skylent-navy-2: var(--skylent-royal);
   --skylent-navy-line: #312e81;
   --skylent-navy-line-2: #52738a;
   --skylent-on-navy: #edf5fa;
@@ -50,8 +51,8 @@
   --skylent-code-string: #e9dfc6;
 
   /* Secondary sky blue. The token name stays `cyan` so existing call sites keep working. */
-  --skylent-color-sky: #3e96d6;
-  --skylent-color-sky-soft: #e7f4fc;
+  --skylent-color-sky: var(--skylent-accent);
+  --skylent-color-sky-soft: var(--skylent-stone);
   --skylent-color-cyan: var(--skylent-color-sky);
 
   /* Canonical aliases (keep imports stable) */
@@ -74,16 +75,16 @@
   --skylent-color-text-inverse-muted: #b7c9d6;
 
   /* ── Borders (lavender hairlines on white) ── */
-  --skylent-color-border-subtle: #F3EEFF;
+  --skylent-color-border-subtle: var(--skylent-stone);
   --skylent-color-border: var(--skylent-rule);
-  --skylent-color-border-strong: #DCD1FE;
+  --skylent-color-border-strong: var(--skylent-rule);
 
   /* ── Action — royal purple ── */
   --skylent-color-accent: var(--skylent-royal);
   --skylent-color-accent-hover: var(--skylent-royal-hover);
   --skylent-color-accent-text: var(--skylent-royal);
   --skylent-color-accent-soft: var(--skylent-lavender);
-  --skylent-color-accent-border: #DCD1FE;
+  --skylent-color-accent-border: var(--skylent-rule);
   --skylent-color-accent-strong: var(--skylent-royal-hover);
   --skylent-color-text-on-accent: #ffffff;
 
@@ -95,8 +96,8 @@
 
   /* ── Semantic states. Ink carries success and warning; error is a dark red on white. ── */
   --skylent-color-success: #171717;
-  --skylent-color-success-soft: #F3EEFF;
-  --skylent-color-success-border: #DCD1FE;
+  --skylent-color-success-soft: var(--skylent-stone);
+  --skylent-color-success-border: var(--skylent-rule);
   --skylent-color-warning: #171717;
   --skylent-color-warning-soft: #f7f6fc;
   --skylent-color-warning-border: #c5cedd;
@@ -111,11 +112,11 @@
   --skylent-color-information-border: var(--skylent-color-info-border);
 
   /* ── Product / application UI on deep navy ── */
-  --skylent-product-dark: #3B0764;
-  --skylent-product-dark-surface: #3B0764;
+  --skylent-product-dark: var(--skylent-royal);
+  --skylent-product-dark-surface: var(--skylent-royal);
   --skylent-product-dark-muted: #9aa6bf;
   --skylent-product-dark-border: #26304a;
-  --skylent-product-dark-accent: #3e96d6;
+  --skylent-product-dark-accent: var(--skylent-accent);
   --skylent-color-surface-product-dark: var(--skylent-product-dark);
   --skylent-color-text-on-dark: #e8ecf5;
   --skylent-color-muted-on-dark: var(--skylent-product-dark-muted);
@@ -139,15 +140,15 @@
   --color-line: var(--skylent-color-border);
   --color-line-strong: var(--skylent-color-border-strong);
 
-  /* ── Typography: three voices — Space Grotesk (headings), DM Sans (body), DM Mono (labels, numbers, code). No serif. ── */
+  /* ── Typography: Instrument Serif, Plus Jakarta Sans and JetBrains Mono. ── */
   --skylent-font-heading: "Plus Jakarta Sans", sans-serif;
   --font-brand: var(--skylent-font-heading);
   --font-display: "Plus Jakarta Sans", sans-serif;
-  --font-body: Inter, sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-  /* Legacy name: the former serif display voice is Space Grotesk. */
+  /* Editorial headlines and italic accents */
   --skylent-font-serif: "Instrument Serif", serif;
-  --skylent-font-sans: Inter, sans-serif;
+  --skylent-font-sans: "Plus Jakarta Sans", sans-serif;
   --skylent-font-mono: "JetBrains Mono", monospace;
 
   /* ── Typography: readable measure ── */
@@ -929,7 +930,7 @@ html:root {
 :root, html, body, .skylent-public-canvas, .site-light, .auth-shell, .cat-page, .cos-shell {
   --skylent-font-heading: "Plus Jakarta Sans", sans-serif;
   --skylent-font-serif: "Instrument Serif", serif;
-  --skylent-font-sans: Inter, sans-serif;
+  --skylent-font-sans: "Plus Jakarta Sans", sans-serif;
   --skylent-font-mono: "JetBrains Mono", monospace;
   --font-brand: var(--skylent-font-heading);
   --font-display: var(--skylent-font-heading);

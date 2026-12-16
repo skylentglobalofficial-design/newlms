@@ -579,7 +579,7 @@ export function NativeAppShellController() {
         <nav
           aria-label="Mobile quick navigation"
           className="skylent-mobile-tabbar"
-          data-brand={isFoundingWeb ? "career-purple" : !isNative && ["/", "/preview/homepage", "/sprint", "/diagnostic", "/colleges", "/business"].includes(location.pathname) ? "homepage-teal" : undefined}
+          data-brand={isFoundingWeb ? "career-purple" : !isNative && ["/", "/preview/homepage", "/sprint", "/diagnostic", "/colleges", "/business"].includes(location.pathname) ? "homepage-preview" : undefined}
         >
           {tabs.map((tab) => {
             const active = tab.match(location.pathname)

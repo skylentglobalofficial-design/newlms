@@ -86,7 +86,11 @@ function fileToBase64(file: File): Promise<string> {
 function FacultyLectureAuthoringStudio({
   courses,
   onReload,
+  library=false,
+  storage,
 }: {
+  library?:boolean
+  storage:boolean
   courses: FacultyDashboard['courses']
   onReload: () => void
 }) {
@@ -98,6 +102,7 @@ function FacultyLectureAuthoringStudio({
   const [nodeType, setNodeType] = useState<'NOTES' | 'VIDEO' | 'LAB' | 'ASSIGNMENT' | 'PROJECT'>('NOTES')
   const [summary, setSummary] = useState('')
   const [referenceUrl, setReferenceUrl] = useState('')
+  const fileInput=useRef<HTMLInputElement>(null)
   const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [newModTitle, setNewModTitle] = useState('')
   const [editingModId, setEditingModId] = useState<string | null>(null)
@@ -153,7 +158,10 @@ function FacultyLectureAuthoringStudio({
 
   async function handleCreateLecture(e: FormEvent) {
     e.preventDefault()
-    if (!currentCourse?.id || !selectedModuleId) {
+    if (submitting) return
+    if(pendingFile && (!storage || !pendingFile.size || pendingFile.size > 32 * 1024 * 1024)) {setErrMsg("Use a file up to 32 MB or add a link.");return}
+    if (!title.trim()) { setErrMsg("Enter a lesson title."); return }
+    if (!currentCourse?.id || !modules.some(m=>m.id===selectedModuleId)) {
       setErrMsg('Select an assigned course and module first.')
       return
     }
@@ -170,14 +178,26 @@ function FacultyLectureAuthoringStudio({
       })
       let fileNote = ''
       if (pendingFile) {
+        try {
         const dataBase64 = await fileToBase64(pendingFile)
         const saved = await uploadFacultyLessonMaterial(currentCourse.id, created.id, {
           fileName: pendingFile.name,
           contentType: pendingFile.type || 'application/octet-stream',
           dataBase64,
         })
-        fileNote = ` + uploaded "${saved.fileName}"`
+        fileNote = ` with "${saved.fileName}"`
+        } catch {
+          setErrMsg("Lesson saved. The file upload failed. Attach the file to the saved lesson in Session materials.")
+          setTitle("")
+          setSummary("")
+          setReferenceUrl("")
+          setPendingFile(null)
+          if(fileInput.current) fileInput.current.value=""
+          onReload()
+          return
+        }
       }
+      if(fileInput.current) fileInput.current.value=""
       setTitle('')
       setSummary('')
       setReferenceUrl('')
@@ -256,7 +276,7 @@ function FacultyLectureAuthoringStudio({
 
   if (!courses.length) return <section className="folio-panel"><h2>Session materials</h2><p>Your administrator can assign a course before you upload a lesson.</p></section>
   return (<div className="folio-stack">
-    <Masthead label="Mentor Studio" title="Session" accent="materials"/>
+
       {statusMsg ? (
         <div role="status" style={{ padding: '12px 16px', borderRadius: 12, background: '#ecfdf5', border: '1px solid #6ee7b7', color: '#065f46', fontSize: 13.5, fontWeight: 700 }}>
           ✓ {statusMsg}
@@ -270,7 +290,11 @@ function FacultyLectureAuthoringStudio({
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: 18, alignItems: 'start' }}>
         <div style={{ display: 'grid', gap: 16 }}>
-          <form className="folio-panel folio-stack mentor-materials" onSubmit={handleCreateLecture}>
+          {library ? <label className="folio-panel">Course
+            <select style={inputStyle} value={currentCourse.slug} onChange={e=>setSelectedCourseSlug(e.target.value)}>
+              {courses.map(c=><option value={c.slug} key={c.id}>{c.title}</option>)}
+            </select>
+          </label> : <form className="folio-panel folio-stack mentor-materials" onSubmit={handleCreateLecture}>
             <div>
               <span className="folio-kicker">Session library</span>
               <h2>Publish a lesson</h2>
@@ -279,7 +303,7 @@ function FacultyLectureAuthoringStudio({
             <label>Course
               <select
                 value={currentCourse?.slug ?? ''}
-                onChange={(e) => setSelectedCourseSlug(e.target.value)}
+                onChange={(e) => {setSelectedCourseSlug(e.target.value); setSelectedModuleId(courses.find(c=>c.slug===e.target.value)?.modules?.[0]?.id ?? "")}}
                 style={inputStyle}
               >
                 {courses.map((c) => (
@@ -315,11 +339,11 @@ function FacultyLectureAuthoringStudio({
                   onChange={(e) => setNodeType(e.target.value as typeof nodeType)}
                   style={inputStyle}
                 >
-                  <option value="NOTES">NOTES — Reading &amp; Notes</option>
-                  <option value="VIDEO">VIDEO — Video Lecture</option>
-                  <option value="LAB">LAB — Browser Sandbox</option>
-                  <option value="ASSIGNMENT">ASSIGNMENT — Graded Brief</option>
-                  <option value="PROJECT">PROJECT — Capstone Studio</option>
+                  <option value="NOTES">Notes or PDF</option>
+                  <option value="VIDEO">Video lecture</option>
+                  <option value="LAB">Practice lab</option>
+                  <option value="ASSIGNMENT">Assignment</option>
+                  <option value="PROJECT">Project</option>
                 </select>
               </label>
             </div>
@@ -329,7 +353,7 @@ function FacultyLectureAuthoringStudio({
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Executive Cohort Retention Memo Walkthrough"
+                placeholder="e.g. Finding repeat orders with SQL"
                 required
                 style={inputStyle}
               />
@@ -341,13 +365,13 @@ function FacultyLectureAuthoringStudio({
                 rows={4}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                placeholder="Write the lesson reading notes or case assignment rubric instructions…"
+                placeholder="Explain the task and what to submit…"
                 style={inputStyle}
               />
             </label>
 
             <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
-              Recording URL (optional)
+              Recording or material link (optional)
               <input
                 type="url"
                 value={referenceUrl}
@@ -358,10 +382,12 @@ function FacultyLectureAuthoringStudio({
             </label>
 
             <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
-              <span>Attach material (optional)</span><small>Video, slides, notes, image or dataset</small>
+              <span>Attach material (optional)</span><small>{storage?"PDF, video, slides, notes, image or dataset · up to 32 MB":"File storage is unavailable. Add a link above or publish notes."}</small>
               <input
                 type="file"
                 accept=".mp4,.webm,.mov,.pdf,.ppt,.pptx,.doc,.docx,.csv,.xlsx,.zip,.txt,.md,.png,.jpg,.webp"
+                ref={fileInput}
+                disabled={!storage}
                 onChange={(e) => setPendingFile(e.target.files?.[0] ?? null)}
                 style={{ ...inputStyle, padding: '7px 10px', background: 'var(--sk-public-tint,#eef0e7)', borderColor: 'var(--sk-public-brand,#454e32)' }}
               />
@@ -370,7 +396,7 @@ function FacultyLectureAuthoringStudio({
             <button className="folio-button" type="submit" disabled={submitting}>
               {submitting ? 'Saving & Uploading…' : 'Publish lesson →'}
             </button>
-          </form>
+          </form>}
 
           <details className="folio-panel">
             <summary>Add a module to {currentCourse?.title}</summary>
@@ -404,8 +430,7 @@ function FacultyLectureAuthoringStudio({
           </details>
         </div>
 
-        {/* Right Column: Interactive Course Syllabus, Inline Lecture Editor & Upload Manager */}
-        <div style={canvasSectionStyle}>
+        {library && <div style={canvasSectionStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
             <div>
               <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
@@ -495,8 +520,8 @@ function FacultyLectureAuthoringStudio({
                               <strong>{m.position}.{lec.position} {lec.title}</strong>{' '}
                               <span style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11.5 }}>({lec.nodeType})</span>
                               {lec.referenceUrl ? (
-                                <div style={{ fontSize: 11.5, color: '#047857', fontWeight: 600, marginTop: 2 }}>
-                                  Video/Link: {lec.referenceUrl}
+                                <div style={{ fontSize: 11.5, color: 'var(--skylent-royal)', fontWeight: 600, marginTop: 2 }}>
+                                  {lec.referenceUrl.startsWith('/api/')?'Recording uploaded':lec.referenceUrl}
                                 </div>
                               ) : null}
                               {lec.materials && lec.materials.length > 0 ? (
@@ -560,9 +585,9 @@ function FacultyLectureAuthoringStudio({
                                     cursor: 'pointer',
                                   }}
                                 >
-                                  {isEditing ? 'Close' : '✏️ Edit'}
+                                  {isEditing ? 'Close' : 'Edit'}
                                 </button>
-                                <label
+                                {storage && <label
                                   style={{
                                     padding: '4px 10px',
                                     borderRadius: 6,
@@ -574,14 +599,14 @@ function FacultyLectureAuthoringStudio({
                                     cursor: 'pointer',
                                   }}
                                 >
-                                  Upload Video / PDF / Slide
+                                  Attach file
                                   <input
                                     type="file"
                                     accept=".mp4,.webm,.mov,.pdf,.ppt,.pptx,.doc,.docx,.csv,.xlsx,.zip,.txt,.md,.png,.jpg,.webp"
                                     style={{ display: 'none' }}
                                     onChange={(e) => void handleAttachFile(currentCourse.id!, lec.id, e.target.files?.[0] ?? null)}
                                   />
-                                </label>
+                                </label>}
                                 <button
                                   type="button"
                                   onClick={() => void handleDeleteLecture(lec.id, lec.title)}
@@ -671,7 +696,7 @@ function FacultyLectureAuthoringStudio({
               ))}
             </div>
           )}
-        </div>
+        </div>}
       </div>
     </div>
   )
@@ -801,6 +826,21 @@ function AssignmentReview({
     }
   }
 
+  async function sendDecision(decision:"Approved"|"Changes requested") {
+    if (!selectedId || !detail?.submittedAt || savingGrade || loadingDetail) return
+    setSavingGrade(true)
+    setGradingError(false)
+    try {
+      await gradeFacultySubmission(selectedId,{decision,submittedAt:detail.submittedAt,feedback:feedbackVal.trim()||undefined})
+      setGradingMsg(decision+" · Feedback sent.")
+      setSelectedId(null)
+      onReload()
+    } catch (err) {
+      setGradingError(true)
+      setGradingMsg(err instanceof Error ? err.message : "Could not send feedback.")
+    } finally {setSavingGrade(false)}
+  }
+
   async function submitGrade(e: FormEvent) {
     e.preventDefault()
     if (!selectedId || !detail || savingGrade || loadingDetail) return
@@ -825,7 +865,7 @@ function AssignmentReview({
   }
 
   return (
-    <div style={canvasSectionStyle}>
+    <div className="folio-panel">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
         <div>
           <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
@@ -867,7 +907,7 @@ function AssignmentReview({
                   </div>
                   <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11.5, marginTop: 2 }}>{formatSubmittedAt(row.submittedAt)}</div>
                 </div>
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ display: 'flex', gap: 8, flexWrap:"wrap" }}>
                   <button
                     type="button"
                     disabled={savingGrade}
@@ -927,7 +967,7 @@ function AssignmentReview({
                           />
                         </label>
                       </div>
-                      <div className="feedback-presets" role="group" aria-label="One-click feedback">
+                      <div className="feedback-presets" role="group" aria-label="Feedback suggestions">
                         {[
                           ["Add evidence","Attach the query output or a test result that supports your conclusion."],
                           ["Explain the change","Explain what changed and how you verified the result."],
@@ -936,9 +976,14 @@ function AssignmentReview({
                       </div>
                       <div style={{ display: 'flex', gap: 8, flexWrap:'wrap' }}>
                         <button
+                          type="button" className="folio-button" disabled={savingGrade || !detail.submittedAt} onClick={()=>void sendDecision("Approved")}>Approve</button>
+                        <button type="button" className="folio-button" disabled={savingGrade || !detail.submittedAt} onClick={()=>void sendDecision("Changes requested")}>Request changes</button>
+                      </div>
+                      <small>Both send your feedback without a score. To include a score, use the grade button.</small>
+                      <div><button
                           type="submit"
                           disabled={savingGrade}
-                          style={{ background: '#059669', color: '#ffffff', border: 'none', padding: '8px 16px', borderRadius: 8, fontWeight: 700, fontSize: 12.5, cursor: 'pointer' }}
+                          className="folio-link"
                         >
                           {savingGrade ? 'Saving Grade…' : 'Send grade and feedback'}
                         </button>
@@ -971,14 +1016,14 @@ function LearnerProgress({ dashboard }: { dashboard: FacultyDashboard | null }) 
   return (
     <div style={canvasSectionStyle}>
       <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
-        LEARNER COHORT ANALYTICS
+        ASSIGNED COURSES
       </span>
       <h3 style={{ margin: '0 0 12px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Learner progress</h3>
       <div style={{ padding: '16px', background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)', borderRadius: 12 }}>
         <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, lineHeight: 1.6 }}>
           {dashboard?.teachingScopeAvailable === false
-            ? (dashboard.teachingScopeMessage ?? "Teaching scope is unavailable until faculty assignment is modeled in the backend.")
-            : "Cohort completion analytics are tracked across your assigned courses. Use the Grading Studio and Learner questions to review active student work."}
+            ? (dashboard.teachingScopeMessage ?? "Ask an administrator to assign your courses.")
+            : "Check the review queue for submissions and learner questions for requests for help."}
         </div>
       </div>
     </div>
@@ -1187,6 +1232,7 @@ function FacultyWorkspace() {
     }
   }, [ready, user])
 
+  const drawer=useRef<HTMLDialogElement>(null)
   if (!ready || !user) return null
 
   const programs = dashboard?.programs ?? []
@@ -1232,9 +1278,15 @@ function FacultyWorkspace() {
         {doubtError ? <p role="alert" className="os-error">{doubtError} <button type="button" onClick={reloadAll}>Retry</button></p> : null}
         {dashboardLoading ? <p role="status">{dashboard ? 'Refreshing teaching workspace…' : 'Loading teaching workspace…'}</p> : null}
         {loadError ? <div role="alert" style={canvasSectionStyle}><h2>Teaching workspace could not be confirmed</h2><p>{loadError}</p><button type="button" className="os-btn os-btn-primary" onClick={reloadAll}>Try again</button></div> : null}
+        {dashboard && <dialog className="material-drawer" aria-label="Upload session material" ref={drawer}>
+          <div className="drawer-bar"><span className="folio-kicker">Mentor Studio / Materials</span>
+            <button type="button" className="folio-link" onClick={()=>drawer.current?.close()}>Close ×</button>
+          </div>
+          <FacultyLectureAuthoringStudio storage={dashboard.fileStorageReady} courses={courses} onReload={reloadAll}/>
+        </dialog>}
         {activeNav === 'overview' && dashboard && !loadError ? (
           <>
-            <MentorStudio pending={dashboard.pendingReviewCount} select={setActiveNav}/>
+            <MentorStudio pending={dashboard.pendingReviewCount} select={setActiveNav} upload={()=>drawer.current?.showModal()}/>
             <div id="faculty-assignments"><AssignmentReview submissions={submissions} onFocus={focusAssignments} onReload={reloadAll}/></div>
           </>
         ) : null}
@@ -1245,7 +1297,10 @@ function FacultyWorkspace() {
 
         {activeNav === 'curriculum' && dashboard && !loadError ? (
           <div style={{ display: 'grid', gap: 20 }}>
-            <FacultyLectureAuthoringStudio courses={courses} onReload={reloadAll} />
+            <Masthead label="Mentor Studio" title="Session" accent="materials">
+              <button className="folio-button" onClick={()=>drawer.current?.showModal()}>Upload material →</button>
+            </Masthead>
+            <FacultyLectureAuthoringStudio storage={dashboard.fileStorageReady} courses={courses} onReload={reloadAll} library/>
             <CurriculumTeachingPath summary={curriculumSummary} />
           </div>
         ) : null}
@@ -1265,9 +1320,9 @@ function FacultyWorkspace() {
         {activeNav === 'settings' ? (
           <div id="faculty-settings" style={canvasSectionStyle}>
             <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
-              5-DIMENSION RUBRIC REFERENCE
+              REVIEW GUIDE
             </span>
-            <h3 style={{ margin: '0 0 10px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Faculty TA Rubric Standard</h3>
+            <h3 style={{ margin: '0 0 10px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>How to review student work</h3>
             <p style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, margin: '0 0 14px', lineHeight: 1.6 }}>
               Reference rubric for capstone and written case reviews. Apply the actual assessment criteria published for the submission:
             </p>

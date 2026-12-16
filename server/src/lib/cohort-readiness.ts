@@ -19,6 +19,8 @@ export async function cohortReadiness(memberIds: string[], institution: string) 
     attended: 0,
     marked: 0,
     certificates: 0,
+    workshopLinked: 0,
+    workshopCompleted: 0,
   }))
   const learners = await prisma.user.findMany({
     where: { id: { in: memberIds }, roles: { some: { role: { name: "STUDENT" } } } },
@@ -37,21 +39,24 @@ export async function cohortReadiness(memberIds: string[], institution: string) 
       },
       enrollments: {
         where: { status: { in: ["active", "completed"] } },
-        select: { status: true, courseId: true },
+        select: { status: true, courseId: true, course: { select: { slug: true } } },
       },
     },
   })
   if (!learners.length) return output
   const userId = { in: learners.map((l) => l.id) }
   const [marks, certificates] = await Promise.all([
-    prisma.eventRegistration.groupBy({
-      by: ["userId", "status"],
+    prisma.eventRegistration.findMany({
       where: {
         userId,
         status: { in: ["ATTENDED", "NO_SHOW"] },
-        event: { hostId: { in: memberIds }, status: { in: ["PUBLISHED", "COMPLETED"] } },
+        event: {
+          eventType: "WORKSHOP",
+          hostId: { in: memberIds },
+          status: { in: ["PUBLISHED", "COMPLETED"] },
+        },
       },
-      _count: { _all: true },
+      select: { userId: true, status: true, event: { select: { courseSlug: true } } },
     }),
     prisma.skylentCertificate.findMany({
       where: { userId, revoked: false },
@@ -73,13 +78,23 @@ export async function cohortReadiness(memberIds: string[], institution: string) 
       row.certificates += learner.enrollments.filter(
         (e) => e.courseId && issued.has(learner.id + "/" + e.courseId),
       ).length
-      return [learner.id, row] as const
+      return [
+        learner.id,
+        { row, enrolments: new Map(learner.enrollments.map((e) => [e.course?.slug, e.status])) },
+      ] as const
     }),
   )
   for (const mark of marks) {
-    const row = groups.get(mark.userId)!
-    row.marked += mark._count._all
-    if (mark.status === "ATTENDED") row.attended += mark._count._all
+    const { row, enrolments } = groups.get(mark.userId)!
+    row.marked++
+    if (mark.status === "ATTENDED") {
+      row.attended++
+      const slug = mark.event.courseSlug
+      if (slug && enrolments.has(slug)) {
+        row.workshopLinked++
+        if (enrolments.get(slug) === "completed") row.workshopCompleted++
+      }
+    }
   }
   return output
 }

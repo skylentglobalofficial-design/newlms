@@ -11,7 +11,7 @@ const base = new URL(origin)
 assert(base.origin === origin && (origin === "https://skylent.live" ||
   ["localhost", "127.0.0.1"].includes(base.hostname)), "Use the live origin or a loopback server")
 const { chromium } = await import(runner ? pathToFileURL(runner).href : "playwright")
-const browser = await chromium.launch({ headless: true })
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH })
 try {
   // Login revokes older sessions for this account. Run viewports in sequence.
   for (const width of [390, 1440]) {
@@ -109,10 +109,9 @@ try {
       await page.waitForURL(origin + "/dashboard/student#student-projects")
       await lab.getByRole("heading", { name: "SkyLab SQL Practice" }).waitFor()
       await check("back to SkyLab")
-      if (mobile) await page.getByRole("button", { name: "Open menu", exact: true }).click()
-      const rail = page.locator(mobile ? ".auth-shell-rail--drawer.is-open" : ".auth-shell-rail--desktop")
+      const header = page.locator(".auth-shell-topbar")
       const logout = page.waitForResponse(r => r.url() === origin + "/api/v1/auth/logout" && r.request().method() === "POST")
-      await rail.getByRole("button", { name: "Sign out", exact: true }).click()
+      await header.getByRole("button", { name: "Sign out", exact: true }).click()
       const signedOut = await logout
       assert.equal(signedOut.status(), 200)
       assert.equal((await signedOut.json()).ok, true)

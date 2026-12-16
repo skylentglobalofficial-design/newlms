@@ -42,6 +42,7 @@ async function checkReceipts(request) {
 }
 
 const runs = []
+const mobileSessions=new Map()
 const temporary = []
 try {
   const cases = [
@@ -73,9 +74,10 @@ try {
     temporary.push(user.id)
   }
   for (const [role, path, selector] of cases)
-    for (const width of [1440, 390]) {
-      const mobile = width === 390
+    for (const width of [1440, 390, 375]) {
+      const mobile = width < 500
       const context = await browser.newContext({
+        storageState: width===375 ? mobileSessions.get(role) : undefined,
         viewport: { width, height: mobile ? 844 : 900 },
         isMobile: mobile,
         hasTouch: mobile,
@@ -93,13 +95,14 @@ try {
         if (r.status() >= 400) record.errors.push(r.status() + " " + new URL(r.url()).pathname)
       })
       try {
-        if (path.startsWith("/dashboard")) {
+        if (path.startsWith("/dashboard") && width !== 375) {
           await page.goto(origin + "/login")
           await page.locator("#si-email").fill(extra[role] ?? "demo-" + role + "@skylent.invalid")
           assert.equal(new URL(page.url()).origin, origin)
           await page.locator("#si-password").fill(password)
           await page.locator("form.entry-form .entry-submit").click()
           await page.waitForURL(origin + path)
+          if (mobile) mobileSessions.set(role,await context.storageState())
         } else await page.goto(origin + path)
         await page
           .locator(selector)
@@ -131,6 +134,14 @@ try {
         assert(layout.loaded)
         assert.match(layout.display, /Instrument Serif/)
         assert.match(layout.body, /Plus Jakarta Sans/)
+        const palette = await page.evaluate(()=>["porcelain","stone","royal","accent","ink","muted","rule"].map(k=>getComputedStyle(document.documentElement).getPropertyValue("--skylent-"+k).trim().toUpperCase().replace(/^#FFF$/,"#FFFFFF")))
+        assert.deepEqual(palette,["#FFFFFF","#F6F4EF","#4C1D95","#6D28D9","#0A0A0D","#52525B","#E5E2DC"])
+        if (path.startsWith("/dashboard")) {
+          assert(await page.locator(".auth-shell-badge").isVisible())
+          assert(await page.locator(".shell-exit").isVisible())
+          if(!mobile) assert.equal((await page.locator(".auth-shell-rail--desktop").boundingBox()).width,240)
+          assert.doesNotMatch(await page.locator("body").innerText(),/elixir|career os|proof.of.work dossier|notional workload/i)
+        }
         if (path === "/") {
           const ctas = page.locator("#hero .portal-actions > *")
           assert.equal(await ctas.first().locator("span").first().innerText(), "Reserve Seat · ₹499")
@@ -152,6 +163,8 @@ try {
             const link = await page.locator(".portal-proof a").boundingBox(),
               nav = await page.locator(".skylent-mobile-tabbar").boundingBox()
             assert(link.y + link.height < nav.y)
+            const dock=await page.locator(".portal-frame--studio .portal-dock button").boundingBox()
+            assert(dock.y+dock.height<=nav.y)
           }
           const wrongLinks = await page
             .locator('a[href*="wa.me/"]')
@@ -174,6 +187,7 @@ try {
             await page.keyboard.press("Escape")
           }
           if (role === "student") {
+            assert.equal(await page.locator(".study-bar > span").count(),4)
             await page.locator(".student-hub .folio-feature a").click()
             await page
               .locator("#live-lab-workbench")
@@ -212,7 +226,10 @@ try {
           }
           if (role === "teacher") {
             await page.getByRole("button", { name: /Upload material/ }).click()
-            await page.locator(".mentor-materials input[type=file]").waitFor()
+            await page.locator(".material-drawer[open] .mentor-materials input[type=file]").waitFor()
+            assert(await page.locator(".material-drawer").evaluate(el=>el.scrollWidth<=el.clientWidth))
+            await page.keyboard.press("Escape")
+            await page.locator(".material-drawer").waitFor({state:"hidden"})
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
           }
           if (role === "organisation" || role === "college") {
@@ -221,7 +238,7 @@ try {
             const csv = await done
             const rows = await (await csv.createReadStream()).toArray()
             const text = Buffer.concat(rows).toString("utf8")
-            for (const field of ["B.Tech", "BCA", "MBA", "Attendance", "Verified certificates"])
+            for (const field of ["B.Tech", "BCA", "MBA", "Attendance", "Verified certificates", "Workshop completion rate"])
               assert(text.includes(field))
             assert(!text.includes("@"))
           }

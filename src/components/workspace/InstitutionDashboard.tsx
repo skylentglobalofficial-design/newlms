@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react"
+import { CertificateCheck } from "./CertificateCheck"
 import { AuthDashboardShell } from "../AuthDashboardShell"
 import { apiV1 } from "../../lib/api-base"
 import { ensureCsrfToken } from "../../lib/auth-api"
@@ -12,6 +13,8 @@ type Department = {
   marked: number
   attended: number
   certificates: number
+  workshopLinked: number
+  workshopCompleted: number
 }
 type Report = {
   college?: { name: string; sample: boolean }
@@ -33,6 +36,9 @@ const headings = [
   "Marked",
   "Attendance",
   "Verified certificates",
+  "Workshop completions",
+  "Linked attendances",
+  "Workshop completion rate",
 ]
 function values(r: Department) {
   return [
@@ -44,6 +50,9 @@ function values(r: Department) {
     r.marked,
     percent(r.attended, r.marked),
     r.certificates,
+    r.workshopCompleted,
+    r.workshopLinked,
+    percent(r.workshopCompleted, r.workshopLinked),
   ]
 }
 function download(rows: Department[], scope: string) {
@@ -144,8 +153,14 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
       <div className="folio-stack">
         <Masthead
           label={data?.college?.name ?? data?.organisation?.name ?? "Institutional reporting"}
-          title={college ? "TPO" : "Institutional"}
-          accent={active === "overview" ? "readiness" : nav.find((n) => n.id === active)!.label.toLowerCase()}
+          title={college ? "TPO" : "Team"}
+          accent={
+            active === "overview"
+              ? college
+                ? "dashboard"
+                : "skills"
+              : nav.find((n) => n.id === active)!.label.toLowerCase()
+          }
         >
           {data && (
             <button className="folio-button" onClick={() => download(rows, scope)}>
@@ -169,7 +184,7 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
                     note={sum("enrolled") + " with enrolments"}
                   />
                   <Metric
-                    label="Attendance"
+                    label="Workshop attendance"
                     value={percent(sum("attended"), sum("marked"))}
                     note={
                       sum("marked")
@@ -178,18 +193,26 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
                     }
                   />
                   <Metric
-                    label="Verified skill certificates"
-                    value={sum("certificates")}
-                    note="Issued and valid"
+                    label="Workshop completion"
+                    value={percent(sum("workshopCompleted"), sum("workshopLinked"))}
+                    note={
+                      sum("workshopLinked")
+                        ? sum("workshopCompleted") + " of " + sum("workshopLinked") + " linked attendances"
+                        : "No linked workshop records"
+                    }
                   />
                 </section>
                 <section className="folio-panel">
-                  <span className="folio-kicker">Cohort report</span>
-                  <h2>Department readiness</h2>
+                  <span className="folio-kicker">
+                    {college ? "Placement cell" : "Cohort report"} · {sum("certificates")} valid certificates
+                  </span>
+                  <h2>
+                    Department <em>skill readiness</em>
+                  </h2>
                   <table className="folio-table">
                     <thead>
                       <tr>
-                        {headings.map((h) => (
+                        {headings.slice(0, 8).map((h) => (
                           <th key={h} scope="col">
                             {h}
                           </th>
@@ -199,17 +222,19 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
                     <tbody>
                       {rows.map((row) => (
                         <tr key={row.name}>
-                          {values(row).map((v, i) =>
-                            i === 0 ? (
-                              <th key={i} scope="row">
-                                {v}
-                              </th>
-                            ) : (
-                              <td key={i} data-label={headings[i]}>
-                                {v}
-                              </td>
-                            ),
-                          )}
+                          {values(row)
+                            .slice(0, 8)
+                            .map((v, i) =>
+                              i === 0 ? (
+                                <th key={i} scope="row">
+                                  {v}
+                                </th>
+                              ) : (
+                                <td key={i} data-label={headings[i]}>
+                                  {v}
+                                </td>
+                              ),
+                            )}
                         </tr>
                       ))}
                     </tbody>
@@ -218,29 +243,34 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
                     <p>No students are linked yet. Results will appear as students join.</p>
                   )}
                 </section>
-                <section className="folio-panel">
-                  <span className="folio-kicker">NAAC evidence preparation</span>
-                  <h2>How to read the report</h2>
-                  <p>
-                    Each learner appears once, under the degree listed publicly for this institution. Private
-                    and unmatched records appear as Unassigned. Completed counts learners with at least one
-                    completed enrolment.
-                  </p>
-                  <p>
-                    Attendance includes present and absent marks for sessions hosted by institution members. A
-                    dash means no marks. Certificate counts exclude revoked records.
-                  </p>
-                  {college && (
-                    <a className="folio-link" href={apiV1() + "/college/dashboard/export.csv"}>
-                      Download detailed enrolments ↓
-                    </a>
-                  )}
-                </section>
+                <div className="folio-grid">
+                  <CertificateCheck />
+                  <section className="folio-panel">
+                    <span className="folio-kicker">{college ? "NAAC records" : "Reporting notes"}</span>
+                    <h2>How to read the report</h2>
+                    <p>
+                      Each learner appears once, under the degree listed publicly for this institution.
+                      Private and unmatched records appear as Unassigned. Completed counts learners with at
+                      least one completed enrolment.
+                    </p>
+                    <p>
+                      Attendance covers workshops hosted by members of your institution. Completion counts
+                      attended workshops with a completed linked course. Unlinked attendance is excluded from
+                      that rate. A dash means there’s no data. Revoked certificates are excluded.
+                    </p>
+                    {college && (
+                      <a className="folio-link" href={apiV1() + "/college/dashboard/export.csv"}>
+                        Download detailed enrolments ↓
+                      </a>
+                    )}
+                  </section>
+                </div>
               </>
             )}
             {active === "roster" && (
               <section className="folio-panel">
                 <h2>College members</h2>
+                {!data.members?.length && <p>No members yet.</p>}
                 {data.members?.map((m) => (
                   <div className="folio-row" key={m.id}>
                     {m.name}

@@ -1052,7 +1052,7 @@ function StudentWorkspace() {
           ) : studentTab === 'explore' ? (
             exploreProgrammesSection
           ) : (
-            <><StudentHub projects={projects}/>{nextLearningPanel}</>
+            <><StudentHub projects={projects} course={resumeRow?.title} lessons={resumeRow?.completedCount ?? 0}/>{(resumeRow || enrollments.status!=="ready") && nextLearningPanel}</>
           )}
         </div>
       </AuthDashboardShell>
@@ -1167,7 +1167,7 @@ function StudentWorkspace() {
     <AuthDashboardShell {...shell}>
       <div className="sh student-workspace" data-student-view={studentTab}>
         {pageHeading}
-        {studentTab === 'overview' ? <><StudentHub projects={projects} course={course.title}/>{nextLearningPanel}</> : null}
+        {studentTab === 'overview' ? <><StudentHub projects={projects} course={course.title} lessons={completedCount}/>{nextLearningPanel}</> : null}
         {studentTab === 'overview' ? (
           <div className="student-metrics" aria-label="Your current learning">
             <div><span>Current course progress</span><strong>{progressPct}%</strong><small>{course.title}</small></div>

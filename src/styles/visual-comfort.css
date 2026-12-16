@@ -52,7 +52,7 @@ html[data-skylent-editorial] .cos-access-intro h2,html[data-skylent-editorial] .
 html[data-skylent-editorial] .cos-access-intro .cos-access-primary { background:var(--sk-public-brand,#454e32);color:white;border-color:var(--sk-public-brand,#454e32); }
 html[data-skylent-editorial] .cos-access-intro .cos-access-secondary { background:transparent;color:var(--sk-public-brand,#454e32);border-color:var(--sk-public-strong-line,#c5cbb9); }
 
-/* White is the reading canvas; teal is reserved for purposeful accents. */
+/* White is the reading canvas; purple is reserved for purposeful accents. */
 .skylent-public-canvas .sk-ecosystem :is(.home-discovery-types,.home-discovery-names) button[aria-pressed=true] { background-color:var(--sk-public-tint,#e8ebdf); color:var(--sk-public-brand,#454e32); }
 
 /* Quiet, consistent presentation of the existing ribbon artwork. No redesign of the master logo. */
@@ -88,4 +88,4 @@ html[data-skylent-editorial] .auth-shell[data-editorial-shell]::before { backgro
 .entry .entry-title { font-weight:650; }
 @media(forced-colors:active){ .entry .entry-mark img,.checkout-brand .checkout-brand-lockup img,html[data-skylent-editorial] .auth-shell[data-editorial-shell] img[src="/skylent-ribbon-mark.png"] {filter:none;} }
 
-.skylent-public-canvas :is(.skn__mark,.skf__mark) img[src="/skylent-teal-mark.svg"],.entry .entry-mark img[src="/skylent-teal-mark.svg"],.checkout-brand .checkout-brand-lockup img[src="/skylent-teal-mark.svg"],html[data-skylent-editorial] .auth-shell img[src="/skylent-teal-mark.svg"]{filter:none;object-fit:contain}
+.skylent-public-canvas :is(.skn__mark,.skf__mark) img[src="/skylent-purple-mark.svg"],.entry .entry-mark img[src="/skylent-purple-mark.svg"],.checkout-brand .checkout-brand-lockup img[src="/skylent-purple-mark.svg"],html[data-skylent-editorial] .auth-shell img[src="/skylent-purple-mark.svg"]{filter:none;object-fit:contain}
