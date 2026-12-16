@@ -503,7 +503,7 @@ export default function LoginPage() {
               <h1 className="entry-title">{signingIn ? 'Welcome back' : 'Start learning free'}</h1>
               <p className="entry-lead">
                 {signingIn
-                  ? 'Sign in to resume your courses, interactive labs, and certificates.'
+                  ? 'One sign-in for Students, Faculty, Colleges, Organisations & Recruiters — your workspace opens automatically.'
                   : suOtpSent
                     ? `Enter the 6-digit verification code sent to ${suEmail} to activate your account.`
                     : 'Create your free Skylent account in 30 seconds to unlock SkyLab.'}

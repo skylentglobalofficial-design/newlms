@@ -114,6 +114,32 @@ export function ProgrammeCard({item}:{item:Programme}){
 export function Cards({items}:{items:Programme[]}) {
   return <div className="pc-cards">{items.map(item=><ProgrammeCard key={item.id} item={item}/>)}</div>
 }
+
+const upcomingTracks = [
+  { title: "AI Growth & Digital Marketing", skills: "Performance Marketing · GA4 · Funnel Analytics · SkyAI", icon: "analytics-sql" },
+  { title: "UI/UX & Product Design", skills: "Figma · Design Systems · Interactive Prototyping", icon: "product-management-foundations" },
+  { title: "Cloud & DevOps Fundamentals", skills: "Linux · Docker · CI/CD · Production Deploy", icon: "ship" },
+]
+
+function PriorityWaitlist() {
+  return <section className="pc-waitlist" aria-labelledby="upcoming-tracks">
+    <h2 id="upcoming-tracks">Upcoming Tracks · <em>Join Priority Waitlist</em></h2>
+    <div className="pc-waitlist-grid">
+      {upcomingTracks.map(({ title, skills, icon }) => (
+        <article key={title}>
+          <h3><ProgrammeIcon name={icon}/>{title}</h3>
+          <p className="pc-waitlist-skills">{skills}</p>
+          <a className="portal-button" target="_blank" rel="noopener noreferrer"
+            href={whatsappUrl(`Hi Skylent, please add me to the priority waitlist for ${title}`)}
+            aria-label={`Join Priority Waitlist for ${title} on WhatsApp`}>
+            Join Priority Waitlist →
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+}
+
 function Listing({type}:{type:Programme["type"]}){
   const catalogue=useProgrammes()
   const source=catalogue.items.filter(item=>item.type===type)
@@ -145,8 +171,12 @@ function Listing({type}:{type:Programme["type"]}){
       <Loading catalogue={catalogue}/>
       {catalogue.status==="ready"&&<>
         <p role="status">{visible.length} published {visible.length===1?"programme":"programmes"}</p>
-        {visible.length?<Cards items={visible}/>:source.length?<button className="portal-button secondary" onClick={()=>setQuery({})}>Clear filters</button>:
+        {visible.length?<Cards items={visible}/>:source.length?<>
+          <button className="portal-button secondary" onClick={()=>setQuery({})}>Clear filters</button>
+          {type==="skill_course" && <a className="pc-link pc-waitlist-jump" href="#upcoming-tracks">Priority waitlist ↓</a>}
+        </>:
           <p>No published {listing.label.toLowerCase()} yet. <a className="pc-link" href={whatsappUrl("Please let me know when "+listing.label+" open.")}>Ask about availability →</a></p>}
+        {type==="skill_course" && <PriorityWaitlist/>}
       </>}
     </div></section>
   </PortalShell>
