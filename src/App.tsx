@@ -85,7 +85,7 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/universities", "Universities"],
   ["/labs", "Labs"],
   ["/stories", "Stories"],
-  ["/about", "About"],
+  ["/about", "Our Team"],
   ["/blog", "Journal"],
   ["/contact", "Contact"],
   ["/terms", "Terms"],

@@ -2161,10 +2161,10 @@ export const labSubjects: LabSubject[] = [
       },
     ],
   },
-  // ── SSU Semester 3 ─────────────────────────────────────────────────────────
+  // ── Computer Science · Semester 3 ─────────────────────────────────────────────────────────
   {
-    id: 'ssu-sem3-computer-networks',
-    program: 'SSU Semester 3',
+    id: 'computer-science-sem3-computer-networks',
+    program: 'Computer Science · Semester 3',
     semester: 'Semester 3',
     subject: 'Computer Networks',
     title: 'Computer Networks Lab',
@@ -2238,8 +2238,8 @@ export const labSubjects: LabSubject[] = [
     ],
   },
   {
-    id: 'ssu-sem3-os',
-    program: 'SSU Semester 3',
+    id: 'computer-science-sem3-os',
+    program: 'Computer Science · Semester 3',
     semester: 'Semester 3',
     subject: 'Operating Systems',
     title: 'Operating Systems Lab',
@@ -2296,10 +2296,10 @@ export const labSubjects: LabSubject[] = [
       },
     ],
   },
-  // ── SSU Semester 5 ─────────────────────────────────────────────────────────
+  // ── Computer Science · Semester 5 ─────────────────────────────────────────────────────────
   {
-    id: 'ssu-sem5-compiler-design',
-    program: 'SSU Semester 5',
+    id: 'computer-science-sem5-compiler-design',
+    program: 'Computer Science · Semester 5',
     semester: 'Semester 5',
     subject: 'Compiler Design',
     title: 'Compiler Design Lab',
@@ -2389,8 +2389,8 @@ export const labSubjects: LabSubject[] = [
     ],
   },
   {
-    id: 'ssu-sem5-software-engineering',
-    program: 'SSU Semester 5',
+    id: 'computer-science-sem5-software-engineering',
+    program: 'Computer Science · Semester 5',
     semester: 'Semester 5',
     subject: 'Software Engineering',
     title: 'Software Engineering Lab',

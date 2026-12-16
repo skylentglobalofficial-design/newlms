@@ -1,3 +1,4 @@
+import { CodeEditor } from "@/components/labs/CodeEditor"
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { AuthDashboardShell } from "../components/AuthDashboardShell"
@@ -493,7 +494,7 @@ export default function NorthwindLabPage() {
                 <h2>Write a query against this dataset.</h2>
                 <p>Read-only SELECT on <span className="lab-filename">{workspace.sql.table}</span>. This is not PostgreSQL and not the application database.</p>
                 <label className="lab-sr" htmlFor="lab-sql-editor">SQL query</label>
-                <textarea
+                <CodeEditor
                   id="lab-sql-editor"
                   className="lab-sql-editor"
                   spellCheck={false}

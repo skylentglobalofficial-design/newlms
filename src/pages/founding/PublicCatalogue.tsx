@@ -5,15 +5,19 @@ import { CareerFooter, PortalHeader, whatsappUrl } from "@/components/CareerPubl
 import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
 import { fetchCatalogCourse, fetchCatalogProgram } from "@/lib/catalog-api"
 import { programmeTruth } from "@/components/programme/programme-truth"
+import { ProgrammeIcon } from "./ProgrammeIcon"
 import { SkyLab } from "./PortalPreviews"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 import "./FoundingLaunch.css"
 import "./PublicCatalogue.css"
 
 export const money = (amount:number) => "₹"+amount.toLocaleString("en-IN")
-export function batchDate(item:Programme) {
-  if (!item.next_batch_date) return "Next batch to be confirmed"
-  const start=new Date(item.next_batch_date+"T00:00:00Z")
+// The four specialisations share the Builder cohort. These display defaults
+// never become a checkout date, capacity or permission.
+export function batchDate(item:Programme,builder?:Programme) {
+  const date=item.next_batch_date ?? (trackHref(item.slug) ? builder?.next_batch_date ?? "2027-01-03" : null)
+  if (!date) return "Ask about dates"
+  const start=new Date(date+"T00:00:00Z")
   const format=(value:Date)=>value.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})
   if (item.tuition_slot==="workshop"||item.tuition_slot==="campus") {
     const end=new Date(start.getTime()+86400000)
@@ -22,8 +26,9 @@ export function batchDate(item:Programme) {
   return "Starts "+format(start)
 }
 
-export function schedule(item:Programme) {
-  return batchDate(item)+(item.seat_limit?" · Max "+item.seat_limit+" seats":"")
+export function schedule(item:Programme,builder?:Programme) {
+  const seats=item.seat_limit ?? (trackHref(item.slug) ? builder?.seat_limit ?? 20 : null)
+  return batchDate(item,builder)+(seats?" · Max "+seats+" seats":"")
 }
 
 export function Curriculum({item}:{item:Programme}){
@@ -98,9 +103,8 @@ const listings = {
 }
 export function ProgrammeCard({item}:{item:Programme}){
   return <article className="pc-card">
-    <img src={item.hero_image_url} width="640" height="400" loading="lazy" alt=""/>
     <div>
-      <span className="portal-label">{item.category} · {item.duration_label}</span>
+      <span className="programme-meta"><ProgrammeIcon name={item.slug}/>{item.category} · {item.duration_label}</span>
       <h3><Link to={"/courses/"+item.slug}>{item.title}</Link></h3>
       <p>{item.short_summary}</p>
       <footer><span>{schedule(item)}</span><strong>{money(item.fee_inr)} ↗</strong></footer>
@@ -110,20 +114,6 @@ export function ProgrammeCard({item}:{item:Programme}){
 export function Cards({items}:{items:Programme[]}) {
   return <div className="pc-cards">{items.map(item=><ProgrammeCard key={item.id} item={item}/>)}</div>
 }
-export function Featured({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}){
-  const featured=catalogue.items.filter(row=>row.is_featured)
-  return <section id="featured"><div className="portal-width">
-    <p className="portal-label" id="programmes">Featured programmes</p>
-    <h2>Choose your <em>next project.</em></h2>
-    <Loading catalogue={catalogue}/>
-    {catalogue.status==="ready"&&(featured.length?<Cards items={featured}/>:<p>More programmes will appear here when featured.</p>)}
-    <div className="pc-browse">
-      {Object.entries(listings).filter(([key])=>key!=="campus_bootcamp").map(([key,value])=>
-        <Link key={key} to={value.route}>{value.label} →</Link>)}
-    </div>
-  </div></section>
-}
-
 function Listing({type}:{type:Programme["type"]}){
   const catalogue=useProgrammes()
   const source=catalogue.items.filter(item=>item.type===type)
@@ -335,7 +325,7 @@ function FocusedTrackDetail({item}:{item:Programme}){
     </div></section>
     <section><div className="portal-width portal-split">
       <div><p className="portal-label">02 / Schedule &amp; enrolment</p><h2>Plan your <em>sessions.</em></h2><p>{schedule(item)} · {item.duration_label}</p>
-        <p>Working professionals: Sat–Sun. College add-on and graduate batches: weekday evenings and/or weekends, coordinated with your college. Exact session times and dates require confirmation.</p>
+        <p>Working professionals: Sat–Sun. College add-on and graduate batches: weekday evenings and/or weekends, coordinated with your college. Check the session times before enrolling.</p>
         <p>College recognition is subject to institutional approval. No university degree or job guarantee.</p>
       </div><div><h3>{money(item.fee_inr)} · {item.title}</h3>
         {checkout?<Link className="portal-button" data-track-enrol to={checkout}>Enrol · {money(item.fee_inr)}</Link>:<a className="portal-button" data-track-enrol href={enquiry} target="_blank" rel="noopener noreferrer">Enrol — request a seat</a>}

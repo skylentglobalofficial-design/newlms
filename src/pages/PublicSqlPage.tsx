@@ -1,3 +1,4 @@
+import { CodeEditor } from "@/components/labs/CodeEditor"
 import { useEffect, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
@@ -136,7 +137,7 @@ function NorthwindExercise({ returnsTask, fromCollege }: { returnsTask: boolean;
             <h2 id="sql-editor-title"><label htmlFor="public-query">SQL editor</label></h2>
             <a href={datasetPath} download>Download CSV</a>
           </div>
-          <textarea
+          <CodeEditor
             ref={editor}
             id="public-query"
             className="public-sql__editor"

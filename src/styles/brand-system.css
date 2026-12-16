@@ -60,7 +60,7 @@ html[data-skylent-editorial] #root .student-workspace .student-page-heading h1 {
   html[data-skylent-career-brand] #root .vfy-form__row>* { width:100% }
 }
 html[data-skylent-editorial] #root .auth-shell .auth-shell-main { background:var(--skylent-porcelain) }
-#root :is(.portal,.fl,.auth-shell,.entry,.skylent-public-main) :is(strong,dd,time,meter,.portal-label,.student-metrics,.fl-price,.report-table,.portal-console,.portal-proof,.goal-offer,.pc-card footer,.portal-prices) { font-variant-numeric:tabular-nums }
+#root :is(.portal,.fl,.auth-shell,.entry,.skylent-public-main) :is(strong,dd,time,meter,.portal-label,.student-metrics,.fl-price,.report-table,.portal-console,.portal-proof,.pc-card footer) { font-variant-numeric:tabular-nums }
 #root :is(.auth-shell,.fl,.entry,.skylent-public-main) :is([class$="-dot"],[class$="__dot"]):empty {
   width:6px; height:6px; border-radius:50%; box-shadow:none; animation:none;
 }

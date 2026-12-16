@@ -50,6 +50,7 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
         <Link to="/courses?audience=Working+Pro">Working professionals</Link>
         <Link to="/colleges">Colleges &amp; universities</Link>
         <Link to="/diagnostic">Skill Check</Link>
+        <Link to="/about">Our Team</Link>
         <Link to="/verify">Verify a certificate</Link>
         <Link to={account}>{account==="/login"?"Sign in":"My workspace"}</Link>
       </div>
@@ -71,8 +72,8 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
 export const CAMPUS_PROPOSAL = "/skylent-college-pilot.pdf"
 
 const individualLinks = [
-  ["How It Works","/#how-it-works"], ["What You Get","/#what-you-get"],
-  ["Modules","/#modules"], ["SkyLab","/skylab"], ["Tuition","/#tuition"], ["Skill Check","/diagnostic"],
+  ["How It Works","/#how-it-works"], ["Programmes","/#programmes"],
+  ["Modules","/#modules"], ["SkyLab","/skylab"], ["What You Get","/#what-you-get"], ["Skill Check","/diagnostic"],
 ]
 const campusLinks = [
   ["Overview","/colleges"], ["Bootcamps","/colleges/bootcamps"],
