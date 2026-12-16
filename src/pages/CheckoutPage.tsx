@@ -259,7 +259,7 @@ export default function CheckoutPage() {
             textDecoration: "none",
           }}
         >
-          <img src="/skylent-teal-mark.svg" alt="" aria-hidden="true" width={28} height={28} />Skylent
+          <img src="/skylent-purple-mark.svg" alt="" aria-hidden="true" width={28} height={28} />Skylent
         </Link>
 
         <div

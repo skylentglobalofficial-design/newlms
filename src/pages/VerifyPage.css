@@ -212,3 +212,9 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+
+@media print {
+  body:has(.vfy-record) #root :is(header,nav,footer,.vfy-intro,.vfy-record button,.vfy-record__head,.vfy-record > :not(.vfy-diploma,.sky-spec)) { display:none!important; }
+  body:has(.vfy-record) #root :is(.vfy-wrap,.vfy-result,.vfy-record) { display:block; width:100%; padding:0; margin:0; box-shadow:none; }
+  .vfy-diploma, .vfy-record > .sky-spec { break-inside:avoid; print-color-adjust:exact; }
+}

@@ -669,6 +669,36 @@ campus.delete(
     })
   }),
 )
+const sessionInput = z.strictObject({
+  title: label,
+  startTime: instant,
+  endTime: instant,
+  meetingUrl: meeting,
+})
+async function updateSession(req: Req) {
+  const id = uuid.parse(req.params.id)
+  const data = req.method === "DELETE" ? null : sessionInput.parse(req.body)
+  if (data)
+    check(
+      data.startTime > new Date() && data.endTime > data.startTime,
+      "Choose a future class with a later end time.",
+      400,
+    )
+  const updated = await prisma.event.updateMany({
+    where: {
+      id,
+      cohort: { mentorId: req.auth!.user.id, archived: false },
+      status: "PUBLISHED",
+      startTime: { gt: new Date() },
+      registrations: { none: { status: { in: ["ATTENDED", "NO_SHOW"] } } },
+    },
+    data: data ?? { status: "CANCELLED", meetingUrl: null },
+  })
+  check(updated.count === 1, "Only upcoming classes assigned to you can be changed.", 409)
+  return { id }
+}
+campus.patch("/sessions/:id", faculty, handle(updateSession))
+campus.delete("/sessions/:id", faculty, handle(updateSession))
 campus.post(
   "/cohorts/:id/session",
   faculty,
@@ -679,9 +709,7 @@ campus.post(
       include: { seats: { select: { userId: true } } },
     })
     check(row)
-    const data = z
-      .strictObject({ title: label, startTime: instant, endTime: instant, meetingUrl: meeting })
-      .parse(req.body)
+    const data = sessionInput.parse(req.body)
     check(data.startTime < data.endTime, "Select an end time after the start.", 400)
     return prisma.event.create({
       data: {
@@ -711,7 +739,7 @@ campus.post(
       .parse(req.body)
     return prisma.$transaction(async (tx) => {
       const event = await tx.event.findFirst({
-        where: { id, cohort: { mentorId: req.auth!.user.id, archived: false } },
+        where: { id, status: "PUBLISHED", cohort: { mentorId: req.auth!.user.id, archived: false } },
         select: { cohortId: true, startTime: true },
       })
       check(event)

@@ -79,20 +79,33 @@ export function Action({
     </form>
   )
 }
-export function SessionFields() {
+function localDate(iso?: string) {
+  if (!iso) return ""
+  const d = new Date(iso)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+export function SessionFields({
+  session,
+}: { session?: { startTime: string; endTime: string; meetingUrl?: string } } = {}) {
   return (
     <>
       <label>
         Start · local time
-        <input name="startTime" type="datetime-local" required />
+        <input name="startTime" defaultValue={localDate(session?.startTime)} type="datetime-local" required />
       </label>
       <label>
         End · local time
-        <input name="endTime" type="datetime-local" required />
+        <input name="endTime" defaultValue={localDate(session?.endTime)} type="datetime-local" required />
       </label>
       <label>
         Private meeting link
-        <input name="meetingUrl" type="url" pattern="https://.*" required />
+        <input
+          name="meetingUrl"
+          defaultValue={session?.meetingUrl}
+          type="url"
+          pattern="https://.*"
+          required
+        />
       </label>
     </>
   )

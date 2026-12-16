@@ -165,6 +165,19 @@ try {
   }
   assert(!(await workspaces[1].call("/campus/cohorts")).groups.some((g) => g.id === groups[0]))
   const batch = "/campus/cohorts/" + groups[0]
+  const scheduled = {
+    title: "Scheduled clinic",
+    startTime: new Date(Date.now() + 7200000).toISOString(),
+    endTime: new Date(Date.now() + 10800000).toISOString(),
+    meetingUrl: "https://example.test/meeting",
+  }
+  const future = await teacher(batch + "/session", scheduled)
+  const change = "/campus/sessions/" + future.id
+  const newLink = "https://example.test/rescheduled"
+  await teacher(change, { ...scheduled, meetingUrl: newLink }, "PATCH")
+  assert((await student("/campus/study")).sessions.some((s) => s.meetingUrl === newLink))
+  await teacher(change, {}, "DELETE")
+  assert(!(await student("/campus/study")).sessions.some((s) => s.meetingUrl === newLink))
   const start = Date.now() - 60000
   const sessionRecord = await teacher(batch + "/session", {
     title,

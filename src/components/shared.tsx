@@ -723,7 +723,7 @@ function LegacyNav() {
       <div className="skn__bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Link to="/" className="skn__mark" aria-label={`${content.brand.name} home`} style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
-            <img src="/skylent-teal-mark.svg" alt="" aria-hidden="true" width={28} height={28} style={{ width: 28, height: 28, objectFit: "contain", display: "block", flexShrink: 0 }} />
+            <img src="/skylent-purple-mark.svg" alt="" aria-hidden="true" width={28} height={28} style={{ width: 28, height: 28, objectFit: "contain", display: "block", flexShrink: 0 }} />
             <span>{content.brand.name}</span>
           </Link>
         </div>
@@ -954,7 +954,7 @@ function LegacyFooter() {
       <div className="skf__top">
         <div className="skf__brand">
           <Link to="/" className="skf__mark" aria-label={`${content.brand.name} home`} style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-            <img src="/skylent-teal-mark.svg" alt="" aria-hidden="true" width={30} height={30} style={{ width: 30, height: 30, objectFit: "contain", display: "block", flexShrink: 0 }} />
+            <img src="/skylent-purple-mark.svg" alt="" aria-hidden="true" width={30} height={30} style={{ width: 30, height: 30, objectFit: "contain", display: "block", flexShrink: 0 }} />
             <span>{content.brand.name}</span>
           </Link>
           <p className="skf__line">{content.footer.description}</p>

@@ -261,6 +261,31 @@ function GroupPanel({ group: g, role, reload }: { group: Group; role: Role; relo
                   Open meeting ↗
                 </a>
               )}
+              {role === "faculty" && Date.parse(s.startTime) > Date.now() && (
+                <>
+                  <Action
+                    label="Update class"
+                    method="PATCH"
+                    path={"/sessions/" + s.id}
+                    payload={sessionPayload}
+                    onSaved={reload}
+                  >
+                    <label>
+                      Class title
+                      <input name="title" defaultValue={s.title} required />
+                    </label>
+                    <SessionFields session={s} />
+                  </Action>
+                  <Action
+                    compact
+                    label="Cancel class"
+                    method="DELETE"
+                    path={"/sessions/" + s.id}
+                    confirm="Cancel this class for the whole cohort?"
+                    onSaved={reload}
+                  />
+                </>
+              )}
               {role === "faculty" &&
                 g.students.length > 0 &&
                 (Date.parse(s.startTime) > Date.now() ? (

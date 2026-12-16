@@ -372,7 +372,7 @@ async function runViewport(viewport) {
       assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus")
       const marks = await page.locator(".skn__mark img, .skf__mark img").evaluateAll(elements => elements.map(el => ({ src:el.getAttribute("src"), filter:getComputedStyle(el).filter })))
       assert.equal(marks.length,2)
-      assert(marks.every(mark => mark.src === "/skylent-teal-mark.svg" && mark.filter === "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")
+      assert(marks.every(mark => mark.src === "/skylent-purple-mark.svg" && mark.filter === "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")
       if (viewport.width >= 961) {
         assert(layout.heroBottom <= viewport.height - 35, "The compact hero should leave a visible continuation below")
         if (layout.courseHeadingTop !== null) assert(layout.courseHeadingTop < viewport.height, "Published courses should start to enter the first desktop screen")
@@ -1613,7 +1613,7 @@ async function runFoundingLaunch(viewport) {
     })
     if(viewport.width===1366) await step("Approved CMS profiles reveal the founder portrait and industry mentor row",async()=>{
       const original=fixture.site.data.content.mentors.cards
-      const makeProfile=(id,name)=>({id,name,role:"Fixture role",bio:"Synthetic verification fixture only.",image:{src:"/skylent-teal-mark.svg",alt:"Fixture image"},link:{label:"LinkedIn",href:"https://www.linkedin.com/in/"+id}})
+      const makeProfile=(id,name)=>({id,name,role:"Fixture role",bio:"Synthetic verification fixture only.",image:{src:"/skylent-purple-mark.svg",alt:"Fixture image"},link:{label:"LinkedIn",href:"https://www.linkedin.com/in/"+id}})
       try{
         fixture.site.data.content.mentors.cards=[...original,makeProfile("founder-tarini","Tarini Prasad Tripathy"),makeProfile("industry-mentor-one","Fixture mentor one"),makeProfile("industry-mentor-two","Fixture mentor two")]
         await go("/")
