@@ -1,3 +1,4 @@
+import { CodeEditor, CodeText } from "@/components/labs/CodeEditor"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { CONTACT, FOUNDER_WHATSAPP } from "../../../server/src/lib/portal-info"
@@ -14,7 +15,7 @@ export function Dialog({title,close,children}:{title:string;close:()=>void;child
     onClick={e=>{if(e.target===e.currentTarget)close()}}>
     <div><div className="portal-line"><h2 id={id}>{title}</h2><button type="button" aria-label="Close" onClick={close}>×</button></div>{children}
       <address className="portal-contacts">
-        <strong>{CONTACT.company}</strong><br/>{CONTACT.address}<br/>
+        <strong>{CONTACT.company}</strong><br/>
         <a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a> · <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a><br/>
         <a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone}</a>
       </address>
@@ -48,38 +49,6 @@ const review = [
   "+ WHERE returned = 'no'",
   "  GROUP BY region;",
 ]
-const tour = [
-  ["Read the brief", "Which region shipped the most units? Start with the retail orders in SkyLab. A single order can include several units.", "order_id    region    units    returned\nNW-10001    South         1    no\nNW-10002    East          5    no\nNW-10003    West          1    no"],
-  ["Run the query", "Group sales by region. Count the orders separately from the units sold and filter out returns.", starter],
-  ["Review and ship", "Check the change with a senior reviewer. Include the query, a sample result and the reason for excluding returns in your portfolio.", review.join("\n")],
-]
-
-export function Walkthrough({close}:{close:()=>void}) {
-  const [second,setSecond]=useState(0)
-  const [playing,setPlaying]=useState(true)
-  useEffect(()=>{
-    if(!playing||second===45)return
-    const timer=window.setInterval(()=>setSecond(s=>Math.min(45,s+1)),1000)
-    return ()=>window.clearInterval(timer)
-  },[playing,second===45])
-  const scene=Math.min(2,Math.floor(second/15))
-  const [title,body,code]=tour[scene]
-  return <Dialog title="SkyLab walkthrough" close={close}>
-    <div className="portal-tour"><pre>{code}</pre>
-      <p className="portal-label">0{scene+1} / 03</p>
-      <h3>{title}</h3><p>{body}</p>
-      <input aria-label="Walkthrough position in seconds" type="range" min="0" max="45" value={second} onChange={e=>setSecond(Number(e.target.value))}/>
-      <div className="portal-line">
-        <button className="portal-button" onClick={()=>{
-          if(second===45){setSecond(0);setPlaying(true)}else setPlaying(!playing)
-        }}>{second===45?"Replay":playing?"Pause":"Play"}</button>
-        <span>0:{String(second).padStart(2,"0")} / 0:45</span>
-        <Link to="#skylab" onClick={close}>Try SkyLab →</Link>
-      </div>
-    </div>
-  </Dialog>
-}
-
 type Output = {headers:string[];rows:string[][];truncated:boolean} | {error:string}
 
 function SqlPreview(){
@@ -119,7 +88,7 @@ function SqlPreview(){
   return <div className="portal-console" ref={frame}>
     <div>
       <label htmlFor="preview-query" className="portal-label">01 / retail_sales.sql</label>
-      <textarea id="preview-query" spellCheck={false} rows={8} value={sql} disabled={running} onChange={e=>{setSql(e.target.value);setResult(null)}}/>
+      <CodeEditor id="preview-query" spellCheck={false} rows={8} value={sql} disabled={running} onChange={e=>{setSql(e.target.value);setResult(null)}}/>
       <div className="portal-actions"><button className="portal-button" disabled={running||!sql.trim()} onClick={()=>run(sql)}>Run query ▸</button>
         <button disabled={running||sql===starter} onClick={()=>{setSql(starter);run(starter)}}>Reset</button>
       </div>
@@ -143,12 +112,12 @@ function SqlPreview(){
 export function SkyLab(){
   const [active,setActive]=useState(0)
   return <section className="obsidian" id="skylab"><div className="portal-width">
-    <p className="portal-label">04 / Hands-on preview</p>
-    <div className="portal-line"><h2>Inside SkyLab</h2><Link to="/labs">Explore SkyLab Workspace →</Link></div>
+    <p className="portal-label">04 / Inside SkyLab</p>
+    <div className="portal-line"><h2>Run a query. Review a change.</h2><Link to="/labs">Explore SkyLab Workspace →</Link></div>
     <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior Engineer PR Review"]} current={active} onSelect={setActive}>
       {active===0?<SqlPreview/>:<div className="portal-console">
         <div><p className="portal-label">sales.sql · Sample pull request</p>
-          <pre>{review.map(line=><code key={line} data-change={line[0]}>{line}{"\n"}</code>)}</pre>
+          <pre className="skylab-syntax">{review.map(line=><code key={line} data-change={line[0]}><CodeText value={line}/>{"\n"}</code>)}</pre>
         </div>
         <div><p className="portal-label">Senior reviewer · Feedback</p>
           <h3>Line 3 · Count units</h3><p>One order can include five units. Sum the units column so that order contributes five, instead of one.</p>

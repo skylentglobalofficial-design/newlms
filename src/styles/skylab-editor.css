@@ -1,0 +1,38 @@
+/* Keep the native input and its syntax layer on identical text metrics. */
+.skylab-editor {
+  position:relative; width:100%; min-width:0; overflow:hidden; border-radius:8px;
+  background:var(--skylent-obsidian); margin-bottom:14px; color-scheme:dark;
+}
+.skylab-editor:focus-within { outline:2px solid var(--skylent-royal); outline-offset:2px }
+.obsidian .skylab-editor:focus-within { outline-color:#c5a4ff }
+html #root .skylab-editor > :is(textarea,pre) {
+  display:block; box-sizing:border-box; width:100%; margin:0; border:none; border-radius:0;
+  padding:14px; outline:none; box-shadow:none; text-align:left;
+  font:400 clamp(13px,.76rem + .14vw,15px)/1.65 var(--portal-mono) !important;
+  letter-spacing:normal; tab-size:2; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal;
+  text-transform:none; font-variant-ligatures:none;
+}
+html #root .skylab-editor > textarea {
+  resize:vertical; overflow:auto; background:var(--skylent-obsidian) !important;
+  color:transparent !important; caret-color:white; opacity:1;
+}
+html #root .skylab-editor > textarea::selection { background:#543289; color:transparent }
+html #root .skylab-editor > textarea::placeholder { color:#bebccb }
+html #root .skylab-editor > pre {
+  position:absolute; inset:0; height:100%; min-height:0; overflow:hidden; pointer-events:none;
+  user-select:none; background:transparent; color:#f6f5fc;
+}
+html #root :is(.skylab-syntax,.sky-workbench,.hp-lab-sql,.pl-sql,.home-labs__code-screen,.os-ai-code):not(.skylab-editor>pre) {
+  background-color:var(--skylent-obsidian); color:#f6f5fc;
+}
+.skylab-syntax { font-family:var(--portal-mono); overflow-wrap:anywhere }
+html #root .skylab-syntax [data-token] { font:inherit !important }
+.skylab-syntax [data-token="keyword"],.sky-workbench .kw { color:#c5a4ff }
+.skylab-syntax [data-token="fn"] { color:#83d9fe }
+.skylab-syntax [data-token="number"] { color:#ffc787 }
+.skylab-syntax [data-token="string"],.sky-workbench .str { color:#acebd4 }
+.skylab-syntax [data-token="comment"] { color:#b3b0c2 }
+@media (forced-colors:active), print {
+  html #root .skylab-editor > textarea { color:CanvasText !important; background:Canvas !important }
+  html #root .skylab-editor > pre { display:none }
+}

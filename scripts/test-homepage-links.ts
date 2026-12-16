@@ -63,7 +63,7 @@ const pwa=JSON.parse(readFileSync("pwa/manifest.webmanifest","utf8"))
 assert.equal(pwa.name,"Skylent — Practical Tech, Data & AI Career Programmes")
 assert.equal(pwa.theme_color,"#4C1D95")
 assert(pwa.icons.some((item:{src:string})=>item.src==="/favicon.svg?v=royal-purple-20261214"))
-const landing=readFileSync("src/pages/founding/FoundingLaunch.tsx","utf8")
+const landing=readFileSync("src/pages/founding/FoundingLaunch.tsx","utf8")+readFileSync("src/pages/founding/HomeProgrammes.tsx","utf8")
 import { initialProgrammes } from "./fixtures/homepage/programmes"
 import { programmeInput } from "../server/src/lib/programme-schema"
 import { FOUNDING_OFFERS } from "../server/src/lib/founding-offers"
@@ -123,7 +123,7 @@ for(const offer of FOUNDING_OFFERS){
   assert.equal(record?.duration_label,offer.duration)
 }
 assert.equal(records.find(p=>p.tuition_slot==="builder")?.seat_limit,20)
-for(const goal of ["Learn a Skill / Course","Get Job-Ready / Switch Role","Add-on for Your Degree"])assert(landing.includes(goal))
+for(const tab of ["Live Workshops & Events","6-Week Skill Sprints","12-Week Career Track"])assert(landing.includes(tab))
 assert(!landing.includes("Advanced Cert / Degree Add-on"))
 assert(landing.includes("<ModuleStudio catalogue={catalogue}/>"))
 const {id,tuition_slot,revision,updated_at,...fields}=workshop
@@ -149,7 +149,7 @@ for (const [name,href] of [
   assert(chrome.includes('"'+name+'"')&&chrome.includes('"'+href+'"'),name)
   assert(app.includes('path="'+href+'"'),href)
 }
-for(const id of ["how-it-works","what-you-get","modules","tuition"]){
+for(const id of ["how-it-works","programmes","modules","what-you-get"]){
   assert(chrome.includes('"/#'+id+'"')&&landing.includes('id="'+id+'"'), id)
 }
 assert(chrome.includes("For Colleges &amp; Universities"))

@@ -74,7 +74,7 @@
 .lab-preview pre {
   margin: 0;
   padding: var(--pad) 0;
-  background: none;
+  background: var(--skylent-obsidian);
   color: inherit;
   font: 400 clamp(12px, 2.65cqi, 15px)/1.75 var(--portal-mono);
   counter-reset: line;
@@ -149,9 +149,9 @@ html #root .portal .portal-frame--studio .portal-dock {
   border-radius: 0;
   padding: 0;
 }
-.portal-frame--studio .portal-dock button { padding: 15px 4cqi; }
-.portal-frame--studio .portal-dock .portal-play { background: var(--skylent-lavender); }
-.portal-frame--studio .portal-dock button:focus-visible { outline-offset: -4px; }
+.portal-frame--studio .portal-dock a { padding: 15px 4cqi; }
+.portal-frame--studio .portal-dock .lab-open-icon { background: var(--skylent-lavender); }
+.portal-frame--studio .portal-dock a:focus-visible { outline-offset: -4px; }
 @container (max-width: 450px) {
   .lab-preview { --pad: 10px; font-size: 12px; }
   .lab-preview figcaption { padding-block: 9px; gap: 6px; line-height: 1.25; }

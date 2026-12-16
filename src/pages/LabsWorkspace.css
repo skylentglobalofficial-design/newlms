@@ -416,24 +416,7 @@
   border-top: 1px solid var(--skylent-color-border);
 }
 
-.lab-sql-editor {
-  width: 100%;
-  min-height: 220px;
-  padding: 12px;
-  border: 1px solid var(--skylent-color-border-strong);
-  background: var(--skylent-surface-elevated);
-  color: var(--skylent-color-ink);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.55;
-  resize: vertical;
-}
-
-.lab-sql-editor:focus {
-  outline: 2px solid var(--skylent-color-accent);
-  outline-offset: 1px;
-}
-
+.lab-sql-editor { min-height:220px }
 .lab-sql-actions {
   display: flex;
   flex-wrap: wrap;
@@ -777,9 +760,6 @@
 .lab-toolbar label { color: var(--skylent-color-muted); font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; }
 .lab-toolbar select { min-height: 44px; border-color: var(--skylent-color-border-strong); }
 .lab-formula, .lab-workspace .lab-formula, .lab-toolbar .lab-formula { background: var(--skylent-navy); color: var(--skylent-on-navy); }
-.lab-sql-editor { box-sizing: border-box; padding: 14px 18px; border: 0; border-radius: 8px; background: var(--skylent-navy); color: var(--skylent-on-navy); caret-color: #ffffff; line-height: 1.6; }
-.lab-sql-editor::placeholder { color: var(--skylent-on-navy-muted); }
-.lab-sql-editor:focus { outline: 2px solid var(--skylent-color-accent); outline-offset: 2px; }
 .lab-example { min-height: 44px; border-radius: 8px; background: var(--skylent-surface-elevated); }
 .lab-example:hover:not(:disabled) { border-color: var(--skylent-color-ink); }
 .lab-modes button, .lab-result-views button { min-height: 44px; }

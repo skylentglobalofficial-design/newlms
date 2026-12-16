@@ -1,3 +1,4 @@
+import { CodeEditor } from "@/components/labs/CodeEditor"
 import { useEffect, useId, useState } from "react"
 import { Link } from "react-router-dom"
 
@@ -600,23 +601,11 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
       <label htmlFor={inputId} style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4, color: "var(--sk-public-ink,#334155)" }}>
         {preset.sampleLabel}
       </label>
-      <textarea
+      <CodeEditor
         id={inputId}
         value={input}
         onChange={(e) => { setInput(e.target.value); setResult(null) }}
         rows={6}
-        style={{
-          width: "100%",
-          boxSizing: "border-box",
-          fontFamily: "var(--font-mono, monospace)",
-          fontSize: 12.5,
-          padding: 10,
-          borderRadius: 8,
-          border: "1px solid var(--sk-public-strong-line,#cbd5e1)",
-          background: "#ffffff",
-          color: "var(--sk-public-ink,#0f172a)",
-          marginBottom: 10,
-        }}
       />
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
         <button type="button" className="os-btn os-btn-primary" style={{ minHeight: 36, fontSize: 13 }} onClick={() =>setResult(preset.evaluate(input))}>

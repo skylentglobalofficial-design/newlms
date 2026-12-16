@@ -1,6 +1,6 @@
 import "./SkyLabPreview.css"
 
-// A static, selectable example. The walkthrough below opens the existing interactive tour.
+// A static, selectable example. The link below opens the interactive workspace.
 const query = [
   <><b>SELECT</b> city,</>,
   <>  <i>COUNT</i>(*) <b>AS</b> leads</>,

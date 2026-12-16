@@ -1,3 +1,4 @@
+import { CodeText } from "@/components/labs/CodeEditor"
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { C } from '../components/shared'
@@ -63,13 +64,11 @@ function CodingWorkspace({ title, subject }: { title: string; subject: string })
           <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#C4B8A8' }} />
           <span style={{ color: C.slate, fontSize: 11, fontFamily: 'var(--font-mono)', marginLeft: 8 }}>main.py</span>
         </div>
-        <div style={{ padding: '16px', fontFamily: 'var(--font-mono)', fontSize: 13, lineHeight: 1.8 }}>
+        <div className="skylab-syntax" style={{ padding: '16px', fontFamily: 'var(--font-mono)', fontSize: 13, lineHeight: 1.8 }}>
           {codeLines.map((line, i) => (
             <div key={i} style={{ display: 'flex', gap: 16 }}>
               <span style={{ color: C.slate, minWidth: 24, textAlign: 'right', userSelect: 'none' }}>{line ? i + 1 : ''}</span>
-              <span style={{ color: line.startsWith('#') ? C.muted : line.startsWith('import') || line.startsWith('from') ? C.indigo : line.includes('=') ? C.blue : C.ink }}>
-                {line || ' '}
-              </span>
+              <span><CodeText value={line||" "}/></span>
             </div>
           ))}
         </div>
@@ -124,10 +123,8 @@ function DataWorkspace({ title }: { title: string }) {
             </div>
           ) : (
             <div>
-              <div style={{ background: C.cream, padding: '14px 20px', fontFamily: 'var(--font-mono)', fontSize: 12, lineHeight: 1.8, color: C.slate }}>
-                {cell.content.split('\n').map((l, li) => (
-                  <div key={li} style={{ color: l.startsWith('#') ? C.muted : l.startsWith('import') || l.startsWith('from') ? C.indigo : C.ink }}>{l || ' '}</div>
-                ))}
+              <div className="skylab-syntax" style={{ padding:"14px 20px", whiteSpace:"pre-wrap", fontSize:13, lineHeight:1.8 }}>
+                <CodeText value={cell.content}/>
               </div>
               <div style={{ background: C.canvas, padding: '8px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                 <button

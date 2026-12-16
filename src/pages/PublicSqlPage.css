@@ -30,24 +30,7 @@
 .public-sql h2 { margin: 0; font-size: 1.15rem; }
 .public-sql a { color: #49328b; text-decoration: underline; text-underline-offset: .18em; }
 
-.skylent-public-canvas .public-sql textarea.public-sql__editor {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 16rem;
-  padding: .9rem;
-  border: 1px solid #463d59;
-  border-radius: .55rem;
-  background: #241d35;
-  color: #f7f3ff;
-  caret-color: #fff;
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace !important;
-  font-size: .9rem;
-  line-height: 1.55;
-  resize: vertical;
-  white-space: pre-wrap;
-  overflow: auto;
-}
+.public-sql__editor { min-height:16rem }
 
 .public-sql__actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .8rem; }
 .public-sql__actions button { min-height: 2.75rem; }
@@ -74,5 +57,5 @@
 
 @media (max-width: 48rem) {
   .public-sql__workspace { grid-template-columns: minmax(0, 1fr); }
-  .skylent-public-canvas .public-sql textarea.public-sql__editor { min-height: 14rem; font-size: 1rem; }
+  .public-sql__editor { min-height:14rem }
 }

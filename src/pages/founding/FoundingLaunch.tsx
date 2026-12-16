@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link, useLocation, useSearchParams } from "react-router-dom"
 import { CareerHeader, CareerFooter, whatsappUrl, CONTACT, CAMPUS_PROPOSAL, FOUNDER_WHATSAPP } from "@/components/CareerPublicChrome"
 import { useSiteContent } from "@/hooks/useSiteContent"
-import { Dialog, Walkthrough, SkyLab, Report, Tabs } from "./PortalPreviews"
+import { Dialog, SkyLab, Report } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
 import { startPayuCheckout } from "@/lib/payu-checkout"
 import { TermsConsent } from "@/components/legal/TermsConsent"
@@ -12,10 +12,11 @@ import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "..
 import "./FoundingLaunch.css"
 import { SkyLabPreview } from "./SkyLabPreview"
 import campusPhoto from "../../../public/images/campus-innovation-hall.jpg?url"
-import productPhoto from "../../../public/images/product-management.jpg?url"
+import { ProgrammeIcon } from "./ProgrammeIcon"
+import { ModuleStudio, Programmes } from "./HomeProgrammes"
 import { CampusValueBlock } from "./CampusValueBlock"
 
-import { batchDate, Featured, Loading, money, PortalShell, schedule, useProgrammes, Curriculum, trackHref } from "./PublicCatalogue"
+import { batchDate, Loading, money, PortalShell, schedule, useProgrammes } from "./PublicCatalogue"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 const arrow=<span aria-hidden="true">→</span>
 function Action({to,children,secondary=false}:{to:string;children:ReactNode;secondary?:boolean}){return <Link className={"fl-button"+(secondary?" fl-secondary":"")} to={to}>{children}</Link>}
@@ -61,26 +62,18 @@ function TrustPortrait({image,name,className,monogram}:{image:{src:string;alt:st
     ? <img className={className} src={image.src} alt={image.alt} loading="lazy" decoding="async" width={88} height={88} onError={()=>setFailedSrc(image.src)}/>
     : <span className={className+" fl-person-initials"} aria-hidden="true">{monogram??initials}</span>
 }
-function Trust() {
+function LearnerFAQs() {
   const {content,source,unavailable}=useSiteContent()
   const published=source==="published"&&!unavailable
   const cards=published?content.mentors.cards:[]
-  const founder=cards.find(card=>card.id==="founder-tarini"&&card.name==="Tarini Prasad Tripathy")
-  const founderLinkedIn=linkedInProfile(founder?.link?.href)
   const mentors=content.sections.mentors.visible?cards.filter(card=>card.id.startsWith("industry-mentor-")&&card.image&&card.role.trim()&&card.bio.trim()).slice(0,3):[]
-  return <section id="trust" className="stone"><div className="portal-width portal-split">
-    <div><p className="portal-label">06 / Founder’s note</p>
-      <h2>Show how you <em>got there.</em></h2>
-      <p>When you present a project, show the question you started with, the choices you made and what changed after review. That’s the habit we want you to build at Skylent.</p>
-      <article className="fl-founder-card">
-        <TrustPortrait image={founder?.image} name="Tarini Prasad Tripathy" className="fl-founder-photo" monogram="TP"/>
-        <div><h3>Tarini Prasad Tripathy</h3>
-          <p className="fl-founder-role">Founder &amp; MD · Skylent Global Private Limited</p><p>{CONTACT.address}</p>
-          {founderLinkedIn&&<a className="fl-text-link fl-founder-link" href={founderLinkedIn} target="_blank" rel="noopener noreferrer">LinkedIn {arrow}</a>}
-        </div>
-      </article>
-      <Link id="campus-link" className="fl-text-link" to="/colleges">Explore the college bootcamp {arrow}</Link>
-    </div><div className="fl-faq"><h3>Learner FAQs</h3>{([
+  return <section id="faqs" className="stone"><div className="portal-width portal-split">
+    <div>
+      <p className="portal-label">06 / Learner FAQs</p>
+      <h2>Before you <em>join.</em></h2>
+      <Link to="/about" className="fl-text-link team-link">Meet Our Team →</Link>
+    </div>
+    <div className="fl-faq">{([
     ["Can beginners join?","Yes. Try the two-minute check above or start with the workshop. The full diagnostic gives feedback across 12 practice questions."],
     ["When are the live sessions?","The workshop runs Saturday and Sunday. Graduates can join weekday evenings and weekends. Working professionals attend on weekends only. Check the confirmed times in IST before paying."],
     ["How can I reach learner support?",<a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone} for help choosing a module or checking a batch.</a>],
@@ -148,7 +141,7 @@ function retryPhoto(image:HTMLImageElement, fallback:string){
 }
 
 function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
-  const [dialog,setDialog]=useState<"tour"|"check"|null>(null)
+  const [checking,setChecking]=useState(false)
   return <section id="hero"><div className="portal-width">
     <div className="portal-intro">
       <div className="portal-copy">
@@ -165,13 +158,9 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
           <p>Write SQL, build with AI and get live feedback on your code in SkyLab.</p>
           <div className="portal-actions">
             {offer?<Link className="portal-button" to="/sprint"><span>Reserve Seat · {money(offer.fee_inr)}</span> {arrow}</Link>:<Link className="portal-button" to="/courses">Explore skills {arrow}</Link>}
-            <button type="button" className="portal-button secondary" onClick={()=>setDialog("check")}>Take 2-Min Skill Check</button>
+            <button type="button" className="portal-button secondary" onClick={()=>setChecking(true)}>Take 2-Min Skill Check</button>
           </div>
         </>}
-      </div>
-      <div className="portal-proof">
-        <p><strong>1,000+</strong> live student tech demos delivered across SSU &amp; JKU, Jan–Apr 2026</p>
-        {campus?<span className="portal-label">Odisha campuses</span>:<Link to="/courses">Explore skills →</Link>}
       </div>
       <div className={"portal-frame"+(campus?"":" portal-frame--studio")}>
         {campus?<img width={1600} height={900} loading="eager" fetchPriority="high" src={campusPhoto}
@@ -181,113 +170,25 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
           <div><dt>Cost to College</dt><dd>₹0</dd></div>
           <div><dt>Optional registration</dt><dd>{campusRegistration(offer)} <small>per student</small></dd></div>
         </dl>:<div className="portal-dock">
-          <button type="button" onClick={()=>setDialog("tour")}>
-            <span className="portal-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1v14l11-7Z"/></svg></span>
-            <span><strong>Watch the 45-second SkyLab walkthrough</strong><small>Live SQL lab · PR review · Portfolio</small></span>
-          </button>
+          <Link to="/skylab">
+            <span className="lab-open-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m4 5 7 7-7 7m9-1h8"/></svg></span>
+            <span><strong>Open SkyLab Workspace →</strong><small>Live SQL lab · PR review · Portfolio</small></span>
+          </Link>
         </div>}
       </div>
+      <div className="portal-proof">
+        <p>{campus
+          ? "₹0 cost to college · 72-hour campus rollout · Department-wise TPO & NAAC Skill Report"
+          : "Live SQL & AI workspace · Senior engineer PR reviews · 100% 24-hour refund guarantee"}</p>
+      </div>
     </div>
-    {dialog==="tour"&&<Walkthrough close={()=>setDialog(null)}/>}
-    {dialog==="check"&&<QuickCheck close={()=>setDialog(null)}/>}
+    {checking&&<QuickCheck close={()=>setChecking(false)}/>}
   </div></section>
 }
 
-
-type Catalogue = ReturnType<typeof useProgrammes>
-
-function SkillLink({item,to}:{item:Programme;to:string}){
-  return <Link className="goal-offer" to={to}>
-    <span>{item.title}<small>{schedule(item)}{item.tuition_slot==="workshop"?" · Sat–Sun":""}</small></span>
-    <strong>{money(item.fee_inr)} {arrow}</strong>
-  </Link>
-}
-
-function StudentGoals({catalogue}:{catalogue:Catalogue}){
-  const slot=(name:Programme["tuition_slot"])=>catalogue.items.find(item=>item.tuition_slot===name)
-  const workshop=slot("workshop"),builder=slot("builder"),full=slot("full"),campus=slot("campus")
-  return <section id="goals" className="stone" aria-labelledby="goal-heading">
-    <div className="portal-width">
-      <h2 id="goal-heading">What’s <em>your goal?</em></h2>
-      <Loading catalogue={catalogue}/>
-      {catalogue.status==="ready"&&<div className="portal-goals">
-        <article>
-          <p className="portal-label">01 / Skills</p>
-          <h3>Learn a Skill / Course</h3>
-          <div className="goal-options">
-            {workshop&&<SkillLink item={workshop} to="/sprint"/>}
-            {builder&&<SkillLink item={builder} to="/sprint?track=deployment"/>}
-            {!workshop&&!builder&&<Link to="/courses">Browse published skills {arrow}</Link>}
-          </div>
-        </article>
-        <article>
-          <p className="portal-label">02 / Career</p>
-          <h3>Get Job-Ready / Switch Role</h3>
-          {full?<><p>Get senior feedback on a SkyLab project and practise explaining your work in 3 mock interviews.</p>
-            <Link className="goal-offer" to={"/courses/"+full.slug}><span>{full.title}</span><strong>{money(full.fee_inr)} {arrow}</strong></Link></>:
-            <Link to="/tracks">Browse career tracks {arrow}</Link>}
-        </article>
-        <article>
-          <p className="portal-label">03 / Campus</p>
-          <h3>Add-on for Your Degree</h3>
-          <p>Build a portfolio project at a campus bootcamp. Your college decides credit. Skylent offers NAAC-aligned documentation and does not award degrees.</p>
-          <Link className="goal-offer" to="/colleges"><span>₹0 cost to college{campus&&<small>Optional registration · {money(campus.fee_inr)}/student</small>}</span>{arrow}</Link>
-        </article>
-      </div>}
-    </div>
-  </section>
-}
-
-function ModuleStudio({catalogue}:{catalogue:Catalogue}){
-  const [audience,setAudience]=useState(0)
-  const [selected,setSelected]=useState("")
-  const courses=catalogue.items.filter(item=>item.type==="skill_course")
-  const filtered=courses.filter(item=>audience===0||item.audience.includes(audience===1?"Graduate":"Working Pro"))
-  const current=filtered.find(item=>item.id===selected)??filtered[0]
-  if(!courses.length)return null
-  return <section id="modules" className="stone" aria-labelledby="studio-title">
-    <div className="portal-width">
-      <p className="portal-label">03 / Curriculum studio</p>
-      <h2 id="studio-title">Inside <em>each module.</em></h2>
-      <Tabs label="Curriculum by audience" items={["All","Graduates","Working Pros"]} current={audience}
-        onSelect={index=>{setAudience(index);setSelected("")}}>
-        {current?<div className="portal-studio">
-          <div role="group" aria-label="Select a skill">
-            {filtered.map(item=><button key={item.id} type="button" aria-pressed={item.id===current.id}
-              aria-controls="module-preview" onClick={()=>setSelected(item.id)}>
-              <span className="portal-label">{String(courses.indexOf(item)+1).padStart(2,"0")}</span>
-              <span>{item.title}<small>{item.duration_label} · {money(item.fee_inr)}</small></span>
-              <span aria-hidden="true">+</span>
-            </button>)}
-          </div>
-          <div className="studio-pages">
-            {filtered.map(item=><article key={item.id+item.revision} inert={item!==current}
-              id={item===current?"module-preview":undefined} aria-labelledby={item===current?"module-title":undefined}>
-                <p className="portal-label">{item.category} · {schedule(item)}</p>
-                <h3 id={item===current?"module-title":undefined} aria-live="polite">{item.title}</h3>
-                {item.target_roles.length>0&&<p><strong>Target roles</strong> · {item.target_roles.join(" / ")}</p>}
-                <p><strong>Tools</strong> · {item.tools_stack.join(", ")}</p>
-                <Curriculum item={item}/>
-                <div className="studio-project">
-                  {/* Inactive panels stay offscreen. Fetch their thumbnails without competing with the hero. */}
-                  <img src={item.capstone_project.preview_image_url} loading="eager" fetchPriority="low" alt=""
-                    onError={item.capstone_project.preview_image_url==="/images/product-management.jpg"
-                      ? event=>retryPhoto(event.currentTarget,productPhoto) : undefined}/>
-                  <div><strong>Capstone · {item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
-                </div>
-                <Link to={trackHref(item.slug)??"/courses/"+item.slug} className="portal-button">View course · {money(item.fee_inr)} {arrow}</Link>
-            </article>)}
-          </div>
-        </div>:<p role="status">No courses are published for this audience yet.</p>}
-      </Tabs>
-    </div>
-  </section>
-}
-
 function Journey(){
-  return <>
-    <section id="how-it-works" className="stone"><div className="portal-width">
-      <p className="portal-label">01 / How it works</p>
+  return <section id="how-it-works" className="stone"><div className="portal-width">
+      <p className="portal-label">01 / How It Works</p>
       <h2>From a workshop to <em>your portfolio.</em></h2>
       <ol className="portal-steps">{[
         ["Join the 2-Day Live Workshop","Start with a retail dataset. Work out which orders count towards sales and why."],
@@ -295,34 +196,39 @@ function Journey(){
         ["Senior Engineer PR & SQL Reviews","Open a pull request. Fix the issues your reviewer flags and show the test that caught each one."],
         ["GitHub Portfolio + Mock Interviews","Document your decisions on GitHub. Practise explaining them in the full track’s three mock interviews."],
       ].map(([title,body],i)=><li key={title}><span className="portal-label">0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
-    </div></section>
-    <section id="what-you-get"><div className="portal-width">
-      <p className="portal-label">02 / What you receive</p>
-      <h2>What <em>you receive.</em></h2>
-      <div className="portal-pair">{[
-        ["College Graduates & Freshers","Weekday Evening + Sat–Sun","A shipped GitHub repository with a clear commit history","SQL and AI notebooks with senior pull request reviews","A project case study and a verifiable Skylent credential on completion","Mock technical interviews on the full career track"],
-        ["Working Professionals","Sat–Sun Only","A deployed weekend project and GitHub repository","SQL and AI notebooks for production workflows","Senior code reviews and a verifiable credential on completion","Role-switch preparation and three mock interviews on the full track"],
-      ].map(([title,label,...items])=><article key={title}><p className="portal-label">{label}</p><h3>{title}</h3>
-        <ul>{items.map(text=><li key={text}>{text}</li>)}</ul>
-      </article>)}</div>
-    </div></section>
-  </>
+  </div></section>
 }
 
-
-function Tuition({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}){
-  const tiers=catalogue.items.filter(p=>p.tuition_slot&&p.tuition_slot!=="campus")
-  return <section id="tuition"><div className="portal-width">
-    <p className="portal-label">05 / Tuition</p><h2>Choose your <em>starting point.</em></h2>
-    <p className="portal-refund"><strong>24-hour full refund guarantee</strong> on all paid seats. Email <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a> within 24 hours of Session 1.</p>
-    <Loading catalogue={catalogue}/>
-    <div className="portal-prices">{tiers.map(item=><article key={item.id}>
-      <h3>{item.title}</h3><strong>{money(item.fee_inr)}</strong><p>{batchDate(item)}{item.tuition_slot==="workshop"?" · Sat–Sun":""}</p>
-      <ul>{item.seat_limit&&<li>Maximum {item.seat_limit} seats</li>}<li>{item.short_summary}</li></ul>
-      <Link className="portal-button" to={"/courses/"+item.slug}>View programme {arrow}</Link>
-      <a className="portal-enquiry" href={whatsappUrl("Please confirm enrolment for "+item.title+" ("+money(item.fee_inr)+").")}>Enquire on WhatsApp ↗</a>
-    </article>)}</div>
-    <p className="portal-note">Payments open only after batch and fee confirmation. If a batch is pending, enquire on WhatsApp for free.</p>
+function AudiencePaths(){
+  return <section id="what-you-get"><div className="portal-width">
+    <p className="portal-label">05 / Built for Graduates &amp; Working Pros</p>
+    <h2>What <em>you receive.</em></h2>
+    <div className="portal-pair">
+      <article>
+        <span className="programme-badge">Weekday evenings + Sat–Sun</span>
+        <h3>Graduates &amp; Freshers</h3>
+        <ul>
+          <li>Build your first GitHub portfolio with a README and commit history.</li>
+          <li>Use SQL to check the figures in your AI project.</li>
+          <li>Earn a verifiable Skylent credential on completion.</li>
+          <li>Prepare for placements by explaining your work in interviews.</li>
+        </ul>
+        <div className="programme-delivery"><ProgrammeIcon name="credential"/>Verifiable credential</div>
+        <Link to="/courses?audience=Graduate" className="portal-button">Explore graduate courses →</Link>
+      </article>
+      <article>
+        <span className="programme-badge">Sat–Sun only · No weekday sessions</span>
+        <h3>Working Professionals</h3>
+        <ul>
+          <li>Deploy a production-grade capstone with tests and release notes.</li>
+          <li>Get senior engineer PR reviews and apply the feedback in your next commit.</li>
+          <li>Turn a technical decision into a case study for your next role.</li>
+          <li>Practise a role switch in 3 mock interviews on the full career track.</li>
+        </ul>
+        <div className="programme-delivery"><ProgrammeIcon name="review"/>GitHub pull request review</div>
+        <Link to="/tracks" className="portal-button">Explore career tracks →</Link>
+      </article>
+    </div>
   </div></section>
 }
 
@@ -331,12 +237,19 @@ export function FoundingHome(){
   const {hash,key}=useLocation()
   useEffect(()=>{
     if(!hash||catalogue.status==="loading")return
-    const frame=requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView({block:"start"}))
+    const aliases:Record<string,string> = {tuition:"programmes",featured:"programmes",goals:"programmes",trust:"faqs",courses:"programmes"}
+    const id=hash.slice(1)
+    const frame=requestAnimationFrame(()=>document.getElementById(aliases[id]??id)?.scrollIntoView({block:"start"}))
     return ()=>cancelAnimationFrame(frame)
   },[hash,key,catalogue.status])
   return <PortalShell>
     <Hero offer={catalogue.items.find(item=>item.tuition_slot==="workshop")}/>
-    <StudentGoals catalogue={catalogue}/><Featured catalogue={catalogue}/><Journey/><ModuleStudio catalogue={catalogue}/><SkyLab/><Tuition catalogue={catalogue}/><Trust/>
+    <Journey/>
+    <Programmes catalogue={catalogue}/>
+    <ModuleStudio catalogue={catalogue}/>
+    <SkyLab/>
+    <AudiencePaths/>
+    <LearnerFAQs/>
   </PortalShell>
 }
 function Diagnostic() {
