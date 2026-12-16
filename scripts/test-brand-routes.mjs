@@ -22,7 +22,7 @@ const report=[]
 const broken=[]
 const seen=new Set()
 const links=new Map()
-const families=["Plus Jakarta Sans","JetBrains Mono","Instrument Serif"]
+const families=["Plus Jakarta Sans","JetBrains Mono","Inter"]
 const captures=new Set(["/","/colleges","/programmes","/skylab","/diagnostic","/dashboard/student"])
 const sitemapRoutes=new Set(publicPaths)
 const widths=[1440,390]
@@ -42,7 +42,7 @@ async function settle(page) {
     const images=[...document.images]
     await Promise.all(images.map(i=>{i.loading="eager";return i.decode().catch(()=>null)}))
     const fonts=await Promise.all(names.map(async name=>{
-      const spec=(name==="Instrument Serif"?"italic ":"")+'16px "' +name+'"'
+      const spec='16px "' +name+'"'
       const faces=await document.fonts.load(spec)
       return faces.length>0 && faces.every(f=>f.status==="loaded") && document.fonts.check(spec)
     }))
@@ -65,7 +65,7 @@ async function inspect(page,width,path,errors) {
     assert.equal(stats.overflow,0)
     assert.deepEqual(stats.badImages,[])
     assert(stats.fonts.every(Boolean),"Missing font face")
-    assert.match(stats.heading||"",/Instrument Serif/)
+    assert.match(stats.heading||"",/Plus Jakarta Sans/)
     assert.equal(stats.balance,"balance")
     if(sitemapRoutes.has(path)){
       const campus=path.startsWith("/colleges")

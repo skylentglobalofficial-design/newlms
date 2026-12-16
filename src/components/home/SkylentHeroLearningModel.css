@@ -634,7 +634,7 @@
   color: var(--lpb-muted);
   font-family: var(--font-brand);
   font-size: 12px;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: -0.02em;
 }
 
@@ -728,7 +728,7 @@ span.hp-lpb-path-item {
   color: var(--lpb-secondary);
   font-family: var(--font-brand);
   font-size: 14.5px;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: -0.015em;
   line-height: 1.5;
 }

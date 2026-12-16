@@ -3,7 +3,7 @@
 //
 // Light workspaces (public site, login, dashboards, lesson reading, TalentBridge):
 //   white paper · near-black ink · violet #4C1D95 for action · deep navy reserved for rails and the lesson stage.
-// Type: Plus Jakarta Sans headings and body, Instrument Serif accents, JetBrains Mono data.
+// Type: Plus Jakarta Sans headings, Inter body, JetBrains Mono data.
 // Deep navy is reserved for the shell rail, product top bars and the code workbench.
 
 export const C = {
@@ -388,10 +388,9 @@ export const type = {
 } as const
 
 export const fonts = {
-  heading: '"Plus Jakarta Sans", sans-serif',
-  serif: '"Instrument Serif", serif',
-  sans: "Plus Jakarta Sans, sans-serif",
-  mono: '"JetBrains Mono", monospace',
+  heading: '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  sans: '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
 } as const
 
 export type GlassLevel = 1 | 2 | 3

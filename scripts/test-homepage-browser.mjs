@@ -1194,13 +1194,23 @@ async function runFoundingLaunch(viewport) {
         await page.locator(".portal-frame img").evaluate(img=>img.decode())
         assert.equal(await page.locator(".portal-frame img").getAttribute("src"),"/images/campus-innovation-hall.jpg")
       }else{
-        const photo=page.locator(".portal-frame--studio img")
-        await photo.evaluate(img=>img.decode())
-        assert.equal(await photo.getAttribute("src"),"/images/full-stack-dev.jpg")
-        assert(await photo.evaluate(img=>img.naturalWidth>0))
+        const preview=page.locator(".portal-frame--studio .lab-preview")
+        const mark=preview.locator("img")
+        await mark.evaluate(img=>img.decode())
+        assert.equal(await mark.getAttribute("src"),"/skylent-purple-mark.svg")
+        assert(await mark.evaluate(img=>img.naturalWidth>0))
+        assert.match(await preview.locator("code").textContent(),/FROM ai_scores/)
+        assert.equal(await preview.locator("tbody tr").count(),3)
+        assert.match(await preview.locator(".lab-review").textContent(),/PR #14 Approved · Query latency -64% · Ready for prod/)
+        assert(await preview.evaluate(node=>[...node.querySelectorAll("*")].every(el=>!el.clientWidth||el.scrollWidth<=el.clientWidth+1)))
+        const accent=await page.locator("#hero em").evaluate(el=>{
+          const style=getComputedStyle(el)
+          return [style.fontStyle, Number(style.fontWeight), style.color]
+        })
+        assert.deepEqual(accent, ["normal",800,"rgb(76, 29, 149)"])
       }
       assert.equal(await page.locator(".portal-dock").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)")
-      for(const [selector,font] of [["#hero h1","Instrument Serif"],["#hero em","Instrument Serif"],["#hero .portal-label","JetBrains Mono"],[".portal-copy h1+p","Plus Jakarta Sans"]]){
+      for(const [selector,font] of [["#hero h1","Plus Jakarta Sans"],["#hero em","Plus Jakarta Sans"],["#hero .portal-label","JetBrains Mono"],[".portal-copy h1+p","Inter"]]){
         assert((await page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily)).includes(font),font)
       }
       await noOverflow()

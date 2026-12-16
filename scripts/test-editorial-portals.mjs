@@ -42,7 +42,7 @@ async function checkReceipts(request) {
 }
 
 const runs = []
-const mobileSessions=new Map()
+const sessions = new Map()
 const temporary = []
 try {
   const cases = [
@@ -74,11 +74,12 @@ try {
     temporary.push(user.id)
   }
   for (const [role, path, selector] of cases)
-    for (const width of [1440, 390, 375]) {
+    for (const width of [1440, 1366, 390, 375]) {
       const mobile = width < 500
+      const sessionKey = role + (mobile ? "-mobile" : "-desktop")
       const context = await browser.newContext({
-        storageState: width===375 ? mobileSessions.get(role) : undefined,
-        viewport: { width, height: mobile ? 844 : 900 },
+        storageState: sessions.get(sessionKey),
+        viewport: { width, height: mobile ? 844 : width === 1366 ? 768 : 900 },
         isMobile: mobile,
         hasTouch: mobile,
         serviceWorkers: "block",
@@ -95,14 +96,14 @@ try {
         if (r.status() >= 400) record.errors.push(r.status() + " " + new URL(r.url()).pathname)
       })
       try {
-        if (path.startsWith("/dashboard") && width !== 375) {
+        if (path.startsWith("/dashboard") && !sessions.has(sessionKey)) {
           await page.goto(origin + "/login")
           await page.locator("#si-email").fill(extra[role] ?? "demo-" + role + "@skylent.invalid")
           assert.equal(new URL(page.url()).origin, origin)
           await page.locator("#si-password").fill(password)
           await page.locator("form.entry-form .entry-submit").click()
           await page.waitForURL(origin + path)
-          if (mobile) mobileSessions.set(role,await context.storageState())
+          sessions.set(sessionKey, await context.storageState())
         } else await page.goto(origin + path)
         await page
           .locator(selector)
@@ -117,6 +118,8 @@ try {
           const font = (el) => getComputedStyle(el).fontFamily
           return {
             display: font(heading),
+            weight: Number(getComputedStyle(heading).fontWeight),
+            upright: getComputedStyle(heading).fontStyle === "normal",
             body: font(
               document.querySelector(".auth-shell-nav-item") ?? document.querySelector(".portal-copy h1+p"),
             ),
@@ -132,8 +135,9 @@ try {
         Object.assign(record, layout)
         assert.equal(layout.overflow, 0)
         assert(layout.loaded)
-        assert.match(layout.display, /Instrument Serif/)
-        assert.match(layout.body, /Plus Jakarta Sans/)
+        assert.match(layout.display, /Plus Jakarta Sans/)
+        assert(layout.weight >= 700 && layout.weight <= 800 && layout.upright)
+        assert.match(layout.body, /Inter/)
         const palette = await page.evaluate(()=>["porcelain","stone","royal","accent","ink","muted","rule"].map(k=>getComputedStyle(document.documentElement).getPropertyValue("--skylent-"+k).trim().toUpperCase().replace(/^#FFF$/,"#FFFFFF")))
         assert.deepEqual(palette,["#FFFFFF","#F6F4EF","#4C1D95","#6D28D9","#0A0A0D","#52525B","#E5E2DC"])
         if (path.startsWith("/dashboard")) {
@@ -145,6 +149,12 @@ try {
           assert.doesNotMatch(await page.locator("body").innerText(),/elixir|career os|proof.of.work dossier|notional workload/i)
         }
         if (path === "/") {
+          const studio = page.locator(".lab-preview")
+          assert(await studio.locator("code").isVisible())
+          assert.equal(await studio.locator("tbody tr").count(), 3)
+          assert(await studio.evaluate((el) =>
+            [...el.querySelectorAll("*")].every((child) => !child.clientWidth || child.scrollWidth <= child.clientWidth + 1),
+          ))
           const ctas = page.locator("#hero .portal-actions > *")
           assert.equal(await ctas.first().locator("span").first().innerText(), "Reserve Seat · ₹499")
           if (mobile) {
