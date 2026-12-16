@@ -182,6 +182,14 @@ Idempotent: an existing email is elevated to `ADMIN` without changing the passwo
 8. Run `pnpm bootstrap:superadmin` once.
 9. Attach the public hostname to this service. Set `FRONTEND_URL` (and `CORS_ALLOWED_ORIGINS` if it differs) to that origin. Do not change DNS from this repository.
 
+## Hostinger activation check
+
+Set the production Node.js app's build command to `npm run build:hostinger` and keep the entry file at `server.js`. The build environment needs server-side `DATABASE_URL` and the build dependencies. Never expose the URL under a Vite variable or place it in the command. Keep ordinary CI and Railway on their existing build commands.
+
+The command compiles the app, then runs the migration preflight in a read-only transaction against the same runtime connection as the API. It fails the build for missing connectivity, pending or failed migrations, and unexpected database history. It never migrates, seeds, or changes checkout configuration. Leave the working deployment in service if the check fails.
+
+For a schema change, first test the new release in isolation. Follow §8a on the reviewed revision before switching traffic. Rebuild the reviewed revision after preflight passes. Confirm the running release with `/api/v1/health/ready` and the public smoke test. A successful build alone does not establish runtime health.
+
 ## 8a. Upgrading an existing production database (Hostinger)
 
 Mandatory sequence — do not skip steps. Do not use `prisma db push`, `migrate reset`, `migrate resolve`, destructive seed, or ad-hoc DROP/DELETE SQL.
