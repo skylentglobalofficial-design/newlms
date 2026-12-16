@@ -116,6 +116,8 @@ export async function verifyCertificate(code: string, signal?: AbortSignal): Pro
 export type EnquiryKind = "enquiry" | "counselling" | "degree" | "institution"
 
 export type EnquiryInput = {
+  institutionName?:string
+  workspaceType?:"college"|"organisation"
   kind: EnquiryKind
   name: string
   email: string
@@ -162,6 +164,8 @@ export function enquiryErrorMessage(error: unknown): string {
 export async function sendEnquiry(input: EnquiryInput): Promise<{ id: string }> {
   const body: Record<string, unknown> = { kind: input.kind, name: input.name.trim(), email: input.email.trim() }
   if (input.acceptedTerms) body.consent = consentPayload()
+  if (input.institutionName) body.institutionName = input.institutionName.trim()
+  if (input.workspaceType) body.workspaceType = input.workspaceType
   if (input.phone?.trim()) body.phone = input.phone.trim()
   if (input.programSlug) body.programSlug = input.programSlug
   if (input.preferredDate) body.preferredDate = input.preferredDate

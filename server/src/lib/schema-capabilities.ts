@@ -215,6 +215,7 @@ export function curriculumNodeSelect(quizLimits: boolean, notes = false) {
     muxPlaybackId: true,
     moduleId: true,
     ...(notes ? { summary: true as const, referenceUrl: true as const } : {}),
+    dueAt: true,
     ...(quizLimits ? { maxAttempts: true, passingScore: true } : {}),
   }
 }

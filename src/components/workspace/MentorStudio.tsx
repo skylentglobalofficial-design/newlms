@@ -18,7 +18,7 @@ export function MentorStudio({ pending, select }: { pending: number; select: (va
             <Metric
               label="Active cohorts"
               value={data.cohorts.length}
-              note="Assigned courses with learners"
+              note="Current teaching allocations"
             />
             <Metric label="Reviews pending" value={pending} note="PR and assignment submissions" />
             <Metric
@@ -39,11 +39,12 @@ export function MentorStudio({ pending, select }: { pending: number; select: (va
                   </div>
                 ))
               ) : (
-                <p>Assigned courses will appear here once a learner enrols.</p>
+                <p>No cohorts have been assigned yet.</p>
               )}
+              <div className="campus-tools"><button className="folio-link" onClick={()=>select("cohorts")}>Classes & attendance →</button>
               <button className="folio-link" onClick={() => select("classes")}>
                 View assigned courses →
-              </button>
+              </button></div>
             </section>
             <section className="folio-panel">
               <span className="folio-kicker">Calendar / IST</span>

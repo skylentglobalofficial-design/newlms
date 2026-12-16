@@ -3,21 +3,27 @@ import { apiV1 } from "@/lib/api-base"
 import { ensureCsrfToken } from "@/lib/auth-api"
 import { audiences, programmeTypes, type Programme } from "../../server/src/lib/programme-schema"
 import "./PublicProgrammeEditor.css"
+import {useWorkspace} from "./workspace/Workspace"
+import {mutate,refreshSite,type Course} from "./workspace/CampusActions"
 
 const endpoint = apiV1()+"/admin/programmes"
 const split = (value:string) => value.split("\n").map(line=>line.trim()).filter(Boolean)
 
 function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void}) {
+  const office=useWorkspace<{courses:Course[]}>("/campus/office")
   const [modules,setModules]=useState(item?.curriculum_modules.map((_,i)=>i) ?? [0])
   const [faqs,setFaqs]=useState(item?.faqs.map((_,i)=>i) ?? [0])
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState("")
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if(!office.data){setError("Teaching courses are unavailable. Reload and retry.");return}
     const form = new FormData(event.currentTarget)
     const value = (key:string)=>String(form.get(key)??"").trim()
     const programme = {
       title:value("title"),slug:value("slug"),category:value("category"),type:value("type"),
+      portal:value("portal"),offering:value("offering"),schedule_label:value("schedule"),
+      courseId:value("courseId")||null,checkout_enabled:form.has("checkout"),interview_slots:Number(value("interviews")),outcomes_working:split(value("working")),
       audience:form.getAll("audience"),is_featured:form.has("featured"),status:value("status"),
       display_order:Number(value("order")),fee_inr:Number(value("fee")),duration_label:value("duration"),
       next_batch_date:value("date")||null,seat_limit:Number(value("limit"))||null,
@@ -53,7 +59,9 @@ function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void})
       <label>Title<input name="title" required defaultValue={item?.title}/></label>
       <label>Slug<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={item?.slug}/></label>
       <label>Programme type<select name="type" defaultValue={item?.type}>{programmeTypes.map(type=><option key={type}>{type}</option>)}</select></label>
-      <label>Category<input name="category" required defaultValue={item?.category}/></label>
+      <label>Visible to<select name="portal" defaultValue={item?.portal}><option>individuals</option><option>colleges</option><option>both</option></select></label>
+      <label>Category<select name="offering" defaultValue={item?.offering}><option>workshop</option><option>sprint</option><option>career_track</option><option>campus_bootcamp</option></select></label>
+      <label>Subject<input name="category" required defaultValue={item?.category}/></label>
       <label>Status<select name="status" defaultValue={item?.status}><option>draft</option><option>published</option></select></label>
       <label>Display order<input type="number" min="0" name="order" defaultValue={item?.display_order??0}/></label>
       <div className="pe-wide">{audiences.map(a=><label className="pe-check" key={a}><input type="checkbox" name="audience" value={a} defaultChecked={item?.audience.includes(a)}/>{a}</label>)}
@@ -63,17 +71,22 @@ function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void})
     </fieldset>
     <fieldset disabled={busy}>
       <legend>Tuition and enrolment</legend>
-      <label>Fee in INR<input required type="number" name="fee" min="1" defaultValue={item?.fee_inr} readOnly={!!item?.tuition_slot}/></label>
+      <label>Fee in INR<input required type="number" name="fee" min="0" defaultValue={item?.fee_inr}/></label>
+      <label>Schedule<input name="schedule" defaultValue={item?.schedule_label}/></label>
+      <label>Mock interviews<input type="number" min={0} max={12} name="interviews" defaultValue={item?.interview_slots??0}/></label>
+      <label className="pe-wide">Teaching course<select name="courseId" key={office.data?"ready":"loading"} defaultValue={item?.courseId??""}><option value="">No allocation</option>{office.data?.courses.map(c=><option value={c.id} key={c.id}>{c.title} · {c.slug}</option>)}</select></label>
+      <label className="pe-check"><input name="checkout" type="checkbox" defaultChecked={item?.checkout_enabled??false}/>Enable checkout for this listing</label>
       <label>Duration<input name="duration" required defaultValue={item?.duration_label}/></label>
       <label>Next batch date<input name="date" type="date" defaultValue={item?.next_batch_date??""}/></label>
       <label>Seat limit<input name="limit" type="number" min="1" defaultValue={item?.seat_limit??""}/></label>
       <label>Payment target<select name="kind" defaultValue={item?.checkout_kind??""}><option value="">Enquiry only</option><option>course</option><option>program</option><option>workshop</option></select></label>
       <label>Checkout slug<input name="target" defaultValue={item?.checkout_slug??""}/></label>
-      <p className="pe-wide">Only link the matching published offer. A listing cannot enable payments or override the server fee.</p>
+      <p className="pe-wide">Only link the matching published offer. The listed fee is charged after server validation. Both an eligible checkout target and available seats are required.</p>
     </fieldset>
     <fieldset disabled={busy}>
       <legend>Learning outcomes</legend>
       <label>Outcomes, one per line<textarea required name="outcomes" defaultValue={item?.key_outcomes.join("\n")}/></label>
+      <label>Working professional outcomes<textarea name="working" defaultValue={item?.outcomes_working?.join("\n")}/></label>
       <label>Tools, one per line<textarea required name="tools" defaultValue={item?.tools_stack.join("\n")}/></label>
       <label className="pe-wide">Target roles, one per line<textarea name="roles" defaultValue={item?.target_roles.join("\n")}/></label>
     </fieldset>
@@ -119,6 +132,14 @@ export default function PublicProgrammeEditor(){
       .catch(()=>{if(!controller.signal.aborted)setStatus("Cannot load the catalogue. Reload to retry.")})
     return ()=>controller.abort()
   },[])
+  async function apply(action:string){
+    if(!current||action==="delete"&&!confirm("Delete this draft?"))return
+    try{
+     const next:Programme[]=await mutate("/admin/programmes/"+current.id+"/action",{action,revision:current.revision})
+     setRows(next);setCurrent(next.find(p=>action==="duplicate"?!rows.some(r=>r.id===p.id):p.id===current.id))
+     setStatus("Catalogue updated.");refreshSite()
+    }catch(e){setStatus(e instanceof Error?e.message:"Update failed.")}
+  }
   return <section className="programme-editor">
     <h2>Public programmes</h2>
     <label>Edit listing<select value={current?.id??""} onChange={e=>{setCurrent(rows.find(x=>x.id===e.target.value));setStatus("")}}>
@@ -126,8 +147,9 @@ export default function PublicProgrammeEditor(){
       {rows.map(row=><option value={row.id} key={row.id}>{row.title} · {row.status}</option>)}
     </select></label>
     <div role="status">{status} {current?.status==="published"&&<a href={"/courses/"+current.slug} target="_blank" rel="noreferrer">View public page ↗</a>}</div>
+    {current&&<div className="campus-tools">{["duplicate",current.status==="published"?"unpublish":"publish",...(rows.indexOf(current)>0?["up"]:[]),...(rows.indexOf(current)<rows.length-1?["down"]:[]),...(!current.tuition_slot&&current.status==="draft"?["delete"]:[])].map(a=><button key={a} onClick={()=>apply(a)}>{a==="up"?"Move up ↑":a==="down"?"Move down ↓":a[0].toUpperCase()+a.slice(1)}</button>)}</div>}
     <RecordForm key={current?current.id+current.revision:"new"} item={current} saved={row=>{
-      setRows(previous=>[row,...previous.filter(x=>x.id!==row.id)])
+      setRows(previous=>[row,...previous.filter(x=>x.id!==row.id)].sort((a,b)=>a.display_order-b.display_order||a.slug.localeCompare(b.slug)))
       setCurrent(row)
       setStatus(row.title+" saved as "+row.status+".")
     }}/>

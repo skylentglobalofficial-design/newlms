@@ -237,11 +237,11 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (!url.pathname.startsWith("/api/")) return route.continue()
     item.apiRequests.push({ path: url.pathname + url.search, method: request.method() })
     const respond = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body), headers: { "Cache-Control": "no-store" } })
-    if (url.pathname.startsWith("/api/public/programmes") && request.method()==="GET" && fixture.programmesV2) {
+    if (url.pathname.startsWith("/api/v1/public/catalog") && request.method()==="GET" && fixture.programmesV2) {
       if(fixture.catalogueUnavailable)return respond({error:"Offline"},503)
       const published=fixture.programmesV2.filter(p=>p.status==="published")
-      if(url.pathname==="/api/public/programmes")return respond({data:published})
-      const data=published.find(item=>url.pathname==="/api/public/programmes/"+item.slug)
+      if(url.pathname==="/api/v1/public/catalog")return respond({data:published})
+      const data=published.find(item=>url.pathname==="/api/v1/public/catalog/"+item.slug)
       return data?respond({data}):respond({error:"Not found"},404)
     }
     if (url.pathname === "/api/v1/enquiries" && request.method() === "POST" && fixture.foundingLeadResponse) {
@@ -372,7 +372,7 @@ async function runViewport(viewport) {
       assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus")
       const marks = await page.locator(".skn__mark img, .skf__mark img").evaluateAll(elements => elements.map(el => ({ src:el.getAttribute("src"), filter:getComputedStyle(el).filter })))
       assert.equal(marks.length,2)
-      assert(marks.every(mark => mark.src === "/skylent-teal-mark.svg" && mark.filter === "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")
+      assert(marks.every(mark => mark.src === "/skylent-purple-mark.svg" && mark.filter === "none"), "Keep the original ribbon asset with the same restrained rendering in header and footer")
       if (viewport.width >= 961) {
         assert(layout.heroBottom <= viewport.height - 35, "The compact hero should leave a visible continuation below")
         if (layout.courseHeadingTop !== null) assert(layout.courseHeadingTop < viewport.height, "Published courses should start to enter the first desktop screen")
@@ -1613,7 +1613,7 @@ async function runFoundingLaunch(viewport) {
     })
     if(viewport.width===1366) await step("Approved CMS profiles reveal the founder portrait and industry mentor row",async()=>{
       const original=fixture.site.data.content.mentors.cards
-      const makeProfile=(id,name)=>({id,name,role:"Fixture role",bio:"Synthetic verification fixture only.",image:{src:"/skylent-teal-mark.svg",alt:"Fixture image"},link:{label:"LinkedIn",href:"https://www.linkedin.com/in/"+id}})
+      const makeProfile=(id,name)=>({id,name,role:"Fixture role",bio:"Synthetic verification fixture only.",image:{src:"/skylent-purple-mark.svg",alt:"Fixture image"},link:{label:"LinkedIn",href:"https://www.linkedin.com/in/"+id}})
       try{
         fixture.site.data.content.mentors.cards=[...original,makeProfile("founder-tarini","Tarini Prasad Tripathy"),makeProfile("industry-mentor-one","Fixture mentor one"),makeProfile("industry-mentor-two","Fixture mentor two")]
         await go("/")
@@ -1759,7 +1759,9 @@ async function runFoundingLaunch(viewport) {
       await page.locator(".campus-dock").waitFor()
       await settle(page)
       await portalNav(true)
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","campus-value",""])
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","campus-value","campus-catalogue","","request"])
+      await page.locator("#campus-catalogue .pc-cards a").first().waitFor()
+      assert(await page.locator("#request").getByRole("button",{name:/Request 2-Day Campus Bootcamp/}).isDisabled())
       assert.deepEqual(await page.locator("#campus-value article h3").allTextContents(),["What Your College Gets","What Every Student Walks Away With"])
       assert.equal(await page.locator("#campus-value article li").count(),9)
       assert.match(await page.locator("#campus-value").innerText(),/₹500 credit toward the 6-week sprint/)
@@ -1832,6 +1834,8 @@ async function runFoundingLaunch(viewport) {
       const collegeLead=item.foundingLeadBodies.filter(body=>body.kind==="institution")
       assert.equal(collegeLead.length,1)
       assert.equal(collegeLead[0].consent?.accepted,true)
+      assert.equal(collegeLead[0].institutionName,"Fixture college")
+      assert.equal(collegeLead[0].workspaceType,"college")
       assert.equal(collegeLead[0].consent?.policyVersion,"2026-12-15")
       await screenshot("college-enquiry-confirmed-fixture")
       await page.locator('.portal-strip a[href="/"]').click()

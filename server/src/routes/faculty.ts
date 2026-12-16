@@ -73,7 +73,7 @@ async function loadSuperadminFacultyDashboard() {
           select: {
             id: true,
             title: true,
-            nodes: { orderBy: { order: "asc" }, select: { id: true, title: true, nodeType: true, summary: true, referenceUrl: true, lessonMaterials: { select: { id: true, fileName: true, mimeType: true, byteSize: true } } } },
+            nodes: { orderBy: { order: "asc" }, select: { id: true, title: true, nodeType: true, summary: true, dueAt:true, referenceUrl: true, lessonMaterials: { select: { id: true, fileName: true, mimeType: true, byteSize: true } } } },
           },
         },
       },
@@ -120,6 +120,7 @@ async function loadSuperadminFacultyDashboard() {
           title: n.title,
           nodeType: n.nodeType,
           summary: "summary" in n ? (n as { summary?: string | null }).summary ?? null : null,
+          dueAt:"dueAt" in n?n.dueAt:null,
           referenceUrl: "referenceUrl" in n ? (n as { referenceUrl?: string | null }).referenceUrl ?? null : null,
           materials: "lessonMaterials" in n ? (n as { lessonMaterials?: Array<{ id: string; fileName: string; mimeType: string; byteSize: number }> }).lessonMaterials ?? [] : [],
         })),
@@ -211,6 +212,7 @@ async function loadAssignedFacultyDashboard(userId: string) {
           title: n.title,
           nodeType: n.nodeType,
           summary: "summary" in n ? (n as { summary?: string | null }).summary ?? null : null,
+          dueAt:"dueAt" in n?n.dueAt:null,
           referenceUrl: "referenceUrl" in n ? (n as { referenceUrl?: string | null }).referenceUrl ?? null : null,
           materials: "lessonMaterials" in n ? (n as { lessonMaterials?: Array<{ id: string; fileName: string; mimeType: string; byteSize: number }> }).lessonMaterials ?? [] : [],
         })),
@@ -259,6 +261,7 @@ facultyRouter.get("/dashboard", requireAuth, requireRoles("faculty", "superadmin
 })
 
 const gradeSchema = z.object({
+  decision:z.enum(["approved","changes"]).default("approved"),
   grade: z.number().int().min(0).max(100),
   feedback: z.string().max(10000).optional(),
 })
@@ -286,7 +289,7 @@ facultyRouter.get(
           status: true,
           responseText: true,
           submittedAt: true,
-          ...(grading ? { grade: true, feedback: true, gradedAt: true } : {}),
+          ...(grading ? { grade: true, decision:true, feedback: true, gradedAt: true } : {}),
           user: { select: { id: true, displayName: true, email: true } },
           node: {
             select: {
@@ -327,6 +330,7 @@ facultyRouter.get(
           status: submission.status,
           responseText: submission.responseText,
           submittedAt: submission.submittedAt?.toISOString() ?? null,
+          decision:"decision" in submission?submission.decision:null,
           grade: "grade" in submission ? submission.grade : null,
           feedback: "feedback" in submission ? submission.feedback : null,
           gradedAt: "gradedAt" in submission && submission.gradedAt ? submission.gradedAt.toISOString() : null,
@@ -402,6 +406,7 @@ facultyRouter.post(
         data: {
           status: AssignmentStatus.graded,
           grade: bodyParsed.data.grade,
+          decision:bodyParsed.data.decision,
           feedback: bodyParsed.data.feedback ?? null,
           gradedById: req.auth!.user.id,
           gradedAt: new Date(),
@@ -520,7 +525,7 @@ const facultyLectureSchema = z.object({
   moduleId: z.string().uuid(),
   title: z.string().trim().min(1).max(160),
   summary: z.string().trim().max(8000).optional(),
-  referenceUrl: z.string().trim().max(500).optional(),
+  dueAt:z.iso.datetime().nullish(), referenceUrl: z.string().trim().max(500).optional(),
   nodeType: z.nativeEnum(CurriculumNodeType).default(CurriculumNodeType.NOTES),
 })
 
@@ -553,7 +558,7 @@ facultyRouter.post(
           moduleId: module.id,
           title: body.data.title,
           summary: body.data.summary ?? null,
-          referenceUrl: body.data.referenceUrl ?? null,
+          dueAt:body.data.dueAt, referenceUrl: body.data.referenceUrl ?? null,
           nodeType: body.data.nodeType,
           order: module.nodes.length,
           sourceId: `lec-${crypto.randomUUID()}`,
@@ -585,10 +590,14 @@ facultyRouter.post(
 facultyRouter.delete(
   "/courses/:courseId/modules/:moduleId",
   requireAuth,
-  requireRoles("faculty"),
+  requireRoles("faculty","superadmin"),
   requireCsrf,
-  async (_req, res) => {
-    res.status(403).json({ error: "Teachers cannot delete modules" })
+  async (req:AuthenticatedRequest,res) => {
+    const params=z.object({courseId:z.uuid(),moduleId:z.uuid()}).safeParse(req.params)
+    if(!params.success||!await facultyMayReadCourse(req,params.data.courseId))return res.status(403).json({error:"Outside your teaching assignment."})
+    const {count}=await prisma.curriculumModule.deleteMany({where:{id:params.data.moduleId,courseId:params.data.courseId,nodes:{none:{}}}})
+    if(!count)return res.status(409).json({error:"Only empty modules can be removed."})
+    res.json({data:{deleted:true}})
   },
 )
 
@@ -690,38 +699,6 @@ facultyRouter.post("/doubts/:id/resolve", requireAuth, requireRoles("faculty", "
 
 
 facultyRouter.post(
-  "/claim-default-courses",
-  requireAuth,
-  requireRoles("faculty", "superadmin"),
-  requireCsrf,
-  async (req: AuthenticatedRequest, res) => {
-    const body = z.object({ courseSlug: z.string().trim().optional() }).safeParse(req.body ?? {})
-    if (!body.success) return res.status(400).json({ error: "Invalid request" })
-    try {
-      const courses = await prisma.course.findMany({
-        where: body.data.courseSlug ? { slug: body.data.courseSlug } : {},
-        select: { id: true, slug: true, title: true },
-        take: 20,
-      })
-      for (const course of courses) {
-        await prisma.facultyCourseAssignment.upsert({
-          where: { userId_courseId: { userId: req.auth!.user.id, courseId: course.id } },
-          update: {},
-          create: { userId: req.auth!.user.id, courseId: course.id },
-        }).catch(() => undefined)
-      }
-      res.json({ data: { assignedCount: courses.length, courses } })
-    } catch (error) {
-      if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-        return res.status(503).json(unavailableBody(UNAVAILABLE_MESSAGES.authoring))
-      }
-      console.error("Failed to claim default faculty courses:", error instanceof Error ? error.name : "unknown")
-      res.status(500).json({ error: "Failed to assign courses" })
-    }
-  },
-)
-
-facultyRouter.post(
   "/courses/:courseId/modules",
   requireAuth,
   requireRoles("faculty", "superadmin"),
@@ -808,7 +785,7 @@ facultyRouter.patch(
     const body = z.object({
       title: z.string().trim().min(1).max(160).optional(),
       summary: z.string().trim().max(8000).nullable().optional(),
-      referenceUrl: z.string().trim().max(500).nullable().optional(),
+      dueAt:z.iso.datetime().nullish(), referenceUrl: z.string().trim().max(500).nullable().optional(),
       nodeType: z.nativeEnum(CurriculumNodeType).optional(),
     }).safeParse(req.body)
     if (!params.success || !body.success) return res.status(400).json({ error: "Validation failed" })
@@ -826,6 +803,7 @@ facultyRouter.patch(
         data: {
           ...(body.data.title !== undefined ? { title: body.data.title } : {}),
           ...(body.data.summary !== undefined ? { summary: body.data.summary } : {}),
+          dueAt:body.data.dueAt,
           ...(body.data.referenceUrl !== undefined ? { referenceUrl: body.data.referenceUrl } : {}),
           ...(body.data.nodeType !== undefined ? { nodeType: body.data.nodeType } : {}),
         },
@@ -866,7 +844,8 @@ facultyRouter.delete(
         select: { id: true },
       })
       if (!lecture) return res.status(404).json({ error: "Lecture not found on this course" })
-      await prisma.curriculumNode.delete({ where: { id: lecture.id } })
+      const {count}=await prisma.curriculumNode.deleteMany({where:{id:lecture.id,lessonProgress:{none:{}},assignmentProgress:{none:{}},quizAttempts:{none:{}}}})
+      if(!count)return res.status(409).json({error:"This lesson has learner history and cannot be deleted."})
       res.json({ data: { deleted: true, id: lecture.id } })
     } catch (error) {
       if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {

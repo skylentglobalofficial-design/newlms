@@ -11,7 +11,7 @@ const base = new URL(origin)
 assert(base.origin === origin && (origin === "https://skylent.live" ||
   ["localhost", "127.0.0.1"].includes(base.hostname)), "Use the live origin or a loopback server")
 const { chromium } = await import(runner ? pathToFileURL(runner).href : "playwright")
-const browser = await chromium.launch({ headless: true })
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH })
 try {
   // Login revokes older sessions for this account. Run viewports in sequence.
   for (const width of [390, 1440]) {

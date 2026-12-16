@@ -16,6 +16,9 @@ type ValidRecord = {
   learnerName: string
   courseTitle: string
   issuedAt: string
+  completedAt?: string
+  institution?: string
+  cohortCode?: string
   issuer?: string
   credentialStandard?: string
   verificationStandard?: string
@@ -59,6 +62,9 @@ function VisualDiplomaPreview({
   courseTitle: string
   code: string
   issuedAt: string
+  completedAt?: string
+  institution?: string
+  cohortCode?: string
   evidenceSummary?: string
 }) {
   return (
@@ -240,7 +246,10 @@ export default function VerifyPage() {
                   issuedAt={formatIssued(check.record.issuedAt)}
                   evidenceSummary={check.record.evidenceSummary}
                 />
+                <button className="folio-link" onClick={()=>window.print()}>Print or save certificate as PDF</button>
                 <dl className="sky-spec">
+                  {check.record.cohortCode && <div className="sky-spec__row"><dt className="sky-spec__label">Institution &amp; cohort</dt><dd className="sky-spec__value">{check.record.institution} · {check.record.cohortCode}</dd></div>}
+                  {check.record.completedAt && <div className="sky-spec__row"><dt className="sky-spec__label">Completed</dt><dd className="sky-spec__value">{formatIssued(check.record.completedAt)}</dd></div>}
                   <div className="sky-spec__row">
                     <dt className="sky-spec__label">Certificate ID</dt>
                     <dd className="sky-spec__value sky-mono">{check.record.code}</dd>

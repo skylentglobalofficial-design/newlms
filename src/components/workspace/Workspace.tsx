@@ -33,7 +33,11 @@ export function useWorkspace<T>(path: string) {
       }
     }
     void read()
-    return () => request.abort()
+    if(!["/campus/study","/campus/office","/workspace/student"].includes(path))return ()=>request.abort()
+    const sync=()=>{if(!document.hidden)void read()}
+    const timer=window.setInterval(sync,12000)
+    window.addEventListener("focus",sync)
+    return () => {request.abort();window.clearInterval(timer);window.removeEventListener("focus",sync)}
   }, [key, path, ready, user?.id])
   return { ...(state?.key === key ? state : {}), reload: () => setRevision((i) => i + 1) }
 }

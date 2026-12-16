@@ -15,7 +15,12 @@ export const programmeInput = z.strictObject({
   audience: z.array(z.enum(audiences)).min(1).max(3),
   status: z.enum(["draft","published"]), is_featured: z.boolean(),
   display_order: z.int().min(0).max(100000),
-  fee_inr: z.literal([499,4999,11999]), duration_label: line(100),
+  portal:z.enum(["individuals","colleges","both"]).optional(),
+  offering:z.enum(["workshop","sprint","career_track","campus_bootcamp"]).optional(),
+  schedule_label:z.string().trim().max(100).optional(),outcomes_working:words.optional(),
+  checkout_enabled:z.boolean().optional(), courseId:z.uuid().nullable().optional(),
+  interview_slots:z.int().min(0).max(12).optional(),
+  fee_inr: z.int().min(0).max(1000000), duration_label: line(100),
   next_batch_date: z.iso.date().nullable(), seat_limit: z.int().positive().max(100000).nullable(),
   checkout_kind: z.enum(["course","program","workshop"]).nullable(),
   checkout_slug: programmeSlug.nullable(), hero_image_url: image, short_summary: line(1200),
@@ -30,17 +35,14 @@ export const programmeInput = z.strictObject({
     for (const key of ["key_outcomes","tools_stack","curriculum_modules","faqs"] as const) {
       if (!item[key].length) error(key,"Add at least one entry before publishing.")
     }
-    if (item.type === "campus_bootcamp" && item.fee_inr !== 499) error("fee_inr","Campus registration is ₹499.")
-    if (item.type === "career_track" && item.fee_inr === 499) error("fee_inr","Use the Builder or Full Career Track fee.")
-    if (/^6[ -]weeks?\b/i.test(item.duration_label) && item.fee_inr !== 4999) error("fee_inr","The six-week sprint costs ₹4,999.")
-    if (/^12[ -]weeks?\b/i.test(item.duration_label) && item.fee_inr !== 11999) error("fee_inr","The twelve-week track costs ₹11,999.")
-    if (/^2[ -]days?\b/i.test(item.duration_label) && item.fee_inr !== 499) error("fee_inr","The two-day workshop costs ₹499.")
+    if (item.checkout_kind && !item.fee_inr) error("fee_inr","A payable listing requires a positive fee.")
   }
 })
 export type ProgrammeInput = z.infer<typeof programmeInput>
 export type Programme = ProgrammeInput & {
   id:string
   tuition_slot:"workshop"|"builder"|"full"|"campus"|null
+  seats_enrolled?:number
   revision:number
   updated_at:string
 }

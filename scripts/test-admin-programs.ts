@@ -267,6 +267,8 @@ async function callRoute(router: any, method: string, path: string, req: any): P
 }
 const catalogueRequest = () => callRoute(catalogRouter, "get", "/programs", {})
 const detailRequest = () => callRoute(catalogRouter, "get", "/programs/:slug", { params: { slug: "data-analytics-pro" } })
+// This fixture exercises a programme with no separate batch listing.
+client.publicProgramme.findFirst = async () => null
 const offerRequest = () => callRoute(paymentsRouter, "get", "/offer", { query: { targetKind: "program", targetSlug: "data-analytics-pro" } })
 let existingEnrollment = false
 client.userEnrollment.findUnique = async () => existingEnrollment ? { id: "existing-enrolment", status: "active", certificateEligible: false, certificateStatus: "not_started", lastAccessedNodeId: null } : null
@@ -295,6 +297,9 @@ assert.equal(visible.catalogueVisible, true)
 assert((await catalogueRequest()).payload.data.some((program: any) => program.id === p1), "Unhiding restores the same record")
 assert.equal((await detailRequest()).status, 200)
 assert.equal((await offerRequest()).status, 200)
+client.publicProgramme.findFirst = async () => ({status:"published",checkout_enabled:false,price_inr:11999})
+assert.equal((await offerRequest()).status,404,"A listing switch can close an otherwise visible programme")
+client.publicProgramme.findFirst = async () => null
 markers.set(visibilityKey, "broken-json")
 assert((await catalogueRequest()).failure instanceof Error, "Unreadable visibility cannot silently show withdrawn records")
 assert.equal((await offerRequest()).status, 503, "Purchase fails closed when visibility cannot be checked")

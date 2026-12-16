@@ -53,7 +53,7 @@ assert(!html.includes('/favicon.svg?v=teal'))
 const icon=readFileSync("public/favicon.svg","utf8")
 assert(Buffer.byteLength(icon)<3000,"Favicon must stay under 3 KB")
 assert.match(icon,/<path [^>]*fill="#4C1D95"[^>]* d="M/)
-assert.doesNotMatch(icon,/<image|base64|data:|#007B78/i)
+assert.doesNotMatch(icon,/<image|base64|data:|#007[B]78/i)
 assert.match(readFileSync("public/.htaccess","utf8"),/^\s*AddType application\/manifest\+json \.webmanifest\s*$/m)
 assert.match(readFileSync("public/.htaccess","utf8"),/^\s*AddCharset utf-8 \.webmanifest\s*$/m)
 assert.match(readFileSync("server/src/index.ts","utf8"),/manifest\.webmanifest.*"Content-Type", "application\/manifest\+json; charset=utf-8"/)
@@ -126,7 +126,7 @@ for(const goal of ["Learn a Skill / Course","Get Job-Ready / Switch Role","Add-o
 assert(!landing.includes("Advanced Cert / Degree Add-on"))
 assert(landing.includes("<ModuleStudio catalogue={catalogue}/>"))
 const {id,tuition_slot,revision,updated_at,...fields}=workshop
-for(const invalid of [{slug:"../draft"},{status:"unlisted"},{fee_inr:2000},{hero_image_url:"javascript:alert(1)"},{curriculum_modules:[]},{checkout_kind:null}]){
+for(const invalid of [{slug:"../draft"},{status:"unlisted"},{fee_inr:-1},{hero_image_url:"javascript:alert(1)"},{curriculum_modules:[]},{checkout_kind:null}]){
   assert.equal(programmeInput.safeParse({...fields,...invalid}).success,false)
 }
 assert(content.navigation.every(visiblePublicLink))

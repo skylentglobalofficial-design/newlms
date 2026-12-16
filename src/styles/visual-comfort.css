@@ -88,4 +88,4 @@ html[data-skylent-editorial] .auth-shell[data-editorial-shell]::before { backgro
 .entry .entry-title { font-weight:650; }
 @media(forced-colors:active){ .entry .entry-mark img,.checkout-brand .checkout-brand-lockup img,html[data-skylent-editorial] .auth-shell[data-editorial-shell] img[src="/skylent-ribbon-mark.png"] {filter:none;} }
 
-.skylent-public-canvas :is(.skn__mark,.skf__mark) img[src="/skylent-teal-mark.svg"],.entry .entry-mark img[src="/skylent-teal-mark.svg"],.checkout-brand .checkout-brand-lockup img[src="/skylent-teal-mark.svg"],html[data-skylent-editorial] .auth-shell img[src="/skylent-teal-mark.svg"]{filter:none;object-fit:contain}
+.skylent-public-canvas :is(.skn__mark,.skf__mark) img[src="/skylent-purple-mark.svg"],.entry .entry-mark img[src="/skylent-purple-mark.svg"],.checkout-brand .checkout-brand-lockup img[src="/skylent-purple-mark.svg"],html[data-skylent-editorial] .auth-shell img[src="/skylent-purple-mark.svg"]{filter:none;object-fit:contain}

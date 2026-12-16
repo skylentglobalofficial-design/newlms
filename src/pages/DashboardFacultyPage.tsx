@@ -1,3 +1,5 @@
+import {mutate} from "../components/workspace/CampusActions"
+import {Cohorts} from "../components/workspace/Cohorts"
 import { MentorStudio } from "../components/workspace/MentorStudio"
 import { Masthead } from "../components/workspace/Workspace"
 import { useState, useEffect, useRef, type FormEvent } from 'react'
@@ -28,6 +30,7 @@ import {
 
 const NAV_ITEMS: AuthNavItem[] = [
   { id: 'overview', label: 'Mentor Studio', short: 'Home' },
+  {id:'cohorts',label:'Live cohorts',short:'Batches'},
   { id: 'classes', label: 'Assigned Courses', short: 'Courses' },
   { id: 'curriculum', label: 'Session materials', short: 'Author' },
   { id: 'assignments', label: 'Review queue', short: 'Grade' },
@@ -95,8 +98,10 @@ function FacultyLectureAuthoringStudio({
   const modules = currentCourse?.modules ?? []
   const [selectedModuleId, setSelectedModuleId] = useState<string>(modules[0]?.id ?? '')
   const [title, setTitle] = useState('')
-  const [nodeType, setNodeType] = useState<'NOTES' | 'VIDEO' | 'LAB' | 'ASSIGNMENT' | 'PROJECT'>('NOTES')
+  const [nodeType, setNodeType] = useState<'NOTES' | 'VIDEO' | 'ASSIGNMENT'>('NOTES')
   const [summary, setSummary] = useState('')
+  const [due,setDue]=useState('')
+  const [editDue,setEditDue]=useState('')
   const [referenceUrl, setReferenceUrl] = useState('')
   const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [newModTitle, setNewModTitle] = useState('')
@@ -151,6 +156,24 @@ function FacultyLectureAuthoringStudio({
     }
   }
 
+  function controls(kind:"lecture"|"module",id:string,index:number,count:number,empty=false){
+    async function run(action:string){
+      if(!currentCourse?.id)return
+      try {
+       if(action==="delete"){
+        if(!window.confirm("Remove this empty module?"))return
+        await mutate("/faculty/courses/"+currentCourse.id+"/modules/"+id,{},"DELETE")
+       }else await mutate("/campus/curriculum",{courseId:currentCourse.id,kind,id,action})
+       onReload()
+      }catch(e){setErrMsg(e instanceof Error?e.message:"Unable to update curriculum.")}
+    }
+    return <div className="campus-tools">
+     {index>0&&<button type="button" className="folio-link" onClick={()=>run("up")}>Move up ↑</button>}
+     {index<count-1&&<button type="button" className="folio-link" onClick={()=>run("down")}>Move down ↓</button>}
+     {empty&&<button type="button" className="folio-link" onClick={()=>run("delete")}>Delete empty module</button>}
+    </div>
+  }
+
   async function handleCreateLecture(e: FormEvent) {
     e.preventDefault()
     if (!currentCourse?.id || !selectedModuleId) {
@@ -165,6 +188,7 @@ function FacultyLectureAuthoringStudio({
         moduleId: selectedModuleId,
         title: title.trim(),
         summary: summary.trim() || undefined,
+        dueAt:due?new Date(due).toISOString():undefined,
         referenceUrl: referenceUrl.trim() || undefined,
         nodeType,
       })
@@ -201,6 +225,7 @@ function FacultyLectureAuthoringStudio({
         title: editLecTitle.trim(),
         nodeType: editLecType,
         summary: editLecSummary.trim() || null,
+        dueAt:editDue?new Date(editDue).toISOString():null,
         referenceUrl: editLecUrl.trim() || null,
       })
       setEditingLecId(null)
@@ -317,13 +342,13 @@ function FacultyLectureAuthoringStudio({
                 >
                   <option value="NOTES">NOTES — Reading &amp; Notes</option>
                   <option value="VIDEO">VIDEO — Video Lecture</option>
-                  <option value="LAB">LAB — Browser Sandbox</option>
-                  <option value="ASSIGNMENT">ASSIGNMENT — Graded Brief</option>
-                  <option value="PROJECT">PROJECT — Capstone Studio</option>
+
+                  <option value="ASSIGNMENT">SQL, code or project assignment</option>
+
                 </select>
               </label>
             </div>
-
+            {nodeType==="ASSIGNMENT"&&<label>Due date · local time<input style={inputStyle} type="datetime-local" value={due} onChange={e=>setDue(e.target.value)}/></label>}
             <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
               Lesson title
               <input
@@ -427,12 +452,13 @@ function FacultyLectureAuthoringStudio({
             <p style={{ margin: 0, fontSize: 13, color: 'var(--sk-public-muted,#5a6253)' }}>No modules found on this course.</p>
           ) : (
             <div style={{ display: 'grid', gap: 12 }}>
-              {modules.map((m) => (
+              {modules.map((m,index) => (
                 <div key={m.id} style={{ padding: 12, borderRadius: 12, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                     <strong style={{ fontSize: 13.5, color: 'var(--sk-public-ink,#20251d)' }}>
                       Module {m.position}: {m.title} ({m.lectures.length} lectures)
                     </strong>
+                    {controls("module",m.id,index,modules.length,!m.lectures.length)}
                     <button
                       type="button"
                       onClick={() => {
@@ -475,7 +501,7 @@ function FacultyLectureAuthoringStudio({
                   ) : null}
 
                   <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
-                    {m.lectures.map((lec) => {
+                    {m.lectures.map((lec,lecIndex) => {
                       const isEditing = editingLecId === lec.id
                       return (
                         <li
@@ -494,6 +520,7 @@ function FacultyLectureAuthoringStudio({
                             <div>
                               <strong>{m.position}.{lec.position} {lec.title}</strong>{' '}
                               <span style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11.5 }}>({lec.nodeType})</span>
+                              {controls("lecture",lec.id,lecIndex,m.lectures.length)}
                               {lec.referenceUrl ? (
                                 <div style={{ fontSize: 11.5, color: '#047857', fontWeight: 600, marginTop: 2 }}>
                                   Video/Link: {lec.referenceUrl}
@@ -547,6 +574,7 @@ function FacultyLectureAuthoringStudio({
                                       setEditLecType(lec.nodeType)
                                       setEditLecSummary(lec.summary ?? '')
                                       setEditLecUrl(lec.referenceUrl ?? '')
+                                      setEditDue(lec.dueAt?new Date(Date.parse(lec.dueAt)-new Date(lec.dueAt).getTimezoneOffset()*60000).toISOString().slice(0,16):'')
                                     }
                                   }}
                                   style={{
@@ -627,11 +655,12 @@ function FacultyLectureAuthoringStudio({
                                 >
                                   <option value="NOTES">NOTES</option>
                                   <option value="VIDEO">VIDEO</option>
-                                  <option value="LAB">LAB</option>
+
                                   <option value="ASSIGNMENT">ASSIGNMENT</option>
-                                  <option value="PROJECT">PROJECT</option>
+
                                 </select>
                               </div>
+                              {editLecType==="ASSIGNMENT"&&<label>Due date<input type="datetime-local" style={inputStyle} value={editDue} onChange={e=>setEditDue(e.target.value)}/></label>}
                               <textarea
                                 rows={3}
                                 value={editLecSummary}
@@ -766,6 +795,7 @@ function AssignmentReview({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [detail, setDetail] = useState<FacultySubmissionDetail | null>(null)
   const [loadingDetail, setLoadingDetail] = useState(false)
+  const [decision,setDecision]=useState("approved")
   const [gradeVal, setGradeVal] = useState('')
   const [feedbackVal, setFeedbackVal] = useState('')
   const reviewSequence = useRef(0)
@@ -791,6 +821,7 @@ function AssignmentReview({
       setDetail(d)
       setGradeVal(d.grade == null ? '' : String(d.grade))
       setFeedbackVal(d.feedback ?? '')
+      setDecision(d.decision??"approved")
     } catch {
       if (requestId !== reviewSequence.current) return
       setDetail(null)
@@ -811,7 +842,7 @@ function AssignmentReview({
     setGradingMsg(null)
     try {
       await gradeFacultySubmission(selectedId, {
-        grade: score,
+        grade: score, decision,
         feedback: feedbackVal.trim() || undefined,
       })
       setGradingMsg('Grade and feedback saved.')
@@ -927,6 +958,7 @@ function AssignmentReview({
                           />
                         </label>
                       </div>
+                      <label>Decision<select style={inputStyle} value={decision} onChange={e=>setDecision(e.target.value)}><option value="approved">Approved</option><option value="changes">Changes requested</option></select></label>
                       <div className="feedback-presets" role="group" aria-label="One-click feedback">
                         {[
                           ["Add evidence","Attach the query output or a test result that supports your conclusion."],
@@ -1239,6 +1271,7 @@ function FacultyWorkspace() {
           </>
         ) : null}
 
+        {activeNav==='cohorts'&&<Cohorts role="faculty"/>}
         {activeNav === 'classes' && dashboard && !loadError ? (
           <ClassesRail programs={programs} courses={courses} catalogPeek={catalogPeek} />
         ) : null}

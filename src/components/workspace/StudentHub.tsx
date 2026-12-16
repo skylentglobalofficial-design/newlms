@@ -3,7 +3,7 @@ import { projectStatusLabel, type ProjectSummary } from "../../lib/projects-api"
 import { useWorkspace, Waiting, sessionTime, type Session } from "./Workspace"
 
 type StudentSchedule = {
-  batch: Session | null
+  batch: {title:string} | null
   next: Session | null
   review: { status: string; gradedAt: string | null; node: { title: string } } | null
   interview: { title: string; scheduledAt: string } | null

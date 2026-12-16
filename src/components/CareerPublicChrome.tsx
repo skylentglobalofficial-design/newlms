@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { isNativeAppShell } from "../lib/api-base"
 import { CONTACT, FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
-import { foundingOfferForKey } from "../../server/src/lib/founding-offers"
+
 import "./CareerPublicChrome.css"
 
 export { CONTACT, FOUNDER_WHATSAPP }
@@ -93,8 +93,7 @@ function PortalSwitcher({campus}:{campus:boolean}) {
   </div>
 }
 
-export function PortalHeader({ campus, focused=false }: { campus: boolean; focused?:boolean }) {
-  const reserveFee=foundingOfferForKey("applied").fee
+export function PortalHeader({ campus, focused=false,reserveFee }: { campus: boolean; focused?:boolean;reserveFee?:number }) {
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
   const location = useLocation()
@@ -126,7 +125,7 @@ export function PortalHeader({ campus, focused=false }: { campus: boolean; focus
             <Link key={href} to={href} aria-current={href===(location.pathname.replace(/\/$/,"")||"/")+(href.includes("#")?location.hash:"") ? "page" : undefined}>{label}</Link>)}
         </nav>
         {campus ? <a className="portal-button" href={CAMPUS_PROPOSAL} download>Campus Proposal</a> :
-          <Link className="portal-button" to="/sprint">Reserve · ₹{reserveFee}</Link>}</>}
+          <Link className="portal-button" to="/sprint">{reserveFee?"Reserve · ₹"+reserveFee.toLocaleString("en-IN"):"Reserve seat"}</Link>}</>}
         {focused&&<span className="portal-label">Selected specialization</span>}
       </div>
     </header>

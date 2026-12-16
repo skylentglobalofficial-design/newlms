@@ -241,6 +241,9 @@ model User {
   capabilityConsents  CapabilityConsent[] @relation("CapabilityConsentLearner")
   resourceEntitlements LearningResourceEntitlement[]
   adminAuditLogs      AdminAuditLog[]              @relation("AuditActor")
+  teachingCohorts      TeachingCohort[]
+  cohortSeats          CohortSeat[]
+  mockBookings         MockBooking[]
 }
 
 model Role {
@@ -417,6 +420,8 @@ model Course {
   programCourses    ProgramCourse[]
   careerRiseEnrolments CareerRiseEnrolment[]
   facultyAssignments FacultyCourseAssignment[]
+  publicProgrammes     PublicProgramme[]
+  teachingCohorts      TeachingCohort[]
 
   @@index([category])
   @@index([level])
@@ -444,6 +449,7 @@ model CurriculumModule {
 }
 
 model CurriculumNode {
+  dueAt                   DateTime?
   id                      String               @id @default(uuid()) @db.Uuid
   sourceId                String?
   order                   Int
@@ -488,6 +494,7 @@ model UserEnrollment {
   lessonProgress     LessonProgress[]
   quizAttempts       QuizAttempt[]
   assignmentProgress AssignmentProgress[]
+  cohortSeats        CohortSeat[]
 
   @@unique([userId, courseId])
   @@unique([userId, programId])
@@ -547,6 +554,7 @@ model QuizAttempt {
 }
 
 model AssignmentProgress {
+  decision     String?
   id           String           @id @default(uuid()) @db.Uuid
   userId       String           @db.Uuid
   enrollmentId String           @db.Uuid
@@ -872,7 +880,6 @@ model EmployerMembership {
   @@index([employerId])
 }
 
-
 /// Employer-specific, learner-controlled permission to view selected Career Prep evidence.
 /// A consent row is never treated as proof that a skill is verified.
 model CapabilityConsent {
@@ -1133,6 +1140,10 @@ model CareerSupportTask {
 
 /// One certificate per learner per course, minted only by the server at 100% progress.
 model SkylentCertificate {
+  @@index([cohortCode])
+  institution String?
+  cohortCode  String?
+  completedAt DateTime?
   id          String   @id @default(uuid()) @db.Uuid
   code        String   @unique /// SKL-<year>-<course code>-<random>
   userId      String   @db.Uuid
@@ -1148,6 +1159,13 @@ model SkylentCertificate {
 
 /// Counselling calls and programme/degree enquiries from the public website.
 model SkylentEnquiry {
+  @@index([workspaceType, workspaceId])
+  institutionName     String?
+  workspaceType       String?
+  workspaceId         String?   @db.Uuid
+  proposedTitle       String?
+  approvedProgrammeId String?   @db.Uuid
+  approvedAt          DateTime?
   id            String    @id @default(uuid()) @db.Uuid
   kind          String    @default("enquiry") /// enquiry | counselling | degree | institution
   name          String
@@ -1211,6 +1229,8 @@ enum EventRegistrationStatus {
 }
 
 model Event {
+  cohortId    String?         @db.Uuid
+  cohort      TeachingCohort? @relation(fields: [cohortId], references: [id], onDelete: Restrict)
   id          String      @id @default(uuid()) @db.Uuid
   slug        String      @unique
   title       String
@@ -1233,6 +1253,7 @@ model Event {
 
   registrations EventRegistration[]
 
+  @@index([cohortId, startTime])
   @@index([status, startTime])
   @@index([programSlug])
   @@index([courseSlug])
@@ -1455,6 +1476,14 @@ model AdminAuditLog {
 
 // Public marketing records. Payment targets still refer to the existing LMS and events.
 model PublicProgramme {
+  portal             String           @default("individuals")
+  offering           String           @default("workshop")
+  schedule_label     String           @default("")
+  outcomes_working   String[]         @default([])
+  checkout_enabled   Boolean          @default(true)
+  courseId           String?          @db.Uuid
+  course             Course?          @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  interview_slots    Int              @default(0)
   id                 String   @id @default(uuid()) @db.Uuid
   slug               String   @unique
   title              String
@@ -1464,6 +1493,7 @@ model PublicProgramme {
   status             String   @default("draft")
   is_featured        Boolean  @default(false)
   display_order      Int      @default(0)
+  price_inr          Int?
   fee_inr            Int
   duration_label     String
   next_batch_date    String?
@@ -1481,7 +1511,71 @@ model PublicProgramme {
   tuition_slot       String?  @unique
   revision           Int      @default(1)
   updated_at         DateTime @default(now()) @updatedAt
+  teachingCohorts    TeachingCohort[]
+  mockBookings       MockBooking[]
 
   @@index([status, display_order, slug])
   @@map("programmes")
+}
+
+model PortalSettings {
+  id                  String   @id @default("site")
+  announcement        String   @default("")
+  collegeAnnouncement String   @default("")
+  whatsappLabel       String   @default("WhatsApp enquiry")
+  workshop            Boolean  @default(true)
+  sprint              Boolean  @default(true)
+  partners            String[] @default([])
+  updatedAt           DateTime @updatedAt
+}
+
+model TeachingCohort {
+  id          String          @id @default(uuid()) @db.Uuid
+  scope       String
+  workspaceId String?         @db.Uuid
+  code        String          @unique
+  title       String
+  department  String
+  invite      String          @unique
+  capacity    Int
+  programmeId String          @db.Uuid
+  programme   PublicProgramme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  courseId    String          @db.Uuid
+  course      Course          @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  mentorId    String?         @db.Uuid
+  mentor      User?           @relation(fields: [mentorId], references: [id], onDelete: SetNull)
+  archived    Boolean         @default(false)
+  createdAt   DateTime        @default(now())
+  seats       CohortSeat[]
+  sessions    Event[]
+
+  @@index([scope, workspaceId, archived])
+  @@index([mentorId, archived])
+}
+
+model CohortSeat {
+  cohortId     String         @db.Uuid
+  cohort       TeachingCohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  userId       String         @db.Uuid
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department   String
+  enrollmentId String         @db.Uuid
+  enrollment   UserEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  createdAt    DateTime       @default(now())
+
+  @@id([cohortId, userId])
+  @@index([userId])
+}
+
+model MockBooking {
+  id          String          @id @default(uuid()) @db.Uuid
+  userId      String          @db.Uuid
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programmeId String          @db.Uuid
+  programme   PublicProgramme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  requested   DateTime
+  link        String?
+  status      String          @default("requested")
+
+  @@unique([userId, requested])
 }

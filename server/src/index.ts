@@ -52,7 +52,8 @@ import { paymentsRouter } from "./routes/payments.js"
 import { capabilityRouter } from "./routes/capability.js"
 import { siteContentRouter } from "./routes/site-content.js"
 import { adminProgramsRouter } from "./routes/admin-programs.js"
-import { publicProgrammes, programmeAdmin } from "./routes/public-programmes.js"
+import { campus } from "./routes/campus.js"
+import { publicProgrammes, programmeAdmin, catalogRouter as publicCatalog } from "./routes/public-programmes.js"
 
 assertProductionEnv()
 
@@ -83,6 +84,8 @@ app.use("/api/v1/auth/login", authCredentialsRateLimit)
 app.use("/api/v1/auth/signup", authCredentialsRateLimit)
 app.use("/api/v1/health", healthRouter)
 app.use("/api/v1/catalog", catalogRouter)
+app.use("/api/v1/campus", campus)
+app.use("/api/v1/public",publicCatalog)
 app.use("/api/public/programmes", publicProgrammes)
 app.use("/api/v1/admin/programmes", programmeAdmin)
 app.use("/api/v1/site-content", siteContentRouter)
