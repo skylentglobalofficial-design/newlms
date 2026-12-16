@@ -1,5 +1,5 @@
 import { MentorStudio } from "../components/workspace/MentorStudio"
-import { Masthead } from "../components/workspace/Workspace"
+import { Masthead, sessionTime } from "../components/workspace/Workspace"
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { C, T } from '../tokens'
@@ -775,240 +775,124 @@ function CurriculumTeachingPath({ summary }: { summary: FacultyDashboard['curric
   )
 }
 
-function formatSubmittedAt(value: string | null) {
-  if (!value) return '—'
-  return new Date(value).toLocaleString()
-}
-
-function AssignmentReview({
-  submissions,
-  onReload,
-}: {
+function AssignmentReview({ submissions, onReload }: {
   submissions: FacultySubmission[]
-  onFocus: () =>void
-  onReload: () =>void
+  onReload: () => void
 }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [detail, setDetail] = useState<FacultySubmissionDetail | null>(null)
-  const [loadingDetail, setLoadingDetail] = useState(false)
-  const [gradeVal, setGradeVal] = useState('')
-  const [feedbackVal, setFeedbackVal] = useState('')
+  const drawer = useRef<HTMLDialogElement>(null)
   const reviewSequence = useRef(0)
-  const [gradingError, setGradingError] = useState(false)
-  const [gradingMsg, setGradingMsg] = useState<string | null>(null)
-  const [savingGrade, setSavingGrade] = useState(false)
-
-  const pendingCount = submissions.length
-  const featured = submissions[0]
+  const [detail, setDetail] = useState<FacultySubmissionDetail | null>(null)
+  const [feedback, setFeedback] = useState("")
+  const [score, setScore] = useState("")
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState("")
+  const [notice, setNotice] = useState("")
 
   async function openSubmission(id: string) {
-    const requestId = ++reviewSequence.current
-    setSelectedId(id)
+    const seq = ++reviewSequence.current
+    setError("")
+    setNotice("")
     setDetail(null)
-    setGradeVal('')
-    setFeedbackVal('')
-    setLoadingDetail(true)
-    setGradingError(false)
-    setGradingMsg(null)
+    setScore("")
+    setFeedback("")
+    drawer.current?.showModal()
     try {
-      const d = await fetchFacultySubmissionDetail(id)
-      if (requestId !== reviewSequence.current) return
-      setDetail(d)
-      setGradeVal(d.grade == null ? '' : String(d.grade))
-      setFeedbackVal(d.feedback ?? '')
+      const work = await fetchFacultySubmissionDetail(id)
+      if (seq !== reviewSequence.current) return
+      if (work.id !== id || work.status !== "submitted") {
+        setError("This submission has changed. Close the drawer and refresh the queue.")
+        return
+      }
+      setDetail(work)
     } catch {
-      if (requestId !== reviewSequence.current) return
-      setDetail(null)
-      setGradingError(true)
-      setGradingMsg('Could not open this submission. Select Review & Grade to retry.')
-    } finally {
-      if (requestId === reviewSequence.current) setLoadingDetail(false)
+      if (seq === reviewSequence.current) setError("Couldn’t open this submission. Close the drawer and try again.")
     }
   }
 
-  async function sendDecision(decision:"Approved"|"Changes requested") {
-    if (!selectedId || !detail?.submittedAt || savingGrade || loadingDetail) return
-    setSavingGrade(true)
-    setGradingError(false)
+  async function send(decision?: "Approved" | "Changes requested") {
+    if (saving || !detail?.submittedAt) return
+    const grade = Number(score)
+    if (!decision && (!score.trim() || !Number.isInteger(grade) || grade < 0 || grade > 100)) {
+      setError("Enter a whole-number score from 0 to 100.")
+      return
+    }
+    const seq = reviewSequence.current
+    const common = { feedback: feedback.trim() || undefined, submittedAt: detail.submittedAt }
+    setSaving(true)
+    setError("")
     try {
-      await gradeFacultySubmission(selectedId,{decision,submittedAt:detail.submittedAt,feedback:feedbackVal.trim()||undefined})
-      setGradingMsg(decision+" · Feedback sent.")
-      setSelectedId(null)
+      await gradeFacultySubmission(detail.id, decision ? { ...common, decision } : { ...common, grade })
+      if (seq !== reviewSequence.current) return
+      drawer.current?.close()
+      setNotice(decision ? decision + " · Feedback sent." : "Grade and feedback saved.")
       onReload()
     } catch (err) {
-      setGradingError(true)
-      setGradingMsg(err instanceof Error ? err.message : "Could not send feedback.")
-    } finally {setSavingGrade(false)}
-  }
-
-  async function submitGrade(e: FormEvent) {
-    e.preventDefault()
-    if (!selectedId || !detail || savingGrade || loadingDetail) return
-    const score = Number(gradeVal)
-    if (!gradeVal.trim() || !Number.isInteger(score) || score < 0 || score > 100) { setGradingError(true); setGradingMsg('Enter a whole-number score from 0 to 100.'); return }
-    setSavingGrade(true)
-    setGradingError(false)
-    setGradingMsg(null)
-    try {
-      await gradeFacultySubmission(selectedId, {
-        grade: score,
-        feedback: feedbackVal.trim() || undefined,
-      })
-      setGradingMsg('Grade and feedback saved.')
-      onReload()
-    } catch (err) {
-      setGradingError(true)
-      setGradingMsg(err instanceof Error ? err.message : 'Could not save grade')
+      setError(err instanceof Error ? err.message : "Couldn’t send feedback. Try again.")
     } finally {
-      setSavingGrade(false)
+      setSaving(false)
     }
   }
 
   return (
-    <div className="folio-panel">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
-        <div>
-          <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-            PR &amp; assignment reviews
-          </span>
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)', margin: '2px 0 0' }}>
-            {featured?.lessonTitle ?? 'Assignment review queue'}
-          </h3>
+    <section className="folio-panel feedback-list">
+      <span className="folio-kicker">{submissions.length} pending</span>
+      <h2>PR &amp; assignment <em>reviews</em></h2>
+      {notice && <p role="status">{notice}</p>}
+      {!submissions.length && <p>New submissions will appear here for review.</p>}
+      {submissions.map(row => (
+        <div className="folio-row" key={row.id}>
+          <div>
+            <strong>{row.studentName}</strong>
+            <p>{row.lessonTitle}{row.courseTitle && " · " + row.courseTitle}</p>
+            {row.pullRequest && <code>GitHub PR #{row.pullRequest.number} · </code>}
+            {row.submittedAt && <time>{sessionTime(row.submittedAt)}</time>}
+          </div>
+          <button className="folio-link" onClick={() => void openSubmission(row.id)}>Review &amp; Grade</button>
         </div>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: 'var(--sk-public-tint,#eef0e7)', color: 'var(--sk-public-brand,#454e32)' }}>
-          {pendingCount} pending
-        </span>
-      </div>
-
-      {gradingMsg ? (
-        <div role={gradingError ? "alert" : "status"} style={{ marginBottom: 12, padding: '10px 14px', borderRadius: 10, background: gradingError ? '#fff1f0' : '#ecfdf5', border: gradingError ? '1px solid #e5a6a0' : '1px solid #6ee7b7', color: gradingError ? '#9f2a24' : '#065f46', fontSize: 13, fontWeight: 700 }}>
-          {gradingMsg}
+      ))}
+      <dialog ref={drawer} className="material-drawer feedback-drawer" aria-labelledby="review-title"
+        onCancel={e => { if (saving) e.preventDefault() }}
+        onClose={() => { reviewSequence.current += 1; setDetail(null) }}>
+        <div className="drawer-bar">
+          <h2 id="review-title">Mentor <em>feedback</em></h2>
+          <button className="folio-link" type="button" disabled={saving} onClick={() => drawer.current?.close()}>Close</button>
         </div>
-      ) : null}
-
-      {submissions.length >0 ? (
-        <div style={{ display: 'grid', gap: 10 }}>
-          {submissions.map((row) => (
-            <div key={row.id} style={{
-              padding: '14px 16px',
-              borderRadius: 12,
-              background: 'var(--sk-public-wash,#fafaf7)',
-              border: '1px solid var(--sk-public-line,#e0e3d8)',
-              display: 'grid',
-              gap: 10,
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14.5, fontWeight: 700 }}>{row.studentName}</div>
-                  <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 12.5, marginTop: 2 }}>
-                    {row.lessonTitle}
-                    {row.courseTitle ? ` · ${row.courseTitle}` : ''}
-                    {row.attachmentCount >0 ? ` · ${row.attachmentCount} attachment(s)` : ''}
-                  </div>
-                  <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 11.5, marginTop: 2 }}>{formatSubmittedAt(row.submittedAt)}</div>
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap:"wrap" }}>
-                  <button
-                    type="button"
-                    disabled={savingGrade}
-                    onClick={() => {
-                      void openSubmission(row.id)
-                    }}
-                    style={{
-                      background: 'var(--sk-public-brand,#454e32)',
-                      border: '1px solid var(--sk-public-brand,#454e32)',
-                      color: '#ffffff',
-                      padding: '8px 14px',
-                      borderRadius: 8,
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Review &amp; Grade
-                  </button>
-                </div>
-              </div>
-
-              {selectedId === row.id ? (
-                <div style={{ padding: 14, borderRadius: 10, background: '#ffffff', border: '1px solid var(--sk-public-strong-line,#c5cbb9)', display: 'grid', gap: 10 }}>
-                  {loadingDetail ? (
-                    <p style={{ margin: 0, fontSize: 13, color: 'var(--sk-public-muted,#5a6253)' }}>Loading learner submission…</p>
-                  ) : detail ? (
-                    <form onSubmit={submitGrade} style={{ display: 'grid', gap: 10 }}>
-                      <div>
-                        <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
-                          LEARNER WRITTEN SUBMISSION ({detail.student.email})
-                        </span>
-                        <pre style={{ margin: '6px 0 0', padding: 12, borderRadius: 8, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)', whiteSpace: 'pre-wrap', fontSize: 13, color: 'var(--sk-public-ink,#20251d)' }}>
-                          {detail.responseText || 'No text body submitted (check attachments).'}
-                        </pre>
-                      </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
-                        <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
-                          Score (0–100)
-                          <input
-                            type="number"
-                            min={0}
-                            max={100}
-                            value={gradeVal}
-                            onChange={(e) =>setGradeVal(e.target.value)}
-                            required
-                            style={inputStyle}
-                          />
-                        </label>
-                        <label style={{ display: 'grid', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)' }}>
-                          Feedback
-                          <textarea rows={3}
-                            value={feedbackVal}
-                            onChange={(e) =>setFeedbackVal(e.target.value)}
-                            placeholder="Write actionable feedback for the learner…"
-                            style={inputStyle}
-                          />
-                        </label>
-                      </div>
-                      <div className="feedback-presets" role="group" aria-label="Feedback suggestions">
-                        {[
-                          ["Add evidence","Attach the query output or a test result that supports your conclusion."],
-                          ["Explain the change","Explain what changed and how you verified the result."],
-                          ["Test edge cases","Add a test for missing values and explain how the result changes."],
-                        ].map(([label,note])=><button key={label} type="button" onClick={()=>setFeedbackVal(old=>old.includes(note)?old:[old,note].filter(Boolean).join(" "))}>{label}</button>)}
-                      </div>
-                      <div style={{ display: 'flex', gap: 8, flexWrap:'wrap' }}>
-                        <button
-                          type="button" className="folio-button" disabled={savingGrade || !detail.submittedAt} onClick={()=>void sendDecision("Approved")}>Approve</button>
-                        <button type="button" className="folio-button" disabled={savingGrade || !detail.submittedAt} onClick={()=>void sendDecision("Changes requested")}>Request changes</button>
-                      </div>
-                      <small>Both send your feedback without a score. To include a score, use the grade button.</small>
-                      <div><button
-                          type="submit"
-                          disabled={savingGrade}
-                          className="folio-link"
-                        >
-                          {savingGrade ? 'Saving Grade…' : 'Send grade and feedback'}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={savingGrade}
-                          onClick={() => { reviewSequence.current += 1; setSelectedId(null); setDetail(null); setLoadingDetail(false) }}
-                          style={{ background: 'var(--sk-public-subtle,#f1f2ec)', color: 'var(--sk-public-ink,#20251d)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)', padding: '8px 12px', borderRadius: 8, fontWeight: 600, fontSize: 12.5, cursor: 'pointer' }}
-                        >
-                          Close
-                        </button>
-                      </div>
-                    </form>
-                  ) : null}
-                </div>
-              ) : null}
+        {!detail && !error && <p role="status">Opening submission…</p>}
+        {detail && (
+          <form onSubmit={e => { e.preventDefault(); void send() }}>
+            <span className="folio-kicker">{detail.student.name}</span>
+            <strong>{detail.lesson.title}</strong>
+            {detail.pullRequest && <a className="pr-link" href={detail.pullRequest.url} target="_blank" rel="noopener noreferrer">
+              Open GitHub PR #{detail.pullRequest.number} ↗
+            </a>}
+            {detail.responseText && <pre>{detail.responseText}</pre>}
+            {detail.attachments.map(file => <p key={file.id}>Attachment · {file.fileName}</p>)}
+            <label>Feedback
+              <textarea rows={5} value={feedback} maxLength={9900} onChange={e => setFeedback(e.target.value)}
+                placeholder="Explain what worked and what to try next." />
+            </label>
+            <div className="feedback-presets" role="group" aria-label="Feedback suggestions">
+              {[
+                ["Add evidence","Attach the query output or a test result that supports your conclusion."],
+                ["Explain the change","Explain what changed and how you verified the result."],
+                ["Test edge cases","Add a test for missing values and explain how the result changes."],
+              ].map(([label,note]) => <button key={label} type="button" onClick={() => setFeedback(old =>
+                old.includes(note) ? old : [old,note].filter(Boolean).join(" ").slice(0,9900))}>{label}</button>)}
             </div>
-          ))}
-        </div>
-      ) : (
-        <p style={{ color: C.slate, fontSize: 14, margin: 0, lineHeight: 1.6 }}>
-          No submitted assignments yet. Learner submissions will appear here when available.
-        </p>
-      )}
-    </div>
+            <div className="review-actions">
+              <button type="button" className="folio-button" disabled={saving || !detail.submittedAt} onClick={() => void send("Approved")}>Approve</button>
+              <button type="button" className="folio-link" disabled={saving || !detail.submittedAt} onClick={() => void send("Changes requested")}>Request changes</button>
+            </div>
+            <small>Both actions send your feedback without a score.</small>
+            <label>Score (0–100)
+              <input type="number" min={0} max={100} required value={score} onChange={e => setScore(e.target.value)} />
+            </label>
+            <button className="folio-button" disabled={saving || !detail.submittedAt}>Send grade and feedback</button>
+          </form>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </dialog>
+    </section>
   )
 }
 
@@ -1122,7 +1006,7 @@ function FacultyDoubtQueue({
               <div>
                 <strong style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14 }}>{item.learnerName}</strong>
                 <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 12, fontWeight: 700, marginLeft: 8 }}>
-                  {item.courseSlug} · {item.lessonTitle} · {item.slaMinutes}-min internal target
+                  {item.courseSlug} · {item.lessonTitle} · Aim to reply within {item.slaMinutes} minutes
                 </span>
                 <p style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 13.5, margin: '6px 0 0' }}>{item.question}</p>
               </div>
@@ -1242,9 +1126,6 @@ function FacultyWorkspace() {
   const teachingScopeAvailable = dashboard?.teachingScopeAvailable === true
   const catalogPeek = teachingScopeAvailable && (programs.length >0 || courses.length >0)
 
-  function focusAssignments() {
-    setActiveNav('assignments')
-  }
 
   async function handleResolveDoubt(id: string, customNote?: string) {
     if (resolvingDoubt.current || doubtStatus !== 'ready') return
@@ -1287,7 +1168,7 @@ function FacultyWorkspace() {
         {activeNav === 'overview' && dashboard && !loadError ? (
           <>
             <MentorStudio pending={dashboard.pendingReviewCount} select={setActiveNav} upload={()=>drawer.current?.showModal()}/>
-            <div id="faculty-assignments"><AssignmentReview submissions={submissions} onFocus={focusAssignments} onReload={reloadAll}/></div>
+            <div id="faculty-assignments"><AssignmentReview submissions={submissions} onReload={reloadAll}/></div>
           </>
         ) : null}
 
@@ -1306,7 +1187,7 @@ function FacultyWorkspace() {
         ) : null}
 
         {activeNav === 'assignments' && dashboard && !loadError ? (
-          <AssignmentReview submissions={submissions} onFocus={focusAssignments} onReload={reloadAll} />
+          <AssignmentReview submissions={submissions} onReload={reloadAll} />
         ) : null}
 
         {activeNav === 'assessments' ? (

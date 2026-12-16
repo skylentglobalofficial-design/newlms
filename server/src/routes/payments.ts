@@ -614,7 +614,7 @@ const orderOffer = z.object({
 type PaymentTarget = z.infer<typeof paymentTargetSchema>
 type OrderOffer = z.infer<typeof orderOffer>
 const courseFields = { id: true, slug: true, title: true, price: true, desc: true, publicationStatus: true, authoredInApp: true } as const
-const PRO_COURSE_SLUGS = new Set(["full-stack-web", "data-science-ai", "generative-ai"])
+export const PRO_COURSE_SLUGS = new Set(["full-stack-web", "data-science-ai", "generative-ai"])
 
 async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Promise<OrderOffer | null> {
   const { targetKind, targetSlug } = target
@@ -659,6 +659,10 @@ paymentsRouter.get("/offer", async (req, res) => {
   try {
     await hydratePaymentsAdminConfig()
     const offer = await resolvePaymentOffer(target.data)
+    const founding = target.data.targetKind === "workshop" && foundingOfferForSlug(target.data.targetSlug)
+    if (founding && req.query.availability === "1") {
+      res.set("X-Skylent-Checkout", process.env[founding.flag] === "1" ? "enabled" : "disabled")
+    }
     // A closed batch is a normal state for public availability checks. Quotes remain strict.
     if (!offer && req.query.availability === "1" && target.data.targetKind === "workshop" && foundingOfferForSlug(target.data.targetSlug)) {
       return res.set("Cache-Control", "no-store").json({ data: null })

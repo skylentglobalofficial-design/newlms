@@ -35,10 +35,10 @@ const headings = [
   "Attended",
   "Marked",
   "Attendance",
+  "Workshop completion rate",
   "Verified certificates",
   "Workshop completions",
   "Linked attendances",
-  "Workshop completion rate",
 ]
 function values(r: Department) {
   return [
@@ -49,10 +49,10 @@ function values(r: Department) {
     r.attended,
     r.marked,
     percent(r.attended, r.marked),
+    percent(r.workshopCompleted, r.workshopLinked),
     r.certificates,
     r.workshopCompleted,
     r.workshopLinked,
-    percent(r.workshopCompleted, r.workshopLinked),
   ]
 }
 function download(rows: Department[], scope: string) {
@@ -209,10 +209,12 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
                   <h2>
                     Department <em>skill readiness</em>
                   </h2>
+                  <p>Attendance covers recorded workshop sessions. Completion covers attendees with a linked course.
+                    A dash means there are no records to compare yet.</p>
                   <table className="folio-table">
                     <thead>
                       <tr>
-                        {headings.slice(0, 8).map((h) => (
+                        {headings.slice(0, 9).map((h) => (
                           <th key={h} scope="col">
                             {h}
                           </th>
@@ -223,7 +225,7 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
                       {rows.map((row) => (
                         <tr key={row.name}>
                           {values(row)
-                            .slice(0, 8)
+                            .slice(0, 9)
                             .map((v, i) =>
                               i === 0 ? (
                                 <th key={i} scope="row">

@@ -627,7 +627,7 @@ async function main() {
   const facFull = readFileSync(resolve(process.cwd(), "src/pages/DashboardFacultyPage.tsx"), "utf8")
   assert(!aiFull.includes("buildSmartLessonAnswer") && aiFull.includes("result.refused") && aiFull.includes("requestFacultyDoubt"), "SkyAI must preserve server policy responses and confirm faculty requests")
   assert(!facFull.includes("useState(\'88\')") && facFull.includes("reviewSequence"), "Faculty must review the selected submission before grading")
-  assert(aiFull.includes("Request faculty review") && aiFull.includes("Response timing depends on teaching availability") && facFull.includes("internal target"), "Keep the faculty request flow and distinguish internal response targets from guarantees")
+  assert(aiFull.includes("Request faculty review") && aiFull.includes("Response timing depends on teaching availability") && facFull.includes("Aim to reply within {item.slaMinutes} minutes"), "Keep the faculty request flow and distinguish internal response targets from guarantees")
   assert(!aiFull.includes("Flag for Faculty TA review (20-min SLA)") && !facFull.includes("20-minute doubt &amp; rubric SLA"), "Do not promise an unverified response time")
   assert(facFull.includes("doubtSequence") && facFull.includes("Request availability could not be confirmed") && facFull.includes("Teaching workspace could not be confirmed"), "Failed or stale teaching requests must not become empty work queues")
   const adminRoleSource = readFileSync(resolve(process.cwd(), "src/components/admin/AdminPeople.tsx"), "utf8")
@@ -744,7 +744,7 @@ console.log("14. Founder overview and student programme certificate claims")
       facPageUpdated.includes("FacultyDoubtQueue") &&
       facPageUpdated.includes("Faculty review requests") &&
       facPageUpdated.includes("item.slaMinutes") &&
-      facPageUpdated.includes("internal target"),
+      facPageUpdated.includes("Aim to reply within {item.slaMinutes} minutes"),
     "Faculty dashboard must load and resolve real review requests, displaying the server SLA target without promising response timing",
   )
 

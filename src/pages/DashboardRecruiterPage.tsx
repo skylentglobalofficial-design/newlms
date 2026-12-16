@@ -21,7 +21,7 @@ import {
 const NAV_ITEMS: AuthNavItem[] = [
   { id: 'jobs', label: 'Job openings', short: 'Jobs' },
   { id: 'applications', label: 'Applicants', short: 'Apps' },
-  { id: 'verify', label: 'Verify work', short: 'Verify' },
+  { id: 'verify', label: 'Verify portfolio', short: 'Verify' },
 ]
 
 const panelStyle = {
@@ -219,7 +219,7 @@ export default function DashboardRecruiterPage() {
     >
       <div className="recruiter-workspace" style={{ display: 'grid', gap: 20 }}>
         <Masthead label={employers.map(e=>e.name).join(", ")||"Recruiter"} title="Hiring" accent="desk">
-          {activeNav!=="verify"&&<button className="folio-button" onClick={()=>setActiveNav("verify")}>Verify a certificate →</button>}
+          {activeNav!=="verify"&&<button className="folio-button" onClick={()=>setActiveNav("verify")}>Verify portfolio →</button>}
         </Masthead>
         {linked && activeNav==="jobs"&&<p>{openCount} open · {jobs.length} postings</p>}
         {message ? <p className="os-error" role="alert">{message}</p> : null}
@@ -286,7 +286,7 @@ export default function DashboardRecruiterPage() {
                   {linkingCompany ? 'Connecting…' : 'Connect company →'}
                 </button>
                 <button type="button" className="os-btn os-btn-ghost" onClick={() => setActiveNav('verify')}>
-                  Verify candidate work →
+                  Verify Candidate Portfolio &amp; Certificates
                 </button>
               </div>
             </form>
@@ -450,7 +450,7 @@ export default function DashboardRecruiterPage() {
         ) : null}
 
         {activeNav === 'verify' ? (
-          <CertificateCheck/>
+          <CertificateCheck candidate />
         ) : null}
       </div>
       <style>{`

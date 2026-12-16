@@ -3,12 +3,18 @@ import { projectStatusLabel, type ProjectSummary } from "../../lib/projects-api"
 import { useWorkspace, Waiting, sessionTime, type Session } from "./Workspace"
 import { InterviewSlot, type Booking } from "./Interviews"
 
+import type { ApiCourseWorkspace } from "../../lib/lms-api"
+
+type Tier = { title: string; tuition_slot: string; fee_inr: number }
 type StudentSchedule = {
+  tiers: Tier[]
+  activeTier: Tier | null
   batch: Session | null
   next: Session | null
   reviews: Array<{
     id: string
     status: string
+    pullRequest: { url: string; number: string } | null
     feedback: string | null
     node: { id: string; title: string; module: { course: { slug: string } | null } }
   }>
@@ -24,10 +30,12 @@ export function StudentHub({
   projects,
   course,
   lessons = 0,
+  workspace,
 }: {
   projects: { status: string; data?: ProjectSummary[] }
   course?: string
   lessons?: number
+  workspace?: ApiCourseWorkspace
 }) {
   const { data, ...request } = useWorkspace<StudentSchedule>("/workspace/student")
   const queue = data?.reviews.filter((r) => r.status === "submitted") ?? []
@@ -50,11 +58,21 @@ export function StudentHub({
   return (
     <div className="folio-grid student-hub">
       <section className="folio-panel track-panel">
-        <span className="folio-kicker">Active track</span>
+        <span className="folio-kicker">{data?.batch || data?.activeTier ? "Active batch" : "Active track"}</span>
         {data ? (
           <>
-            <h2>{course ?? data.batch?.title ?? "Choose your first course"}</h2>
-            {course && data.batch && <p>{data.batch.title}</p>}
+            <h2>{data.batch?.title ?? data.activeTier?.title ?? course ?? "Choose your first course"}</h2>
+            {data.activeTier && <span className="folio-status">
+              ₹{data.activeTier.fee_inr.toLocaleString("en-IN")} · programme fee
+            </span>}
+            {(data.batch || data.activeTier) && course && <p>{course}</p>}
+            {!data.batch && !data.activeTier && !course && data.tiers.length > 0 &&
+              <Link className="tier-link" to="/#tuition" aria-label="Compare programme fees">
+                {data.tiers.map(t => <span key={t.tuition_slot}>
+                  <code>₹{t.fee_inr.toLocaleString("en-IN")}</code>
+                  {t.tuition_slot === "workshop" ? "Workshop" : t.tuition_slot === "builder" ? "Sprint" : "Career track"}
+                </span>)}
+              </Link>}
             <div className="folio-row">
               <div>
                 <strong>Next live class</strong>
@@ -132,6 +150,7 @@ export function StudentHub({
           </div>
         </section>
       )}
+      {workspace && <ModuleChecklist workspace={workspace} />}
       <section className="folio-panel" id="mentor-feedback">
         <span className="folio-kicker">Senior PR review</span>
         <h2>
@@ -157,7 +176,10 @@ export function StudentHub({
                   >
                     <strong>{r.node.title}</strong>
                   </Link>
-                  <p>{r.status === "submitted" ? "Awaiting review" : r.feedback || "Reviewed"}</p>
+                  {r.pullRequest && <a className="pr-link" href={r.pullRequest.url} target="_blank" rel="noopener noreferrer">
+                    GitHub PR #{r.pullRequest.number} ↗
+                  </a>}
+                  <p>{r.status === "submitted" ? "Awaiting mentor review" : r.feedback || "Reviewed"}</p>
                 </div>
               </div>
             ))}
@@ -196,5 +218,35 @@ export function StudentHub({
         </Link>
       </section>
     </div>
+  )
+}
+
+function ModuleChecklist({ workspace }: { workspace: ApiCourseWorkspace }) {
+  const modules = workspace.course.modules.filter(m => m.lessons.length)
+  if (!modules.length) return null
+  return (
+    <section className="folio-panel module-list">
+      <span className="folio-kicker">{workspace.course.title}</span>
+      <h2>Module <em>checklist</em></h2>
+      <ol>
+        {modules.map((m, index) => {
+          const states = workspace.lessonStates
+          const done = m.lessons.filter(l => states[l.id]?.complete).length
+          const complete = done === m.lessons.length
+          const next = m.lessons.find(l => !states[l.id]?.complete && !states[l.id]?.locked)
+          const lesson = complete ? m.lessons[0] : next
+          const content = <>
+            <code aria-hidden="true">{complete ? "✓" : String(index + 1).padStart(2, "0")}</code>
+            <strong>{m.title}</strong>
+            <span className="folio-status">{!lesson ? "Locked" : complete ? "Complete" : done + "/" + m.lessons.length}</span>
+          </>
+          return <li key={m.id}>
+            {lesson ? <Link to={"/learn/" + encodeURIComponent(workspace.course.slug) + "/" + encodeURIComponent(lesson.id)}>
+              {content}
+            </Link> : <div>{content}</div>}
+          </li>
+        })}
+      </ol>
+    </section>
   )
 }

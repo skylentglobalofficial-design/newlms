@@ -1,10 +1,11 @@
+import { pullRequestLink } from "../lib/review-link.js"
 import { interviewRouter, studentBooking } from "./mock-interviews.js"
 import { Router } from "express"
 import { requireAuth, type AuthenticatedRequest } from "../lib/auth.js"
 import { requireRoles } from "../lib/roles.js"
 import { prisma } from "../lib/prisma.js"
 import { FOUNDING_OFFERS, foundingBatchReady } from "../lib/founding-offers.js"
-import { gatewayReadiness, livePayuReceipts } from "./payments.js"
+import { gatewayReadiness, livePayuReceipts, PRO_COURSE_SLUGS } from "./payments.js"
 
 export const workspaceRouter = Router()
 workspaceRouter.use(requireAuth, (_req, res, next) => {
@@ -20,7 +21,7 @@ workspaceRouter.get(
   async (req: AuthenticatedRequest, res) => {
     const userId = req.auth!.user.id
     const now = new Date()
-    const [batch, next, reviews, interview, booking, eligible, practice] = await Promise.all([
+    const [batch, next, reviews, interview, booking, eligible, practice, career, tiers] = await Promise.all([
       prisma.event.findFirst({
         where: {
           status: "PUBLISHED",
@@ -48,6 +49,7 @@ workspaceRouter.get(
           id: true,
           status: true,
           feedback: true,
+          responseText: true,
           node: {
             select: {
               sourceId: true,
@@ -77,13 +79,30 @@ workspaceRouter.get(
         },
       }),
       prisma.labWork.findFirst({ where: { userId }, select: { id: true } }),
+      prisma.userEnrollment.findFirst({
+        where: { userId, status: "active", OR: [
+          { program: { OR: [{ programType: "PROFESSIONAL" }, { slug: "data-analytics-pro" }] } },
+          { course: { slug: { in: Array.from(PRO_COURSE_SLUGS) } } },
+        ] },
+        select: { id: true },
+      }),
+      prisma.publicProgramme.findMany({
+        where: { status: "published", tuition_slot: { in: ["workshop", "builder", "full"] } },
+        select: { title: true, tuition_slot: true, fee_inr: true, checkout_slug: true },
+        orderBy: { fee_inr: "asc" },
+      }),
     ])
+    const activeTier = (batch && tiers.find(t => t.checkout_slug === batch.slug)) ||
+      (career && tiers.find(t => t.tuition_slot === "full")) || null
     res.json({
       data: {
         batch,
+        activeTier,
+        tiers,
         next,
-        reviews: reviews.map(({ node, ...review }) => ({
+        reviews: reviews.map(({ node, responseText, ...review }) => ({
           ...review,
+          pullRequest: pullRequestLink(responseText),
           node: { title: node.title, module: node.module, id: node.sourceId ?? "l" + (node.order + 1) },
         })),
         interview,
@@ -102,11 +121,12 @@ workspaceRouter.get(
     const userId = req.auth!.user.id
     const [cohorts, sessions] = await Promise.all([
       prisma.course.findMany({
-        where: { facultyAssignments: { some: { userId } }, enrollments: { some: { status: "active" } } },
+        where: { facultyAssignments: { some: { userId } } },
         select: {
           title: true,
           slug: true,
-          _count: { select: { enrollments: { where: { status: "active" } } } },
+          id: true,
+          programCourses: { select: { programId: true } },
         },
         orderBy: { title: "asc" },
       }),
@@ -117,9 +137,30 @@ workspaceRouter.get(
         select: session,
       }),
     ])
+    // Limit the roster to assigned courses, including learners enrolled through a programme.
+    // Return display names only. Never send the full directory to a mentor.
+    const enrolments = cohorts.length ? await prisma.userEnrollment.findMany({
+      where: {
+        status: "active",
+        user: { roles: { some: { role: { name: "STUDENT" } } } },
+        OR: [
+          { courseId: { in: cohorts.map(c => c.id) } },
+          { programId: { in: cohorts.flatMap(c => c.programCourses.map(p => p.programId)) } },
+        ],
+      },
+      select: { userId: true, courseId: true, programId: true, user: { select: { displayName: true } } },
+    }) : []
     res.json({
       data: {
-        cohorts: cohorts.map((c) => ({ title: c.title, slug: c.slug, learners: c._count.enrollments })),
+        cohorts: cohorts.map((c) => {
+          const programs = new Set(c.programCourses.map(p => p.programId))
+          const names = new Map<string, string>()
+          for (const row of enrolments) {
+            if (row.courseId === c.id || (row.programId && programs.has(row.programId)))
+              names.set(row.userId, row.user.displayName?.trim() || "Learner")
+          }
+          return { title: c.title, slug: c.slug, learners: names.size, roster: Array.from(names.values()).sort() }
+        }),
         sessions,
       },
     })
@@ -184,7 +225,22 @@ workspaceRouter.get("/operations", requireRoles("admin", "superadmin"), async (_
       p.next_batch_date === new Date(event.startTime.getTime() + 19800000).toISOString().slice(0, 10) &&
       (p.seat_limit === null || event.capacity === p.seat_limit)
     )
+    const missing: string[] = []
+    if (offer && !event) missing.push("Schedule a batch")
+    if (offer && event) {
+      if (!event.hostName?.trim()) missing.push("Confirm the mentor")
+      if (!event.capacity || event.capacity <= event._count.registrations) missing.push("Check available seats")
+      if ((p.seat_limit !== null && p.seat_limit !== event.capacity) || (offer.key === "deployment" && (event.capacity ?? 0) > 20)) missing.push("Match the seat limit")
+      if (event.startTime <= new Date() || event.endTime <= event.startTime ||
+          p.next_batch_date !== new Date(event.startTime.getTime()+19800000).toISOString().slice(0,10)) missing.push("Check session dates")
+      if (!event.description.trim() || !event.isOnline) missing.push("Complete the online session details")
+      if (p.status !== "published" || p.fee_inr !== offer.fee) missing.push("Check the listing and fee")
+      if (event.status !== "PUBLISHED") missing.push("Publish the batch")
+    }
     return {
+      missing,
+      startTime: event?.startTime ?? null,
+      endTime: event?.endTime ?? null,
       title: p.title,
       slot: p.tuition_slot,
       fee: p.fee_inr,

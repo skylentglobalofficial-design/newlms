@@ -15,6 +15,9 @@ type Overview = {
     flag: boolean | null
     ready: boolean
     batchReady: boolean
+    missing: string[]
+    startTime: string | null
+    endTime: string | null
   }>
   verified: number
   transactions: number
@@ -22,6 +25,7 @@ type Overview = {
   pipeline: Record<string, number>
 }
 const rupees = (n: number) => "₹" + n.toLocaleString("en-IN")
+const ist = new Intl.DateTimeFormat("en-IN", {hour:"numeric", minute:"2-digit", timeZone:"Asia/Kolkata"})
 const checks: Record<string, string> = {
   configuration: "Gateway settings",
   gateway: "PayU enabled",
@@ -91,6 +95,10 @@ export default function FounderControlRoom({
                   <p>
                     <time>{batchDate(b.date, b.slot === "workshop")}</time> · <code>{rupees(b.fee)}</code>
                   </p>
+                  {b.startTime && b.endTime && <time className="session-hours">
+                    {ist.format(new Date(b.startTime))} – {ist.format(new Date(b.endTime))} IST
+                    {b.slot === "workshop" ? " each day" : " · first session"}
+                  </time>}
                 </div>
                 <div>
                   {b.capacity !== null && b.filled !== null ? (
@@ -105,7 +113,7 @@ export default function FounderControlRoom({
                   )}
                 </div>
                 <span className="folio-status">
-                  {b.flag === null ? "By enquiry" : b.flag ? (b.ready ? "Open" : "Blocked") : "Checkout off"}
+                  {b.flag === null ? "By enquiry" : b.flag ? (b.ready ? "Open" : b.missing?.includes("Publish the batch") ? "Draft" : "Closed") : "Checkout off"}
                 </span>
               </div>
             ))}
@@ -134,9 +142,9 @@ export default function FounderControlRoom({
                 .map((b) => (
                   <p key={b.slot}>
                     {b.slot === "builder" ? "Sprint" : "Workshop"} ·{" "}
-                    {b.batchReady
+                    {b.flag ? "Sales switch on" : "Sales switch off"} · {b.batchReady
                       ? "Batch checks passed"
-                      : "Confirm the published event, dates, mentor, fee and seats."}
+                      : b.missing.join(" · ")}
                   </p>
                 ))}
               <details>

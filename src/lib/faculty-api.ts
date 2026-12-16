@@ -5,7 +5,9 @@ import { apiV1 } from "./api-base"
 
 const API_BASE = apiV1()
 
+type ReviewLink = { url: string; number: string }
 export type FacultySubmission = {
+  pullRequest?: ReviewLink | null
   id: string
   studentName: string
   studentEmail: string
@@ -22,6 +24,7 @@ export type FacultySubmission = {
 }
 
 export type FacultySubmissionDetail = {
+  pullRequest?: ReviewLink | null
   id: string
   status: string
   responseText: string | null
@@ -131,7 +134,7 @@ export async function fetchFacultySubmissionDetail(submissionId: string): Promis
 
 export async function gradeFacultySubmission(
   submissionId: string,
-  input: { grade: number; feedback?: string } | {decision:"Approved"|"Changes requested"; submittedAt:string; feedback?:string},
+  input: { grade: number; feedback?: string; submittedAt?: string } | {decision:"Approved"|"Changes requested"; submittedAt:string; feedback?:string},
 ): Promise<{ id: string; status: string; grade: number | null; feedback: string | null; gradedAt: string | null }> {
   const token = await ensureCsrfToken()
   const response = await fetch(`${API_BASE}/faculty/submissions/${encodeURIComponent(submissionId)}/grade`, {

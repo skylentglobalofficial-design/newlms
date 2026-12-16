@@ -92,7 +92,7 @@ try {
   const dataCourse = await prisma.course.findUniqueOrThrow({ where: { slug: "data-analytics" } })
   await prisma.userEnrollment.create({ data: { userId: studentId, courseId: dataCourse.id } })
   const enrollment = await prisma.userEnrollment.create({
-    data: { userId: studentId, courseId: course.id, status: "completed" },
+    data: { userId: studentId, courseId: course.id, status: "active" },
   })
   const admin = await session(operator)
   const student = await session(learner, 390)
@@ -110,20 +110,34 @@ try {
       enrollmentId: enrollment.id,
       status: "submitted",
       submittedAt: new Date(),
-      responseText: "https://example.test/changes/pull/12",
+      responseText: "https://github.com/example/skylent-review/pull/12?view=changes",
     },
   })
   const { page: review } = teacher
   await review.goto(origin + "/dashboard/faculty")
+  const roster = review.locator(".course-roster").filter({hasText: course.title})
+  await roster.locator("summary").click()
+  await roster.getByText("QA " + learner, {exact:true}).waitFor()
+  await review.getByRole("button", { name: "Review & Grade" }).first().click()
+  const drawer = review.getByRole("dialog", { name: "Mentor feedback" })
+  assert.equal(await drawer.locator(".pr-link").getAttribute("href"), "https://github.com/example/skylent-review/pull/12")
+  assert(await drawer.evaluate(el => el.scrollWidth <= el.clientWidth))
+  await review.keyboard.press("Escape")
+  await drawer.waitFor({state:"hidden"})
   await review.getByRole("button", { name: "Review & Grade" }).first().click()
   await review.getByRole("button", { name: "Request changes", exact: true }).click()
   await review.getByText("Changes requested · Feedback sent.").waitFor()
   await fits(review)
   const returned = await student.call("/workspace/student")
   assert.equal(returned.reviews[0].feedback, "Changes requested")
+  assert.equal(returned.reviews[0].pullRequest.number, "12")
+  await prisma.userEnrollment.update({where: {id: enrollment.id}, data:{status:"completed"}})
   console.log("Mentor decision and learner feedback passed")
   const { page: learn } = student
   await learn.goto(origin + "/dashboard/student")
+  await learn.locator(".module-list li").first().waitFor()
+  await learn.locator("#mentor-feedback .pr-link").first().waitFor()
+  await fits(learn)
   await learn.getByText("Request a slot").click()
   const date = new Date(Date.now() + 172800000).toISOString().slice(0, 16)
   await learn.locator("input[name=time]").fill(date)

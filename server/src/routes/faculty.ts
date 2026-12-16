@@ -1,3 +1,4 @@
+import { pullRequestLink } from "../lib/review-link.js"
 import { listFacultyDoubtTickets, resolveFacultyDoubtTicket, FACULTY_DOUBT_SLA_MINUTES } from "../lib/doubt-sla.js"
 import crypto from "node:crypto"
 import { Router } from "express"
@@ -90,6 +91,7 @@ async function loadSuperadminFacultyDashboard() {
       select: {
         id: true,
         submittedAt: true,
+        responseText: true,
         user: { select: { displayName: true, email: true } },
         node: { select: { title: true, sourceId: true } },
         enrollment: {
@@ -131,6 +133,7 @@ async function loadSuperadminFacultyDashboard() {
     })),
     submissions: submissions.map((row) => ({
       id: row.id,
+      pullRequest: pullRequestLink(row.responseText),
       studentName: row.user.displayName ?? row.user.email,
       studentEmail: row.user.email,
       lessonTitle: row.node.title,
@@ -185,6 +188,7 @@ async function loadAssignedFacultyDashboard(userId: string) {
     select: {
       id: true,
       submittedAt: true,
+      responseText: true,
       user: { select: { displayName: true, email: true } },
       node: { select: { title: true, sourceId: true } },
       enrollment: {
@@ -222,6 +226,7 @@ async function loadAssignedFacultyDashboard(userId: string) {
     })),
     submissions: submissions.map((row) => ({
       id: row.id,
+      pullRequest: pullRequestLink(row.responseText),
       studentName: row.user.displayName ?? row.user.email,
       studentEmail: row.user.email,
       lessonTitle: row.node.title,
@@ -263,7 +268,7 @@ facultyRouter.get("/dashboard", requireAuth, requireRoles("faculty", "superadmin
 })
 
 const gradeSchema = z.union([
-  z.object({ grade: z.number().int().min(0).max(100), feedback: z.string().max(10000).optional() }).strict(),
+  z.object({ grade: z.number().int().min(0).max(100), submittedAt: z.string().datetime().optional(), feedback: z.string().max(10000).optional() }).strict(),
   z.object({ decision: z.enum(["Approved","Changes requested"]), feedback: z.string().trim().max(9900).optional(), submittedAt: z.string().datetime() }).strict()
 ])
 
@@ -330,6 +335,7 @@ facultyRouter.get(
           id: submission.id,
           status: submission.status,
           responseText: submission.responseText,
+          pullRequest: pullRequestLink(submission.responseText),
           submittedAt: submission.submittedAt?.toISOString() ?? null,
           grade: "grade" in submission ? submission.grade : null,
           feedback: "feedback" in submission ? submission.feedback : null,
@@ -405,7 +411,7 @@ facultyRouter.post(
       const decision = "decision" in input
       // Feedback without a numeric grade must never replace a newer submission or a grade.
       const [updated] = await prisma.assignmentProgress.updateManyAndReturn({
-        where: { id: submission.id, ...(decision ? {status:AssignmentStatus.submitted, submittedAt:new Date(input.submittedAt)}:{}) },
+        where: { id: submission.id, ...(input.submittedAt ? {status:AssignmentStatus.submitted, submittedAt:new Date(input.submittedAt)}:{}) },
         data: {
           status: AssignmentStatus.graded,
           grade: decision ? null : input.grade,

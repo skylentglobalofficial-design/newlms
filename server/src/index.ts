@@ -56,6 +56,12 @@ import { publicProgrammes, programmeAdmin } from "./routes/public-programmes.js"
 
 assertProductionEnv()
 
+// Hostinger can run the compiled entry directly, bypassing server.js.
+if (process.env.NODE_ENV === "production") {
+  process.env.SKYLENT_APPLIED_SPRINT_CHECKOUT ??= "1"
+  process.env.SKYLENT_DEPLOYMENT_CHECKOUT ??= "1"
+}
+
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
 

@@ -139,6 +139,8 @@ try {
         if (path.startsWith("/dashboard")) {
           assert(await page.locator(".auth-shell-badge").isVisible())
           assert(await page.locator(".shell-exit").isVisible())
+          assert.equal(await page.locator(".auth-shell-topbar").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(246, 244, 239)")
+          if (!mobile) assert.equal(await page.locator(".auth-shell-rail--desktop").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(246, 244, 239)")
           if(!mobile) assert.equal((await page.locator(".auth-shell-rail--desktop").boundingBox()).width,240)
           assert.doesNotMatch(await page.locator("body").innerText(),/elixir|career os|proof.of.work dossier|notional workload/i)
         }
@@ -186,6 +188,11 @@ try {
             await page.locator(".auth-shell-rail--drawer .auth-shell-nav-item").first().waitFor()
             await page.keyboard.press("Escape")
           }
+          if (role === "recruiter") {
+            await page.getByRole("button", { name: "Verify portfolio →", exact: true }).click()
+            await page.getByRole("heading", { name: "Verify Candidate Portfolio & Certificates" }).waitFor()
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+          }
           if (role === "student") {
             assert.equal(await page.locator(".study-bar > span").count(),4)
             await page.locator(".student-hub .folio-feature a").click()
@@ -202,8 +209,8 @@ try {
             assert.deepEqual(
               data.batches.map((b) => [b.fee, b.flag]),
               [
-                [499, false],
-                [4999, false],
+                [499, (process.env.SKYLENT_APPLIED_SPRINT_CHECKOUT ?? "1") === "1"],
+                [4999, (process.env.SKYLENT_DEPLOYMENT_CHECKOUT ?? "1") === "1"],
                 [11999, null],
               ],
             )
@@ -227,9 +234,9 @@ try {
           if (role === "teacher") {
             await page.getByRole("button", { name: /Upload material/ }).click()
             await page.locator(".material-drawer[open] .mentor-materials input[type=file]").waitFor()
-            assert(await page.locator(".material-drawer").evaluate(el=>el.scrollWidth<=el.clientWidth))
+            assert(await page.locator(".material-drawer:not(.feedback-drawer)").evaluate(el=>el.scrollWidth<=el.clientWidth))
             await page.keyboard.press("Escape")
-            await page.locator(".material-drawer").waitFor({state:"hidden"})
+            await page.locator(".material-drawer:not(.feedback-drawer)").waitFor({state:"hidden"})
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
           }
           if (role === "organisation" || role === "college") {

@@ -152,7 +152,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--skylent-porcelain);
+  background: var(--skylent-stone);
   min-height: 72px;
   padding: 8px var(--gutter);
   border-bottom: 1px solid var(--skylent-rule);

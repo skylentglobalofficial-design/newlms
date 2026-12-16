@@ -27,7 +27,7 @@ assert(ready.decision === "PASS", "a migrated site with AI off still passes live
 for (const change of [
   { collegesStatus: 503 }, { collegesPage: false }, { manifestStatus: 404 },
   { manifestTheme: undefined }, { manifestType: "text/plain" }, { manifestType: "application/manifest+json" },
-  { healthBody: { ...healthy.healthBody, release: "v93-202611071530" } },
+  { healthBody: { ...healthy.healthBody, release: "v1-200001010000" } },
 ]) {
   assert(decideSmoke({ ...healthy, ...change }).decision === "BLOCKED", "reject stale or incomplete portal responses")
 }
