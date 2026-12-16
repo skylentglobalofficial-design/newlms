@@ -203,12 +203,6 @@
 .hx-case-sheet summary { cursor: pointer; padding-block: 10px; font-weight: 650; color: var(--home-purple); }
 .hx-coursework .hx-case-sheet { padding: clamp(18px, 3vw, 38px); }
 
-/* Scope the editorial type to the home against the global important type reset. */
-.hx-page--home :is(.hx-h2, .hx-editorial h2, .hx-coursework h2, .hx-campus h2) {
-  font-family: Georgia, "Times New Roman", serif !important;
-  font-weight: 400 !important;
-  letter-spacing: -.045em !important;
-}
 .hx-page--home .hx-campus .sk-btn-primary {
   background: var(--home-lavender) !important;
   color: var(--home-plum) !important;

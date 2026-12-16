@@ -6,16 +6,6 @@
   color:var(--skylent-ink);
   background:var(--skylent-porcelain);
 }
-:is(html[data-skylent-career-brand],html[data-skylent-editorial]) #root :is(h1,h2,h3) {
-  font-family:var(--portal-display)!important;
-  letter-spacing:-.036em!important;
-  line-height:1.08!important;
-  text-wrap:balance;
-}
-html[data-skylent-career-brand] #root :is(h1,h2) em {
-  font:italic 400 1.08em/1 var(--portal-serif)!important;
-  color:var(--skylent-royal); letter-spacing:-.012em!important;
-}
 :is(html[data-skylent-career-brand],html[data-skylent-editorial]) #root :is(.course-catalogue__eyebrow,.fl-kicker,.portal-label,.sky-label,.student-page-eyebrow,.auth-shell-nav-label,.student-resume-card>div:first-child,.entry-field>label,.vfy-diploma__meta-k) {
   font:500 11px/1.55 var(--portal-mono)!important;
   text-transform:uppercase; letter-spacing:.14em!important;
@@ -36,7 +26,7 @@ html[data-skylent-career-brand] .skylent-public-canvas { --site-header-h:67px }
 html[data-skylent-career-brand] #root :is(.course-catalogue__container,.cat-rail,.vfy-wrap,.fl-subpage .fl-wrap:not(.fl-narrow)) { width:min(1216px,calc(100% - 80px)); max-width:1216px; padding-inline:0; margin-inline:auto }
 html[data-skylent-career-brand] #root :is(.course-catalogue__hero,.fl-subpage,.vfy,.lab-intro) { background:var(--skylent-stone); color:var(--skylent-ink) }
 html[data-skylent-career-brand] #root :is(.course-catalogue__hero,.fl-subpage,.vfy) { padding-block:64px }
-html[data-skylent-career-brand] #root :is(.course-catalogue__hero,.fl-subpage,.vfy,.lab-intro) h1 { font-size:clamp(36px,4.2vw,60px); color:var(--skylent-ink); margin:16px 0; font-weight:750 }
+html[data-skylent-career-brand] #root :is(.course-catalogue__hero,.fl-subpage,.vfy,.lab-intro) h1 { font-size:var(--text-hero); color:var(--skylent-ink); margin:16px 0; font-weight:750 }
 html[data-skylent-career-brand] #root :is(.course-catalogue__hero,.lab-intro,.vfy-intro) p { font-size:15px; max-width:60ch; line-height:1.6 }
 html[data-skylent-career-brand] #root :is(.course-catalogue__hero a,.course-catalogue__career-link) { color:var(--skylent-royal); font-weight:600 }
 html[data-skylent-career-brand] #root :is(.course-catalogue,.cat-page,.cat-hero) { background:white }
@@ -56,7 +46,7 @@ html[data-skylent-editorial] #root .student-workspace :is(.sh-card,.student-metr
 html[data-skylent-editorial] #root .student-workspace :is(.student-metrics>div,.student-resume-card) { background-color:var(--skylent-stone)!important }
 html[data-skylent-editorial] #root .auth-shell .auth-shell-nav [aria-current=page] { background:var(--skylent-royal)!important; color:var(--skylent-porcelain)!important }
 html[data-skylent-editorial] #root .auth-shell .auth-shell-bottom-nav [aria-current=page] { background:var(--skylent-stone)!important; color:var(--skylent-royal)!important }
-html[data-skylent-editorial] #root .student-workspace .student-page-heading h1 { font-size:clamp(28px,3vw,40px) }
+html[data-skylent-editorial] #root .student-workspace .student-page-heading h1 { font-size:var(--text-hero) }
 @media(max-width:1060px) {
   html[data-skylent-career-brand] #root :is(.course-catalogue__container,.cat-rail,.vfy-wrap,.fl-subpage .fl-wrap:not(.fl-narrow)) { width:calc(100% - 48px) }
 }

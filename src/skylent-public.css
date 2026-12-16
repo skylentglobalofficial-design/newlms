@@ -137,29 +137,13 @@ body:has(.skylent-public-canvas) {
   --glass-03-border: var(--skylent-color-border);
   --glass-03-shadow: var(--shadow-overlay);
 
-  /* Typography — the former serif display voice becomes Space Grotesk.
-     Tracking is relaxed: the old values were tuned for a serif. */
+  /* Shared heading and body aliases. */
   --font-brand: var(--sk-font-heading);
   --display-font: var(--sk-font-heading);
-  --skylent-font-serif: "Instrument Serif", serif;
   --skylent-type-display-family: var(--sk-font-heading);
   --skylent-type-heading-family: var(--sk-font-heading);
 
-  --skylent-t-display-xl-family: var(--sk-font-heading);
-  --skylent-t-display-xl-tracking: -0.015em;
-  --skylent-t-display-lg-family: var(--sk-font-heading);
-  --skylent-t-display-lg-tracking: -0.015em;
-  --skylent-t-display-md-family: var(--sk-font-heading);
-  --skylent-t-display-md-tracking: -0.01em;
-  --skylent-t-heading-xl-family: var(--sk-font-heading);
-  --skylent-t-heading-xl-tracking: -0.01em;
-  --skylent-t-heading-lg-family: var(--sk-font-heading);
-  --skylent-t-heading-lg-tracking: -0.01em;
-  --skylent-t-heading-md-family: var(--sk-font-heading);
-  --skylent-t-heading-md-tracking: -0.005em;
-
-  /* Eyebrows and captions: DM Sans, not monospace */
-  --skylent-t-eyebrow-family: var(--sk-font-body);
+  --skylent-t-eyebrow-family: var(--portal-mono);
   --skylent-t-caption-family: var(--sk-font-body);
   --skylent-type-caption-family: var(--sk-font-body);
 
@@ -1293,7 +1277,7 @@ html[data-native-app="true"] .skylent-mobile-tabbar {
   padding: 4px 2px;
   border-radius: 8px;
   color: var(--skylent-muted);
-  font-family: var(--sk-font-body, "Plus Jakarta Sans", sans-serif);
+  font-family: var(--sk-font-body, var(--portal-sans));
   font-size: 11px;
   font-weight: 500;
   text-decoration: none;

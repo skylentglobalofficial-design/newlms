@@ -10,6 +10,7 @@ import { enquiryErrorMessage, sendEnquiry } from "@/lib/skylent-api"
 import { foundingOfferForKey, type FoundingOffer } from "../../../server/src/lib/founding-offers"
 import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "../../../server/src/lib/founding-diagnostic"
 import "./FoundingLaunch.css"
+import { SkyLabPreview } from "./SkyLabPreview"
 import { CampusValueBlock } from "./CampusValueBlock"
 
 import { batchDate, Featured, Loading, money, PortalShell, schedule, useProgrammes, Curriculum, trackHref } from "./PublicCatalogue"
@@ -161,7 +162,7 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
         {campus?<span className="portal-label">Odisha campuses</span>:<Link to="/courses">Explore skills →</Link>}
       </div>
       <div className={"portal-frame"+(campus?"":" portal-frame--studio")}>
-        {campus?<img width={1600} height={900} fetchPriority="high" src="/images/campus-innovation-hall.jpg" alt="Sunlit Indian university innovation hall with shared worktables"/>:<img width={1600} height={1067} fetchPriority="high" src="/images/full-stack-dev.jpg" alt="Code open on a laptop at a sunlit worktable"/>}
+        {campus?<img width={1600} height={900} fetchPriority="high" src="/images/campus-innovation-hall.jpg" alt="Sunlit Indian university innovation hall with shared worktables"/>:<SkyLabPreview/>}
         {campus?<dl className="portal-dock campus-dock">
           <div><dt>Cost to College</dt><dd>₹0</dd></div>
           <div><dt>Optional registration</dt><dd>{offer?money(offer.fee_inr):"Enquire"} <small>per student</small></dd></div>

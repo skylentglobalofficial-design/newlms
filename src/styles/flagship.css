@@ -3,7 +3,7 @@
 html[data-skylent-editorial],
 html[data-skylent-career-brand] {
   --font-body: var(--portal-sans);
-  --font-display: var(--portal-sans);
+  --font-display: var(--portal-display);
   --font-mono: var(--portal-mono);
   --sky-adaptive-font: var(--portal-sans);
   --sk-public-paper: var(--skylent-porcelain);
@@ -26,6 +26,11 @@ html
   :is(.portal, .auth-shell, .skylent-public-canvas, .entry)
   :is(
     code,
+    samp,
+    [class$="-eyebrow"],
+    [class$="-badge"],
+    .badge,
+    .eyebrow,
     pre,
     kbd,
     time,
@@ -39,31 +44,41 @@ html
   ) {
   font-family: var(--portal-mono) !important;
 }
-html:is([data-skylent-editorial], [data-skylent-career-brand])
-  #root
-  :is(h1, .portal h2, .folio-panel h2, .folio-feature h2, .student-page-heading h1) {
-  font-family: var(--portal-serif) !important;
-  letter-spacing: -0.022em !important;
-  font-weight: 400 !important;
-  line-height: 1.03 !important;
+html #root :is(.portal, .auth-shell, .entry, .skylent-public-canvas) {
+  font: 400 var(--text-body)/1.6 var(--portal-sans);
+}
+html #root :is(.portal, .auth-shell) :where(small, .auth-shell-nav-item, .folio-row, .portal-button, .folio-link) {
+  font-size: var(--text-sm);
+}
+html #root :is(.portal, .auth-shell, .entry) :where(p:not([class])) {
+  font-size: var(--text-body);
+}
+html #root :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--portal-display) !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.08 !important;
+  text-wrap: balance;
   font-synthesis: none;
 }
-html #root :is(.auth-shell, .portal) h1 em {
-  font: italic 400 1em/1 var(--portal-serif) !important;
+html #root :is(h1, h2, h3, h4, h5, h6) :is(em, span, a) {
+  font-family: inherit !important;
+  font-style: normal !important;
+  font-weight: inherit !important;
+  letter-spacing: inherit !important;
+}
+html #root :is(.auth-shell, .portal) h1 {
+  font-weight: 800 !important;
+  font-size: var(--text-hero) !important;
+}
+html #root :is(.portal, .auth-shell) h1 em {
   color: var(--skylent-royal);
 }
-html[data-skylent-career-brand] #root .portal-copy h1 {
-  font-size: clamp(48px, 5.1vw, 78px);
-}
-html[data-skylent-career-brand] #root .portal-copy .campus-title > span {
-  font-size: clamp(37px, 4.25vw, 66px) !important;
-  white-space: nowrap;
-}
-html[data-skylent-career-brand] #root .portal h2 {
-  font-size: clamp(36px, 3.5vw, 54px);
-}
+html #root :is(.portal, .auth-shell) h2 { font-size: var(--text-h2); }
+html #root :is(.portal, .auth-shell) h3 { font-size: var(--text-h3); }
 html[data-skylent-career-brand] #root .portal-copy h1 + p {
-  font: 500 16px/1.65 var(--portal-sans);
+  font: 400 var(--text-body)/1.6 var(--portal-sans);
   color: var(--skylent-muted);
 }
 html #root .portal-intro .portal-actions > .portal-button {
@@ -103,7 +118,6 @@ html #root .portal-button:not(.secondary):hover {
   flex-wrap: wrap;
 }
 #root .auth-shell :is(.folio-heading, .student-page-heading) h1 {
-  font-size: clamp(44px, 4.6vw, 72px) !important;
   margin: 8px 0 0;
 }
 .folio-kicker,
@@ -125,7 +139,7 @@ html #root .portal-button:not(.secondary):hover {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font: 650 13px/1.5 var(--portal-sans);
+  font: 600 var(--text-sm)/1.5 var(--portal-sans);
   text-decoration: none;
   color: white !important;
   background: var(--skylent-royal) !important;
@@ -146,7 +160,7 @@ html #root .portal-button:not(.secondary):hover {
   min-height: 40px;
   color: var(--skylent-royal);
   text-decoration: none;
-  font: 650 13px/1.4 var(--portal-sans);
+  font: 600 var(--text-sm)/1.4 var(--portal-sans);
   border: 0;
   padding: 4px 0;
   cursor: pointer;
@@ -184,7 +198,7 @@ html #root .portal-button:not(.secondary):hover {
 }
 .folio-metrics span,
 .folio-row strong {
-  font: 650 14px/1.5 var(--portal-sans);
+  font: 600 var(--text-sm)/1.5 var(--portal-sans);
 }
 .folio-metrics small,
 .folio-panel small,
@@ -200,7 +214,6 @@ html #root .portal-button:not(.secondary):hover {
   background: var(--skylent-porcelain);
 }
 #root .auth-shell :is(.folio-panel, .folio-feature) h2 {
-  font-size: clamp(31px, 2.65vw, 43px);
   margin: 8px 0 18px;
 }
 #root .auth-shell .folio-panel p {
@@ -213,7 +226,7 @@ html #root .portal-button:not(.secondary):hover {
   color: var(--skylent-royal);
 }
 .folio-panel summary {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--skylent-royal);
   cursor: pointer;
   padding-block: 10px;
@@ -392,19 +405,6 @@ html #root .auth-shell .folio-table td {
   }
 }
 @media (max-width: 760px) {
-  html[data-skylent-career-brand] #root .portal-copy h1 {
-    font-size: clamp(39px, 11.7vw, 60px);
-  }
-  html[data-skylent-career-brand] #root .portal-copy .campus-title > span {
-    font-size: clamp(28px, 9.5vw, 56px) !important;
-  }
-  html[data-skylent-career-brand] #root .portal-copy h1 + p {
-    font-size: 15px;
-    line-height: 1.5;
-  }
-  #root .auth-shell :is(.folio-heading, .student-page-heading) h1 {
-    font-size: 41px !important;
-  }
   .folio-grid,
   .folio-metrics {
     grid-template-columns: minmax(0, 1fr);
@@ -483,7 +483,7 @@ html #root .auth-shell .folio-table td {
   overflow-wrap: anywhere;
 }
 html #root .payment-settings h2 {
-  font: 400 34px/1.1 var(--portal-serif) !important;
+  font-size: var(--text-h2);
   margin: 6px 0 10px !important;
 }
 .payment-settings p {
@@ -516,10 +516,9 @@ html #root .payment-settings h2 {
 html #root .auth-shell .folio-panel h2 em,
 html #root .portal h2 em {
   color: var(--skylent-royal);
-  font: italic 400 1em/1.04 var(--portal-serif);
 }
 html #root .portal .obsidian h2 em { color: inherit; }
-html #root .auth-shell .folio-feature h2 em { font: italic 400 1em/1 var(--portal-serif); color: white; }
+html #root .auth-shell .folio-feature h2 em { color: white; }
 html #root .auth-shell .auth-shell-nav-item[aria-current=page] { color:white; background:var(--skylent-royal); }
 html #root .auth-shell .auth-shell-bottom-nav button[aria-current=page],
 html #root .skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active {

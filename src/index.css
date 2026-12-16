@@ -7,9 +7,8 @@
 @import './skylent-site.css';
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", sans-serif;
-  --font-serif: "Instrument Serif", serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: var(--portal-sans);
+  --font-mono: var(--portal-mono);
   --color-porcelain: var(--skylent-porcelain);
   --color-stone: var(--skylent-stone);
   --color-royal: var(--skylent-royal);
@@ -39,10 +38,10 @@
 }
 
 :root {
-  --font-brand: "Plus Jakarta Sans", sans-serif;
-  --font-display: "Plus Jakarta Sans", sans-serif;
-  --font-body: "Plus Jakarta Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-brand: var(--portal-display);
+  --font-display: var(--portal-display);
+  --font-body: var(--portal-sans);
+  --font-mono: var(--portal-mono);
   --display-font: var(--font-brand);
 
   /* Shared primary action. */
@@ -195,7 +194,7 @@ body {
 .home-redesign .home-institution-inner h2 em,
 .home-redesign .home-final-section h2 em {
   color: var(--skylent-color-ink);
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
   text-decoration: none;
 }
@@ -522,7 +521,7 @@ body {
   display: grid; grid-template-columns: 1fr 200px; gap: 40px; align-items: center;
   padding: 34px; background: var(--skylent-color-cream); border: 1px solid rgba(21,23,26,.10); border-radius: 0;
 }
-.home-outcome-panel h3 { margin: 18px 0 8px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.03em; font-family: var(--font-display); font-style: italic; font-weight: 500; }
+.home-outcome-panel h3 { margin: 18px 0 8px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.03em; font-family: var(--font-display); font-style: normal; font-weight: 500; }
 .home-outcome-panel p { max-width: 580px; margin: 0; color: var(--skylent-color-slate); line-height: 1.65; }
 .home-outcome-score { padding-left: 26px; border-left: 1px solid rgba(21,23,26,.14); }
 .home-outcome-score span, .home-outcome-score small { display: block; color: var(--skylent-color-slate); font: 10px var(--font-mono); letter-spacing: .08em; }
@@ -1939,49 +1938,39 @@ body,
 .auth-shell,
 .cat-page,
 .cos-shell {
-  --skylent-font-heading: "Plus Jakarta Sans", sans-serif;
-  --font-brand: "Plus Jakarta Sans", sans-serif;
-  --font-display: "Plus Jakarta Sans", sans-serif;
-  --font-heading: "Plus Jakarta Sans", sans-serif;
-  --font-body: "Plus Jakarta Sans", sans-serif;
-  --font-sans: "Plus Jakarta Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-  --skylent-font-serif: "Instrument Serif", serif;
-  --skylent-font-sans: "Plus Jakarta Sans", sans-serif;
-  --skylent-font-mono: "JetBrains Mono", monospace;
-  --sk-font-heading: "Plus Jakarta Sans", sans-serif;
-  --sk-font-body: "Plus Jakarta Sans", sans-serif;
-  --sk-font-mono: "JetBrains Mono", monospace;
-  --path-sans: "Plus Jakarta Sans", sans-serif;
-  --path-mono: "JetBrains Mono", monospace;
-  --display-font: "Plus Jakarta Sans", sans-serif;
-  --skylent-t-eyebrow-family: "JetBrains Mono", monospace;
-  --skylent-t-caption-family: "Plus Jakarta Sans", sans-serif;
-  font-family: "Plus Jakarta Sans", sans-serif;
+  --skylent-font-heading: var(--portal-display);
+  --font-brand: var(--portal-display);
+  --font-display: var(--portal-display);
+  --font-heading: var(--portal-display);
+  --font-body: var(--portal-sans);
+  --font-sans: var(--portal-sans);
+  --font-mono: var(--portal-mono);
+  --skylent-font-sans: var(--portal-sans);
+  --skylent-font-mono: var(--portal-mono);
+  --sk-font-heading: var(--portal-display);
+  --sk-font-body: var(--portal-sans);
+  --sk-font-mono: var(--portal-mono);
+  --path-sans: var(--portal-sans);
+  --path-mono: var(--portal-mono);
+  --display-font: var(--portal-display);
+  --skylent-t-eyebrow-family: var(--portal-mono);
+  --skylent-t-caption-family: var(--portal-sans);
+  font-family: var(--portal-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
 body, button, input, select, textarea {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: var(--portal-sans);
 }
 
-/* Refined Brand Heading & Eyebrow Hierarchy (No bloated 800/900 weights or wide typewriter tracking) */
-h1 {
-  font-weight: 700 !important;
-  letter-spacing: -0.022em !important;
-  line-height: 1.12 !important;
-}
-h2 {
-  font-weight: 600 !important;
-  letter-spacing: -0.018em !important;
-  line-height: 1.18 !important;
-}
-h3, h4 {
-  font-weight: 600 !important;
-  letter-spacing: -0.012em !important;
-  line-height: 1.28 !important;
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--portal-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 code:not(pre code) {
   font-weight: 600;
@@ -2135,5 +2124,4 @@ button.sk-btn-primary:disabled {
   color: rgba(255, 255, 255, 0.92);
 }
 
-h1,h2,h3,h4,h5,h6 {font-family:"Plus Jakarta Sans",sans-serif}
-code,pre,kbd,samp {font-family:"JetBrains Mono",monospace}
+code,pre,kbd,samp {font-family:var(--portal-mono)}
