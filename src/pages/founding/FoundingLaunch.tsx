@@ -11,6 +11,8 @@ import { foundingOfferForKey, type FoundingOffer } from "../../../server/src/lib
 import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "../../../server/src/lib/founding-diagnostic"
 import "./FoundingLaunch.css"
 import { SkyLabPreview } from "./SkyLabPreview"
+import campusPhoto from "../../../public/images/campus-innovation-hall.jpg?url"
+import productPhoto from "../../../public/images/product-management.jpg?url"
 import { CampusValueBlock } from "./CampusValueBlock"
 
 import { batchDate, Featured, Loading, money, PortalShell, schedule, useProgrammes, Curriculum, trackHref } from "./PublicCatalogue"
@@ -98,7 +100,9 @@ function Recommendation({correct,total}:{correct:number;total:number}) {
     <p className="portal-label">Suggested starting point</p>
     <h3>{tier.title} · {money(tier.fee_inr)}</h3>
     <p>{slot==="full"?"Practise technical interviews with a project you can demonstrate.":slot==="builder"?"Work through a supervised build and revise your code after review.":"Practise reading a dataset and checking your first SQL query."}</p>
-    <Link className="portal-button" to={slot==="full"?"/courses/"+tier.slug:slot==="builder"?"/sprint?track=deployment":"/sprint"}>Explore this programme {arrow}</Link>
+    <Link className="portal-button" to={slot==="full"?"/courses":slot==="builder"?"/sprint?track=deployment":"/sprint"}>
+      {slot==="full"?"Explore available courses":"Explore this programme"} {arrow}
+    </Link>
   </div>
 }
 
@@ -135,6 +139,14 @@ function QuickCheck({close}:{close?:()=>void}){
   </PortalShell>
 }
 
+// Show the approved pilot price while the catalogue loads. Published fees take precedence.
+const campusRegistration = (programme?:Programme) => money(programme?.fee_inr ?? 499)
+
+// A versioned build asset and the original public URL have separate CDN cache entries.
+function retryPhoto(image:HTMLImageElement, fallback:string){
+  if(image.getAttribute("src")!==fallback)image.src=fallback
+}
+
 function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
   const [dialog,setDialog]=useState<"tour"|"check"|null>(null)
   return <section id="hero"><div className="portal-width">
@@ -162,10 +174,12 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
         {campus?<span className="portal-label">Odisha campuses</span>:<Link to="/courses">Explore skills →</Link>}
       </div>
       <div className={"portal-frame"+(campus?"":" portal-frame--studio")}>
-        {campus?<img width={1600} height={900} fetchPriority="high" src="/images/campus-innovation-hall.jpg" alt="Sunlit Indian university innovation hall with shared worktables"/>:<SkyLabPreview/>}
+        {campus?<img width={1600} height={900} loading="eager" fetchPriority="high" src={campusPhoto}
+          onError={event=>retryPhoto(event.currentTarget,"/images/campus-innovation-hall.jpg")}
+          alt="Sunlit Indian university innovation hall with shared worktables"/>:<SkyLabPreview/>}
         {campus?<dl className="portal-dock campus-dock">
           <div><dt>Cost to College</dt><dd>₹0</dd></div>
-          <div><dt>Optional registration</dt><dd>{offer?money(offer.fee_inr):"Enquire"} <small>per student</small></dd></div>
+          <div><dt>Optional registration</dt><dd>{campusRegistration(offer)} <small>per student</small></dd></div>
         </dl>:<div className="portal-dock">
           <button type="button" onClick={()=>setDialog("tour")}>
             <span className="portal-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1v14l11-7Z"/></svg></span>
@@ -255,7 +269,10 @@ function ModuleStudio({catalogue}:{catalogue:Catalogue}){
                 <p><strong>Tools</strong> · {item.tools_stack.join(", ")}</p>
                 <Curriculum item={item}/>
                 <div className="studio-project">
-                  <img src={item.capstone_project.preview_image_url} loading="lazy" alt=""/>
+                  {/* Inactive panels stay offscreen. Fetch their thumbnails without competing with the hero. */}
+                  <img src={item.capstone_project.preview_image_url} loading="eager" fetchPriority="low" alt=""
+                    onError={item.capstone_project.preview_image_url==="/images/product-management.jpg"
+                      ? event=>retryPhoto(event.currentTarget,productPhoto) : undefined}/>
                   <div><strong>Capstone · {item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
                 </div>
                 <Link to={trackHref(item.slug)??"/courses/"+item.slug} className="portal-button">View course · {money(item.fee_inr)} {arrow}</Link>
@@ -501,7 +518,7 @@ function Bootcamps(){
     <section className="pc-heading stone"><div className="portal-width">
       <p className="portal-label">Campus partnerships / Bootcamps</p>
       <h1>AI &amp; data <em>on campus.</em></h1>
-      <p>₹0 cost to college. {campus&&"Optional registration is "+money(campus.fee_inr)+" per student."} Confirm your visit dates with the campus team.</p>
+      <p>₹0 cost to college. Optional registration is {campusRegistration(campus)} per student. Confirm your visit dates with the campus team.</p>
     </div></section>
     <Loading catalogue={catalogue}/>
     {rows.map(item=><section key={item.id} className="pc-bootcamp"><div className="portal-width">

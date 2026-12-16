@@ -35,7 +35,7 @@ body:has(.skylent-public-canvas) {
   --site-paper: var(--sk-public-paper-hsl);
   --site-white: 0 0% 100%;
   --site-cyan: var(--sk-public-brand-hsl);
-  --site-soft: var(--sk-public-wash-hsl,252 40% 97.5%);
+  --site-soft: var(--sk-public-wash-hsl,var(--skylent-stone-hsl));
   --site-raised: var(--sk-public-tint-hsl,252 28% 93%);
   --site-border: var(--sk-public-line-hsl,220 14% 90%);
   --site-border-strong: var(--sk-public-strong-line-hsl,252 30% 85.5%);
@@ -50,14 +50,14 @@ body:has(.skylent-public-canvas) {
   --site-warm: var(--sk-public-brand-hsl,252 42% 48%);
   --site-muted: var(--sk-public-muted-hsl,227 16% 41%);
   --site-dim: var(--sk-public-muted-hsl);
-  --site-proof: var(--sk-public-wash-hsl,252 40% 97.5%);
+  --site-proof: var(--sk-public-wash-hsl,var(--skylent-stone-hsl));
   --site-proof-2: var(--sk-public-subtle-hsl,252 38% 95%);
   --site-proof-line: var(--sk-public-line-hsl,252 30% 90%);
 
   --skylent-surface-paper: var(--sk-public-paper);
   --skylent-surface-cream: var(--sk-public-paper);
-  --skylent-surface-cream-warm: var(--sk-public-wash,#f7f6fc);
-  --skylent-surface-soft: var(--sk-public-wash,#f7f6fc);
+  --skylent-surface-cream-warm: var(--sk-public-wash,#F7F8FC);
+  --skylent-surface-soft: var(--sk-public-wash,#F7F8FC);
   --skylent-surface-sand: var(--sk-public-tint,#F6F3FF);
   --skylent-surface-elevated: var(--sk-public-paper);
   --skylent-surface-inverse: var(--sk-public-ink,#10263d);

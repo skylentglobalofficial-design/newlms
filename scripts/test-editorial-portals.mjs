@@ -139,12 +139,12 @@ try {
         assert(layout.weight >= 700 && layout.weight <= 800 && layout.upright)
         assert.match(layout.body, /Inter/)
         const palette = await page.evaluate(()=>["porcelain","stone","royal","accent","ink","muted","rule"].map(k=>getComputedStyle(document.documentElement).getPropertyValue("--skylent-"+k).trim().toUpperCase().replace(/^#FFF$/,"#FFFFFF")))
-        assert.deepEqual(palette,["#FFFFFF","#F6F4EF","#4C1D95","#6D28D9","#0A0A0D","#52525B","#E5E2DC"])
+        assert.deepEqual(palette,["#FFFFFF","#F7F8FC","#4C1D95","#6D28D9","#0A0A0D","#52525B","#E3E6EF"])
         if (path.startsWith("/dashboard")) {
           assert(await page.locator(".auth-shell-badge").isVisible())
           assert(await page.locator(".shell-exit").isVisible())
-          assert.equal(await page.locator(".auth-shell-topbar").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(246, 244, 239)")
-          if (!mobile) assert.equal(await page.locator(".auth-shell-rail--desktop").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(246, 244, 239)")
+          assert.equal(await page.locator(".auth-shell-topbar").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(247, 248, 252)")
+          if (!mobile) assert.equal(await page.locator(".auth-shell-rail--desktop").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(247, 248, 252)")
           if(!mobile) assert.equal((await page.locator(".auth-shell-rail--desktop").boundingBox()).width,240)
           assert.doesNotMatch(await page.locator("body").innerText(),/elixir|career os|proof.of.work dossier|notional workload/i)
         }

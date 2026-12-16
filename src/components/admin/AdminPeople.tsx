@@ -88,7 +88,7 @@ export function AdminUsersSection({ currentUserId }: { currentUserId: string }) 
             const self = user.id === currentUserId
             const role = pendingRole[user.id] ?? user.role
             return (
-              <li key={user.id} style={{ padding: "14px 16px", borderRadius: 12, background: '#F6F4EF', border: '1px solid #E7E5E4', display: "grid", gap: 8 }}>
+              <li key={user.id} style={{ padding: "14px 16px", borderRadius: 12, background: '#F7F8FC', border: '1px solid #E7E5E4', display: "grid", gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                   <div>
                     <strong style={{ color: '#0A0A0D', fontSize: 14.5 }}>{user.displayName}</strong>
@@ -184,7 +184,7 @@ export function AdminOrganisationsSection() {
       {status === "ready" ? (
         <ul style={{ listStyle: "none", margin: "0 0 16px", padding: 0, display: 'grid', gap: 8 }}>
           {rows.map((org) => (
-            <li key={org.id} style={{ padding: "12px 14px", borderRadius: 10, background: '#F6F4EF', border: '1px solid #E7E5E4', color: C.ink, fontSize: 14 }}>
+            <li key={org.id} style={{ padding: "12px 14px", borderRadius: 10, background: '#F7F8FC', border: '1px solid #E7E5E4', color: C.ink, fontSize: 14 }}>
               <strong>{org.name}</strong>
               <span style={{ color: C.slate }}> · {org.slug} · {org.memberCount} {org.memberCount === 1 ? "member" : "members"}</span>
             </li>
@@ -236,7 +236,7 @@ export function AdminEnquiriesSection() {
       {status === "ready" ? (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: 'grid', gap: 10 }}>
           {rows.map((row) => (
-            <li key={row.id} style={{ padding: "12px 14px", borderRadius: 10, background: '#F6F4EF', border: '1px solid #E7E5E4' }}>
+            <li key={row.id} style={{ padding: "12px 14px", borderRadius: 10, background: '#F7F8FC', border: '1px solid #E7E5E4' }}>
               <strong style={{ color: C.ink }}>{row.name}</strong>
               <div style={{ color: C.slate, fontSize: 12 }}>{row.kind} · {row.email}{row.programSlug ? ` · ${row.programSlug}` : ""}</div>
               {row.message ? <p style={{ color: C.ink, fontSize: 13, lineHeight: 1.6, margin: "6px 0 0" }}>{row.message}</p> : null}
@@ -348,7 +348,7 @@ export function AdminEmployersSection() {
       {status === 'ready' ? (
         <ul style={{ listStyle: 'none', margin: '0 0 16px', padding: 0, display: 'grid', gap: 10 }}>
           {rows.map((employer) => (
-            <li key={employer.id} style={{ padding: '12px 14px', borderRadius: 10, background: '#F6F4EF', border: '1px solid #E7E5E4', color: C.ink, fontSize: 14 }}>
+            <li key={employer.id} style={{ padding: '12px 14px', borderRadius: 10, background: '#F7F8FC', border: '1px solid #E7E5E4', color: C.ink, fontSize: 14 }}>
               <strong>{employer.name}</strong>
               <div style={{ color: C.slate, fontSize: 12 }}>{employer.slug} · {employer.memberCount} linked · {employer.jobCount} jobs</div>
               <button

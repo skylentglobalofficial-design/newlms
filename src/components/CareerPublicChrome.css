@@ -61,12 +61,22 @@
 .portal-nav .portal-width { font-family:var(--portal-sans) }
 .portal-brand { display:inline-flex; align-items:center; color:var(--skylent-ink) }
 .portal-login { padding-left:16px; border-left:1px solid #ffffff42 }
-.career-footer { border-top:1px solid var(--skylent-rule); padding-block:56px 32px }
+.career-footer {
+  --skylent-muted: #D6D8E2;
+  --skylent-rule: #ffffff30;
+  color:var(--skylent-porcelain);
+  background:var(--skylent-obsidian);
+  border-top:1px solid var(--skylent-rule);
+  padding-block:56px 32px;
+}
+.career-footer :is(h2,.portal-brand) { color:var(--skylent-porcelain) }
+.career-footer .portal-brand img { filter:brightness(0) invert(1) }
+.career-footer a:focus-visible { outline-color:var(--skylent-porcelain) }
 .career-footer-grid { display:grid; grid-template-columns:1.45fr 1fr 1fr 1fr; gap:32px }
 .career-footer-grid>div { display:flex; flex-direction:column; gap:8px; align-items:flex-start; min-width:0 }
 .career-footer-grid p,.career-footer-grid a:not(.portal-brand),.career-footer-bottom { font-size:14px; color:var(--skylent-muted); margin:0 }
 .career-footer .career-footer-grid h2 { font:700 14px/1.08 var(--portal-display)!important; letter-spacing:-.036em!important; margin:4px 0 12px }
-.career-footer a:is(:hover,[aria-current=page]) { color:var(--skylent-royal); text-decoration:underline; text-underline-offset:4px }
+.career-footer a:is(:hover,[aria-current=page]) { color:var(--skylent-porcelain); text-decoration:underline; text-underline-offset:4px }
 .career-footer-bottom { border-top:1px solid var(--skylent-rule); margin-top:40px; padding-top:24px; display:flex; gap:16px; justify-content:space-between; flex-wrap:wrap }
 .career-footer-bottom div { display:flex; gap:24px }
 @media(max-width:960px) {

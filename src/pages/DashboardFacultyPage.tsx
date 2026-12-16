@@ -453,7 +453,7 @@ function FacultyLectureAuthoringStudio({
           ) : (
             <div style={{ display: 'grid', gap: 12 }}>
               {modules.map((m) => (
-                <div key={m.id} style={{ padding: 12, borderRadius: 12, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
+                <div key={m.id} style={{ padding: 12, borderRadius: 12, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                     <strong style={{ fontSize: 13.5, color: 'var(--sk-public-ink,#20251d)' }}>
                       Module {m.position}: {m.title} ({m.lectures.length} lectures)
@@ -903,7 +903,7 @@ function LearnerProgress({ dashboard }: { dashboard: FacultyDashboard | null }) 
         ASSIGNED COURSES
       </span>
       <h3 style={{ margin: '0 0 12px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Learner progress</h3>
-      <div style={{ padding: '16px', background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)', borderRadius: 12 }}>
+      <div style={{ padding: '16px', background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-line,#e0e3d8)', borderRadius: 12 }}>
         <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, lineHeight: 1.6 }}>
           {dashboard?.teachingScopeAvailable === false
             ? (dashboard.teachingScopeMessage ?? "Ask an administrator to assign your courses.")
@@ -933,7 +933,7 @@ function ClassesRail({
           <div key={p.slug} style={{
             padding: '12px 14px',
             borderRadius: 10,
-            background: 'var(--sk-public-wash,#fafaf7)',
+            background: 'var(--sk-public-wash,#F7F8FC)',
             border: '1px solid var(--sk-public-line,#e0e3d8)',
           }}>
             <div style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{p.name}</div>
@@ -941,7 +941,7 @@ function ClassesRail({
           </div>
         ))}
         {courses.map((course) => (
-          <div key={course.slug} style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
+          <div key={course.slug} style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
               <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 10.5, fontFamily: 'var(--font-mono)', fontWeight: 700 }}>LMS COURSE</span>
               <Link to={`/learn/${course.slug}`} style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--sk-public-brand,#454e32)', textDecoration: 'none' }}>
@@ -997,7 +997,7 @@ function FacultyDoubtQueue({
               style={{
                 padding: '14px 16px',
                 borderRadius: 12,
-                background: 'var(--sk-public-wash,#fafaf7)',
+                background: 'var(--sk-public-wash,#F7F8FC)',
                 border: '1px solid var(--sk-public-line,#e0e3d8)',
                 display: 'grid',
                 gap: 10,
@@ -1215,7 +1215,7 @@ function FacultyWorkspace() {
                 ['15% Oral Defence', 'Boardroom Cold Call'],
                 ['20% V1 → V2 Revision', 'Red-Line Diff Resolution'],
               ].map(([k, v]) => (
-                <div key={k} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
+                <div key={k} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
                   <strong style={{ display: 'block', fontSize: 13.5, color: 'var(--sk-public-brand,#454e32)' }}>{k}</strong>
                   <span style={{ fontSize: 12, color: 'var(--sk-public-muted,#5a6253)' }}>{v}</span>
                 </div>

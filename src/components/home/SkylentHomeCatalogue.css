@@ -11,7 +11,7 @@
   --cat-orange: #f97316;
   --cat-dark: #17181b;
   --cat-dark-2: #222428;
-  background: color-mix(in srgb, var(--skylent-color-cream, #fffdf8) 55%, transparent);
+  background: color-mix(in srgb, var(--skylent-color-cream, #FFFFFF) 55%, transparent);
   color: var(--cat-ink);
   padding: clamp(52px, 7vh, 88px) 0 clamp(48px, 7vh, 80px);
   overflow-x: clip;

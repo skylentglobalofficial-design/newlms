@@ -4,7 +4,7 @@
   display: grid;
   grid-template-rows: auto 1fr;
   min-height: 100vh;
-  background: var(--sk-public-wash,#f7f3ea);
+  background: var(--sk-public-wash,#F7F8FC);
   color: var(--sk-public-ink,#343b30);
 }
 
@@ -57,7 +57,7 @@ html[data-native-app="true"] .entry-top {
 
 .entry-frame {
   overflow: hidden;
-  background: var(--sk-public-paper,#faf7f0);
+  background: var(--sk-public-paper,#FFFFFF);
   border: 1px solid var(--sk-public-line,#e0e3d8);
 
   border-radius: 16px;
