@@ -511,3 +511,95 @@ html #root .payment-settings h2 {
   .price-editor { grid-template-columns: minmax(180px, 1.6fr) repeat(4, minmax(0, 1fr)) auto }
   .price-editor > :is(div, button) { grid-column: auto }
 }
+
+/* Reading hierarchy shared by the portal home pages and role dashboards. */
+html #root .auth-shell .folio-panel h2 em,
+html #root .portal h2 em {
+  color: var(--skylent-royal);
+  font: italic 400 1em/1.04 var(--portal-serif);
+}
+html #root .portal .obsidian h2 em { color: inherit; }
+html #root .auth-shell .folio-feature h2 em { font: italic 400 1em/1 var(--portal-serif); color: white; }
+html #root .auth-shell .auth-shell-nav-item[aria-current=page] { color:white; background:var(--skylent-royal); }
+html #root .auth-shell .auth-shell-bottom-nav button[aria-current=page],
+html #root .skylent-mobile-tabbar .skylent-mobile-tabbar__item.is-active {
+  color:var(--skylent-royal); background:var(--skylent-stone);
+}
+html #root .auth-shell .auth-shell-badge { font-family:var(--portal-mono)!important; }
+html #root .auth-shell .folio-panel :is(input,select) { min-width:0; width:100%; max-width:100%; }
+html #root .auth-shell .folio-panel .slot-form label { margin:8px 0; }
+html #root .auth-shell .folio-panel .slot-form .folio-button { margin-top:14px; }
+html #root .auth-shell .track-panel .folio-row:last-child { padding-bottom:0; }
+html #root .auth-shell .folio-panel .folio-row time { color:var(--skylent-royal); }
+html #root .auth-shell .folio-panel .folio-row code { font-size:13px; }
+.study-steps {grid-column:1/-1; padding:22px 26px; border-radius:12px; background:var(--skylent-stone)}
+.study-steps > div:not(:first-child) {display:grid; grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.study-bar {margin:14px 0 10px}
+.study-bar span {height:5px; border-radius:2px; background:var(--skylent-rule)}
+.study-bar [data-done=true] {background:var(--skylent-accent)}
+html #root .study-steps :is(a,button) {color:var(--skylent-ink);background:none;border:0;padding:0;display:flex;gap:9px;align-items:center;text-decoration:none;cursor:pointer;font-size:14px;font-weight:650;text-align:left}
+html #root .study-steps :is(a,button):hover {color:var(--skylent-accent)}
+.study-steps code {color:var(--skylent-royal);font-size:12px}
+.material-drawer {
+  position: fixed; inset:0 0 0 auto; margin:0; padding:0 clamp(16px,3vw,32px) calc(32px + env(safe-area-inset-bottom));
+  width:min(560px,100vw); height:100dvh; max-width:100%; max-height:100dvh;
+  background:var(--skylent-porcelain); border:0; border-left:1px solid var(--skylent-rule); color:var(--skylent-ink);
+  overflow:auto; overscroll-behavior:contain; box-sizing:border-box;
+}
+.material-drawer::backdrop {background:rgb(10 10 13 / .43)}
+body:has(.material-drawer[open]) {overflow:hidden}
+.drawer-bar {display:flex; align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2; padding:16px 0; background:white;border-bottom:1px solid var(--skylent-rule);margin-bottom:22px}
+html #root .material-drawer .mentor-materials {border:none;padding:0; gap:14px}
+html #root .material-drawer .mentor-materials label {margin:0}
+html #root .material-drawer .mentor-materials :is(select,input,textarea) {font-size:14px;min-height:44px;background:var(--skylent-porcelain);border:1px solid var(--skylent-rule);border-radius:7px}
+html #root .material-drawer .mentor-materials select {text-overflow:ellipsis}
+@media(max-width:760px){
+  .study-steps {padding:16px 14px}
+  html #root .study-steps :is(a,button) {font-size:12px; flex-direction:column;align-items:start;gap:3px}
+  html #root .auth-shell .student-hub {gap:14px}
+  html #root .auth-shell .folio-table td {font-size:12px}
+  html #root .auth-shell .folio-panel .folio-row>div {flex-basis:min(100%,160px)}
+}
+
+/* Shared details for learner progress, mentor reviews and admissions. */
+.auth-shell :is(.pr-link, .session-hours, .course-roster code, .module-list code, .tier-link code) {
+  font-family: var(--portal-mono) !important;
+  color: var(--skylent-royal);
+  font-size: 12px;
+}
+.auth-shell .pr-link {display:block; margin-top:6px; width:fit-content; text-underline-offset:3px}
+.auth-shell .session-hours {display:block; margin-top:5px}
+.auth-shell .tier-link {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:18px; background:var(--skylent-stone); padding:12px 4px; border-radius:8px; text-decoration:none}
+.auth-shell .tier-link span {display:grid; gap:4px; text-align:center; font-size:12px; color:var(--skylent-ink)}
+.auth-shell .tier-link span + span {border-inline-start:1px solid var(--skylent-rule)}
+.auth-shell .tier-link:hover code {text-decoration:underline}
+.module-list {grid-column:1/-1}
+.module-list ol {list-style:none; margin:12px 0 0; padding:0}
+.module-list li > :is(a,div) {display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:12px; padding:13px 0; text-decoration:none; border-top:1px solid var(--skylent-rule); color:var(--skylent-ink)}
+.module-list li > a:hover strong {color:var(--skylent-royal); text-decoration:underline}
+.module-list li > div strong {color:var(--skylent-muted)}
+.course-roster {border-top:1px solid var(--skylent-rule); padding:12px 0}
+.course-roster summary {cursor:pointer; line-height:1.7}
+.course-roster summary code {display:inline-block; margin-left:8px}
+.course-roster ol {margin:10px 0; max-height:240px; overflow:auto; padding:0 12px 0 34px; background:var(--skylent-stone); border-radius:8px}
+.course-roster li {padding:10px 4px; overflow-wrap:anywhere}
+.course-roster li::marker {font:12px var(--portal-mono); color:var(--skylent-royal)}
+.course-roster li + li {border-top:1px solid var(--skylent-rule)}
+.feedback-drawer form {display:grid; grid-template-columns:minmax(0,1fr); gap:14px; padding-top:12px}
+.feedback-drawer pre {white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.65 var(--portal-mono); background:var(--skylent-stone); border-radius:8px; padding:16px; margin:0}
+.feedback-drawer :is(textarea,input) {width:100%; min-height:44px; padding:12px; border-radius:7px; color:var(--skylent-ink); background:var(--skylent-porcelain); border:1px solid var(--skylent-rule); resize:vertical; display:block; margin-top:6px; font-size:16px}
+.feedback-drawer .review-actions {display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+.feedback-drawer small {color:var(--skylent-muted)}
+.feedback-drawer .drawer-bar h2 {margin:0 !important; font-size:clamp(26px,6vw,36px) !important}
+.feedback-drawer [role=alert] {position:sticky; bottom:0; padding:12px; border:1px solid var(--skylent-rule); background:var(--skylent-stone)}
+@media(max-width:560px){
+  .module-list li > :is(a,div) {gap:6px; font-size:13px}
+  .module-list .folio-status {font-size:10px}
+  .auth-shell .tier-link span {font-size:11px}
+  .auth-shell .recruiter-workspace .os-btn {white-space:normal; height:auto; min-height:44px}
+}
+
+.auth-shell .folio-table th {overflow-wrap:anywhere}
+@media (max-width:1100px) {
+  .auth-shell .folio-table td:is(:nth-last-child(1),:nth-last-child(2)) {grid-column:1/-1}
+}

@@ -1,9 +1,11 @@
+> Historical review. The current editorial palette is defined in `src/styles/design-system.css`.
+
 # Teal homepage — founder review
 
 **Scope:** Draft PR #263, actual React implementation at /preview/homepage. Main / route, production maintenance, auth and backend unchanged. Port the accepted component into the production homepage only after visual approval and full regression checks. This draft must not be merged as a completed live homepage yet.
 
 ## Approved visual reference
-Founder supplied screenshots of the prior private teal site on Dec 11. Recreate its composition using white, #007B78 signature teal, #005F5D deep teal, #17343B ink, and restrained #EDF6F4 surfaces. The teal sampled from the screenshot is approximate (compressed image). Preserve the original mark shape. Brilliant-inspired visual economy: shared wide grid, clear editorial hierarchy, ample consistent whitespace, strong actual media, no extra decorative gradients. Desktop 1320px max content; consistent 88px section rhythm; reduced mobile spacing.
+Founder supplied screenshots of the prior private teal site on Dec 11. Recreate its composition using white, the original signature colour, #005F5D deep teal, #17343B ink, and restrained #EDF6F4 surfaces. The teal sampled from the screenshot is approximate (compressed image). Preserve the original mark shape. Brilliant-inspired visual economy: shared wide grid, clear editorial hierarchy, ample consistent whitespace, strong actual media, no extra decorative gradients. Desktop 1320px max content; consistent 88px section rhythm; reduced mobile spacing.
 
 ## Sections
 Centred hero → curiosity-film slot → published programmes → degree pathways → Learn/Practice/Build sample → Skylab work examples → SkyAI guidance → mentors/feedback → career preparation → companies → consented learner stories → brand story → FAQ → closing CTA → white footer. These match the founder-provided screenshots with verified company slots added as requested earlier. Published course and degree records reuse the card component; if no degrees are confirmed, a truthful in-development panel replaces fictional degree cards. 
@@ -56,7 +58,7 @@ Visual approval requires the rendered React screenshots at desktop and mobile wi
 
 Founder direction after PR #275: keep the existing teal button/action colours and use a restrained purple shade for a premium, minimal EdTech presentation. This is an accent refinement, not a rebrand or homepage redesign.
 
-- White canvas and dark existing text; muted lavender art surfaces, purple editorial illustration tones and academic identity bands. Keep primary CTA/active filter teal (#007b78), pale teal card action (#edf6f2), link colours and enrolment status semantics.
+- White canvas and dark existing text; muted lavender art surfaces, purple editorial illustration tones and academic identity bands. Keep primary CTA/active filter teal (retired teal), pale teal card action (#edf6f2), link colours and enrolment status semantics.
 - Distinguish a programme from a linked skill course using a separate symbolic pathway composition and real published module metadata where applicable. Preserve both actual published offerings, names, project evidence and destinations; no invented outcomes or additional modules.
 - Reduce artwork height to 96px desktop, 88px mobile and 80px narrow mobile; tighten the content rhythm while retaining essential information and touch targets. Let academic text use the full card width at tablet and below; protect catalogue rails with the existing career assistant overlap mechanism.
 - References: Codecademy's current catalogue separates individual courses and learning paths (https://www.codecademy.com/catalog); Brilliant organizes concepts into progressive paths (https://brilliant.org/help/features/what-are-learning-paths/); FutureLearn foregrounds qualification and institution (https://www.futurelearn.com/degrees). Historical card screenshots are directional references, not current pixel measurements.

@@ -6,9 +6,9 @@ if (!process.env.DIRECT_URL && process.env.DATABASE_URL) {
   process.env.DIRECT_URL = process.env.DATABASE_URL
 }
 
-// A host-level false or 0 still overrides the catalogue and site settings.
-process.env.SKYLENT_APPLIED_SPRINT_CHECKOUT ??= "true"
-process.env.SKYLENT_DEPLOYMENT_CHECKOUT ??= "true"
+// Offer availability still requires a published batch. Host overrides can pause sales.
+process.env.SKYLENT_APPLIED_SPRINT_CHECKOUT ??= "1"
+process.env.SKYLENT_DEPLOYMENT_CHECKOUT ??= "1"
 
 void (async () => {
   await import("./server/dist/index.js")

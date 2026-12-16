@@ -57,7 +57,7 @@ function TabIcon({ name }: { name: "home" | "courses" | "workshops" | "labs" | "
 }
 
 const INSTALLED_BUILD_KEY = "skylent:installed-build-id:v93"
-export const BUNDLED_CLIENT_BUILD_ID = "9.3.0:v93-202611071530"
+export const BUNDLED_CLIENT_BUILD_ID = "9.3.0:v94-202612161500"
 
 function tryExitNativeApp(): boolean {
   if (typeof window === "undefined") return false
@@ -579,7 +579,7 @@ export function NativeAppShellController() {
         <nav
           aria-label="Mobile quick navigation"
           className="skylent-mobile-tabbar"
-          data-brand={isFoundingWeb ? "career-purple" : !isNative && ["/", "/preview/homepage", "/sprint", "/diagnostic", "/colleges", "/business"].includes(location.pathname) ? "homepage-teal" : undefined}
+          data-brand={isFoundingWeb ? "career-purple" : !isNative && ["/", "/preview/homepage", "/sprint", "/diagnostic", "/colleges", "/business"].includes(location.pathname) ? "homepage-preview" : undefined}
         >
           {tabs.map((tab) => {
             const active = tab.match(location.pathname)

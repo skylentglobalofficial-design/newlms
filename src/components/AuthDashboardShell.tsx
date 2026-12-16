@@ -149,7 +149,8 @@ export function AuthDashboardShell({
   }
 
   const activeItem = navItems.find(n =>n.id === activeNav)
-  const brandHref = editorial && (location.pathname.startsWith('/dashboard/student') || location.pathname.startsWith('/career-os')) ? '/dashboard/student' : user ? homeDashboardForRole(user.role) : '/'
+  const role = SUPERADMIN_DASHBOARDS.find(item=>location.pathname===item.href)?.label ?? roleLabel
+  const brandHref = SUPERADMIN_DASHBOARDS.find(item=>location.pathname.startsWith(item.href))?.href ?? (editorial && location.pathname.startsWith("/career-os") ? "/dashboard/student" : homeDashboardForRole(user?.role))
 
   const railContent = (
     <>
@@ -184,9 +185,7 @@ export function AuthDashboardShell({
             <div className="auth-shell-user-role">{canSwitch?"Superadmin":roleLabel}</div>
           </div>
         </div>
-        <button type="button" className="auth-shell-signout" onClick={handleLogout}>
-          Sign out
-        </button>
+        <Link className="shell-site-link" to="/?public=1">Visit website</Link>
       </div>
     </>
   )
@@ -239,11 +238,17 @@ export function AuthDashboardShell({
             <img src="/skylent-purple-mark.svg" width={26} height={26} alt=""/>
             <span className="auth-shell-wordmark">Skylent</span>
           </Link>
-          <span className="auth-shell-crumb">{bar??activeItem?.label}</span>
+          <span className="auth-shell-badge">{canSwitch && role==="Admin" ? "Super Admin" : role}</span>
+          <nav className="auth-shell-crumb" aria-label="Breadcrumb">
+            <Link to={brandHref}>{workspaceLabel}</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{bar ?? activeItem?.label ?? workspaceLabel}</span>
+          </nav>
           <div className="auth-shell-actions">
             <InstallAppPrompt variant="dashboard" />
             <HeaderNotifications variant="dashboard" />
-            <Link to="/" className="shell-home">Website ↗</Link>
+            <Link to="/?public=1" className="shell-home">Website</Link>
+            <button type="button" className="shell-exit" onClick={handleLogout}>Sign out</button>
           </div>
         </header>
 

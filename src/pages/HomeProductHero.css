@@ -18,7 +18,7 @@
 
 .hx-product-hero :is(h1, p, span, a) {
   /* Match the reviewed typeface over the site's global type reset. */
-  font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+  font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif !important;
 }
 
 .hx-product-hero__grid {

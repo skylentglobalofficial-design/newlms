@@ -1,9 +1,9 @@
 /* Degree catalogue: one shared rail, real records and a calm olive hierarchy. */
-.edx { background:#fff; color:var(--sk-public-ink,#171333); font-family:Inter, sans-serif; }
+.edx { background:#fff; color:var(--sk-public-ink,#171333); font-family:"Plus Jakarta Sans", sans-serif; }
 .edx-wrap { width:var(--sk-public-rail,min(1200px,calc(100% - 64px))); margin-inline:auto; }
 .edx .edx-hero { padding:42px 0 28px; background:var(--sk-public-wash,#fafaf7); border-bottom:1px solid var(--sk-public-line,#e6e0ee); }
 .edx .edx-eyebrow { margin:0 0 12px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--sk-public-brand,#7546bd); font-weight:700; }
-.edx .edx-hero h1 { font:750 clamp(32px,4vw,48px)/1.12 Inter, sans-serif; color:var(--sk-public-ink,#171333); max-width:24ch; letter-spacing:-.04em; margin:0; }
+.edx .edx-hero h1 { font:750 clamp(32px,4vw,48px)/1.12 "Plus Jakarta Sans", sans-serif; color:var(--sk-public-ink,#171333); max-width:24ch; letter-spacing:-.04em; margin:0; }
 .edx .edx-lede { margin:16px 0 0; max-width:65ch; color:var(--sk-public-muted,#68647c); line-height:1.7; font-size:16px; }
 .edx .edx-filters { display:flex; flex-wrap:wrap; gap:14px 28px; margin-top:30px; padding-top:24px; border-top:1px solid var(--sk-public-line,#e5ddee); }
 .edx .edx-filters>div { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
@@ -23,7 +23,7 @@
 .edx .edx-card__body { padding:20px; display:flex; flex-direction:column; flex:1; gap:14px; }
 .edx .edx-card__labels { display:flex; flex-wrap:wrap; gap:7px; font-size:10px; font-weight:700; color:var(--sk-public-brand,#7142bc); }
 .edx .edx-card__labels span { padding:4px 7px; border-radius:5px; background:var(--sk-public-tint,#f3edfc); }
-.edx .edx-card h2 { font:720 22px/1.25 Inter, sans-serif; letter-spacing:-.025em; color:var(--sk-public-ink,#171333); margin:0; }
+.edx .edx-card h2 { font:720 22px/1.25 "Plus Jakarta Sans", sans-serif; letter-spacing:-.025em; color:var(--sk-public-ink,#171333); margin:0; }
 .edx .edx-card h2 a { text-decoration:none; color:inherit; }
 .edx .edx-card h2 a:hover { color:var(--sk-public-brand,#6c36dd); }
 .edx .edx-card__body>p { font-size:13px; line-height:1.65; color:var(--sk-public-muted,#68647c); margin:0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }

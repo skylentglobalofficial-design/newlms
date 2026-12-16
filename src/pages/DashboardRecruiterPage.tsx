@@ -1,6 +1,7 @@
+import { CertificateCheck } from "../components/workspace/CertificateCheck"
 import { Masthead } from "../components/workspace/Workspace"
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { C } from '../tokens'
 import { AuthDashboardShell, type AuthNavItem } from '../components/AuthDashboardShell'
 import { useAuth } from '../context/AuthContext'
@@ -18,9 +19,9 @@ import {
 } from '../lib/career-api'
 
 const NAV_ITEMS: AuthNavItem[] = [
-  { id: 'jobs', label: 'Jobs & Postings', short: 'Jobs' },
-  { id: 'applications', label: 'Candidate Applications', short: 'Apps' },
-  { id: 'verify', label: 'Verification', short: 'Verify' },
+  { id: 'jobs', label: 'Job openings', short: 'Jobs' },
+  { id: 'applications', label: 'Applicants', short: 'Apps' },
+  { id: 'verify', label: 'Verify portfolio', short: 'Verify' },
 ]
 
 const panelStyle = {
@@ -101,7 +102,6 @@ export default function DashboardRecruiterPage() {
   const [applications, setApplications] = useState<SharedJobApplication[]>([])
   const [applicationsStatus, setApplicationsStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [applicationsAttempt, setApplicationsAttempt] = useState(0)
-  const [verifyCodeInput, setVerifyCodeInput] = useState('')
 
   async function load() {
     setStatus('loading')
@@ -218,8 +218,8 @@ export default function DashboardRecruiterPage() {
       renderNavIcon={id => <NavIcon id={id} />}
     >
       <div className="recruiter-workspace" style={{ display: 'grid', gap: 20 }}>
-        <Masthead label={employers.map(e=>e.name).join(", ")||"Recruiter"} title="Hiring" accent="workspace">
-          {activeNav!=="verify"&&<button className="folio-button" onClick={()=>setActiveNav("verify")}>Verify a certificate →</button>}
+        <Masthead label={employers.map(e=>e.name).join(", ")||"Recruiter"} title="Hiring" accent="desk">
+          {activeNav!=="verify"&&<button className="folio-button" onClick={()=>setActiveNav("verify")}>Verify portfolio →</button>}
         </Masthead>
         {linked && activeNav==="jobs"&&<p>{openCount} open · {jobs.length} postings</p>}
         {message ? <p className="os-error" role="alert">{message}</p> : null}
@@ -229,7 +229,7 @@ export default function DashboardRecruiterPage() {
         {status === 'ready' && !linked && activeNav !== 'verify' ? (
           <div style={panelStyle}>
             <span style={{ display: "inline-block", fontSize: 11, fontFamily: "var(--font-mono)", fontWeight: 700, color: "var(--sk-public-brand,#454e32)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 4 }}>
-              Employer Workspace Setup
+              Company profile
             </span>
             <h2 style={{ margin: '0 0 8px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Connect your company to publish jobs</h2>
             <p style={{ color: 'var(--sk-public-muted,#5a6253)', margin: '0 0 14px', lineHeight: 1.6, fontSize: 13.5 }}>
@@ -286,7 +286,7 @@ export default function DashboardRecruiterPage() {
                   {linkingCompany ? 'Connecting…' : 'Connect company →'}
                 </button>
                 <button type="button" className="os-btn os-btn-ghost" onClick={() => setActiveNav('verify')}>
-                  Verify candidate work →
+                  Verify Candidate Portfolio &amp; Certificates
                 </button>
               </div>
             </form>
@@ -350,7 +350,7 @@ export default function DashboardRecruiterPage() {
 
             <form onSubmit={(event) => void saveJob(event)} style={{ ...panelStyle, display: 'grid', gap: 10 }}>
               <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
-                SKILL-GAP MATCHED JOB PUBLISHER
+                Job details
               </span>
               <h3 style={{ margin: 0, color: C.ink, fontSize: 17 }}>{editing ? 'Edit job' : 'New job'}</h3>
               {employers.length > 1 ? (
@@ -420,7 +420,7 @@ export default function DashboardRecruiterPage() {
         {activeNav === 'applications' ? (
           <section id="rec-applications" style={panelStyle}>
             <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
-              APPLICATIONS AND SKILLS
+              Applicants and skills
             </span>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: C.ink, margin: '2px 0 8px' }}>Shared applications</h2>
             <p style={{ color: C.slate, fontSize: 13, lineHeight: 1.6, marginTop: 0 }}>
@@ -450,44 +450,12 @@ export default function DashboardRecruiterPage() {
         ) : null}
 
         {activeNav === 'verify' ? (
-          <section id="rec-talent-verify" style={panelStyle}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
-              <div>
-                <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
-                  CANDIDATE VERIFICATION
-                </span>
-                <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: C.ink, margin: '2px 0 0' }}>
-                  Check a certificate
-                </h2>
-              </div>
-              <a href="/verify" className="os-btn os-btn-ghost" style={{ textDecoration: 'none', fontSize: 13 }}>
-                Open public verifier →
-              </a>
-            </div>
-            <p style={{ color: C.slate, fontSize: 13, lineHeight: 1.6, margin: '0 0 12px' }}>
-              Enter a real candidate certificate ID to check its issuer, validity and any assessment evidence actually attached to that credential.
-            </p>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-              <input
-                value={verifyCodeInput}
-                onChange={(e) => setVerifyCodeInput(e.target.value)}
-                placeholder="Enter certificate code"
-                style={{ ...fieldStyle, flex: '1 1 240px', width: 'auto' }}
-              />
-              {verifyCodeInput.trim() ? <Link
-                to={`/verify/${encodeURIComponent(verifyCodeInput.trim())}`}
-                className="os-btn os-btn-primary"
-                style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)', textDecoration: 'none', fontWeight: 700 }}
-              >
-                Check certificate →
-              </Link> : <button type="button" className="os-btn os-btn-primary" disabled>Enter certificate code</button>}
-            </div>
-          </section>
+          <CertificateCheck candidate />
         ) : null}
       </div>
       <style>{`
         .recruiter-workspace > * { min-width: 0; }
-        .recruiter-workspace { overflow-x: hidden; }
+        .recruiter-workspace { overflow-wrap: anywhere; }
       `}</style>
     </AuthDashboardShell>
   )

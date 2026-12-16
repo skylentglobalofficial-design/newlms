@@ -26,6 +26,10 @@ export function useWorkspace<T>(path: string) {
           setState({ key, setup: true })
           return
         }
+        if (path === "/health/ready" && body.status) {
+          setState({ key, data: body })
+          return
+        }
         if (!response.ok || !body.data) throw Error()
         setState({ key, data: body.data })
       } catch {

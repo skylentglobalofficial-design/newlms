@@ -133,6 +133,16 @@ try {
         assert(layout.loaded)
         assert.match(layout.display, /Instrument Serif/)
         assert.match(layout.body, /Plus Jakarta Sans/)
+        const palette = await page.evaluate(()=>["porcelain","stone","royal","accent","ink","muted","rule"].map(k=>getComputedStyle(document.documentElement).getPropertyValue("--skylent-"+k).trim().toUpperCase().replace(/^#FFF$/,"#FFFFFF")))
+        assert.deepEqual(palette,["#FFFFFF","#F6F4EF","#4C1D95","#6D28D9","#0A0A0D","#52525B","#E5E2DC"])
+        if (path.startsWith("/dashboard")) {
+          assert(await page.locator(".auth-shell-badge").isVisible())
+          assert(await page.locator(".shell-exit").isVisible())
+          assert.equal(await page.locator(".auth-shell-topbar").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(246, 244, 239)")
+          if (!mobile) assert.equal(await page.locator(".auth-shell-rail--desktop").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(246, 244, 239)")
+          if(!mobile) assert.equal((await page.locator(".auth-shell-rail--desktop").boundingBox()).width,240)
+          assert.doesNotMatch(await page.locator("body").innerText(),/elixir|career os|proof.of.work dossier|notional workload/i)
+        }
         if (path === "/") {
           const ctas = page.locator("#hero .portal-actions > *")
           assert.equal(await ctas.first().locator("span").first().innerText(), "Reserve Seat · ₹499")
@@ -154,6 +164,8 @@ try {
             const link = await page.locator(".portal-proof a").boundingBox(),
               nav = await page.locator(".skylent-mobile-tabbar").boundingBox()
             assert(link.y + link.height < nav.y)
+            const dock=await page.locator(".portal-frame--studio .portal-dock button").boundingBox()
+            assert(dock.y+dock.height<=nav.y)
           }
           const wrongLinks = await page
             .locator('a[href*="wa.me/"]')
@@ -175,7 +187,13 @@ try {
             await page.locator(".auth-shell-rail--drawer .auth-shell-nav-item").first().waitFor()
             await page.keyboard.press("Escape")
           }
+          if (role === "recruiter") {
+            await page.getByRole("button", { name: "Verify portfolio →", exact: true }).click()
+            await page.getByRole("heading", { name: "Verify Candidate Portfolio & Certificates" }).waitFor()
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+          }
           if (role === "student") {
+            assert.equal(await page.locator(".study-bar > span").count(),4)
             await page.locator(".student-hub .folio-feature a").click()
             await page
               .locator("#live-lab-workbench")
@@ -214,7 +232,10 @@ try {
           }
           if (role === "teacher") {
             await page.getByRole("button", { name: /Upload material/ }).click()
-            await page.locator(".mentor-materials input[type=file]").waitFor()
+            await page.locator(".material-drawer[open] .mentor-materials input[type=file]").waitFor()
+            assert(await page.locator(".material-drawer:not(.feedback-drawer)").evaluate(el=>el.scrollWidth<=el.clientWidth))
+            await page.keyboard.press("Escape")
+            await page.locator(".material-drawer:not(.feedback-drawer)").waitFor({state:"hidden"})
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
           }
           if (role === "organisation" || role === "college") {
@@ -223,7 +244,7 @@ try {
             const csv = await done
             const rows = await (await csv.createReadStream()).toArray()
             const text = Buffer.concat(rows).toString("utf8")
-            for (const field of ["B.Tech", "BCA", "MBA", "Attendance", "Verified certificates"])
+            for (const field of ["B.Tech", "BCA", "MBA", "Attendance", "Verified certificates", "Workshop completion rate"])
               assert(text.includes(field))
             assert(!text.includes("@"))
           }

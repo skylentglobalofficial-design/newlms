@@ -3,7 +3,7 @@
 //
 // Light workspaces (public site, login, dashboards, lesson reading, TalentBridge):
 //   white paper · near-black ink · violet #4C1D95 for action · deep navy reserved for rails and the lesson stage.
-// Type: Plus Jakarta Sans headings, Inter body, Instrument Serif accents, JetBrains Mono data.
+// Type: Plus Jakarta Sans headings and body, Instrument Serif accents, JetBrains Mono data.
 // Deep navy is reserved for the shell rail, product top bars and the code workbench.
 
 export const C = {
@@ -37,20 +37,20 @@ export const C = {
   textOnDark: '#EDF5FA',
   mutedOnDark: '#B7C9D6',
   textOnAccent: '#FFFFFF',
-  // `cyan` is the sky-blue secondary accent. Purple stays the action colour.
+  // `cyan` is the royal secondary accent. Purple stays the action colour.
   navy: '#2E1065',
   navyRaised: '#2E1065',
   navyLine: '#312E81',
   onNavy: '#EDF5FA',
   onNavyMuted: '#B7C9D6',
   cobalt: '#4C1D95',
-  cobaltTint: '#F6F3FF',
+  cobaltTint: '#F6F4EF',
   proof: '#F6F4EF',
-  proofInset: '#F6F3FF',
-  proofLine: '#DCD1FE',
-  sky: '#3E96D6',
-  skySoft: '#E7F4FC',
-  cyan: '#3E96D6',
+  proofInset: '#F6F4EF',
+  proofLine: '#E5E2DC',
+  sky: '#6D28D9',
+  skySoft: '#F6F4EF',
+  cyan: '#6D28D9',
 } as const
 
 /** Public surfaces — mirrors --skylent-surface-* in design-system.css */
@@ -390,7 +390,7 @@ export const type = {
 export const fonts = {
   heading: '"Plus Jakarta Sans", sans-serif',
   serif: '"Instrument Serif", serif',
-  sans: "Inter, sans-serif",
+  sans: "Plus Jakarta Sans, sans-serif",
   mono: '"JetBrains Mono", monospace',
 } as const
 

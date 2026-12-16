@@ -54,7 +54,8 @@ html[data-skylent-editorial] #root .student-workspace :is(.sh-card,.student-metr
   border:1px solid var(--skylent-rule)!important; border-radius:12px; box-shadow:none!important;
 }
 html[data-skylent-editorial] #root .student-workspace :is(.student-metrics>div,.student-resume-card) { background-color:var(--skylent-stone)!important }
-html[data-skylent-editorial] #root .auth-shell :is(.auth-shell-nav,.auth-shell-bottom-nav) [aria-current=page] { background:var(--skylent-lavender)!important; color:var(--skylent-royal)!important }
+html[data-skylent-editorial] #root .auth-shell .auth-shell-nav [aria-current=page] { background:var(--skylent-royal)!important; color:var(--skylent-porcelain)!important }
+html[data-skylent-editorial] #root .auth-shell .auth-shell-bottom-nav [aria-current=page] { background:var(--skylent-stone)!important; color:var(--skylent-royal)!important }
 html[data-skylent-editorial] #root .student-workspace .student-page-heading h1 { font-size:clamp(28px,3vw,40px) }
 @media(max-width:1060px) {
   html[data-skylent-career-brand] #root :is(.course-catalogue__container,.cat-rail,.vfy-wrap,.fl-subpage .fl-wrap:not(.fl-narrow)) { width:calc(100% - 48px) }

@@ -8,7 +8,7 @@ import { webRelease } from "../lib/web-release.js"
 const router = Router()
 
 export const DEPLOYED_APP_VERSION = "9.3.0"
-export const DEPLOYED_BUILD_ID = "v93-202611071530"
+export const DEPLOYED_BUILD_ID = "v94-202612161500"
 
 function readinessFields() {
   return {
@@ -69,7 +69,7 @@ router.get("/app-config", async (request, response) => {
   response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate")
   let dynamicVersion = DEPLOYED_APP_VERSION
   let dynamicBuildId = DEPLOYED_BUILD_ID
-  let dynamicNotes = "Zero-delay dashboard, 5-inch adaptive layout, in-app PayU & UPI checkout."
+  let dynamicNotes = "New learning dashboards, code reviews and live class schedules."
   let dynamicAnnouncement: string | null = process.env.SKYLENT_APP_BANNER?.trim() || null
 
   try {
@@ -83,10 +83,12 @@ router.get("/app-config", async (request, response) => {
         releaseNotes?: string
         announcement?: string
       }
-      if (parsed.appVersion) dynamicVersion = parsed.appVersion
-      if (parsed.buildId) dynamicBuildId = parsed.buildId
-      else if (parsed.appVersion) dynamicBuildId = `v88-${parsed.appVersion}`
-      if (parsed.releaseNotes) dynamicNotes = parsed.releaseNotes
+      // An old announcement must never roll the installed build back.
+      const newerApp = parsed.appVersion && parsed.appVersion.localeCompare(DEPLOYED_APP_VERSION, "en", { numeric: true }) > 0
+      const newerBuild = parsed.buildId && parsed.buildId.localeCompare(DEPLOYED_BUILD_ID, "en", { numeric: true }) > 0
+      if (newerApp && parsed.appVersion) dynamicVersion = parsed.appVersion
+      if (newerBuild && parsed.buildId) dynamicBuildId = parsed.buildId
+      if ((newerApp || newerBuild) && parsed.releaseNotes) dynamicNotes = parsed.releaseNotes
       if (parsed.announcement) dynamicAnnouncement = parsed.announcement
     }
   } catch {

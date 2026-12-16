@@ -1,5 +1,5 @@
 /* Homepage repolish — prefix hx-, scoped under .hx-page (on top of HomePage.v2.css).
-   Deep navy / Aurora bands, white content bands, Inter type, cobalt actions, cyan for AI only. */
+   Deep navy / Aurora bands, white content bands, "Plus Jakarta Sans" type, cobalt actions, cyan for AI only. */
 .hx-page { --hx-y: clamp(64px, 8vw, 112px); }
 .hx-page .hx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -3037,7 +3037,7 @@ section[class*="pp-"][style*="#102a43"] {
 }
 .hx-hero-v158__title {
   margin: 0 0 32px;
-  font-family: var(--font-display, Inter, sans-serif);
+  font-family: var(--font-display, "Plus Jakarta Sans", sans-serif);
   font-size: clamp(38px, 5.8vw, 66px);
   line-height: 1.08;
   font-weight: 700;
@@ -3194,7 +3194,7 @@ section[class*="pp-"][style*="#102a43"] {
 }
 .hx-hero-v159__title {
   margin: 0 0 12px;
-  font-family: var(--font-display, Inter, sans-serif);
+  font-family: var(--font-display, "Plus Jakarta Sans", sans-serif);
   font-size: clamp(34px, 5vw, 56px);
   line-height: 1.09;
   font-weight: 700;
@@ -3306,7 +3306,7 @@ section[class*="pp-"][style*="#102a43"] {
 .hx-hero-v160__title,
 .hx-hero-v160__title span,
 .hx-hero-v160__accent {
-  font-family: var(--font-display, "Plus Jakarta Sans", Inter, sans-serif) !important;
+  font-family: var(--font-display, "Plus Jakarta Sans", sans-serif) !important;
   font-size: clamp(36px, 5.2vw, 58px) !important;
   font-weight: 700 !important;
   line-height: 1.08 !important;

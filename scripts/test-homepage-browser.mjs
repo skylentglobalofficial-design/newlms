@@ -366,7 +366,7 @@ async function runViewport(viewport) {
       assert.equal(photo.transform, photo.src === "/images/skylent-learner-stock.jpg" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none", "Only the original stock photo may be reflected toward the headline")
       const editorialPanel = await page.locator("#hero .se-portrait-editorial-panel").evaluate(el => ({ display: getComputedStyle(el).display, backing: getComputedStyle(el,"::before").backgroundColor, arch: getComputedStyle(el,"::before").borderTopLeftRadius, inset: parseFloat(getComputedStyle(el).paddingLeft) }))
       assert.equal(editorialPanel.display,"grid","Real photo has its own editorial architectural panel")
-      assert.equal(editorialPanel.backing,"rgb(196, 224, 220)","Use the approved muted teal architectural backing")
+      assert.equal(editorialPanel.backing,"rgb(221, 214, 254)","Use the shared portrait backing")
       assert.equal(editorialPanel.arch,"85% 62%","Backdrop must read as a curved architectural arch, not a rectangular card")
       assert(editorialPanel.inset >= 28,"Leave visible arch alongside the genuine photograph")
       assert.equal(photo.objectPosition, `50% ${fixture.site.data.content.hero.imagePosition}%`, "Respect authored vertical focus")
@@ -395,7 +395,7 @@ async function runViewport(viewport) {
       assert.equal(sample.scroll, "auto")
       assert.deepEqual(sample.animated, [], "No visible decorative CSS animation by default")
       assert.equal(sample.headlineOpacity, "1")
-      assert.equal(sample.background, "rgb(237, 246, 244)", "Legacy hero uses the approved pale-teal surface")
+      assert.equal(sample.background, "rgb(246, 244, 239)", "Use warm stone behind the headline")
       assert.equal(sample.headlineWeight, "650", "Legacy bold headline styles must not override comfort typography")
       const luminance = rgb => {
         const channels = rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(v => Number(v) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
@@ -404,9 +404,9 @@ async function runViewport(viewport) {
       const contrast = (a,b) => (Math.max(luminance(a),luminance(b)) + .05) / (Math.min(luminance(a),luminance(b)) + .05)
       assert(contrast(sample.headlineColor,sample.background) >= 4.5, "Headline stays readable on the tinted surface")
       assert(contrast(sample.leadColor,sample.background) >= 4.5, "Body text retains readable contrast")
-      assert.equal(sample.markerColor,"rgb(0, 95, 93)","Use deep teal selectively on the Skylent headline accent")
-      assert(contrast(sample.markerColor,sample.background) >= 4.5, "Deep teal remains readable on the tinted surface")
-      assert(contrast(sample.markerColor,"rgb(213, 236, 232)") >= 4.5, "Brand text stays readable on the muted marker")
+      assert.equal(sample.markerColor,"rgb(76, 29, 149)","Use royal purple on the Skylent headline accent")
+      assert(contrast(sample.markerColor,sample.background) >= 4.5, "Royal purple remains readable on the tinted surface")
+      assert(contrast(sample.markerColor,"rgb(221, 214, 254)") >= 4.5, "Brand text stays readable on the muted marker")
       return sample
     })
     await page.screenshot({ path: resolve(out, `${item.name}-full-page.png`), fullPage: true, animations: "disabled" })
@@ -532,8 +532,8 @@ async function runViewport(viewport) {
         const icon = document.querySelector("#skyai .sai-demo__tabs button .sai-demo__icon")
         return { marker: marker ? getComputedStyle(marker).backgroundImage : null, icon: icon ? getComputedStyle(icon).color : null }
       })
-      assert(accents.marker?.includes("rgb(213, 236, 232)"), "The hero marker must use the subdued teal book highlighter")
-      assert.equal(accents.icon, "rgb(0, 95, 93)", "Deep teal remains a secondary SkyAI accent")
+      assert(accents.marker?.includes("rgb(221, 214, 254)"), "Use the shared highlight behind the headline")
+      assert.equal(accents.icon, "rgb(76, 29, 149)", "Use the shared royal accent for SkyAI")
       return { ...treatment, accents }
     })
     const clickTab = async key => { await ai.getByRole("tab", { name: content.aiFeatures[key].label, exact: true }).click(); await settle(page) }
@@ -641,7 +641,7 @@ async function runPublicDetails(viewport) {
   // with its skeleton during navigation out of a native dialog. Sample a fresh
   // attached, visible control rather than an ElementHandle from a prior render.
   // A real, nonempty incorrect colour still fails immediately.
-  const expectTeal = async (locator, label) => {
+  const expectRoyal = async (locator, label) => {
     const expected = "rgb(76, 29, 149)"
     const deadline = Date.now() + 7000
     let consecutive = 0
@@ -692,7 +692,7 @@ async function runPublicDetails(viewport) {
       await page.waitForFunction(n => document.querySelectorAll(".course-catalogue .sk-course-card").length === n, fixture.courses.data.length)
       const titles = await cards.locator("h3").allTextContents()
       assert(titles.includes(course.title))
-      await expectTeal(page.locator(".course-catalogue__types button[aria-pressed=true]"), "Catalogue active filter")
+      await expectRoyal(page.locator(".course-catalogue__types button[aria-pressed=true]"), "Catalogue active filter")
       await noOverflow(page)
       await screenshot("course-list")
       await page.getByRole("searchbox", { name: "Search courses" }).fill(course.title)
@@ -701,7 +701,7 @@ async function runPublicDetails(viewport) {
       const drawer = page.locator(".catalogue-detail-panel")
       await drawer.locator(".pld h1").waitFor({ state: "visible" })
       assert.equal(await drawer.locator(".pld h1").textContent(), course.title)
-      await expectTeal(drawer.locator(".pld-hero .pld-button--primary"), "Course drawer")
+      await expectRoyal(drawer.locator(".pld-hero .pld-button--primary"), "Course drawer")
       assert.match(await drawer.locator(".pld-projects").textContent(), /Example project/)
       await screenshot("course-drawer")
       await page.keyboard.press("Escape")
@@ -712,7 +712,7 @@ async function runPublicDetails(viewport) {
       await page.waitForURL(url => url.pathname === "/course/" + course.slug)
       await drawer.waitFor({ state: "detached" })
       await page.waitForFunction(title => [...document.querySelectorAll(".pld h1")].some(el => el.isConnected && el.getClientRects().length && el.textContent === title), course.title)
-      await expectTeal(page.locator(".pld-hero .pld-button--primary"), "Full course page")
+      await expectRoyal(page.locator(".pld-hero .pld-button--primary"), "Full course page")
       assert.equal(await page.locator(".pld h1").textContent(), course.title)
       await noOverflow(page)
       await screenshot("course-detail")
@@ -723,13 +723,13 @@ async function runPublicDetails(viewport) {
       const card = page.locator(".edx-card")
       await card.waitFor({ state: "visible" })
       assert.equal(await card.count(), 1)
-      await expectTeal(page.locator(".edx-filters a[aria-current=true]").first(), "Degree catalogue active filter")
+      await expectRoyal(page.locator(".edx-filters a[aria-current=true]").first(), "Degree catalogue active filter")
       await noOverflow(page)
       await screenshot("degree-list")
       await card.getByRole("link", { name: /View pathway/ }).click()
       await page.locator(".dg-ref-hero h1").waitFor({ state: "visible" })
       assert.equal(await page.locator(".dg-ref-hero h1").textContent(), degree.title)
-      await expectTeal(page.locator(".dg-ref-hero .dg-ref-button--primary"), "Degree detail")
+      await expectRoyal(page.locator(".dg-ref-hero .dg-ref-button--primary"), "Degree detail")
       assert.match(await page.locator("#admissions").textContent(), /degree-awarding body has not been published/i)
       assert.equal(await page.locator("#admissions dt").filter({ hasText: /^Awarding body$/ }).count(), 0)
       await noOverflow(page)
@@ -763,7 +763,7 @@ async function remainingPublicRoutes(viewport) {
         await page.goto(origin + route, { waitUntil: "domcontentloaded" })
         await page.locator(".entry h1").waitFor({ state: "visible" })
         const brand = await page.locator(".entry").evaluate(el => ({ background: getComputedStyle(el).backgroundColor, image: el.querySelector(".entry-mark img")?.getAttribute("src"), frame: getComputedStyle(el.querySelector(".entry-frame")).backgroundColor }))
-        assert.equal(brand.background,"rgb(255, 255, 255)")
+        assert.equal(brand.background,"rgb(246, 244, 239)")
         assert.equal(brand.frame,"rgb(255, 255, 255)")
         assert.equal(brand.image,"/skylent-purple-mark.svg")
         if (route === "/signup") {
@@ -781,7 +781,7 @@ async function remainingPublicRoutes(viewport) {
       await page.goto(origin + "/checkout", { waitUntil: "domcontentloaded" })
       await page.locator(".checkout-brand-status h1").waitFor({ state: "visible" })
       const wash = await page.locator(".checkout-brand-status").evaluate(el => getComputedStyle(el).getPropertyValue("--sk-public-wash").trim())
-      assert.equal(wash,"#ffffff")
+      assert.equal(wash.toUpperCase(),"#F6F4EF")
       await screenshot("checkout-empty")
     })
     await step("Course and checkout recover from an unavailable fee without payment writes", async () => {
@@ -942,7 +942,7 @@ async function runTealHomepage(viewport) {
       assert.equal(await linkedCourse.locator("[data-art-variant]").getAttribute("data-art-variant"),"subject")
       assert.equal(await flagship.locator(".slh-catalogue-art").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(238, 230, 247)")
       assert.equal(await linkedCourse.locator(".slh-catalogue-art").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(243, 238, 249)")
-      assert.equal(await flagship.locator(".slh-compact-action").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(237, 246, 242)","Keep the approved teal catalogue action")
+      assert.equal(await flagship.locator(".slh-compact-action").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(246, 244, 239)","Use warm stone for the catalogue action")
       const waitlist=cards.filter({has:page.locator('a[href="/programmes/browser-example-waitlist"]')})
       assert.equal(await waitlist.getByText("Waitlist",{exact:true}).count(),1)
       assert.equal(await waitlist.getByText("Open for enrolment",{exact:true}).count(),0)
@@ -1029,7 +1029,7 @@ async function runTealHomepage(viewport) {
       assert.equal(await empty.getByRole("link",{name:/Explore PG pathways/}).getAttribute("href"),"/education?level=pg")
       if(viewport.width>680){await page.waitForFunction(()=>!document.querySelector("#degrees .slh-rail-controls"));assert.equal(await empty.locator(".slh-rail-progress").count(),0,"No redundant controls when both pathways fit")}
       else {await page.waitForFunction(()=>document.querySelector('button[aria-label="Next degree pathways"]')?.disabled===false);assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Narrow cards give academic text the full width")}
-      if(viewport.width<=768){const homeNav=page.locator('.skylent-mobile-tabbar[data-brand="homepage-teal"] .is-active');await homeNav.waitFor({state:"visible"});assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)");assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(231, 243, 237)")}
+      if(viewport.width<=768){const homeNav=page.locator('.skylent-mobile-tabbar[data-brand="homepage-preview"] .is-active');await homeNav.waitFor({state:"visible"});assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)");assert.equal(await homeNav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(246, 244, 239)")}
       assert(await page.locator("#degrees .slh-academic-pathway").evaluateAll(cards=>cards.every(card=>card.scrollWidth<=card.clientWidth+1)),"Degree discovery cards have no clipped text")
       assert(await empty.locator("h3").evaluateAll(headings=>headings.every(el=>{const node=el.firstChild;if(!node||!node.textContent)return false;const range=document.createRange();range.setStart(node,0);range.setEnd(node,node.textContent.split(" ")[0].length);return range.getClientRects().length===1})),"Undergraduate and postgraduate words must not break mid-word")
       if(viewport.width<=1000)assert.equal(await empty.locator(".slh-pathway-art:visible").count(),0,"Tablet and mobile prioritise academic text over decoration")
@@ -1048,7 +1048,7 @@ async function runTealHomepage(viewport) {
         assert.equal(await rail.locator(".slh-academic-card").count(),4)
         assert.equal(await rail.getByText("Example awarding body",{exact:true}).count(),1)
         assert.equal(await rail.locator(".slh-academic-identity").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(242, 237, 248)")
-        assert.equal(await rail.locator(".slh-compact-action").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(237, 246, 242)")
+        assert.equal(await rail.locator(".slh-compact-action").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(246, 244, 239)")
         assert.equal(await rail.getByText("Example confirmed institution",{exact:true}).count(),1)
         assert.equal(await rail.getByText("Example eligibility",{exact:true}).count(),1)
         assert.equal(await rail.getByText("Example intake",{exact:true}).count(),1)
@@ -1128,8 +1128,8 @@ async function runFoundingLaunch(viewport) {
     const verifySurfaceTokens=async()=>{
       assert.deepEqual(await page.evaluate(()=>{
         const root=getComputedStyle(document.documentElement)
-        return ["surface-paper","surface-soft","color-accent","color-accent-hover"].map(token=>root.getPropertyValue("--skylent-"+token).trim().toUpperCase())
-      }),["#FFFFFF","#F6F4EF","#4C1D95","#3B0764"])
+        return ["surface-paper","surface-soft","color-accent","color-accent-hover","ink","muted","rule"].map(token=>root.getPropertyValue("--skylent-"+token).trim().toUpperCase())
+      }),["#FFFFFF","#F6F4EF","#4C1D95","#6D28D9","#0A0A0D","#52525B","#E5E2DC"])
       assert.equal(await page.locator('header a[href^="/education"],nav a[href^="/education"],footer a[href^="/education"]').count(),0)
     }
     const verifyPortalMeta=async campus=>{

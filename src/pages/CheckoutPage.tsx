@@ -228,7 +228,7 @@ export default function CheckoutPage() {
         minHeight: "100vh",
         background: "var(--sk-public-wash)",
         color: "var(--sk-public-ink)",
-        fontFamily: "var(--font-body, Inter, system-ui, sans-serif)",
+        fontFamily: "var(--portal-sans)",
         display: "flex",
         flexDirection: "column",
       }}
