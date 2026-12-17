@@ -405,6 +405,7 @@ model Course {
   longDesc          String
   outcomes          String[]
   forWhom           String[]
+  weekly_hours      Float?
   publicationStatus CoursePublicationStatus @default(PUBLISHED)
   authoredInApp     Boolean                 @default(false)
   coverStorageKey   String?

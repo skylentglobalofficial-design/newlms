@@ -3,6 +3,7 @@ import { Syllabus } from "./PrintSheet"
 import { SkyLab } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
 import { TermsConsent } from "@/components/legal/TermsConsent"
+import { weeklyEffort } from "@/lib/catalog-api"
 import { enrollInCourse } from "@/lib/lms-api"
 import { useNavigate } from "react-router-dom"
 import { useState } from "react"
@@ -87,11 +88,15 @@ const exercises: Record<string, string[]> = {
 export function CourseOverview({
   item,
   checkout,
+  checking,
+  retryOffer,
   date,
   fee,
 }: {
   item: Programme
   checkout: string | null
+  checking: boolean
+  retryOffer?: () => void
   date: string
   fee: string
 }) {
@@ -105,7 +110,7 @@ export function CourseOverview({
     ...new Set([...item.tools_stack, ...(item.slug === "product-management-foundations" ? ["Figma"] : [])]),
   ]
   const effort = course
-    ? "Ask for hours"
+    ? weeklyEffort(course.weekly_hours) ?? "Ask for hours"
     : workshop
       ? "2 live days"
       : item.tuition_slot === "full"
@@ -116,9 +121,13 @@ export function CourseOverview({
     3,
   )
   const free = Boolean(course && item.fee_inr === 0)
-  const cta = checkout ? (
+  const cta = checking ? (
+    <button type="button" className="portal-button" disabled aria-busy="true">Checking availability…</button>
+  ) : retryOffer ? (
+    <button type="button" className="portal-button" onClick={retryOffer}>Check availability again</button>
+  ) : checkout ? (
     <Link className="portal-button" data-track-enrol to={checkout}>
-      Enroll Now · {fee} →
+      {course && !item.checkoutBatch ? "Enrol Now" : "Enroll Now"} · {fee} →
     </Link>
   ) : (
     <button type="button" className="portal-button" data-track-enrol onClick={() => setRequest(true)}>
@@ -131,7 +140,7 @@ export function CourseOverview({
     </a>
   )
   const status =
-    !free && !checkout ? (
+    !free && !checkout && !checking && !retryOffer ? (
       <p className="course-note">Enrolment enquiries only. No payment or seat reservation.</p>
     ) : null
   const personas = [
@@ -201,14 +210,20 @@ export function CourseOverview({
             Who is this <em>for?</em>
           </h2>
           {item.target_roles.length > 0 && <p>Roles to explore · {item.target_roles.join(" · ")}</p>}
-          <div className="persona-row">
-            {personas.map(([title, body]) => (
-              <article key={title}>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </article>
-            ))}
-          </div>
+          {course?.forWhom?.length ? (
+            <ul className="programme-outcomes">
+              {course.forWhom.map((audience, i) => <li key={i}>{audience}</li>)}
+            </ul>
+          ) : (
+            <div className="persona-row">
+              {personas.map(([title, body]) => (
+                <article key={title}>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
       <section>
@@ -376,7 +391,7 @@ export function CourseOverview({
           </div>
         </section>
       )}
-      {request && (
+      {request && !checkout && (
         <Dialog title={item.title} close={() => setRequest(false)}>
           <div className="enrol-closed">
             <p className="portal-label">

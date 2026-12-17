@@ -105,10 +105,22 @@ for(const route of ["/","/colleges","/colleges/"]){
   assert(page.includes("https://skylent.live/images/"+(route==="/"?"hero-studio":"campus-innovation-hall")+".jpg"))
 }
 verifyMeta(injectOpenGraphMeta(html,"/business"),true)
-import { campusRedirectLocation, CONTACT, FOUNDER_WHATSAPP } from "../server/src/lib/portal-info"
+import { campusRedirectLocation, courseRedirectLocation, CONTACT, FOUNDER_WHATSAPP } from "../server/src/lib/portal-info"
 assert.equal(campusRedirectLocation("/business"),"/colleges")
 assert.equal(campusRedirectLocation("/business/?utm_source=campus"),"/colleges?utm_source=campus")
 for (const path of ["/api/business","/business/courses","/businesses","//business"]) assert.equal(campusRedirectLocation(path),null)
+for (const [from, to] of [
+  ["data-analytics", "analytics-sql"],
+  ["full-stack-web", "full-stack-engineering"],
+  ["generative-ai", "analytics-generative-ai"],
+]) {
+  assert.equal(courseRedirectLocation("/courses/" + from + "/?utm_source=qa#curriculum"), "/courses/" + to + "?utm_source=qa#curriculum")
+  assert.equal(canonicalUrlForPath("/courses/" + from), "https://skylent.live/courses/" + to)
+  assert.equal(courseRedirectLocation("/courses/" + to), null)
+}
+for (const path of ["/courses/product-management", "/courses/data-analytics-pro", "/learn/data-analytics", "/courses/generative-ai/extra"]) {
+  assert.equal(courseRedirectLocation(path), null)
+}
 const sitemap=readFileSync("public/sitemap.xml","utf8")
 const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/courses","/tracks","/certifications","/skylab","/programmes","/workshop","/sprint","/labs","/diagnostic","/verify"]
 assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),routes.map(path=>"https://skylent.live"+path))

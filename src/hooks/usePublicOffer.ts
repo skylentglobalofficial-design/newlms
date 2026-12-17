@@ -5,7 +5,7 @@ export type OfferResult =
   | { status: "open"; price: number }
   | { status: "closed" | "unavailable" | "loading" }
 
-async function fetchPublicOffer(kind:"course"|"program",slug:string,signal:AbortSignal):Promise<OfferResult>{
+export async function fetchPublicOffer(kind:"course"|"program",slug:string,signal:AbortSignal):Promise<OfferResult>{
   try{const query=new URLSearchParams({targetKind:kind,targetSlug:slug});const response=await fetch(`${apiV1()}/payments/offer?${query}`,{signal,cache:"no-store"});if(response.status===404)return {status:"closed"};if(!response.ok)throw Error("Offer unavailable");const {data}=await response.json();if(typeof data?.price!=="number"||!Number.isFinite(data.price)||data.price<=0)throw Error("Offer unavailable");return {status:"open",price:data.price}}catch{return {status:"unavailable"}}
 }
 export function usePublicOffer(kind: "course" | "program", slug: string, enabled: boolean): OfferResult & { retry: () => void } {

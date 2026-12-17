@@ -1,6 +1,6 @@
 import { Syllabus } from "../../pages/founding/PrintSheet"
 import { Link } from "react-router-dom"
-import type { CatalogCurriculumModule } from "../../lib/catalog-api"
+import { weeklyEffort, type CatalogCurriculumModule } from "../../lib/catalog-api"
 import { usePublicOffer } from "../../hooks/usePublicOffer"
 import CatalogueCover from "./CatalogueCover"
 import CourseArrow from "./CourseArrow"
@@ -16,6 +16,7 @@ export type LearningDetailRecord = {
   category?: string
   level?: string
   duration?: string
+  weekly_hours?: number | null
   format?: string
   outcomes: readonly string[]
   audience: readonly string[]
@@ -78,6 +79,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
     : availability
   const facts = [
     { label: "Duration", value: record.duration },
+    { label: "Weekly effort", value: weeklyEffort(record.weekly_hours) },
     { label: "Level", value: record.level },
     { label: "Study format", value: record.format },
   ].filter(fact => Boolean(fact.value?.trim()))

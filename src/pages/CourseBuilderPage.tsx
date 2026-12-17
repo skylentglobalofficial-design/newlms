@@ -48,6 +48,7 @@ export type CourseRow = {
   originalPrice?: number
   outcomes?: string[]
   forWhom?: string[]
+  weekly_hours?: number | null
   publicationStatus: string | null
   authoredInApp?: boolean
   updatedAt?: string
@@ -142,6 +143,55 @@ const labelStyle = {
   color: "#334155",
 } as const
 
+function courseInfo(course?: CourseRow) {
+  return {
+    outcomes: course?.outcomes?.join("\n") ?? "",
+    forWhom: course?.forWhom?.join("\n") ?? "",
+    hours: String(course?.weekly_hours ?? ""),
+  }
+}
+
+type CourseInfo = ReturnType<typeof courseInfo>
+
+function courseInfoPayload(info: CourseInfo) {
+  function lines(text: string) {
+    const values = text.split("\n").map(line => line.trim()).filter(Boolean)
+    if (values.length > 20 || values.some(line => line.length > 240)) {
+      throw new Error("Use up to 20 lines per list and 240 characters per line.")
+    }
+    return values
+  }
+  const hours = info.hours === "" ? null : Number(info.hours)
+  if (hours !== null && !(hours > 0 && hours <= 168)) {
+    throw new Error("Weekly hours must be greater than zero and at most 168.")
+  }
+  return { outcomes: lines(info.outcomes), forWhom: lines(info.forWhom), weekly_hours: hours }
+}
+
+function CourseInfoFields({ info, onChange }: { info: CourseInfo; onChange: (info: CourseInfo) => void }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: 10, alignItems: "start" }}>
+      <label style={labelStyle}>
+        Learning Outcomes (1 per line, optional)
+        <textarea rows={3} name="outcomes" value={info.outcomes} style={inputStyle}
+          placeholder="e.g. Write multi-table SQL joins&#10;Build a commercial revenue dashboard"
+          onChange={e => onChange({ ...info, outcomes: e.target.value })} />
+      </label>
+      <label style={labelStyle}>
+        Who This Course Is For (1 per line, optional)
+        <textarea rows={3} name="forWhom" value={info.forWhom} style={inputStyle}
+          placeholder="e.g. Final-year college students&#10;Early-career business analysts"
+          onChange={e => onChange({ ...info, forWhom: e.target.value })} />
+      </label>
+      <label style={labelStyle}>
+        Weekly hours (optional)
+        <input type="number" name="weekly_hours" min={0} max={168} step="any" placeholder="e.g. 4.5"
+          value={info.hours} onChange={e => onChange({ ...info, hours: e.target.value })} style={inputStyle} />
+      </label>
+    </div>
+  )
+}
+
 const NODE_TYPE_META: Record<string, { badge: string; color: string; bg: string; desc: string }> = {
   NOTES: {
     badge: "NOTES / READING",
@@ -223,8 +273,8 @@ export function CourseAuthoringStudio({
   const [duration, setDuration] = useState("8 weeks")
   const [mode, setMode] = useState("Self-paced")
   const [price, setPrice] = useState("4999")
-  const [outcomesText, setOutcomesText] = useState("")
-  const [forWhomText, setForWhomText] = useState("")
+  const [newInfo, setNewInfo] = useState(() => courseInfo())
+  const [editInfo, setEditInfo] = useState(() => courseInfo())
 
   // Inline Edit Course state
   const [editingCourseDetails, setEditingCourseDetails] = useState(false)
@@ -287,6 +337,7 @@ export function CourseAuthoringStudio({
   const [selectedFacultyUserId, setSelectedFacultyUserId] = useState("")
 
   function syncEditCourseFields(detail: CourseRow) {
+    setEditInfo(courseInfo(detail))
     setEditCourseTitle(detail.title || "")
     setEditCourseDesc(detail.description || "")
     setEditCourseCategory(detail.category || "Data")
@@ -363,8 +414,7 @@ export function CourseAuthoringStudio({
         mode,
         price: Math.max(0, parseInt(price, 10) || 0),
         originalPrice: Math.max(0, parseInt(price, 10) || 0),
-        outcomes: outcomesText.split("\n").map((s) => s.trim()).filter(Boolean),
-        forWhom: forWhomText.split("\n").map((s) => s.trim()).filter(Boolean),
+        ...courseInfoPayload(newInfo),
       })
       setCourses((current) => [
         {
@@ -381,8 +431,7 @@ export function CourseAuthoringStudio({
       setTitle("")
       setSlug("")
       setDescription("")
-      setOutcomesText("")
-      setForWhomText("")
+      setNewInfo(courseInfo())
       setMessage(`Draft course "${created.title}" (${created.slug}) created. Now add Modules and Lectures below!`)
       setStudioTab("modules")
     } catch (error) {
@@ -398,11 +447,12 @@ export function CourseAuthoringStudio({
     try {
       const updated = await curriculumRequest<CourseRow>(`/courses/${selected.id}`, "PATCH", {
         title: editCourseTitle.trim(),
-        description: editCourseDesc.trim(),
+        ...(editCourseDesc !== selected.description ? { description: editCourseDesc.trim() } : {}),
         category: editCourseCategory.trim(),
         level: editCourseLevel.trim(),
         duration: editCourseDuration.trim(),
-        price: Math.max(0, parseInt(editCoursePrice, 10) || 0),
+        ...(editCoursePrice !== String(selected.price ?? 0) ? { price: Number(editCoursePrice) } : {}),
+        ...courseInfoPayload(editInfo),
       })
       setSelected(updated)
       setCourses((prev) =>
@@ -1009,7 +1059,10 @@ export function CourseAuthoringStudio({
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button
                       type="button"
-                      onClick={() => setEditingCourseDetails((v) => !v)}
+                      onClick={() => {
+                        syncEditCourseFields(selected)
+                        setEditingCourseDetails(v => !v)
+                      }}
                       style={{
                         padding: "8px 14px",
                         borderRadius: 999,
@@ -1129,6 +1182,7 @@ export function CourseAuthoringStudio({
                         <input
                           type="number"
                           min={0}
+                          required
                           value={editCoursePrice}
                           onChange={(e) => setEditCoursePrice(e.target.value)}
                           style={inputStyle}
@@ -1145,6 +1199,7 @@ export function CourseAuthoringStudio({
                         style={inputStyle}
                       />
                     </label>
+                    <CourseInfoFields info={editInfo} onChange={setEditInfo} />
                     <div>
                       <button
                         type="submit"
@@ -1908,28 +1963,7 @@ export function CourseAuthoringStudio({
                 />
               </label>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
-                <label style={labelStyle}>
-                  Learning Outcomes (1 per line, optional)
-                  <textarea
-                    rows={3}
-                    placeholder="e.g. Write multi-table SQL joins&#10;Build a commercial revenue dashboard"
-                    value={outcomesText}
-                    onChange={(e) => setOutcomesText(e.target.value)}
-                    style={inputStyle}
-                  />
-                </label>
-                <label style={labelStyle}>
-                  Who This Course Is For (1 per line, optional)
-                  <textarea
-                    rows={3}
-                    placeholder="e.g. Final-year college students&#10;Early-career business analysts"
-                    value={forWhomText}
-                    onChange={(e) => setForWhomText(e.target.value)}
-                    style={inputStyle}
-                  />
-                </label>
-              </div>
+              <CourseInfoFields info={newInfo} onChange={setNewInfo} />
 
               <button
                 className="os-btn os-btn-primary"

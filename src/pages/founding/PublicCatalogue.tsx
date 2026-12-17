@@ -8,11 +8,13 @@ import { lazy, useEffect, useState, type ReactNode } from "react"
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom"
 import { apiV1 } from "@/lib/api-base"
 import { CareerFooter, PortalHeader, whatsappUrl } from "@/components/CareerPublicChrome"
+import { fetchPublicOffer } from "@/hooks/usePublicOffer"
 import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
 import { fetchCatalogCourse, fetchCatalogProgram } from "@/lib/catalog-api"
 import { programmeTruth } from "@/components/programme/programme-truth"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 
+import { courseRedirectLocation } from "../../../server/src/lib/portal-info"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 import "./FoundingLaunch.css"
 import "./PublicCatalogue.css"
@@ -85,18 +87,25 @@ export function useProgrammes(slug?:string){
     const unsubscribe=subscribePublicCatalogueChanges(["courses"],refresh)
     const channel=typeof BroadcastChannel==="undefined"?null:new BroadcastChannel("skylent-catalogue")
     channel?.addEventListener("message",refresh)
-    window.addEventListener("focus",refresh)
     const timer=window.setInterval(()=>{if(!document.hidden)void refresh()},60000)
-    return ()=>{unsubscribe();controller.abort();channel?.close();window.clearInterval(timer);window.removeEventListener("focus",refresh)}
+    return ()=>{unsubscribe();controller.abort();channel?.close();window.clearInterval(timer)}
   },[path,retry,slug])
   const current=state.path===path?state:{items:[],status:"loading" as const}
   return {...current,reload:()=>setRetry(n=>n+1)}
 }
 export function Loading({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}) {
   if(catalogue.status==="ready")return null
+  if(catalogue.status==="missing")return (
+    <section className="pc-heading">
+      <div className="portal-width">
+        <h1>Course not found</h1>
+        <p>This course may have moved or may no longer be available.</p>
+        <Link className="pc-link" to="/courses">Browse all courses →</Link>
+      </div>
+    </section>
+  )
   return <div className="portal-width pc-state" role="status">
-    {catalogue.status==="loading"?"Loading published programmes…":catalogue.status==="missing"?
-      <p>This programme is not published. <Link to="/courses">Browse skills →</Link></p>:
+    {catalogue.status==="loading"?"Loading published programmes…":
       <p>The catalogue is unavailable. <button onClick={catalogue.reload}>Try again</button></p>}
   </div>
 }
@@ -238,9 +247,14 @@ async function confirmedTarget(item:Programme, signal:AbortSignal) {
       q.batch.batchId===batchId && q.batch.startTime===startTime && q.batch.endTime===endTime
   }
   if (!kind || !slug) return false
+  if (item.course && !/live/i.test(item.course.mode)) {
+    if (kind !== "course" || slug !== item.slug) return false
+    const quote = await fetchPublicOffer(kind, slug, signal)
+    if (quote.status === "unavailable") throw Error("Course offer unavailable")
+    return quote.status === "open" && quote.price === fee
+  }
   const quote=await read("/payments/offer?"+new URLSearchParams({targetKind:kind,targetSlug:slug,availability:"1"}))
   if (quote?.price!==fee) return false
-  if (item.course && !/live/i.test(item.course.mode)) return kind==="course" && item.slug===slug
   if (kind==="workshop") {
     const event:Batch=await read("/events/"+encodeURIComponent(slug))
     return event.slug===slug && event.foundingCheckoutOpen===true && event.foundingFee===fee && matchesBatch(event,date)
@@ -258,31 +272,48 @@ async function confirmedTarget(item:Programme, signal:AbortSignal) {
     && (kind==="course"?event.courseSlug===slug:event.programSlug===slug))
 }
 
-// Publishing a programme never authorises payments. Recheck both the quote and the live batch.
-export function useEnrolment(item:Programme){
-  const {checkout_kind:kind,checkout_slug:slug}=item
-  const [verified,setVerified]=useState<Programme|null>(null)
-  useEffect(()=>{
-    if(!item.checkoutBatch&&(!kind||!slug))return
-    let pending:AbortController
-    async function check(){
-      pending?.abort()
-      pending=new AbortController()
-      const {signal}=pending
-      const open=await confirmedTarget(item,signal).catch(()=>false)
-      if(!signal.aborted)setVerified(open?item:null)
-    }
-    void check()
-    window.addEventListener("focus",check)
-    return ()=>{pending.abort();window.removeEventListener("focus",check)}
-  },[kind,slug,item])
-  if(verified===item&&item.checkoutBatch){
-    return "/checkout?"+new URLSearchParams({kind:"batch",slug:item.slug,courseId:item.id,batchId:item.checkoutBatch.batchId})
+// A pending quote is neither a waitlist nor a confirmed checkout. Bind results
+// to the exact catalogue response so a stale offer cannot enable another course.
+function useEnrolmentState(item: Programme) {
+  const { checkout_kind: kind, checkout_slug: slug, checkoutBatch: batch } = item
+  const [result, setResult] = useState<{ item: Programme; state: "open" | "closed" | "failed" }>()
+  const [attempt, setAttempt] = useState(0)
+  const enabled = Boolean(batch || (kind && slug))
+  useEffect(() => {
+    if (!enabled) return
+    const controller = new AbortController()
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])
+    confirmedTarget(item, signal).then(
+      open => {
+        if (!controller.signal.aborted) setResult({ item, state: open ? "open" : "closed" })
+      },
+      () => {
+        if (!controller.signal.aborted) setResult({ item, state: "failed" })
+      },
+    )
+    return () => controller.abort()
+  }, [item, enabled, attempt])
+
+  // useProgrammes refreshes the item on focus, publication changes and polling.
+  const state = !enabled ? "closed" : result?.item === item ? result.state : "checking"
+  let checkout: string | null = null
+  if (state === "open") {
+    if (batch) checkout = "/checkout?" + new URLSearchParams({ kind: "batch", slug: item.slug, courseId: item.id, batchId: batch.batchId })
+    else if (kind && slug) checkout = "/checkout?" + new URLSearchParams({ kind, slug })
   }
-  return verified===item&&kind&&slug?"/checkout?"+new URLSearchParams({kind,slug}):null
+  function retry() {
+    setResult(undefined)
+    setAttempt(value => value + 1)
+  }
+  return { checkout, checking: state === "checking", retryOffer: state === "failed" ? retry : undefined }
 }
+
+export function useEnrolment(item: Programme) {
+  return useEnrolmentState(item).checkout
+}
+
 function Detail({item}:{item:Programme}){
-  const checkout=useEnrolment(item)
+  const enrolment = useEnrolmentState(item)
   useEffect(()=>{
     document.title=item.title+" · Skylent"
     const image=new URL(cover(item),"https://skylent.live").href
@@ -296,7 +327,7 @@ function Detail({item}:{item:Programme}){
     })
     return ()=>restore.forEach(reset=>reset())
   },[item])
-  return <CourseOverview item={item} checkout={checkout} date={batchDate(item)} fee={money(item.fee_inr)}/>
+  return <CourseOverview item={item} {...enrolment} date={batchDate(item)} fee={money(item.fee_inr)}/>
 }
 
 const CoursePage=lazy(()=>import("../CourseDetailPage"))
@@ -348,6 +379,8 @@ export default function PublicCatalogue(){
     const selected=Object.prototype.hasOwnProperty.call(TRACK_SLUGS,alias)?TRACK_SLUGS[alias as keyof typeof TRACK_SLUGS]:null
     return selected?<FocusedTrack key={selected} slug={selected}/>:<PortalShell><section className="pc-heading"><div className="portal-width"><h1>Specialization unavailable</h1><p>This track link is not recognized.</p></div></section></PortalShell>
   }
+  const redirect = courseRedirectLocation(pathname)
+  if (redirect) return <Navigate replace to={{pathname:redirect,search,hash}}/>
   if(slug==="weekend-workshop" || slug==="builder-sprint"){
     const query=new URLSearchParams(search)
     if(slug==="builder-sprint")query.set("track","deployment")

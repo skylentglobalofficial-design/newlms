@@ -1,7 +1,10 @@
 import { Link, useParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
+import { foundingOfferForKey } from "../../server/src/lib/founding-offers"
 import { workshops } from "../data"
 import "./Catalog.css"
+
+const weekend = foundingOfferForKey("applied")
 
 export default function WorkshopDetailPage() {
   const { slug } = useParams()
@@ -35,6 +38,7 @@ export default function WorkshopDetailPage() {
               ← All Workshops
             </Link>
             <div
+              className="sky-on-navy"
               style={{
                 marginTop: 12,
                 background: "linear-gradient(135deg, #2E1065 0%, #4C1D95 100%)",
@@ -51,7 +55,7 @@ export default function WorkshopDetailPage() {
               <h1 style={{ margin: "0 0 10px", fontSize: "clamp(26px, 3.2vw, 38px)", color: "#ffffff", fontFamily: "var(--font-display)" }}>
                 {workshop.title}
               </h1>
-              <p style={{ margin: "0 0 20px", color: "rgba(255,255,255,0.9)", fontSize: 15.5, lineHeight: 1.6, maxWidth: 720 }}>
+              <p style={{ margin: "0 0 20px", color: "#ede9fe", fontSize: 15.5, lineHeight: 1.6, maxWidth: 720 }}>
                 {workshop.desc}
               </p>
 
@@ -64,10 +68,9 @@ export default function WorkshopDetailPage() {
                 }}
               >
                 {[
-                  ["Schedule", "Weekend Cohort (/events) or Custom Campus Date"],
+                  ["Schedule", "By arrangement for campus groups"],
                   ["Duration", workshop.duration],
                   ["Mode", workshop.mode],
-                  ["Access", "₹99 Live Bootcamp"],
                 ].map(([dt, dd]) => (
                   <div
                     key={dt}
@@ -88,7 +91,7 @@ export default function WorkshopDetailPage() {
 
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <Link
-                  to="/events"
+                  to="/sprint"
                   style={{
                     padding: "11px 20px",
                     borderRadius: 999,
@@ -100,7 +103,7 @@ export default function WorkshopDetailPage() {
                     boxShadow: "0 8px 20px rgba(0,0,0,0.16)",
                   }}
                 >
-                  Book Scheduled ₹99 Live Workshop →
+                  View Weekend Workshop · ₹{weekend.fee} →
                 </Link>
                 <Link
                   to="/contact?for=institution"

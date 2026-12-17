@@ -46,8 +46,23 @@ export function campusRedirectLocation(url: string) {
   return match ? "/colleges" + (match[1] ?? "") : null
 }
 
+const courseRedirects = new Map([
+  ["/courses/data-analytics", "/courses/analytics-sql"],
+  ["/courses/full-stack-web", "/courses/full-stack-engineering"],
+  ["/courses/generative-ai", "/courses/analytics-generative-ai"],
+])
+
+// Only public course URLs are aliases. LMS and checkout slugs are separate identifiers.
+export function courseRedirectLocation(url: string) {
+  const path = url.split(/[?#]/, 1)[0]
+  const destination = courseRedirects.get(path.replace(/\/$/, ""))
+  return destination ? destination + url.slice(path.length) : null
+}
+
 export function canonicalPublicPath(path: string) {
   const route = path.split(/[?#]/, 1)[0].replace(/\/$/, "")
+  const course = courseRedirectLocation(route)
+  if (course) return course
   if (route === "/business") return "/colleges"
   if (route === "/workshops" || route === "/workshop") return "/workshop"
   if (["/programs", "/programmes"].includes(route)) return "/programmes"

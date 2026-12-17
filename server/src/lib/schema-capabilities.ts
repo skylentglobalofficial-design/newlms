@@ -22,6 +22,7 @@ export type SchemaCapabilities = {
   userMustChangePassword: boolean
   /** Course.publicationStatus from 20261028143000. Absent on the pre-October schema. */
   coursePublication: boolean
+  courseWeeklyHours: boolean
   /** CurriculumNode.summary and referenceUrl from 20261028143000. */
   curriculumNodeNotes: boolean
   /** PasswordResetToken from 20261024140000. */
@@ -109,6 +110,7 @@ export function capabilitiesFromColumns(
     policyAcceptance: has("PolicyAcceptance", "id"),
     userMustChangePassword: has("User", "mustChangePassword"),
     coursePublication: has("Course", "publicationStatus"),
+    courseWeeklyHours: has("Course", "weekly_hours"),
     curriculumNodeNotes: has("CurriculumNode", "summary") && has("CurriculumNode", "referenceUrl"),
     passwordReset: has("PasswordResetToken", "id"),
     skylentEnquiries: has("SkylentEnquiry", "id"),
