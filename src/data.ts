@@ -187,8 +187,8 @@ export const courses: Course[] = [
     reviews: 0,
     price: 6999,
     originalPrice: 14999,
-    desc: 'Learn product thinking, user evidence, problem framing, prioritisation, and specification on a fictional retail operations case.',
-    longDesc: 'A written, practice-first Product Management course. You work a fictional retail operations problem — messy store communication, missed exceptions, and a proposed shared operations inbox. You interview from case notes, frame a testable problem, choose one bet under constraints, and finish with a product-case recommendation. There is no video stream, no live classroom, no coding lab, no SQL, and no job or placement claim. Enrollment in this environment does not collect payment.',
+    desc: 'Learn product thinking, user evidence, problem framing, prioritisation, and specification on a real-world retail operations case study.',
+    longDesc: 'A written, practice-first Product Management course. You practise with a simulated retail operations case study — messy store communication, missed exceptions, and a proposed shared operations inbox. You interview from case notes, frame a testable problem, choose one bet under constraints, and finish with a product-case recommendation. Work at your own pace in SkyLab using the supplied case notes.',
     outcomes: [
       'Frame a product problem with evidence, not opinions',
       'Turn user interviews into jobs, constraints, and non-goals',

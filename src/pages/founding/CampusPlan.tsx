@@ -67,7 +67,7 @@ export function CampusPlan({ fee }: { fee:string }) {
         )}</div>
         <h2>72-Hour Rollout</h2>
         <p>Once dates and scope are confirmed, here’s how the first three days work.</p>
-        <ol className="campus-options">{stages.map(([title, task],i) =>
+        <ol className="campus-options" data-clear-launcher>{stages.map(([title, task],i) =>
           <li key={title}><span className="portal-label">Day {i+1}</span><h3>{title}</h3><p>{task}</p></li>
         )}</ol>
         <Link className="portal-button" to="/colleges/rollout">Plan the rollout →</Link>

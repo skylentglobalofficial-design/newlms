@@ -30,7 +30,7 @@ export function dataAnalyticsModuleSummary(moduleCount: number): string {
 }
 
 export function productManagementModuleSummary(moduleCount: number): string {
-  return `${modulePhrase(moduleCount)} on one fictional retail operations case. You read the notes, frame a problem that can be tested, choose one bet under a stated constraint and specify it.`
+  return `${modulePhrase(moduleCount)} on a real-world retail operations case study. You read the notes, frame a problem that can be tested, choose one bet under a stated constraint and specify it.`
 }
 
 export function pythonProgrammingModuleSummary(moduleCount: number): string {

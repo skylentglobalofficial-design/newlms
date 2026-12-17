@@ -5,7 +5,7 @@ import { CourseSkyLab } from "@/components/labs/CourseSkyLab"
 import { siteMedia } from "@/config/site-media"
 import { Photo, CoursePhoto } from "./CourseMedia"
 import "./CourseStudio.css"
-import { WorkshopLabel, useWorkshopCheckout, useConfirmedBatch } from "@/components/WorkshopAvailability"
+import { useWorkshopCheckout, useConfirmedBatch } from "@/components/WorkshopAvailability"
 import { VisitorEnquiry, Callback } from "@/components/VisitorEnquiry"
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { Link, useLocation, useSearchParams } from "react-router-dom"
@@ -95,14 +95,20 @@ function LearnerFAQs() {
     {mentors.length>=2&&<div className="fl-mentor-row" id="industry-mentors"><h3>Industry Mentors</h3><div className="fl-mentor-grid">{mentors.map(mentor=>{const profile=linkedInProfile(mentor.link?.href);return <article className="fl-mentor-card" key={mentor.id}><TrustPortrait image={mentor.image} name={mentor.name} className="fl-mentor-photo"/><div><h4>{mentor.name}</h4><p className="fl-mentor-role">{mentor.role}</p><p>{mentor.bio}</p>{profile&&<a className="fl-text-link" href={profile} target="_blank" rel="noopener noreferrer">LinkedIn {arrow}</a>}</div></article>})}</div></div>}
   </div></section>
 }
-function Recommendation({correct,total}:{correct:number;total:number}) {
-  const catalogue=useProgrammes()
+function Recommendation({correct,total,catalogue}:{correct:number;total:number;catalogue:ReturnType<typeof useProgrammes>}) {
   const slot=correct===total?"full":correct*2>=total?"builder":"workshop"
   const tier=catalogue.items.find(item=>item.tuition_slot===slot)
-  if(!tier)return catalogue.status==="ready"?<Link to="/tracks">Compare available tracks →</Link>:<Loading catalogue={catalogue}/>
+  if (!tier) return <div className="check-tier" role="status">
+    {catalogue.status === "loading" ? <p>Finding your suggested track…</p> : <>
+      <p>Explore the programmes available for your goals.</p>
+      <Link className="portal-button" to="/tracks">Compare available tracks →</Link>
+      {catalogue.status === "offline" && <button type="button" onClick={catalogue.reload}>Reload programmes</button>}
+    </>}
+  </div>
   return <div className="check-tier">
     <p className="portal-label">Suggested starting point</p>
-    <h3>{tier.title} · {money(tier.fee_inr)}</h3>
+    <h3>{tier.title}</h3>
+    <strong className="suggested-fee">{money(tier.fee_inr)}</strong>
     <p>{slot==="full"?"Practise technical interviews with a project you can demonstrate.":slot==="builder"?"Work through a supervised build and revise your code after review.":"Practise reading a dataset and checking your first SQL query."}</p>
     <Link className="portal-button" to={slot==="full"?"/courses/"+tier.slug:slot==="builder"?"/sprint?track=deployment":"/sprint"}>
       {slot==="full"?"Explore the full career track":"Explore this programme"} {arrow}
@@ -134,6 +140,7 @@ function useSkillResult(){
 function QuickCheck({close}:{close?:()=>void}){
   // One practice question per domain. Keep hypothetical sales figures out of the tuition page.
   const sample=[questions[3],questions[1],questions[2]]
+  const catalogue=useProgrammes()
   const result=useSkillResult()
   const [answers,setAnswers]=useState<number[]>(result.read)
   function answer(next:number[]){setAnswers(next);result.save(next)}
@@ -146,11 +153,13 @@ function QuickCheck({close}:{close?:()=>void}){
         <h3>{question.prompt}</h3>
         {question.options.map((option,i)=><button type="button" key={i} onClick={()=>answer([...answers,i])}>{option}</button>)}
       </> : <>
-        <h3>{correct} of {sample.length} correct</h3>
-        <Recommendation correct={correct} total={sample.length}/>
+        <h3 className="quick-score" tabIndex={-1}>{correct} of {sample.length} correct</h3>
+        <Recommendation catalogue={catalogue} correct={correct} total={sample.length}/>
         <Link className="fl-text-link challenge-link" to="/labs/sql-practice">Try a Live SQL Challenge in SkyLab →</Link>
+        <details className="skill-answers"><summary>Review your answers</summary>
         {sample.map((q,i)=><p key={q.domain}><strong>{q.domain} · {q.correct===answers[i]?"Correct":"Review"}</strong><br/>{q.explanation}</p>)}
-        <button type="button" onClick={()=>answer([])}>Try again</button>
+        </details>
+        <button type="button" className="check-reset" onClick={()=>answer([])}>Try again</button>
       </>}
       {answers.length>0&&<button type="button" className="check-back" onClick={()=>answer(answers.slice(0,-1))}>Back</button>}
     </div>
@@ -177,12 +186,29 @@ function retryPhoto(image:HTMLImageElement, fallback:string){
   if(image.getAttribute("src")!==fallback)image.src=fallback
 }
 
+const proofItems = [
+  ["4 Industry Tracks", "M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"],
+  ["In-Browser SkyLab (SQL + Code)", "M3 4h18v16H3zM3 8h18M7 12l2 2-2 2M12 16h4"],
+  ["Senior Engineer PR Reviews", "M7 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 8v8M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M13 3l-3 3 3 3M10 6h5a4 4 0 0 1 4 4v6M21 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"],
+  ["100% 24-Hr Refund Guarantee", "M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 11.5l2.5 2.5 5-5", "/terms#enrolment"],
+] as const
+
+function LearnerProof() {
+  return <ul className="portal-proof learner-proof" aria-label="Programme benefits" data-clear-launcher>
+    {proofItems.map(([label,path,href]) => <li key={label}>
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>
+      {href ? <Link to={href} title="Live cohorts · within 24 hours of Session 1">{label}</Link> : <span>{label}</span>}
+    </li>)}
+  </ul>
+}
+
 function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Programme;loading?:boolean}){
-  const {user,ready}=useAuth()
+  const {user}=useAuth()
   const checkout=useWorkshopCheckout()
   const result=useSkillResult()
   const [checking,setChecking]=useState(()=>!campus&&result.read().length>0)
-  return <section id="hero" className={campus?"campus-hero":undefined}><div className="portal-width">
+  return <section id="hero" className={campus?"campus-hero":"individual-hero"}><div className="portal-width">
     <div className="portal-intro">
       <div className="portal-copy">
         {campus?<><p className="portal-label">For TPOs, deans &amp; department heads</p>
@@ -193,13 +219,20 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
             <Link className="portal-button secondary" to="/colleges/contact">Schedule a call</Link>
           </div>
         </>:<>
-          <p className="portal-label cohort" aria-busy={loading}>{loading?" ":offer?batchDate(offer)+" · Sat–Sun live":"Graduate & professional programmes"}</p>
-          <h1>Build a retail sales <em>mini-app.</em></h1>
-          <p>Use SQL to check sales after returns. Senior engineers review your pull request, flag missed cases and check your fix.</p>
+          <p className="portal-label identity"><span>LIVE COHORTS · SKYLAB WORKSPACE ·</span> SENIOR ENGINEER PR REVIEWS</p>
+          <h1>Learn Tech, Data &amp; AI <span>by <em>shipping real work.</em></span></h1>
+          <p>Skip passive video lectures. Write real SQL, Python, and full-stack code inside SkyLab, get line-by-line PR reviews from senior engineers, and graduate with verifiable GitHub proof.</p>
           <div className="portal-actions">
-            {offer?<Link className="portal-button" to={checkout ?? "/sprint"}><span><WorkshopLabel/></span> {arrow}</Link>:<Link className="portal-button" to="/courses">Explore skills {arrow}</Link>}
-            <button type="button" className="portal-button secondary" onClick={()=>setChecking(true)}>2-Min Skill Check</button>
+            <Link className="portal-button" to="/#programmes"><span>Explore Programmes →</span></Link>
+            <button type="button" className="portal-button secondary" onClick={()=>setChecking(true)}>Free 2-Min Skill Check</button>
           </div>
+          {offer && !loading && <Link className="workshop-pill" to={checkout ?? "/sprint"}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-11 4h2"/>
+            </svg>
+            {batchDate(offer)} · {money(offer.fee_inr)} Workshop
+            <span aria-hidden="true">→</span>
+          </Link>}
         </>}
       </div>
       <div className={"portal-frame"+(campus?"":" portal-frame--studio")}>
@@ -210,19 +243,16 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
           <div><dt>Cost to College</dt><dd>₹0</dd></div>
           <div><dt>Optional registration</dt><dd>{campusRegistration(offer)} <small>per student</small></dd></div>
         </dl>:<div className="portal-dock">
-          <Link to="/labs/sql-practice">
+          <Link to={user ? "/os/labs/data-analytics/northwind?mode=sql" : "/labs/sql-practice"}>
             <span className="lab-open-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m4 5 7 7-7 7m9-1h8"/></svg></span>
-            <span><strong>Try SQL free →</strong><small>Run the retail sales query in SkyLab</small></span>
+            <span><strong>{user ? "Open full SkyLab workspace →" : "Try SQL free →"}</strong><small>Run the retail sales query in SkyLab</small></span>
           </Link>
         </div>}
       </div>
       {campus&&<CampusEnquiry inline/>}
-      {!campus&&<Link className="fl-text-link full-workspace" to="/os/labs/data-analytics/northwind?mode=sql">{user?"Open full SkyLab workspace →":ready?"Full course workspace · Sign-in required →":" "}</Link>}
-      <div className="portal-proof">
-        <p>{campus
-          ? "₹0 cost to college · 72-hour campus rollout · Department-wise TPO & NAAC Skill Report"
-          : "Live SQL & AI workspace · Senior engineer PR reviews · 100% 24-hour refund guarantee"}</p>
-      </div>
+      {campus ? <div className="portal-proof">
+        <p>₹0 cost to college · 72-hour campus rollout · Department-wise TPO &amp; NAAC Skill Report</p>
+      </div> : <LearnerProof/>}
     </div>
     {checking&&<QuickCheck close={()=>{result.save([]);setChecking(false)}}/>}
   </div></section>
@@ -299,6 +329,7 @@ export function FoundingHome(){
   </PortalShell>
 }
 function Diagnostic() {
+  const catalogue=useProgrammes()
   const [step,setStep]=useState(0),[answers,setAnswers]=useState<Record<number,number>>({}),[done,setDone]=useState(false)
   const [name,setName]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[role,setRole]=useState(""),[accepted,setAccepted]=useState(false),[started,setStarted]=useState(false),[capture,setCapture]=useState<"idle"|"sending"|"sent"|"failed">("idle")
   const [resultStatus,setResultStatus]=useState<"idle"|"saving"|"saved"|"failed">("idle"),[resultRef,setResultRef]=useState("")
@@ -318,7 +349,7 @@ function Diagnostic() {
   }
   return <Shell><section className="fl-subpage"><div className="fl-wrap fl-narrow">
     <p className="fl-kicker">Free · No account required</p><h1>Free Skill Assessment</h1><p className="fl-sublead">Twelve practical questions across data, product and applied AI. Allow about 15 minutes. Your contact details and completed practice responses are saved for feedback and follow-up. You can review your breakdown even if the connection fails. The breakdown reflects these practical questions, not a validated employability score.</p>
-    {!started?<form className="fl-panel fl-lead" onSubmit={begin}><h2>Start your free diagnostic</h2><div className="fl-form-grid"><label>Full name<input required maxLength={120} autoComplete="name" value={name} onChange={e=>setName(e.target.value)}/></label><label>Email<input required type="email" maxLength={200} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Mobile number<input required type="tel" minLength={10} maxLength={20} autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)}/></label><label>College / role<input required maxLength={120} value={role} onChange={e=>setRole(e.target.value)}/></label></div><TermsConsent checked={accepted} onChange={setAccepted} action="starting the diagnostic"/><button className="fl-button" disabled={!accepted||capture==="sending"} type="submit">{capture==="sending"?"Starting…":"Start 15-minute diagnostic"} {arrow}</button></form>:!done?<div className="fl-panel"><div className="fl-question-top"><span>{q.domain}</span><strong>Question {step+1} of {questions.length}</strong></div><progress value={step+1} max={questions.length}/><h2 ref={heading} tabIndex={-1}>{q.prompt}</h2><div className="fl-question-options" role="group" aria-label="Choose an answer">{q.options.map((option,index)=><button type="button" key={option} aria-pressed={answers[step]===index} onClick={()=>setAnswers(old=>({...old,[step]:index}))}>{option}</button>)}</div><div className="fl-row fl-space"><button className="fl-button fl-secondary" type="button" disabled={step===0} onClick={()=>setStep(v=>v-1)}>Back</button><button type="button" className="fl-button" disabled={answers[step]===undefined} onClick={()=>step===questions.length-1?void complete():setStep(v=>v+1)}>{step===questions.length-1?"See my feedback":"Next question"} {arrow}</button></div></div>:<div className="fl-panel"><p className="fl-kicker">Your readiness breakdown</p>{resultStatus==="saving"&&<p role="status" className="fl-note">Saving your practice result…</p>}{resultStatus==="saved"&&<p role="status" className="fl-success">Practice result saved. Reference: <strong>{resultRef}</strong></p>}{resultStatus==="failed"&&<div role="alert" className="fl-batch"><p>Your result is shown below, but storage could not be confirmed.</p><button type="button" className="fl-button fl-secondary" onClick={()=>void complete()}>Retry saving result</button></div>}<h2 ref={heading} tabIndex={-1}>{count} of {questions.length} correct</h2><p>This reflects your responses to these twelve questions only. It is not a percentile, credential, portfolio credential or employment-readiness score.</p><div className="fl-result-domains">{["Data & analytics","Product & business","Applied AI & automation"].map(domain=>{const indices=questions.map((item,index)=>({item,index})).filter(({item})=>item.domain===domain);const n=indices.filter(({item,index})=>answers[index]===item.correct).length;return <div key={domain}><strong>{domain}</strong><span>{n}/{indices.length}</span><progress value={n} max={indices.length}/></div>})}</div><div className="fl-recommendation"><strong>Suggested next step</strong><p>{suggested?"Explore "+suggested+" based on your strongest practice domain.":"Explore all tracks and choose based on your goals."} This is a study suggestion, not an aptitude or hiring decision.</p><Recommendation correct={count} total={questions.length}/></div><h3>Review your answers</h3><div className="fl-review-list">{questions.map((item,index)=><details key={item.prompt}><summary>{answers[index]===item.correct?"Correct":"Review"} · {item.domain} · Q{index+1}</summary><p>{item.prompt}</p><p><strong>Correct answer:</strong> {item.options[item.correct]}</p><p>{item.explanation}</p></details>)}</div><div className="fl-row"><Action to="/sprint">Explore live workshop {arrow}</Action><WhatsApp message="Hello Skylent, I completed the skill diagnostic and would like guidance."/><Action to="/courses" secondary>Explore skills</Action><button type="button" className="fl-text-link" disabled={resultStatus==="saving"} onClick={()=>{attempt.current="";setResultRef("");setResultStatus("idle");setAnswers({});setStep(0);setDone(false)}}>Start again</button></div></div>}
+    {!started?<form className="fl-panel fl-lead" onSubmit={begin}><h2>Start your free diagnostic</h2><div className="fl-form-grid"><label>Full name<input required maxLength={120} autoComplete="name" value={name} onChange={e=>setName(e.target.value)}/></label><label>Email<input required type="email" maxLength={200} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Mobile number<input required type="tel" minLength={10} maxLength={20} autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)}/></label><label>College / role<input required maxLength={120} value={role} onChange={e=>setRole(e.target.value)}/></label></div><TermsConsent checked={accepted} onChange={setAccepted} action="starting the diagnostic"/><button className="fl-button" disabled={!accepted||capture==="sending"} type="submit">{capture==="sending"?"Starting…":"Start 15-minute diagnostic"} {arrow}</button></form>:!done?<div className="fl-panel"><div className="fl-question-top"><span>{q.domain}</span><strong>Question {step+1} of {questions.length}</strong></div><progress value={step+1} max={questions.length}/><h2 ref={heading} tabIndex={-1}>{q.prompt}</h2><div className="fl-question-options" role="group" aria-label="Choose an answer">{q.options.map((option,index)=><button type="button" key={option} aria-pressed={answers[step]===index} onClick={()=>setAnswers(old=>({...old,[step]:index}))}>{option}</button>)}</div><div className="fl-row fl-space"><button className="fl-button fl-secondary" type="button" disabled={step===0} onClick={()=>setStep(v=>v-1)}>Back</button><button type="button" className="fl-button" disabled={answers[step]===undefined} onClick={()=>step===questions.length-1?void complete():setStep(v=>v+1)}>{step===questions.length-1?"See my feedback":"Next question"} {arrow}</button></div></div>:<div className="fl-panel"><p className="fl-kicker">Your readiness breakdown</p>{resultStatus==="saving"&&<p role="status" className="fl-note">Saving your practice result…</p>}{resultStatus==="saved"&&<p role="status" className="fl-success">Practice result saved. Reference: <strong>{resultRef}</strong></p>}{resultStatus==="failed"&&<div role="alert" className="fl-batch"><p>Your result is shown below, but storage could not be confirmed.</p><button type="button" className="fl-button fl-secondary" onClick={()=>void complete()}>Retry saving result</button></div>}<h2 ref={heading} tabIndex={-1}>{count} of {questions.length} correct</h2><p>This reflects your responses to these twelve questions only. It is not a percentile, credential, portfolio credential or employment-readiness score.</p><div className="fl-result-domains">{["Data & analytics","Product & business","Applied AI & automation"].map(domain=>{const indices=questions.map((item,index)=>({item,index})).filter(({item})=>item.domain===domain);const n=indices.filter(({item,index})=>answers[index]===item.correct).length;return <div key={domain}><strong>{domain}</strong><span>{n}/{indices.length}</span><progress value={n} max={indices.length}/></div>})}</div><div className="fl-recommendation"><strong>Suggested next step</strong><p>{suggested?"Explore "+suggested+" based on your strongest practice domain.":"Explore all tracks and choose based on your goals."} This is a study suggestion, not an aptitude or hiring decision.</p><Recommendation catalogue={catalogue} correct={count} total={questions.length}/></div><h3>Review your answers</h3><div className="fl-review-list">{questions.map((item,index)=><details key={item.prompt}><summary>{answers[index]===item.correct?"Correct":"Review"} · {item.domain} · Q{index+1}</summary><p>{item.prompt}</p><p><strong>Correct answer:</strong> {item.options[item.correct]}</p><p>{item.explanation}</p></details>)}</div><div className="fl-row"><Action to="/sprint">Explore live workshop {arrow}</Action><WhatsApp message="Hello Skylent, I completed the skill diagnostic and would like guidance."/><Action to="/courses" secondary>Explore skills</Action><button type="button" className="fl-text-link" disabled={resultStatus==="saving"} onClick={()=>{attempt.current="";setResultRef("");setResultStatus("idle");setAnswers({});setStep(0);setDone(false)}}>Start again</button></div></div>}
   </div></section></Shell>
 }
 

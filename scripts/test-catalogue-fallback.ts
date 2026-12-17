@@ -109,12 +109,12 @@ const studentDashboard = read("src/pages/DashboardStudentPage.tsx")
 const drawer = read("src/components/programme/CatalogueDetailPanel.tsx")
 check(studentDashboard.includes("<CatalogueContent embedded") && files.programsIndex.includes("<CatalogueDetailPanel")
   && drawer.includes("CourseDetailContent") && drawer.includes("ProgramDetailContent")
-  && files.courseDetail.includes("<EnrollmentModal") && files.programPage.includes("<EnrollmentModal")
+  && files.courseDetail.includes('enrolTo={`/checkout?${new URLSearchParams({ kind: "course", slug: course.slug })}`}') && files.programPage.includes("<EnrollmentModal")
   && !studentDashboard.includes("/checkout?"), "Student discovery opens the shared course and programme enrolment flows")
 
 // 5. Restored disclaimers, description and sub-navigation.
 check(!/No amount was deducted|20-Minute|Official Skylent Assessment Board/.test(files.courseDetail), "Public course pages avoid unsupported payment, SLA and certificate claims")
-check(files.detail.includes("Review the offer before continuing") && files.detail.includes("usePublicOffer"), "Public details show the live offer before checkout")
+check(files.detail.includes("One-time fee · Instant SkyLab access · 24-hr full refund") && files.detail.includes("Self-paced refunds available for 7 days") && files.detail.includes("usePublicOffer"), "Public details show the live offer before checkout")
 for (const authored of [true, false]) {
   const linked = [{ slug: "sample", title: "Sample", to: "/courses/sample", authored, maturityLabel: "Sample" }]
   const copy = programmeAfterEnrolCopy({ maturity: "listing", linked })

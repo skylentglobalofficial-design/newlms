@@ -4,8 +4,8 @@
 }
 .campus-hero .portal-intro { grid-template-rows: auto 1fr auto; row-gap:24px; align-items:start }
 .campus-hero .portal-copy { grid-area:1/1 }
-html #root #hero.campus-hero .portal-copy :is(h1,h1 em,p), html #root #hero.campus-hero .portal-proof p { color:#fff !important }
-html #root #hero.campus-hero .portal-copy h1 em { text-decoration:underline; text-decoration-color:#4c1d95; text-decoration-thickness:4px; text-underline-offset:6px }
+html #root #hero.campus-hero .portal-copy :is(h1,p), html #root #hero.campus-hero .portal-proof p { color:#fff !important }
+html #root #hero.campus-hero .portal-copy h1 em { text-decoration:none; color:#c5a4ff !important }
 .campus-hero .portal-copy .portal-actions { margin-top:20px }
 .campus-hero .portal-frame { grid-area:2/1; align-self:stretch; min-height:210px }
 .campus-hero .portal-frame > img { height:100%; position:absolute; inset:0; object-position:center 47% }

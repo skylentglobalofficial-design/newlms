@@ -2,7 +2,7 @@
 .fl{--fl-ink:var(--skylent-ink);--fl-muted:var(--skylent-muted);--fl-action:var(--skylent-royal);--fl-deep:var(--skylent-royal-hover);--fl-purple:var(--skylent-royal);--fl-pale:var(--skylent-lavender);--fl-line:var(--skylent-rule);box-sizing:border-box;min-height:100vh;background:#fff;color:var(--fl-ink);font-family:var(--portal-sans);font-size:15px;line-height:1.55}
 .fl *, .fl *::before,.fl *::after{box-sizing:border-box}
 .fl h1,.fl h2,.fl h3,.fl p,.fl ol,.fl ul{margin:0}
-.fl h1,.fl h2,.fl h3{color:var(--fl-ink);letter-spacing:-.035em;line-height:1.19}
+.fl h1,.fl h2,.fl h3{color:var(--fl-ink);letter-spacing:var(--skylent-heading-tracking);line-height:1.19}
 .fl h2{font-size:clamp(27px,3vw,36px);font-weight:650}.fl h3{font-size:20px;font-weight:650}
 .fl p{color:var(--fl-muted)}.fl a{color:inherit;text-decoration:none}.fl button,.fl input,.fl textarea{font:inherit}
 .fl :is(a,button,input,textarea,summary):focus-visible{outline:3px solid var(--skylent-royal);outline-offset:3px}
@@ -91,7 +91,7 @@ html:has(.portal),body:has(.portal) { overflow-x:clip }
   font:400 var(--text-body)/1.65 var(--portal-sans);
 }
 .portal :where(p,li,td,th,a,span,button,textarea,input,label,summary) { font-family:var(--portal-sans)!important }
-.portal :is(h1,h2,h3) { font-family:var(--portal-display)!important; font-weight:800!important; line-height:1.08!important; letter-spacing:-.03em!important; text-wrap:balance; color:inherit }
+.portal :is(h1,h2,h3) { font-family:var(--portal-display)!important; font-weight:800!important; line-height:1.08!important; letter-spacing:var(--skylent-heading-tracking)!important; text-wrap:balance; color:inherit }
 .portal .portal-width > h2,.portal .portal-line > h2,.portal .portal-split > div > h2 { font-size:var(--text-h2); text-wrap:balance }
 .portal h3 { font-size:var(--text-h3) }
 .portal :is(h1,h2) em { color:var(--skylent-royal); font:inherit; letter-spacing:inherit }
@@ -102,7 +102,6 @@ html:has(.portal),body:has(.portal) { overflow-x:clip }
 .portal main>.stone { background:var(--skylent-stone) }
 .portal main>#hero { padding:clamp(38px,4.2vw,60px) 0 0 }
 .portal-intro { display:grid; grid-template-columns:1.06fr 1fr; align-items:center; gap:44px clamp(32px,4vw,60px) }
-.portal-copy .cohort { display:inline-block; padding:6px 10px; background:var(--skylent-lavender); border:1px solid var(--skylent-lavender-active); border-radius:4px; margin-bottom:24px; letter-spacing:.07em }
 .portal-copy h1+p { font-size:16px; max-width:50ch; margin-top:24px; text-wrap:pretty }
 .portal-actions,.portal-line { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
 .portal-line { justify-content:space-between }
@@ -237,7 +236,6 @@ body:has(.portal-dialog[open]) { overflow:hidden }
   .portal main>section { scroll-margin-top:60px }
   .portal main>#hero { padding:26px 0 0 }
   .portal main>#hero:has(.portal-frame--studio) { padding-top:16px }
-  .portal #hero .portal-copy .cohort { display:block; margin-bottom:10px }
   .portal #hero .portal-copy .portal-actions { margin-top:12px }
   .portal-proof { flex-wrap:wrap; font-size:13px; gap:6px; padding:14px 0 }
   .portal-copy h1+p { font-size:15px; line-height:1.5 }
@@ -284,7 +282,6 @@ html #root .portal .portal-copy .campus-title { font-size:min(var(--text-hero), 
 .portal-studio article>p+p { margin-top:6px }
 
 @media(max-width:680px){
-  #hero .portal-intro:has(.portal-frame--studio) { padding-bottom:20px }
   #modules .portal-tabs [role=tab] { padding:10px 12px; font-size:12px }
 }
 @media(min-width:360px) and (max-width:680px){
@@ -328,7 +325,24 @@ html #root .portal .portal-copy .campus-title { font-size:min(var(--text-hero), 
 .portal-check h3 { margin-bottom:24px; line-height:1.32!important }
 .check-tier { margin:16px 0 24px; padding:24px; border:1px solid var(--skylent-purple-rule); background:var(--skylent-lavender); border-radius:12px }
 .check-tier .portal-button { margin-top:8px }
-.fl-recommendation .check-tier .portal-button { color:var(--skylent-royal); font-weight:650 }
+.fl .check-tier .portal-button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  background:var(--skylent-royal); color:white; border-radius:8px; font-weight:650;
+  font-size:14px; min-height:46px; padding:12px 16px; text-decoration:none;
+}
+.check-tier .suggested-fee { color:var(--skylent-royal); font:600 18px/1.5 var(--portal-mono) }
+.portal-check .check-tier h3 { margin-bottom:6px }
+.portal-check .check-tier .suggested-fee+p { margin:10px 0 }
+.portal-check .check-tier { margin:12px 0 18px; padding:clamp(16px, 2.1vw, 24px) }
+.portal-check .check-tier .portal-button { width:100%; text-align:center }
+.portal-check .skill-answers { margin-top:18px; border-bottom:1px solid var(--skylent-rule) }
+.portal-check .skill-answers summary { padding:10px 0; cursor:pointer }
+.portal-check :is(.check-reset,.check-back) { display:inline-block; width:auto; padding:10px 16px; margin:14px 10px 0 0; color:var(--skylent-muted) }
+.portal-check .quick-score { margin-bottom:12px }
+@media(max-width:680px) {
+  .skill-page .check-card { margin-top:0; padding:16px }
+  .portal-check .check-tier .portal-button { padding-inline:6px; font-size:13px }
+}
 @media(max-width:680px) {
   .portal ol.portal-steps { gap:0; padding-left:4px }
   .portal ol.portal-steps li { border:0; border-left:1px solid var(--skylent-purple-rule); padding:0 0 32px 24px }
@@ -352,9 +366,6 @@ html #root .portal .portal-copy .campus-title { font-size:min(var(--text-hero), 
 @media(max-width:359px){#hero .portal-copy .portal-actions{grid-template-columns:minmax(0,1fr)}}
 
 /* Keep the image, caption and enquiry links readable above the fixed tabs. */
-html #root .portal .portal-intro .cohort {
-  background:transparent; padding:0; border:none; letter-spacing:.1em;
-}
 html #root .portal .portal-intro .portal-button {min-height:48px;white-space:nowrap}
 html #root .portal #hero .portal-frame {border-radius:8px}
 html #root .portal .portal-dock {border:1px solid var(--skylent-rule);border-radius:7px}
@@ -385,7 +396,7 @@ html #root .portal .portal-proof p { max-width:none; text-wrap:balance; font-wei
   display:flex; flex-direction:column; align-items:flex-start; gap:16px; min-width:0;
 }
 .programme-feature>div+div { border-left:1px solid var(--skylent-rule); padding-left:clamp(24px,4vw,64px) }
-.portal .programme-fee { font:800 var(--text-h2)/1.1 var(--portal-display); letter-spacing:-.03em; color:var(--skylent-royal) }
+.portal .programme-fee { font:800 var(--text-h2)/1.1 var(--portal-display); letter-spacing:var(--skylent-heading-tracking); color:var(--skylent-royal) }
 .programme-feature h4 { font-size:var(--text-body) }
 .programme-badge,.studio-tools span {
   display:inline-block; border:1px solid var(--skylent-rule); border-radius:6px;
@@ -448,12 +459,6 @@ html #root .portal .portal-proof p { max-width:none; text-wrap:balance; font-wei
 }
 
 .batch-notes { margin-top:20px }
-.portal-intro .full-workspace { grid-column:1/-1; justify-self:end; font-size:var(--text-sm) }
-@media(min-width:861px){.portal-intro .full-workspace { margin-top:-24px }}
-@media(max-width:760px) {
-  .portal-intro .full-workspace { justify-self:center }
-}
-
 /* Explicit foregrounds also cover the price inside each sprint link. */
 #programmes .portal-tabs button[role=tab], .batch-page .fl-track-tabs a {
   color:#111318; background:#fff; border:1px solid #d1d5db; transition:none;
@@ -465,7 +470,6 @@ html #root .portal .portal-proof p { max-width:none; text-wrap:balance; font-wei
 #programmes .site-photo, .pc-card .site-photo {
   display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; flex:none;
 }
-#hero .cohort[aria-busy=true] { visibility:hidden }
 .programme-facts { font-size:14px; font-weight:600; color:#4c1d95 }
 .fl .portal-dialog { max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain }
 .fl .portal-dialog .portal-line { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; margin-bottom:12px }
@@ -502,4 +506,60 @@ html #root .portal .portal-proof p { max-width:none; text-wrap:balance; font-wei
 .leadership article p { max-width:68ch }
 @media(max-width:720px){
   .fl .review-grid, .report-structure dl { grid-template-columns:minmax(0,1fr) }
+}
+
+/* Individual storefront */
+.individual-hero .portal-copy { min-width:0; container-type:inline-size }
+html #root .individual-hero .portal-copy h1 {
+  font-size:min(9.05cqi,54px) !important;
+  line-height:1.12 !important;
+}
+.individual-hero h1 > span { display:block }
+.individual-hero .identity span { display:inline-block }
+.individual-hero .portal-copy h1 em { display:inline }
+html #root .individual-hero .portal-copy .identity {
+  font-size:clamp(10px,1.91cqi,12px) !important;
+  letter-spacing:.07em !important; max-width:none; text-wrap:balance;
+}
+html #root .individual-hero .portal-copy h1 + p { max-width:56ch; margin-top:18px; text-wrap:pretty }
+.individual-hero .workshop-pill {
+  display:inline-flex; align-items:center; gap:9px; padding:8px 14px;
+  margin-top:18px; border-radius:999px; border:1px solid var(--skylent-rule);
+  color:var(--skylent-royal); background:var(--skylent-stone);
+  font:600 13px/1.4 var(--portal-sans); text-decoration:none;
+}
+.individual-hero .workshop-pill:hover { border-color:currentColor }
+.individual-hero .workshop-pill span { margin-left:3px }
+.portal .learner-proof {
+  display:grid; grid-template-columns:repeat(4,auto); justify-content:space-between;
+  gap:16px; margin:0; list-style:none; padding:26px 0;
+}
+.learner-proof li { display:flex; align-items:center; gap:10px; font-weight:600; text-align:left; line-height:1.4 }
+.learner-proof svg { flex:none; color:var(--skylent-royal) }
+.learner-proof a { color:inherit; text-decoration:none }
+.learner-proof a:hover { color:var(--skylent-royal); text-decoration:underline }
+@media(max-width:1080px) {
+  .portal .learner-proof { grid-template-columns:repeat(2,minmax(0,1fr)); font-size:14px }
+  .individual-hero .portal-copy .portal-actions { gap:8px }
+  .individual-hero .portal-actions .portal-button { font-size:13px; padding-inline:10px }
+}
+@media(max-width:820px) {
+  .individual-hero .workshop-pill { margin-top:12px; padding:7px 12px; font-size:12px }
+  .portal .individual-hero .learner-proof {
+    margin-top:28px; padding:24px 0 28px; scroll-margin-bottom:calc(66px + env(safe-area-inset-bottom));
+    gap:16px 12px; font-size:clamp(12px,3.15vw,14px);
+  }
+  .learner-proof li { gap:7px }
+  .learner-proof svg { width:18px; height:18px }
+  html #root .individual-hero .portal-copy .identity { margin-bottom:8px; line-height:1.45 !important }
+}
+@media(max-width:680px) {
+  html #root .portal #hero.individual-hero .portal-copy h1 + p { margin-top:10px; font-size:14px; line-height:1.45 }
+  #hero.individual-hero .portal-copy .portal-button { font-size:clamp(12px,3.25vw,14px) }
+  .individual-hero .portal-actions .portal-button span { display:inline }
+  .individual-hero .lab-preview figcaption { padding-block:5px }
+  .individual-hero .lab-preview figcaption strong > span { display:none }
+  .individual-hero .lab-preview pre { line-height:1.35 }
+  .individual-hero .lab-preview .lab-ai { padding-block:4px }
+  .individual-hero .lab-preview .lab-review { margin-bottom:6px; padding-block:4px }
 }

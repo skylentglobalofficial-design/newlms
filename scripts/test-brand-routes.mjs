@@ -103,11 +103,11 @@ async function inspect(page,width,path,errors) {
         return [r.y,r.height,el.innerText.trim()]
       }))
       assert.deepEqual(boxes[0].slice(0,2),boxes[1].slice(0,2))
-      assert.deepEqual(boxes.map(b=>b[2]),["Reserve Seat · ₹499","Take 2-Min Skill Check"])
+      assert.deepEqual(boxes.map(b=>b[2]),["Explore Programmes →","Free 2-Min Skill Check"])
       await page.locator(".portal-proof a").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}))
       const proof=await page.locator(".portal-proof a").boundingBox()
       const bar=await page.locator(".skylent-mobile-tabbar").boundingBox()
-      assert(proof.y+proof.height+6<=bar.y,"Explore skills clearance")
+      assert(proof.y+proof.height+24<=bar.y,"Trust strip clearance")
     }
     if(path==="/colleges"){
       assert(await page.locator(".campus-title span").evaluate(el=>{
