@@ -25,6 +25,8 @@ export const siteMedia = {
 const covers = new Map([
   ["weekend-workshop", workshop],
   ["founding-applied-work-sprint", workshop],
+  ["data-analytics", "/images/data-analytics.jpg"],
+  ["product-management", "/images/product-management.jpg"],
   ["analytics-sql", analytics],
   ["analytics-generative-ai", genai],
   ["full-stack-engineering", fullstack],

@@ -114,6 +114,16 @@ function titleForPath(pathname: string): string {
 
 const CANONICAL_ORIGIN = "https://skylent.live"
 
+// Run after the destination's Suspense boundary commits. Hash destinations
+// handle their own layout once their asynchronously loaded sections exist.
+function RouteScroll() {
+  const { pathname, hash } = useLocation()
+  useLayoutEffect(() => {
+    if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" })
+  }, [pathname, hash])
+  return null
+}
+
 function DocumentTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
@@ -276,6 +286,7 @@ function AppRoutes() {
   }
   return (
     <Suspense fallback={<RouteFallback />}>
+      <RouteScroll />
       <DocumentTitle />
       <NativeAppShellController />
       {!legacyCatalogue && (isPublicMarketingPath(pathname) || /^\/(contact|labs|terms|privacy|verify|checkout|login|signup|reset-password)(\/|$)/.test(pathname)) &&

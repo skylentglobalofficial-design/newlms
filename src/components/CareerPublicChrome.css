@@ -81,11 +81,17 @@
 .career-footer a:focus-visible { outline-color:var(--skylent-porcelain) }
 .career-footer-grid { display:grid; grid-template-columns:1.45fr 1fr 1fr 1fr; gap:32px }
 .career-footer-grid>div { display:flex; flex-direction:column; gap:8px; align-items:flex-start; min-width:0 }
-.career-footer-grid p,.career-footer-grid a:not(.portal-brand),.career-footer-bottom { font-size:14px; color:var(--skylent-muted); margin:0 }
+.career-footer-grid p,.career-footer-grid a:not(.portal-brand),.career-footer-bottom { font-size:14px; color:var(--skylent-muted); margin-block:0 }
 .career-footer .career-footer-grid h2 { font:700 14px/1.08 var(--portal-display)!important; letter-spacing:-.036em!important; margin:4px 0 12px }
 .career-footer a:is(:hover,[aria-current=page]) { color:var(--skylent-porcelain); text-decoration:underline; text-underline-offset:4px }
 .career-footer-bottom { border-top:1px solid var(--skylent-rule); margin-top:40px; padding-top:24px; display:flex; gap:16px; justify-content:space-between; flex-wrap:wrap }
 .career-footer-bottom div { display:flex; gap:24px }
+@media (min-width:801px) {
+  .career-footer-bottom div {
+    /* Reserve only the part of the launcher that extends into the content column. */
+    padding-inline-end:max(0px,calc(84px + env(safe-area-inset-right) - (100vw - 100%) / 2));
+  }
+}
 @media(max-width:960px) {
   .career-footer-grid { grid-template-columns:1fr 1fr }
 }

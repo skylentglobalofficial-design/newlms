@@ -54,7 +54,7 @@ const DEMO_STORAGE_KEY = "skylent:active-demo-user:v1"
 const AUTH_CACHE_KEY = "skylent:cached-auth-user:v1"
 
 function readStoredDemoUser(): AuthUser | null {
-  if (typeof window === "undefined") return null
+  if (!isDemoMode || typeof window === "undefined") return null
   try {
     const raw = window.sessionStorage.getItem(DEMO_STORAGE_KEY)
     if (!raw) return null
@@ -71,37 +71,6 @@ function writeStoredDemoUser(user: AuthUser | null) {
     else window.sessionStorage.removeItem(DEMO_STORAGE_KEY)
   } catch {
     // Ignore storage errors
-  }
-}
-
-function readCachedAuthSession(): { user: AuthUser; roles: UserRole[] } | null {
-  if (typeof window === "undefined") return null
-  try {
-    const raw = window.localStorage.getItem(AUTH_CACHE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as { user?: AuthUser; roles?: UserRole[] }
-    if (parsed?.user?.id && parsed?.user?.email) {
-      return {
-        user: parsed.user,
-        roles: Array.isArray(parsed.roles) && parsed.roles.length > 0 ? parsed.roles : [parsed.user.role],
-      }
-    }
-  } catch {
-    // ignore
-  }
-  return null
-}
-
-function writeCachedAuthSession(user: AuthUser | null, roles: UserRole[]) {
-  if (typeof window === "undefined") return
-  try {
-    if (user) {
-      window.localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify({ user, roles }))
-    } else {
-      window.localStorage.removeItem(AUTH_CACHE_KEY)
-    }
-  } catch {
-    // ignore
   }
 }
 
@@ -124,22 +93,20 @@ function toAuthUser(response: {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const initialDemo = readStoredDemoUser()
-  const initialCached = readCachedAuthSession()
-  const [user, setUser] = useState<AuthUser | null>(() => initialDemo ?? initialCached?.user ?? null)
-  const [roles, setRoles] = useState<UserRole[]>(() => {
-    if (initialDemo) return [initialDemo.role]
-    if (initialCached) return initialCached.roles
-    return []
-  })
-  // Ready immediately if we have a cached session or demo user so routes render in 0ms!
-  const [ready, setReady] = useState<boolean>(() => Boolean(initialDemo || initialCached))
+  // Only a server-confirmed session can trigger automatic portal navigation.
+  const [user, setUser] = useState<AuthUser | null>(readStoredDemoUser)
+  const [roles, setRoles] = useState<UserRole[]>(() => user ? [user.role] : [])
+  const [ready, setReady] = useState(Boolean(user))
 
   useEffect(() => {
+    try {
+      window.localStorage.removeItem(AUTH_CACHE_KEY)
+    } catch {
+      // Browser storage may be disabled.
+    }
     setUnauthorizedHandler(() => {
       setUser((current) => {
         if (current?.id.startsWith("demo-")) return current
-        writeCachedAuthSession(null, [])
         return null
       })
       setRoles((currentRoles) => {
@@ -155,32 +122,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false
 
     async function restoreSession() {
-      const storedDemo = readStoredDemoUser()
       try {
         const session = await fetchCurrentUser()
-        if (cancelled) return
-        if (session) {
-          const nextUser = toAuthUser(session)
-          writeStoredDemoUser(null)
-          writeCachedAuthSession(nextUser, session.roles)
-          setUser(nextUser)
-          setRoles(session.roles)
-        } else if (storedDemo) {
-          setUser(storedDemo)
-          setRoles([storedDemo.role])
-        } else {
-          writeCachedAuthSession(null, [])
-          setUser(null)
-          setRoles([])
-        }
+        if (cancelled || !session) return
+        writeStoredDemoUser(null)
+        setUser(toAuthUser(session))
+        setRoles(session.roles)
       } catch {
-        if (!cancelled) {
-          if (storedDemo) {
-            setUser(storedDemo)
-            setRoles([storedDemo.role])
-          }
-          // If network temporarily failed, keep cached user if available
-        }
+        // Leave public visitors signed out when the session cannot be verified.
       } finally {
         if (!cancelled) setReady(true)
       }
@@ -196,7 +145,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const session = await loginRequest({ email, password })
     const nextUser = toAuthUser(session)
     writeStoredDemoUser(null)
-    writeCachedAuthSession(nextUser, session.roles)
     setUser(nextUser)
     setRoles(session.roles)
     return nextUser.role
@@ -206,7 +154,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const session = await signupRequest({ name, email, password, acceptedTerms, emailOtp })
     const nextUser = toAuthUser(session)
     writeStoredDemoUser(null)
-    writeCachedAuthSession(nextUser, session.roles)
     setUser(nextUser)
     setRoles(session.roles)
     return nextUser.role
@@ -216,7 +163,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const session = await verifyEmailOtpRequest(input)
     const nextUser = toAuthUser(session)
     writeStoredDemoUser(null)
-    writeCachedAuthSession(nextUser, session.roles)
     setUser(nextUser)
     setRoles(session.roles)
     return nextUser.role
@@ -226,7 +172,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const session = await verifyMobileOtpRequest(input)
     const nextUser = toAuthUser(session)
     writeStoredDemoUser(null)
-    writeCachedAuthSession(nextUser, session.roles)
     setUser(nextUser)
     setRoles(session.roles)
     return nextUser.role
@@ -238,7 +183,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (session) {
         const nextUser = toAuthUser(session)
         writeStoredDemoUser(null)
-        writeCachedAuthSession(nextUser, session.roles)
         setUser(nextUser)
         setRoles(session.roles)
         return nextUser
@@ -256,7 +200,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const updateDisplayName = useCallback(async (displayName: string) => {
     const session = await updateProfileRequest({ displayName })
     const nextUser = toAuthUser(session)
-    writeCachedAuthSession(nextUser, session.roles)
     setUser(nextUser)
     setRoles(session.roles)
   }, [])
@@ -269,7 +212,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     writeStoredDemoUser(null)
-    writeCachedAuthSession(null, [])
     try {
       await logoutRequest()
     } catch {

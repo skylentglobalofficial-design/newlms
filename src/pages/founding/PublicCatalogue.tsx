@@ -21,12 +21,13 @@ import "./PublicCatalogue.css"
 
 export const money = (amount:number) => "₹"+amount.toLocaleString("en-IN")
 export function batchDate(item:Programme) {
+  if(item.type==="campus_bootcamp")return "Dates arranged with your college"
   if(item.checkoutBatch)return "Starts "+new Date(item.checkoutBatch.startTime).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})
   const date=item.next_batch_date
   if (!date) return "Ask about dates"
   const start=new Date(date+"T00:00:00Z")
   const format=(value:Date)=>value.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})
-  if (item.tuition_slot==="workshop"||item.tuition_slot==="campus") {
+  if (item.tuition_slot==="workshop") {
     const end=new Date(start.getTime()+86400000)
     return (start.getUTCMonth()===end.getUTCMonth()?start.getUTCDate():format(start))+"–"+format(end)
   }
@@ -46,8 +47,10 @@ export function Curriculum({item}:{item:Programme}){
 }
 
 export function PortalShell({children,campus=false,focused=false}:{children:ReactNode;campus?:boolean;focused?:boolean}) {
-  const {pathname,search}=useLocation()
-  useEffect(()=>{window.scrollTo({top:0,behavior:"instant"})},[pathname,focused?search:""])
+  const {search,hash}=useLocation()
+  useEffect(()=>{
+    if(focused&&!hash)window.scrollTo({top:0,left:0,behavior:"instant"})
+  },[focused,search,hash])
   const body=<div className="fl portal">
     <a href="#main-content" className="fl-skip">Skip to content</a>
     <PortalHeader campus={campus} focused={focused}/>
@@ -114,7 +117,7 @@ const listings = {
   all:{label:"Programmes",route:"/programmes",intro:"Compare live workshops, skill sprints, career tracks and self-paced courses. Choose a programme to see its curriculum and availability."},
   skill_course:{label:"All Skills",route:"/courses",intro:"Choose a subject, explore the curriculum and see what you’ll build."},
   career_track:{label:"Career Tracks",route:"/tracks",intro:"Build in SkyLab and get senior pull request reviews. The full career track includes three mock interviews."},
-  advanced_cert:{label:"Advanced Certifications",route:"/certifications",intro:"Industry projects alongside your B.Tech, BCA or MBA. Skylent does not award university degrees. Your college decides credit and internship recognition."},
+  advanced_cert:{label:"Advanced Certifications",route:"/certifications",intro:"Explore specialist skills, assessment requirements and the projects you’ll complete to earn a certificate."},
   campus_bootcamp:{label:"Campus Bootcamps",route:"/colleges/bootcamps",intro:"Hands-on projects and assessment for your department."},
 }
 // Both storefronts display the published price and check the same eligibility as the detail page.
@@ -123,8 +126,15 @@ export function ProgrammeFacts({item,checkout}:{item:Programme;checkout:string|n
   const format=item.course?.mode ?? (campus?"On campus":"Live online")
   const state=campus?"College enquiry":item.course&&item.fee_inr===0?"Free access":checkout?"Enrolment open":"Waitlist"
   return <span className="programme-facts" data-programme={item.slug}>
-    {format} · {item.duration_label} · {state}
+    <span className="programme-mode">{format}</span> {item.duration_label} · {state}
   </span>
+}
+
+export function programmeHref(item:Programme){
+  if(item.type==="campus_bootcamp")return "/colleges/bootcamps"
+  const path="/courses/"+item.slug
+  // Plural legacy aliases can point to a different live specialisation.
+  return item.course && courseRedirectLocation(path) ? "/course/"+item.slug : path
 }
 
 export function ProgrammeCard({item}:{item:Programme}){
@@ -132,11 +142,10 @@ export function ProgrammeCard({item}:{item:Programme}){
   return <article className="pc-card"><CoursePhoto item={item} eager/>
     <div>
       <span className="programme-meta"><ProgrammeIcon name={item.slug}/>{item.category}</span>
-      <h3><Link to={item.type==="campus_bootcamp"?"/colleges/bootcamps":"/courses/"+item.slug}>{item.title}</Link></h3>
+      <h3><Link to={programmeHref(item)}>{item.title}</Link></h3>
       <ProgrammeFacts item={item} checkout={checkout}/>
       <p>{item.short_summary}</p>
-      {checkout && <Link className="portal-button" to={checkout}>Enroll Now · {money(item.fee_inr)} →</Link>}
-      <footer><span>{schedule(item)}</span><strong>{money(item.fee_inr)}{item.type==="campus_bootcamp"?"/student":""} ↗</strong></footer>
+      <footer><span>{item.course&&!item.checkoutBatch?"View course":schedule(item)}</span><strong>{money(item.fee_inr)}{item.type==="campus_bootcamp"?"/student":""} ↗</strong></footer>
     </div>
   </article>
 }
@@ -176,7 +185,7 @@ function searchKey(text:string){
 
 function Listing({type}:{type:keyof typeof listings}){
   const catalogue=useProgrammes()
-  const source=catalogue.items.filter(item=>type==="all"||item.type===type)
+  const source=catalogue.items.filter(item=>type==="all"?item.type!=="campus_bootcamp":item.type===type)
   const [query,setQuery]=useSearchParams()
   const category=query.get("category")??"",audience=query.get("audience")??"",term=query.get("q")??""
   const filter=(name:string,value:string)=>{
@@ -195,16 +204,27 @@ function Listing({type}:{type:keyof typeof listings}){
     <section className="pc-heading stone"><div className="portal-width">
       <p className="portal-label">For Individuals / {listing.label}</p>
       <h1>{listing.label}</h1><p>{listing.intro}</p>
-      {type==="advanced_cert"&&<div className="pc-browse"><Link to="/sprint?track=deployment#internship-sprint">Ask about an internship project →</Link><Link to="/colleges">Campus partnerships →</Link></div>}
     </div></section>
     <section className="pc-list"><div className="portal-width">
-      <div className="pc-filters">
+      {source.length>0&&<div className="pc-filters">
         <label>Find a programme<input type="search" value={term} onChange={e=>filter("q",e.target.value)} placeholder="Search by skill, tool or role"/></label>
         <label>Category<select aria-label="Category" value={category} onChange={e=>filter("category",e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
         <label>Audience<select aria-label="Audience" value={audience} onChange={e=>filter("audience",e.target.value)}><option value="">All learners</option>{audiences.map(a=><option key={a}>{a}</option>)}</select></label>
-      </div>
+      </div>}
       <Loading catalogue={catalogue}/>
-      {catalogue.status==="ready"&&<>
+      {catalogue.status==="ready"&&(type==="advanced_cert"&&!source.length?
+        <div className="pc-cert-empty">
+          <div>
+            <p className="portal-label">Certification updates</p>
+            <h2>No certifications are open yet.</h2>
+            <p>Ask us to let you know when the next certification opens, or explore our current courses.</p>
+          </div>
+          <div className="pc-cert-actions">
+            <a className="portal-button" target="_blank" rel="noopener noreferrer"
+              href={whatsappUrl("Hi Skylent, please notify me when Advanced Certifications open.")}>Get updates on WhatsApp ↗</a>
+            <Link className="pc-link" to="/courses">Explore courses →</Link>
+          </div>
+        </div>:<>
         <p role="status">{visible.length} published {visible.length===1?"programme":"programmes"}</p>
         {!visible.length&&<div className="pc-request">
           <h3>Can’t find your topic? Request a callback.</h3>
@@ -216,7 +236,7 @@ function Listing({type}:{type:keyof typeof listings}){
         </>:
           <p>No published {listing.label.toLowerCase()} yet. <a className="pc-link" href={whatsappUrl("Please let me know when "+listing.label+" open.")}>Ask about availability →</a></p>}
         {type==="skill_course" && <PriorityWaitlist/>}
-      </>}
+      </>)}
     </div></section>
   </PortalShell>
 }

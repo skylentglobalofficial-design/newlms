@@ -313,8 +313,13 @@ export function FoundingHome(){
     if(!hash||catalogue.status==="loading")return
     const aliases:Record<string,string> = {tuition:"programmes",featured:"programmes",goals:"programmes",trust:"faqs",courses:"programmes"}
     const id=hash.slice(1)
-    const frame=requestAnimationFrame(()=>document.getElementById(aliases[id]??id)?.scrollIntoView({block:"start"}))
-    return ()=>cancelAnimationFrame(frame)
+    const target=document.getElementById(aliases[id]??id)
+    if(!target)return
+    let cancelled=false
+    void document.fonts.ready.then(()=>{
+      if(!cancelled)target.scrollIntoView({block:"start",behavior:"instant"})
+    })
+    return ()=>{cancelled=true}
   },[hash,key,catalogue.status])
   return <PortalShell>
     <Hero loading={catalogue.status==="loading"} offer={catalogue.items.find(item=>item.tuition_slot==="workshop")}/>
@@ -324,6 +329,7 @@ export function FoundingHome(){
     <ModuleStudio catalogue={catalogue}/>
     <SkyLab/>
     <PublishedProof/>
+    <PublishedProof campus/>
     <AudiencePaths/>
     <LearnerFAQs/>
   </PortalShell>
@@ -535,13 +541,13 @@ function Bootcamps(){
     <section className="pc-heading stone"><div className="portal-width">
       <p className="portal-label">Campus partnerships / Bootcamps</p>
       <h1>AI &amp; data <em>on campus.</em></h1>
-      <p>₹0 cost to college. Optional registration is {campusRegistration(campus)} per student. Confirm your visit dates with the campus team.</p>
+      <p>₹0 cost to college · {campusRegistration(campus)} per student for optional certificate and project registration.</p>
     </div></section>
     <Loading catalogue={catalogue}/>
     {rows.map(item=><section key={item.id} className="pc-bootcamp"><div className="portal-width">
-      <p className="portal-label">{item.duration_label} · {money(item.fee_inr)} / student</p>
+      <p className="portal-label">{item.duration_label} · On campus</p>
       <h2>{item.title}</h2><p>{item.short_summary}</p>
-      {item.tuition_slot==="campus"&&<p className="campus-date">Weekend workshop · {batchDate(item)} · Sat–Sun</p>}
+      {item.tuition_slot==="campus"&&<p className="campus-date">Your college chooses the workshop dates with Skylent.</p>}
       <div className="portal-pair">{item.curriculum_modules.map((m,i)=><article key={i}>
         <p className="portal-label">{m.period}</p><h3>{m.title}</h3>
         {m.topics.map((text,j)=><p key={j}>{text}</p>)}
@@ -630,7 +636,7 @@ export default function FoundingLaunchPage(){
   if(pathname==="/colleges/tpo-report")return <PortalShell campus>
     <section className="pc-heading"><div className="portal-width"><p className="portal-label">Placement cell / Documentation</p>
       <h1>Department <em>readiness reports.</em></h1><p>Review an illustrative report for each department. The campus team receives attendance, assessment evidence and project links for its records.</p></div></section>
-    <Report/><section><div className="portal-width"><Link to="/colleges/rollout" className="portal-button">Plan the rollout →</Link></div></section>
+    <Report/>
   </PortalShell>
   if(pathname==="/skylab")return <PortalShell><CourseSkyLab>
     <section className="pc-heading"><div className="portal-width"><p className="portal-label">For Individuals / SkyLab</p>

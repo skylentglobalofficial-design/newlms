@@ -29,6 +29,14 @@
 .portal-split .portal-actions{margin:22px 0}
 .portal main>.pc-list{padding-top:40px}
 .pc-list [role=status]{margin-bottom:16px}
+.pc-cert-empty {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:24px;
+  padding:clamp(20px,4vw,48px); border:1px solid var(--skylent-rule); border-radius:16px;
+}
+.pc-cert-empty > div:first-child {flex:1 1 440px}
+.portal .pc-cert-empty h2 {font-size:clamp(26px,3vw,38px);margin:8px 0 12px}
+.pc-cert-actions {display:grid;justify-items:center;gap:16px}
+.pc-cert-actions .portal-button {white-space:normal;text-align:center}
 .pc-waitlist-jump {display:inline-block;margin-left:16px;padding-block:12px;font-size:var(--text-sm)}
 .pc-waitlist h2 {scroll-margin-top:88px}
 .pc-waitlist {
