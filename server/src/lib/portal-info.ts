@@ -49,6 +49,7 @@ export function campusRedirectLocation(url: string) {
 export function canonicalPublicPath(path: string) {
   const route = path.split(/[?#]/, 1)[0].replace(/\/$/, "")
   if (route === "/business") return "/colleges"
+  if (route === "/workshops" || route === "/workshop") return "/workshop"
   if (["/programs", "/programmes"].includes(route)) return "/programmes"
   return path.replace(/^\/(?:programmes|programs)(?=\/|$)/, "/courses")
 }

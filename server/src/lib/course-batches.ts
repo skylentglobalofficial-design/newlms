@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client"
+import { PRODUCT_MANAGEMENT_SLUG } from "./authored-courses.js"
 import { courseIsEnrolable } from "./course-publication.js"
 import { FOUNDING_OFFERS, foundingOfferForSlug } from "./founding-offers.js"
 import { prisma } from "./prisma.js"
@@ -60,13 +61,32 @@ function linkFilter(slugs: string[]): Prisma.EventWhereInput {
     eventType: "WORKSHOP",
   }
 }
+
+// A past workshop can reference the standalone self-paced course. It must
+// neither suppress its paid offer nor grant access via direct LMS enrolment.
+function checkoutLinks(courses: { slug: string; mode: string }[]): Prisma.EventWhereInput {
+  const where = linkFilter(courses.map(c => c.slug))
+  if (courses.some(c => c.slug === PRODUCT_MANAGEMENT_SLUG && /^self-paced$/i.test(c.mode.trim()))) {
+    const now = new Date()
+    where.NOT = {
+      courseSlug: PRODUCT_MANAGEMENT_SLUG,
+      status: { in: ["PUBLISHED", "COMPLETED"] },
+      startTime: { lt: now },
+      endTime: { lte: now },
+    }
+  }
+  return where
+}
+
 export async function requiresBatch(
   db: Client,
   course: { slug: string; mode: string; authoredInApp: boolean; price: number },
+  purpose: "enrolment" | "checkout" = "enrolment",
 ) {
   if (!course.authoredInApp || course.price <= 0) return false
   if (/live/i.test(course.mode)) return true
-  return Boolean(await db.event.findFirst({ where: linkFilter([course.slug]), select: { id: true } }))
+  const where = purpose === "checkout" ? checkoutLinks([course]) : linkFilter([course.slug])
+  return Boolean(await db.event.findFirst({ where, select: { id: true } }))
 }
 
 export async function batchProducts(db: Client, slug?: string): Promise<Product[]> {
@@ -176,14 +196,14 @@ export async function withBatchTargets<
   const isBatchOffer = (item: T) => programmeFees.has(item.slug) || !!(item.course && item.fee_inr > 0)
   const slugs = rows.filter(isBatchOffer).map((x) => x.slug)
   if (!slugs.length) return rows
-  const standalone = rows
-    .filter((x) => x.course && x.fee_inr > 0 && !/live/i.test(x.course.mode))
-    .map((x) => x.slug)
+  const standalone = rows.flatMap(({ slug, course, fee_inr }) =>
+    course && fee_inr > 0 && !/live/i.test(course.mode) ? [{ slug, mode: course.mode }] : [],
+  )
   const linked = new Set(
     standalone.length
       ? (
           await prisma.event.findMany({
-            where: linkFilter(standalone),
+            where: checkoutLinks(standalone),
             select: { courseSlug: true },
             distinct: ["courseSlug"],
           })
@@ -196,7 +216,7 @@ export async function withBatchTargets<
     orderBy: [{ startTime: "asc" }, { id: "asc" }],
   })
   return rows.map((item) => {
-    if (!isBatchOffer(item) || (standalone.includes(item.slug) && !linked.has(item.slug))) return item
+    if (!isBatchOffer(item) || (standalone.some(c => c.slug === item.slug) && !linked.has(item.slug))) return item
     const event = events.find((e) => e.courseSlug === item.slug && ready(e, item.next_batch_date))
     const fee = programmeFees.get(item.slug)
     const open = event && (!fee || item.fee_inr === fee)

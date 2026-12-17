@@ -619,7 +619,7 @@ async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Prom
   const override = Object.hasOwn(cachedPriceOverrides, targetSlug) ? cachedPriceOverrides[targetSlug] : undefined
   if (targetKind === "course") {
     const course = await prisma.course.findUnique({ where: { slug: targetSlug }, select: courseFields })
-    if (!course || !courseIsEnrolable(course) || await requiresBatch(prisma,course)) return null
+    if (!course || !courseIsEnrolable(course) || await requiresBatch(prisma, course, "checkout")) return null
     const policy = learningOfferPrice(PRO_COURSE_SLUGS.has(targetSlug), override)
     // Published standalone Builder courses and the recorded Product Management
     // course carry their own fee. Never replace it with the generic certificate fee.

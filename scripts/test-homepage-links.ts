@@ -110,8 +110,9 @@ assert.equal(campusRedirectLocation("/business"),"/colleges")
 assert.equal(campusRedirectLocation("/business/?utm_source=campus"),"/colleges?utm_source=campus")
 for (const path of ["/api/business","/business/courses","/businesses","//business"]) assert.equal(campusRedirectLocation(path),null)
 const sitemap=readFileSync("public/sitemap.xml","utf8")
-const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/courses","/tracks","/certifications","/skylab","/programmes","/sprint","/labs","/diagnostic","/verify"]
+const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/courses","/tracks","/certifications","/skylab","/programmes","/workshop","/sprint","/labs","/diagnostic","/verify"]
 assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),routes.map(path=>"https://skylent.live"+path))
+assert.equal(canonicalUrlForPath("/workshops"),"https://skylent.live/workshop")
 for (const path of routes) assert.equal(canonicalUrlForPath(path),"https://skylent.live"+path)
 assert.deepEqual(records.filter(p=>p.tuition_slot&&p.tuition_slot!=="campus").map(p=>p.fee_inr),[499,4999,11999])
 assert.equal(workshop.title,"2-Day Live Weekend Workshop")
