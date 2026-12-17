@@ -168,13 +168,11 @@ body:has(.skylent-public-canvas) {
    2. Legacy public content (pages written for older canvases)
    --------------------------------------------------------------------- */
 
-/* Headings on legacy public pages take the ink token. Skylent 2.0 sections
-   (.site-light) colour their own headings with utilities and are left alone —
-   this used to force #15171A onto the homepage headings with !important. */
-.skylent-public-canvas main h1:where(:not(.site-light *, .sky-band-navy *, .sky-on-navy *, .cat-final-card *, .cat-unit *, .hx-close *, .hx-hero *)),
-.skylent-public-canvas main h2:where(:not(.site-light *, .sky-band-navy *, .sky-on-navy *, .cat-final-card *, .cat-unit *, .hx-close *, .hx-hero *)),
-.skylent-public-canvas main h3:where(:not(.site-light *, .sky-band-navy *, .sky-on-navy *, .cat-final-card *, .cat-unit *, .hx-close *, .hx-hero *)),
-.skylent-public-canvas main h4:where(:not(.site-light *, .sky-band-navy *, .sky-on-navy *, .cat-final-card *, .cat-unit *, .hx-close *, .hx-hero *)) {
+/* Let sections with their own surface colours style their headings. */
+.skylent-public-canvas main :is(h1, h2, h3, h4):where(:not(
+  .site-light *, .obsidian *, .sky-band-navy *, .sky-on-navy *,
+  .cat-final-card *, .cat-unit *, .hx-close *, .hx-hero *
+)) {
   color: var(--skylent-color-ink) !important;
 }
 
