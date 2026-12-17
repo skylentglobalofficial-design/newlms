@@ -149,7 +149,10 @@ for (const [name,href] of [
   assert(chrome.includes('"'+name+'"')&&chrome.includes('"'+href+'"'),name)
   assert(app.includes('path="'+href+'"'),href)
 }
-for(const id of ["how-it-works","programmes","modules","what-you-get"]){
+// The audience section is still a homepage destination, outside the three header anchors.
+assert(landing.includes('id="what-you-get"'))
+assert(chrome.includes('["Degrees","/education"]') && app.includes('path="/education"'))
+for(const id of ["how-it-works","programmes","modules"]){
   assert(chrome.includes('"/#'+id+'"')&&landing.includes('id="'+id+'"'), id)
 }
 assert(chrome.includes("For Colleges &amp; Universities"))
