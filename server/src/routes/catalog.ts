@@ -222,7 +222,7 @@ router.get('/courses/:slug', async (request, response, next) => {
   }
 
   try {
-    const { coursePublication: publication, courseWeeklyHours } = await readSchemaCapabilities()
+    const publication = (await readSchemaCapabilities()).coursePublication
     const course = await prisma.course.findUnique({
       where: { slug: parsed.data.slug },
       select: {
@@ -238,7 +238,6 @@ router.get('/courses/:slug', async (request, response, next) => {
         longDesc: true,
         outcomes: true,
         forWhom: true,
-        ...(courseWeeklyHours ? { weekly_hours: true } : {}),
         projectCount: true,
         updatedAt: true,
         ...(publication ? { publicationStatus: true, authoredInApp: true, coverStorageKey: true } : {}),
@@ -277,7 +276,6 @@ router.get('/courses/:slug', async (request, response, next) => {
         longDesc: published.longDesc,
         outcomes: published.outcomes,
         forWhom: published.forWhom,
-        weekly_hours: course.weekly_hours ?? null,
         projectCount: course.projectCount,
         moduleCount: course.curriculum.length,
         lessonCount: countLearnableNodes(course.curriculum),

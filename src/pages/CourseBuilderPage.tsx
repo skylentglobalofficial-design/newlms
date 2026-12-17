@@ -48,7 +48,6 @@ export type CourseRow = {
   originalPrice?: number
   outcomes?: string[]
   forWhom?: string[]
-  weekly_hours?: number | null
   publicationStatus: string | null
   authoredInApp?: boolean
   updatedAt?: string
@@ -147,7 +146,6 @@ function courseInfo(course?: CourseRow) {
   return {
     outcomes: course?.outcomes?.join("\n") ?? "",
     forWhom: course?.forWhom?.join("\n") ?? "",
-    hours: String(course?.weekly_hours ?? ""),
   }
 }
 
@@ -161,11 +159,7 @@ function courseInfoPayload(info: CourseInfo) {
     }
     return values
   }
-  const hours = info.hours === "" ? null : Number(info.hours)
-  if (hours !== null && !(hours > 0 && hours <= 168)) {
-    throw new Error("Weekly hours must be greater than zero and at most 168.")
-  }
-  return { outcomes: lines(info.outcomes), forWhom: lines(info.forWhom), weekly_hours: hours }
+  return { outcomes: lines(info.outcomes), forWhom: lines(info.forWhom) }
 }
 
 function CourseInfoFields({ info, onChange }: { info: CourseInfo; onChange: (info: CourseInfo) => void }) {
@@ -182,11 +176,6 @@ function CourseInfoFields({ info, onChange }: { info: CourseInfo; onChange: (inf
         <textarea rows={3} name="forWhom" value={info.forWhom} style={inputStyle}
           placeholder="e.g. Final-year college students&#10;Early-career business analysts"
           onChange={e => onChange({ ...info, forWhom: e.target.value })} />
-      </label>
-      <label style={labelStyle}>
-        Weekly hours (optional)
-        <input type="number" name="weekly_hours" min={0} max={168} step="any" placeholder="e.g. 4.5"
-          value={info.hours} onChange={e => onChange({ ...info, hours: e.target.value })} style={inputStyle} />
       </label>
     </div>
   )

@@ -47,7 +47,6 @@ export type Programme = Omit<ProgrammeInput,"fee_inr"> & {
     level: string
     hasLab: boolean
     graded: boolean
-    weekly_hours?: number | null
     forWhom?: string[]
   }
   id:string

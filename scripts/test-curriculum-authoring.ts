@@ -95,17 +95,12 @@ async function main() {
   const courseId = created.data.data.id as string
   const details = `/admin/curriculum/courses/${courseId}`
   const patch = (body: unknown) => request(adminJar, details, { method: "PATCH", csrf: true, body })
-  assert(created.data.data.weekly_hours === null, "Existing courses need no guessed weekly hours")
-  for (const value of [0, -1, 169, "4 hours"]) {
-    assert((await patch({ weekly_hours: value })).response.status === 400, "Reject invalid weekly hours")
-  }
-  const hoursOnly = (await patch({ weekly_hours: 4.5 })).data.data
-  assert(hoursOnly.weekly_hours === 4.5 && hoursOnly.price === 3500 && hoursOnly.originalPrice === 4100,
-    "Updating effort must preserve course prices")
-  assert(hoursOnly.duration === "6 weeks" && hoursOnly.level === "Intermediate" &&
-    hoursOnly.outcomes[0] === "Write a one-page proposal." && hoursOnly.forWhom[0] === "New managers",
+  const updated = (await patch({ forWhom: ["Team leads"] })).data.data
+  assert(updated.price === 3500 && updated.originalPrice === 4100,
+    "Updating the audience must preserve course prices")
+  assert(updated.duration === "6 weeks" && updated.level === "Intermediate" &&
+    updated.outcomes[0] === "Write a one-page proposal." && updated.forWhom[0] === "Team leads",
     "Omitted course details must survive a partial update")
-  assert((await patch({ weekly_hours: null })).data.data.weekly_hours === null, "Authors can clear weekly hours")
   const hidden = await fetch(`${API_BASE}/catalog/courses/${created.data.data.slug}`)
   assert(hidden.status === 404, "Draft courses must stay off the public catalogue")
   const publicListBefore = await request(new Map(), "/catalog/courses")
@@ -178,7 +173,7 @@ async function main() {
   const repaired = await request(adminJar, `/admin/curriculum/courses/${courseId}`, {
     method: "PATCH", csrf: true, body: {
       description: "Write and review a one-page proposal.", outcomes: ["Write a one-page proposal.", "Review a draft."],
-      forWhom: ["Project leads"], weekly_hours: 3.5,
+      forWhom: ["Project leads"],
     },
   })
   assert(repaired.response.ok, "Admin can supply meaningful public copy")
@@ -189,10 +184,10 @@ async function main() {
   assert(visible.status === 200, "Published course must appear in the catalogue")
   const publicDetail = (await visible.json()).data
   assert(publicDetail.authoredInApp === true && publicDetail.curriculum.length === 2, "Published detail identifies the builder course and its real modules")
-  assert(publicDetail.weekly_hours === 3.5 && publicDetail.outcomes[1] === "Review a draft." &&
+  assert(publicDetail.outcomes[1] === "Review a draft." &&
     publicDetail.forWhom[0] === "Project leads", "Published details reflect edits")
   const storefront = (await (await fetch(new URL("/api/public/programmes/" + publicDetail.slug, API_BASE))).json()).data
-  assert(storefront.course.weekly_hours === 3.5 && storefront.course.forWhom[0] === "Project leads" &&
+  assert(storefront.course.forWhom[0] === "Project leads" &&
     storefront.key_outcomes[1] === "Review a draft.", "The storefront uses the same edited course")
   const publicList = await request(new Map(), "/catalog/courses")
   const listEntry = publicList.data.data.find((course: { slug: string }) => course.slug === publicDetail.slug)

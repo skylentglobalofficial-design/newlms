@@ -3,7 +3,6 @@ import { Syllabus } from "./PrintSheet"
 import { SkyLab } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
 import { TermsConsent } from "@/components/legal/TermsConsent"
-import { weeklyEffort } from "@/lib/catalog-api"
 import { enrollInCourse } from "@/lib/lms-api"
 import { useNavigate } from "react-router-dom"
 import { useState } from "react"
@@ -110,7 +109,7 @@ export function CourseOverview({
     ...new Set([...item.tools_stack, ...(item.slug === "product-management-foundations" ? ["Figma"] : [])]),
   ]
   const effort = course
-    ? weeklyEffort(course.weekly_hours) ?? "Ask for hours"
+    ? "Ask for hours"
     : workshop
       ? "2 live days"
       : item.tuition_slot === "full"

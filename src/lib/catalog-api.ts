@@ -46,12 +46,7 @@ export type CatalogCourseDetail = CatalogCourseSummary & {
   longDesc: string
   outcomes: string[]
   forWhom: string[]
-  weekly_hours?: number | null
   curriculum: CatalogCurriculumModule[]
-}
-
-export function weeklyEffort(hours?: number | null) {
-  return hours && hours > 0 ? `${hours} ${hours === 1 ? "hour" : "hours"}` : undefined
 }
 
 export type CatalogPricingTier = {
@@ -175,7 +170,6 @@ export function mapCatalogCourseDetail(course: Record<string, unknown>): Catalog
     longDesc: asString(course.longDesc),
     outcomes: asStringArray(course.outcomes),
     forWhom: asStringArray(course.forWhom),
-    weekly_hours: typeof course.weekly_hours === "number" ? course.weekly_hours : null,
     curriculum: mapCurriculum(course.curriculum),
   }
 }

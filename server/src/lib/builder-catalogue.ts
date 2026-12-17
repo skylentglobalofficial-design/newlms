@@ -23,7 +23,6 @@ export async function builderCatalogue(slug?: string): Promise<Programme[]> {
       desc: true,
       outcomes: true,
       forWhom: true,
-      ...(caps.courseWeeklyHours ? { weekly_hours: true } : {}),
       coverStorageKey: true,
       updatedAt: true,
       curriculum: {
@@ -72,7 +71,6 @@ export async function builderCatalogue(slug?: string): Promise<Programme[]> {
           cover,
           mode: c.mode,
           level: c.level,
-          weekly_hours: c.weekly_hours ?? null,
           forWhom: c.forWhom,
           hasLab: labs.length > 0,
           graded: labs.some((n) => n.sourceId?.startsWith("lck-")),
