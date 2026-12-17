@@ -21,6 +21,12 @@ for (const slug of ["data-analytics", "product-management", "newly-authored-cour
   const cleared = { ...edited, longDesc: "", outcomes: [], forWhom: [] }
   assert(effectiveAuthoredCourseCopy(cleared).outcomes.length === 0 && overlayPublicCourse(cleared).longDesc === "", `${slug}: intentionally cleared content must not reappear from a static map`)
 }
+const defaultProduct = overlayPublicCourse({
+  slug: "product-management", desc: "Learn product thinking, user evidence, problem framing, prioritisation, and specification on a fictional retail operations case.",
+  longDesc: "Edited course overview", outcomes: [], forWhom: [], mode: "Recorded + SkyLab",
+})
+assert(defaultProduct.desc.endsWith("on a real-world retail operations case study.") &&
+  defaultProduct.longDesc === "Edited course overview", "Only the original Product Management seed copy is refreshed")
 for (const slug of ["data-analytics-pro", "product-management", "sql-certificate", "new-programme"]) {
   const edited = { slug, name: "Editor’s programme name", desc: "Published programme description", format: "Recorded", moduleCount: 9, linkedCourseSlugs: ["data-analytics"], enrollmentStatus: "coming_soon", price: 2345 }
   const served = overlayPublicProgramme(edited)

@@ -92,7 +92,7 @@ function PortalSwitcher({campus}:{campus:boolean}) {
         <Link to="/" aria-current={!campus ? "page" : undefined} aria-label="For Individuals"><span>For </span>Individuals</Link>
         <Link to="/colleges" aria-current={campus ? "page" : undefined} aria-label="For Colleges &amp; Universities"><span>For </span>Colleges<span> &amp; Universities</span></Link>
       </nav>
-      <div className="portal-contact"><span>Bhubaneswar · Live Online</span><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">+91 {CONTACT.phone}</a></div>
+      <div className="portal-contact"><span>{campus ? "ON-CAMPUS ACROSS INDIA · BHUBANESWAR HQ" : "LIVE ONLINE ACROSS INDIA"}</span><span className="utility-dot"> · </span><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">+91 {CONTACT.phone}</a></div>
     </div>
   </div>
 }

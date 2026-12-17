@@ -12,7 +12,7 @@ export function TalkToTeam() {
       const box = link.getBoundingClientRect()
       // Hide rather than cover consent, the focused field or an action when scrolling.
       const covered = Array.from(document.querySelectorAll(
-        ".tc, input, textarea, select, button, a[class*='button'], video, [data-clear-launcher], [role='tablist']"
+        ".tc, input, textarea, select, button, a[class*='button'], video, .campus-options > *, .portal-results, .check-tier, .portal-frame--studio, [data-clear-launcher], [role='tablist']"
       )).some(el => {
         const rect = el.getBoundingClientRect()
         return rect.width && rect.height && rect.bottom > box.top - 6 && rect.top < box.bottom + 6 &&
@@ -43,6 +43,5 @@ export function TalkToTeam() {
       <path d="M4 17a10 10 0 1 1 4 4l-6 1z"/>
       <path d="M8 7l1-1 2 4-1 1q1 2 3 3l1-1 4 2-1 2c-2 3-12-5-9-10z"/>
     </svg>
-    <span>Talk to Team</span>
   </a>
 }

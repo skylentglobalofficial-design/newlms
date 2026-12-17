@@ -57,7 +57,8 @@ html #root :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--portal-display) !important;
   font-weight: 700 !important;
   font-style: normal !important;
-  letter-spacing: -0.03em !important;
+  letter-spacing: var(--skylent-heading-tracking) !important;
+  word-spacing: .035em;
   line-height: 1.08 !important;
   text-wrap: balance;
   font-synthesis: none;

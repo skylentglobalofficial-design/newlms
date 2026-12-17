@@ -8,7 +8,7 @@
 .store-block h2, .skill-strip h2, .sample-class h2 {
   margin: 0;
   font: 800 clamp(27px, 3vw, 40px)/1.12 "Plus Jakarta Sans",sans-serif;
-  letter-spacing: -.035em;
+  letter-spacing: var(--skylent-heading-tracking);
   text-wrap: balance;
 }
 .store-block .store-label, .store-block article > small {

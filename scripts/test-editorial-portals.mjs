@@ -195,8 +195,9 @@ try {
             [...el.querySelectorAll("*")].every((child) => !child.clientWidth || child.scrollWidth <= child.clientWidth + 1),
           ))
           const ctas = page.locator("#hero .portal-actions > *")
-          assert.equal(await ctas.first().locator("span").first().innerText(), "Get workshop updates")
-          assert.equal(await ctas.first().getAttribute("href"), "/sprint")
+          assert.equal(await ctas.first().locator("span").first().innerText(), "Explore Programmes →")
+          assert.equal(await ctas.first().getAttribute("href"), "/#programmes")
+          assert.equal(await page.locator("#hero .workshop-pill").getAttribute("href"), "/sprint")
           if (mobile) {
             const [a, b] = await ctas.evaluateAll((nodes) =>
               nodes.map((n) => {

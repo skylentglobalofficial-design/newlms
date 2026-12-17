@@ -119,7 +119,14 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
             <CatalogueCover className="pld-at-a-glance__art" row={{ title: record.title, subject: record.category ?? "", coverUrl: record.coverUrl }} />
             <span className="pld-label">At a glance</span>
             <dl>{facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}{record.curriculum.length ? <div><dt>Curriculum</dt><dd>{record.curriculum.length} {record.curriculum.length === 1 ? "module" : "modules"}{lessons ? ` · ${lessons} activities` : ""}</dd></div> : null}</dl>
-            {offer.status === "open" && confirmed && canEnrol ? <div className="pld-price"><span>Current course fee</span><strong>{money.format(offer.price)}</strong><small>Review the offer before continuing.</small></div> : null}
+            {offer.status === "open" && confirmed && canEnrol ? (
+              <div className="pld-price" data-clear-launcher>
+                <span>Current course fee</span>
+                <strong>{money.format(offer.price)}</strong>
+                <small>One-time fee · Instant SkyLab access · 24-hr full refund*</small>
+                <Link className="pld-fee-terms" to="/terms#enrolment">*Self-paced refunds available for 7 days with under 20% completed and no certificate claimed.</Link>
+              </div>
+            ) : null}
           </aside>
         </div>
       </section>

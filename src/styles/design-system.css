@@ -161,44 +161,45 @@
   --skylent-t-display-xl-size: var(--text-hero);
   --skylent-t-display-xl-line: 1.08;
   --skylent-t-display-xl-weight: 800;
-  --skylent-t-display-xl-tracking: -0.03em;
+  --skylent-heading-tracking: -0.018em;
+  --skylent-t-display-xl-tracking: var(--skylent-heading-tracking);
 
   --skylent-t-display-lg-family: var(--portal-display);
   --skylent-t-display-lg-size: var(--text-h2);
   --skylent-t-display-lg-line: 1.08;
   --skylent-t-display-lg-weight: 800;
-  --skylent-t-display-lg-tracking: -0.03em;
+  --skylent-t-display-lg-tracking: var(--skylent-heading-tracking);
 
   --skylent-t-display-md-family: var(--portal-display);
   --skylent-t-display-md-size: var(--text-h3);
   --skylent-t-display-md-line: 1.08;
   --skylent-t-display-md-weight: 800;
-  --skylent-t-display-md-tracking: -0.03em;
+  --skylent-t-display-md-tracking: var(--skylent-heading-tracking);
 
   /* Headings — Plus Jakarta Sans */
   --skylent-t-heading-xl-family: var(--portal-display);
   --skylent-t-heading-xl-size: var(--text-h2);
   --skylent-t-heading-xl-line: 1.08;
   --skylent-t-heading-xl-weight: 700;
-  --skylent-t-heading-xl-tracking: -0.03em;
+  --skylent-t-heading-xl-tracking: var(--skylent-heading-tracking);
 
   --skylent-t-heading-lg-family: var(--portal-display);
   --skylent-t-heading-lg-size: var(--text-h3);
   --skylent-t-heading-lg-line: 1.08;
   --skylent-t-heading-lg-weight: 700;
-  --skylent-t-heading-lg-tracking: -0.03em;
+  --skylent-t-heading-lg-tracking: var(--skylent-heading-tracking);
 
   --skylent-t-heading-md-family: var(--portal-display);
   --skylent-t-heading-md-size: var(--text-h3);
   --skylent-t-heading-md-line: 1.08;
   --skylent-t-heading-md-weight: 700;
-  --skylent-t-heading-md-tracking: -0.03em;
+  --skylent-t-heading-md-tracking: var(--skylent-heading-tracking);
 
   --skylent-t-heading-sm-family: var(--portal-display);
   --skylent-t-heading-sm-size: var(--text-body);
   --skylent-t-heading-sm-line: 1.08;
   --skylent-t-heading-sm-weight: 700;
-  --skylent-t-heading-sm-tracking: -0.03em;
+  --skylent-t-heading-sm-tracking: var(--skylent-heading-tracking);
 
   /* Body — sans, readable */
   --skylent-t-body-lg-family: var(--skylent-font-sans);
