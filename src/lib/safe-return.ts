@@ -13,8 +13,19 @@ export function sanitizeReturnTo(returnTo: unknown): string | null {
   return trimmed
 }
 
+// A URL parameter is visitor-controlled. Keep private role redirects in router
+// state and permit only the public funnel and checkout as query destinations.
+export function visitorReturnTo(value:unknown):string|null {
+  const safe=sanitizeReturnTo(value)
+  if(!safe)return null
+  const path=new URL(safe,"https://skylent.live").pathname
+  if(path!==safe.split(/[?#]/,1)[0])return null
+  return /^\/(?:courses|tracks|certifications|programmes|sprint|diagnostic|colleges|skylab|labs|about|team|verify|contact|terms|privacy)(?:\/|$)/.test(path)
+    ||safe.startsWith("/checkout?")||path==="/" ? safe : null
+}
+
 export function loginFor({pathname,search,hash}:Pick<Location,"pathname"|"search"|"hash">) {
-  const target=sanitizeReturnTo(pathname+search+hash)
-  if(!target||target==="/"||/^\/(login|signup|reset-password)(?:[/?#]|$)/.test(target))return "/login"
+  const target=visitorReturnTo(pathname+search+hash)
+  if(!target||target==="/")return "/login"
   return "/login?"+new URLSearchParams({returnTo:target})
 }

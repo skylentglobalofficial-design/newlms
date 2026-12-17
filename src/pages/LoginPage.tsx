@@ -5,7 +5,7 @@ import { useSiteContent } from '../hooks/useSiteContent'
 import type { AuthUser, UserRole } from '../context/AuthContext'
 import { cataloguePathForTarget, fulfillCatalogEnrollment, learnPathForWorkspace, type CatalogEnrollTarget, type LoginRedirectState } from '../lib/catalog-enrollment'
 import { takeEnrolConsent } from '../lib/policy'
-import { sanitizeReturnTo } from '../lib/safe-return'
+import { sanitizeReturnTo, visitorReturnTo } from '../lib/safe-return'
 import { buildGoogleOAuthStartUrl, checkGoogleOAuthAvailable, sendEmailOtpRequest } from '../lib/auth-api'
 import { setNativeCsrfToken, setNativeSessionToken } from '../lib/native-app-bridge'
 import './LoginPage.css'
@@ -83,8 +83,8 @@ function mergeRedirectState(
   searchParams: URLSearchParams,
 ): LoginRedirectState | null {
   if (searchParams.get('oauth') !== 'success') {
-    const returnTo = sanitizeReturnTo(searchParams.get('returnTo'))
-    return locationState ?? (returnTo && !/^\/(login|signup|reset-password)(?:[/?#]|$)/.test(returnTo) ? { returnTo } : null)
+    const returnTo = visitorReturnTo(searchParams.get('returnTo'))
+    return locationState ?? (returnTo ? { returnTo } : null)
   }
   const oauthState = readOAuthRedirectState(searchParams)
   return {
