@@ -115,10 +115,22 @@ async function verify(width, height) {
     await page.goto(origin + path + "#curriculum")
     await page.locator(".pc-detail h1").waitFor()
     assert.equal(page.url(), origin + destination + "#curriculum")
+
+    // An in-app navigation must also resolve the alias without a server redirect.
+    await page.evaluate(alias => {
+      history.pushState(null, "", alias)
+      window.dispatchEvent(new PopStateEvent("popstate"))
+    }, path + "#overview")
+    await page.waitForURL(origin + destination + "#overview")
+    await page.locator(".pc-detail h1").waitFor()
   }
+  const missing = page.waitForResponse(origin + "/api/public/programmes/no-such-course-qa")
   await page.goto(origin + "/courses/no-such-course-qa")
+  assert.equal((await missing).status(), 404)
   await page.getByRole("heading", { level: 1, name: "Course not found" }).waitFor()
-  assert.equal(await page.locator('main a[href="/courses"]').count(), 1)
+  assert.equal(await page.locator("main [data-track-enrol]").count(), 0)
+  await page.locator('main a[href="/courses"]').click()
+  await page.waitForURL(origin + "/courses")
   await page.close()
 }
 

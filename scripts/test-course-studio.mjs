@@ -75,6 +75,83 @@ async function shot(p, width, key) {
       animations: "disabled",
     })
 }
+// Run with --details. Only edit the course created by this test in the local QA database.
+async function editDetails(width) {
+  const { page, call } = await session("admin", width)
+  const path = "/admin/curriculum/courses"
+  const course = await call(path, {
+    slug: "studio-details-" + randomUUID().slice(0, 8),
+    title: "Product Management",
+    category: "Business",
+    description: "Turn customer interviews into a product brief.",
+    outcomes: ["Frame a problem", "Prioritise a feature"],
+    forWhom: ["Product analysts"],
+    price: 6999,
+    originalPrice: 14999,
+  })
+  const url = path + "/" + course.id
+  const edit = page.getByRole("button", { name: "Edit Course Details" })
+  const form = page.getByRole("form", { name: "Edit course details for " + course.title })
+  const outcomes = form.getByLabel(/Learning Outcomes/)
+  const audience = form.getByLabel(/Who This Course Is For/)
+  const save = form.getByRole("button", { name: "Save Course Changes" })
+  const patches = []
+  page.on("request", request => {
+    if (request.method() === "PATCH" && request.url() === origin + "/api/v1" + url)
+      patches.push(request.postDataJSON())
+  })
+  try {
+    await page.goto(origin + "/dashboard/admin#curriculum")
+    await page.getByRole("combobox", { name: "Open a course" }).selectOption(course.id)
+    await page.getByText("DRAFT · /" + course.slug).waitFor()
+    await edit.click()
+    assert.equal(await outcomes.inputValue(), course.outcomes.join("\n"))
+    assert.equal(await audience.inputValue(), course.forWhom[0])
+    await outcomes.fill("Unsaved draft")
+    await page.getByRole("button", { name: "Cancel Edit" }).click()
+    await edit.click()
+    assert.equal(await outcomes.inputValue(), course.outcomes.join("\n"))
+
+    await outcomes.fill("x".repeat(241))
+    await save.click()
+    await page.getByRole("alert").filter({ hasText: "240 characters" }).waitFor()
+    assert.deepEqual(patches, [])
+    await outcomes.fill("  Write a brief  \n \nTest a hypothesis")
+    await audience.fill("Students\n  New product managers  ")
+    await save.click()
+    await edit.waitFor()
+    const expected = { outcomes: ["Write a brief", "Test a hypothesis"], forWhom: ["Students", "New product managers"] }
+    assert.deepEqual(patches, [expected])
+    await page.reload()
+    await edit.click()
+    assert.equal(await outcomes.inputValue(), expected.outcomes.join("\n"))
+    assert.equal(await audience.inputValue(), expected.forWhom.join("\n"))
+    await outcomes.scrollIntoViewIfNeeded()
+    await shot(page, width, "edit-course-details")
+
+    // Another editor updates the outcomes while this editor clears only the audience.
+    await call(url, { outcomes: ["A newer outcome"] }, "PATCH")
+    await audience.fill("")
+    await save.click()
+    await edit.waitFor()
+    assert.deepEqual(patches[1], { forWhom: [] })
+    const result = await call(url)
+    assert.deepEqual(result.outcomes, ["A newer outcome"])
+    assert.deepEqual(result.forWhom, [])
+    assert.equal(result.price, course.price)
+    assert.equal(result.originalPrice, course.originalPrice)
+    await edit.click()
+    await save.click()
+    await edit.waitFor()
+    assert.equal(patches.length, 2, "Saving unchanged details should not write again")
+    assert.deepEqual(errors, [])
+    console.log(width, "PASS existing course lists, cancel, save, reload and partial clear")
+  } finally {
+    await page.context().close()
+    await prisma.course.delete({ where: { id: course.id } })
+  }
+}
+
 async function project(width, admin, mentor) {
   const slug = "studio-" + randomUUID().slice(0, 8)
   const title = "Retail inventory with SQL"
@@ -441,7 +518,9 @@ async function preview(width) {
   }
 }
 try {
-  if (process.argv.includes("--batches")) {
+  if (process.argv.includes("--details")) {
+    for (const width of [390, 1440]) await editDetails(width)
+  } else if (process.argv.includes("--batches")) {
     const { checkBatches } = await import("./test-batch-checkout.mjs")
     await checkBatches({ session, origin, prisma, shot, fits, errors })
   } else if (process.argv.includes("--checkout")) {
