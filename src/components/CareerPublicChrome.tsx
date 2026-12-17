@@ -4,6 +4,9 @@ import { useAuth } from "../context/AuthContext"
 import { isNativeAppShell } from "../lib/api-base"
 import { CONTACT, FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
 import { foundingOfferForKey } from "../../server/src/lib/founding-offers"
+import { WorkshopLabel } from "./WorkshopAvailability"
+import { Callback } from "./VisitorEnquiry"
+import { loginFor } from "../lib/safe-return"
 import "./CareerPublicChrome.css"
 
 export { CONTACT, FOUNDER_WHATSAPP }
@@ -14,7 +17,8 @@ export function useLegacyPublicChrome(){
 }
 function useAccountLink() {
   const {user}=useAuth()
-  return !user ? "/login" : user.role==="superadmin" ? "/dashboard/admin"
+  const location=useLocation()
+  return !user ? loginFor(location) : user.role==="superadmin" ? "/dashboard/admin"
     : user.role==="admin" ? "/dashboard/curriculum" : "/dashboard/"+user.role
 }
 
@@ -28,6 +32,7 @@ const catalogueLinks = [
 
 export function CareerFooter({focused=false}:{focused?:boolean}={}){
   const account=useAccountLink()
+  const campus=useLocation().pathname.startsWith("/colleges")
   if(focused)return <footer className="career-footer"><div className="portal-width career-footer-bottom"><span>{CONTACT.company} · {CONTACT.support}</span><div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></div></div></footer>
   return <footer className="career-footer">
     <div className="portal-width career-footer-grid">
@@ -50,13 +55,14 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
         <Link to="/courses?audience=Working+Pro">Working professionals</Link>
         <Link to="/colleges">Colleges &amp; universities</Link>
         <Link to="/diagnostic">Skill Check</Link>
-        <Link to="/about">Our Team</Link>
+        <Link to="/team">Our Team</Link>
         <Link to="/verify">Verify a certificate</Link>
-        <Link to={account}>{account==="/login"?"Sign in":"My workspace"}</Link>
+        <Link to={account}>{account.startsWith("/login")?"Sign in":"My workspace"}</Link>
       </div>
       <div>
         <h2>Contact</h2>
         <a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone}</a>
+        <Callback interest={campus?"Campus bootcamp":"Programme information"} campus={campus}/>
         <a href={"tel:+91"+CONTACT.phone}>Call +91 {CONTACT.phone}</a>
         <a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a>
         <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a>
@@ -89,16 +95,18 @@ function PortalSwitcher({campus}:{campus:boolean}) {
         <Link to="/" aria-current={!campus ? "page" : undefined} aria-label="For Individuals"><span>For </span>Individuals</Link>
         <Link to="/colleges" aria-current={campus ? "page" : undefined} aria-label="For Colleges &amp; Universities"><span>For </span>Colleges<span> &amp; Universities</span></Link>
       </nav>
-      <div className="portal-contact"><span>Bhubaneswar · Live Online</span><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">+91 {CONTACT.phone}</a><Link className="portal-login" to={account}>{account==="/login"?"Login":"Dashboard"}</Link></div>
+      <div className="portal-contact"><span>Bhubaneswar · Live Online</span><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">+91 {CONTACT.phone}</a><Link className="portal-login" to={account}>{account.startsWith("/login")?"Login":"Dashboard"}</Link></div>
     </div>
   </div>
 }
 
 export function PortalHeader({ campus, focused=false }: { campus: boolean; focused?:boolean }) {
-  const reserveFee=foundingOfferForKey("applied").fee
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
   const location = useLocation()
+  const query=new URLSearchParams(location.search)
+  const builder=(location.pathname==="/sprint"&&query.get("track")==="deployment")||
+    (location.pathname==="/checkout"&&query.get("slug")===foundingOfferForKey("deployment").slug)
   useEffect(() => setOpen(false), [location.key])
   useEffect(() => {
     if (!open) return
@@ -127,7 +135,7 @@ export function PortalHeader({ campus, focused=false }: { campus: boolean; focus
             <Link key={href} to={href} aria-current={href===(location.pathname.replace(/\/$/,"")||"/")+(href.includes("#")?location.hash:"") ? "page" : undefined}>{label}</Link>)}
         </nav>
         {campus ? <a className="portal-button" href={CAMPUS_PROPOSAL} download>Campus Proposal</a> :
-          <Link className="portal-button" to="/sprint">Reserve · ₹{reserveFee}</Link>}</>}
+          <Link className="portal-button" to={builder?"/sprint?track=deployment":"/sprint"}><WorkshopLabel compact/></Link>}</>}
         {focused&&<span className="portal-label">Selected specialization</span>}
       </div>
     </header>

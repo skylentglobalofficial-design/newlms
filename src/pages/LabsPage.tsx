@@ -130,7 +130,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                 style={{
                   display: "flex",
                   gap: 6,
-                  overflowX: "auto",
+                  flexWrap: "wrap",
                   paddingBottom: 10,
                   marginBottom: 14,
                   borderBottom: "1px solid var(--sk-public-line,#e2e8f0)",
@@ -154,7 +154,8 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                         color: active ? "#ffffff" : "var(--sk-public-ink,#334155)",
                         fontSize: 12.5,
                         fontWeight: 600,
-                        whiteSpace: "nowrap",
+                        whiteSpace: "normal",
+                        minHeight: 42,
                         cursor: "pointer",
                       }}
                     >

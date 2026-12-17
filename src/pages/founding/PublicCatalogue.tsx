@@ -1,3 +1,5 @@
+import { WorkshopAvailability } from "@/components/WorkshopAvailability"
+import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { lazy, useEffect, useState, type ReactNode } from "react"
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
 import { apiV1 } from "@/lib/api-base"
@@ -42,12 +44,13 @@ export function Curriculum({item}:{item:Programme}){
 export function PortalShell({children,campus=false,focused=false}:{children:ReactNode;campus?:boolean;focused?:boolean}) {
   const {pathname,search}=useLocation()
   useEffect(()=>{window.scrollTo({top:0,behavior:"instant"})},[pathname,focused?search:""])
-  return <div className="fl portal">
+  const body=<div className="fl portal">
     <a href="#main-content" className="fl-skip">Skip to content</a>
     <PortalHeader campus={campus} focused={focused}/>
     <main id="main-content" tabIndex={-1}>{children}</main>
     <CareerFooter focused={focused}/>
   </div>
+  return campus||focused?body:<WorkshopAvailability>{body}</WorkshopAvailability>
 }
 
 type CatalogueState={path:string;items:Programme[];status:"loading"|"ready"|"missing"|"offline"}
@@ -134,10 +137,15 @@ function PriorityWaitlist() {
             aria-label={`Join Priority Waitlist for ${title} on WhatsApp`}>
             Join Priority Waitlist →
           </a>
+          <Callback interest={"Priority waitlist · "+title}/>
         </article>
       ))}
     </div>
   </section>
+}
+
+function searchKey(text:string){
+  return text.normalize("NFKC").toLowerCase().replace(/[\s\p{Dash_Punctuation}]+/gu,"").replace(/generativeai/g,"genai")
 }
 
 function Listing({type}:{type:Programme["type"]}){
@@ -150,9 +158,10 @@ function Listing({type}:{type:Programme["type"]}){
     if(value)next.set(name,value);else next.delete(name)
     setQuery(next,{replace:true})
   }
+  const needle=searchKey(term)
   const visible=source.filter(row=>(!category||row.category===category)&&
     (!audience||row.audience.some(a=>a===audience))&&
-    [row.title,row.category,...row.tools_stack,...row.target_roles].join(" ").toLowerCase().includes(term.trim().toLowerCase()))
+    [row.title,row.slug,row.category,...row.tools_stack,...row.target_roles].some(value=>searchKey(value).includes(needle)))
   const listing=listings[type]
   const categories=[...new Set(source.map(p=>p.category))]
   const audiences=[...new Set(source.flatMap(p=>p.audience))]
@@ -171,6 +180,10 @@ function Listing({type}:{type:Programme["type"]}){
       <Loading catalogue={catalogue}/>
       {catalogue.status==="ready"&&<>
         <p role="status">{visible.length} published {visible.length===1?"programme":"programmes"}</p>
+        {!visible.length&&<div className="pc-request">
+          <h3>Can’t find your topic? Request a callback.</h3>
+          <VisitorEnquiry key={term} interest={term.trim()||listing.label} campus={type==="campus_bootcamp"}/>
+        </div>}
         {visible.length?<Cards items={visible}/>:source.length?<>
           <button className="portal-button secondary" onClick={()=>setQuery({})}>Clear filters</button>
           {type==="skill_course" && <a className="pc-link pc-waitlist-jump" href="#upcoming-tracks">Priority waitlist ↓</a>}
@@ -245,12 +258,14 @@ function Detail({item}:{item:Programme}){
   const listing=listings[item.type]
   const {capstone_project:project}=item
   const contact=whatsappUrl("Please confirm the batch, syllabus and fee for "+item.title+" ("+money(item.fee_inr)+").")
-  const actions=<div className="portal-actions">
+  const batchPage=item.tuition_slot==="workshop"?"/sprint":item.tuition_slot==="builder"?"/sprint?track=deployment":null
+  const actions=<><div className="portal-actions">
     {checkout?<Link className="portal-button" to={checkout}>Enrol via PayU · {money(item.fee_inr)}</Link>:
+      batchPage?<Link className="portal-button" to={batchPage}>Join free waitlist →</Link>:
       <a className="portal-button" href={contact}>Check enrolment on WhatsApp ↗</a>}
-    {checkout?<a className="portal-button secondary" href={contact}>WhatsApp ↗</a>:
+    {checkout||batchPage?<a className="portal-button secondary" href={contact}>WhatsApp ↗</a>:
       <button className="portal-button secondary" onClick={()=>window.print()}>Print brochure</button>}
-  </div>
+  </div><Callback interest={item.title} campus={item.type==="campus_bootcamp"}/></>
   useEffect(()=>{
     document.title=item.title+" · Skylent"
     const image=new URL(item.hero_image_url,"https://skylent.live").href
@@ -346,7 +361,7 @@ function FocusedTrackDetail({item}:{item:Programme}){
   const enquiry=whatsappUrl("I would like to enrol in "+item.title+". Please confirm this course's batch, schedule and fee ("+money(item.fee_inr)+").")
   return <>
     <section className="pc-detail"><div className="portal-width portal-split">
-      <div className="portal-copy"><p className="portal-label">Single-course enrolment / {item.category}</p><h1>{item.title}</h1><p>{item.short_summary}</p><div className="pc-spec"><strong>{money(item.fee_inr)}</strong><span>{item.duration_label}</span><span>{schedule(item)}</span></div></div>
+      <div className="portal-copy"><p className="portal-label">Single-course enrolment / {item.category}</p><h1>{item.title}</h1><p>{item.short_summary}</p><Link className="fl-text-link" to="/sprint?track=deployment">See Builder Sprint dates &amp; updates →</Link><div className="pc-spec"><strong>{money(item.fee_inr)}</strong><span>{item.duration_label}</span><span>{schedule(item)}</span></div></div>
       <figure className="pc-project"><img src={project.preview_image_url} alt="" loading="lazy"/><figcaption><span className="portal-label">Capstone project</span><h3>{project.title}</h3><p>{project.description}</p></figcaption></figure>
     </div></section>
     <section className="stone"><div className="portal-width portal-split">
@@ -358,7 +373,8 @@ function FocusedTrackDetail({item}:{item:Programme}){
         <p>Working professionals: Sat–Sun. College add-on and graduate batches: weekday evenings and/or weekends, coordinated with your college. Check the session times before enrolling.</p>
         <p>College recognition is subject to institutional approval. No university degree or job guarantee.</p>
       </div><div><h3>{money(item.fee_inr)} · {item.title}</h3>
-        {checkout?<Link className="portal-button" data-track-enrol to={checkout}>Enrol · {money(item.fee_inr)}</Link>:<a className="portal-button" data-track-enrol href={enquiry} target="_blank" rel="noopener noreferrer">Enrol — request a seat</a>}
+        {checkout?<Link className="portal-button" data-track-enrol to={checkout}>Enrol · {money(item.fee_inr)}</Link>:<a className="portal-button" data-track-enrol href={enquiry} target="_blank" rel="noopener noreferrer">Ask on WhatsApp ↗</a>}
+        <Callback interest={item.title}/>
         <p>{checkout?"Review the confirmed fee and batch before paying.":"Payment for this course is not open. Request its confirmed batch and fee; no payment is collected here."}</p>
         <Link className="pc-link" to="/terms#enrolment">Payment and refund terms</Link>
       </div>

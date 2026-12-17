@@ -1,3 +1,4 @@
+import { WorkshopLabel } from "@/components/WorkshopAvailability"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import type { Programme } from "../../../server/src/lib/programme-schema"
@@ -28,7 +29,7 @@ function ProgrammeFeature({item}:{item:Programme}) {
       <p className="programme-fee">{money(item.fee_inr)}</p>
       {workshop && <span className="programme-badge">100% refund within 24 hours of Session 1</span>}
       <Link className="portal-button" to={workshop?"/sprint":"/courses/"+item.slug}>
-        {workshop?"Reserve Seat":"Explore Career Track"} →
+        {workshop?<WorkshopLabel/>:"Explore Career Track"} →
       </Link>
     </div>
     <div>
@@ -63,6 +64,7 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
             <div className="programme-schedule">{schedule(item,slot("builder"))} · <strong>{money(item.fee_inr)}</strong></div>
             <Link className="fl-text-link" to={href} aria-label={"Explore Sprint · "+item.title}>Explore Sprint →</Link>
           </article>)}
+          {slot("builder")&&<Link className="fl-text-link" to="/sprint?track=deployment">Builder Sprint dates &amp; free waitlist →</Link>}
         </div> : empty) : feature ? <ProgrammeFeature item={feature}/> : empty}
     </Tabs>
     <Link className="programme-campus" to="/colleges">
@@ -118,7 +120,7 @@ function ModulePreview({item}:{item:Programme}) {
       <p>{item.capstone_project.description}</p>
     </div>
     <Link className="portal-button" to={workshop?"/sprint":track??"/courses/"+item.slug}>
-      {workshop?"Reserve Seat · "+money(item.fee_inr):track?"Explore Sprint":"Explore course"} →
+      {workshop?<WorkshopLabel/>:track?"Explore Sprint":"Explore course"} →
     </Link>
   </article>
 }

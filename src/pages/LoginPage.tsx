@@ -57,7 +57,7 @@ async function finishAuthNavigation(
   }
   const returnTo = sanitizeReturnTo(redirectState?.returnTo)
   if (returnTo) {
-    navigate(returnTo)
+    navigate(returnTo, { replace: true })
     return
   }
   navigate(roleRoute(role))
@@ -83,8 +83,8 @@ function mergeRedirectState(
   searchParams: URLSearchParams,
 ): LoginRedirectState | null {
   if (searchParams.get('oauth') !== 'success') {
-    const checkoutReturn = sanitizeReturnTo(searchParams.get('returnTo'))
-    return locationState ?? (checkoutReturn?.startsWith('/checkout?') ? { returnTo: checkoutReturn } : null)
+    const returnTo = sanitizeReturnTo(searchParams.get('returnTo'))
+    return locationState ?? (returnTo && !/^\/(login|signup|reset-password)(?:[/?#]|$)/.test(returnTo) ? { returnTo } : null)
   }
   const oauthState = readOAuthRedirectState(searchParams)
   return {
