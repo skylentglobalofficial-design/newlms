@@ -79,6 +79,7 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/programmes", "Programmes"],
   ["/programs", "Programmes"],
   ["/skills", "Skills"],
+  ["/workshop", "Workshops"],
   ["/workshops", "Workshops"],
   ["/events", "Events"],
   ["/institutions", "Institutions"],
@@ -386,7 +387,7 @@ function AppRoutes() {
         <Route path="/courses/:slug" element={legacyCatalogue ? <ProgramPage /> : <PublicCatalogue />} />
         <Route path="/workshops" element={<WorkshopsPage />} />
         <Route path="/workshops/:slug" element={<WorkshopDetailPage />} />
-        <Route path="/workshop" element={<Navigate to="/workshops" replace />} />
+        <Route path="/workshop" element={<WorkshopsPage />} />
         <Route path="/workshop/:slug" element={<WorkshopDetailPage />} />
         <Route path="/event" element={<Navigate to="/events" replace />} />
         <Route path="/event/:slug" element={<EventDetailPage />} />

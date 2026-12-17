@@ -97,7 +97,7 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
   } else if (route === "/verify" || route.startsWith("/verify/")) {
     ogTitle = "Verify a Skylent certificate"
     ogDesc = "Check an issued certificate and view any assessed evidence available on its record."
-  } else if (route === "/events" || route === "/workshops" || route.startsWith("/events/")) {
+  } else if (route === "/events" || route === "/workshop" || route.startsWith("/events/")) {
     ogTitle = "Workshops and Events · Skylent"
     ogDesc = "See the published schedule, price and registration availability for Skylent workshops."
   } else if (route === "/programmes" || route.startsWith("/courses/")) {
