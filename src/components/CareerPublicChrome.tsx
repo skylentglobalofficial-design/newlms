@@ -3,8 +3,6 @@ import { Link, NavLink, useLocation } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { isNativeAppShell } from "../lib/api-base"
 import { CONTACT, FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
-import { foundingOfferForKey } from "../../server/src/lib/founding-offers"
-import { WorkshopLabel } from "./WorkshopAvailability"
 import { Callback } from "./VisitorEnquiry"
 import { loginFor } from "../lib/safe-return"
 import "./CareerPublicChrome.css"
@@ -18,7 +16,7 @@ export function useLegacyPublicChrome(){
 function useAccountLink() {
   const {user}=useAuth()
   const location=useLocation()
-  return !user ? loginFor(location) : user.role==="superadmin" ? "/dashboard/admin"
+  return !user ? (location.pathname==="/login" ? "/login"+location.search : loginFor(location)) : user.role==="superadmin" ? "/dashboard/admin"
     : user.role==="admin" ? "/dashboard/curriculum" : "/dashboard/"+user.role
 }
 
@@ -27,7 +25,7 @@ export function CareerHeader() {
 }
 
 const catalogueLinks = [
-  ["All Skills","/courses"], ["Career Tracks","/tracks"], ["Advanced Certifications","/certifications"],
+  ["All Skills","/courses"], ["Degrees","/education"], ["Career Tracks","/tracks"], ["Advanced Certifications","/certifications"],
 ]
 
 export function CareerFooter({focused=false}:{focused?:boolean}={}){
@@ -79,7 +77,7 @@ export const CAMPUS_PROPOSAL = "/skylent-college-pilot.pdf"
 
 const individualLinks = [
   ["How It Works","/#how-it-works"], ["Programmes","/#programmes"],
-  ["Modules","/#modules"], ["SkyLab","/skylab"], ["What You Get","/#what-you-get"], ["Skill Check","/diagnostic"],
+  ["Degrees","/education"], ["Modules","/#modules"], ["SkyLab","/skylab"], ["Skill Check","/diagnostic"],
 ]
 const campusLinks = [
   ["Overview","/colleges"], ["Bootcamps","/colleges/bootcamps"],
@@ -88,14 +86,13 @@ const campusLinks = [
 ]
 
 function PortalSwitcher({campus}:{campus:boolean}) {
-  const account=useAccountLink()
   return <div className="portal-strip">
     <div className="portal-width">
       <nav aria-label="Choose a portal">
         <Link to="/" aria-current={!campus ? "page" : undefined} aria-label="For Individuals"><span>For </span>Individuals</Link>
         <Link to="/colleges" aria-current={campus ? "page" : undefined} aria-label="For Colleges &amp; Universities"><span>For </span>Colleges<span> &amp; Universities</span></Link>
       </nav>
-      <div className="portal-contact"><span>Bhubaneswar · Live Online</span><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">+91 {CONTACT.phone}</a><Link className="portal-login" to={account}>{account.startsWith("/login")?"Login":"Dashboard"}</Link></div>
+      <div className="portal-contact"><span>Bhubaneswar · Live Online</span><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">+91 {CONTACT.phone}</a></div>
     </div>
   </div>
 }
@@ -104,9 +101,7 @@ export function PortalHeader({ campus, focused=false }: { campus: boolean; focus
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
   const location = useLocation()
-  const query=new URLSearchParams(location.search)
-  const builder=(location.pathname==="/sprint"&&query.get("track")==="deployment")||
-    (location.pathname==="/checkout"&&query.get("slug")===foundingOfferForKey("deployment").slug)
+  const account=useAccountLink()
   useEffect(() => setOpen(false), [location.key])
   useEffect(() => {
     if (!open) return
@@ -134,9 +129,16 @@ export function PortalHeader({ campus, focused=false }: { campus: boolean; focus
           {(campus ? campusLinks : individualLinks).map(([label, href]) =>
             <Link key={href} to={href} aria-current={href===(location.pathname.replace(/\/$/,"")||"/")+(href.includes("#")?location.hash:"") ? "page" : undefined}>{label}</Link>)}
         </nav>
-        {campus ? <a className="portal-button" href={CAMPUS_PROPOSAL} download>Campus Proposal</a> :
-          <Link className="portal-button" to={builder?"/sprint?track=deployment":"/sprint"}><WorkshopLabel compact/></Link>}</>}
-        {focused&&<span className="portal-label">Selected specialization</span>}
+        </>}
+        <div className="portal-contact-actions">
+          <Link className="portal-button secondary" to={account}>{account.startsWith("/login")?"Login":"Dashboard"}</Link>
+          <a className="portal-button" href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="Talk to Team on WhatsApp">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <path d="M5.2 18.3 4 22l4.3-1.2A10 10 0 1 0 5.2 18.3Z"/>
+              <path fill="currentColor" stroke="none" d="M8.2 6.8c-.6 0-1.6 1.2-1.6 2.5 0 2.5 4.6 7.9 8.6 7.9 1.4 0 2.7-1.1 2.7-2.4 0-.4-2.7-1.8-3.1-1.7l-1.2 1.4a8.4 8.4 0 0 1-4-3.7l1-1.3c.1-.3-1-2.7-1.3-2.7Z"/>
+            </svg>Talk to Team
+          </a>
+        </div>
       </div>
     </header>
   </>

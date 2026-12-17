@@ -4,7 +4,7 @@ import "./SkyLabPreview.css"
 const query = [
   <><b>SELECT</b> city,</>,
   <>  <i>COUNT</i>(*) <b>AS</b> orders</>,
-  <><b>FROM</b> northwind_sales</>,
+  <><b>FROM</b> retail_sales</>,
   <><b>WHERE</b> returned = <mark>'no'</mark></>,
   <><b>GROUP BY</b> city</>,
   <><b>ORDER BY</b> orders <b>DESC</b>, city</>,

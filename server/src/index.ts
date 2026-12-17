@@ -32,6 +32,7 @@ import { practiceRouter } from "./routes/practice.js"
 import { adminEmployersRouter } from "./routes/admin-employers.js"
 import { adminMediaRouter } from "./routes/admin-media.js"
 import { authRouter } from "./routes/auth.js"
+import { courseLabs, watchCourseLabs } from "./routes/course-labs.js"
 import { lmsRouter } from "./routes/lms.js"
 import { skylentAiRouter } from "./routes/skylent-ai.js"
 import { labsRouter } from "./routes/labs.js"
@@ -95,6 +96,7 @@ app.use("/api/v1/site-content", siteContentRouter)
 app.use("/api/v1/auth", authRouter)
 app.use("/api/v1/lms", skylentAiRouter)
 app.use("/api/v1/lms/projects", projectsRouter)
+app.use("/api/v1/lms/skylab",courseLabs)
 app.use("/api/v1/lms", lmsRouter)
 app.use("/api/v1/labs", labsRouter)
 app.use("/api/v1/faculty", facultyRouter)
@@ -249,6 +251,7 @@ async function start(): Promise<void> {
     console.error("September compatibility listen. Migrations remain pending. Health stays unavailable.")
   }
 
+  if (state.status !== "pending") watchCourseLabs()
   server = app.listen(port, "0.0.0.0", () => {
     const ai = describeAiReadiness()
     console.log(`API listening on port ${port}`)

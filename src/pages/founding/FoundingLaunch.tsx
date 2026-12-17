@@ -1,5 +1,9 @@
+import { CourseSkyLab } from "@/components/labs/CourseSkyLab"
+import { siteMedia } from "@/config/site-media"
+import { Photo, CoursePhoto } from "./CourseMedia"
+import "./CourseStudio.css"
 import { WorkshopLabel, useConfirmedBatch } from "@/components/WorkshopAvailability"
-import { ClosedBatch, Callback } from "@/components/VisitorEnquiry"
+import { VisitorEnquiry, Callback } from "@/components/VisitorEnquiry"
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { Link, useLocation, useSearchParams } from "react-router-dom"
 import { CareerHeader, CareerFooter, whatsappUrl, CONTACT, CAMPUS_PROPOSAL, FOUNDER_WHATSAPP } from "@/components/CareerPublicChrome"
@@ -74,6 +78,7 @@ function LearnerFAQs() {
       <p className="portal-label">06 / Learner FAQs</p>
       <h2>Before you <em>join.</em></h2>
       <Link to="/team" className="fl-text-link team-link">Meet Our Team →</Link>
+      <Photo src={siteMedia.support} alt="A mentor on a learner support call"/>
     </div>
     <div className="fl-faq">{([
     ["Can beginners join?","Yes. Try the two-minute check above or start with the workshop. The full diagnostic gives feedback across 12 practice questions."],
@@ -147,11 +152,12 @@ function QuickCheck({close}:{close?:()=>void}){
   if(close)return <Dialog title="2-Min Skill Check" close={close}>{card}{!question&&full}</Dialog>
   return <PortalShell>
     <section className="stone skill-page">
-      <div className="portal-width">
+      <div className="portal-width assessment-frame"><div>
         <p className="portal-label">Free · Three questions · No sign-in</p>
         <h1>2-Min <em>Skill Check</em></h1>
-        <div className="check-card">{card}</div>
-        <div className="pc-browse">{full}</div>
+        <p>Make three decisions about data, product design and AI. Get an explanation and a suggested starting point.</p>
+        </div><div><div className="check-card">{card}</div>
+        <div className="pc-browse">{full}</div></div>
       </div>
     </section>
   </PortalShell>
@@ -222,7 +228,7 @@ function Journey(){
         ["Build & Ship Inside SkyLab","Run the query, check the totals and publish a mini-app that explains the result."],
         ["Senior Engineer PR & SQL Reviews","Open a pull request. Fix the issues your reviewer flags and show the test that caught each one."],
         ["GitHub Portfolio + Mock Interviews","Document your decisions on GitHub. Practise explaining them in the full track’s three mock interviews."],
-      ].map(([title,body],i)=><li key={title}><span className="portal-label">0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
+      ].map(([title,body],i)=><li key={title}><Photo src={siteMedia.steps[i]}/><span className="portal-label">0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
   </div></section>
 }
 
@@ -232,6 +238,7 @@ function AudiencePaths(){
     <h2>What <em>you receive.</em></h2>
     <div className="portal-pair">
       <article>
+        <Photo src={siteMedia.graduates}/>
         <span className="programme-badge">Weekday evenings + Sat–Sun</span>
         <h3>Graduates &amp; Freshers</h3>
         <ul>
@@ -244,6 +251,7 @@ function AudiencePaths(){
         <Link to="/courses?audience=Graduate" className="portal-button">Explore graduate courses →</Link>
       </article>
       <article>
+        <Photo src={siteMedia.professionals}/>
         <span className="programme-badge">Sat–Sun only · No weekday sessions</span>
         <h3>Working Professionals</h3>
         <ul>
@@ -369,36 +377,66 @@ function Sprint(){
   const availability=useConfirmedBatch(offer)
   const {batch,loading}=availability
   return <Shell><section className="fl-subpage batch-page"><div className="fl-wrap">
-    {loading?<p role="status">Checking batch availability…</p>:batch&&item?
-      <h1>Build a project. <em>Practise your skills.</em></h1>:
-      <ClosedBatch offer={offer} date={item?batchDate(item):undefined}/>}
     <Loading catalogue={catalogue}/>
     <div className="fl-track-tabs" aria-label="Workshop and project programme type">{programmes.map(p=>
-      <Link key={p.id} to={p.tuition_slot==="workshop"?"/sprint":"/sprint?track=deployment"} aria-current={item?.id===p.id?"page":undefined}>{p.title} <span>{money(p.fee_inr)}</span></Link>)}</div>
+      <Link key={p.id} to={p.tuition_slot==="workshop"?"/sprint":"/sprint?track=deployment"} aria-current={item?.id===p.id?"page":undefined}>{p.tuition_slot==="workshop"?"Workshop":"Builder Sprint"} <span>{money(p.fee_inr)}</span></Link>)}</div>
+    {loading&&<p role="status">Checking batch availability…</p>}
     {item&&!loading&&<SprintOffer key={item.id+item.revision} item={item} offer={offer} availability={availability}/>}
   </div></section></Shell>
 }
 
 function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOffer;availability:ReturnType<typeof useConfirmedBatch>}){
-  const {batch,loading,retry}=availability
+  const {batch,loading}=availability
   const location=useLocation()
   useEffect(()=>{
     if(!loading&&location.hash==="#internship-sprint")document.getElementById("internship-sprint")?.scrollIntoView()
   },[loading,location.hash])
-  return <div className={batch?"fl-two-col":"batch-notes"}><div className="fl-panel fl-offer-detail">
-    <div className="fl-offer-art"><OfferIcon type={offer.key}/><span>{item.duration_label}</span></div>
-    <h2>{item.title}</h2><p className="fl-price">{money(item.fee_inr)} <small>per student</small></p><p>{item.short_summary}</p>
-    <h3>Learning & work plan</h3><ol className="fl-deliverables">{item.curriculum_modules.map((m,i)=><li key={i}>{m.deliverable}</li>)}</ol>
-      {batch?<div className="fl-batch"><p className="fl-kicker">Published batch</p><h3>{batch.title}</h3><p>{new Date(batch.startTime).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST – {new Date(batch.endTime).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST</p><p>Mentor / host: {batch.hostName} · {batch.isOnline?"Online":batch.location}</p><p className="fl-preline">{batch.description}</p><Link className="fl-text-link" to="/terms#enrolment">Review payment & refund terms</Link><p className="fl-batch-open">Enrolment open · Pay securely</p></div>:<div className="fl-batch"><p>{schedule(item)} · Session times pending.</p><button type="button" className="fl-button fl-secondary" onClick={retry}>Check availability again</button></div>}
+  const workshop=offer.key==="applied"
+  const interest=item.title+" · "+batchDate(item)
+  return <>
+    <div className="closed-batch sprint-hero">
+      <div>
+        <p className="fl-kicker">{batch?"Enrolment open":"Registrations are currently closed"}</p>
+        <h1>{item.title}</h1>
+        <p className="batch-timing">{batchDate(item)} · {batch?"Fee":"Expected fee"} {money(item.fee_inr)}</p>
+        {batch?<p>{batch.hostName} · {new Date(batch.startTime).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",timeStyle:"short"})} IST · Live online</p>:<p>Sales not open yet — no seat reserved</p>}
+        <a href="#updates" className="fl-button jump-update">{batch?"Enroll Now":workshop?"Get workshop updates":"Get sprint updates"} →</a>
+        <CoursePhoto item={item} eager/>
+        <h3>What you’ll build &amp; walk away with</h3>
+        <ul className="programme-outcomes">{[...new Set([...item.key_outcomes,item.capstone_project.title])].slice(0,3).map(t=><li key={t}>{t}</li>)}</ul>
+      </div>
+      <div id="updates">{batch?<SprintCheckout key={offer.key} offer={offer}/>:
+        <div className="fl-panel fl-lead">
+          <h2>{workshop?"Get workshop updates":"Get sprint updates"}</h2>
+          <p>Join the free waitlist. We’ll email you when your batch is confirmed.</p>
+          <VisitorEnquiry key={interest} interest={interest} waitlist/>
+          <a className="fl-text-link" target="_blank" rel="noopener noreferrer" href={whatsappUrl("Please send me updates about "+interest)}>WhatsApp enquiry ↗</a>
+        </div>}
+      </div>
+    </div>
+    <div className="sprint-plan">
+      <div>
+        <p className="fl-kicker">Hands-on plan</p>
+        <h2>{workshop?"Your workshop weekend":"Your six-week sprint"}</h2>
+        {item.curriculum_modules.map(m=><article key={m.period}>
+          <p className="fl-kicker">{m.period}</p><h3>{m.title}</h3><p>{m.deliverable}</p>
+        </article>)}
+      </div>
+      <aside><p className="fl-kicker">Review &amp; refund standard</p>
+        <h2>100% refund within 24 hours</h2>
+        <p>Email <a href="mailto:support@skylent.live">support@skylent.live</a> with your payment reference within 24 hours of Session 1 for a full refund, no questions asked.</p>
+        <h3>What your mentor reviews</h3>
+        <p>{workshop?"Your mentor checks the sales query, how you handle refunds and whether your mini-app explains the totals.":"A senior engineer checks your project plan, test results and changes after review. Any client work needs the client’s approval."}</p>
+        <Link className="fl-text-link" to="/terms#enrolment">Payment and refund terms →</Link>
+      </aside>
+    </div>
       {offer.key==="deployment"&&<section id="internship-sprint" aria-labelledby="internship-heading">
         <h3 id="internship-heading">Internship Sprint</h3>
         <p>Ask whether a Builder Sprint project fits your college’s internship requirements. Share your department, timetable and project brief before enrolling. Skylent does not award degrees or academic credit. Your college must approve any internship recognition.</p>
         <WhatsApp message="Hello Skylent, I’d like to discuss an Internship Sprint project with my college.">Ask about an Internship Sprint</WhatsApp>
         <Callback interest="Internship Sprint" campus/>
       </section>}
-      <h3>Review & refund standard</h3><p>Mentors review the problem definition, practical artifact, test evidence and explanation. Live deployment also requires client acceptance.</p><p>100% no-questions-asked refund within 24 hours of Session 1. Email support@skylent.live with your payment reference. {offer.key==="deployment"?"Maximum 20 seats per batch.":""}</p><p className="fl-note">No job guarantee. Live client work requires the client's scope and approval.</p>
-    </div>{batch&&<SprintCheckout key={offer.key} offer={offer}/>}</div>
-
+  </>
 }
 
 function CampusOverview(){
@@ -531,11 +569,11 @@ export default function FoundingLaunchPage(){
       <h1>Department <em>readiness reports.</em></h1><p>Review an illustrative report for each department. The campus team receives attendance, assessment evidence and project links for its records.</p></div></section>
     <Report/><section><div className="portal-width"><Link to="/colleges/rollout" className="portal-button">Plan the rollout →</Link></div></section>
   </PortalShell>
-  if(pathname==="/skylab")return <PortalShell>
+  if(pathname==="/skylab")return <PortalShell><CourseSkyLab>
     <section className="pc-heading"><div className="portal-width"><p className="portal-label">For Individuals / SkyLab</p>
       <h1>Practise in <em>your browser.</em></h1><p>Run SQL against sample data, then see how a senior engineer reviews a pull request.</p>
       <div className="pc-browse"><Link to="/labs/sql-practice">Try SQL free →</Link><Link to="/labs">Explore all six practice cases →</Link></div></div></section>
     <SkyLab/>
-  </PortalShell>
+  </CourseSkyLab></PortalShell>
   return <FoundingHome/>
 }

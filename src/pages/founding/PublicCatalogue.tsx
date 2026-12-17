@@ -1,5 +1,9 @@
-import { WorkshopAvailability } from "@/components/WorkshopAvailability"
+import {subscribePublicCatalogueChanges} from "@/lib/catalogue-updates"
+import { CourseOverview } from "./CourseOverview"
+import { CoursePhoto, cover } from "./CourseMedia"
 import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
+import { WorkshopAvailability } from "@/components/WorkshopAvailability"
+
 import { lazy, useEffect, useState, type ReactNode } from "react"
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
 import { apiV1 } from "@/lib/api-base"
@@ -8,7 +12,7 @@ import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
 import { fetchCatalogCourse, fetchCatalogProgram } from "@/lib/catalog-api"
 import { programmeTruth } from "@/components/programme/programme-truth"
 import { ProgrammeIcon } from "./ProgrammeIcon"
-import { SkyLab } from "./PortalPreviews"
+
 import type { Programme } from "../../../server/src/lib/programme-schema"
 import "./FoundingLaunch.css"
 import "./PublicCatalogue.css"
@@ -29,8 +33,7 @@ export function batchDate(item:Programme,builder?:Programme) {
 }
 
 export function schedule(item:Programme,builder?:Programme) {
-  const seats=item.seat_limit ?? (trackHref(item.slug) ? builder?.seat_limit ?? 20 : null)
-  return batchDate(item,builder)+(seats?" · Max "+seats+" seats":"")
+  return item.course?.mode ?? batchDate(item,builder)
 }
 
 export function Curriculum({item}:{item:Programme}){
@@ -80,11 +83,12 @@ export function useProgrammes(slug?:string){
       }
     }
     void refresh()
+    const unsubscribe=subscribePublicCatalogueChanges(["courses"],refresh)
     const channel=typeof BroadcastChannel==="undefined"?null:new BroadcastChannel("skylent-catalogue")
     channel?.addEventListener("message",refresh)
     window.addEventListener("focus",refresh)
     const timer=window.setInterval(()=>{if(!document.hidden)void refresh()},60000)
-    return ()=>{controller.abort();channel?.close();window.clearInterval(timer);window.removeEventListener("focus",refresh)}
+    return ()=>{unsubscribe();controller.abort();channel?.close();window.clearInterval(timer);window.removeEventListener("focus",refresh)}
   },[path,retry,slug])
   const current=state.path===path?state:{items:[],status:"loading" as const}
   return {...current,reload:()=>setRetry(n=>n+1)}
@@ -105,7 +109,7 @@ const listings = {
   campus_bootcamp:{label:"Campus Bootcamps",route:"/colleges/bootcamps",intro:"Hands-on projects and assessment for your department."},
 }
 export function ProgrammeCard({item}:{item:Programme}){
-  return <article className="pc-card">
+  return <article className="pc-card"><CoursePhoto item={item}/>
     <div>
       <span className="programme-meta"><ProgrammeIcon name={item.slug}/>{item.category} · {item.duration_label}</span>
       <h3><Link to={"/courses/"+item.slug}>{item.title}</Link></h3>
@@ -216,6 +220,7 @@ async function confirmedTarget(item:Programme, signal:AbortSignal) {
   }
   const quote=await read("/payments/offer?"+new URLSearchParams({targetKind:kind,targetSlug:slug,availability:"1"}))
   if (quote?.price!==fee) return false
+  if (item.course && !/live/i.test(item.course.mode)) return kind==="course" && item.slug===slug
   if (kind==="workshop") {
     const event:Batch=await read("/events/"+encodeURIComponent(slug))
     return event.slug===slug && event.foundingCheckoutOpen===true && event.foundingFee===fee && matchesBatch(event,date)
@@ -236,7 +241,7 @@ async function confirmedTarget(item:Programme, signal:AbortSignal) {
 // Publishing a programme never authorises payments. Recheck both the quote and the live batch.
 function useEnrolment(item:Programme){
   const {checkout_kind:kind,checkout_slug:slug}=item
-  const [verified,setVerified]=useState(false)
+  const [verified,setVerified]=useState<Programme|null>(null)
   useEffect(()=>{
     if(!kind||!slug)return
     let pending:AbortController
@@ -245,30 +250,19 @@ function useEnrolment(item:Programme){
       pending=new AbortController()
       const {signal}=pending
       const open=await confirmedTarget(item,signal).catch(()=>false)
-      if(!signal.aborted)setVerified(open)
+      if(!signal.aborted)setVerified(open?item:null)
     }
     void check()
     window.addEventListener("focus",check)
     return ()=>{pending.abort();window.removeEventListener("focus",check)}
   },[kind,slug,item])
-  return verified&&kind&&slug?"/checkout?"+new URLSearchParams({kind,slug}):null
+  return verified===item&&kind&&slug?"/checkout?"+new URLSearchParams({kind,slug}):null
 }
 function Detail({item}:{item:Programme}){
   const checkout=useEnrolment(item)
-  const listing=listings[item.type]
-  const {capstone_project:project}=item
-  const contact=whatsappUrl("Please confirm the batch, syllabus and fee for "+item.title+" ("+money(item.fee_inr)+").")
-  const batchPage=item.tuition_slot==="workshop"?"/sprint":item.tuition_slot==="builder"?"/sprint?track=deployment":null
-  const actions=<><div className="portal-actions">
-    {checkout?<Link className="portal-button" to={checkout}>Enrol via PayU · {money(item.fee_inr)}</Link>:
-      batchPage?<Link className="portal-button" to={batchPage}>Join free waitlist →</Link>:
-      <a className="portal-button" href={contact}>Check enrolment on WhatsApp ↗</a>}
-    {checkout||batchPage?<a className="portal-button secondary" href={contact}>WhatsApp ↗</a>:
-      <button className="portal-button secondary" onClick={()=>window.print()}>Print brochure</button>}
-  </div><Callback interest={item.title} campus={item.type==="campus_bootcamp"}/></>
   useEffect(()=>{
     document.title=item.title+" · Skylent"
-    const image=new URL(item.hero_image_url,"https://skylent.live").href
+    const image=new URL(cover(item),"https://skylent.live").href
     const fields:Record<string,string>={"og:title":document.title,"twitter:title":document.title,description:item.short_summary,"og:description":item.short_summary,"twitter:description":item.short_summary,"og:image":image,"og:image:alt":item.title,"twitter:image":image,"og:url":"https://skylent.live/courses/"+item.slug}
     const restore=Object.entries(fields).map(([key,value])=>{
       const tag=document.querySelector<HTMLMetaElement>('meta[name="'+key+'"],meta[property="'+key+'"]')
@@ -279,51 +273,9 @@ function Detail({item}:{item:Programme}){
     })
     return ()=>restore.forEach(reset=>reset())
   },[item])
-  return <>
-    <section className="pc-detail"><div className="portal-width portal-intro">
-      <div className="portal-copy">
-        <Link className="portal-label" to={listing.route}>{listing.label} / {item.category}</Link>
-        <h1>{item.title}</h1><p>{item.short_summary}</p>
-        <div className="pc-spec"><strong>{money(item.fee_inr)}</strong><span>{item.duration_label}</span><span>{schedule(item)}</span></div>
-        {actions}
-      </div>
-      <div className="portal-frame"><img src={item.hero_image_url} alt="" fetchPriority="high"/></div>
-    </div></section>
-    <section className="stone"><div className="portal-width portal-split">
-      <div><p className="portal-label">01 / Learning outcomes</p><h2>What you’ll <em>be able to do.</em></h2>
-        {item.target_roles.length>0&&<p>Roles to explore · {item.target_roles.join(" / ")}</p>}
-        {item.type==="advanced_cert"&&<p>This is an industry add-on alongside your degree. Only your institution can grant academic credit.</p>}
-      </div>
-      <ul className="pc-outcomes">{item.key_outcomes.map((outcome,i)=><li key={i}>{outcome}</li>)}</ul>
-    </div></section>
-    <SkyLab/>
-    <section><div className="portal-width portal-split">
-      <div><p className="portal-label">02 / Curriculum</p><h2>Module by <em>module.</em></h2></div>
-      <Curriculum item={item}/>
-    </div></section>
-    <section className="stone"><div className="portal-width portal-split">
-      <div><p className="portal-label">03 / Tools and technology</p><h2>Your project <em>toolkit.</em></h2>
-        <ul className="pc-tools">{item.tools_stack.map((tool,i)=><li key={i}>{tool}</li>)}</ul>
-      </div>
-      <figure className="pc-project"><img src={project.preview_image_url} alt="" loading="lazy"/>
-        <figcaption><span className="portal-label">Capstone project</span><h3>{project.title}</h3><p>{project.description}</p></figcaption>
-      </figure>
-    </div></section>
-    <section><div className="portal-width portal-split">
-      <div><p className="portal-label">04 / Tuition & schedule</p>
-        <h2>{money(item.fee_inr)}</h2>
-        <p>{batchDate(item)} · {item.duration_label}{item.seat_limit?" · Maximum "+item.seat_limit+" seats":""}</p>
-        <p>24-hour full refund guarantee from Session 1. <Link className="pc-link" to="/terms#enrolment">Read the terms</Link></p>
-        {actions}<p>No job guarantee. Employment and placement are not guaranteed.</p>
-      </div>
-      <div className="fl-faq pc-faq"><h3>Questions before you join</h3>
-        {item.faqs.map((faq,i)=><details key={i}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
-      </div>
-    </div></section>
-  </>
+  return <CourseOverview item={item} checkout={checkout} date={batchDate(item)} fee={money(item.fee_inr)}/>
 }
 
-// Preserve pre-existing public LMS links only when the current LMS catalogue still lists them.
 const CoursePage=lazy(()=>import("../CourseDetailPage"))
 const ProgramPage=lazy(()=>import("../ProgramPage"))
 function PreviousCourse({slug,catalogue}:{slug:string;catalogue:ReturnType<typeof useProgrammes>}){
@@ -355,38 +307,12 @@ export function trackHref(slug:string){
   const entry=Object.entries(TRACK_SLUGS).find(([,value])=>value===slug)
   return entry?"/programmes?track="+entry[0]:null
 }
-function FocusedTrackDetail({item}:{item:Programme}){
-  const checkout=useEnrolment(item)
-  const project=item.capstone_project
-  const enquiry=whatsappUrl("I would like to enrol in "+item.title+". Please confirm this course's batch, schedule and fee ("+money(item.fee_inr)+").")
-  return <>
-    <section className="pc-detail"><div className="portal-width portal-split">
-      <div className="portal-copy"><p className="portal-label">Single-course enrolment / {item.category}</p><h1>{item.title}</h1><p>{item.short_summary}</p><Link className="fl-text-link" to="/sprint?track=deployment">See Builder Sprint dates &amp; updates →</Link><div className="pc-spec"><strong>{money(item.fee_inr)}</strong><span>{item.duration_label}</span><span>{schedule(item)}</span></div></div>
-      <figure className="pc-project"><img src={project.preview_image_url} alt="" loading="lazy"/><figcaption><span className="portal-label">Capstone project</span><h3>{project.title}</h3><p>{project.description}</p></figcaption></figure>
-    </div></section>
-    <section className="stone"><div className="portal-width portal-split">
-      <div><p className="portal-label">01 / Curriculum</p><h2>Your learning <em>plan.</em></h2><p>{item.tools_stack.join(" · ")}</p><ul className="pc-outcomes">{item.key_outcomes.map((outcome,i)=><li key={i}>{outcome}</li>)}</ul></div>
-      <Curriculum item={item}/>
-    </div></section>
-    <section><div className="portal-width portal-split">
-      <div><p className="portal-label">02 / Schedule &amp; enrolment</p><h2>Plan your <em>sessions.</em></h2><p>{schedule(item)} · {item.duration_label}</p>
-        <p>Working professionals: Sat–Sun. College add-on and graduate batches: weekday evenings and/or weekends, coordinated with your college. Check the session times before enrolling.</p>
-        <p>College recognition is subject to institutional approval. No university degree or job guarantee.</p>
-      </div><div><h3>{money(item.fee_inr)} · {item.title}</h3>
-        {checkout?<Link className="portal-button" data-track-enrol to={checkout}>Enrol · {money(item.fee_inr)}</Link>:<a className="portal-button" data-track-enrol href={enquiry} target="_blank" rel="noopener noreferrer">Ask on WhatsApp ↗</a>}
-        <Callback interest={item.title}/>
-        <p>{checkout?"Review the confirmed fee and batch before paying.":"Payment for this course is not open. Request its confirmed batch and fee; no payment is collected here."}</p>
-        <Link className="pc-link" to="/terms#enrolment">Payment and refund terms</Link>
-      </div>
-    </div></section>
-  </>
-}
 function FocusedTrack({slug}:{slug:string}){
   const catalogue=useProgrammes(slug)
   const item=catalogue.items[0]
   useEffect(()=>{if(item)document.title=item.title+" · Skylent"},[item])
-  return <PortalShell focused>{catalogue.status==="missing"?<section className="pc-heading"><div className="portal-width"><h1>Course unavailable</h1><p>This specialization is not currently published.</p></div></section>:<Loading catalogue={catalogue}/>}
-    {item?.type==="skill_course"&&<FocusedTrackDetail key={item.id+item.revision} item={item}/>}
+  return <PortalShell>{catalogue.status==="missing"?<section className="pc-heading"><div className="portal-width"><h1>Course unavailable</h1><p>This specialization is not currently published.</p></div></section>:<Loading catalogue={catalogue}/>}
+    {item?.type==="skill_course"&&<Detail key={item.id+item.revision} item={item}/>}
   </PortalShell>
 }
 
@@ -396,7 +322,7 @@ export default function PublicCatalogue(){
   if(pathname.replace(/\/$/,"")==="/programmes"){
     const alias=new URLSearchParams(search).get("track")??""
     const selected=Object.prototype.hasOwnProperty.call(TRACK_SLUGS,alias)?TRACK_SLUGS[alias as keyof typeof TRACK_SLUGS]:null
-    return selected?<FocusedTrack key={selected} slug={selected}/>:<PortalShell focused><section className="pc-heading"><div className="portal-width"><h1>Specialization unavailable</h1><p>This track link is not recognized.</p></div></section></PortalShell>
+    return selected?<FocusedTrack key={selected} slug={selected}/>:<PortalShell><section className="pc-heading"><div className="portal-width"><h1>Specialization unavailable</h1><p>This track link is not recognized.</p></div></section></PortalShell>
   }
   if(slug)return <ProgrammeDetail slug={slug}/>
   const route=pathname.replace(/\/$/,"")

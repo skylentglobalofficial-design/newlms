@@ -948,6 +948,10 @@ lmsRouter.post(
       const unlock = assertLessonUnlocked(course, lessonParsed.data.lessonKey, lessonStates)
       if (!unlock.ok) return res.status(unlock.status).json(unlock.body)
 
+      if(located.node.sourceId?.startsWith("lck-")){
+        return res.status(409).json({error:"Start and submit this practical inside SkyLab."})
+      }
+
       const now = new Date()
       const isSubmit = bodyParsed.data.action === "submit"
       const hasText = Boolean(bodyParsed.data.responseText?.trim())

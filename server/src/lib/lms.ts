@@ -211,7 +211,7 @@ export function formatCourseModules(
         title: node.title,
         type: nodeTypeKey(node.nodeType),
         duration: node.duration ?? undefined,
-        summary: node.summary ?? undefined,
+        summary: key.startsWith("lck-") ? undefined : node.summary ?? undefined,
         referenceUrl: resolvedRefUrl,
         materials: mats.length > 0 ? mats : undefined,
         locked: state?.locked ?? false,

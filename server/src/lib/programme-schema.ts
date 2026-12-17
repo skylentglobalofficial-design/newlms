@@ -38,7 +38,9 @@ export const programmeInput = z.strictObject({
   }
 })
 export type ProgrammeInput = z.infer<typeof programmeInput>
-export type Programme = ProgrammeInput & {
+export type Programme = Omit<ProgrammeInput,"fee_inr"> & {
+  fee_inr:number
+  course?:{cover?:string;mode:string;level:string;hasLab:boolean;graded:boolean}
   id:string
   tuition_slot:"workshop"|"builder"|"full"|"campus"|null
   revision:number
