@@ -185,9 +185,14 @@ const cataloguePresentationSchema = z.object({
 const testimonialsSchema = z.object({
   eyebrow: text(80), title: text(160, 1), description: text(600),
   entries: z.array(z.object({
-    id, name: text(100, 1), role: text(140), course: text(160), quote: text(1600, 1),
+    id, name: text(100, 1), role: text(140), course: text(160), outcome: text(180).optional(), quote: text(1600),
     image: imageSchema.nullable(), sourceUrl: safeUrl.optional(), published: z.boolean(), consentConfirmed: z.boolean(),
   }).strict().superRefine((value, ctx) => {
+    // Previously published, quote-only stories remain readable. New records have an outcome field.
+    if (value.published && value.outcome !== undefined && (!value.course || !value.outcome))
+      ctx.addIssue({ code: "custom", path: ["outcome"], message: "Add a programme and a verified project or outcome" })
+    if (value.published && !value.quote && !value.outcome)
+      ctx.addIssue({ code: "custom", path: ["outcome"], message: "A story needs a project or an approved quote" })
     if (value.published && !value.consentConfirmed) ctx.addIssue({ code: "custom", path: ["consentConfirmed"], message: "Confirm permission before publishing this learner story" })
   })).max(24),
 }).strict()
@@ -263,9 +268,17 @@ export const siteContentSchema = z.object({
     description: text(400), copyright: text(200), supportEmail: z.string().trim().email().max(160), address: text(300),
     columns: z.array(z.object({ title: text(80, 1), links: z.array(actionSchema).min(1).max(10) }).strict()).max(6),
   }).strict(),
+  sampleClassUrl: imageUrl.refine(url => /\.(mp4|webm)(?:[?#]|$)/i.test(url), "Use a direct MP4 or WebM URL").optional(),
   companyLogos: z.object({
     label: text(120), emptyLabel: text(120),
-    entries: z.array(z.object({ id, name: text(100, 1), src: imageUrl, href: safeUrl.optional() }).strict()).max(12),
+    entries: z.array(z.object({
+      id, name: text(100, 1), src: z.union([imageUrl, z.literal("")]), href: safeUrl.optional(),
+      category: z.enum(["community", "hiring", "campus"]).optional(),
+      verified: z.boolean().optional(), published: z.boolean().optional(),
+    }).strict().superRefine((entry, ctx) => {
+      if (entry.published && (!entry.verified || !entry.category))
+        ctx.addIssue({ code: "custom", path: ["verified"], message: "Confirm the relationship and permission to publish" })
+    })).max(36),
   }).strict(),
 }).strict().superRefine((value, ctx) => {
   for (const [key, rows] of [
@@ -417,6 +430,10 @@ export function publicSiteContentSnapshot(snapshot: SiteContentSnapshot): SiteCo
     ...snapshot,
     content: {
       ...snapshot.content,
+      companyLogos: {
+        ...snapshot.content.companyLogos,
+        entries: snapshot.content.companyLogos.entries.filter(entry => entry.verified && entry.published && entry.category),
+      },
       testimonials: {
         ...snapshot.content.testimonials,
         entries: snapshot.content.testimonials.entries.filter((entry) => entry.published && entry.consentConfirmed),

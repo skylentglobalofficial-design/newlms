@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { apiV1 } from "../../lib/api-base"
 import { useAuth } from "../../context/AuthContext"
 
-export function useWorkspace<T>(path: string) {
+export function useWorkspace<T>(path: string, timeoutMs?: number) {
   const { user, ready } = useAuth()
   const [revision, setRevision] = useState(0)
   const [state, setState] = useState<{ key: string; data?: T; error?: string; setup?: boolean }>()
@@ -10,6 +10,10 @@ export function useWorkspace<T>(path: string) {
   useEffect(() => {
     if (!ready || !user) return
     const request = new AbortController()
+    const timer = timeoutMs && window.setTimeout(() => {
+      request.abort()
+      setState({ key, error: "The request timed out." })
+    }, timeoutMs)
     async function read() {
       try {
         const response = await fetch(apiV1() + path, {
@@ -34,11 +38,13 @@ export function useWorkspace<T>(path: string) {
         setState({ key, data: body.data })
       } catch {
         if (!request.signal.aborted) setState({ key, error: "We couldn’t load these records." })
+      } finally {
+        window.clearTimeout(timer)
       }
     }
     void read()
-    return () => request.abort()
-  }, [key, path, ready, user?.id])
+    return () => { window.clearTimeout(timer); request.abort() }
+  }, [key, path, ready, user?.id, timeoutMs])
   return { ...(state?.key === key ? state : {}), reload: () => setRevision((i) => i + 1) }
 }
 

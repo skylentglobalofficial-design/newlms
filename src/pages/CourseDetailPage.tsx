@@ -1,6 +1,8 @@
+import { CourseShowcase } from "./founding/Showcase"
+import "./founding/FoundingLaunch.css"
 import { useEffect, useState } from "react"
-import { Link, useParams, useSearchParams } from "react-router-dom"
-import { EnrollmentModal, PageShell } from "../components/shared"
+import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom"
+import { PageShell } from "../components/shared"
 import { ProgrammeMessage, ProgrammeSkeleton } from "../components/programme/ProgrammeStates"
 import CatalogueNotice from "../components/programme/CatalogueNotice"
 import PublicLearningDetail from "../components/programme/PublicLearningDetail"
@@ -15,6 +17,7 @@ export default function CourseDetailPage() {
 export function CourseDetailContent({ slug, preview = false }: { slug?: string; preview?: boolean }) {
   const catalog = useCatalogCourse(slug, preview)
   const [searchParams] = useSearchParams()
+  const location = useLocation()
   const [enrollOpen, setEnrollOpen] = useState(false)
   useEffect(() => {
     if (!preview && catalog.data?.title) document.title = `${catalog.data.title} · Skylent`
@@ -28,11 +31,13 @@ export function CourseDetailContent({ slug, preview = false }: { slug?: string; 
   const confirmed = !catalog.offline
   // Keep the existing legacy-course eligibility fallback, but an explicit API decision wins.
   const enrollable = confirmed && (course.enrollable ?? isAuthoredCourse(course.slug))
-  // This course has a single server-quoted offer. Checkout still re-fetches it before payment.
-  const directCheckout = course.slug === "data-analytics" ||
-    (course.authoredInApp === true && !isAuthoredCourse(course.slug) && course.slug !== "python-programming")
+  // The Builder storefront owns batch binding, including draft waitlists. Do not
+  // request a standalone quote for a paid Builder course reached by an old link.
+  if (confirmed && !preview && course.authoredInApp && course.price > 0 &&
+      !isAuthoredCourse(course.slug) && location.pathname.startsWith("/course/")) {
+    return <Navigate replace to={"/courses/" + encodeURIComponent(course.slug) + location.search + location.hash}/>
+  }
   const payment = searchParams.get("payment")
-  function openEnrol() { if (enrollable && confirmed) setEnrollOpen(true) }
 
   return <>
     {!confirmed ? <CatalogueNotice what="This course" onRetry={() => void catalog.reload()} /> : null}
@@ -41,9 +46,9 @@ export function CourseDetailContent({ slug, preview = false }: { slug?: string; 
       record={{ kind: "course", slug: course.slug, title: course.title, description: course.desc, longDescription: course.longDesc, category: course.category, coverUrl: course.coverUrl, level: course.level, duration: course.duration, format: course.mode, outcomes: course.outcomes, audience: course.forWhom, curriculum: course.curriculum }}
       confirmed={confirmed} canEnrol={enrollable}
       availability={enrollable ? "Open for enrolment." : "Enrolment is not open for this course. You can explore its published outline."}
-      onEnrol={openEnrol}
-      enrolTo={directCheckout ? `/checkout?${new URLSearchParams({ kind: "course", slug: course.slug })}` : undefined}
+      waitlist={preview ? undefined : () => setEnrollOpen(true)}
+      enrolTo={`/checkout?${new URLSearchParams({ kind: "course", slug: course.slug })}`}
     />
-    {enrollOpen ? <EnrollmentModal item={{ kind: "course", slug: course.slug, title: course.title, enrollable }} onClose={() => setEnrollOpen(false)} themeId="professional" /> : null}
+    {!preview && <CourseShowcase slug={course.slug} title={course.title} waitlist={enrollOpen} close={() => setEnrollOpen(false)}/>}
   </>
 }

@@ -109,8 +109,7 @@ const listings = {
   campus_bootcamp:{label:"Campus Bootcamps",route:"/colleges/bootcamps",intro:"Hands-on projects and assessment for your department."},
 }
 // Both storefronts display the published price and check the same eligibility as the detail page.
-export function ProgrammeFacts({item}:{item:Programme}){
-  const checkout=useEnrolment(item)
+export function ProgrammeFacts({item,checkout}:{item:Programme;checkout:string|null}){
   const campus=item.type==="campus_bootcamp"
   const format=item.course?.mode ?? (campus?"On campus":"Live online")
   const state=campus?"College enquiry":item.course&&item.fee_inr===0?"Free access":checkout?"Enrolment open":"Waitlist"
@@ -120,12 +119,14 @@ export function ProgrammeFacts({item}:{item:Programme}){
 }
 
 export function ProgrammeCard({item}:{item:Programme}){
+  const checkout=useEnrolment(item)
   return <article className="pc-card"><CoursePhoto item={item} eager/>
     <div>
       <span className="programme-meta"><ProgrammeIcon name={item.slug}/>{item.category}</span>
       <h3><Link to={item.type==="campus_bootcamp"?"/colleges/bootcamps":"/courses/"+item.slug}>{item.title}</Link></h3>
-      <ProgrammeFacts item={item}/>
+      <ProgrammeFacts item={item} checkout={checkout}/>
       <p>{item.short_summary}</p>
+      {checkout && <Link className="portal-button" to={checkout}>Enroll Now · {money(item.fee_inr)} →</Link>}
       <footer><span>{schedule(item)}</span><strong>{money(item.fee_inr)}{item.type==="campus_bootcamp"?"/student":""} ↗</strong></footer>
     </div>
   </article>
@@ -258,7 +259,7 @@ async function confirmedTarget(item:Programme, signal:AbortSignal) {
 }
 
 // Publishing a programme never authorises payments. Recheck both the quote and the live batch.
-function useEnrolment(item:Programme){
+export function useEnrolment(item:Programme){
   const {checkout_kind:kind,checkout_slug:slug}=item
   const [verified,setVerified]=useState<Programme|null>(null)
   useEffect(()=>{

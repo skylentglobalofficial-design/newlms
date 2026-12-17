@@ -1,0 +1,65 @@
+.portal main > #hero.campus-hero {
+  background: #0a0a0d;
+  padding-top: clamp(28px,3.4vw,52px);
+}
+.campus-hero .portal-intro { grid-template-rows: auto 1fr auto; row-gap:24px; align-items:start }
+.campus-hero .portal-copy { grid-area:1/1 }
+html #root #hero.campus-hero .portal-copy :is(h1,h1 em,p), html #root #hero.campus-hero .portal-proof p { color:#fff !important }
+html #root #hero.campus-hero .portal-copy h1 em { text-decoration:underline; text-decoration-color:#4c1d95; text-decoration-thickness:4px; text-underline-offset:6px }
+.campus-hero .portal-copy .portal-actions { margin-top:20px }
+.campus-hero .portal-frame { grid-area:2/1; align-self:stretch; min-height:210px }
+.campus-hero .portal-frame > img { height:100%; position:absolute; inset:0; object-position:center 47% }
+.campus-hero .fl-panel.fl-lead { grid-area:1/2/3/3; min-width:0; border:0; padding:clamp(22px,2.6vw,40px); align-self:center; background:white; color:#0a0a0d; border-radius:16px }
+.campus-hero .fl-lead .fl-kicker { margin:0 0 10px }
+.campus-hero .fl-lead h2 { font-size:clamp(24px,2.1vw,32px); margin:0 0 22px; text-wrap:balance }
+.campus-hero .fl-lead .fl-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.campus-hero .fl-lead form { margin:0; gap:20px }
+.campus-hero .fl-lead .fl-form-grid label { display:grid; gap:6px; min-width:0; font-size:13px; font-weight:600 }
+.campus-hero .fl-lead .fl-form-grid :is(input,select) {
+  width:100%; min-width:0; margin:0; border:1px solid #0a0a0d33; border-radius:8px;
+  padding:8px 10px; color:#0a0a0d; background:#f7f8fc; font:400 16px/1.4 Inter,sans-serif; min-height:44px;
+}
+.campus-hero .portal-proof { border-color:#ffffff38 }
+.campus-report { border-radius:18px; padding:clamp(20px,3vw,42px); margin:32px 0; background:#0a0a0d; color:white }
+#campus-preview .campus-report > p { color:white !important; font-weight:600 }
+.campus-indicators, .campus-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.campus-indicators { margin:26px 0 30px }
+.campus-indicators div { border-radius:10px; padding:22px; background:white; color:#0a0a0d; font-weight:600 }
+.campus-indicators strong { display:block; margin-block:12px; font:600 clamp(28px,3vw,42px)/1.15 "JetBrains Mono",monospace; color:#4c1d95 }
+.campus-indicators progress { appearance:none; display:block; width:100%; height:9px; border:none; background:#f7f8fc; border-radius:8px; overflow:hidden }
+.campus-indicators progress::-webkit-progress-bar { background:#f7f8fc }
+.campus-indicators progress::-webkit-progress-value { background:#4c1d95; border-radius:8px }
+.campus-indicators progress::-moz-progress-bar { background:#4c1d95; border-radius:8px }
+.campus-report dl { margin:0 }
+.campus-report dl div { display:grid; grid-template-columns:1fr 2fr; gap:14px; padding:17px 0; border-top:1px solid #ffffff33 }
+.campus-report dt { font-weight:700 }
+.campus-report dd { margin:0; color:#f7f8fc }
+#campus-preview button { max-width:100%; white-space:normal; height:auto; line-height:1.4; padding:14px 20px; text-align:center; text-wrap:balance }
+#campus-preview a { display:inline-block; margin:14px }
+#campus-programmes .campus-options { margin:26px 0 40px; padding:0; list-style:none }
+#campus-programmes h2+p { margin-top:14px }
+.campus-options :is(article,li) { padding:26px; border-radius:14px; background:white; display:grid; align-content:start; gap:16px; border-top:3px solid #4c1d95 }
+.campus-options strong { color:#4c1d95 }
+#campus-questions .fl-faq { margin:24px 0 }
+@media (max-width:900px){
+  #hero.campus-hero .portal-intro { grid-template-columns:minmax(0,1fr); gap:22px }
+  .campus-hero .fl-panel.fl-lead { grid-area:2/1 }
+  .campus-hero .portal-frame { grid-area:3/1 }
+  .campus-options { grid-template-columns:1fr }
+  .campus-indicators { grid-template-columns:1fr; gap:10px }
+  .campus-indicators div { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:14px }
+  .campus-indicators strong { margin:0 }
+  .campus-indicators progress { grid-column:1/-1 }
+  .campus-report dl div { grid-template-columns:1fr; gap:6px; font-size:14px }
+  html #root .portal #hero.campus-hero { padding-top:18px }
+  .campus-hero .fl-lead form { gap:12px }
+  .campus-hero .fl-lead h2 { margin-bottom:14px }
+  .campus-hero .fl-lead .fl-kicker { display:none }
+  .campus-hero .fl-lead .fl-form-grid { gap:10px }
+  .campus-hero .fl-lead .fl-form-grid label { gap:3px }
+  .campus-hero .fl-lead .fl-form-grid label { font-size:12px }
+  .campus-hero .fl-panel.fl-lead { padding:20px 16px }
+}
+@media (max-width:360px) {
+  .campus-hero .fl-lead .fl-form-grid { grid-template-columns:1fr }
+}

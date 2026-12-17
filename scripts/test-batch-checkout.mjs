@@ -107,7 +107,8 @@ export async function checkBatches({ session, origin, prisma, shot, fits, errors
       })
     })
     try {
-      await p.goto(origin + t.path, { waitUntil: "networkidle" })
+      const path = t.index === 5 && width === 390 ? "/course/" + t.slug : t.path
+      await p.goto(origin + path, { waitUntil: "networkidle" })
       await fits(p)
       const cta = p.locator("[data-track-enrol]").first()
       assert.equal(await cta.evaluate((n) => n.tagName), closed ? "BUTTON" : "A")
@@ -120,6 +121,7 @@ export async function checkBatches({ session, origin, prisma, shot, fits, errors
         assert.equal(attempted, 0)
         return
       }
+      assert.equal(await cta.innerText(), "Enroll Now · ₹" + t.price.toLocaleString("en-IN") + " →")
       await cta.click()
       await p.locator("#checkout-phone").waitFor()
       const query = new URL(p.url()).searchParams

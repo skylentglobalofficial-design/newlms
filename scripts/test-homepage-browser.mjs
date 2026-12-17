@@ -839,10 +839,10 @@ async function remainingPublicRoutes(viewport) {
       const detail=page.locator(".pld-hero")
       const retry=detail.getByRole("button",{name:"Check fee again",exact:true})
       await retry.waitFor({state:"visible"})
-      assert.equal(await detail.getByRole("link",{name:/Review enrolment/}).count(),0)
+      assert.equal(await detail.getByRole("link",{name:/Enroll Now · ₹1,499/}).count(),0)
       fixture.offerResponse=available
       await retry.click()
-      const enrol=detail.getByRole("link",{name:/Review enrolment/})
+      const enrol=detail.getByRole("link",{name:/Enroll Now · ₹1,499/})
       await enrol.waitFor({state:"visible"})
       assert.match(await detail.locator(".pld-price").textContent(),/1,499/)
       fixture.offerResponse=unavailable
@@ -1171,6 +1171,7 @@ async function checkWaitlist(page) {
   const checkbox = form.getByRole("checkbox")
   const submit = form.getByRole("button", { name: "Join free waitlist" })
   await checkbox.waitFor()
+  assert(await page.locator(".team-float").isHidden(), "Keep the helper out of the waitlist")
   const frame = await dialog.boundingBox()
   const close = await dialog.locator('button[aria-label=Close]:has(svg)').boundingBox()
   const button = await submit.boundingBox()
@@ -1211,13 +1212,98 @@ async function checkWaitlist(page) {
 }
 
 async function runFoundingLaunch(viewport) {
-  const fixture=createHomepageFixture()
+  const fixture=createHomepageFixture({testimonialCount:0})
   fixture.foundingLeadResponse={status:200,body:{data:{id:"fixture-college-001"}}}
   fixture.guestOrders=[]
   fixture.programmesV2=initialProgrammes()
   await scenario(viewport,"founding-launch",fixture,async({page,item,step,screenshot})=>{
     const go=async(path)=>{await page.goto(origin+path,{waitUntil:"domcontentloaded"});await page.locator(".fl h1").waitFor();await settle(page)}
     const noOverflow=async()=>{const g=await geometry(page);assert(g.scrollWidth<=g.clientWidth+1,"Founding page horizontal overflow: "+g.scrollWidth+" / "+g.clientWidth)}
+    async function printed(selector) {
+      const [download] = await Promise.all([page.waitForEvent("download"),page.locator(selector).first().click()])
+      assert.match(download.suggestedFilename(), /^Skylent-.+\.html$/)
+      const text = await readFile(await download.path(),"utf8")
+      assert.match(text, /@page\{size:A4/)
+      assert.match(text,/Print \/ Save as PDF/)
+      return page.evaluate(html=>new DOMParser().parseFromString(html,"text/html").body.textContent,text)
+    }
+    async function inspect(selector,label) {
+      await page.locator(selector).first().evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}))
+      await settle(page)
+      await screenshot(label)
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0)
+    }
+    if([390,1440].includes(viewport.width)){
+      await step("Storefront tools, current syllabus, floating contact and verified CMS proof",async()=>{
+        const cms=fixture.site.data.content
+        const original=structuredClone(cms)
+        const errors=[]
+        const log=msg=>{if(msg.type()==="error")errors.push(msg.text())}
+        page.on("console",log)
+        try {
+          await go("/")
+          const helper=page.locator(".team-float")
+          assert.equal(await helper.getAttribute("href"),"https://wa.me/916370044001")
+          assert.equal(await page.locator(".proof-wall,.sample-class").count(),0)
+          await page.locator("#skylab #preview-query").waitFor()
+          assert.deepEqual(await page.locator(".skill-strip li").allTextContents(),
+            ["PostgreSQL / SQL","Power BI","Microsoft Excel","Python","React","Node.js","GitHub","Figma"])
+          assert.equal(await page.locator(".skill-strip svg path").count(),8)
+          await inspect(".skill-strip","tools")
+          const sheet=await printed("#programmes .sheet-download")
+          for(const module of fixture.programmesV2.find(p=>p.tuition_slot==="workshop").curriculum_modules)
+            assert(sheet.includes(module.title)&&sheet.includes(module.deliverable))
+          cms.testimonials.entries=[
+            {id:"fixture",name:"QA Learner",role:"",course:"Fixture only",outcome:"Sample project",quote:"",image:null,published:true,consentConfirmed:true},
+            {id:"draft",name:"Hidden entry",role:"",course:"",quote:"",image:null,published:false,consentConfirmed:false}
+          ]
+          cms.companyLogos.entries=["community","hiring","campus"].map(category=>({
+            id:category,name:"QA · "+category,category,src:category==="hiring"?"/skylent-purple-mark.svg":"",verified:true,published:true,
+          }))
+          cms.sampleClassUrl="/walkthrough.mp4"
+          await go("/courses/full-career-track")
+          assert.equal(await page.locator(".learner-monogram").innerText(),"QL")
+          assert.equal(await page.locator("#learner-stories article").count(),1)
+          assert.equal(await page.locator(".network li").count(),2)
+          assert.equal(await page.locator(".sample-class video").getAttribute("src"),cms.sampleClassUrl)
+          await inspect(".proof-wall","proof-fixture")
+          assert(await page.locator(".network img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}))
+          await inspect(".build-examples","career-capstone")
+          const career=await printed(".sheet-download")
+          assert(fixture.programmesV2.find(p=>p.tuition_slot==="full").curriculum_modules.every(m=>career.includes(m.title)))
+          await go("/colleges")
+          assert.equal(await page.locator(".network li").count(),1)
+          assert.match(await page.locator(".network").innerText(),/QA · campus/)
+          assert.equal(await page.locator("#learner-stories").count(),0)
+          await inspect(".network","college-rail-fixture")
+          assert.deepEqual(errors,[])
+        }finally{
+          page.off("console",log)
+          fixture.site.data.content=original
+        }
+      })
+      await step("Campus demo, placement dashboard and proposal work without an enquiry",async()=>{
+        const offset=item.apiRequests.length
+        await go("/colleges")
+        const form=page.locator("#hero form")
+        assert.deepEqual(await form.locator("option").allTextContents(),["Choose role","TPO","Dean","HOD","Principal"])
+        assert.equal(await form.locator("input[type=number]").count(),1)
+        assert((await form.boundingBox()).y < viewport.height)
+        assert(await form.locator("[type=submit]").isDisabled())
+        await form.locator("input[type=checkbox]").check()
+        assert(await form.locator("[type=submit]").isEnabled())
+        await form.locator("input[type=checkbox]").uncheck()
+        assert(await form.evaluate(el=>!el.checkValidity()))
+        assert.equal(await page.locator("#campus-preview progress").count(),3)
+        assert.match(await page.locator(".campus-report").innerText(),/Sample dashboard layout/)
+        assert.equal(await page.locator(".campus-options article").count(),3)
+        assert.equal(await page.locator(".campus-options li").count(),3)
+        await inspect(".campus-report","campus-report")
+        await inspect(".campus-options","campus-options")
+        assert.match(await printed("#campus-preview button"),/Sample NAAC \/ IQAC & TPO report/)
+        assert(item.apiRequests.slice(offset).every(r=>r.method==="GET"))
+      })
+    }
     const verifySurfaceTokens=async()=>{
       assert.deepEqual(await page.evaluate(()=>{
         const root=getComputedStyle(document.documentElement)
@@ -1918,6 +2004,31 @@ async function runFoundingLaunch(viewport) {
       await noOverflow()
       await verifyTabs(page.locator(".fl-track-tabs a"))
       await screenshot("applied-sprint")
+      if([390,1440].includes(viewport.width)){
+        await inspect(".sprint-options","sprint-actions")
+        assert(await page.locator(".sprint-options").evaluate(row=>{
+          const [a,b]=[...row.children].map(n=>n.getBoundingClientRect())
+          return b.x-a.right>=16 || b.y-a.bottom>=12
+        }))
+        const helper=page.locator(".team-float")
+        await page.evaluate(()=>scrollTo({top:0,behavior:"instant"}))
+        await helper.waitFor()
+        const bar=page.locator(".skylent-mobile-tabbar").first()
+        if(await bar.isVisible()) {
+          const box=await helper.boundingBox()
+          assert(box.y+box.height<=(await bar.boundingBox()).y)
+        }
+        await inspect(".build-examples","workshop-projects")
+        assert(await helper.evaluate(el=>{
+          if (getComputedStyle(el).visibility==="hidden") return true
+          const box=el.getBoundingClientRect()
+          return [...document.querySelectorAll(".tc, [role=tablist], .skylent-mobile-tabbar")].every(node=>{
+            const rect=node.getBoundingClientRect()
+            return rect.top>=box.bottom||rect.bottom<=box.top||rect.right<=box.left||rect.left>=box.right
+          })
+        }))
+        assert.match(await printed(".sheet-download"),/orders and refunds/)
+      }
       await page.locator(".fl-track-tabs").getByRole("link",{name:/Builder Sprint/}).click()
       await page.waitForURL(url=>url.searchParams.get("track")==="deployment")
       await page.locator(".sprint-hero h1").filter({hasText:"6-Week Live Builder Sprint"}).waitFor()
@@ -1938,6 +2049,10 @@ async function runFoundingLaunch(viewport) {
       fixture.foundingQuote.price=499
       fixture.foundingEvent={slug,title:"Fixture applied sprint",status:"PUBLISHED",foundingFee:499,foundingCheckoutOpen:true,hostName:"Fixture mentor",description:"Synthetic batch for test only",startTime:new Date(Date.now()+86400000).toISOString(),endTime:new Date(Date.now()+172800000).toISOString(),isOnline:true,location:null}
       await page.reload({waitUntil:"domcontentloaded"})
+      const direct=page.locator(".sprint-hero [data-track-enrol]")
+      await direct.waitFor()
+      assert.equal(await direct.innerText(),"Enroll Now · ₹499 →")
+      assert.equal(await direct.getAttribute("href"),"/checkout?kind=workshop&slug="+slug)
       const checkout=page.locator("#sprint-payment")
       const pay=checkout.getByRole("button",{name:/Pay ₹499 via PayU/})
       await pay.waitFor()
@@ -1984,7 +2099,7 @@ async function runFoundingLaunch(viewport) {
       await page.locator(".campus-dock").waitFor()
       await settle(page)
       await portalNav(true)
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","campus-value",""])
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","campus-preview","campus-programmes","campus-value","campus-questions"])
       assert.deepEqual(await page.locator("#campus-value article h3").allTextContents(),["What Your College Gets","What Every Student Walks Away With"])
       assert.equal(await page.locator("#campus-value article li").count(),9)
       assert.match(await page.locator("#campus-value").innerText(),/₹500 credit toward the 6-week sprint when the next cohort opens/)
@@ -2100,6 +2215,11 @@ async function runFoundingLaunch(viewport) {
         await link.waitFor()
         assert.doesNotMatch(await page.locator(".pld").innerText(),/Python/i)
         assert.equal(await page.locator(".pld-curriculum details").count(),5)
+        assert.equal(await page.locator(".build-examples article").count(),3)
+        const analytics=await printed(".sheet-download")
+        for(const title of ["Foundations","Power BI","Capstone"])assert(analytics.includes(title))
+        assert(!analytics.includes("Python"))
+        await inspect(".build-examples","analytics-capstone")
         assert.match(await page.locator(".pld-refund").innerText(),/7 calendar days.*less than 20%.*certificate/s)
         assert.equal(await link.getAttribute("href"),"/checkout?kind=course&slug=data-analytics")
         await noOverflow()

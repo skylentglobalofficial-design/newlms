@@ -96,6 +96,19 @@ try {
         if (r.status() >= 400) record.errors.push(r.status() + " " + new URL(r.url()).pathname)
       })
       try {
+        if (role === "teacher") {
+          // Render named test rows without ever creating submissions in the database.
+          await page.route("**/api/v1/faculty/dashboard", async route => {
+            const response = await route.fetch()
+            const json = await response.json()
+            const rows = ["LMS program","LMS a","QA review"].map((studentName,i)=>({
+              id:"review-"+i,studentName,lessonTitle:"Fixture submission",courseTitle:"Browser test only",
+            }))
+            json.data.submissions = [...rows, ...json.data.submissions]
+            json.data.pendingReviewCount += rows.length
+            await route.fulfill({ response, json })
+          })
+        }
         if (path.startsWith("/dashboard") && !sessions.has(sessionKey)) {
           await page.goto(origin + "/login")
           await page.locator("#si-email").fill(extra[role] ?? "demo-" + role + "@skylent.invalid")
@@ -155,9 +168,24 @@ try {
           assert.equal(new Set(paths).size, paths.length)
           assert.equal(await page.getByRole("button", { name: "Refresh figures" }).locator("svg").count(), 1)
         }
+        if (role === "owner" && [1440,390].includes(width)) {
+          await page.goto(origin + "/dashboard/admin#website")
+          for (const group of ["Learner & Outcomes Wall", "Companies and partner colleges", "Sample class and SkyLab walkthrough"])
+            await page.locator(".sc-studio summary").filter({hasText:group}).click()
+          await page.getByRole("button",{name:"Add learner story"}).click()
+          await page.getByRole("button",{name:"Add company or college"}).click()
+          assert(await page.getByLabel("Publish on the homepage and course pages").isDisabled())
+          assert(await page.getByLabel("Publish this entry").isDisabled())
+          assert(await page.getByLabel("90-second sample video URL").isVisible())
+          assert(await page.locator(".auth-shell-content").evaluate(el=>el.scrollWidth<=el.clientWidth))
+          await page.goto(origin + path)
+          await page.locator("#checkout-status").waitFor()
+        }
         if (role === "teacher") {
           assert.doesNotMatch(await page.locator(".faculty-teaching-workspace").innerText(),
-            /LMS (mixed-resume|attachment)|Loading records/i)
+            /LMS (mixed-resume|attachment|program|a)\b|Loading records/i)
+          assert.equal(await page.locator('[aria-label="Loading workspace"],.faculty-teaching-workspace [aria-busy=true]').count(),0)
+          assert.equal(await page.locator(".feedback-list .folio-row strong").filter({hasText:"QA review"}).count(),1)
         }
         if (path === "/") {
           const studio = page.locator(".lab-preview")
@@ -167,7 +195,8 @@ try {
             [...el.querySelectorAll("*")].every((child) => !child.clientWidth || child.scrollWidth <= child.clientWidth + 1),
           ))
           const ctas = page.locator("#hero .portal-actions > *")
-          assert.equal(await ctas.first().locator("span").first().innerText(), "Reserve Seat · ₹499")
+          assert.equal(await ctas.first().locator("span").first().innerText(), "Get workshop updates")
+          assert.equal(await ctas.first().getAttribute("href"), "/sprint")
           if (mobile) {
             const [a, b] = await ctas.evaluateAll((nodes) =>
               nodes.map((n) => {
@@ -183,10 +212,10 @@ try {
             )
             assert.deepEqual(a, b)
             assert(a[2] && a[3] === 1)
-            const link = await page.locator(".portal-proof a").boundingBox(),
+            const link = await page.locator(".portal-dock a").boundingBox(),
               nav = await page.locator(".skylent-mobile-tabbar").boundingBox()
             assert(link.y + link.height < nav.y)
-            const dock=await page.locator(".portal-frame--studio .portal-dock button").boundingBox()
+            const dock=await page.locator(".portal-frame--studio .portal-dock").boundingBox()
             assert(dock.y+dock.height<=nav.y)
           }
           const wrongLinks = await page
