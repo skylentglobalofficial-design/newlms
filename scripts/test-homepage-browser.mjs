@@ -1456,15 +1456,21 @@ async function runFoundingLaunch(viewport) {
       await go("/")
       await visit("/courses")
       const search=page.getByRole("searchbox")
-      for(const [term,slug] of [["fullstack","full-stack-engineering"],["FULL-stack","full-stack-engineering"],[" full   stack ","full-stack-engineering"],["gen ai","analytics-generative-ai"],["genai","analytics-generative-ai"],["sql","analytics-sql"]]){
-        await search.clear()
+      async function findSkill(term){
+        await search.focus()
+        await search.press("ControlOrMeta+a")
+        await search.press("Backspace")
         await page.waitForURL(url=>!url.searchParams.has("q"))
+        await settle(page)
         await search.fill(term)
         await page.waitForURL(url=>url.searchParams.get("q")===term)
+        await settle(page)
+      }
+      for(const [term,slug] of [["fullstack","full-stack-engineering"],["FULL-stack","full-stack-engineering"],[" full   stack ","full-stack-engineering"],["gen ai","analytics-generative-ai"],["genai","analytics-generative-ai"],["sql","analytics-sql"]]){
+        await findSkill(term)
         await page.locator('.pc-card a[href="/courses/'+slug+'"]').waitFor()
       }
-      await search.clear()
-      await search.fill("digital marketing")
+      await findSkill("digital marketing")
       await page.locator(".pc-request form").waitFor()
       assert.equal(await page.locator(".pc-request input[name=interest]").inputValue(),"digital marketing")
       const login=new URL(await page.locator(".portal-login").getAttribute("href"),origin)
