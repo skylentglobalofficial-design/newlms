@@ -108,6 +108,26 @@ function deferred() {
   return { promise, release }
 }
 
+const luminance = rgb => {
+  const channels = rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(v => Number(v) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+  return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2]
+}
+const contrast = (a,b) => (Math.max(luminance(a),luminance(b)) + .05) / (Math.min(luminance(a),luminance(b)) + .05)
+
+async function checkSkyLabContrast(page) {
+  const lab = page.locator("#skylab")
+  const background = await lab.evaluate(el => getComputedStyle(el).backgroundColor)
+  assert.equal(background, "rgb(10, 10, 13)", "The walkthrough owns its dark surface in every layout")
+  const title = lab.locator(".portal-line h2")
+  assert.equal(await title.innerText(), "Run a query. Review a change.")
+  for (const { text, color, heading } of await lab.locator("h2, h3, .portal-label, .portal-line a").evaluateAll(nodes =>
+    nodes.map(el => ({ text: el.innerText, color: getComputedStyle(el).color, heading: el.matches("h2, h3") }))
+  )) {
+    if (heading) assert.equal(color, "rgb(255, 255, 255)", text)
+    assert(contrast(color, background) >= 4.5, text + " must remain legible on Obsidian")
+  }
+}
+
 async function settle(page) {
   await page.evaluate(async () => {
     await document.fonts.ready
@@ -401,11 +421,6 @@ async function runViewport(viewport) {
       assert.equal(sample.headlineOpacity, "1")
       assert.equal(sample.background, "rgb(247, 248, 252)", "Use cool off-white behind the headline")
       assert.equal(sample.headlineWeight, "650", "Legacy bold headline styles must not override comfort typography")
-      const luminance = rgb => {
-        const channels = rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(v => Number(v) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
-        return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2]
-      }
-      const contrast = (a,b) => (Math.max(luminance(a),luminance(b)) + .05) / (Math.min(luminance(a),luminance(b)) + .05)
       assert(contrast(sample.headlineColor,sample.background) >= 4.5, "Headline stays readable on the tinted surface")
       assert(contrast(sample.leadColor,sample.background) >= 4.5, "Body text retains readable contrast")
       assert.equal(sample.markerColor,"rgb(76, 29, 149)","Use royal purple on the Skylent headline accent")
@@ -1246,6 +1261,7 @@ async function runFoundingLaunch(viewport) {
           assert.equal(await helper.getAttribute("href"),"https://wa.me/916370044001")
           assert.equal(await page.locator(".proof-wall,.sample-class").count(),0)
           await page.locator("#skylab #preview-query").waitFor()
+          await checkSkyLabContrast(page)
           assert.deepEqual(await page.locator(".skill-strip li").allTextContents(),
             ["PostgreSQL / SQL","Power BI","Microsoft Excel","Python","React","Node.js","GitHub","Figma"])
           assert.equal(await page.locator(".skill-strip svg path").count(),8)
@@ -1269,6 +1285,7 @@ async function runFoundingLaunch(viewport) {
           await inspect(".proof-wall","proof-fixture")
           assert(await page.locator(".network img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}))
           await inspect(".build-examples","career-capstone")
+          await checkSkyLabContrast(page)
           const career=await printed(".sheet-download")
           assert(fixture.programmesV2.find(p=>p.tuition_slot==="full").curriculum_modules.every(m=>career.includes(m.title)))
           await go("/colleges")
@@ -1804,6 +1821,7 @@ async function runFoundingLaunch(viewport) {
       assert.deepEqual(await lab.locator("a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/labs/sql-practice","/labs"])
       await lab.locator("tbody tr").first().waitFor()
       assert.deepEqual(await lab.locator("tbody tr").first().locator("td").allTextContents(),["South","43","207"])
+      await checkSkyLabContrast(page)
       await screenshot("live-sql")
       await lab.locator("textarea").fill("SELECT COUNT(*) AS orders FROM retail_sales")
       await lab.getByRole("button",{name:/Run query/}).click()
@@ -1816,6 +1834,7 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await lab.locator("code[data-change='-']").count(),1)
       assert.match(await lab.innerText(),/Line 5 · Exclude returns/)
       await noOverflow()
+      await checkSkyLabContrast(page)
       await screenshot("senior-review")
       await tab("Live SQL Lab").click()
       await lab.locator("tbody tr").first().waitFor()
@@ -2019,6 +2038,7 @@ async function runFoundingLaunch(viewport) {
           assert(box.y+box.height<=(await bar.boundingBox()).y)
         }
         await inspect(".build-examples","workshop-projects")
+        await checkSkyLabContrast(page)
         assert(await helper.evaluate(el=>{
           if (getComputedStyle(el).visibility==="hidden") return true
           const box=el.getBoundingClientRect()
@@ -2220,6 +2240,16 @@ async function runFoundingLaunch(viewport) {
         for(const title of ["Foundations","Power BI","Capstone"])assert(analytics.includes(title))
         assert(!analytics.includes("Python"))
         await inspect(".build-examples","analytics-capstone")
+        const lab = page.locator("#skylab")
+        // The SQL worker starts when its console comes into view.
+        await lab.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top - 90, behavior: "instant" }))
+        await lab.locator("tbody tr").first().waitFor()
+        await checkSkyLabContrast(page)
+        await settle(page)
+        await screenshot("analytics-skylab")
+        await tab("Senior Engineer PR Review").click()
+        assert.equal(await lab.locator("h3").count(), 2)
+        await checkSkyLabContrast(page)
         assert.match(await page.locator(".pld-refund").innerText(),/7 calendar days.*less than 20%.*certificate/s)
         assert.equal(await link.getAttribute("href"),"/checkout?kind=course&slug=data-analytics")
         await noOverflow()
