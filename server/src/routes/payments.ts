@@ -620,8 +620,14 @@ async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Prom
   if (targetKind === "course") {
     const course = await prisma.course.findUnique({ where: { slug: targetSlug }, select: courseFields })
     if (!course || !courseIsEnrolable(course) || await requiresBatch(prisma,course)) return null
-    const {tier,price}=learningOfferPrice(PRO_COURSE_SLUGS.has(targetSlug),override)
-    return { title: course.title, tier, price, courses: [course] }
+    const policy = learningOfferPrice(PRO_COURSE_SLUGS.has(targetSlug), override)
+    // Published standalone Builder courses and the recorded Product Management
+    // course carry their own fee. Never replace it with the generic certificate fee.
+    // An explicit admin override still takes precedence. Linked batches exited above.
+    const standalone = course.authoredInApp || course.slug === "product-management"
+    if (standalone && course.price <= 0) return null
+    const price = standalone && !override ? course.price : policy.price
+    return { title: course.title, tier: policy.tier, price, courses: [course] }
   }
 
   if (!isAuthoredProgramme(targetSlug)) return null

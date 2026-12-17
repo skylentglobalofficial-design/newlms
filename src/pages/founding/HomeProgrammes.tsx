@@ -1,10 +1,10 @@
+import { Syllabus } from "./PrintSheet"
 import { CoursePhoto, Photo, Tools, cover } from "./CourseMedia"
 import { siteMedia } from "@/config/site-media"
-import { WorkshopLabel } from "@/components/WorkshopAvailability"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import type { Programme } from "../../../server/src/lib/programme-schema"
-import { batchDate, Loading, money, ProgrammeFacts, schedule, trackHref, type useProgrammes } from "./PublicCatalogue"
+import { batchDate, Loading, money, ProgrammeFacts, useEnrolment, schedule, trackHref, type useProgrammes } from "./PublicCatalogue"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { Tabs } from "./PortalPreviews"
 
@@ -16,6 +16,7 @@ function Outcomes({items}:{items:string[]}) {
 }
 
 function ProgrammeFeature({item}:{item:Programme}) {
+  const checkout = useEnrolment(item)
   const workshop = item.tuition_slot==="workshop"
   const outcomes = workshop ? item.curriculum_modules.map(m=>m.deliverable) : [
     "Build a production capstone and publish the code on GitHub.",
@@ -29,12 +30,13 @@ function ProgrammeFeature({item}:{item:Programme}) {
         {workshop ? batchDate(item)+" · Sat–Sun" : "Portfolio review · 3 mock interviews"}
       </div>
       <h3>{item.title}</h3>
-      <ProgrammeFacts item={item}/>
+      <ProgrammeFacts item={item} checkout={checkout}/>
       <p className="programme-fee">{money(item.fee_inr)}</p>
       {workshop && <span className="programme-badge">100% refund within 24 hours of Session 1</span>}
-      <Link className="portal-button" to={workshop?"/sprint":"/courses/"+item.slug}>
-        {workshop?<WorkshopLabel/>:"Explore Career Track"} →
+      <Link className="portal-button" to={checkout ?? (workshop?"/sprint":"/courses/"+item.slug)}>
+        {checkout ? "Enroll Now · "+money(item.fee_inr) : workshop?"Get workshop updates":"Explore Career Track"} →
       </Link>
+      <Syllabus item={item}/>
     </div>
     <div>
       <div className="learning-help"><h4>How Skylent helps you</h4>
@@ -43,6 +45,24 @@ function ProgrammeFeature({item}:{item:Programme}) {
       <Outcomes items={outcomes}/>
       <div className="programme-delivery"><ProgrammeIcon name="ship"/>{item.capstone_project.title}</div>
     </div>
+  </article>
+}
+
+function HomeCard({item,href,sprint=false}:{item:Programme;href:string;sprint?:boolean}){
+  const checkout = useEnrolment(item)
+  return <article>
+    <CoursePhoto item={item} eager/>
+    <ProgrammeFacts item={item} checkout={checkout}/>
+    <h3>{item.title}</h3>
+    {sprint ? <>
+      <Tools items={item.tools_stack}/>
+      <div className="ship-summary"><strong>{item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
+    </> : <p>{item.short_summary}</p>}
+    <div className="programme-schedule">{sprint && schedule(item)+" · "}<strong>{money(item.fee_inr)}</strong></div>
+    <Link className="portal-button" to={checkout ?? href} aria-label={!checkout && sprint ? "Explore Sprint · "+item.title : undefined}>
+      {checkout ? "Enroll Now · "+money(item.fee_inr) : sprint ? "Explore Sprint" : "Explore course"} →
+    </Link>
+    <Syllabus item={item}/>
   </article>
 }
 
@@ -93,26 +113,16 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
             <Link className="portal-button" to="/education">Explore degrees →</Link></div>
         </article> : tab===1 ?
         (sprints.length ? <div className="programme-sprints">
-          {sprints.map(({item,href})=><article key={item.id}>
-            <CoursePhoto item={item} eager/>
-            <ProgrammeFacts item={item}/>
-            <h3>{item.title}</h3>
-            <Tools items={item.tools_stack}/>
-            <div className="ship-summary"><strong>{item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
-            <div className="programme-schedule">{schedule(item)} · <strong>{money(item.fee_inr)}</strong></div>
-            <Link className="portal-button" to={href} aria-label={"Explore Sprint · "+item.title}>Explore Sprint →</Link>
-          </article>)}
+          {sprints.map(({item,href})=><HomeCard key={item.id} item={item} href={href} sprint/>)}
         </div> : empty) : feature ? <ProgrammeFeature item={feature}/> : empty}
     </Tabs>
     {more.length>0&&<div className="new-courses"><h3>More courses</h3>
       <div className="programme-sprints">{more.map(item=>
-        <article key={item.id}><CoursePhoto item={item} eager/><ProgrammeFacts item={item}/>
-          <h3>{item.title}</h3><p>{item.short_summary}</p><div className="programme-schedule"><strong>{money(item.fee_inr)}</strong></div>
-          <Link className="portal-button" to={"/courses/"+item.slug}>Explore course →</Link></article>)}</div></div>}
+        <HomeCard key={item.id} item={item} href={"/courses/"+item.slug}/>)}</div></div>}
     {campus&&<Link className="programme-campus" to="/colleges">
       <strong><ProgrammeIcon name="campus"/>Looking for a campus bootcamp?</strong>
       <span>{campus.title} · ₹0 cost to college · {money(campus.fee_inr)}/student →</span>
-      <ProgrammeFacts item={campus}/>
+      <ProgrammeFacts item={campus} checkout={null}/>
     </Link>}
   </div></section>
 }
@@ -147,6 +157,7 @@ export function ModuleStudio({catalogue}:{catalogue:Catalogue}) {
 }
 
 function ModulePreview({item}:{item:Programme}) {
+  const checkout = useEnrolment(item)
   const workshop = item.tuition_slot==="workshop"
   const tools = [...new Set([...item.tools_stack,"SkyLab",...(workshop?["SkyAI"]:[])])]
   const track = trackHref(item.slug)
@@ -164,8 +175,8 @@ function ModulePreview({item}:{item:Programme}) {
       <strong>{item.capstone_project.title}</strong>
       <p>{item.capstone_project.description}</p>
     </div>
-    <Link className="portal-button" to={workshop?"/sprint":track??"/courses/"+item.slug}>
-      {workshop?<WorkshopLabel/>:track?"Explore Sprint":"Explore course"} →
+    <Link className="portal-button" to={checkout ?? (workshop?"/sprint":track??"/courses/"+item.slug)}>
+      {checkout ? "Enroll Now · "+money(item.fee_inr) : workshop?"Get workshop updates":track?"Explore Sprint":"Explore course"} →
     </Link>
   </article>
 }

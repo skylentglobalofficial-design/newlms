@@ -21,7 +21,7 @@ export function useConfirmedBatch(offer:FoundingOffer){
         const event=await fetch("/api/v1/events/"+encodeURIComponent(offer.slug),{signal,cache:"no-store"})
         if(!event.ok)throw new Error("No batch")
         const batch=(await event.json()).data
-        if(batch?.foundingCheckoutOpen!==true||batch.status!=="PUBLISHED"||batch.foundingFee!==offer.fee||!batch.hostName||typeof batch.description!=="string"||!Number.isFinite(Date.parse(batch.startTime))||!Number.isFinite(Date.parse(batch.endTime))||Date.parse(batch.startTime)<=Date.now())throw new Error("No confirmed batch")
+        if(batch?.slug!==offer.slug||batch.foundingCheckoutOpen!==true||batch.status!=="PUBLISHED"||batch.foundingFee!==offer.fee||!batch.hostName?.trim()||Date.parse(batch.endTime)<=Date.parse(batch.startTime)||typeof batch.description!=="string"||!Number.isFinite(Date.parse(batch.startTime))||!Number.isFinite(Date.parse(batch.endTime))||Date.parse(batch.startTime)<=Date.now())throw new Error("No confirmed batch")
         if(!signal.aborted)setState({slug:offer.slug,batch,loading:false})
       }catch{if(!signal.aborted)setState({slug:offer.slug,batch:null,loading:false})}
     }
@@ -42,8 +42,12 @@ export function WorkshopAvailability({ children }: { children:ReactNode }) {
   return <WorkshopOpen.Provider value={Boolean(batch)}>{children}</WorkshopOpen.Provider>
 }
 
+export function useWorkshopCheckout(){
+  return useContext(WorkshopOpen) ? "/checkout?kind=workshop&slug="+foundingOfferForKey("applied").slug : null
+}
+
 export function WorkshopLabel({compact=false}:{compact?:boolean}) {
   const open=useContext(WorkshopOpen)
   if(!open)return compact?"Join free waitlist":"Get workshop updates"
-  return "Reserve Seat · ₹"+foundingOfferForKey("applied").fee
+  return "Enroll Now · ₹"+foundingOfferForKey("applied").fee
 }

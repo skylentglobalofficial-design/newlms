@@ -1,3 +1,6 @@
+import { BuildShowcase, PublishedProof } from "./Showcase"
+import { Syllabus } from "./PrintSheet"
+import { SkyLab } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
 import { TermsConsent } from "@/components/legal/TermsConsent"
 import { enrollInCourse } from "@/lib/lms-api"
@@ -115,7 +118,7 @@ export function CourseOverview({
   const free = Boolean(course && item.fee_inr === 0)
   const cta = checkout ? (
     <Link className="portal-button" data-track-enrol to={checkout}>
-      Enroll Now →
+      Enroll Now · {fee} →
     </Link>
   ) : (
     <button type="button" className="portal-button" data-track-enrol onClick={() => setRequest(true)}>
@@ -172,6 +175,7 @@ export function CourseOverview({
                   See curriculum ↓
                 </a>
               </div>
+              <Syllabus item={item}/>
               {status}
             </div>
             <CoursePhoto item={item} eager />
@@ -355,6 +359,9 @@ export function CourseOverview({
           </aside>
         </div>
       </section>
+      <BuildShowcase item={item}/>
+      <SkyLab standalone/>
+      <PublishedProof/>
       {item.tuition_slot === "full" && <MentorRoster />}
       {item.faqs.length > 0 && (
         <section>

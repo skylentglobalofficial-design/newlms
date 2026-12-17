@@ -11,6 +11,7 @@ import {
   useLocation,
   useSearchParams,
 } from "react-router-dom"
+import { TalkToTeam } from "./components/TalkToTeam"
 import { globalCSS } from "./components/shared"
 
 import { AuthProvider } from "./context/AuthContext"
@@ -276,6 +277,8 @@ function AppRoutes() {
     <Suspense fallback={<RouteFallback />}>
       <DocumentTitle />
       <NativeAppShellController />
+      {!legacyCatalogue && (isPublicMarketingPath(pathname) || /^\/(contact|labs|terms|privacy|verify|checkout|login|signup|reset-password)(\/|$)/.test(pathname)) &&
+        <TalkToTeam key={pathname}/>}
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/preview/homepage" element={HomeDirectionPreview ? <HomeDirectionPreview /> : <Navigate to="/?public=1" replace />} />

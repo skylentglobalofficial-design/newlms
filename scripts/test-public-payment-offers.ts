@@ -11,6 +11,9 @@ async function quote(targetKind: string, targetSlug: string) {
 
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(api).hostname), "Payment fixture requires a local API")
 
+const standalone = await quote("course", "product-management")
+assert.equal(standalone.status, 200)
+assert.equal((await standalone.json()).data.price, 6999, "Recorded Product Management keeps its standalone fee")
 const analytics = await quote("program", "data-analytics-pro")
 assert.equal(analytics.status, 200)
 const { data } = await analytics.json()

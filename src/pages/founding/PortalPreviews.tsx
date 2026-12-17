@@ -1,3 +1,4 @@
+import { useSiteContent } from "@/hooks/useSiteContent"
 import { CloseIcon } from "@/components/CloseIcon"
 import { Callback } from "@/components/VisitorEnquiry"
 import { CodeEditor, CodeText } from "@/components/labs/CodeEditor"
@@ -112,10 +113,22 @@ function SqlPreview(){
   </div>
 }
 
+function SampleClass(){
+  const { content, source, unavailable } = useSiteContent()
+  const [failed, setFailed] = useState("")
+  const video = content.sampleClassUrl
+  if (source !== "published" || unavailable || !video || video === failed) return null
+  return <div className="sample-class">
+    <h2>Watch 90-Sec Sample Class / SkyLab Walkthrough</h2>
+    <video key={video} src={video} controls playsInline preload="none" onError={() => setFailed(video)}/>
+  </div>
+}
+
 export function SkyLab({standalone=false}:{standalone?:boolean}){
   const [active,setActive]=useState(0)
   return <section className="obsidian" id="skylab"><div className="portal-width">
-    {!standalone&&<p className="portal-label">04 / Inside SkyLab</p>}
+    <SampleClass/>
+    <p className="portal-label">{!standalone && "04 / "}Interactive SkyLab walkthrough</p>
     <div className="portal-line"><h2>Run a query. Review a change.</h2><Link to="/labs/sql-practice">Try SQL free →</Link><Link to="/labs">All six practice cases →</Link></div>
     <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior Engineer PR Review"]} current={active} onSelect={setActive}>
       {active===0?<SqlPreview/>:<div className="portal-console">

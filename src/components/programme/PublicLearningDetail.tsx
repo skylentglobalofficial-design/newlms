@@ -1,3 +1,4 @@
+import { Syllabus } from "../../pages/founding/PrintSheet"
 import { Link } from "react-router-dom"
 import type { CatalogCurriculumModule } from "../../lib/catalog-api"
 import { usePublicOffer } from "../../hooks/usePublicOffer"
@@ -30,13 +31,14 @@ type Props = {
   availability: string
   onEnrol?: () => void
   enrolTo?: string
+  waitlist?: () => void
 }
 
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 })
 const sectionNames = ["Overview", "Curriculum", "Projects", "Enrolment", "FAQs"] as const
 
 /** One factual presentation, shared by the catalogue drawer and the full page. */
-export default function PublicLearningDetail({ record, confirmed, canEnrol, availability, onEnrol, enrolTo }: Props) {
+export default function PublicLearningDetail({ record, confirmed, canEnrol, availability, onEnrol, enrolTo, waitlist }: Props) {
   const analytics = record.kind === "course" && record.slug === "data-analytics"
   // The five published modules supersede the older marketing copy on both page and drawer.
   if (analytics && !record.curriculum.some(module => /\bPython\b/i.test(module.title))) {
@@ -89,9 +91,11 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
   const primaryAction = canRetryOffer ? (
     <button className="pld-button pld-button--primary" type="button" onClick={offer.retry} data-clear-launcher>Check fee again</button>
   ) : ready ? enrolTo ? (
-    <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>{analytics ? "Review checkout" : "Review enrolment"} <CourseArrow direction="up-right" /></Link>
+    <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>{waitlist ? "Enroll Now · " + money.format(offer.price) + " →" : "Review enrolment"}</Link>
   ) : (
     <button className="pld-button pld-button--primary" type="button" onClick={onEnrol} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></button>
+  ) : waitlist && confirmed && offer.status !== "loading" ? (
+    <button className="pld-button pld-button--primary" type="button" data-track-enrol onClick={waitlist}>Join Waitlist →</button>
   ) : (
     <Link className="pld-button pld-button--primary" to={"/contact?for=enrolment&programme="+encodeURIComponent(record.title)} data-clear-launcher>Notify me <CourseArrow direction="up-right" /></Link>
   )
@@ -132,6 +136,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
 
         <section className="pld-section" id={id("curriculum")} aria-labelledby={id("curriculum-title")}>
           <div className="pld-section-heading"><span className="pld-label">02 / Curriculum</span><h2 id={id("curriculum-title")}>Your learning path</h2><p>Explore the published modules and activities.</p></div>
+          {waitlist && <Syllabus course={record}/>}
           {record.curriculum.length ? <div className="pld-curriculum">{record.curriculum.map((module, index) => <details key={`${module.sourceId ?? module.order}-${index}`} open={index === 0}>
             <summary><span className="pld-module-number">{String(index + 1).padStart(2, "0")}</span><span>{module.title}<small>{module.nodes.length ? `${module.nodes.length} ${module.nodes.length === 1 ? "activity" : "activities"}` : module.topics?.length ? `${module.topics.length} topics` : module.duration || "Module outline"}</small></span><span className="pld-expand" aria-hidden="true">+</span></summary>
             {module.description ? <p className="pld-module-description">{module.description}</p> : null}

@@ -1,0 +1,27 @@
+.team-float {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 45;
+  background: #4c1d95;
+  color: white;
+  border: 2px solid white;
+  box-shadow: 0 4px 20px #0a0a0d21;
+  border-radius: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 18px;
+  font: 700 14px/1.2 "Inter", sans-serif;
+  text-decoration: none;
+}
+.team-float:hover { background: #0a0a0d; color: white }
+.team-float[data-covered],
+body:has(dialog[open], [aria-modal="true"], .portal-menu[aria-expanded="true"], input:focus, textarea:focus) .team-float {
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  .team-float { right: 12px; padding: 11px; bottom: calc(88px + env(safe-area-inset-bottom)) }
+  .team-float span { display: none }
+}

@@ -157,7 +157,7 @@ html:has(.portal),body:has(.portal) { overflow-x:clip }
 .portal-plan,.portal-studio article>.portal-button { margin-top:24px }
 .portal-plan { border-top:1px solid var(--skylent-rule); padding-top:18px; display:grid; gap:12px; font-size:13px }
 .portal-plan [aria-pressed] { padding-inline:10px; font-size:12px }
-.portal main>.obsidian { background:var(--skylent-obsidian); color:white; --skylent-rule:#ffffff2b; --skylent-muted:var(--skylent-stone); --fl-muted:var(--skylent-muted) }
+.portal main>.obsidian, .lesson-screen>.obsidian { background:var(--skylent-obsidian); color:white; --skylent-rule:#ffffff2b; --skylent-muted:var(--skylent-stone); --fl-muted:var(--skylent-muted) }
 .obsidian p.portal-label,.obsidian .portal-line>a { color:var(--skylent-lavender-active) }
 .obsidian .portal-line>a { font-size:14px }
 .obsidian .portal-line>a:hover { text-decoration:underline }

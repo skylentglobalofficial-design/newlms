@@ -1125,7 +1125,7 @@ function FacultyWorkspace() {
   const courses = dashboard?.courses ?? []
   // Keep the test accounts out of the active inbox without changing submissions or grading.
   const inbox = dashboard?.submissions ?? []
-  const submissions = inbox.filter(row => !/^LMS (mixed-resume|attachment)$/i.test(row.studentName.trim()))
+  const submissions = inbox.filter(row => !/^LMS\s+(mixed-resume|attachment|program|a)$/i.test(row.studentName.trim()))
   const hidden = inbox.length - submissions.length
   const curriculumSummary = dashboard?.curriculumSummary ?? []
   const teachingScopeAvailable = dashboard?.teachingScopeAvailable === true
@@ -1162,7 +1162,7 @@ function FacultyWorkspace() {
     >
       <div id="faculty-overview" className="faculty-teaching-workspace" style={{ display: 'grid', gap: 20 }}>
         {doubtError ? <p role="alert" className="os-error">{doubtError} <button type="button" onClick={reloadAll}>Retry</button></p> : null}
-        {dashboardLoading && <WorkspaceSkeleton />}
+        {dashboardLoading && !dashboard && !loadError && <WorkspaceSkeleton />}
         {loadError ? <div role="alert" style={canvasSectionStyle}><h2>Teaching workspace could not be confirmed</h2><p>{loadError}</p><button type="button" className="os-btn os-btn-primary" onClick={reloadAll}>Try again</button></div> : null}
         {dashboard && <dialog className="material-drawer" aria-label="Upload session material" ref={drawer}>
           <div className="drawer-bar"><span className="folio-kicker">Mentor Studio / Materials</span>
