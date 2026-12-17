@@ -22,18 +22,20 @@ const readGuards = [requireAuth, requireRoles("superadmin", "admin")] as const
 const slugSchema = z.string().trim().min(2).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 const uuidSchema = z.string().uuid()
 
+// Apply defaults on creation only. Zod also applies field defaults inside partial PATCH schemas.
 const courseSchema = z.object({
   title: z.string().trim().min(2).max(160),
   slug: slugSchema,
   description: z.string().trim().min(1).max(8000),
   category: z.string().trim().min(1).max(80),
-  level: z.string().trim().min(1).max(80).default("Foundation"),
-  duration: z.string().trim().min(1).max(80).default("Not set"),
-  mode: z.string().trim().min(1).max(80).default("Self-paced"),
-  price: z.number().int().min(0).max(10_000_000).default(0),
-  originalPrice: z.number().int().min(0).max(10_000_000).default(0),
-  outcomes: z.array(z.string().trim().min(1).max(240)).max(20).default([]),
-  forWhom: z.array(z.string().trim().min(1).max(240)).max(20).default([]),
+  level: z.string().trim().min(1).max(80).optional(),
+  duration: z.string().trim().min(1).max(80).optional(),
+  mode: z.string().trim().min(1).max(80).optional(),
+  price: z.number().int().min(0).max(10_000_000).optional(),
+  originalPrice: z.number().int().min(0).max(10_000_000).optional(),
+  outcomes: z.array(z.string().trim().min(1).max(240)).max(20).optional(),
+  weekly_hours: z.number().positive().max(168).nullable().optional(),
+  forWhom: z.array(z.string().trim().min(1).max(240)).max(20).optional(),
 })
 
 const moduleSchema = z.object({
@@ -105,6 +107,7 @@ async function loadCourse(id: string) {
       originalPrice: true,
       outcomes: true,
       forWhom: true,
+      ...(caps.courseWeeklyHours ? { weekly_hours: true } : {}),
       ...(caps.coursePublication
         ? { publicationStatus: true, authoredInApp: true, coverFileName: true, updatedAt: true }
         : {}),
@@ -155,6 +158,7 @@ function serializeCourse(course: NonNullable<Awaited<ReturnType<typeof loadCours
     originalPrice: course.originalPrice,
     outcomes: course.outcomes,
     forWhom: course.forWhom,
+    weekly_hours: optionalField<number>(course, "weekly_hours"),
     publicationStatus: optionalField<string>(course, "publicationStatus"),
     authoredInApp: optionalField<boolean>(course, "authoredInApp") ?? false,
     updatedAt: optionalField<Date>(course, "updatedAt"),
@@ -245,23 +249,25 @@ adminCurriculumRouter.post("/courses", ...guards, async (req: AuthenticatedReque
       return res.status(409).json({error:"A public programme already uses this course address. Choose a different slug."})
     }
     const created = await prisma.course.create({
+      select: { id: true, slug: true },
       data: {
         slug: parsed.data.slug,
         title: parsed.data.title,
         category: parsed.data.category,
-        level: parsed.data.level,
-        duration: parsed.data.duration,
-        mode: parsed.data.mode,
+        level: parsed.data.level ?? "Foundation",
+        duration: parsed.data.duration ?? "Not set",
+        mode: parsed.data.mode ?? "Self-paced",
         lessonCount: 0,
         projectCount: 0,
         rating: 0,
         reviews: 0,
-        price: parsed.data.price,
-        originalPrice: parsed.data.originalPrice,
+        price: parsed.data.price ?? 0,
+        originalPrice: parsed.data.originalPrice ?? 0,
         desc: parsed.data.description,
         longDesc: parsed.data.description,
-        outcomes: parsed.data.outcomes,
-        forWhom: parsed.data.forWhom,
+        outcomes: parsed.data.outcomes ?? [],
+        forWhom: parsed.data.forWhom ?? [],
+        weekly_hours: parsed.data.weekly_hours,
         publicationStatus: CoursePublicationStatus.DRAFT,
         authoredInApp: true,
       },
@@ -293,6 +299,7 @@ adminCurriculumRouter.patch("/courses/:courseId", ...guards, async (req: Authent
     if (!existing) return res.status(404).json({ error: "Course not found" })
     await prisma.course.update({
       where: { id: existing.id },
+      select: { id: true },
       data: {
         ...(body.data.title !== undefined ? { title: body.data.title } : {}),
         ...(body.data.description !== undefined ? { desc: body.data.description, longDesc: body.data.description } : {}),
@@ -304,6 +311,7 @@ adminCurriculumRouter.patch("/courses/:courseId", ...guards, async (req: Authent
         ...(body.data.originalPrice !== undefined ? { originalPrice: body.data.originalPrice } : {}),
         ...(body.data.outcomes !== undefined ? { outcomes: body.data.outcomes } : {}),
         ...(body.data.forWhom !== undefined ? { forWhom: body.data.forWhom } : {}),
+        ...(body.data.weekly_hours !== undefined ? { weekly_hours: body.data.weekly_hours } : {}),
       },
     })
     await recordAdminAudit({

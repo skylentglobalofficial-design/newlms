@@ -3,10 +3,11 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { readFileSync } from 'node:fs'
-import { campusRedirectLocation, PORTAL_META } from './server/src/lib/portal-info.ts'
+import { campusRedirectLocation, courseRedirectLocation, PORTAL_META } from './server/src/lib/portal-info.ts'
 
-const redirectCampusVisitors: Connect.NextHandleFunction = (request, response, next) => {
-  const location = campusRedirectLocation(request.url ?? '')
+const redirectPublicVisitors: Connect.NextHandleFunction = (request, response, next) => {
+  const url = request.url ?? ''
+  const location = campusRedirectLocation(url) ?? courseRedirectLocation(url)
   if (!location || (request.method !== 'GET' && request.method !== 'HEAD')) return next()
   response.writeHead(301, { Location: location })
   response.end()
@@ -62,9 +63,9 @@ export default defineConfig(({ mode }) => {
     plugins: [
       webManifest,
       {
-        name: 'skylent-campus-redirect',
-        configureServer(server) { server.middlewares.use(redirectCampusVisitors) },
-        configurePreviewServer(server) { server.middlewares.use(redirectCampusVisitors) },
+        name: 'skylent-public-redirect',
+        configureServer(server) { server.middlewares.use(redirectPublicVisitors) },
+        configurePreviewServer(server) { server.middlewares.use(redirectPublicVisitors) },
       },
       react(),
       tailwindcss(),

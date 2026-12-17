@@ -1,8 +1,11 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { PageShell } from "../components/shared"
+import { foundingOfferForKey } from "../../server/src/lib/founding-offers"
 import { workshops } from "../data"
 import "./Catalog.css"
+
+const weekend = foundingOfferForKey("applied")
 
 export default function WorkshopsPage() {
   const [category, setCategory] = useState("All")
@@ -26,6 +29,7 @@ export default function WorkshopsPage() {
         <section className="cat-hero" style={{ paddingBottom: 24 }}>
           <div className="cat-rail">
             <div
+              className="sky-on-navy"
               style={{
                 background: "linear-gradient(135deg, #2E1065 0%, #4C1D95 100%)",
                 border: "1px solid rgba(196, 184, 255, 0.45)",
@@ -44,7 +48,7 @@ export default function WorkshopsPage() {
                   textTransform: "uppercase",
                 }}
               >
-                WORKSHOPS &amp; TOPIC INTENSIVES · ₹99 LIVE SESSIONS
+                Live online · Saturday &amp; Sunday
               </p>
               <h1
                 style={{
@@ -55,22 +59,22 @@ export default function WorkshopsPage() {
                   lineHeight: 1.12,
                 }}
               >
-                Focused single-skill topic briefs and campus sessions.
+                {weekend.title}
               </h1>
               <p
                 style={{
                   margin: "0 0 20px",
-                  color: "rgba(255,255,255,0.9)",
+                  color: "#ede9fe",
                   fontSize: 15.5,
                   lineHeight: 1.6,
                   maxWidth: 720,
                 }}
               >
-                Want to join our scheduled weekend ₹99 live builder sessions? Open the Events &amp; Webinars calendar, or explore our standalone workshop syllabi below for campus cohorts and upcoming drops.
+                Work with a mentor to check a sales query, account for refunds and build a mini-app that explains the numbers.
               </p>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <Link
-                  to="/events"
+                  to="/sprint"
                   style={{
                     padding: "11px 20px",
                     borderRadius: 999,
@@ -82,7 +86,7 @@ export default function WorkshopsPage() {
                     boxShadow: "0 8px 20px rgba(0,0,0,0.16)",
                   }}
                 >
-                  Book Scheduled ₹99 Live Workshops →
+                  View workshop · ₹{weekend.fee} →
                 </Link>
                 <Link
                   to="/programmes"
@@ -97,7 +101,7 @@ export default function WorkshopsPage() {
                     textDecoration: "none",
                   }}
                 >
-                  Browse All 6 Flagship Programmes
+                  Browse programmes
                 </Link>
               </div>
             </div>
@@ -107,7 +111,7 @@ export default function WorkshopsPage() {
         <section className="cat-section" aria-labelledby="ws-list-title">
           <div className="cat-rail">
             <h2 id="ws-list-title" style={{ marginBottom: 14 }}>
-              {filtered.length} workshop topic syllabus{filtered.length === 1 ? "" : "es"}
+              Workshop topics ({filtered.length})
             </h2>
             <div className="cat-filters" role="group" aria-label="Workshop filters">
               {categories.map((item) => (
@@ -152,6 +156,7 @@ export default function WorkshopsPage() {
                 {filtered.map((workshop) => (
                   <li key={workshop.slug}>
                     <Link
+                      data-clear-launcher
                       to={`/workshops/${workshop.slug}`}
                       style={{
                         display: "flex",
@@ -197,8 +202,7 @@ export default function WorkshopsPage() {
               </ul>
             )}
             <p className="cat-fine" style={{ marginTop: 22 }}>
-              To book an upcoming weekend live slot, open the{" "}
-              <Link to="/events">Events &amp; Bootcamps page →</Link>
+              <Link to="/sprint">Check Weekend Workshop dates and availability →</Link>
             </p>
           </div>
         </section>

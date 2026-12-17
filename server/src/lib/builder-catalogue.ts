@@ -1,12 +1,13 @@
 import { prisma } from "./prisma.js"
 import { hasPublicCourseDescription } from "./course-publication.js"
 import type { Programme } from "./programme-schema.js"
-import { capabilityAvailable } from "./schema-capabilities.js"
+import { readSchemaCapabilities } from "./schema-capabilities.js"
 
 // Read directly from Course Builder so that unpublishing never leaves a stale public copy.
 // Only public titles and module headings belong here. Never return lesson notes or quiz data.
 export async function builderCatalogue(slug?: string): Promise<Programme[]> {
-  if (!(await capabilityAvailable("coursePublication"))) return []
+  const caps = await readSchemaCapabilities()
+  if (!caps.coursePublication) return []
   const courses = await prisma.course.findMany({
     where: { authoredInApp: true, publicationStatus: "PUBLISHED", slug },
     orderBy: [{ createdAt: "desc" }, { slug: "asc" }],
@@ -21,6 +22,8 @@ export async function builderCatalogue(slug?: string): Promise<Programme[]> {
       duration: true,
       desc: true,
       outcomes: true,
+      forWhom: true,
+      ...(caps.courseWeeklyHours ? { weekly_hours: true } : {}),
       coverStorageKey: true,
       updatedAt: true,
       curriculum: {
@@ -69,6 +72,8 @@ export async function builderCatalogue(slug?: string): Promise<Programme[]> {
           cover,
           mode: c.mode,
           level: c.level,
+          weekly_hours: c.weekly_hours ?? null,
+          forWhom: c.forWhom,
           hasLab: labs.length > 0,
           graded: labs.some((n) => n.sourceId?.startsWith("lck-")),
         },
