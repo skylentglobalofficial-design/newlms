@@ -1,3 +1,4 @@
+import { batchProducts, reservedEvents } from "../lib/course-batches.js"
 import crypto from "node:crypto"
 import { hasPublicCourseDescription } from "../lib/course-publication.js"
 import { Router } from "express"
@@ -856,4 +857,37 @@ adminCurriculumRouter.get("/courses/:courseId/practicals",...readGuards,async(re
   const audit=await prisma.labWork.findMany({where:{id:{in:rows.map(r=>r.id)},operation:"skylab.submitted"},select:{id:true,result:true}})
   const reasons=new Map(audit.map(w=>[w.id,(w.result as {submittedReason:string}).submittedReason]))
   res.json({data:rows.map(r=>({id:r.id,title:r.node.title,student:r.user.displayName,submittedAt:r.submittedAt,submittedReason:reasons.get(r.id)}))})
+})
+
+
+// Linking and publishing are separate actions. Linking never changes batch status.
+const assignableBatch = {
+  eventType:"WORKSHOP",status:{in:["DRAFT","PUBLISHED"]},isOnline:true,
+  slug:{notIn:reservedEvents},programSlug:null,courseSlug:null,registrations:{none:{}}
+} satisfies import("@prisma/client").Prisma.EventWhereInput
+
+adminCurriculumRouter.get("/checkout-batches",...readGuards,async(_req,res)=>{
+  const [courses,batches]=await Promise.all([
+    batchProducts(prisma),
+    prisma.event.findMany({where:{...assignableBatch,startTime:{gt:new Date()}},orderBy:{startTime:"asc"},
+      select:{id:true,title:true,startTime:true,status:true,hostName:true}})
+  ])
+  res.set("Cache-Control","private, no-store").json({data:{courses,batches}})
+})
+
+adminCurriculumRouter.post("/checkout-batches",...guards,async(req:AuthenticatedRequest,res)=>{
+  const body=z.strictObject({batchId:uuidSchema,courseSlug:slugSchema,courseId:uuidSchema}).safeParse(req.body)
+  if(!body.success)return res.status(400).json({error:"Choose a course and a batch."})
+  const {batchId,courseSlug,courseId}=body.data
+  const linked=await prisma.$transaction(async tx=>{
+    const [product]=await batchProducts(tx,courseSlug)
+    if(!product||courseId!==product.id)return false
+    const update=await tx.event.updateMany({
+      where:{...assignableBatch,id:batchId,startTime:{gt:new Date()}},data:{courseSlug}
+    })
+    return update.count===1
+  },{isolationLevel:"Serializable"})
+  if(!linked)return res.status(409).json({error:"Choose an available batch and a published paid course."})
+  await recordAdminAudit({actorId:req.auth!.user.id,action:"curriculum.batch.link",targetType:"Event",targetId:batchId,summary:"Linked "+courseSlug+" to batch "+batchId})
+  res.json({data:{batchId,courseSlug,courseId}})
 })

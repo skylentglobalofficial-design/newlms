@@ -18,10 +18,9 @@ import "./FoundingLaunch.css"
 import "./PublicCatalogue.css"
 
 export const money = (amount:number) => "₹"+amount.toLocaleString("en-IN")
-// The four specialisations share the Builder cohort. These display defaults
-// never become a checkout date, capacity or permission.
-export function batchDate(item:Programme,builder?:Programme) {
-  const date=item.next_batch_date ?? (trackHref(item.slug) ? builder?.next_batch_date ?? "2027-01-03" : null)
+export function batchDate(item:Programme) {
+  if(item.checkoutBatch)return "Starts "+new Date(item.checkoutBatch.startTime).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})
+  const date=item.next_batch_date
   if (!date) return "Ask about dates"
   const start=new Date(date+"T00:00:00Z")
   const format=(value:Date)=>value.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})
@@ -32,8 +31,8 @@ export function batchDate(item:Programme,builder?:Programme) {
   return "Starts "+format(start)
 }
 
-export function schedule(item:Programme,builder?:Programme) {
-  return item.course?.mode ?? batchDate(item,builder)
+export function schedule(item:Programme) {
+  return item.checkoutBatch ? batchDate(item) : item.course?.mode ?? batchDate(item)
 }
 
 export function Curriculum({item}:{item:Programme}){
@@ -212,12 +211,19 @@ function matchesBatch(batch:Batch, date:string|null) {
 }
 async function confirmedTarget(item:Programme, signal:AbortSignal) {
   const {checkout_kind:kind,checkout_slug:slug,fee_inr:fee,next_batch_date:date}=item
-  if (!kind || !slug) return false
   async function read(path:string) {
     const response=await fetch(apiV1()+path,{signal,cache:"no-store"})
     if(!response.ok)throw Error("Enrolment unavailable")
     return (await response.json()).data
   }
+  if(item.checkoutBatch){
+    const {batchId,courseId,courseSlug,startTime,endTime}=item.checkoutBatch
+    if(courseSlug!==item.slug||courseId!==item.id)return false
+    const q=await read("/payments/offer?"+new URLSearchParams({targetKind:"batch",targetSlug:courseSlug,courseId,batchId,availability:"1"}))
+    return q?.price===fee && q.batch?.courseSlug===courseSlug && q.batch.courseId===courseId &&
+      q.batch.batchId===batchId && q.batch.startTime===startTime && q.batch.endTime===endTime
+  }
+  if (!kind || !slug) return false
   const quote=await read("/payments/offer?"+new URLSearchParams({targetKind:kind,targetSlug:slug,availability:"1"}))
   if (quote?.price!==fee) return false
   if (item.course && !/live/i.test(item.course.mode)) return kind==="course" && item.slug===slug
@@ -243,7 +249,7 @@ function useEnrolment(item:Programme){
   const {checkout_kind:kind,checkout_slug:slug}=item
   const [verified,setVerified]=useState<Programme|null>(null)
   useEffect(()=>{
-    if(!kind||!slug)return
+    if(!item.checkoutBatch&&(!kind||!slug))return
     let pending:AbortController
     async function check(){
       pending?.abort()
@@ -256,6 +262,9 @@ function useEnrolment(item:Programme){
     window.addEventListener("focus",check)
     return ()=>{pending.abort();window.removeEventListener("focus",check)}
   },[kind,slug,item])
+  if(verified===item&&item.checkoutBatch){
+    return "/checkout?"+new URLSearchParams({kind:"batch",slug:item.slug,courseId:item.id,batchId:item.checkoutBatch.batchId})
+  }
   return verified===item&&kind&&slug?"/checkout?"+new URLSearchParams({kind,slug}):null
 }
 function Detail({item}:{item:Programme}){

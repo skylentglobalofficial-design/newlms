@@ -1,3 +1,4 @@
+import { withBatchTargets } from "../lib/course-batches.js"
 import { builderCatalogue } from "../lib/builder-catalogue.js"
 import { Router, type Response } from "express"
 import { Prisma } from "@prisma/client"
@@ -28,7 +29,7 @@ publicProgrammes.get("/",async (_req,res) => {
   try {
     const [rows,builder]=await Promise.all([prisma.publicProgramme.findMany({where:published,orderBy}),builderCatalogue()])
     const slugs=new Set(rows.map(row=>row.slug))
-    res.json({data:[...rows,...builder.filter(row=>!slugs.has(row.slug))]})
+    res.json({data:await withBatchTargets([...rows,...builder.filter(row=>!slugs.has(row.slug))])})
   } catch { unavailable(res) }
 })
 publicProgrammes.get("/:slug",async (req,res) => {
@@ -37,7 +38,7 @@ publicProgrammes.get("/:slug",async (req,res) => {
   try {
     const data = await prisma.publicProgramme.findFirst({where:{...published,slug:slug.data}}) ?? (await builderCatalogue(slug.data))[0]
     if (!data) return res.status(404).json({error:"Programme not found."})
-    res.json({data})
+    res.json({data:(await withBatchTargets([data]))[0]})
   } catch { unavailable(res) }
 })
 programmeAdmin.get("/",...guards,async (_req,res) => {

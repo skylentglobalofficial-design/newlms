@@ -1,3 +1,4 @@
+import { requiresBatch } from "../lib/course-batches.js"
 import { getServerAuthoredQuiz } from "../lib/authored-quiz-banks.js"
 import { createFacultyDoubtTicket, listLearnerDoubtTickets, type FacultyDoubtTicket } from "../lib/doubt-sla.js"
 import { Router } from "express"
@@ -327,6 +328,9 @@ lmsRouter.post("/enrollments", requireAuth, requireCsrf, async (req: Authenticat
       return res.status(400).json({ error: "This course is not open for enrollment yet" })
     }
 
+    if (await requiresBatch(prisma,course)) {
+      return res.status(409).json({error:"This course requires confirmed checkout."})
+    }
     const consent = readConsent(req.body)
     if (!consent.ok) return res.status(consent.status).json(consent.body)
     if (!(await newEnrolmentPolicyReady(res))) return

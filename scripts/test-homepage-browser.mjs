@@ -1382,7 +1382,7 @@ async function runFoundingLaunch(viewport) {
       await tabs.nth(1).click()
       const sprints=await offer.allInnerTexts()
       assert.equal(sprints.length,4)
-      assert(sprints.every(t=>t.includes("Starts 3 Jan 2027")&&!/Max .*seats/i.test(t)&&t.includes("₹4,999")))
+      assert(sprints.every(t=>t.includes("Ask about dates")&&!/Max .*seats/i.test(t)&&t.includes("₹4,999")))
       assert.equal(await offer.locator("img.site-photo").count(),4)
       assert.equal(new Set(await offer.locator("a").evaluateAll(links=>links.map(a=>a.href))).size,4)
       await noOverflow()

@@ -83,7 +83,7 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
             <h3>{item.title}</h3>
             <Tools items={item.tools_stack}/>
             <div className="ship-summary"><strong>{item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
-            <div className="programme-schedule">{schedule(item,slot("builder"))} · <strong>{money(item.fee_inr)}</strong></div>
+            <div className="programme-schedule">{schedule(item)} · <strong>{money(item.fee_inr)}</strong></div>
             <Link className="portal-button" to={href} aria-label={"Explore Sprint · "+item.title}>Explore Sprint →</Link>
           </article>)}
           {slot("builder")&&<Link className="fl-text-link" to="/sprint?track=deployment">Builder Sprint dates &amp; free waitlist →</Link>}

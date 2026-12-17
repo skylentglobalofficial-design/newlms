@@ -102,7 +102,7 @@ async function project(width, admin, mentor) {
     title: "Count inventory",
     summary: "Check the stock total for our stationery warehouse." + data,
   })
-  const cases = ["visibilitychange", "Back", "blur", "manual", "navigation"]
+  const cases = ["visibilitychange", "Back", "pagehide", "blur", "manual", "navigation", "reconnect"]
   for (const [i] of cases.entries())
     await add({
       nodeType: "ASSIGNMENT",
@@ -112,6 +112,24 @@ async function project(width, admin, mentor) {
     })
   await admin.call(url + "/publish", {})
   const { page: p, call } = await session("student", width)
+  const flushed = []
+  await p.exposeFunction("inspectFlush", (x) => flushed.push(x))
+  await p.addInitScript(() => {
+    const send = window.fetch
+    window.fetch = function (resource, options) {
+      if (String(resource).includes("/lms/skylab/") && options?.method === "POST") {
+        const { action, revision } = JSON.parse(options.body)
+        if (action === "LOCK_EXIT" || action === "MANUAL_SUBMIT") {
+          void window.inspectFlush({ action, revision, keepalive: options.keepalive })
+          if (window.rejectFirstFlush) {
+            delete window.rejectFirstFlush
+            return Promise.reject(new TypeError("Simulated lost connection"))
+          }
+        }
+      }
+      return send.call(this, resource, options)
+    }
+  })
   try {
     const go = async (route) => {
       await p.goto(origin + route, { waitUntil: "networkidle" })
@@ -146,8 +164,11 @@ async function project(width, admin, mentor) {
     const tasks = await labs()
     assert.equal(tasks.length, 1 + cases.length)
     assert(tasks[1].blocked)
+    const complete = p.waitForResponse(
+      (r) => r.url().endsWith("/skylab/" + tasks[0].id) && r.request().postDataJSON()?.action === "complete",
+    )
     await click("Mark complete")
-    await p.getByText("Practice complete.", { exact: false }).waitFor()
+    assert((await complete).ok())
     assert.equal((await labs())[1].blocked, false)
     for (const [i, event] of cases.entries()) {
       const task = tasks[i + 1]
@@ -159,9 +180,32 @@ async function project(width, admin, mentor) {
       await editor.waitFor()
       assert(await p.evaluate(() => Boolean(document.fullscreenElement)))
       assert(
-        await editor.evaluate((n) => !n.dispatchEvent(new Event("paste", { bubbles: true, cancelable: true }))),
+        await editor.evaluate(
+          (n) => !n.dispatchEvent(new Event("paste", { bubbles: true, cancelable: true })),
+        ),
       )
       if (!i) await shot(p, width, "locked")
+      if (!i) {
+        await editor.fill("SELECT item FROM project_data;")
+        await p.waitForTimeout(200)
+        const interim = "SELECT item FROM project_data ORDER BY units DESC;"
+        const ack = p.waitForResponse(
+          (r) => r.url().endsWith("/skylab/" + task.id) && r.request().postDataJSON()?.action === "save",
+          { timeout: 5000 },
+        )
+        const begin = Date.now()
+        await editor.fill(interim)
+        await p.getByText("Saving…", { exact: true }).waitFor()
+        const response = await ack
+        const elapsed = Date.now() - begin
+        assert(response.ok() && elapsed >= 3000 && elapsed < 5000, "Debounced save time " + elapsed)
+        const attempt = await prisma.assignmentProgress.findFirstOrThrow({ where: { nodeId: task.id } })
+        assert.equal(attempt.responseText, interim)
+        assert.equal(attempt.submittedAt, null)
+        await p.getByText("Saved", { exact: true }).waitFor()
+        console.log(width, "Debounced save acknowledged in", elapsed, "ms and stored in PostgreSQL")
+        await shot(p, width, "saved")
+      }
       const answer = "SELECT item FROM project_data ORDER BY units DESC LIMIT 1; -- " + (i + 1)
       if (event === "Back") await p.evaluate(() => history.pushState(null, "", location.href + "#answer"))
       await editor.fill(answer)
@@ -169,8 +213,18 @@ async function project(width, admin, mentor) {
         await p.goto(origin + "/courses", { waitUntil: "networkidle" })
         await go("/labs?course=" + slug + "&activity=" + task.key)
       }
+      if (event === "reconnect") {
+        await p.evaluate(() => {
+          window.rejectFirstFlush = true
+          window.dispatchEvent(new Event("pagehide"))
+        })
+        await p.getByRole("button", { name: "Retry submission" }).waitFor()
+        assert.equal(await editor.count(), 0)
+        await p.evaluate(() => window.dispatchEvent(new Event("online")))
+      }
       if (event === "manual") await click("Submit & lock")
       if (event === "Back") await p.goBack()
+      if (event === "pagehide") await p.evaluate(() => window.dispatchEvent(new Event("pagehide")))
       if (event === "blur") await p.evaluate(() => window.dispatchEvent(new Event("blur")))
       if (event === "visibilitychange")
         await p.evaluate(() => {
@@ -181,6 +235,11 @@ async function project(width, admin, mentor) {
       const reason = event === "manual" ? "MANUAL_SUBMIT" : "LOCK_EXIT"
       await p.getByText("Submitted & locked", { exact: true }).waitFor()
       if (!i) await shot(p, width, "receipt")
+      assert.equal(flushed.length, i + (event === "reconnect" ? 2 : 1))
+      if (event === "reconnect") assert.deepEqual(flushed.at(-1), flushed[i])
+      assert.equal(flushed[i].action, reason)
+      assert.equal(flushed[i].keepalive, true)
+      assert.equal(flushed[i].revision, i === 0 ? 3 : 1)
       const saved = (await labs()).find((a) => a.id === task.id)
       assert.equal(saved.submittedReason, reason)
       assert.equal(saved.response, answer)
@@ -191,8 +250,14 @@ async function project(width, admin, mentor) {
       const feedback = await mentor.call("/faculty/submissions/" + audit.id)
       assert.equal(feedback.responseText, answer)
       assert.equal(feedback.submittedReason, reason)
+      assert.equal(feedback.submittedAt, saved.submittedAt)
       await assert.rejects(
-        call("/lms/skylab/" + task.id, { session: randomUUID(), revision: 50, text: "overwrite", action: "save" }),
+        call("/lms/skylab/" + task.id, {
+          session: randomUUID(),
+          revision: 50,
+          text: "overwrite",
+          action: "save",
+        }),
         /409/,
       )
       console.log(width, event, reason, "latest answer, mentor, admin and replay protection OK")
@@ -227,7 +292,11 @@ async function payment(width) {
         if (u.origin === origin) return r.continue()
         if (u.href !== "https://test.payu.in/_payment") return r.abort()
         post = new URLSearchParams(request.postData())
-        return r.fulfill({ status: 200, contentType: "text/html", body: "<p>Sandbox form received locally</p>" })
+        return r.fulfill({
+          status: 200,
+          contentType: "text/html",
+          body: "<p>Sandbox form received locally</p>",
+        })
       })
       await p.goto(origin + "/courses/" + slug, { waitUntil: "networkidle" })
       await p.locator("a[data-track-enrol]").first().click()
@@ -368,7 +437,10 @@ async function preview(width) {
   }
 }
 try {
-  if (process.argv.includes("--checkout")) {
+  if (process.argv.includes("--batches")) {
+    const { checkBatches } = await import("./test-batch-checkout.mjs")
+    await checkBatches({ session, origin, prisma, shot, fits, errors })
+  } else if (process.argv.includes("--checkout")) {
     for (const width of [390, 1440]) await payment(width)
   } else if (process.argv.includes("--public")) {
     for (const width of [390, 1440]) await preview(width)

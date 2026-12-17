@@ -2,7 +2,9 @@ import { ensureCsrfToken } from "./auth-api"
 import { consentPayload } from "./policy"
 
 type PayuCheckoutInput = {
-  targetKind:"course"|"program"|"workshop"
+  targetKind:"course"|"program"|"workshop"|"batch"
+  courseId?:string
+  batchId?:string
   targetSlug:string
   amount:number
   couponCode?:string

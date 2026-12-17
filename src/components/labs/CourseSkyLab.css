@@ -174,3 +174,5 @@
   color: white !important;
   -webkit-text-fill-color: white;
 }
+
+.course-lab .save-status {font:500 13px/1.5 Inter,sans-serif;color:#52525b;align-self:center;order:4}

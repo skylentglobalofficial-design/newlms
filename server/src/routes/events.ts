@@ -1,3 +1,4 @@
+import { paidCourseEvent, paidCourseEvents } from "../lib/course-batches.js"
 import { Router } from "express"
 import { z } from "zod"
 import { EventStatus, EventType, EventRegistrationStatus } from "@prisma/client"
@@ -25,7 +26,8 @@ export function workshopRewardMetadata(feeRupees = DEFAULT_WORKSHOP_FEE_RUPEES) 
 }
 
 
-function eventPricing(event: { slug: string; status: string; startTime: Date; endTime: Date; hostName: string | null; description: string; capacity: number | null; isOnline: boolean; location: string | null; _count: { registrations: number } }) {
+function eventPricing(paid:boolean,event: { courseSlug:string|null; programSlug:string|null; eventType:string; slug: string; status: string; startTime: Date; endTime: Date; hostName: string | null; description: string; capacity: number | null; isOnline: boolean; location: string | null; _count: { registrations: number } }) {
+  if(paid)return {batchCourse:event.courseSlug,elixirReward:null}
   const offer = foundingOfferForSlug(event.slug)
   return offer ? { foundingFee: offer.fee, foundingCheckoutOpen: foundingCheckoutReady(offer, event, process.env), elixirReward: null } : { feeRupees: DEFAULT_WORKSHOP_FEE_RUPEES, elixirReward: workshopRewardMetadata() }
 }
@@ -122,6 +124,7 @@ eventsRouter.get("/", async (req, res) => {
       prisma.event.count({ where }),
     ])
 
+    const paid=await paidCourseEvents(prisma,events)
     res.json({
       data: events.map((event) => ({
         id: event.id,
@@ -141,7 +144,7 @@ eventsRouter.get("/", async (req, res) => {
         courseSlug: event.courseSlug,
         registrationCount: event._count.registrations,
         spotsRemaining: event.capacity ? Math.max(0, event.capacity - event._count.registrations) : null,
-        ...eventPricing(event),
+        ...eventPricing(paid.has(event.slug),event),
       })),
       meta: { total, limit, offset },
     })
@@ -207,7 +210,7 @@ eventsRouter.get("/:slug", async (req, res) => {
         courseSlug: event.courseSlug,
         registrationCount: event._count.registrations,
         spotsRemaining: event.capacity ? Math.max(0, event.capacity - event._count.registrations) : null,
-        ...eventPricing(event),
+        ...eventPricing(await paidCourseEvent(prisma,event),event),
         userRegistration,
       },
     })
@@ -238,6 +241,7 @@ eventsRouter.post(
         return res.status(404).json({ error: "Event not found or not open for registration" })
       }
 
+      if (await paidCourseEvent(prisma,event))return res.status(409).json({error:"Use your course checkout to register for this batch."})
       if (foundingOfferForSlug(event.slug)) {
         return res.status(409).json({ error: "Founding sprint registration requires confirmed PayU checkout. Request a place if payment is not open." })
       }
@@ -321,7 +325,7 @@ eventsRouter.post(
         return res.status(404).json({ error: "Event not found" })
       }
 
-      if (foundingOfferForSlug(event.slug)) return res.status(409).json({ error: "Contact support@skylent.live for a founding sprint cancellation or refund under the agreed terms." })
+      if (await paidCourseEvent(prisma,event) || foundingOfferForSlug(event.slug)) return res.status(409).json({ error: "Contact support@skylent.live for a paid batch cancellation or refund under the agreed terms." })
 
       const registration = await prisma.eventRegistration.findUnique({
         where: { eventId_userId: { eventId: event.id, userId: req.auth!.user.id } },
@@ -463,6 +467,12 @@ eventsRouter.patch("/:slug", ...adminGuards, requireCsrf, async (req: Authentica
       return res.status(404).json({ error: "Event not found" })
     }
 
+    const patch=bodyParsed.data
+    if((patch.courseSlug!==undefined&&patch.courseSlug!==event.courseSlug ||
+        patch.programSlug!==undefined&&patch.programSlug!==event.programSlug ||
+        patch.eventType!==undefined&&patch.eventType!==event.eventType) && await paidCourseEvent(prisma,event)){
+      return res.status(409).json({error:"A linked course batch cannot be reassigned."})
+    }
     const { startTime, endTime, ...rest } = bodyParsed.data
     const data: Record<string, unknown> = { ...rest }
 
