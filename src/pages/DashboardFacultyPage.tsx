@@ -1,5 +1,6 @@
+import { reviewRubric } from "@/config/review-rubric"
 import { MentorStudio } from "../components/workspace/MentorStudio"
-import { Masthead, sessionTime } from "../components/workspace/Workspace"
+import { WorkspaceSkeleton, Masthead, sessionTime } from "../components/workspace/Workspace"
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { C, T } from '../tokens'
@@ -1122,7 +1123,10 @@ function FacultyWorkspace() {
 
   const programs = dashboard?.programs ?? []
   const courses = dashboard?.courses ?? []
-  const submissions = dashboard?.submissions ?? []
+  // Keep the test accounts out of the active inbox without changing submissions or grading.
+  const inbox = dashboard?.submissions ?? []
+  const submissions = inbox.filter(row => !/^LMS (mixed-resume|attachment)$/i.test(row.studentName.trim()))
+  const hidden = inbox.length - submissions.length
   const curriculumSummary = dashboard?.curriculumSummary ?? []
   const teachingScopeAvailable = dashboard?.teachingScopeAvailable === true
   const catalogPeek = teachingScopeAvailable && (programs.length >0 || courses.length >0)
@@ -1158,7 +1162,7 @@ function FacultyWorkspace() {
     >
       <div id="faculty-overview" className="faculty-teaching-workspace" style={{ display: 'grid', gap: 20 }}>
         {doubtError ? <p role="alert" className="os-error">{doubtError} <button type="button" onClick={reloadAll}>Retry</button></p> : null}
-        {dashboardLoading ? <p role="status">{dashboard ? 'Refreshing teaching workspace…' : 'Loading teaching workspace…'}</p> : null}
+        {dashboardLoading && <WorkspaceSkeleton />}
         {loadError ? <div role="alert" style={canvasSectionStyle}><h2>Teaching workspace could not be confirmed</h2><p>{loadError}</p><button type="button" className="os-btn os-btn-primary" onClick={reloadAll}>Try again</button></div> : null}
         {dashboard && <dialog className="material-drawer" aria-label="Upload session material" ref={drawer}>
           <div className="drawer-bar"><span className="folio-kicker">Mentor Studio / Materials</span>
@@ -1168,7 +1172,7 @@ function FacultyWorkspace() {
         </dialog>}
         {activeNav === 'overview' && dashboard && !loadError ? (
           <>
-            <MentorStudio pending={dashboard.pendingReviewCount} select={setActiveNav} upload={()=>drawer.current?.showModal()}/>
+            <MentorStudio pending={Math.max(0, dashboard.pendingReviewCount - hidden)} select={setActiveNav} upload={()=>drawer.current?.showModal()}/>
             <div id="faculty-assignments"><AssignmentReview submissions={submissions} onReload={reloadAll}/></div>
           </>
         ) : null}
@@ -1209,13 +1213,7 @@ function FacultyWorkspace() {
               Reference rubric for capstone and written case reviews. Apply the actual assessment criteria published for the submission:
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
-              {[
-                ['15% Knowledge', 'First-Principles Accuracy'],
-                ['30% Execution', 'Browser Lab & Code Output'],
-                ['20% Judgement', 'Commercial Trade-Offs'],
-                ['15% Oral Defence', 'Boardroom Cold Call'],
-                ['20% V1 → V2 Revision', 'Red-Line Diff Resolution'],
-              ].map(([k, v]) => (
+              {reviewRubric.map(([k, v]) => (
                 <div key={k} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
                   <strong style={{ display: 'block', fontSize: 13.5, color: 'var(--sk-public-brand,#454e32)' }}>{k}</strong>
                   <span style={{ fontSize: 12, color: 'var(--sk-public-muted,#5a6253)' }}>{v}</span>

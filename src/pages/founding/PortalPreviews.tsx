@@ -1,3 +1,4 @@
+import { CloseIcon } from "@/components/CloseIcon"
 import { Callback } from "@/components/VisitorEnquiry"
 import { CodeEditor, CodeText } from "@/components/labs/CodeEditor"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
@@ -14,7 +15,7 @@ export function Dialog({title,close,children}:{title:string;close:()=>void;child
   },[])
   return <dialog ref={ref} aria-labelledby={id} className="portal-dialog" onCancel={close}
     onClick={e=>{if(e.target===e.currentTarget)close()}}>
-    <div><div className="portal-line"><h2 id={id}>{title}</h2><button type="button" aria-label="Close" onClick={close}>×</button></div>{children}
+    <div><div className="portal-line"><h2 id={id}>{title}</h2><button type="button" aria-label="Close" onClick={close}><CloseIcon/></button></div>{children}
       <address className="portal-contacts">
         <strong>{CONTACT.company}</strong><br/>
         <a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a> · <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a><br/>
@@ -111,10 +112,10 @@ function SqlPreview(){
   </div>
 }
 
-export function SkyLab(){
+export function SkyLab({standalone=false}:{standalone?:boolean}){
   const [active,setActive]=useState(0)
   return <section className="obsidian" id="skylab"><div className="portal-width">
-    <p className="portal-label">04 / Inside SkyLab</p>
+    {!standalone&&<p className="portal-label">04 / Inside SkyLab</p>}
     <div className="portal-line"><h2>Run a query. Review a change.</h2><Link to="/labs/sql-practice">Try SQL free →</Link><Link to="/labs">All six practice cases →</Link></div>
     <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior Engineer PR Review"]} current={active} onSelect={setActive}>
       {active===0?<SqlPreview/>:<div className="portal-console">

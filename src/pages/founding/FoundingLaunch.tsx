@@ -20,6 +20,7 @@ import { SkyLabPreview } from "./SkyLabPreview"
 import campusPhoto from "../../../public/images/campus-innovation-hall.jpg?url"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { ModuleStudio, Programmes } from "./HomeProgrammes"
+import { MentorRoster } from "./MentorRoster"
 import { CampusValueBlock } from "./CampusValueBlock"
 
 import { batchDate, Loading, money, PortalShell, schedule, useProgrammes } from "./PublicCatalogue"
@@ -144,9 +145,11 @@ function QuickCheck({close}:{close?:()=>void}){
       </> : <>
         <h3>{correct} of {sample.length} correct</h3>
         <Recommendation correct={correct} total={sample.length}/>
+        <Link className="fl-text-link challenge-link" to="/labs/sql-practice">Try a Live SQL Challenge in SkyLab →</Link>
         {sample.map((q,i)=><p key={q.domain}><strong>{q.domain} · {q.correct===answers[i]?"Correct":"Review"}</strong><br/>{q.explanation}</p>)}
         <button type="button" onClick={()=>answer([])}>Try again</button>
       </>}
+      {answers.length>0&&<button type="button" className="check-back" onClick={()=>answer(answers.slice(0,-1))}>Back</button>}
     </div>
   const full=<Link className="fl-text-link" to="/diagnostic?mode=full">Take the full 12-question diagnostic {arrow}</Link>
   if(close)return <Dialog title="2-Min Skill Check" close={close}>{card}{!question&&full}</Dialog>
@@ -171,7 +174,8 @@ function retryPhoto(image:HTMLImageElement, fallback:string){
   if(image.getAttribute("src")!==fallback)image.src=fallback
 }
 
-function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
+function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Programme;loading?:boolean}){
+  const {user,ready}=useAuth()
   const result=useSkillResult()
   const [checking,setChecking]=useState(()=>!campus&&result.read().length>0)
   return <section id="hero"><div className="portal-width">
@@ -185,7 +189,7 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
             <Link className="portal-button secondary" to="/colleges/contact">Schedule a call</Link>
           </div>
         </>:<>
-          <p className="portal-label cohort">{offer?batchDate(offer)+" · Sat–Sun live":"Graduate & professional programmes"}</p>
+          <p className="portal-label cohort" aria-busy={loading}>{loading?" ":offer?batchDate(offer)+" · Sat–Sun live":"Graduate & professional programmes"}</p>
           <h1>Build a retail sales <em>mini-app.</em></h1>
           <p>Use SQL to check sales after returns. Senior engineers review your pull request, flag missed cases and check your fix.</p>
           <div className="portal-actions">
@@ -208,7 +212,7 @@ function Hero({campus=false,offer}:{campus?:boolean;offer?:Programme}){
           </Link>
         </div>}
       </div>
-      {!campus&&<Link className="fl-text-link full-workspace" to="/os/labs/data-analytics/northwind?mode=sql">Full course workspace · Sign-in required →</Link>}
+      {!campus&&<Link className="fl-text-link full-workspace" to="/os/labs/data-analytics/northwind?mode=sql">{user?"Open full SkyLab workspace →":ready?"Full course workspace · Sign-in required →":" "}</Link>}
       <div className="portal-proof">
         <p>{campus
           ? "₹0 cost to college · 72-hour campus rollout · Department-wise TPO & NAAC Skill Report"
@@ -278,7 +282,7 @@ export function FoundingHome(){
     return ()=>cancelAnimationFrame(frame)
   },[hash,key,catalogue.status])
   return <PortalShell>
-    <Hero offer={catalogue.items.find(item=>item.tuition_slot==="workshop")}/>
+    <Hero loading={catalogue.status==="loading"} offer={catalogue.items.find(item=>item.tuition_slot==="workshop")}/>
     <Journey/>
     <Programmes catalogue={catalogue}/>
     <ModuleStudio catalogue={catalogue}/>
@@ -375,7 +379,7 @@ function Sprint(){
   const programmes=catalogue.items.filter(p=>p.tuition_slot==="workshop"||p.tuition_slot==="builder")
   const item=programmes.find(p=>p.checkout_slug===offer.slug&&p.fee_inr===offer.fee)
   const availability=useConfirmedBatch(offer)
-  const {batch,loading}=availability
+  const {loading}=availability
   return <Shell><section className="fl-subpage batch-page"><div className="fl-wrap">
     <Loading catalogue={catalogue}/>
     <div className="fl-track-tabs" aria-label="Workshop and project programme type">{programmes.map(p=>
@@ -393,6 +397,7 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
   },[loading,location.hash])
   const workshop=offer.key==="applied"
   const interest=item.title+" · "+batchDate(item)
+  const [updates,setUpdates]=useState(false)
   return <>
     <div className="closed-batch sprint-hero">
       <div>
@@ -400,7 +405,8 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
         <h1>{item.title}</h1>
         <p className="batch-timing">{batchDate(item)} · {batch?"Fee":"Expected fee"} {money(item.fee_inr)}</p>
         {batch?<p>{batch.hostName} · {new Date(batch.startTime).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",timeStyle:"short"})} IST · Live online</p>:<p>Sales not open yet — no seat reserved</p>}
-        <a href="#updates" className="fl-button jump-update">{batch?"Enroll Now":workshop?"Get workshop updates":"Get sprint updates"} →</a>
+        {batch?<a href="#updates" className="fl-button jump-update">Enroll Now →</a>:
+          <button type="button" className="fl-button jump-update" data-track-enrol onClick={()=>setUpdates(true)}>Join Waitlist →</button>}
         <CoursePhoto item={item} eager/>
         <h3>What you’ll build &amp; walk away with</h3>
         <ul className="programme-outcomes">{[...new Set([...item.key_outcomes,item.capstone_project.title])].slice(0,3).map(t=><li key={t}>{t}</li>)}</ul>
@@ -409,7 +415,11 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
         <div className="fl-panel fl-lead">
           <h2>{workshop?"Get workshop updates":"Get sprint updates"}</h2>
           <p>Join the free waitlist. We’ll email you when your batch is confirmed.</p>
-          <VisitorEnquiry key={interest} interest={interest} waitlist/>
+          <button type="button" className="fl-button" data-track-enrol onClick={()=>setUpdates(true)}>Join Waitlist →</button>
+          {updates&&<Dialog title={item.title} close={()=>setUpdates(false)}>
+            <p>{batchDate(item)} · {money(item.fee_inr)}. Updates are free. No seat is reserved.</p>
+            <VisitorEnquiry interest={interest} waitlist/>
+          </Dialog>}
           <a className="fl-text-link" target="_blank" rel="noopener noreferrer" href={whatsappUrl("Please send me updates about "+interest)}>WhatsApp enquiry ↗</a>
         </div>}
       </div>
@@ -430,6 +440,7 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
         <Link className="fl-text-link" to="/terms#enrolment">Payment and refund terms →</Link>
       </aside>
     </div>
+    <MentorRoster/>
       {offer.key==="deployment"&&<section id="internship-sprint" aria-labelledby="internship-heading">
         <h3 id="internship-heading">Internship Sprint</h3>
         <p>Ask whether a Builder Sprint project fits your college’s internship requirements. Share your department, timetable and project brief before enrolling. Skylent does not award degrees or academic credit. Your college must approve any internship recognition.</p>
@@ -573,7 +584,7 @@ export default function FoundingLaunchPage(){
     <section className="pc-heading"><div className="portal-width"><p className="portal-label">For Individuals / SkyLab</p>
       <h1>Practise in <em>your browser.</em></h1><p>Run SQL against sample data, then see how a senior engineer reviews a pull request.</p>
       <div className="pc-browse"><Link to="/labs/sql-practice">Try SQL free →</Link><Link to="/labs">Explore all six practice cases →</Link></div></div></section>
-    <SkyLab/>
+    <SkyLab standalone/>
   </CourseSkyLab></PortalShell>
   return <FoundingHome/>
 }

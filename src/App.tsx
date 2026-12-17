@@ -341,7 +341,7 @@ function AppRoutes() {
         <Route path="/exams/:slug" element={<PathComingPage />} />
 
         {/* Programmes are the learner-facing product layer; keep /programs for compatibility. */}
-        <Route path="/programmes" element={!legacyCatalogue&&new URLSearchParams(search).has("track")?<PublicCatalogue/>:<ProgramsPage />} />
+        <Route path="/programmes" element={legacyCatalogue ? <ProgramsPage /> : <PublicCatalogue />} />
         <Route path="/programmes/:slug" element={<ProgramPage />} />
         <Route
           path="/programs"

@@ -299,7 +299,8 @@ async function payment(width) {
         })
       })
       await p.goto(origin + "/courses/" + slug, { waitUntil: "networkidle" })
-      await p.locator("a[data-track-enrol]").first().click()
+      assert.equal(new URL(p.url()).pathname, "/sprint")
+      await p.locator('#sprint-payment a[href^="/checkout"]').click()
       await p.locator("#checkout-phone").fill("5555550100")
       assert.equal(new URL(p.url()).searchParams.get("slug"), target)
       if (guest) {
@@ -381,7 +382,8 @@ async function preview(width) {
     assert.equal(images.size, 5)
     assert.equal(projects.size, 5)
     await p.locator("#programmes [role=tab]").nth(1).click()
-    const cards = p.locator("#programmes .programme-sprints article")
+    const cards = p.locator('#programmes [role=tabpanel] article:has(a[href^="/programmes?track="])')
+    assert.equal(await p.locator('#programmes [role=tabpanel] a[href="/sprint?track=deployment"]').count(), 1)
     assert.equal(await cards.count(), 4)
     for (const c of await cards.all()) assert((await c.innerText()).includes("₹4,999"))
     const tracks = await cards
@@ -410,8 +412,10 @@ async function preview(width) {
     for (const [slug, target] of offerings) {
       await go("/courses/" + slug)
       assert.equal(await p.locator("a[data-track-enrol]").count(), 0)
-      await p.locator("button[data-track-enrol]").first().click()
-      await p.getByText("Get enrolment updates", { exact: true }).waitFor()
+      const canonical = slug === "weekend-workshop" ? "/sprint" : "/sprint?track=deployment"
+      assert.equal(p.url(), origin + canonical)
+      await p.locator("button[data-track-enrol]:visible").first().click()
+      await p.getByRole("dialog").getByRole("form", { name: "Free waitlist" }).waitFor()
       if (slug === "weekend-workshop") await shot(p, width, "closed")
       await go("/checkout?kind=workshop&slug=" + target)
       assert.equal(await p.locator("#checkout-phone").count(), 0)

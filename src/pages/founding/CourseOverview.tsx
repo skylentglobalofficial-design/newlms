@@ -9,6 +9,7 @@ import { siteMedia } from "@/config/site-media"
 import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { whatsappUrl } from "@/components/CareerPublicChrome"
 import { CoursePhoto, Photo, Tools } from "./CourseMedia"
+import { MentorRoster } from "./MentorRoster"
 import { Dialog } from "./PortalPreviews"
 import "./CourseStudio.css"
 
@@ -118,7 +119,7 @@ export function CourseOverview({
     </Link>
   ) : (
     <button type="button" className="portal-button" data-track-enrol onClick={() => setRequest(true)}>
-      Enroll Now →
+      {free ? "Start free course" : "Join Waitlist"} →
     </button>
   )
   const ask = (
@@ -178,7 +179,7 @@ export function CourseOverview({
           <dl className="decision-strip">
             {[
               ["Duration", item.duration_label],
-              ["Live format", course?.mode ?? "Live online"],
+              ["Study format", course?.mode ?? "Live online"],
               ["Weekly effort", effort],
               ["Flat fee", fee],
             ].map(([key, value]) => (
@@ -354,6 +355,7 @@ export function CourseOverview({
           </aside>
         </div>
       </section>
+      {item.tuition_slot === "full" && <MentorRoster />}
       {item.faqs.length > 0 && (
         <section>
           <div className="portal-width fl-faq pc-faq">
@@ -377,11 +379,7 @@ export function CourseOverview({
               <FreeCourse slug={item.slug} hasLab={Boolean(course?.hasLab)} />
             ) : (
               <>
-                <h3>Get enrolment updates</h3>
-                <p>
-                  Payment is closed. Join the free waitlist to hear when this course opens. No seat will be
-                  reserved.
-                </p>
+                <p>Get free updates when enrolment opens. No payment or seat reservation.</p>
                 <VisitorEnquiry waitlist interest={item.title} />
                 {ask}
               </>

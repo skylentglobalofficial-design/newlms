@@ -5,7 +5,7 @@ import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { WorkshopAvailability } from "@/components/WorkshopAvailability"
 
 import { lazy, useEffect, useState, type ReactNode } from "react"
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
+import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom"
 import { apiV1 } from "@/lib/api-base"
 import { CareerFooter, PortalHeader, whatsappUrl } from "@/components/CareerPublicChrome"
 import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
@@ -102,18 +102,31 @@ export function Loading({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}
 }
 
 const listings = {
+  all:{label:"Programmes",route:"/programmes",intro:"Compare live workshops, skill sprints, career tracks and self-paced courses. Choose a programme to see its curriculum and availability."},
   skill_course:{label:"All Skills",route:"/courses",intro:"Choose a subject, explore the curriculum and see what you’ll build."},
   career_track:{label:"Career Tracks",route:"/tracks",intro:"Build in SkyLab and get senior pull request reviews. The full career track includes three mock interviews."},
   advanced_cert:{label:"Advanced Certifications",route:"/certifications",intro:"Industry projects alongside your B.Tech, BCA or MBA. Skylent does not award university degrees. Your college decides credit and internship recognition."},
   campus_bootcamp:{label:"Campus Bootcamps",route:"/colleges/bootcamps",intro:"Hands-on projects and assessment for your department."},
 }
+// Both storefronts display the published price and check the same eligibility as the detail page.
+export function ProgrammeFacts({item}:{item:Programme}){
+  const checkout=useEnrolment(item)
+  const campus=item.type==="campus_bootcamp"
+  const format=item.course?.mode ?? (campus?"On campus":"Live online")
+  const state=campus?"College enquiry":item.course&&item.fee_inr===0?"Free access":checkout?"Enrolment open":"Waitlist"
+  return <span className="programme-facts" data-programme={item.slug}>
+    {format} · {item.duration_label} · {state}
+  </span>
+}
+
 export function ProgrammeCard({item}:{item:Programme}){
-  return <article className="pc-card"><CoursePhoto item={item}/>
+  return <article className="pc-card"><CoursePhoto item={item} eager/>
     <div>
-      <span className="programme-meta"><ProgrammeIcon name={item.slug}/>{item.category} · {item.duration_label}</span>
-      <h3><Link to={"/courses/"+item.slug}>{item.title}</Link></h3>
+      <span className="programme-meta"><ProgrammeIcon name={item.slug}/>{item.category}</span>
+      <h3><Link to={item.type==="campus_bootcamp"?"/colleges/bootcamps":"/courses/"+item.slug}>{item.title}</Link></h3>
+      <ProgrammeFacts item={item}/>
       <p>{item.short_summary}</p>
-      <footer><span>{schedule(item)}</span><strong>{money(item.fee_inr)} ↗</strong></footer>
+      <footer><span>{schedule(item)}</span><strong>{money(item.fee_inr)}{item.type==="campus_bootcamp"?"/student":""} ↗</strong></footer>
     </div>
   </article>
 }
@@ -151,9 +164,9 @@ function searchKey(text:string){
   return text.normalize("NFKC").toLowerCase().replace(/[\s\p{Dash_Punctuation}]+/gu,"").replace(/generativeai/g,"genai")
 }
 
-function Listing({type}:{type:Programme["type"]}){
+function Listing({type}:{type:keyof typeof listings}){
   const catalogue=useProgrammes()
-  const source=catalogue.items.filter(item=>item.type===type)
+  const source=catalogue.items.filter(item=>type==="all"||item.type===type)
   const [query,setQuery]=useSearchParams()
   const category=query.get("category")??"",audience=query.get("audience")??"",term=query.get("q")??""
   const filter=(name:string,value:string)=>{
@@ -327,11 +340,18 @@ function FocusedTrack({slug}:{slug:string}){
 
 export default function PublicCatalogue(){
   const {slug}=useParams()
-  const {pathname,search}=useLocation()
+  const {pathname,search,hash}=useLocation()
   if(pathname.replace(/\/$/,"")==="/programmes"){
     const alias=new URLSearchParams(search).get("track")??""
+    if(!alias)return <Listing type="all"/>
     const selected=Object.prototype.hasOwnProperty.call(TRACK_SLUGS,alias)?TRACK_SLUGS[alias as keyof typeof TRACK_SLUGS]:null
     return selected?<FocusedTrack key={selected} slug={selected}/>:<PortalShell><section className="pc-heading"><div className="portal-width"><h1>Specialization unavailable</h1><p>This track link is not recognized.</p></div></section></PortalShell>
+  }
+  if(slug==="weekend-workshop" || slug==="builder-sprint"){
+    const query=new URLSearchParams(search)
+    if(slug==="builder-sprint")query.set("track","deployment")
+    else query.delete("track")
+    return <Navigate replace to={{pathname:"/sprint",search:query.toString(),hash}}/>
   }
   if(slug)return <ProgrammeDetail slug={slug}/>
   const route=pathname.replace(/\/$/,"")

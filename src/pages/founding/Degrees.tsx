@@ -1,3 +1,6 @@
+import { useState } from "react"
+import { VisitorEnquiry } from "@/components/VisitorEnquiry"
+import { Dialog } from "./PortalPreviews"
 import { Link } from "react-router-dom"
 import { siteMedia } from "@/config/site-media"
 import { whatsappUrl } from "@/components/CareerPublicChrome"
@@ -6,6 +9,8 @@ import { Photo } from "./CourseMedia"
 import "./CourseStudio.css"
 
 export default function Degrees() {
+  const [updates, setUpdates] = useState(false)
+  const [campus, setCampus] = useState(false)
   return (
     <PortalShell>
       <section className="degree-intro">
@@ -24,11 +29,12 @@ export default function Degrees() {
               closed.
             </p>
             <div className="portal-actions">
+              <button type="button" className="portal-button" onClick={() => setUpdates(true)}>Degree Updates Waitlist →</button>
               <a
-                className="portal-button"
+                className="portal-button secondary"
                 href={whatsappUrl("Please send me updates on planned degree pathways.")}
               >
-                Ask for updates ↗
+                Ask on WhatsApp ↗
               </a>
               <Link className="portal-button secondary" to="/courses">
                 Browse skills →
@@ -73,6 +79,17 @@ export default function Degrees() {
           </div>
         </div>
       </section>
+      {updates && <Dialog title="Degree Updates Waitlist" close={() => setUpdates(false)}>
+        <p>Receive news about planned pathways. This is an interest list only. Admissions remain closed.</p>
+        <label className="degree-interest">I’m enquiring as
+          <select value={campus ? "college" : "student"} onChange={e => setCampus(e.target.value === "college")}>
+            <option value="student">A student</option>
+            <option value="college">A college representative</option>
+          </select>
+        </label>
+        <VisitorEnquiry key={String(campus)} campus={campus} waitlist
+          interest={"Degree updates · " + (campus ? "College" : "Student")} />
+      </Dialog>}
     </PortalShell>
   )
 }

@@ -19,7 +19,7 @@ export function Photo({
       alt={alt}
       width={1200}
       height={675}
-      decoding="async"
+      decoding={eager ? "sync" : "async"}
       loading={eager ? "eager" : "lazy"}
       onError={(e) => {
         if (fallback && e.currentTarget.getAttribute("src") !== fallback) e.currentTarget.src = fallback

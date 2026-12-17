@@ -1,0 +1,57 @@
+import { useState } from "react"
+import { useSiteContent } from "@/hooks/useSiteContent"
+import { reviewRubric } from "@/config/review-rubric"
+
+export type TeamMember = { id:string; name:string; role:string; bio:string; image:{src:string;alt:string}|null }
+
+export function Profile({member}:{member:TeamMember}) {
+  const [failed,setFailed]=useState("")
+  const {name,role,image,bio}=member
+  const initials=name.trim().split(/\s+/).slice(0,3).map(word=>word[0]).join("").toUpperCase()
+  return <article>
+    {image?.src && failed!==image.src
+      ? <img className="team-avatar" src={image.src} alt={image.alt} width={80} height={80} onError={()=>setFailed(image.src)}/>
+      : <span className="team-avatar" aria-hidden="true">{initials}</span>}
+    {name&&<p className="portal-label">{role}</p>}
+    <h3>{name}</h3>
+    <p>{bio}</p>
+  </article>
+}
+
+// Use only named, explicitly published industry profiles. Generic advice cards are never people.
+export function MentorRoster() {
+  const {content, source, unavailable} = useSiteContent()
+  const profiles = source === "published" && !unavailable && content.sections.mentors.visible
+    ? content.mentors.cards.filter(card => card.id.startsWith("industry-mentor-") &&
+        card.name.trim() && card.role.trim() && card.bio.trim())
+    : []
+  return <section className="mentor-roster" aria-labelledby="review-standards">
+    <div className="portal-width">
+      <p className="portal-label">How reviews &amp; mentorship work</p>
+      <h2 id="review-standards">Industry PR reviewers &amp; mentor standards</h2>
+      <div className="review-grid">
+        <article>
+          <h3>GitHub pull request checklist</h3>
+          <ol>
+            <li>Link the brief and describe the decision in your README.</li>
+            <li>Include a reproducible run, expected output and an edge case.</li>
+            <li>Respond to each review comment. Push the fix with test results and explain what changed.</li>
+          </ol>
+          <h3>Who can review</h3>
+          <p>Applicants should show relevant industry work, a project they can walk through and a sample code review with specific, actionable feedback.</p>
+          <a className="fl-button" href="mailto:support@skylent.live?subject=Apply%20to%20Mentor">Apply to Mentor →</a>
+        </article>
+        <article>
+          <h3>Capstone review rubric</h3>
+          <dl>{reviewRubric.map(([label, detail]) =>
+            <div key={label}><dt>{label}</dt><dd>{detail}</dd></div>
+          )}</dl>
+          <p>Use this as a guide. The criteria published with your assignment determine your grade.</p>
+        </article>
+      </div>
+      {profiles.length > 0 && <div className="team-profiles" aria-label="Mentor roster">
+        {profiles.map(card => <Profile key={card.id} member={{...card, image:card.image ?? null}}/>)}
+      </div>}
+    </div>
+  </section>
+}

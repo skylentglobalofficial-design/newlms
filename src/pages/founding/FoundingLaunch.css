@@ -199,7 +199,7 @@ body:has(.portal-dialog[open]) { overflow:hidden }
 .portal-dialog>div { padding:clamp(18px,4vw,32px) }
 .portal-dialog h2 { font-size:23px }
 .portal-dialog button[aria-label=Close] { width:36px; height:36px; font-size:22px; line-height:1; background:var(--skylent-stone); border-radius:50% }
-.portal-dialog input:not([type=checkbox]) { display:block; margin:20px 0; width:100%; accent-color:var(--skylent-royal) }
+.portal-dialog input:not([type=checkbox],[type=hidden]) { display:block; margin:20px 0; width:100%; accent-color:var(--skylent-royal) }
 .portal-dialog input[type=search] { font-size:16px; border:1px solid var(--skylent-rule); border-radius:8px; padding:12px }
 .portal-dialog>div>a { display:flex; align-items:center; gap:14px; padding:14px 0; border-top:1px solid var(--skylent-rule) }
 .portal-dialog a:not(.portal-button):hover { color:var(--skylent-royal-hover) }
@@ -443,4 +443,54 @@ html #root .portal .portal-proof p { max-width:none; text-wrap:balance; font-wei
 @media(min-width:861px){.portal-intro .full-workspace { margin-top:-24px }}
 @media(max-width:760px) {
   .portal-intro .full-workspace { justify-self:center }
+}
+
+/* Explicit foregrounds also cover the price inside each sprint link. */
+#programmes .portal-tabs button[role=tab], .batch-page .fl-track-tabs a {
+  color:#111318; background:#fff; border:1px solid #d1d5db; transition:none;
+}
+#programmes .portal-tabs button[aria-selected=true], .batch-page .fl-track-tabs a[aria-current=page] {
+  color:#fff; background:#4c1d95; border-color:#4c1d95;
+}
+.batch-page .fl-track-tabs a span { color:inherit; transition:none }
+#programmes .site-photo, .pc-card .site-photo {
+  display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; flex:none;
+}
+#hero .cohort[aria-busy=true] { visibility:hidden }
+.programme-facts { font-size:14px; font-weight:600; color:#4c1d95 }
+.fl .portal-dialog { max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain }
+.fl .portal-dialog .portal-line { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; margin-bottom:12px }
+.fl .portal-dialog .portal-line h2 { font-size:clamp(20px,3vw,24px); margin:4px 0; overflow-wrap:anywhere }
+.fl .portal-dialog button[aria-label=Close] {
+  display:grid; place-items:center; padding:0; border:1px solid #d1d5db; color:#0a0a0d;
+  width:40px; height:40px; background:#f7f8fc; cursor:pointer;
+}
+.fl .portal-dialog .visitor-enquiry input:not([type=checkbox]) { margin:0 }
+.fl .portal-dialog .visitor-enquiry form { margin-block:10px; gap:10px }
+.fl .portal-dialog .visitor-enquiry button[type=submit] { width:100%; min-height:44px; margin:0 }
+.fl .portal-dialog .enrol-closed { gap:6px }
+.fl .portal-dialog .portal-contacts { display:block; font-size:13px; margin:12px 0; overflow-wrap:anywhere }
+.degree-interest { display:grid; gap:4px; font-weight:600; margin-top:12px; font-size:14px }
+.degree-interest select { padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:16px; color:#0a0a0d; background:#fff }
+.portal-check .challenge-link { display:inline-flex; padding-bottom:12px; color:#4c1d95 }
+.portal-check .check-back { width:auto; color:#4c1d95; padding-inline:22px }
+.fl .mentor-roster { padding-block:clamp(32px,5vw,72px) }
+.sprint-plan + .mentor-roster .portal-width { width:100% }
+.fl .mentor-roster h2, .fl .report-structure h2 { max-width:26ch; font-size:clamp(28px,3vw,42px); margin-block:12px 24px }
+.fl .review-grid, .report-structure dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.review-grid article, .report-structure dl>div {
+  padding:clamp(18px,2.2vw,32px); border:1px solid #d1d5db; border-radius:14px; background:#fff;
+}
+.fl .review-grid h3 { margin:0 0 12px; font-size:21px }
+.fl .review-grid ol { margin:14px 0 24px; padding-left:22px; list-style:decimal }
+.fl .review-grid li { margin-block:10px; line-height:1.6 }
+.fl .review-grid li::marker, .review-grid dt, .report-structure dt { color:#4c1d95; font-weight:700 }
+.review-grid dl>div { padding-block:10px; border-top:1px solid #e3e6ef }
+.fl .review-grid dd, .fl .report-structure dd { margin:4px 0 0; color:#52525b; line-height:1.5 }
+.review-grid .fl-button, .report-structure, .team-profiles { margin-top:24px }
+.team-profiles.leadership:has(> :only-child) { grid-template-columns:1fr }
+.leadership .team-avatar { background:#4c1d95; color:white; font-size:24px }
+.leadership article p { max-width:68ch }
+@media(max-width:720px){
+  .fl .review-grid, .report-structure dl { grid-template-columns:minmax(0,1fr) }
 }
