@@ -151,7 +151,7 @@ function courseInfo(course?: CourseRow) {
 
 type CourseInfo = ReturnType<typeof courseInfo>
 
-function courseInfoPayload(info: CourseInfo) {
+function courseInfoPayload(info: CourseInfo, original?: CourseInfo) {
   function lines(text: string) {
     const values = text.split("\n").map(line => line.trim()).filter(Boolean)
     if (values.length > 20 || values.some(line => line.length > 240)) {
@@ -159,21 +159,29 @@ function courseInfoPayload(info: CourseInfo) {
     }
     return values
   }
-  return { outcomes: lines(info.outcomes), forWhom: lines(info.forWhom) }
+  // An untouched list must survive a partial edit. An explicitly cleared list sends [].
+  return {
+    ...(info.outcomes !== original?.outcomes ? { outcomes: lines(info.outcomes) } : {}),
+    ...(info.forWhom !== original?.forWhom ? { forWhom: lines(info.forWhom) } : {}),
+  }
 }
 
-function CourseInfoFields({ info, onChange }: { info: CourseInfo; onChange: (info: CourseInfo) => void }) {
+function CourseInfoFields({ info, onChange, editing = false }: {
+  info: CourseInfo
+  onChange: (info: CourseInfo) => void
+  editing?: boolean
+}) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: 10, alignItems: "start" }}>
+    <div style={{ display: "grid", gridTemplateColumns: editing ? "minmax(0, 1fr)" : "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: 10, alignItems: "start" }}>
       <label style={labelStyle}>
         Learning Outcomes (1 per line, optional)
-        <textarea rows={3} name="outcomes" value={info.outcomes} style={inputStyle}
+        <textarea rows={editing ? 5 : 3} name="outcomes" value={info.outcomes} style={inputStyle}
           placeholder="e.g. Write multi-table SQL joins&#10;Build a commercial revenue dashboard"
           onChange={e => onChange({ ...info, outcomes: e.target.value })} />
       </label>
       <label style={labelStyle}>
         Who This Course Is For (1 per line, optional)
-        <textarea rows={3} name="forWhom" value={info.forWhom} style={inputStyle}
+        <textarea rows={editing ? 5 : 3} name="forWhom" value={info.forWhom} style={inputStyle}
           placeholder="e.g. Final-year college students&#10;Early-career business analysts"
           onChange={e => onChange({ ...info, forWhom: e.target.value })} />
       </label>
@@ -434,15 +442,20 @@ export function CourseAuthoringStudio({
     setMessage(null)
     setErrorMsg(null)
     try {
-      const updated = await curriculumRequest<CourseRow>(`/courses/${selected.id}`, "PATCH", {
-        title: editCourseTitle.trim(),
-        ...(editCourseDesc !== selected.description ? { description: editCourseDesc.trim() } : {}),
-        category: editCourseCategory.trim(),
-        level: editCourseLevel.trim(),
-        duration: editCourseDuration.trim(),
+      const changes = {
+        ...(editCourseTitle !== selected.title ? { title: editCourseTitle.trim() } : {}),
+        ...(editCourseDesc !== (selected.description ?? "") ? { description: editCourseDesc.trim() } : {}),
+        ...(editCourseCategory !== selected.category ? { category: editCourseCategory.trim() } : {}),
+        ...(editCourseLevel !== selected.level ? { level: editCourseLevel.trim() } : {}),
+        ...(editCourseDuration !== selected.duration ? { duration: editCourseDuration.trim() } : {}),
         ...(editCoursePrice !== String(selected.price ?? 0) ? { price: Number(editCoursePrice) } : {}),
-        ...courseInfoPayload(editInfo),
-      })
+        ...courseInfoPayload(editInfo, courseInfo(selected)),
+      }
+      if (!Object.keys(changes).length) {
+        setEditingCourseDetails(false)
+        return
+      }
+      const updated = await curriculumRequest<CourseRow>(`/courses/${selected.id}`, "PATCH", changes)
       setSelected(updated)
       setCourses((prev) =>
         prev.map((c) => (c.id === updated.id ? { ...c, title: updated.title, category: updated.category, level: updated.level, duration: updated.duration, mode: updated.mode, price: updated.price } : c)),
@@ -1122,6 +1135,7 @@ export function CourseAuthoringStudio({
 
                 {editingCourseDetails ? (
                   <form
+                    aria-label={`Edit course details for ${selected.title}`}
                     onSubmit={onUpdateCourseDetails}
                     style={{
                       marginTop: 14,
@@ -1188,7 +1202,13 @@ export function CourseAuthoringStudio({
                         style={inputStyle}
                       />
                     </label>
-                    <CourseInfoFields info={editInfo} onChange={setEditInfo} />
+                    <fieldset style={{ margin: 0, padding: 12, minWidth: 0, border: "1px solid #ddd6fe", borderRadius: 10 }}>
+                      <legend style={{ fontSize: 13, fontWeight: 700, color: "#4C1D95" }}>Outcomes and audience</legend>
+                      <p style={{ margin: "0 0 10px", fontSize: 12, color: "#475569" }}>
+                        Up to 20 items per list and 240 characters per line. Blank lines are ignored.
+                      </p>
+                      <CourseInfoFields editing info={editInfo} onChange={setEditInfo} />
+                    </fieldset>
                     <div>
                       <button
                         type="submit"
