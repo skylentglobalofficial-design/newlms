@@ -21,7 +21,13 @@ type Activity = {
   grade?: number
   feedback?: string
 }
-type Result = { brief?: string; text?: string; revision?: number; submittedAt?: string; submittedReason?: string }
+type Result = {
+  brief?: string
+  text?: string
+  revision?: number
+  submittedAt?: string
+  submittedReason?: string
+}
 const api = apiV1() + "/lms/skylab"
 
 export function CourseSkyLab({ children }: { children: ReactNode }) {
@@ -79,7 +85,9 @@ export function CourseSkyLab({ children }: { children: ReactNode }) {
     return params.has("course") ? (
       <div className="course-lab">
         <h1>Course workspace</h1>
-        <p>There’s no available SkyLab project for this course yet. Check your enrolment or open the lessons.</p>
+        <p>
+          There’s no available SkyLab project for this course yet. Check your enrolment or open the lessons.
+        </p>
         <Link to={"/learn/" + encodeURIComponent(slug ?? "")}>View course →</Link>
       </div>
     ) : (
@@ -147,8 +155,15 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
   const alive = useRef(true)
   const cleanup = useRef<() => void>(() => {})
   const finalAction = useRef<Action>("LOCK_EXIT")
+  const lastSaved = useRef(-1)
+  const pendingSave = useRef<number | null>(null)
   function write(action: Action): Promise<Result> {
-    const body = JSON.stringify({ session: session.current, revision: rev.current, action, text: current.current })
+    const body = JSON.stringify({
+      session: session.current,
+      revision: rev.current,
+      action,
+      text: current.current,
+    })
     return fetch(api + "/" + item.id, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRF-Token": token.current },
@@ -175,19 +190,37 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
     finalAction.current = action
     cleanup.current()
     if (alive.current) setState("submitting")
-    // Dispatch synchronously. Never wait for a token, navigation or fullscreen change on exit.
+    // The keepalive POST carries the latest buffer and the lock together. The server
+    // writes both in one transaction, even if an earlier save is still in flight.
     const result = write(action)
     if (document.fullscreenElement === panel.current && document.fullscreenElement)
       void document.exitFullscreen().catch(() => {})
     result.then(showReceipt).catch(() => {
       if (!alive.current) return
-      setStatus("Submission is unconfirmed. Your editor is locked. Retry or reload to check the server receipt.")
+      setStatus(
+        "Submission is unconfirmed. Your editor is locked. Retry or reload to check the server receipt.",
+      )
       setState("failed")
     })
   }
-  function save() {
+  // If the network was unavailable on exit, retry the same frozen buffer
+  // on reconnect while this document survives. Never reopen the editor.
+  useEffect(() => {
+    if (!locked || state !== "failed") return
+    const resend = () => {
+      if (!ending.current) return
+      ending.current = false
+      finish(finalAction.current)
+    }
+    window.addEventListener("online", resend)
+    return () => window.removeEventListener("online", resend)
+  }, [locked, state])
+
+  function save(heartbeat = false) {
     if (!active.current) return
     const version = rev.current
+    if (locked && (pendingSave.current === version || (!heartbeat && lastSaved.current === version))) return
+    pendingSave.current = version
     void write("save")
       .then((result) => {
         if (!active.current) return
@@ -198,10 +231,18 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
           showReceipt(result)
           return
         }
+        lastSaved.current = Math.max(lastSaved.current, version)
         if (version === rev.current) setStatus("Saved")
       })
       .catch(() => {
-        if (active.current) setStatus("Save interrupted. Reconnecting…")
+        if (active.current && version === rev.current) {
+          setStatus("Save interrupted. Reconnecting…")
+          clearTimeout(timer.current)
+          timer.current = window.setTimeout(() => save(true), 3500)
+        }
+      })
+      .finally(() => {
+        if (pendingSave.current === version) pendingSave.current = null
       })
   }
   function protect() {
@@ -217,7 +258,9 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
     // A captured blur on a text field also fires on an ordinary click on Save.
     // Listen for window blur only.
     const events = ["blur", "popstate", "beforeunload", "pagehide"] as const
-    const heartbeat = window.setInterval(save, 20000)
+    const heartbeat = window.setInterval(() => save(true), 20000)
+    const reconnect = () => save(true)
+    window.addEventListener("online", reconnect)
     if (locked) {
       events.forEach((name) => window.addEventListener(name, exit))
       document.addEventListener("visibilitychange", hidden)
@@ -225,6 +268,7 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
     }
     cleanup.current = () => {
       clearInterval(heartbeat)
+      window.removeEventListener("online", reconnect)
       clearTimeout(timer.current)
       events.forEach((name) => window.removeEventListener(name, exit))
       document.removeEventListener("visibilitychange", hidden)
@@ -286,7 +330,9 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
   }, [item.submittedAt])
   function run() {
     worker.current?.terminate()
-    const sqlWorker = new Worker(new URL("../../lib/public-sql.worker.ts", import.meta.url), { type: "module" })
+    const sqlWorker = new Worker(new URL("../../lib/public-sql.worker.ts", import.meta.url), {
+      type: "module",
+    })
     worker.current = sqlWorker
     setRunning(true)
     const close = (value: Output) => {
@@ -304,14 +350,16 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
   }
   return (
     <section className="lab-panel" ref={panel}>
-      <div className="lab-meta">{locked ? "Practical assignment · Lock Mode" : "Guided project · Practice"}</div>
+      <div className="lab-meta">
+        {locked ? "Practical assignment · Lock Mode" : "Guided project · Practice"}
+      </div>
       <h1>{item.title}</h1>
       <p>{item.courseTitle}</p>
       {state === "ready" && locked && item.started ? (
         <>
           <p>
-            Already started. Return to the original window or check for a submission receipt after the connection
-            timeout.
+            Already started. Return to the original window or check for a submission receipt after the
+            connection timeout.
           </p>
           <button onClick={refresh}>Check status</button>
         </>
@@ -327,12 +375,12 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
             <dialog ref={confirm} aria-labelledby="lock-title">
               <h2 id="lock-title">Start Lock Mode?</h2>
               <p>
-                Once started, SkyLab enters Lock Mode. Switching tabs, leaving the window, or pressing Back will
-                automatically lock and submit your assignment.
+                Once started, SkyLab enters Lock Mode. Switching tabs, leaving the window, or pressing Back
+                will automatically lock and submit your assignment.
               </p>
               <p>
-                Paste is disabled. Leaving fullscreen or losing connection for 90 seconds can also submit your last
-                saved work.
+                Paste is disabled. Leaving fullscreen or losing connection for 90 seconds can also submit your
+                last saved work.
               </p>
               <div className="lab-controls">
                 <button className="quiet" onClick={() => confirm.current?.close()}>
@@ -378,7 +426,7 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
                 rev.current++
                 setStatus("Saving…")
                 clearTimeout(timer.current)
-                timer.current = window.setTimeout(save, 350)
+                timer.current = window.setTimeout(() => save(), locked ? 3500 : 350)
               }}
             />
           </label>
@@ -386,7 +434,12 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
             <button className="quiet" disabled={running} onClick={run}>
               {running ? "Running…" : "Run SQL"}
             </button>
-            <button className="quiet" onClick={save}>
+            {locked && (
+              <span role="status" className="save-status">
+                {status}
+              </span>
+            )}
+            <button className="quiet" onClick={() => save()}>
               Save
             </button>
             {locked ? (
@@ -448,8 +501,10 @@ function Editor({ item, refresh }: { item: Activity; refresh: () => void }) {
           {item.grade != null && <p>Grade · {item.grade}</p>}
           {item.feedback && <p>{item.feedback}</p>}
         </>
-      ) : (
-        <p role="status">{state === "starting" ? "Opening…" : state === "submitting" ? "Submitting…" : status}</p>
+      ) : locked && state === "working" ? null : (
+        <p role="status">
+          {state === "starting" ? "Opening…" : state === "submitting" ? "Submitting…" : status}
+        </p>
       )}
       {state === "failed" && (
         <button

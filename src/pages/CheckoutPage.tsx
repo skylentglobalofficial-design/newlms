@@ -1,4 +1,4 @@
-import { ClosedBatch } from "../components/VisitorEnquiry"
+import { ClosedBatch, VisitorEnquiry } from "../components/VisitorEnquiry"
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { CareerHeader, CareerFooter, useLegacyPublicChrome } from "../components/CareerPublicChrome"
@@ -29,23 +29,26 @@ export default function CheckoutPage() {
   const { user, ready } = useAuth()
 
   const kind = (
-    params.get("kind") === "program"
+    params.get("kind") === "batch" ? "batch" : params.get("kind") === "program"
       ? "program"
       : params.get("kind") === "workshop"
         ? "workshop"
         : "course"
-  ) as "course" | "program" | "workshop"
+  ) as "course" | "program" | "workshop" | "batch"
   const slug = params.get("slug") ?? ""
   const founding = kind === "workshop" ? foundingOfferForSlug(slug) : undefined
   const paymentStatus = params.get("payment")
-  const returnPath = `/checkout?kind=${encodeURIComponent(kind)}&slug=${encodeURIComponent(slug)}`
+  const courseId=kind==="batch"?params.get("courseId")??"":""
+  const batchId=kind==="batch"?params.get("batchId")??"":""
+  const returnPath = "/checkout?"+new URLSearchParams({kind,slug,...(kind==="batch"?{courseId,batchId}:{})})
   const [publicCoupons, setPublicCoupons] = useState<PublicCouponChip[]>([])
-  const [quote, setQuote] = useState<{ key: string; title: string; price: number; tier: SkylentTierId } | null>(null)
+  const [quote, setQuote] = useState<{ key: string; title: string; price: number; tier: SkylentTierId; guestAvailable?:boolean; batch?:{courseSlug:string;courseId:string;batchId:string;startTime:string;endTime:string} } | null>(null)
   const [quoteError, setQuoteError] = useState<{ key: string; message: string } | null>(null)
   const [closedKey, setClosedKey] = useState("")
   const [quoteAttempt, setQuoteAttempt] = useState(0)
-  const quoteKey = `${kind}:${slug}:${quoteAttempt}`
+  const quoteKey = `${kind}:${slug}:${courseId}:${batchId}:${quoteAttempt}`
   const offer = quote?.key === quoteKey ? quote : null
+  const canPayAsGuest=Boolean(founding||(kind==="batch"&&offer?.guestAvailable))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -62,16 +65,25 @@ export default function CheckoutPage() {
     if (!slug || paymentStatus === "pending") return
     const controller = new AbortController()
     const query = new URLSearchParams({ targetKind: kind, targetSlug: slug })
-    if (founding) query.set("availability", "1")
+    if (kind==="batch"){
+      if(![courseId,batchId].every(id=>/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))){
+        setClosedKey(quoteKey);return
+      }
+      query.set("batchId",batchId);query.set("courseId",courseId)
+    }
+    if (founding||kind==="batch") query.set("availability", "1")
     fetch(`/api/v1/payments/offer?${query}`, { signal: controller.signal })
       .then(async res => {
         const payload = await res.json()
         if (!res.ok) throw new Error(payload.error || "Purchase availability could not be checked.")
         if (controller.signal.aborted) return
-        if (founding && payload.data === null) {
+        if ((founding||kind==="batch") && payload.data === null) {
           setClosedKey(quoteKey)
           setQuote(null)
           return
+        }
+        if(kind==="batch" && (payload.data?.batch?.batchId!==batchId||payload.data.batch.courseId!==courseId||payload.data.batch.courseSlug!==slug)){
+          throw Error("Please reopen your course and confirm the batch.")
         }
         setClosedKey("")
         if (founding && payload.data?.price !== founding.fee) throw new Error("Founding fee could not be verified. Contact Skylent before paying.")
@@ -81,7 +93,7 @@ export default function CheckoutPage() {
         if (!controller.signal.aborted) setQuoteError({ key: quoteKey, message: error.message })
       })
     return () => controller.abort()
-  }, [slug, kind, quoteKey, paymentStatus, founding])
+  }, [slug, kind, courseId,batchId,quoteKey, paymentStatus, founding])
 
   const catalogItem = { title: offer?.title ?? "" }
   const selectedTier = useMemo(() => {
@@ -107,6 +119,7 @@ export default function CheckoutPage() {
   const [accepted, setAccepted] = useState(false)
   const [triedWithoutTerms, setTriedWithoutTerms] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  useEffect(()=>{setAccepted(false);setTriedWithoutTerms(false);setError(null)},[quoteKey])
 
   const subtotal = selectedTier.price
   const applicableCoupon = appliedCoupon?.key === quoteKey ? appliedCoupon : null
@@ -162,7 +175,7 @@ export default function CheckoutPage() {
 
   async function handleProceedToCheckout() {
     if (submitting || validatingCoupon || !offer || !ready) return
-    if (!user && !founding) {
+    if (!user && !canPayAsGuest) {
       navigate(`/login?returnTo=${encodeURIComponent(returnPath)}`)
       return
     }
@@ -181,7 +194,7 @@ export default function CheckoutPage() {
     setSubmitting(true)
     try {
       await startPayuCheckout({
-        targetKind:kind,targetSlug:slug,amount:totalPayable,couponCode:applicableCoupon?.code,phone,
+        targetKind:kind,targetSlug:slug,...(kind==="batch"?{courseId,batchId}:{}),amount:totalPayable,couponCode:applicableCoupon?.code,phone,
         guest:!user,guestName:guestName.trim(),guestEmail:guestEmail.trim(),
       })
     } catch (err) {
@@ -191,6 +204,13 @@ export default function CheckoutPage() {
   }
 
   if(paymentStatus==="received")return <div className="checkout-brand checkout-brand-founding"><CareerHeader/><main style={{maxWidth:680,margin:"auto",padding:"60px 24px"}}><h1>Review your payment & account</h1><p>Sign in with the email used at checkout. If you are new to Skylent, use the secure password setup email or Forgot password to access your account.</p><p>If your registration is not visible, contact support@skylent.live with reference {params.get("reference")}. Do not pay again until the first payment is confirmed.</p><Link className="sk-btn sk-btn-primary" to="/login">Sign in</Link> <Link className="sk-btn sk-btn-secondary" to="/sprint">View sprints</Link></main><CareerFooter/></div>
+  if(kind==="batch"&&closedKey===quoteKey&&paymentStatus!=="pending"){
+    return <div className="fl portal"><CareerHeader/><main className="order-main"><div className="portal-width order-grid">
+      <div><h1>Batch closed</h1><p>Join the waitlist for the next dates. No payment or seat reservation.</p>
+      <Link className="pc-link" to={"/courses/"+encodeURIComponent(slug)}>View the course →</Link></div>
+      <aside className="pricing-card"><VisitorEnquiry waitlist interest={slug}/></aside>
+    </div></main><CareerFooter/></div>
+  }
   if (founding && closedKey === quoteKey && paymentStatus !== "pending") {
     return <div className="fl">
       <CareerHeader/>
@@ -215,7 +235,7 @@ export default function CheckoutPage() {
     )
   }
   const backHref =
-    founding ? "/sprint?track="+founding.key : kind === "workshop"
+    kind==="batch"?"/courses/"+encodeURIComponent(slug):founding ? "/sprint?track="+founding.key : kind === "workshop"
       ? `/events/${slug}`
       : user
         ? `/dashboard/student?tab=explore`
@@ -233,15 +253,20 @@ export default function CheckoutPage() {
           <div>
             <p className="portal-label">Order details · {founding?.duration ?? kind}</p>
             <h1>{offer.title}</h1>
+            {offer.batch&&<p className="batch-dates" data-batch={offer.batch.batchId}>
+              {new Date(offer.batch.startTime).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})}
+              {" – "}{new Date(offer.batch.endTime).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})}
+              {" · Starts at "}{new Date(offer.batch.startTime).toLocaleTimeString("en-IN",{timeStyle:"short",timeZone:"Asia/Kolkata"})} IST
+            </p>}
             <Photo src={courseCover(slug,offer.title)} eager/>
             <p className="programme-fee">{amount(subtotal)}</p>
             <p>One-time fee · Inclusive of taxes</p>
-            {founding&&<p className="refund-note">100% full refund within 24 hours of Session 1</p>}
+            {(founding||offer.batch)&&<p className="refund-note">100% full refund within 24 hours of Session 1</p>}
             <Link to="/terms#enrolment" className="pc-link">Payment and refund terms →</Link>
           </div>
           <form className="pricing-card" onSubmit={event=>{event.preventDefault();void handleProceedToCheckout()}}>
             <h2>Learner details</h2>
-            {user || founding ? <>
+            {user || canPayAsGuest ? <>
               {user?<p>Access will be linked to <strong>{user.email}</strong>.</p>:<>
                 <p>Use the email you’ll verify for access after payment.</p>
                 <label>Full name<input id="checkout-name" required autoComplete="name" maxLength={120} value={guestName} onChange={e=>setGuestName(e.target.value)}/></label>
@@ -250,7 +275,7 @@ export default function CheckoutPage() {
               <label>Mobile number<input id="checkout-phone" type="tel" autoComplete="tel" value={guestPhone} onChange={e=>setGuestPhone(e.target.value)} maxLength={24} required/></label>
               <TermsConsent checked={accepted} onChange={setAccepted} showError={triedWithoutTerms} action="paying"/>
             </>:<p>Sign in to link this order to your Skylent account.</p>}
-            {!founding&&<details>
+            {!founding&&!offer.batch&&<details>
               <summary>Discount code</summary>
               <label>Code<input id="checkout-coupon-input" value={couponInput} onChange={e=>setCouponInput(e.target.value.toUpperCase())}/></label>
               <button type="button" className="fl-text-link" disabled={validatingCoupon} onClick={()=>void applyCouponCode(couponInput)}>Apply code</button>
@@ -261,7 +286,7 @@ export default function CheckoutPage() {
             {discount>0&&<p>Discount · −{amount(discount)}</p>}
             <div className="order-total">Total <strong>{amount(totalPayable)}</strong></div>
             {error&&<p role="alert">{error}</p>}
-            <button type="submit" className="portal-button" disabled={submitting||validatingCoupon||!ready}>{submitting?"Opening PayU…":user||founding?"Proceed to PayU →":"Sign in to continue"}</button>
+            <button type="submit" className="portal-button" disabled={submitting||validatingCoupon||!ready}>{submitting?"Opening PayU…":user||canPayAsGuest?"Proceed to PayU →":"Sign in to continue"}</button>
             <p className="course-note">Payment is completed on PayU. Your place is confirmed only after payment verification.</p>
           </form>
         </div>

@@ -788,6 +788,7 @@ export function CourseAuthoringStudio({
         </div>
       </section>
 
+      <CourseBatchLink selectedSlug={selected?.slug}/>
       {message ? (
         <div
           role="status"
@@ -2437,5 +2438,56 @@ function LabAudit({courseId}:{courseId:string}){
   return <details onToggle={e=>{if(e.currentTarget.open)void load()}}>
     <summary>Practical submissions</summary><p role="status">{status}</p>
     {entries.map(row=><p key={row.id}>{row.student} · {row.title} · <b>{row.submittedReason}</b> · {new Date(row.submittedAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</p>)}
+  </details>
+}
+
+
+type CheckoutOptions = {
+  courses:{id:string;slug:string;title:string;price:number}[]
+  batches:{id:string;title:string;startTime:string;status:string;hostName:string|null}[]
+}
+function CourseBatchLink({selectedSlug}:{selectedSlug?:string}) {
+  const [options,setOptions]=useState<CheckoutOptions>()
+  const [courseId,setCourse]=useState("")
+  const [batchId,setBatch]=useState("")
+  const [busy,setBusy]=useState(false)
+  const [notice,setNotice]=useState("")
+  async function load(){
+    setBusy(true);setNotice("");setBatch("")
+    try{
+      const data=await curriculumRequest<CheckoutOptions>("/checkout-batches","GET")
+      setOptions(data);setCourse(data.courses.find(c=>c.slug===selectedSlug)?.id??"")
+    }catch{setNotice("Could not load courses and batches. Close and reopen this panel to retry.")}
+    finally{setBusy(false)}
+  }
+  const course=options?.courses.find(c=>c.id===courseId)
+  const batch=options?.batches.find(b=>b.id===batchId)
+  async function link(){
+    if(!course||!batch||busy)return
+    setBusy(true)
+    try{
+      await curriculumRequest("/checkout-batches","POST",{courseSlug:course.slug,courseId,batchId})
+      setNotice("Linked "+course.title+" to "+batch.title+". Batch status is unchanged.")
+      setOptions(old=>old&&{...old,batches:old.batches.filter(b=>b.id!==batchId)})
+      setBatch("")
+    }catch(e){setNotice(e instanceof Error?e.message:"Could not link this batch.")}
+    finally{setBusy(false)}
+  }
+  return <details style={{padding:20,background:"#fff",borderRadius:14,border:"1px solid #e3e6ef",minWidth:0}} onToggle={e=>{if(e.currentTarget.open)void load()}}>
+    <summary style={{cursor:"pointer",fontWeight:700,color:"#4c1d95"}}>Link a checkout batch</summary>
+    <p>Choose a published paid course and an upcoming online workshop with no registrations. Linking a draft keeps it closed.</p>
+    {options&&<div style={{display:"grid",gap:12,minWidth:0}}>
+      <label style={labelStyle}>Course and fee<select style={inputStyle} value={courseId} onChange={e=>setCourse(e.target.value)} disabled={busy}>
+        <option value="">Choose a course</option>
+        {options.courses.map(c=><option key={c.id} value={c.id}>{c.title} · ₹{c.price.toLocaleString("en-IN")} · {c.slug}</option>)}
+      </select></label>
+      <label style={labelStyle}>Available batch<select style={inputStyle} value={batchId} onChange={e=>setBatch(e.target.value)} disabled={busy}>
+        <option value="">{options.batches.length?"Choose a batch":"No unlinked batches available"}</option>
+        {options.batches.map(b=><option key={b.id} value={b.id}>{b.title} · {new Date(b.startTime).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · {b.status}</option>)}
+      </select></label>
+      {batch?.status==="PUBLISHED"&&<strong>Linking an eligible published batch makes checkout available immediately. Confirm the mentor, date and fee before linking.</strong>}
+      <button className="folio-button" type="button" disabled={busy||!batch||!course} onClick={()=>void link()}>Link batch to course</button>
+    </div>}
+    <p role="status">{busy?"Please wait…":notice}</p>
   </details>
 }

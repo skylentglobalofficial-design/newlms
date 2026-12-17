@@ -591,3 +591,10 @@
     display: none;
   }
 }
+
+.order-grid .batch-dates {
+  margin: 12px 0 20px;
+  font: 500 14px/1.6 "JetBrains Mono", monospace;
+  color:#4c1d95;
+  text-wrap:balance;
+}

@@ -24,6 +24,7 @@ type EventDetail = {
   registrationCount: number
   spotsRemaining: number | null
   feeRupees?: number | null
+  batchCourse?:string
   foundingFee?: number
   foundingCheckoutOpen?: boolean
   userRegistration: {
@@ -227,7 +228,7 @@ export default function EventDetailPage() {
                           Join event
                         </a>
                       )}
-                      {founding ? <a className="cat-btn cat-btn-ghost" href="mailto:support@skylent.live">Contact support for cancellation or refund</a> : <button
+                      {founding||event.batchCourse ? <a className="cat-btn cat-btn-ghost" href="mailto:support@skylent.live">Contact support for cancellation or refund</a> : <button
                         className="cat-btn cat-btn-ghost"
                         onClick={handleCancel}
                         disabled={registering}
@@ -242,6 +243,8 @@ export default function EventDetailPage() {
                     </button>
                   ) : founding ? (
                     <Link className="cat-btn cat-btn-primary cat-btn-lg" to={"/sprint?track="+founding.key}>Review founding sprint</Link>
+                  ) : event.batchCourse ? (
+                    <Link className="cat-btn cat-btn-primary cat-btn-lg" to={"/courses/"+encodeURIComponent(event.batchCourse)}>View course and enrolment</Link>
                   ) : event.feeRupees ? (
                     <Link className="cat-btn cat-btn-primary cat-btn-lg" to={`/checkout?kind=workshop&slug=${encodeURIComponent(event.slug)}`}>
                       Review registration
