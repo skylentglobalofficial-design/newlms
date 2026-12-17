@@ -330,9 +330,13 @@ facultyRouter.get(
         return res.status(403).json({ error: "This submission is outside your teaching assignment" })
       }
 
+      const audit=submission.node.sourceId?.startsWith("lck-") ? await prisma.labWork.findFirst({
+        where:{id:submission.id,operation:"skylab.submitted",userId:submission.user.id},select:{result:true}
+      }):null
       res.json({
         data: {
           id: submission.id,
+          submittedReason:(audit?.result as {submittedReason?:string}|null)?.submittedReason??null,
           status: submission.status,
           responseText: submission.responseText,
           pullRequest: pullRequestLink(submission.responseText),

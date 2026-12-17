@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import type { CourseLesson } from '../../data'
 import type { LessonState } from '../../demo/types'
 import { getCareerEvidence } from '../../content/course-lookups'
@@ -145,6 +146,10 @@ export function LessonContentView({
   lessonMedia?: VideoPlaybackSource
   courseSlug?: string
 }) {
+  if (courseSlug && /^(lab|lck)-/.test(lesson.id)) return <section className="lms-activity-surface">
+    <h2>{lesson.title}</h2><p>{lesson.id.startsWith("lck-")?"Graded practical · Review Lock Mode before starting.":"Guided practice · Run and revise your work freely."}</p>
+    <Link className="folio-button" to={"/labs?course="+encodeURIComponent(courseSlug)+"&activity="+lesson.id}>Open in SkyLab →</Link>
+  </section>
   const material = getCourseLessonContent(courseSlug, lesson.id)
   const evidence = getCareerEvidence(courseSlug, lesson.id)
 

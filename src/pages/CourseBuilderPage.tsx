@@ -21,6 +21,8 @@ export type Lecture = {
   title: string
   summary?: string | null
   nodeType: string
+  isLockedAssignment?:boolean
+  skyLab?:boolean
   referenceUrl?: string | null
   materials?: LectureMaterial[]
 }
@@ -169,7 +171,7 @@ const NODE_TYPE_META: Record<string, { badge: string; color: string; bg: string;
     badge: "CAPSTONE PROJECT",
     color: "#6d28d9",
     bg: "#ede9fe",
-    desc: "Final graded capstone project required for course certificate issuance.",
+    desc: "Practice project with a course-specific brief and editable work.",
   },
   QUIZ: {
     badge: "GRADED QUIZ",
@@ -257,6 +259,20 @@ export function CourseAuthoringStudio({
   const [lectureTitle, setLectureTitle] = useState("")
   const [lectureModule, setLectureModule] = useState("")
   const [lectureNodeType, setLectureNodeType] = useState<string>("NOTES")
+  const [locked,setLocked]=useState(false)
+  const [starter,setStarter]=useState("")
+  const [dataset,setDataset]=useState("")
+  const graded=lectureNodeType==="ASSIGNMENT" && locked
+  const lab=graded||lectureNodeType==="LAB"||lectureNodeType==="PROJECT"
+  const labOptions=<div style={{display:"grid",gap:12}}>
+    {lectureNodeType==="ASSIGNMENT"&&<label style={labelStyle}><input type="checkbox" checked={locked} onChange={e=>setLocked(e.target.checked)}/> Practical assignment · Lock Mode</label>}
+    {lab&&<>
+      <p>{graded?"Leaving SkyLab submits the current answer for review.":"Guided practice · Learners may save, run and revise their work."} Enter the project brief in the lesson summary.</p>
+      <label style={labelStyle}>Starter SQL (optional)<textarea rows={3} style={inputStyle} value={starter} onChange={e=>setStarter(e.target.value)} placeholder="SELECT * FROM project_data"/></label>
+      <label style={labelStyle}>Project data (optional CSV with a header)<textarea rows={3} style={inputStyle} value={dataset} onChange={e=>setDataset(e.target.value)} placeholder={"item,units\nNotebook,12"}/></label>
+      <small>Use column names like item_id and units. The table is named project_data. Leave both boxes empty for a written project.</small>
+    </>}
+  </div>
   const [lectureSummary, setLectureSummary] = useState("")
   const [lectureReferenceUrl, setLectureReferenceUrl] = useState("")
   const [lecturePosition, setLecturePosition] = useState("")
@@ -482,10 +498,14 @@ export function CourseAuthoringStudio({
     setMessage(null)
     setErrorMsg(null)
     try {
+      if(lab&&!lectureSummary.trim())throw new Error("Add the project brief first.")
+      const summary=lab?[lectureSummary.trim(),starter.trim()&&"~~~sql\n"+starter.trim()+"\n~~~",dataset.trim()&&"~~~csv\n"+dataset.trim()+"\n~~~"].filter(Boolean).join("\n\n"):lectureSummary.trim()
+      if(summary.length>8000)throw new Error("Keep instructions, starter SQL and sample data within 8,000 characters.")
       const bodyPayload: Record<string, unknown> = {
         title: lectureTitle,
-        nodeType: lectureNodeType,
-        ...(lectureSummary.trim() ? { summary: lectureSummary.trim() } : {}),
+        nodeType: lab&&!graded?"NOTES":lectureNodeType,
+        skyLab:lab,isLockedAssignment:graded,
+        ...(summary ? {summary} : {}),
         ...(lectureReferenceUrl.trim() ? { referenceUrl: lectureReferenceUrl.trim() } : {}),
         ...(lecturePosition.trim() ? { position: Number(lecturePosition) } : {}),
       }
@@ -519,6 +539,7 @@ export function CourseAuthoringStudio({
       setSelected(next)
       setLectureTitle("")
       setLectureSummary("")
+      setStarter("");setDataset("");setLocked(false)
       setLectureReferenceUrl("")
       setLecturePosition("")
       setPendingLectureFile(null)
@@ -1017,6 +1038,7 @@ export function CourseAuthoringStudio({
                     >
                       Publish course
                     </button>
+                    {selected.modules.some(m=>m.lectures.some(l=>l.isLockedAssignment))&&<LabAudit key={selected.id} courseId={selected.id}/>}
                     {publicCourse && !publicCourses.loading && !publicCourses.offline && <Link className="os-btn os-btn-ghost" to={catalogueDetailPath({ kind: "course", slug: selected.slug })}>View public course</Link>}
                     {selected.publicationStatus === "PUBLISHED" ? (
                       <button
@@ -1439,6 +1461,7 @@ export function CourseAuthoringStudio({
                                 </select>
                               </label>
                             </div>
+                            {labOptions}
                             <label style={labelStyle}>
                               Lecture Notes / Summary / Prompt
                               <textarea
@@ -1551,7 +1574,7 @@ export function CourseAuthoringStudio({
                                           {meta.badge}
                                         </span>
                                         <strong style={{ fontSize: 13.5, color: "#0f172a" }}>
-                                          {module.position}.{lecture.position} {lecture.title} ({lecture.nodeType})
+                                          {module.position}.{lecture.position} {lecture.title} ({lecture.isLockedAssignment?"SkyLab · Lock Mode":lecture.skyLab?"SkyLab practice":lecture.nodeType})
                                         </strong>
                                       </div>
                                       {lecture.summary ? (
@@ -1690,15 +1713,14 @@ export function CourseAuthoringStudio({
                                           style={inputStyle}
                                         />
                                         <select
+                                          disabled={lecture.skyLab}
                                           value={editLectureType}
                                           onChange={(e) => setEditLectureType(e.target.value)}
                                           style={inputStyle}
                                         >
                                           <option value="NOTES">NOTES</option>
                                           <option value="VIDEO">VIDEO</option>
-                                          <option value="LAB">LAB</option>
                                           <option value="ASSIGNMENT">ASSIGNMENT</option>
-                                          <option value="PROJECT">PROJECT</option>
                                           <option value="QUIZ">QUIZ</option>
                                         </select>
                                       </div>
@@ -2034,7 +2056,7 @@ export function CourseAuthoringStudio({
                     <option value="VIDEO">VIDEO — Video Lecture + Summary</option>
                     <option value="LAB">LAB — Browser SQL / Code Sandbox</option>
                     <option value="ASSIGNMENT">ASSIGNMENT — Graded Written Brief</option>
-                    <option value="PROJECT">PROJECT — Graded Capstone Project</option>
+                    <option value="PROJECT">PROJECT — Guided SkyLab project</option>
                     <option value="QUIZ">QUIZ — Graded Multiple-Choice Quiz</option>
                   </select>
                 </label>
@@ -2078,6 +2100,7 @@ export function CourseAuthoringStudio({
                 </label>
               </div>
 
+              {labOptions}
               <label style={labelStyle}>
                 Lecture Content / Reading Notes / Assignment Prompt
                 <textarea
@@ -2399,4 +2422,20 @@ export default function CourseBuilderPage() {
       </div>
     </AuthDashboardShell>
   )
+}
+
+function LabAudit({courseId}:{courseId:string}){
+  const [entries,setEntries]=useState<{id:string;student:string;title:string;submittedReason:string;submittedAt:string}[]>([])
+  const [status,setStatus]=useState("")
+  const load=async()=>{
+    setStatus("Loading…")
+    try{
+      const rows=await curriculumRequest<typeof entries>("/courses/"+courseId+"/practicals","GET")
+      setEntries(rows);setStatus(rows.length?"":"No submissions yet.")
+    }catch{setStatus("Unable to load submissions. Reopen to retry.")}
+  }
+  return <details onToggle={e=>{if(e.currentTarget.open)void load()}}>
+    <summary>Practical submissions</summary><p role="status">{status}</p>
+    {entries.map(row=><p key={row.id}>{row.student} · {row.title} · <b>{row.submittedReason}</b> · {new Date(row.submittedAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</p>)}
+  </details>
 }

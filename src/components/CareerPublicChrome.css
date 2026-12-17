@@ -95,3 +95,19 @@
   .portal-strip nav a span:first-child { display:none }
   .portal-strip .portal-contact a { font-size:9px!important }
 }
+
+.portal-nav .portal-contact-actions {display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
+.portal-nav .portal-contact-actions .portal-button {font-size:13px;gap:7px;padding:9px 14px;margin:0;white-space:nowrap}
+.portal-nav .portal-contact-actions .secondary {border-color:var(--skylent-royal);color:var(--skylent-royal)}
+@media(max-width:1250px){.portal-nav .portal-brand span{display:none}.portal-nav nav{gap:14px}}
+@media(max-width:600px){
+ .portal-nav .portal-contact-actions {gap:6px}
+ .portal-nav .portal-contact-actions .portal-button {font-size:12px;padding:8px 10px;gap:5px}
+ .portal-nav .portal-brand {font-size:16px!important;gap:5px}
+ .portal-nav .portal-brand img{width:24px;height:24px}
+ .portal-nav .portal-width{gap:6px;width:calc(100% - 24px)}
+}
+@media(max-width:369px){.portal-nav .portal-brand{font-size:0!important}.portal-nav .portal-contact-actions .portal-button{padding-inline:8px}}
+
+.portal-nav .portal-contact-actions a.portal-button.secondary {color:#4c1d95!important;-webkit-text-fill-color:#4c1d95;background:white!important}
+.portal-nav .portal-contact-actions a.portal-button.secondary:hover {background:#f7f8fc!important}

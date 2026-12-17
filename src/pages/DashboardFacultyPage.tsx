@@ -865,6 +865,7 @@ function AssignmentReview({ submissions, onReload }: {
             {detail.pullRequest && <a className="pr-link" href={detail.pullRequest.url} target="_blank" rel="noopener noreferrer">
               Open GitHub PR #{detail.pullRequest.number} ↗
             </a>}
+            {detail.submittedReason&&detail.submittedAt&&<p>SkyLab · {detail.submittedReason} · <time dateTime={detail.submittedAt}>{new Date(detail.submittedAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</time></p>}
             {detail.responseText && <pre>{detail.responseText}</pre>}
             {detail.attachments.map(file => <p key={file.id}>Attachment · {file.fileName}</p>)}
             <label>Feedback

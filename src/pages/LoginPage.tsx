@@ -1,3 +1,4 @@
+import { CareerHeader, useLegacyPublicChrome } from "@/components/CareerPublicChrome"
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { useNavigate, useLocation, Link, type NavigateFunction } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -94,6 +95,7 @@ function mergeRedirectState(
 }
 
 export default function LoginPage() {
+  const legacyChrome = useLegacyPublicChrome()
   const {content} = useSiteContent()
   const { login, signup, loginWithEmailOtp, refreshSession, loginDemo, user, ready } = useAuth()
   const navigate = useNavigate()
@@ -442,10 +444,12 @@ export default function LoginPage() {
   const signingIn = tab === 'signin'
 
   return (
-    <div className="entry">
-      <div className="entry-top">
+    <>
+      {!legacyChrome && <CareerHeader />}
+      <div className="entry">
+      {legacyChrome && <div className="entry-top">
         <Link className="entry-back" to="/">← Back to {content.brand.name}</Link>
-      </div>
+      </div>}
 
       <main className="entry-main">
         <div className="entry-col">
@@ -967,5 +971,6 @@ export default function LoginPage() {
         </div>
       </main>
     </div>
+    </>
   )
 }

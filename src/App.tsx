@@ -161,7 +161,7 @@ const FoundingLaunchPage = lazyWithRetry(() => import("./pages/founding/Founding
 const LegalPage = lazyWithRetry(() => import("./pages/LegalPage"))
 const PathPage = lazyWithRetry(() => import("./pages/path/PathPage"))
 const PathResultPage = lazyWithRetry(() => import("./pages/path/PathResultPage"))
-const EducationPage = lazyWithRetry(() => import("./pages/EducationPage"))
+const EducationPage = lazyWithRetry(() => import("./pages/founding/Degrees"))
 const SchoolingPage = lazyWithRetry(() => import("./pages/education/SchoolingPage"))
 const DegreeDetailPage = lazyWithRetry(
   () => import("./pages/education/DegreeDetailPage"),
@@ -269,7 +269,7 @@ function AppRoutes() {
   if (blockedPublicNavigation) return <RouteFallback />
   // Public degree marketing remains unavailable until an approved university agreement is implemented.
   // Do not change admin authoring, underlying degree data, or native/legacy compatibility.
-  if (!legacyCatalogue && /^\/(?:degrees?|universities)(?:\/|$)|^\/education(?:\/?$|\/(?:online(?:-degree)?|campus|degrees|offline-degree|undergraduate|postgraduate)(?:\/|$))/i.test(pathname)) {
+  if (!legacyCatalogue && !/^\/education\/?$/i.test(pathname) && /^\/(?:degrees?|universities)(?:\/|$)|^\/education(?:\/?$|\/(?:online(?:-degree)?|campus|degrees|offline-degree|undergraduate|postgraduate)(?:\/|$))/i.test(pathname)) {
     return <Navigate to="/colleges" replace />
   }
   return (

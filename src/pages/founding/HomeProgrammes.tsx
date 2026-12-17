@@ -1,3 +1,5 @@
+import { CoursePhoto, Photo, Tools } from "./CourseMedia"
+import { siteMedia } from "@/config/site-media"
 import { WorkshopLabel } from "@/components/WorkshopAvailability"
 import { useState } from "react"
 import { Link } from "react-router-dom"
@@ -7,7 +9,7 @@ import { ProgrammeIcon } from "./ProgrammeIcon"
 import { Tabs } from "./PortalPreviews"
 
 type Catalogue = ReturnType<typeof useProgrammes>
-const categories = ["Live Workshops & Events", "6-Week Skill Sprints", "12-Week Career Track"]
+const categories = ["Live Workshops & Events", "6-Week Skill Sprints", "12-Week Career Track","Degree Pathways"]
 
 function Outcomes({items}:{items:string[]}) {
   return <ul className="programme-outcomes">{items.map(text=><li key={text}>{text}</li>)}</ul>
@@ -22,6 +24,7 @@ function ProgrammeFeature({item}:{item:Programme}) {
   ]
   return <article className="programme-feature">
     <div>
+      <CoursePhoto item={item}/>
       <div className="programme-meta"><ProgrammeIcon name={item.slug}/>
         {workshop ? batchDate(item)+" · Sat–Sun" : "Portfolio review · 3 mock interviews"}
       </div>
@@ -33,7 +36,9 @@ function ProgrammeFeature({item}:{item:Programme}) {
       </Link>
     </div>
     <div>
-      <h4>{workshop?"What you’ll learn & build":"What you’ll deliver"}</h4>
+      <div className="learning-help"><h4>How Skylent helps you</h4>
+        <p>{workshop?"A mentor works through a retail dataset with you, then reviews your query and checks your app against the original figures.":"Work through your project with a senior engineer and rehearse a walkthrough in three mock interviews."}</p></div>
+      <h4>What you build &amp; walk away with</h4>
       <Outcomes items={outcomes}/>
       <div className="programme-delivery"><ProgrammeIcon name="ship"/>{item.capstone_project.title}</div>
     </div>
@@ -41,7 +46,17 @@ function ProgrammeFeature({item}:{item:Programme}) {
 }
 
 export function Programmes({catalogue}:{catalogue:Catalogue}) {
-  const [tab,setTab] = useState(0)
+  const [tab,setTab] = useState(()=>{
+    const index=Number(new URLSearchParams(window.location.search).get("pathway"))
+    return categories[index]?index:0
+  })
+  function changeTab(index:number){
+    setTab(index)
+    const url=new URL(window.location.href)
+    if(index)url.searchParams.set("pathway",String(index))
+    else url.searchParams.delete("pathway")
+    history.replaceState(history.state,"",url)
+  }
   const slot = (name:Programme["tuition_slot"])=>catalogue.items.find(item=>item.tuition_slot===name)
   const feature = slot(tab===0?"workshop":"full")
   const sprints = catalogue.items.flatMap(item=>{
@@ -54,19 +69,31 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
   return <section id="programmes" aria-labelledby="programmes-title"><div className="portal-width">
     <p className="portal-label">02 / Programmes &amp; Events</p>
     <h2 id="programmes-title">Choose your <em>programme.</em></h2>
-    <Tabs label="Programmes and events" items={categories} current={tab} onSelect={setTab}>
-      {catalogue.status!=="ready" ? <Loading catalogue={catalogue}/> : tab===1 ?
+    <Tabs label="Programmes and events" items={categories} current={tab} onSelect={changeTab}>
+      {catalogue.status!=="ready" ? <Loading catalogue={catalogue}/> : tab===3 ?
+        <article className="programme-feature degree-feature"><Photo src={siteMedia.degrees}/>
+          <div><span className="programme-badge">Planned / Admissions Opening Soon</span>
+            <h3>Degree pathways</h3><p>Explore entry requirements and a sample semester plan. Partner institutions and dates are still to be confirmed.</p>
+            <Link className="portal-button" to="/education">Explore degrees →</Link></div>
+        </article> : tab===1 ?
         (sprints.length ? <div className="programme-sprints">
           {sprints.map(({item,href})=><article key={item.id}>
-            <div className="programme-meta"><ProgrammeIcon name={item.slug}/>{item.category}</div>
+            <CoursePhoto item={item}/>
+            <span className="programme-badge">6 Weeks · Live Weekend + PR Review</span>
             <h3>{item.title}</h3>
-            <p>{item.capstone_project.description}</p>
+            <Tools items={item.tools_stack}/>
+            <div className="ship-summary"><strong>{item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
             <div className="programme-schedule">{schedule(item,slot("builder"))} · <strong>{money(item.fee_inr)}</strong></div>
-            <Link className="fl-text-link" to={href} aria-label={"Explore Sprint · "+item.title}>Explore Sprint →</Link>
+            <Link className="portal-button" to={href} aria-label={"Explore Sprint · "+item.title}>Explore Sprint →</Link>
           </article>)}
           {slot("builder")&&<Link className="fl-text-link" to="/sprint?track=deployment">Builder Sprint dates &amp; free waitlist →</Link>}
         </div> : empty) : feature ? <ProgrammeFeature item={feature}/> : empty}
     </Tabs>
+    {catalogue.items.some(p=>p.course)&&<div className="new-courses"><h3>More courses</h3>
+      <div className="programme-sprints">{catalogue.items.filter(p=>p.course).map(item=>
+        <article key={item.id}><CoursePhoto item={item}/><span className="programme-badge">{item.duration_label} · {item.course?.mode}</span>
+          <h3>{item.title}</h3><p>{item.short_summary}</p><div className="programme-schedule">{money(item.fee_inr)}</div>
+          <Link className="portal-button" to={"/courses/"+item.slug}>Explore course →</Link></article>)}</div></div>}
     <Link className="programme-campus" to="/colleges">
       <strong><ProgrammeIcon name="campus"/>Looking for a campus bootcamp?</strong>
       <span>₹0 cost to college · {money(campus?.fee_inr ?? 499)}/student →</span>
@@ -108,6 +135,7 @@ function ModulePreview({item}:{item:Programme}) {
   const tools = [...new Set([...item.tools_stack,"SkyLab",...(workshop?["SkyAI"]:[])])]
   const track = trackHref(item.slug)
   return <article id="module-preview" aria-labelledby="module-title">
+    <CoursePhoto item={item}/>
     <p className="portal-label">{item.category} · {item.duration_label}</p>
     <h3 id="module-title" aria-live="polite">{item.title}</h3>
     <div className="studio-tools" aria-label="Tools">{tools.map(tool=><span key={tool}>{tool}</span>)}</div>
@@ -115,7 +143,8 @@ function ModulePreview({item}:{item:Programme}) {
       <span className="portal-label">{module.period}</span><span>{module.title}</span>
     </li>)}</ol>
     <div className="studio-project">
-      <span className="programme-meta"><ProgrammeIcon name="ship"/>What you ship</span>
+      <span className="programme-meta"><ProgrammeIcon name="ship"/>How we help &amp; what you ship</span>
+      <p>{item.course?item.short_summary:"Work through the brief in SkyLab and use your mentor’s review to improve the final version."}</p>
       <strong>{item.capstone_project.title}</strong>
       <p>{item.capstone_project.description}</p>
     </div>

@@ -20,7 +20,7 @@ export function visitorReturnTo(value:unknown):string|null {
   if(!safe)return null
   const path=new URL(safe,"https://skylent.live").pathname
   if(path!==safe.split(/[?#]/,1)[0])return null
-  return /^\/(?:courses|tracks|certifications|programmes|sprint|diagnostic|colleges|skylab|labs|about|team|verify|contact|terms|privacy)(?:\/|$)/.test(path)
+  return /^\/(?:courses|education|tracks|certifications|programmes|sprint|diagnostic|colleges|skylab|labs|about|team|verify|contact|terms|privacy)(?:\/|$)/.test(path)
     ||safe.startsWith("/checkout?")||path==="/" ? safe : null
 }
 

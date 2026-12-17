@@ -1,3 +1,4 @@
+import { builderCatalogue } from "../lib/builder-catalogue.js"
 import { Router, type Response } from "express"
 import { Prisma } from "@prisma/client"
 import { z } from "zod"
@@ -25,14 +26,16 @@ function unavailable(res: Response) {
 }
 publicProgrammes.get("/",async (_req,res) => {
   try {
-    res.json({data:await prisma.publicProgramme.findMany({where:published,orderBy})})
+    const [rows,builder]=await Promise.all([prisma.publicProgramme.findMany({where:published,orderBy}),builderCatalogue()])
+    const slugs=new Set(rows.map(row=>row.slug))
+    res.json({data:[...rows,...builder.filter(row=>!slugs.has(row.slug))]})
   } catch { unavailable(res) }
 })
 publicProgrammes.get("/:slug",async (req,res) => {
   const slug = programmeSlug.safeParse(req.params.slug)
   if (!slug.success) return res.status(404).json({error:"Programme not found."})
   try {
-    const data = await prisma.publicProgramme.findFirst({where:{...published,slug:slug.data}})
+    const data = await prisma.publicProgramme.findFirst({where:{...published,slug:slug.data}}) ?? (await builderCatalogue(slug.data))[0]
     if (!data) return res.status(404).json({error:"Programme not found."})
     res.json({data})
   } catch { unavailable(res) }

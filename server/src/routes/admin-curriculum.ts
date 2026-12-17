@@ -42,6 +42,8 @@ const moduleSchema = z.object({
 })
 
 const lectureSchema = z.object({
+  skyLab: z.boolean().default(false),
+  isLockedAssignment: z.boolean().default(false),
   title: z.string().trim().min(1).max(160),
   summary: z.string().trim().max(8000).optional(),
   nodeType: z.nativeEnum(CurriculumNodeType).default(CurriculumNodeType.NOTES),
@@ -116,6 +118,7 @@ async function loadCourse(id: string) {
             select: {
               id: true,
               title: true,
+              sourceId: true,
               nodeType: true,
               ...(caps.curriculumNodeNotes ? { summary: true, referenceUrl: true } : {}),
               lessonMaterials: { select: { id: true, fileName: true, mimeType: true, byteSize: true } },
@@ -166,6 +169,8 @@ function serializeCourse(course: NonNullable<Awaited<ReturnType<typeof loadCours
         title: node.title,
         summary: optionalField<string>(node, "summary"),
         nodeType: node.nodeType,
+        skyLab: /^(lab|lck)-/.test(node.sourceId??""),
+        isLockedAssignment: node.sourceId?.startsWith("lck-")??false,
         referenceUrl: optionalField<string>(node, "referenceUrl"),
         liveLesson: describeLiveLesson(node.referenceUrl),
         materials: node.lessonMaterials,
@@ -235,6 +240,9 @@ adminCurriculumRouter.post("/courses", ...guards, async (req: AuthenticatedReque
   if (!parsed.success) return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten().fieldErrors })
   if (await refuseAuthoring(res)) return
   try {
+    if(await prisma.publicProgramme.findUnique({where:{slug:parsed.data.slug},select:{id:true}})){
+      return res.status(409).json({error:"A public programme already uses this course address. Choose a different slug."})
+    }
     const created = await prisma.course.create({
       data: {
         slug: parsed.data.slug,
@@ -462,6 +470,13 @@ adminCurriculumRouter.post("/modules/:moduleId/lectures", ...guards, async (req:
       return res.status(503).json(unavailableBody(UNAVAILABLE_MESSAGES.authoring))
     }
     const index = body.data.position == null ? module.nodes.length : Math.min(module.nodes.length, body.data.position - 1)
+    if ((body.data.isLockedAssignment && body.data.nodeType!=="ASSIGNMENT")||
+      (body.data.skyLab && !body.data.isLockedAssignment && body.data.nodeType!=="NOTES")||
+      ((body.data.skyLab||body.data.isLockedAssignment)&&!body.data.summary)){
+      return res.status(400).json({error:"Add a project brief and choose a practice lab or graded assignment."})
+    }
+    // Immutable lesson keys keep the lab mode with the curriculum through edits and reordering.
+    const prefix=body.data.isLockedAssignment?"lck":body.data.skyLab?"lab":"lec"
     const created = await prisma.curriculumNode.create({
       data: {
         moduleId: module.id,
@@ -470,7 +485,7 @@ adminCurriculumRouter.post("/modules/:moduleId/lectures", ...guards, async (req:
         nodeType: body.data.nodeType,
         referenceUrl: body.data.referenceUrl ?? null,
         order: module.nodes.length + 1,
-        sourceId: `lec-${crypto.randomUUID()}`,
+        sourceId: `${prefix}-${crypto.randomUUID()}`,
         maxAttempts: body.data.maxAttempts,
         passingScore: body.data.passingScore,
         quizQuestions: body.data.questions
@@ -519,9 +534,15 @@ adminCurriculumRouter.patch("/lectures/:lectureId", ...guards, async (req: Authe
   try {
     const lecture = await prisma.curriculumNode.findUnique({
       where: { id: params.data.lectureId },
-      select: { id: true, module: { select: { courseId: true } } },
+      select: { id: true, sourceId:true, nodeType:true, module: { select: { courseId: true } } },
     })
     if (!lecture?.module.courseId) return res.status(404).json({ error: "Lecture not found" })
+    if (/^(lab|lck)-/.test(lecture.sourceId??"") && body.data.summary !== undefined && !body.data.summary) {
+      return res.status(400).json({error:"A SkyLab activity needs a project brief."})
+    }
+    if (/^(lab|lck)-/.test(lecture.sourceId??"") && body.data.nodeType && body.data.nodeType!==lecture.nodeType) {
+      return res.status(409).json({error:"Keep the original lab mode. Create a new activity to change it."})
+    }
     await prisma.curriculumNode.update({
       where: { id: lecture.id },
       data: {
@@ -822,4 +843,17 @@ adminCurriculumRouter.delete("/materials/:materialId", ...guards, async (req: Au
   } catch (error) {
     sendAuthoringError(res, error, "Failed to delete lesson material")
   }
+})
+
+adminCurriculumRouter.get("/courses/:courseId/practicals",...readGuards,async(req,res)=>{
+  const id=uuidSchema.safeParse(req.params.courseId)
+  if(!id.success)return res.status(400).json({error:"Invalid course."})
+  const rows=await prisma.assignmentProgress.findMany({
+    where:{node:{module:{courseId:id.data},sourceId:{startsWith:"lck-"}},submittedAt:{not:null}},
+    select:{id:true,submittedAt:true,user:{select:{displayName:true}},node:{select:{title:true}}},
+    orderBy:{submittedAt:"desc"},take:100
+  })
+  const audit=await prisma.labWork.findMany({where:{id:{in:rows.map(r=>r.id)},operation:"skylab.submitted"},select:{id:true,result:true}})
+  const reasons=new Map(audit.map(w=>[w.id,(w.result as {submittedReason:string}).submittedReason]))
+  res.json({data:rows.map(r=>({id:r.id,title:r.node.title,student:r.user.displayName,submittedAt:r.submittedAt,submittedReason:reasons.get(r.id)}))})
 })

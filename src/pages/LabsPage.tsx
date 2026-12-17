@@ -1,3 +1,4 @@
+import { CourseSkyLab } from "@/components/labs/CourseSkyLab"
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import TrackInteractiveSandbox from "../components/labs/TrackInteractiveSandbox"
@@ -56,7 +57,7 @@ const ALL_SIX_SANDBOXES = [
 ] as const
 
 export default function LabsPage() {
-  return <PageShell aurora={false}><LabsContent /></PageShell>
+  return <PageShell aurora={false}><CourseSkyLab><LabsContent /></CourseSkyLab></PageShell>
 }
 
 export function LabsContent({ embedded = false }: { embedded?: boolean }) {

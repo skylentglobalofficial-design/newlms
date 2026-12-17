@@ -11,21 +11,9 @@ import {
   buildSkylentTiersForPrice,
   type SkylentTierId,
 } from "../lib/enrolment-tiers"
-import analyticsVisual from "@/assets/site/home/program-analytics-800.webp"
-import productVisual from "@/assets/site/home/program-product-800.webp"
-import scienceVisual from "@/assets/site/degree-computing.jpg"
-import webVisual from "@/assets/site/home/program-web-800.webp"
-import aiVisual from "@/assets/site/program-ai.jpg"
-import sqlVisual from "@/assets/site/program-library.jpg"
-
-function resolveThumbnail(slug: string): string {
-  if (slug.includes("product")) return productVisual
-  if (slug.includes("python") || slug.includes("sql")) return sqlVisual
-  if (slug.includes("science")) return scienceVisual
-  if (slug.includes("full-stack") || slug.includes("web")) return webVisual
-  if (slug.includes("generative") || slug.includes("ai")) return aiVisual
-  return analyticsVisual
-}
+import { courseCover } from "@/config/site-media"
+import { Photo } from "./founding/CourseMedia"
+import "./founding/CourseStudio.css"
 
 type PublicCouponChip = {
   code: string
@@ -101,13 +89,6 @@ export default function CheckoutPage() {
     const plan = tiers.find(tier => tier.id === offer?.tier) ?? tiers[0]
     return { ...plan, price: offer?.price ?? 0 }
   }, [offer])
-
-  const planBadgeLabel =
-    kind === "workshop"
-      ? founding ? "Founding sprint registration" : "Workshop registration"
-      : selectedTier.id === "certificate"
-        ? "Skill Course · Recorded + Live SkyLab Plan"
-        : "Pro Programme"
 
   const [couponInput, setCouponInput] = useState("")
   const [validatingCoupon, setValidatingCoupon] = useState(false)
@@ -242,386 +223,50 @@ export default function CheckoutPage() {
           ? `/programmes/${slug}`
           : `/courses/${slug}`
 
-  return (
-    <div className={"checkout-brand"+(founding?" checkout-brand-founding":"")}
-      style={{
-        minHeight: "100vh",
-        background: "var(--sk-public-wash)",
-        color: "var(--sk-public-ink)",
-        fontFamily: "var(--portal-sans)",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      {/* Shared public navigation; preserve native and legacy regression shell. */}
-      {!legacyChrome?<CareerHeader/>:<header
-        style={{
-          background: "var(--sk-public-paper)",
-          color: "var(--sk-public-ink)",
-          borderBottom: "1px solid var(--sk-public-line)",
-          flexWrap: "wrap",
-          padding: "14px 24px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-        }}
-      >
-        <Link
-          to={user ? "/dashboard/student" : "/"}
-          className="checkout-brand-lockup"
-          style={{
-            fontFamily: "var(--skylent-font-heading, var(--font-display))",
-            fontSize: 19,
-            fontWeight: 650,
-            letterSpacing: "-0.035em",
-            color: "var(--sk-public-ink)",
-            textDecoration: "none",
-          }}
-        >
-          <img src="/skylent-purple-mark.svg" alt="" aria-hidden="true" width={28} height={28} />Skylent
-        </Link>
-
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            color: "#276445",
-            fontSize: 13,
-            fontWeight: 700,
-          }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z" />
-          </svg>
-          <span>Payment via PayU</span>
+  const amount=(value:number)=>"₹"+value.toLocaleString("en-IN")
+  return <div className="fl portal">
+    <CareerHeader/>
+    <main className="order-main" id="main-content">
+      <div className="portal-width">
+        <Link to={backHref} className="fl-text-link">← Back to programme</Link>
+        <div className="order-grid">
+          <div>
+            <p className="portal-label">Order details · {founding?.duration ?? kind}</p>
+            <h1>{offer.title}</h1>
+            <Photo src={courseCover(slug,offer.title)} eager/>
+            <p className="programme-fee">{amount(subtotal)}</p>
+            <p>One-time fee · Inclusive of taxes</p>
+            {founding&&<p className="refund-note">100% full refund within 24 hours of Session 1</p>}
+            <Link to="/terms#enrolment" className="pc-link">Payment and refund terms →</Link>
+          </div>
+          <form className="pricing-card" onSubmit={event=>{event.preventDefault();void handleProceedToCheckout()}}>
+            <h2>Learner details</h2>
+            {user || founding ? <>
+              {user?<p>Access will be linked to <strong>{user.email}</strong>.</p>:<>
+                <p>Use the email you’ll verify for access after payment.</p>
+                <label>Full name<input id="checkout-name" required autoComplete="name" maxLength={120} value={guestName} onChange={e=>setGuestName(e.target.value)}/></label>
+                <label>Email<input id="checkout-email" required type="email" autoComplete="email" maxLength={200} value={guestEmail} onChange={e=>setGuestEmail(e.target.value)}/></label>
+              </>}
+              <label>Mobile number<input id="checkout-phone" type="tel" autoComplete="tel" value={guestPhone} onChange={e=>setGuestPhone(e.target.value)} maxLength={24} required/></label>
+              <TermsConsent checked={accepted} onChange={setAccepted} showError={triedWithoutTerms} action="paying"/>
+            </>:<p>Sign in to link this order to your Skylent account.</p>}
+            {!founding&&<details>
+              <summary>Discount code</summary>
+              <label>Code<input id="checkout-coupon-input" value={couponInput} onChange={e=>setCouponInput(e.target.value.toUpperCase())}/></label>
+              <button type="button" className="fl-text-link" disabled={validatingCoupon} onClick={()=>void applyCouponCode(couponInput)}>Apply code</button>
+              {publicCoupons.filter(c=>c.applicableSlug==="ALL"||c.applicableSlug===slug).map(c=>
+                <button key={c.code} type="button" className="programme-badge" disabled={validatingCoupon} onClick={()=>void applyCouponCode(c.code)}>{c.code}</button>)}
+              {couponMessage&&<p role="status">{couponMessage.text}</p>}
+            </details>}
+            {discount>0&&<p>Discount · −{amount(discount)}</p>}
+            <div className="order-total">Total <strong>{amount(totalPayable)}</strong></div>
+            {error&&<p role="alert">{error}</p>}
+            <button type="submit" className="portal-button" disabled={submitting||validatingCoupon||!ready}>{submitting?"Opening PayU…":user||founding?"Proceed to PayU →":"Sign in to continue"}</button>
+            <p className="course-note">Payment is completed on PayU. Your place is confirmed only after payment verification.</p>
+          </form>
         </div>
-      </header>}
-
-      {/* Main Centered Single-Card Order Details */}
-      <main
-        style={{
-          flex: 1,
-          maxWidth: 520,
-          width: "100%",
-          margin: "0 auto",
-          padding: "20px 16px 48px",
-          boxSizing: "border-box",
-        }}
-      >
-        <Link
-          to={backHref}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            color: "var(--sk-public-ink)",
-            fontSize: 14,
-            fontWeight: 700,
-            textDecoration: "none",
-            marginBottom: 14,
-          }}
-        >
-          ← Back
-        </Link>
-
-        {paymentStatus === "cancelled" || paymentStatus === "failed" ? (
-          <div
-            role="status"
-            style={{
-              padding: "12px 16px",
-              borderRadius: 12,
-              background: "#fffbeb",
-              border: "1px solid #fde68a",
-              color: "#92400e",
-              fontSize: 13,
-              fontWeight: 700,
-              marginBottom: 16,
-            }}
-          >
-            Payment was not completed. Review your order before trying again.
-          </div>
-        ) : null}
-
-        <section
-          aria-labelledby="checkout-order-title"
-          style={{
-            background: "var(--sk-public-paper)",
-            borderRadius: 16,
-            border: "1px solid var(--sk-public-line)",
-            boxShadow: "0 18px 42px -16px rgba(15, 23, 42, 0.12)",
-            padding: "24px 22px",
-            boxSizing: "border-box",
-            display: "grid",
-            gap: 18,
-          }}
-        >
-          <h1
-            id="checkout-order-title"
-            style={{
-              margin: 0,
-              textAlign: "center",
-              fontSize: 21,
-              fontWeight: 600,
-              color: "var(--sk-public-ink)",
-              fontFamily: "var(--font-display)",
-            }}
-          >
-            Order Details
-          </h1>
-
-          {/* Selected Course + Selected Plan Summary Row (No duplicate 3-tier list!) */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 14,
-              paddingBottom: 16,
-              borderBottom: "1px solid var(--sk-public-wash)",
-            }}
-          >
-            <img
-              src={resolveThumbnail(slug)}
-              alt={catalogItem.title}
-              style={{
-                width: 96,
-                height: 64,
-                objectFit: "cover",
-                borderRadius: 10,
-                border: "1px solid var(--sk-public-line)",
-                flexShrink: 0,
-              }}
-            />
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <strong
-                style={{
-                  display: "block",
-                  fontSize: 15.5,
-                  fontWeight: 600,
-                  color: "var(--sk-public-ink)",
-                  lineHeight: 1.3,
-                  marginBottom: 4,
-                }}
-              >
-                {catalogItem.title}
-              </strong>
-              <span
-                style={{
-                  display: "inline-block",
-                  fontSize: 11.5,
-                  fontWeight: 700,
-                  padding: "2px 8px",
-                  borderRadius: 6,
-                  background: "var(--sk-public-tint)",
-                  color: "var(--sk-public-brand)",
-                  marginBottom: 4,
-                }}
-              >
-                {planBadgeLabel}
-              </span>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                <strong style={{ fontSize: 16, color: "var(--sk-public-ink)" }}>
-                  ₹{subtotal.toLocaleString("en-IN")}
-                </strong>
-
-              </div>
-            </div>
-          </div>
-
-          {/* Founding sprint fees are fixed; legacy coupons are not advertised on these offers. */}
-          {!founding && <div>
-            <label
-              htmlFor="checkout-coupon-input"
-              style={{
-                display: "block",
-                fontSize: 13,
-                fontWeight: 700,
-                color: "var(--sk-public-ink)",
-                marginBottom: 6,
-              }}
-            >
-              Discount Code
-            </label>
-            <div style={{ display: "flex", gap: 8 }}>
-              <input
-                id="checkout-coupon-input"
-                type="text"
-                value={couponInput}
-                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                placeholder="Enter Code Here"
-                style={{
-                  flex: 1,
-                  padding: "10px 12px",
-                  borderRadius: 10,
-                  border: "1px solid var(--sk-public-strong-line)",
-                  fontSize: 13.5,
-                  color: "var(--sk-public-ink)",
-                  background: "var(--sk-public-paper)",
-                  fontWeight: 700,
-                }}
-              />
-              <button
-                type="button"
-                disabled={validatingCoupon}
-                onClick={() => void applyCouponCode(couponInput)}
-                style={{
-                  padding: "10px 18px",
-                  borderRadius: 10,
-                  border: "none",
-                  background: "var(--sk-public-brand)",
-                  color: "#ffffff",
-                  fontSize: 13.5,
-                  fontWeight: 600,
-                  cursor: validatingCoupon ? "wait" : "pointer",
-                }}
-              >
-                {validatingCoupon ? "…" : "Apply"}
-              </button>
-            </div>
-
-            {publicCoupons.length > 0 ? (
-              <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                {publicCoupons
-                  .filter((c) => c.applicableSlug === "ALL" || c.applicableSlug === slug)
-                  .map((c) => (
-                    <button
-                      key={c.code}
-                      type="button"
-                      onClick={() => void applyCouponCode(c.code)}
-                      style={{
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        border: appliedCoupon?.code === c.code ? "1.5px solid #059669" : "1px dashed var(--sk-public-brand)",
-                        background: appliedCoupon?.code === c.code ? "#ecfdf5" : "var(--sk-public-tint)",
-                        color: appliedCoupon?.code === c.code ? "#047857" : "var(--sk-public-brand)",
-                        fontSize: 11.5,
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {c.code} ({c.discountType === "PERCENT" ? `${c.discountValue}% OFF` : `₹${c.discountValue} OFF`})
-                    </button>
-                  ))}
-              </div>
-            ) : null}
-
-            {couponMessage ? (
-              <p
-                style={{
-                  margin: "6px 0 0",
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  color: couponMessage.ok ? "#15803d" : "#dc2626",
-                }}
-              >
-                {couponMessage.text}
-              </p>
-            ) : null}
-          </div>}
-
-          {/* Guest Contact Inputs if not signed in */}
-          {user || founding ? (
-            <div style={{ display: "grid", gap: 8 }}>
-              {user?<p>Access will be added to <strong>{user.email}</strong> after payment is confirmed.</p>:<><p>Continue as a guest. After confirmed payment, access is linked to the email you provide. You will need to verify access through that email.</p><label htmlFor="checkout-name">Full name</label><input id="checkout-name" className="sk-input" autoComplete="name" maxLength={120} value={guestName} onChange={e=>setGuestName(e.target.value)} required/><label htmlFor="checkout-email">Email</label><input id="checkout-email" className="sk-input" type="email" autoComplete="email" maxLength={200} value={guestEmail} onChange={e=>setGuestEmail(e.target.value)} required/></>}
-              <label htmlFor="checkout-phone">Mobile number</label>
-              <input
-                id="checkout-phone"
-                className="sk-input"
-                type="tel"
-                autoComplete="tel"
-                value={guestPhone}
-                onChange={(event) => setGuestPhone(event.target.value)}
-                maxLength={24}
-                required
-              />
-              <TermsConsent checked={accepted} onChange={setAccepted} showError={triedWithoutTerms} action="paying" />
-            </div>
-          ) : <p>Sign in to link this order to your Skylent account.</p>}
-
-          {/* Subtotal / Discount / Total Breakdown */}
-          <div
-            style={{
-              borderTop: "1px solid var(--sk-public-wash)",
-              paddingTop: 14,
-              display: "grid",
-              gap: 8,
-              fontSize: 14,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", color: "var(--sk-public-muted)" }}>
-              <span>Subtotal</span>
-              <strong style={{ color: "var(--sk-public-ink)" }}>₹{subtotal.toLocaleString("en-IN")}</strong>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", color: "var(--sk-public-muted)" }}>
-              <span>Discount {appliedCoupon ? `(${appliedCoupon.code})` : ""}</span>
-              <strong style={{ color: discount > 0 ? "#15803d" : "var(--sk-public-muted)" }}>
-                - ₹{discount.toLocaleString("en-IN")}
-              </strong>
-            </div>
-            <div
-              style={{
-                borderTop: "1.5px dashed var(--sk-public-strong-line)",
-                paddingTop: 12,
-                marginTop: 4,
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "baseline",
-              }}
-            >
-              <div>
-                <strong style={{ fontSize: 16, color: "var(--sk-public-ink)", display: "block" }}>Total</strong>
-                <span style={{ fontSize: 11.5, color: "var(--sk-public-muted)" }}>Inclusive of taxes</span>
-              </div>
-              <strong style={{ fontSize: 24, fontWeight: 600, color: "var(--sk-public-brand)" }}>
-                ₹{totalPayable.toLocaleString("en-IN")}
-              </strong>
-            </div>
-          </div>
-
-          {error ? (
-            <div
-              role="alert"
-              style={{
-                padding: "10px 12px",
-                borderRadius: 10,
-                background: "#fef2f2",
-                border: "1px solid #fca5a5",
-                color: "#991b1b",
-                fontSize: 12.5,
-                fontWeight: 600,
-              }}
-            >
-              {error}
-            </div>
-          ) : null}
-
-          <button
-            type="button"
-            onClick={() => void handleProceedToCheckout()}
-            disabled={submitting || validatingCoupon || !ready}
-            style={{
-              width: "100%",
-              padding: "14px 20px",
-              borderRadius: 12,
-              border: "none",
-              background: "var(--sk-public-brand)",
-              color: "#ffffff",
-              fontSize: 15,
-              fontWeight: 600,
-              cursor: submitting ? "wait" : "pointer",
-              opacity: submitting ? 0.75 : 1,
-            }}
-          >
-            {submitting ? "Opening PayU…" : user || founding ? "Continue to PayU" : "Sign in to continue"}
-          </button>
-
-          <p style={{ fontSize: 14, color: "var(--sk-public-ink)" }}>
-            {founding&&<>100% no-questions-asked refund within 24 hours of Session 1. </>}See the <Link to="/terms#enrolment">payment and refund terms</Link> for this order.
-          </p>
-        </section>
-      </main>
-      {!legacyChrome&&<CareerFooter/>}
-    </div>
-  )
+      </div>
+    </main>
+    <CareerFooter/>
+  </div>
 }

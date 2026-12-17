@@ -1118,10 +1118,16 @@ function StudentWorkspace() {
             {profile.project.label} <ArrowRight />
           </Link>
         </div>
-      ) : (
+      ) : allLessons.some(l=>/^(lab|lck)-/.test(l.id)) ? null : (
         <p className="sh-empty">This course has no separate project workspace. Assignments stay in the lesson path.</p>
       )}
       {(() => {
+        if(allLessons.some(l=>/^(lab|lck)-/.test(l.id))){
+          return <div className="sh-row" id="student-practice">
+            <div className="sh-row-main"><strong>Course projects &amp; practicals</strong><span className="sh-note">{course.title}</span></div>
+            <Link className="os-link sh-row-link" to={"/labs?course="+encodeURIComponent(course.slug)}>Open SkyLab <ArrowRight/></Link>
+          </div>
+        }
         const environment = practiceEnvironmentForCourse(course.slug)
         const sqlLabHref = dashboardSqlLabHref(course.slug, resume.lessonId)
         if (environment?.status === 'runs') {
