@@ -34,7 +34,6 @@ const courseSchema = z.object({
   price: z.number().int().min(0).max(10_000_000).optional(),
   originalPrice: z.number().int().min(0).max(10_000_000).optional(),
   outcomes: z.array(z.string().trim().min(1).max(240)).max(20).optional(),
-  weekly_hours: z.number().positive().max(168).nullable().optional(),
   forWhom: z.array(z.string().trim().min(1).max(240)).max(20).optional(),
 })
 
@@ -107,7 +106,6 @@ async function loadCourse(id: string) {
       originalPrice: true,
       outcomes: true,
       forWhom: true,
-      ...(caps.courseWeeklyHours ? { weekly_hours: true } : {}),
       ...(caps.coursePublication
         ? { publicationStatus: true, authoredInApp: true, coverFileName: true, updatedAt: true }
         : {}),
@@ -158,7 +156,6 @@ function serializeCourse(course: NonNullable<Awaited<ReturnType<typeof loadCours
     originalPrice: course.originalPrice,
     outcomes: course.outcomes,
     forWhom: course.forWhom,
-    weekly_hours: optionalField<number>(course, "weekly_hours"),
     publicationStatus: optionalField<string>(course, "publicationStatus"),
     authoredInApp: optionalField<boolean>(course, "authoredInApp") ?? false,
     updatedAt: optionalField<Date>(course, "updatedAt"),
@@ -267,7 +264,6 @@ adminCurriculumRouter.post("/courses", ...guards, async (req: AuthenticatedReque
         longDesc: parsed.data.description,
         outcomes: parsed.data.outcomes ?? [],
         forWhom: parsed.data.forWhom ?? [],
-        weekly_hours: parsed.data.weekly_hours,
         publicationStatus: CoursePublicationStatus.DRAFT,
         authoredInApp: true,
       },
@@ -311,7 +307,6 @@ adminCurriculumRouter.patch("/courses/:courseId", ...guards, async (req: Authent
         ...(body.data.originalPrice !== undefined ? { originalPrice: body.data.originalPrice } : {}),
         ...(body.data.outcomes !== undefined ? { outcomes: body.data.outcomes } : {}),
         ...(body.data.forWhom !== undefined ? { forWhom: body.data.forWhom } : {}),
-        ...(body.data.weekly_hours !== undefined ? { weekly_hours: body.data.weekly_hours } : {}),
       },
     })
     await recordAdminAudit({

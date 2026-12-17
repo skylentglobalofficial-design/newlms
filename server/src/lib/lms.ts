@@ -144,7 +144,6 @@ async function courseReadSelect() {
     longDesc: true,
     outcomes: true,
     forWhom: true,
-    ...(caps.courseWeeklyHours ? { weekly_hours: true } : {}),
     createdAt: true,
     updatedAt: true,
     ...(caps.coursePublication
