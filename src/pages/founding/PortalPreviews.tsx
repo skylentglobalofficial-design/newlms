@@ -1,3 +1,4 @@
+import { Callback } from "@/components/VisitorEnquiry"
 import { CodeEditor, CodeText } from "@/components/labs/CodeEditor"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
@@ -19,6 +20,7 @@ export function Dialog({title,close,children}:{title:string;close:()=>void;child
         <a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a> · <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a><br/>
         <a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone}</a>
       </address>
+      <Callback interest={title}/>
     </div>
   </dialog>
 }
@@ -113,7 +115,7 @@ export function SkyLab(){
   const [active,setActive]=useState(0)
   return <section className="obsidian" id="skylab"><div className="portal-width">
     <p className="portal-label">04 / Inside SkyLab</p>
-    <div className="portal-line"><h2>Run a query. Review a change.</h2><Link to="/labs">Explore SkyLab Workspace →</Link></div>
+    <div className="portal-line"><h2>Run a query. Review a change.</h2><Link to="/labs/sql-practice">Try SQL free →</Link><Link to="/labs">All six practice cases →</Link></div>
     <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior Engineer PR Review"]} current={active} onSelect={setActive}>
       {active===0?<SqlPreview/>:<div className="portal-console">
         <div><p className="portal-label">sales.sql · Sample pull request</p>

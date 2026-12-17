@@ -1,0 +1,66 @@
+.visitor-enquiry {
+  /* White enquiry panels can also appear inside the dark footer. */
+  --skylent-muted:#52525B;
+  --skylent-rule:#E3E6EF;
+  --fl-muted:var(--skylent-muted);
+  --fl-action:#4C1D95;
+  --fl-deep:var(--skylent-royal-hover);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.visitor-enquiry form {
+  display:grid;
+  gap:10px;
+  color:#0A0A0D;
+  text-align:left;
+}
+.visitor-enquiry label:not(.tc__row) {
+  display:grid;
+  gap:4px;
+  min-width:0;
+  font-size:var(--text-sm);
+  font-weight:600;
+}
+.visitor-enquiry input:not([type=checkbox]) {
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:9px 12px;
+  border:1px solid var(--skylent-rule);
+  border-radius:8px;
+  font-size:16px;
+  background:#fff;
+  color:#0A0A0D;
+}
+.visitor-callback { margin-block:10px; text-align:left; max-width:460px }
+.visitor-callback summary { cursor:pointer; color:var(--skylent-royal); font-size:var(--text-sm); font-weight:600; padding:8px 0 }
+.visitor-callback[open] .visitor-enquiry,.pc-request {
+  padding:16px;
+  background:#fff;
+  border:1px solid var(--skylent-rule);
+  border-radius:12px;
+}
+.pc-request { max-width:480px; margin:16px 0 }
+.pc-request h3 { margin:0 0 16px }
+.career-footer .visitor-callback { width:100%; min-width:0 }
+.career-footer .visitor-callback summary {color:white}
+.career-footer .visitor-enquiry a:focus-visible {outline-color:#4C1D95}
+.career-footer .visitor-callback[open] .visitor-enquiry a { color:#4C1D95 }
+.closed-batch {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(340px,460px);
+  gap:clamp(20px,5vw,72px);
+  align-items:center;
+  margin-bottom:32px;
+}
+.closed-batch .batch-timing {font-weight:600;color:#4C1D95}
+.closed-batch .fl-lead h2 {font-size:var(--text-h3);margin:0 0 14px}
+.closed-batch .fl-text-link {display:inline-block;margin-top:12px}
+@media(max-width:760px){
+  .fl .batch-page { padding-top:16px }
+  .closed-batch {grid-template-columns: minmax(0,1fr);gap:14px;margin-bottom:20px}
+  .closed-batch h1 {font-size:clamp(1.55rem,6.7vw,2rem);margin-block:6px}
+  .closed-batch p {margin-block:4px;font-size:var(--text-sm)}
+  .closed-batch .fl-lead {padding:15px}
+  .closed-batch .fl-lead form {gap:8px}
+}

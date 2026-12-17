@@ -86,6 +86,7 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/labs", "Labs"],
   ["/stories", "Stories"],
   ["/about", "Our Team"],
+  ["/team", "Our Team"],
   ["/blog", "Journal"],
   ["/contact", "Contact"],
   ["/terms", "Terms"],
@@ -398,6 +399,7 @@ function AppRoutes() {
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:slug" element={<EventDetailPage />} />
         <Route path="/stories" element={<StoriesPage />} />
+        <Route path="/team" element={<AboutPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />

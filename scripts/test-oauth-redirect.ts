@@ -5,7 +5,7 @@ import {
 } from "../server/src/lib/oauth-redirect.ts"
 import { oauthErrorRedirect, oauthSuccessRedirect, sanitizeReturnTo as sanitizeServerReturnTo } from "../server/src/lib/safe-redirect.ts"
 import { apexRedirectLocation, canonicalUrlForPath, injectCanonicalLink, injectOpenGraphMeta } from "../server/src/lib/public-host.ts"
-import { sanitizeReturnTo } from "../src/lib/safe-return.ts"
+import { loginFor, sanitizeReturnTo, visitorReturnTo } from "../src/lib/safe-return.ts"
 import { readFileSync } from "node:fs"
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -141,9 +141,16 @@ try {
   }
   const loginPage = readFileSync(new URL("../src/pages/LoginPage.tsx", import.meta.url), "utf8")
   assert(/const returnTo = sanitizeReturnTo\(redirectState\?\.returnTo\)/.test(loginPage), "Login navigates only a sanitized return path")
-  assert(/navigate\(returnTo\)/.test(loginPage), "Login uses the sanitized return variable")
-  assert(loginPage.includes("sanitizeReturnTo(searchParams.get('returnTo'))"), "Login reads the sanitized checkout return from the URL")
-  assert(loginPage.includes("checkoutReturn?.startsWith('/checkout?')"), "Normal sign-in accepts only a checkout URL fallback")
+  assert(loginPage.includes("navigate(returnTo, { replace: true })"), "Login replaces the sign-in history entry with the sanitized path")
+  assert(loginPage.includes("visitorReturnTo(searchParams.get('returnTo'))"), "Normal sign-in validates public URL returns")
+  for(const target of ["/courses?q=full%20stack&audience=Graduate#filters","/sprint?track=deployment","/checkout?kind=workshop&slug=example","/courses/full-career-track","/labs?track=python"]){
+    const href=loginFor(new URL(target,"https://skylent.live"))
+    const value=new URL(href,"https://skylent.live").searchParams.get("returnTo")
+    assert(visitorReturnTo(value)===target,"Sign-in preserves "+target)
+  }
+  for(const invalid of ["/login","/signup","/api/v1/auth/logout","/dashboard/admin","/courses/../api","/labs/%2e%2e/login","//another.example","/\t/another.example"]){
+    assert(visitorReturnTo(invalid)===null,"Reject unsafe or unrelated URL returns")
+  }
   assert(!/navigate\(redirectState\?\.returnTo\)/.test(loginPage), "Login must not navigate the raw return path")
   assert(!/navigate\(redirectState\.returnTo\)/.test(loginPage), "Login must not navigate an unsanitized return field")
 

@@ -437,3 +437,10 @@ html #root .portal .portal-proof p { max-width:none; text-wrap:balance; font-wei
   #what-you-get .portal-button,.programme-feature .portal-button { width:100% }
   .portal .portal-proof { padding:16px 0 }
 }
+
+.batch-notes { margin-top:20px }
+.portal-intro .full-workspace { grid-column:1/-1; justify-self:end; font-size:var(--text-sm) }
+@media(min-width:861px){.portal-intro .full-workspace { margin-top:-24px }}
+@media(max-width:760px) {
+  .portal-intro .full-workspace { justify-self:center }
+}

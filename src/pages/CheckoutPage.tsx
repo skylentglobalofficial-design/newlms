@@ -1,3 +1,4 @@
+import { ClosedBatch } from "../components/VisitorEnquiry"
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { CareerHeader, CareerFooter, useLegacyPublicChrome } from "../components/CareerPublicChrome"
@@ -53,6 +54,7 @@ export default function CheckoutPage() {
   const [publicCoupons, setPublicCoupons] = useState<PublicCouponChip[]>([])
   const [quote, setQuote] = useState<{ key: string; title: string; price: number; tier: SkylentTierId } | null>(null)
   const [quoteError, setQuoteError] = useState<{ key: string; message: string } | null>(null)
+  const [closedKey, setClosedKey] = useState("")
   const [quoteAttempt, setQuoteAttempt] = useState(0)
   const quoteKey = `${kind}:${slug}:${quoteAttempt}`
   const offer = quote?.key === quoteKey ? quote : null
@@ -72,10 +74,18 @@ export default function CheckoutPage() {
     if (!slug || paymentStatus === "pending") return
     const controller = new AbortController()
     const query = new URLSearchParams({ targetKind: kind, targetSlug: slug })
+    if (founding) query.set("availability", "1")
     fetch(`/api/v1/payments/offer?${query}`, { signal: controller.signal })
       .then(async res => {
         const payload = await res.json()
         if (!res.ok) throw new Error(payload.error || "Purchase availability could not be checked.")
+        if (controller.signal.aborted) return
+        if (founding && payload.data === null) {
+          setClosedKey(quoteKey)
+          setQuote(null)
+          return
+        }
+        setClosedKey("")
         if (founding && payload.data?.price !== founding.fee) throw new Error("Founding fee could not be verified. Contact Skylent before paying.")
         if (!controller.signal.aborted) setQuote({ key: quoteKey, ...payload.data })
       })
@@ -200,6 +210,16 @@ export default function CheckoutPage() {
   }
 
   if(paymentStatus==="received")return <div className="checkout-brand checkout-brand-founding"><CareerHeader/><main style={{maxWidth:680,margin:"auto",padding:"60px 24px"}}><h1>Review your payment & account</h1><p>Sign in with the email used at checkout. If you are new to Skylent, use the secure password setup email or Forgot password to access your account.</p><p>If your registration is not visible, contact support@skylent.live with reference {params.get("reference")}. Do not pay again until the first payment is confirmed.</p><Link className="sk-btn sk-btn-primary" to="/login">Sign in</Link> <Link className="sk-btn sk-btn-secondary" to="/sprint">View sprints</Link></main><CareerFooter/></div>
+  if (founding && closedKey === quoteKey && paymentStatus !== "pending") {
+    return <div className="fl">
+      <CareerHeader/>
+      <main id="main-content" className="fl-subpage batch-page">
+        <div className="fl-wrap"><ClosedBatch offer={founding}/></div>
+      </main>
+      <CareerFooter focused/>
+    </div>
+  }
+
   if (paymentStatus === "pending" || !offer) {
     const pending = paymentStatus === "pending"
     const reference = params.get("reference")

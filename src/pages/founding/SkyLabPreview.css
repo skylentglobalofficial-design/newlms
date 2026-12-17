@@ -15,7 +15,7 @@
   font: 400 var(--text-sm)/1.5 var(--portal-sans);
   background: radial-gradient(ellipse at 50% 110%, #342252, transparent 53%);
 }
-.lab-preview :is(figcaption, .lab-tab, .lab-ai, .lab-review, .lab-live) {
+.lab-preview :is(figcaption, .lab-tab, .lab-ai, .lab-review, .lab-sample) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -40,24 +40,17 @@
 .lab-preview strong { font-weight: 600; }
 .lab-preview figcaption strong { font-size: clamp(14px, 3cqi, 17px); }
 .lab-preview figcaption strong span { color: #d1d1de; font-size: var(--text-sm); font-weight: 400; }
-.lab-preview .lab-live {
+.lab-preview .lab-sample {
   gap: 6px;
   margin-left: auto;
   flex: none;
   padding: 4px 9px;
-  border: 1px solid #265342;
+  border: 1px solid #594079;
   border-radius: 99px;
-  color: #8af3c5;
-  background: #122c25;
+  color: #decaff;
+  background: #301955;
   font: 500 12px/1.4 var(--portal-mono);
   font-family: var(--portal-mono) !important;
-}
-.lab-live::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
 }
 .lab-panes {
   display: grid;
@@ -115,7 +108,7 @@ html #root .lab-preview :is(th, td) {
 }
 .lab-preview th { color: #b9b8cb; font-weight: 500; }
 html #root .lab-preview :is(th, td):last-child { text-align: right; }
-.lab-preview td:last-child { color: #8af3c5; }
+.lab-preview td:last-child { color: #decaff; }
 .lab-ai { padding: 14px var(--pad); color: #dcdae9; }
 .lab-ai strong { color: var(--lilac); }
 .lab-preview .lab-review {
@@ -133,7 +126,7 @@ html #root .lab-preview :is(th, td):last-child { text-align: right; }
   width: 28px;
   height: 28px;
   padding: 4px;
-  background: #176749;
+  background: #4C1D95;
   color: white;
   border-radius: 50%;
   stroke-width: 2.2;
@@ -154,12 +147,12 @@ html #root .portal .portal-frame--studio .portal-dock {
 .portal-frame--studio .portal-dock a:focus-visible { outline-offset: -4px; }
 @container (max-width: 450px) {
   .lab-preview { --pad: 10px; font-size: 12px; }
-  .lab-preview figcaption { padding-block: 9px; gap: 6px; line-height: 1.25; }
+  .lab-preview figcaption { flex-wrap:wrap; padding-block: 9px; gap: 6px; line-height: 1.25; }
   .lab-preview img { width: 21px; height: 21px; }
   .lab-preview strong { font-weight: 600; }
-.lab-preview figcaption strong { font-size: 13px; }
+  .lab-preview figcaption strong { font-size: 13px; }
   .lab-preview figcaption strong > span { display: block; font-size: 12px; }
-  .lab-preview .lab-live { padding: 3px 6px; }
+  .lab-preview .lab-sample { padding: 3px 6px; }
   /* The SQL and column headers identify both panes on narrow screens. */
   .lab-preview .lab-tab, .lab-separator { display: none; }
   .lab-review strong { display: block; }
