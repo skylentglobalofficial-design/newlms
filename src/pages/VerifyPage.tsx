@@ -6,9 +6,7 @@
 import { useEffect, useId, useState, type FormEvent } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
-import { TruthChip } from "../components/skylent/primitives"
 import { CERTIFICATE_CODE_PATTERN, verifyCertificate, type VerifiedWork } from "../lib/skylent-api"
-import { truthOf } from "../lib/truth"
 import "./VerifyPage.css"
 
 type ValidRecord = {
@@ -163,7 +161,6 @@ export default function VerifyPage() {
           <div className="vfy-intro">
             <div className="vfy-kicker">
               <span className="sky-label">Certificates</span>
-              <TruthChip state={truthOf("certificates")} />
             </div>
             <h1>Check a <em>Skylent certificate</em></h1>
             <p className="vfy-lead">

@@ -42,7 +42,11 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.portal .programme-schedule strong {
+#root .portal .programme-schedule strong {
+  font-family: var(--portal-sans);
+  font-variant-numeric: proportional-nums;
+  white-space: nowrap;
+  letter-spacing: -0.015em;
   font-size: 20px;
 }
 .portal .programme-sprints h3 {

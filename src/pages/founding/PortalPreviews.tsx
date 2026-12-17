@@ -175,5 +175,6 @@ export function Report(){
         </div>
       </div>
     </Tabs>
+    <Link to="/colleges/rollout" className="portal-button portal-plan">Plan the rollout →</Link>
   </div></section>
 }

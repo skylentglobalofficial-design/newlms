@@ -4,7 +4,7 @@ import { siteMedia } from "@/config/site-media"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import type { Programme } from "../../../server/src/lib/programme-schema"
-import { batchDate, Loading, money, ProgrammeFacts, useEnrolment, schedule, trackHref, type useProgrammes } from "./PublicCatalogue"
+import { batchDate, Loading, money, ProgrammeFacts, programmeHref, useEnrolment, schedule, trackHref, type useProgrammes } from "./PublicCatalogue"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { Tabs } from "./PortalPreviews"
 
@@ -99,7 +99,7 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
   const campus = slot("campus")
   // Include new CMS records even when they have no dedicated tab or specialization alias.
   const featured = new Set([slot("workshop"), slot("full"), campus, ...sprints.map(row=>row.item)])
-  const more = catalogue.items.filter(item=>!featured.has(item))
+  const more = catalogue.items.filter(item=>item.type!=="campus_bootcamp"&&!featured.has(item))
   const empty = <p role="status">No programmes are available in this category. <Link className="fl-text-link" to="/courses">Browse all skills →</Link></p>
 
   return <section id="programmes" aria-labelledby="programmes-title"><div className="portal-width">
@@ -118,11 +118,10 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
     </Tabs>
     {more.length>0&&<div className="new-courses"><h3>More courses</h3>
       <div className="programme-sprints">{more.map(item=>
-        <HomeCard key={item.id} item={item} href={"/courses/"+item.slug}/>)}</div></div>}
+        <HomeCard key={item.id} item={item} href={programmeHref(item)}/>)}</div></div>}
     {campus&&<Link className="programme-campus" to="/colleges">
       <strong><ProgrammeIcon name="campus"/>Looking for a campus bootcamp?</strong>
-      <span>{campus.title} · ₹0 cost to college · {money(campus.fee_inr)}/student →</span>
-      <ProgrammeFacts item={campus} checkout={null}/>
+      <span>Explore campus partnerships →</span>
     </Link>}
   </div></section>
 }
@@ -175,7 +174,7 @@ function ModulePreview({item}:{item:Programme}) {
       <strong>{item.capstone_project.title}</strong>
       <p>{item.capstone_project.description}</p>
     </div>
-    <Link className="portal-button" to={checkout ?? (workshop?"/sprint":track??"/courses/"+item.slug)}>
+    <Link className="portal-button" to={checkout ?? (workshop?"/sprint":track??programmeHref(item))}>
       {checkout ? "Enroll Now · "+money(item.fee_inr) : workshop?"Get workshop updates":track?"Explore Sprint":"Explore course"} →
     </Link>
   </article>
