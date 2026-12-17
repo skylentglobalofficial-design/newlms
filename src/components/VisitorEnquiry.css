@@ -1,3 +1,13 @@
+.visitor-enquiry {
+  /* White enquiry panels can also appear inside the dark footer. */
+  --skylent-muted:#52525B;
+  --skylent-rule:#E3E6EF;
+  --fl-muted:var(--skylent-muted);
+  --fl-action:#4C1D95;
+  --fl-deep:var(--skylent-royal-hover);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
 .visitor-enquiry form {
   display:grid;
   gap:10px;
@@ -32,7 +42,9 @@
 }
 .pc-request { max-width:480px; margin:16px 0 }
 .pc-request h3 { margin:0 0 16px }
+.career-footer .visitor-callback { width:100%; min-width:0 }
 .career-footer .visitor-callback summary {color:white}
+.career-footer .visitor-enquiry a:focus-visible {outline-color:#4C1D95}
 .career-footer .visitor-callback[open] .visitor-enquiry a { color:#4C1D95 }
 .closed-batch {
   display:grid;
