@@ -1221,7 +1221,11 @@ async function runFoundingLaunch(viewport) {
     const verifySurfaceTokens=async()=>{
       assert.deepEqual(await page.evaluate(()=>{
         const root=getComputedStyle(document.documentElement)
-        return ["surface-paper","surface-soft","color-accent","color-accent-hover","ink","muted","rule"].map(token=>root.getPropertyValue("--skylent-"+token).trim().toUpperCase())
+        return ["surface-paper","surface-soft","color-accent","color-accent-hover","ink","muted","rule"].map(token=>{
+          const value=root.getPropertyValue("--skylent-"+token).trim().toUpperCase()
+          // Production CSS can shorten a six-digit hex colour without changing it.
+          return value.replace(/^#([A-F0-9])([A-F0-9])([A-F0-9])$/, "#$1$1$2$2$3$3")
+        })
       }),["#FFFFFF","#F7F8FC","#4C1D95","#6D28D9","#0A0A0D","#52525B","#E3E6EF"])
       assert((await page.locator('header a[href="/education"],footer a[href="/education"]').count())>0)
     }
@@ -1776,8 +1780,10 @@ async function runFoundingLaunch(viewport) {
           assert.equal(await link.getAttribute("href"),"/checkout?kind="+row.checkout_kind+"&slug="+slug)
           await link.click()
           await page.waitForURL("**/checkout?*")
-          await page.getByText(row.title,{exact:true}).first().waitFor()
-          assert((await page.locator("body").innerText()).includes("₹"+row.fee_inr.toLocaleString("en-IN")))
+          // The course title can still be visible while the checkout quote loads.
+          const order=page.locator(".order-main")
+          await order.getByRole("heading",{level:1,name:row.title,exact:true}).waitFor()
+          assert.equal(await order.locator(".programme-fee").innerText(),"₹"+row.fee_inr.toLocaleString("en-IN"))
           await noOverflow()
         }
       }finally{
