@@ -36,15 +36,29 @@ const NAV_ITEMS: AuthNavItem[] = [
 ]
 
 function NavIcon({ id }: { id: string }) {
-  const stroke = 'currentColor'
-  const s = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke, strokeWidth: 1.8 }
-  if (id === 'overview') return <svg {...s}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-  if (id === 'curriculum') return <svg {...s}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-  if (id === 'users' || id === 'seats') return <svg {...s}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-  if (id === 'orgs' || id === 'pipeline') return <svg {...s}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-  if (id === 'courses') return <svg {...s}><polygon points="12 2 2 7 12 12 22 7 12 2"/></svg>
-  if (id === 'payments' || id === 'gateway') return <svg {...s}><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-  return <svg {...s}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  const icons: Record<string, string> = {
+    overview: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+    website: "M3 4h18v16H3zM3 9h18M7 6.5h.1M10 6.5h.1M8 9v11",
+    catalogue: "M3 3h7v8H3zM14 3h7v8h-7zM3 15h7M3 19h5M14 15h7M14 19h5",
+    programmes: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14",
+    degrees: "M2 9l10-5 10 5-10 5zM6 11v6q6 4 12 0v-6M22 9v8",
+    curriculum: "M4 20h4L21 7l-4-4L4 16zM14 6l4 4M13 20h8",
+    users: "M3 21v-2a6 6 0 0 1 12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4q6 3 0 7M18 14q4 1 4 7",
+    orgs: "M2 9l10-6 10 6zM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20",
+    employers: "M3 7h18v13H3zM8 7V4h8v3M3 12q9 5 18 0M12 13v3",
+    enquiries: "M2 5h20v14H2zM2 6l10 8L22 6",
+    practice: "M9 3h6M10 3v7L4 20q-1 1 1 1h14q2 0 1-1l-6-10V3M8 15h8",
+    courses: "M3 4h18v16H3zM10 8l6 4-6 4z",
+    payments: "M2 5h20v14H2zM2 10h20M6 15h4",
+    system: "M5 3h14v18H5zM9 8h6M9 12h6M9 16h4",
+    seats: "M6 13V4h12v9M3 11v6h18v-6M6 17v4M18 17v4M6 13h12",
+    gateway: "M12 3l8 3v6q0 5-8 10-8-5-8-10V6zM8 12l3 3 5-6",
+    pipeline: "M2 4h20l-8 9v6l-4 2v-8z",
+  }
+  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d={icons[id] ?? icons.overview} />
+  </svg>
 }
 
 export default function DashboardAdminPage() {

@@ -64,7 +64,11 @@ export default function FounderControlRoom({
             health.reload()
           }}
         >
-          Refresh figures ↻
+          Refresh figures{" "}
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "middle" }}>
+            <path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M20 15a8.5 8.5 0 0 1-14 3l-3-4" />
+          </svg>
         </button>
       </Masthead>
       {!data ? (

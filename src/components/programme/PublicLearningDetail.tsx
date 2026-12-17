@@ -37,6 +37,28 @@ const sectionNames = ["Overview", "Curriculum", "Projects", "Enrolment", "FAQs"]
 
 /** One factual presentation, shared by the catalogue drawer and the full page. */
 export default function PublicLearningDetail({ record, confirmed, canEnrol, availability, onEnrol, enrolTo }: Props) {
+  const analytics = record.kind === "course" && record.slug === "data-analytics"
+  // The five published modules supersede the older marketing copy on both page and drawer.
+  if (analytics && !record.curriculum.some(module => /\bPython\b/i.test(module.title))) {
+    const topics = record.curriculum.map(module => module.title)
+    const shipped = ["Foundations", "Excel", "SQL", "Power BI", "Capstone"].every(
+      topic => topics.some(title => title.includes(topic)),
+    )
+    record = {
+      ...record,
+      description: shipped
+        ? "Learn to analyse data with Excel and SQL, then build Power BI dashboards for your capstone."
+        : topics.join(" · "),
+      longDescription: shipped ? "Start with a business question and work from a spreadsheet to a dashboard." : undefined,
+      outcomes: shipped ? [
+        "Frame an analysis question and identify the data you need.",
+        "Summarise data with Excel pivot tables and charts.",
+        "Query datasets using SQL.",
+        "Use DAX formulas in a Power BI dashboard.",
+        "Complete a sales analysis and an HR dashboard for your capstone.",
+      ] : topics,
+    }
+  }
   const offer = usePublicOffer(record.kind, record.slug, confirmed && canEnrol)
   const id = (section: string) => `learning-${record.kind}-${record.slug}-${section.toLowerCase()}`
   const nodes = record.curriculum.flatMap(module => module.nodes)
@@ -67,7 +89,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
   const primaryAction = canRetryOffer ? (
     <button className="pld-button pld-button--primary" type="button" onClick={offer.retry} data-clear-launcher>Check fee again</button>
   ) : ready ? enrolTo ? (
-    <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></Link>
+    <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>{analytics ? "Review checkout" : "Review enrolment"} <CourseArrow direction="up-right" /></Link>
   ) : (
     <button className="pld-button pld-button--primary" type="button" onClick={onEnrol} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></button>
   ) : (
@@ -128,6 +150,13 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
           <div className="pld-enrolment__action">{primaryAction}<Link className="pld-text-link" to="/contact" data-clear-launcher>Ask us a question <CourseArrow /></Link></div>
         </section>
 
+        {analytics && <aside className="pld-refund" aria-label="Refund policy">
+          <h3>Refund policy</h3>
+          <p>Request a full refund within 7 calendar days of purchase if you’ve completed less than 20% of
+            the lessons and haven’t claimed a certificate. Email <a href="mailto:support@skylent.live">support@skylent.live</a> with
+            your PayU transaction ID. Refunds go to your original payment method within 5–7 business days.</p>
+          <Link className="pld-text-link" to="/terms#enrolment">Read the full payment and refund terms →</Link>
+        </aside>}
         <section className="pld-section" id={id("faqs")} aria-labelledby={id("faqs-title")}>
           <div className="pld-section-heading"><span className="pld-label">05 / FAQs</span><h2 id={id("faqs-title")}>A few useful details</h2></div>
           <div className="pld-faqs">{faqs.map(faq => <details key={faq.question}><summary>{faq.question}<span aria-hidden="true">+</span></summary><p>{faq.answer}</p></details>)}</div>

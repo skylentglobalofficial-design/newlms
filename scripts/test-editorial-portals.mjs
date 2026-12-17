@@ -148,6 +148,17 @@ try {
           if(!mobile) assert.equal((await page.locator(".auth-shell-rail--desktop").boundingBox()).width,240)
           assert.doesNotMatch(await page.locator("body").innerText(),/elixir|career os|proof.of.work dossier|notional workload/i)
         }
+        if (role === "owner") {
+          const paths = await page.locator(".auth-shell-rail--desktop .auth-shell-nav-icon svg path")
+            .evaluateAll(nodes => nodes.map(node => node.getAttribute("d")))
+          assert.equal(paths.length, await page.locator(".auth-shell-rail--desktop .auth-shell-nav-item").count())
+          assert.equal(new Set(paths).size, paths.length)
+          assert.equal(await page.getByRole("button", { name: "Refresh figures" }).locator("svg").count(), 1)
+        }
+        if (role === "teacher") {
+          assert.doesNotMatch(await page.locator(".faculty-teaching-workspace").innerText(),
+            /LMS (mixed-resume|attachment)|Loading records/i)
+        }
         if (path === "/") {
           const studio = page.locator(".lab-preview")
           assert(await studio.locator("code").isVisible())

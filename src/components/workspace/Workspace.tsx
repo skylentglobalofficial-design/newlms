@@ -51,8 +51,16 @@ export function Waiting({ error, reload }: { error?: string; reload: () => void 
       </button>
     </p>
   ) : (
-    <p role="status">Loading records…</p>
+    <WorkspaceSkeleton />
   )
+}
+
+export function WorkspaceSkeleton() {
+  return <div role="status" aria-label="Loading workspace" aria-busy="true">
+    {["42%", "88%", "65%"].map(width => (
+      <div aria-hidden="true" key={width} style={{ width, height: 14, marginBlock: 12, borderRadius: 6, background: "#E5E7EB" }} />
+    ))}
+  </div>
 }
 
 export function Masthead({

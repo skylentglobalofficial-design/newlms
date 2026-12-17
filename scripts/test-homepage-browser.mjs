@@ -262,6 +262,7 @@ async function scenario(viewport, name, fixture, callback, gate) {
     // Isolated read-only detail fixtures. These never call the actual API.
     if (url.pathname.startsWith("/api/v1/catalog/courses/")) {
       const slug = decodeURIComponent(url.pathname.split("/").pop())
+      if (fixture.analytics && slug==="data-analytics") return respond({data:fixture.analytics})
       const course = fixture.courses.data.find(item => item.slug === slug)
       return course ? respond({ data: { ...course, desc: course.description, longDesc: "Synthetic course detail for browser verification.",
         outcomes: ["Explain an example concept"], forWhom: ["Example learners"],
@@ -729,7 +730,8 @@ async function runPublicDetails(viewport) {
       assert.match(await intro.innerText(), /Applications and payments are closed/i)
       assert.equal(await page.getByText(degree.title, { exact: true }).count(), 0)
       assert.equal(await page.locator('main form, main a[href^="/checkout"]').count(), 0)
-      await expectRoyal(intro.getByRole("link", { name: /Ask for updates/ }), "Degree pathways")
+      await expectRoyal(intro.getByRole("button", { name: /Degree Updates Waitlist/ }), "Degree pathways")
+      assert.match(await intro.getByRole("link",{name:/Ask on WhatsApp/}).getAttribute("href"),/^https:\/\/wa\.me\//)
       await noOverflow(page)
       await screenshot("degree-pathways")
       // Only the legacy shell still resolves individual published degree details.
@@ -748,6 +750,42 @@ async function runPublicDetails(viewport) {
 async function remainingPublicRoutes(viewport) {
   const fixture = createHomepageFixture()
   await scenario(viewport, "remaining-public-and-lab", fixture, async ({ page, step, screenshot }) => {
+    if (viewport.width === 1366) await step("Catalogue counts and filters only current confirmed payment offers", async () => {
+      const course = fixture.courses.data[0]
+      course.enrollable = true
+      fixture.offerResponse = { slug: course.slug, status: 503, body: { error: "Synthetic offer unavailable" } }
+      await page.goto(origin + "/programmes", { waitUntil: "domcontentloaded" })
+      const catalogue = page.locator(".course-catalogue")
+      const cards = catalogue.locator(".sk-course-card")
+      const results = catalogue.locator(".course-catalogue__results")
+      const filter = catalogue.getByRole("combobox", { name: "Enrolment", exact: true })
+      await catalogue.getByText("Fee unavailable", { exact: true }).waitFor()
+      assert.equal(await cards.count(), fixture.courses.data.length)
+      assert.match(await results.innerText(), /0 open for enrolment/)
+      await filter.selectOption("open")
+      await catalogue.getByRole("heading", { name: "Current availability could not be confirmed." }).waitFor()
+      assert.equal(await cards.count(), 0)
+      fixture.offerResponse = { slug: course.slug, status: 200, body: { data: { title: course.title, price: 1499, tier: "certificate" } } }
+      await results.getByRole("button", { name: "Retry fees", exact: true }).click()
+      await cards.getByText("Open for enrolment", { exact: true }).waitFor()
+      assert.equal(await cards.count(), 1)
+      assert.equal(await cards.locator("h3").textContent(), course.title)
+      assert.match(await results.innerText(), /1 open for enrolment/)
+      await filter.selectOption("not-open")
+      await page.waitForFunction(n => document.querySelectorAll(".course-catalogue .sk-course-card").length === n, fixture.courses.data.length - 1)
+      assert.equal(await cards.getByText("Open for enrolment", { exact: true }).count(), 0)
+      await filter.selectOption("")
+      await page.waitForFunction(n => document.querySelectorAll(".course-catalogue .sk-course-card").length === n, fixture.courses.data.length)
+      await screenshot("catalogue-confirmed-availability")
+      fixture.offerResponse = { slug: course.slug, status: 404, body: { error: "Synthetic offer closed" } }
+      await page.reload({ waitUntil: "domcontentloaded" })
+      await catalogue.getByText("Enrolment not open", { exact: true }).first().waitFor()
+      await page.waitForFunction(() => document.querySelectorAll(".course-catalogue .sk-course-card__status").length > 0 && [...document.querySelectorAll(".course-catalogue .sk-course-card__status")].every(el => el.textContent === "Enrolment not open"))
+      assert.match(await results.innerText(), /0 open for enrolment/)
+      await filter.selectOption("open")
+      await catalogue.getByRole("heading", { name: "No courses match these filters." }).waitFor()
+      assert.equal(await cards.count(), 0)
+    })
     for (const route of ["/labs", "/os", "/universities", "/institutions", "/employers", "/about", "/verify", "/career-os"]) {
       await step("Public route renders: " + route, async () => {
         await page.goto(origin + route, { waitUntil: "domcontentloaded" })
@@ -1125,13 +1163,19 @@ async function runTealVisibility(){
 }
 
 async function checkWaitlist(page) {
-  await page.locator("button[data-track-enrol]:visible").first().click()
+  const trigger = page.locator("button[data-track-enrol]:visible").first()
+  assert.match(await trigger.innerText(), /Join Waitlist/i)
+  await trigger.click()
   const dialog = page.locator("dialog.portal-dialog[open]")
   const form = dialog.getByRole("form", { name: "Free waitlist" })
   const checkbox = form.getByRole("checkbox")
   const submit = form.getByRole("button", { name: "Join free waitlist" })
   await checkbox.waitFor()
-  await form.locator(".tc__row").evaluate(row => row.scrollIntoView({ block: "center", behavior: "instant" }))
+  const frame = await dialog.boundingBox()
+  const close = await dialog.locator('button[aria-label=Close]:has(svg)').boundingBox()
+  const button = await submit.boundingBox()
+  assert(close.y >= frame.y && close.y-frame.y <= 34 && Math.abs(frame.x+frame.width-close.x-close.width)<=34)
+  assert(button.y>=frame.y && button.y+button.height<=Math.min(frame.y+frame.height,page.viewportSize().height))
   const sizes = await dialog.evaluate(el => {
     const row = el.querySelector(".tc__row")
     const box = row.querySelector(".tc__box").getBoundingClientRect()
@@ -1189,6 +1233,24 @@ async function runFoundingLaunch(viewport) {
         const value=await page.locator('meta['+(name.startsWith("og:")?"property":"name")+'="'+name+'"]').getAttribute("content")
         const expected=name.endsWith("title")?title:name.endsWith("description")?desc:name==="og:url"?"https://skylent.live/"+(campus?"colleges":""):"https://skylent.live/images/"+(campus?"campus-innovation-hall":"hero-studio")+".jpg"
         assert.equal(value,expected,name)
+      }
+    }
+    const verifyTabs=async controls=>{
+      const styles=await controls.evaluateAll(nodes=>nodes.map(node=>{
+        const style=getComputedStyle(node)
+        return {
+          active:node.getAttribute("aria-selected")==="true" || node.getAttribute("aria-current")==="page",
+          fill:style.backgroundColor, text:style.color, border:style.borderTopColor,
+          price:getComputedStyle(node.querySelector("span")??node).color,
+        }
+      }))
+      assert.equal(styles.filter(s=>s.active).length,1)
+      for(const style of styles){
+        const purple="rgb(76, 29, 149)",white="rgb(255, 255, 255)"
+        assert.equal(style.fill,style.active?purple:white)
+        assert.equal(style.text,style.active?white:"rgb(17, 19, 24)")
+        assert.equal(style.price,style.text)
+        if(!style.active)assert.equal(style.border,"rgb(209, 213, 219)")
       }
     }
     const verifyWhatsApp=async scope=>{
@@ -1428,11 +1490,21 @@ async function runFoundingLaunch(viewport) {
       for(const text of ["₹499","26–27 Dec 2026","100% refund","Session 1"])assert((await offer.innerText()).includes(text),text)
       assert.equal(await offer.locator("a").getAttribute("href"),"/sprint")
       await tabs.nth(1).click()
+      await verifyTabs(tabs)
+      for(const image of await offer.locator("img.site-photo").all()){
+        assert(await image.evaluate(async img=>{
+          const before=img.getBoundingClientRect()
+          await img.decode()
+          return img.loading==="eager" && before.width>0 && img.naturalWidth*9===img.naturalHeight*16 &&
+            Math.abs(before.width*9/16-before.height)<1 && before.height===img.getBoundingClientRect().height
+        }))
+      }
       const sprints=await offer.allInnerTexts()
-      assert.equal(sprints.length,4)
-      assert(sprints.every(t=>t.includes("Ask about dates")&&!/Max .*seats/i.test(t)&&t.includes("₹4,999")))
-      assert.equal(await offer.locator("img.site-photo").count(),4)
-      assert.equal(new Set(await offer.locator("a").evaluateAll(links=>links.map(a=>a.href))).size,4)
+      assert.equal(sprints.length,5)
+      assert(sprints.slice(0,4).every(t=>t.includes("Ask about dates")&&!/Max .*seats/i.test(t)&&t.includes("₹4,999")))
+      assert.match(sprints[4],/Builder Sprint[\s\S]*₹4,999/)
+      assert.equal(await offer.locator("img.site-photo").count(),5)
+      assert.equal(new Set(await offer.locator("a").evaluateAll(links=>links.map(a=>a.href))).size,5)
       await noOverflow()
       await tabs.nth(2).click()
       assert.equal(await offer.count(),1)
@@ -1555,6 +1627,15 @@ async function runFoundingLaunch(viewport) {
       await page.getByText("5 published programmes",{exact:true}).waitFor()
       await screenshot("skill-catalogue")
       for(const row of fixture.programmesV2.filter(p=>p.type==="skill_course")){
+        if (row.tuition_slot==="workshop") {
+          await page.locator('.pc-card a[href="/courses/weekend-workshop"]').click()
+          await page.waitForURL(origin+"/sprint")
+          await page.locator(".sprint-hero h1").filter({hasText:row.title}).waitFor()
+          assert.equal(await page.locator(".sprint-plan article").count(),row.curriculum_modules.length)
+          await page.goBack()
+          await page.locator(".pc-card").first().waitFor()
+          continue
+        }
         await page.locator('.pc-card a[href="/courses/'+row.slug+'"]').click()
         await page.waitForURL(origin+"/courses/"+row.slug)
         await page.locator(".pc-detail").waitFor()
@@ -1590,6 +1671,7 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await page.locator("main .course-weeks summary").count(),row.curriculum_modules.length)
         assert.equal(await page.locator("main .course-project-title").textContent(),row.capstone_project.title)
         assert.equal(await page.locator("button[data-track-enrol]").count(),3)
+        assert((await page.locator("button[data-track-enrol]").allTextContents()).every(t=>t.includes("Join Waitlist")))
         assert.equal(await page.locator(".pc-card,.portal-nav a[href='/sprint']").count(),0)
         for(const other of fixture.programmesV2.filter(p=>p.slug!==slug&&p.type==="skill_course"))assert(!(await page.locator("main").innerText()).includes(other.title))
         await verifyWhatsApp(page.locator(".pricing-card"))
@@ -1613,6 +1695,9 @@ async function runFoundingLaunch(viewport) {
         await step("Closed enrolment consent fits and toggles without a submission on " + path, async () => {
           const requests = item.apiRequests.length
           await go(path)
+          if(path.endsWith("/weekend-workshop"))assert.equal(page.url(),origin+"/sprint")
+          if(path.endsWith("/builder-sprint"))assert.equal(page.url(),origin+"/sprint?track=deployment")
+          if(path.startsWith("/courses/"))assert.equal(await page.locator(".mentor-roster dt").count(),5)
           const sizes = await checkWaitlist(page)
           assert(item.apiRequests.slice(requests).every(request => request.method === "GET"))
           return sizes
@@ -1622,6 +1707,7 @@ async function runFoundingLaunch(viewport) {
     await step("Read-only SQL worker returns practice data and PR review has annotated changes",async()=>{
       await go("/skylab")
       const lab=page.locator("#skylab")
+      assert.doesNotMatch(await lab.innerText(),/04 \/ Inside SkyLab/i)
       await lab.scrollIntoViewIfNeeded()
       assert.equal(await lab.locator("textarea").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(10, 10, 13)")
       assert.equal(await lab.locator('[data-token="keyword"]').first().textContent(),"SELECT")
@@ -1659,19 +1745,20 @@ async function runFoundingLaunch(viewport) {
           const quote={slug,title:row.title,price:row.fee_inr-1,tier:row===full?"flagship":"certificate"}
           fixture.careerQuotes={[slug]:quote}
           fixture.foundingQuote=quote
+          const pricing = page.locator(row===full?".course-pricing":"#updates")
           await go("/courses/"+row.slug)
-          await verifyWhatsApp(page.locator(".course-pricing"))
+          await verifyWhatsApp(pricing)
           assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
           quote.price=row.fee_inr
           const start=row.next_batch_date?Date.parse(row.next_batch_date+"T05:00:00Z"):Date.now()+86400000
-          const batch={slug,hostName:"Fixture host",eventType:"WORKSHOP",status:"PUBLISHED",isOnline:true,
+          const batch={slug,description:"Browser test only",hostName:"Fixture host",eventType:"WORKSHOP",status:"PUBLISHED",isOnline:true,
             startTime:new Date(start).toISOString(),endTime:new Date(start+7200000).toISOString(),foundingFee:row.fee_inr,
             capacity:20,spotsRemaining:0,courseSlug:slug,foundingCheckoutOpen:false}
           fixture.foundingEvent=batch
           fixture.careerBatches=[batch]
           await Promise.all([page.waitForResponse(r=>r.url().includes("/api/v1/events")),page.reload({waitUntil:"domcontentloaded"})])
           await settle(page)
-          await verifyWhatsApp(page.locator(".course-pricing"))
+          await verifyWhatsApp(pricing)
           assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
           batch.foundingCheckoutOpen=true
           batch.spotsRemaining=8
@@ -1679,12 +1766,12 @@ async function runFoundingLaunch(viewport) {
             target.duration="6 weeks"
             await Promise.all([page.waitForResponse(r=>r.url().includes("/catalog/courses/"+slug)),page.reload({waitUntil:"domcontentloaded"})])
             await settle(page)
-            await verifyWhatsApp(page.locator(".course-pricing"))
+            await verifyWhatsApp(pricing)
             assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
             target.duration="12 weeks"
           }
           await page.reload({waitUntil:"domcontentloaded"})
-          const link=page.locator('.pc-detail a[href^="/checkout"]')
+          const link=page.locator(row===full?'.pc-detail a[href^="/checkout"]':'#sprint-payment a[href^="/checkout"]')
           await link.waitFor({timeout:20000})
           assert.equal(await link.getAttribute("href"),"/checkout?kind="+row.checkout_kind+"&slug="+slug)
           await link.click()
@@ -1733,8 +1820,9 @@ async function runFoundingLaunch(viewport) {
         await page.locator("#industry-mentors").waitFor({state:"visible"})
         assert.equal(await page.locator(".fl-mentor-card").count(),2)
         await go("/about")
-        await page.locator(".team-profiles img").waitFor()
-        assert.equal(await page.locator(".team-profiles img").count(),1)
+        await page.locator(".leadership img").waitFor()
+        assert.equal(await page.locator(".leadership img").count(),1)
+        assert.equal(await page.locator(".mentor-roster .team-profiles article").count(),2)
         await noOverflow()
       }finally{fixture.site.data.content.mentors.cards=original}
       await go("/")
@@ -1744,6 +1832,9 @@ async function runFoundingLaunch(viewport) {
       await go("/diagnostic")
       await verifySurfaceTokens()
       await screenshot("diagnostic")
+      await page.locator(".portal-check button").first().click()
+      await page.getByRole("button",{name:"Back",exact:true}).click()
+      assert.equal(await page.locator(".portal-check progress").getAttribute("value"),"0")
       for (const [answers,fee,path] of [
         [[1,0,1],"₹499","/sprint"], [[0,0,1],"₹499","/sprint"], [[0,2,1],"₹4,999","/sprint?track=deployment"],
         [[0,2,0],"₹11,999","/courses/full-career-track"]
@@ -1752,6 +1843,7 @@ async function runFoundingLaunch(viewport) {
         const tier=page.locator(".check-tier")
         await tier.waitFor()
         assert((await tier.innerText()).includes(fee))
+        assert.equal(await page.locator(".challenge-link").getAttribute("href"),"/labs/sql-practice")
         assert.equal(await tier.locator("a").getAttribute("href"),path)
         assert.equal(await page.locator(".portal-check progress").getAttribute("value"),"3")
         await noOverflow()
@@ -1818,6 +1910,7 @@ async function runFoundingLaunch(viewport) {
       await verifyWhatsApp(page.locator(".fl-lead"))
       assert.match(await page.locator(".sprint-hero .batch-timing").innerText(),/₹499/)
       await noOverflow()
+      await verifyTabs(page.locator(".fl-track-tabs a"))
       await screenshot("applied-sprint")
       await page.locator(".fl-track-tabs").getByRole("link",{name:/Builder Sprint/}).click()
       await page.waitForURL(url=>url.searchParams.get("track")==="deployment")
@@ -1827,6 +1920,7 @@ async function runFoundingLaunch(viewport) {
       assert.match(await page.locator(".sprint-hero .batch-timing").innerText(),/₹4,999/)
       assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
       await noOverflow()
+      await verifyTabs(page.locator(".fl-track-tabs a"))
       await screenshot("deployment")
     })
     if(viewport.width===1366||viewport.width===390)await step("Only matched fee and confirmed published batch expose checkout",async()=>{
@@ -1887,7 +1981,8 @@ async function runFoundingLaunch(viewport) {
       assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","campus-value",""])
       assert.deepEqual(await page.locator("#campus-value article h3").allTextContents(),["What Your College Gets","What Every Student Walks Away With"])
       assert.equal(await page.locator("#campus-value article li").count(),9)
-      assert.match(await page.locator("#campus-value").innerText(),/₹500 credit toward the 6-week sprint/)
+      assert.match(await page.locator("#campus-value").innerText(),/₹500 credit toward the 6-week sprint when the next cohort opens/)
+      assert.equal(await page.locator(".report-structure dt").count(),4)
       assert.equal(await page.locator(".fl h1").textContent(),"Campus partnerships for hands-on learning.")
       const intro=await page.locator("#hero").textContent()
       for(const term of ["₹0","₹499","72-hour campus rollout","Department-wise TPO & NAAC Skill Report","Optional registration","Explore bootcamps","Schedule a call"])assert(intro.includes(term),term)
@@ -1978,48 +2073,60 @@ async function runFoundingLaunch(viewport) {
     if ([1440,390].includes(viewport.width)) await step("Secondary pages share the public palette and sitemap canonicals",async()=>{
       for (const path of ["/labs","/verify","/programmes"]) {
         await page.goto(origin+path,{waitUntil:"domcontentloaded"})
-        await page.locator(".skylent-public-canvas .career-header").waitFor()
+        await page.locator(path==="/programmes"?".portal-nav":".skylent-public-canvas .career-header").waitFor()
         await settle(page)
         await verifySurfaceTokens()
         assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://skylent.live"+path)
         await noOverflow()
       }
     })
-    if (viewport.width === 1366) await step("Catalogue counts and filters only current confirmed payment offers", async () => {
-      const course = fixture.courses.data[0]
-      course.enrollable = true
-      fixture.offerResponse = { slug: course.slug, status: 503, body: { error: "Synthetic offer unavailable" } }
-      await page.goto(origin + "/programmes", { waitUntil: "domcontentloaded" })
-      const catalogue = page.locator(".course-catalogue")
-      const cards = catalogue.locator(".sk-course-card")
-      const results = catalogue.locator(".course-catalogue__results")
-      const filter = catalogue.getByRole("combobox", { name: "Enrolment", exact: true })
-      await catalogue.getByText("Fee unavailable", { exact: true }).waitFor()
-      assert.equal(await cards.count(), fixture.courses.data.length)
-      assert.match(await results.innerText(), /0 open for enrolment/)
-      await filter.selectOption("open")
-      await catalogue.getByRole("heading", { name: "Current availability could not be confirmed." }).waitFor()
-      assert.equal(await cards.count(), 0)
-      fixture.offerResponse = { slug: course.slug, status: 200, body: { data: { title: course.title, price: 1499, tier: "certificate" } } }
-      await results.getByRole("button", { name: "Retry fees", exact: true }).click()
-      await cards.getByText("Open for enrolment", { exact: true }).waitFor()
-      assert.equal(await cards.count(), 1)
-      assert.equal(await cards.locator("h3").textContent(), course.title)
-      assert.match(await results.innerText(), /1 open for enrolment/)
-      await filter.selectOption("not-open")
-      await page.waitForFunction(n => document.querySelectorAll(".course-catalogue .sk-course-card").length === n, fixture.courses.data.length - 1)
-      assert.equal(await cards.getByText("Open for enrolment", { exact: true }).count(), 0)
-      await filter.selectOption("")
-      await page.waitForFunction(n => document.querySelectorAll(".course-catalogue .sk-course-card").length === n, fixture.courses.data.length)
-      await screenshot("catalogue-confirmed-availability")
-      fixture.offerResponse = { slug: course.slug, status: 404, body: { error: "Synthetic offer closed" } }
-      await page.reload({ waitUntil: "domcontentloaded" })
-      await catalogue.getByText("Enrolment not open", { exact: true }).first().waitFor()
-      await page.waitForFunction(() => document.querySelectorAll(".course-catalogue .sk-course-card__status").length > 0 && [...document.querySelectorAll(".course-catalogue .sk-course-card__status")].every(el => el.textContent === "Enrolment not open"))
-      assert.match(await results.innerText(), /0 open for enrolment/)
-      await filter.selectOption("open")
-      await catalogue.getByRole("heading", { name: "No courses match these filters." }).waitFor()
-      assert.equal(await cards.count(), 0)
+    if ([390,1440].includes(viewport.width)) await step("Analytics follows the five shipped modules and routes to a fresh offer",async()=>{
+      fixture.analytics={
+        slug:"data-analytics",title:"Data Analytics",mode:"Self-paced",enrollable:true,
+        desc:"Legacy Python claim",outcomes:["Legacy Python claim"],
+        curriculum:["Foundations of Data","Microsoft Excel","SQL for Analysis","Power BI","Capstone Projects"]
+          .map((title,order)=>({title,order,nodes:[]})),
+      }
+      fixture.offerResponse={slug:"data-analytics",status:200,body:{data:{title:"Data Analytics",price:1499,tier:"certificate"}}}
+      try{
+        await page.goto(origin+"/course/data-analytics",{waitUntil:"domcontentloaded"})
+        const link=page.locator(".pld-actions a[href^='/checkout']")
+        await link.waitFor()
+        assert.doesNotMatch(await page.locator(".pld").innerText(),/Python/i)
+        assert.equal(await page.locator(".pld-curriculum details").count(),5)
+        assert.match(await page.locator(".pld-refund").innerText(),/7 calendar days.*less than 20%.*certificate/s)
+        assert.equal(await link.getAttribute("href"),"/checkout?kind=course&slug=data-analytics")
+        await noOverflow()
+        await Promise.all([page.waitForRequest(r=>r.url().includes("/payments/offer?")&&r.url().includes("data-analytics")),link.click()])
+        await page.waitForURL("**/checkout?*")
+      }finally{delete fixture.analytics; delete fixture.offerResponse}
+    })
+    if ([390,1440].includes(viewport.width)) await step("Degree updates separate student and college interest and preserve the disclosure",async()=>{
+      await go("/education")
+      assert.match(await page.locator(".degree-intro").innerText(),/Only a recognised partner institution/)
+      await page.getByRole("button",{name:/Degree Updates Waitlist/}).click()
+      const interest=page.locator("dialog input[name=interest]")
+      assert.match(await interest.inputValue(),/Student/)
+      await page.locator("dialog select").selectOption("college")
+      assert.match(await interest.inputValue(),/College/)
+      assert(await page.locator('dialog button[type=submit]').isDisabled())
+      await page.keyboard.press("Escape")
+      await noOverflow()
+    })
+    await step("Published programme index uses CMS prices, formats and closed availability", async () => {
+      const requestStart=item.apiRequests.length
+      await go("/programmes")
+      await page.locator(".pc-card").first().waitFor()
+      const published=fixture.programmesV2.filter(item=>item.status==="published")
+      assert.deepEqual(await page.locator(".pc-card h3").allTextContents(),published.map(p=>p.title))
+      for(const row of published){
+        const card=page.locator(".pc-card").filter({has:page.locator('[data-programme="'+row.slug+'"]')})
+        const text=await card.innerText()
+        assert(text.includes(row.duration_label) && text.includes("₹"+row.fee_inr.toLocaleString("en-IN")))
+        assert(text.includes(row.type==="campus_bootcamp"?"College enquiry":"Waitlist"))
+      }
+      assert(!item.apiRequests.slice(requestStart).some(r=>r.path==="/api/v1/catalog/programs"))
+      await noOverflow()
     })
   })
 }

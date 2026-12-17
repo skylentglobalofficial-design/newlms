@@ -1,10 +1,10 @@
-import { CoursePhoto, Photo, Tools } from "./CourseMedia"
+import { CoursePhoto, Photo, Tools, cover } from "./CourseMedia"
 import { siteMedia } from "@/config/site-media"
 import { WorkshopLabel } from "@/components/WorkshopAvailability"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import type { Programme } from "../../../server/src/lib/programme-schema"
-import { batchDate, Loading, money, schedule, trackHref, type useProgrammes } from "./PublicCatalogue"
+import { batchDate, Loading, money, ProgrammeFacts, schedule, trackHref, type useProgrammes } from "./PublicCatalogue"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { Tabs } from "./PortalPreviews"
 
@@ -24,11 +24,12 @@ function ProgrammeFeature({item}:{item:Programme}) {
   ]
   return <article className="programme-feature">
     <div>
-      <CoursePhoto item={item}/>
+      <CoursePhoto item={item} eager/>
       <div className="programme-meta"><ProgrammeIcon name={item.slug}/>
         {workshop ? batchDate(item)+" · Sat–Sun" : "Portfolio review · 3 mock interviews"}
       </div>
       <h3>{item.title}</h3>
+      <ProgrammeFacts item={item}/>
       <p className="programme-fee">{money(item.fee_inr)}</p>
       {workshop && <span className="programme-badge">100% refund within 24 hours of Session 1</span>}
       <Link className="portal-button" to={workshop?"/sprint":"/courses/"+item.slug}>
@@ -50,6 +51,16 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
     const index=Number(new URLSearchParams(window.location.search).get("pathway"))
     return categories[index]?index:0
   })
+  // Warm the bundled covers before the visitor changes tabs. Do not prefetch remote uploads.
+  useEffect(()=>{
+    const photos = new Set([siteMedia.degrees, ...catalogue.items.filter(item=>!item.course).map(cover)])
+    for (const src of photos) {
+      const photo = new Image()
+      photo.fetchPriority = "low"
+      photo.src = src
+      void photo.decode().catch(()=>{})
+    }
+  },[catalogue.items])
   function changeTab(index:number){
     setTab(index)
     const url=new URL(window.location.href)
@@ -59,11 +70,16 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
   }
   const slot = (name:Programme["tuition_slot"])=>catalogue.items.find(item=>item.tuition_slot===name)
   const feature = slot(tab===0?"workshop":"full")
+  const builder = slot("builder")
   const sprints = catalogue.items.flatMap(item=>{
+    if (item===builder) return [{item,href:"/sprint?track=deployment"}]
     const href = trackHref(item.slug)
-    return href && item.type==="skill_course" ? [{item,href}] : []
+    return href && !item.course && item.type==="skill_course" ? [{item,href}] : []
   })
   const campus = slot("campus")
+  // Include new CMS records even when they have no dedicated tab or specialization alias.
+  const featured = new Set([slot("workshop"), slot("full"), campus, ...sprints.map(row=>row.item)])
+  const more = catalogue.items.filter(item=>!featured.has(item))
   const empty = <p role="status">No programmes are available in this category. <Link className="fl-text-link" to="/courses">Browse all skills →</Link></p>
 
   return <section id="programmes" aria-labelledby="programmes-title"><div className="portal-width">
@@ -71,33 +87,33 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
     <h2 id="programmes-title">Choose your <em>programme.</em></h2>
     <Tabs label="Programmes and events" items={categories} current={tab} onSelect={changeTab}>
       {catalogue.status!=="ready" ? <Loading catalogue={catalogue}/> : tab===3 ?
-        <article className="programme-feature degree-feature"><Photo src={siteMedia.degrees}/>
+        <article className="programme-feature degree-feature"><Photo src={siteMedia.degrees} eager/>
           <div><span className="programme-badge">Planned / Admissions Opening Soon</span>
             <h3>Degree pathways</h3><p>Explore entry requirements and a sample semester plan. Partner institutions and dates are still to be confirmed.</p>
             <Link className="portal-button" to="/education">Explore degrees →</Link></div>
         </article> : tab===1 ?
         (sprints.length ? <div className="programme-sprints">
           {sprints.map(({item,href})=><article key={item.id}>
-            <CoursePhoto item={item}/>
-            <span className="programme-badge">6 Weeks · Live Weekend + PR Review</span>
+            <CoursePhoto item={item} eager/>
+            <ProgrammeFacts item={item}/>
             <h3>{item.title}</h3>
             <Tools items={item.tools_stack}/>
             <div className="ship-summary"><strong>{item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
             <div className="programme-schedule">{schedule(item)} · <strong>{money(item.fee_inr)}</strong></div>
             <Link className="portal-button" to={href} aria-label={"Explore Sprint · "+item.title}>Explore Sprint →</Link>
           </article>)}
-          {slot("builder")&&<Link className="fl-text-link" to="/sprint?track=deployment">Builder Sprint dates &amp; free waitlist →</Link>}
         </div> : empty) : feature ? <ProgrammeFeature item={feature}/> : empty}
     </Tabs>
-    {catalogue.items.some(p=>p.course)&&<div className="new-courses"><h3>More courses</h3>
-      <div className="programme-sprints">{catalogue.items.filter(p=>p.course).map(item=>
-        <article key={item.id}><CoursePhoto item={item}/><span className="programme-badge">{item.duration_label} · {item.course?.mode}</span>
-          <h3>{item.title}</h3><p>{item.short_summary}</p><div className="programme-schedule">{money(item.fee_inr)}</div>
+    {more.length>0&&<div className="new-courses"><h3>More courses</h3>
+      <div className="programme-sprints">{more.map(item=>
+        <article key={item.id}><CoursePhoto item={item} eager/><ProgrammeFacts item={item}/>
+          <h3>{item.title}</h3><p>{item.short_summary}</p><div className="programme-schedule"><strong>{money(item.fee_inr)}</strong></div>
           <Link className="portal-button" to={"/courses/"+item.slug}>Explore course →</Link></article>)}</div></div>}
-    <Link className="programme-campus" to="/colleges">
+    {campus&&<Link className="programme-campus" to="/colleges">
       <strong><ProgrammeIcon name="campus"/>Looking for a campus bootcamp?</strong>
-      <span>₹0 cost to college · {money(campus?.fee_inr ?? 499)}/student →</span>
-    </Link>
+      <span>{campus.title} · ₹0 cost to college · {money(campus.fee_inr)}/student →</span>
+      <ProgrammeFacts item={campus}/>
+    </Link>}
   </div></section>
 }
 
@@ -135,7 +151,7 @@ function ModulePreview({item}:{item:Programme}) {
   const tools = [...new Set([...item.tools_stack,"SkyLab",...(workshop?["SkyAI"]:[])])]
   const track = trackHref(item.slug)
   return <article id="module-preview" aria-labelledby="module-title">
-    <CoursePhoto item={item}/>
+    <CoursePhoto item={item} eager/>
     <p className="portal-label">{item.category} · {item.duration_label}</p>
     <h3 id="module-title" aria-live="polite">{item.title}</h3>
     <div className="studio-tools" aria-label="Tools">{tools.map(tool=><span key={tool}>{tool}</span>)}</div>

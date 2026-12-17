@@ -28,7 +28,9 @@ export function CourseDetailContent({ slug, preview = false }: { slug?: string; 
   const confirmed = !catalog.offline
   // Keep the existing legacy-course eligibility fallback, but an explicit API decision wins.
   const enrollable = confirmed && (course.enrollable ?? isAuthoredCourse(course.slug))
-  const authoredCheckout = course.authoredInApp === true && !isAuthoredCourse(course.slug) && course.slug !== "python-programming"
+  // This course has a single server-quoted offer. Checkout still re-fetches it before payment.
+  const directCheckout = course.slug === "data-analytics" ||
+    (course.authoredInApp === true && !isAuthoredCourse(course.slug) && course.slug !== "python-programming")
   const payment = searchParams.get("payment")
   function openEnrol() { if (enrollable && confirmed) setEnrollOpen(true) }
 
@@ -40,7 +42,7 @@ export function CourseDetailContent({ slug, preview = false }: { slug?: string; 
       confirmed={confirmed} canEnrol={enrollable}
       availability={enrollable ? "Open for enrolment." : "Enrolment is not open for this course. You can explore its published outline."}
       onEnrol={openEnrol}
-      enrolTo={authoredCheckout ? `/checkout?${new URLSearchParams({ kind: "course", slug: course.slug })}` : undefined}
+      enrolTo={directCheckout ? `/checkout?${new URLSearchParams({ kind: "course", slug: course.slug })}` : undefined}
     />
     {enrollOpen ? <EnrollmentModal item={{ kind: "course", slug: course.slug, title: course.title, enrollable }} onClose={() => setEnrollOpen(false)} themeId="professional" /> : null}
   </>

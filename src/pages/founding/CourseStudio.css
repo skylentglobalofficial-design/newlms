@@ -455,6 +455,7 @@
   .batch-page .fl-track-tabs a {
     display: grid;
     gap: 2px;
+    justify-content: center;
     justify-items: center;
     font-size: 13px;
     padding: 7px 3px;

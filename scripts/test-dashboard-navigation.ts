@@ -67,7 +67,7 @@ if (!dashboard.includes('to="/programmes"')) {
 
 // Public skills use the CMS. Legacy LMS listings remain reachable.
 const appSource = readFileSync(new URL("../src/App.tsx", import.meta.url),"utf8")
-strictEqual(appSource.includes('path="/programmes" element={!legacyCatalogue&&new URLSearchParams(search).has("track")?<PublicCatalogue/>:<ProgramsPage />}'),true, "Explicit public specialization links use the CMS; the unfiltered and legacy LMS catalogue still uses ProgramsPage")
+strictEqual(appSource.includes('path="/programmes" element={legacyCatalogue ? <ProgramsPage /> : <PublicCatalogue />}'),true, "Both the public index and specialization links use the published CMS catalogue")
 strictEqual(appSource.includes('path="/courses" element={legacyCatalogue ? <ProgramsPage /> : <PublicCatalogue />}'),true)
 // Verify course detail routes still work
 if (!appSource.includes('path="/courses/:slug"')) {

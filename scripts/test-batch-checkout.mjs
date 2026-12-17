@@ -112,8 +112,9 @@ export async function checkBatches({ session, origin, prisma, shot, fits, errors
       const cta = p.locator("[data-track-enrol]").first()
       assert.equal(await cta.evaluate((n) => n.tagName), closed ? "BUTTON" : "A")
       if (closed) {
+        assert.match(await cta.innerText(), /Join Waitlist/)
         await cta.click()
-        await p.getByText("Get enrolment updates", { exact: true }).waitFor()
+        await p.getByRole("dialog").getByRole("form", { name: "Free waitlist" }).waitFor()
         await shot(p, width, "closed-" + t.index)
         assert.equal(await p.locator("#checkout-phone").count(), 0)
         assert.equal(attempted, 0)
