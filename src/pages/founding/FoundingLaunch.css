@@ -199,7 +199,7 @@ body:has(.portal-dialog[open]) { overflow:hidden }
 .portal-dialog>div { padding:clamp(18px,4vw,32px) }
 .portal-dialog h2 { font-size:23px }
 .portal-dialog button[aria-label=Close] { width:36px; height:36px; font-size:22px; line-height:1; background:var(--skylent-stone); border-radius:50% }
-.portal-dialog input { display:block; margin:20px 0; width:100%; accent-color:var(--skylent-royal) }
+.portal-dialog input:not([type=checkbox]) { display:block; margin:20px 0; width:100%; accent-color:var(--skylent-royal) }
 .portal-dialog input[type=search] { font-size:16px; border:1px solid var(--skylent-rule); border-radius:8px; padding:12px }
 .portal-dialog>div>a { display:flex; align-items:center; gap:14px; padding:14px 0; border-top:1px solid var(--skylent-rule) }
 .portal-dialog a:not(.portal-button):hover { color:var(--skylent-royal-hover) }

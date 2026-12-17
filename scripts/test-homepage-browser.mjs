@@ -7,6 +7,7 @@
  * https://playwright.dev/docs/ci. Screenshots are review evidence, not pixel-golden assertions.
  */
 import assert from "node:assert/strict"
+import { foundingOfferForSlug } from "../server/src/lib/founding-offers.ts"
 import { initialProgrammes } from "./fixtures/homepage/programmes.ts"
 import { spawn } from "node:child_process"
 import { createHash } from "node:crypto"
@@ -277,7 +278,8 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (url.pathname === "/api/v1/degrees") { if (gate) await gate.promise; return respond(fixture.degrees) }
     if (url.pathname === "/api/v1/health/app-config") return respond(fixture.appConfig)
     if (url.pathname === "/api/v1/auth/session") return route.fulfill({ status: 204 })
-    if (url.pathname === "/api/v1/payments/offer" && url.searchParams.get("targetKind") === "workshop" && url.searchParams.get("targetSlug")?.startsWith("founding-") && fixture.foundingLeadResponse) {
+    // The shared portal reads workshop availability even where no lead form is enabled.
+    if (url.pathname === "/api/v1/payments/offer" && url.searchParams.get("targetKind") === "workshop" && foundingOfferForSlug(url.searchParams.get("targetSlug")) && (fixture.foundingLeadResponse || url.searchParams.get("availability") === "1")) {
       const quote = fixture.foundingQuote
       return quote && quote.slug === url.searchParams.get("targetSlug") ? respond({data:{title:quote.title,price:quote.price,tier:"certificate"}}) : url.searchParams.get("availability")==="1" ? respond({data:null}) : respond({error:"Not open"},404)
     }
@@ -682,6 +684,7 @@ async function runPublicDetails(viewport) {
       await page.locator("#degrees .hp-degree-card").first().waitFor({ state: "visible" })
       assert.equal(await page.locator("#degrees .hp-degree-card").count(), 1)
       await page.locator("#degrees").scrollIntoViewIfNeeded()
+      assert.equal(await page.locator("#degrees .hp-degree-card").getAttribute("href"), "/education/online/" + degree.slug)
       await screenshot("published-degree-home")
       fixture.degrees.data = []
       await page.evaluate(() => window.dispatchEvent(new Event("focus")))
@@ -718,16 +721,19 @@ async function runPublicDetails(viewport) {
       await noOverflow(page)
       await screenshot("course-detail")
     })
-    await step("Degree list and detail share the brand and do not invent an awarding body", async () => {
+    await step("Degree pathways stay informational and the legacy detail names no unverified awarding body", async () => {
       fixture.degrees.data = [degree]
       await page.goto(origin + "/education", { waitUntil: "domcontentloaded" })
-      const card = page.locator(".edx-card")
-      await card.waitFor({ state: "visible" })
-      assert.equal(await card.count(), 1)
-      await expectRoyal(page.locator(".edx-filters a[aria-current=true]").first(), "Degree catalogue active filter")
+      const intro = page.locator(".degree-intro")
+      await intro.locator("h1").waitFor({ state: "visible" })
+      assert.match(await intro.innerText(), /Applications and payments are closed/i)
+      assert.equal(await page.getByText(degree.title, { exact: true }).count(), 0)
+      assert.equal(await page.locator('main form, main a[href^="/checkout"]').count(), 0)
+      await expectRoyal(intro.getByRole("link", { name: /Ask for updates/ }), "Degree pathways")
       await noOverflow(page)
-      await screenshot("degree-list")
-      await card.getByRole("link", { name: /View pathway/ }).click()
+      await screenshot("degree-pathways")
+      // Only the legacy shell still resolves individual published degree details.
+      await page.goto(origin + "/education/online/" + degree.slug, { waitUntil: "domcontentloaded" })
       await page.locator(".dg-ref-hero h1").waitFor({ state: "visible" })
       assert.equal(await page.locator(".dg-ref-hero h1").textContent(), degree.title)
       await expectRoyal(page.locator(".dg-ref-hero .dg-ref-button--primary"), "Degree detail")
@@ -1116,6 +1122,48 @@ async function runTealVisibility(){
       await screenshot("visibility")
     })
   })
+}
+
+async function checkWaitlist(page) {
+  await page.locator("button[data-track-enrol]:visible").first().click()
+  const dialog = page.locator("dialog.portal-dialog[open]")
+  const form = dialog.getByRole("form", { name: "Free waitlist" })
+  const checkbox = form.getByRole("checkbox")
+  const submit = form.getByRole("button", { name: "Join free waitlist" })
+  await checkbox.waitFor()
+  await form.locator(".tc__row").evaluate(row => row.scrollIntoView({ block: "center", behavior: "instant" }))
+  const sizes = await dialog.evaluate(el => {
+    const row = el.querySelector(".tc__row")
+    const box = row.querySelector(".tc__box").getBoundingClientRect()
+    const text = row.querySelector(".tc__text")
+    const label = text.getBoundingClientRect()
+    return {
+      dialogWidth: el.clientWidth, scrollWidth: el.scrollWidth, scrollTop: el.scrollTop,
+      boxWidth: box.width, boxHeight: box.height, labelWidth: label.width,
+      lines: Math.round(label.height / parseFloat(getComputedStyle(text).lineHeight)),
+      fits: row.scrollWidth <= row.clientWidth && box.right < label.left &&
+        label.right <= row.getBoundingClientRect().right + 1 && text.scrollWidth <= text.clientWidth,
+    }
+  })
+  assert(sizes.scrollWidth <= sizes.dialogWidth, "Enquiry dialog must not scroll horizontally")
+  assert.deepEqual([sizes.boxWidth, sizes.boxHeight], [18, 18])
+  assert(sizes.fits && sizes.labelWidth >= 180 && sizes.lines <= 3, "Consent must remain readable: " + JSON.stringify(sizes))
+  assert.equal(await form.locator(".tc__text").textContent(), "I agree to the Terms & Conditions and Privacy Policy before sending your request.")
+  for (const [name, href] of [["Terms & Conditions", "/terms"], ["Privacy Policy", "/privacy"]]) {
+    const link = form.getByRole("link", { name, exact: true })
+    assert.equal(await link.getAttribute("href"), href)
+    assert.equal(await link.getAttribute("target"), "_blank")
+    await link.click({ trial: true })
+  }
+  assert(await submit.isDisabled())
+  await checkbox.check()
+  assert(await submit.isEnabled())
+  await submit.click({ trial: true }) // Check reachability without submitting the form.
+  await checkbox.uncheck()
+  assert(await submit.isDisabled())
+  await dialog.getByRole("button", { name: "Close", exact: true }).click()
+  await dialog.waitFor({ state: "detached" })
+  return sizes
 }
 
 async function runFoundingLaunch(viewport) {
@@ -1556,6 +1604,21 @@ async function runFoundingLaunch(viewport) {
       await page.getByText("Planned / Admissions Opening Soon",{exact:true}).waitFor()
       assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
     })
+    if (viewport.width === 390 || viewport.width === 1440) {
+      const routes = [
+        ...["data-analytics", "data-analytics-genai", "full-stack", "product-management"].map(track => "/programmes?track=" + track),
+        "/courses/full-career-track", "/courses/weekend-workshop", "/courses/builder-sprint",
+      ]
+      for (const path of routes) {
+        await step("Closed enrolment consent fits and toggles without a submission on " + path, async () => {
+          const requests = item.apiRequests.length
+          await go(path)
+          const sizes = await checkWaitlist(page)
+          assert(item.apiRequests.slice(requests).every(request => request.method === "GET"))
+          return sizes
+        })
+      }
+    }
     await step("Read-only SQL worker returns practice data and PR review has annotated changes",async()=>{
       await go("/skylab")
       const lab=page.locator("#skylab")
