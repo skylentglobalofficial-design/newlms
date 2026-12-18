@@ -106,7 +106,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
         <div className="pld-container pld-hero__grid">
           <div className="pld-hero__copy">
             <Link className="pld-back" to="/courses"><CourseArrow direction="left" /> All courses</Link>
-            <div className="pld-eyebrow">{record.kind === "program" ? "Programme" : "Course"}{record.category ? ` · ${record.category}` : ""}</div>
+            <div className="pld-eyebrow">{record.kind === "program" ? "Programme" : confirmed&&!canEnrol?"Course preview":"Course"}{record.category ? ` · ${record.category}` : ""}</div>
             <h1 id={id("title")}>{record.title}</h1>
             {record.description ? <p className="pld-lead">{record.description}</p> : null}
             <div className="pld-actions">
@@ -123,8 +123,8 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
               <div className="pld-price" data-clear-launcher>
                 <span>Current course fee</span>
                 <strong>{money.format(offer.price)}</strong>
-                <small>One-time fee · Instant SkyLab access · 24-hr full refund*</small>
-                <Link className="pld-fee-terms" to="/terms#enrolment">*Self-paced refunds available for 7 days with under 20% completed and no certificate claimed.</Link>
+                <small>One-time fee · Access after verified payment</small>
+                <Link className="pld-fee-terms" to="/terms#enrolment">Self-paced refunds available for 7 days from purchase with under 20% completed and no certificate claimed.</Link>
               </div>
             ) : null}
           </aside>

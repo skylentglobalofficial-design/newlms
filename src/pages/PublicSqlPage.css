@@ -59,3 +59,5 @@
   .public-sql__workspace { grid-template-columns: minmax(0, 1fr); }
   .public-sql__editor { min-height:14rem }
 }
+.public-sql__jump {display:inline-flex;align-items:center;min-height:44px;color:#4c1d95;font-weight:700}
+#sql-editor-title {scroll-margin-top:104px}

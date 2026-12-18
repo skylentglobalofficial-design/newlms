@@ -422,3 +422,4 @@ html[data-native-app="true"] .entry-top {
 }
 
 .career-header + .entry { grid-template-rows: 1fr; min-height: calc(100dvh - 106px); }
+.entry-order { display:block; padding:12px; margin:12px 0; background:#f7f8fc; color:#4c1d95; border-radius:8px; overflow-wrap:anywhere }

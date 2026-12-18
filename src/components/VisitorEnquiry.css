@@ -64,3 +64,4 @@
   .closed-batch .fl-lead {padding:15px}
   .closed-batch .fl-lead form {gap:8px}
 }
+.visitor-enquiry select { width:100%; min-height:44px; padding:8px; background:#fff; border:1px solid var(--skylent-rule,#dedde5); border-radius:6px; font:inherit }

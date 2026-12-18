@@ -25,7 +25,6 @@ function ProgrammeFeature({item}:{item:Programme}) {
   ]
   return <article className="programme-feature">
     <div>
-      <CoursePhoto item={item} eager/>
       <div className="programme-meta"><ProgrammeIcon name={item.slug}/>
         {workshop ? batchDate(item)+" · Sat–Sun" : "Portfolio review · 3 mock interviews"}
       </div>
@@ -38,6 +37,7 @@ function ProgrammeFeature({item}:{item:Programme}) {
         {workshop?"Workshop details":"Explore Career Track"} →
       </Link>
       <Syllabus item={item}/>
+      <CoursePhoto item={item} eager/>
     </div>
     <div>
       <div className="learning-help"><h4>How Skylent helps you</h4>
@@ -52,15 +52,13 @@ function ProgrammeFeature({item}:{item:Programme}) {
 function HomeCard({item,href}:{item:Programme;href:string}){
   const offer = useEnrolmentState(item)
   return <article>
-    <CoursePhoto item={item} eager/>
     <ProgrammeFacts item={item} offer={offer}/>
     <h3>{item.title}</h3>
-    <>
-      <Tools items={item.tools_stack}/>
-      <div className="ship-summary"><strong>{item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
-    </>
     <div className="programme-schedule">{schedule(item)+" · "}<strong>{money(item.fee_inr)}</strong></div>
     <EnrolAction item={item} offer={offer}/>
+    <CoursePhoto item={item} eager/>
+    <Tools items={item.tools_stack}/>
+    <div className="ship-summary"><strong>{item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
     <Link className="fl-text-link" to={href} aria-label={"Explore Sprint · "+item.title}>Explore Sprint →</Link>
     <Syllabus item={item}/>
   </article>
@@ -169,7 +167,9 @@ function ModulePreview({item}:{item:Programme}) {
       <strong>{item.capstone_project.title}</strong>
       <p>{item.capstone_project.description}</p>
     </div>
-    <EnrolAction item={item} offer={offer}/>
-    <Link className="fl-text-link" to={track??programmeHref(item)}>{track?"Explore Sprint":"Explore course"} →</Link>
+    <div className="module-actions">
+      <EnrolAction item={item} offer={offer}/>
+      <Link className="fl-text-link" to={track??programmeHref(item)}>{track?"Explore Sprint":"Explore course"} →</Link>
+    </div>
   </article>
 }

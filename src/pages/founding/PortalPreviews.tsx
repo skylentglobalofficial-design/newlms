@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { CONTACT, FOUNDER_WHATSAPP } from "../../../server/src/lib/portal-info"
 
-export function Dialog({title,close,children}:{title:string;close:()=>void;children:ReactNode}) {
+export function Dialog({title,close,children,enquiry=false}:{enquiry?:boolean;title:string;close:()=>void;children:ReactNode}) {
   const ref=useRef<HTMLDialogElement>(null)
   const id=useId()
   useEffect(()=>{
@@ -20,9 +20,9 @@ export function Dialog({title,close,children}:{title:string;close:()=>void;child
       <address className="portal-contacts">
         <strong>{CONTACT.company}</strong><br/>
         <a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a> · <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a><br/>
-        <a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone}</a>
+        <a href={FOUNDER_WHATSAPP+"?text="+encodeURIComponent("Hi Skylent, I’d like to know more about "+title)} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone}</a>
       </address>
-      <Callback interest={title}/>
+      {!enquiry&&<Callback interest={title}/>}
     </div>
   </dialog>
 }
@@ -130,7 +130,7 @@ export function SkyLab({standalone=false}:{standalone?:boolean}){
   return <section className="obsidian" id="skylab"><div className="portal-width">
     {standalone && <SampleClass/>}
     <p className="portal-label">{standalone ? "Interactive SkyLab walkthrough" : "04 / SkyLab Walkthrough"}</p>
-    <div className="portal-line"><h2>Run a query. Review a change.</h2>{standalone ? <><Link to="/labs/sql-practice">Try SQL free →</Link><Link to="/labs">All six practice cases →</Link></>
+    <div className="portal-line"><h2>Run a query. Review a change.</h2>{standalone ? <><Link className="portal-button preview-link" to="/labs/sql-practice">Run SQL free →</Link><Link to="/labs">All six practice cases →</Link></>
       : <Link className="portal-button preview-link" to="/labs/sql-practice">Open in SkyLab →</Link>}</div>
     <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior Engineer PR Review"]} current={active} onSelect={setActive}>
       {active===0?<SqlPreview editable={standalone}/>:<div className="portal-console">

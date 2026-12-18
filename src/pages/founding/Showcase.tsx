@@ -45,6 +45,8 @@ function workFor(item: Programme): Work[] {
     { title:item.capstone_project.title, detail:item.capstone_project.description, skills:["Documentation", "Project demo"] },
   ]
   const modules = item.curriculum_modules
+  if(item.course)return modules.filter(m=>!/^complete\b.*(?:check|quiz|assessment)/i.test(m.deliverable))
+    .slice(-3).map(m=>({title:m.deliverable,detail:m.title,skills:m.topics.slice(0,2)}))
   const selected = modules.length > 3 ? [modules[0], modules[Math.floor(modules.length / 2)], modules[modules.length-1]] : modules
   return selected.map(m => ({ title:m.title, detail:m.deliverable, skills:m.topics.slice(0, 2) }))
 }
@@ -122,8 +124,8 @@ export function CourseShowcase({ slug, title, waitlist, close }: {
     {slug === "data-analytics" && <BuildShowcase/>}
     <div className="lesson-screen fl portal"><SkyLab standalone/></div>
     <PublishedProof/>
-    {waitlist && <div className="fl portal"><Dialog title={title} close={close}>
-      <VisitorEnquiry interest={title} intent="enrolment"/>
+    {waitlist && <div className="fl portal"><Dialog enquiry title={title} close={close}>
+      <VisitorEnquiry interest={title} intent="access"/>
     </Dialog></div>}
   </>
 }

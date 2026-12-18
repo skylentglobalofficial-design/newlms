@@ -6,7 +6,7 @@ import { CoursePhoto, cover } from "./CourseMedia"
 import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { WorkshopAvailability } from "@/components/WorkshopAvailability"
 
-import { lazy, useEffect, useState, type ReactNode } from "react"
+import { lazy, useCallback, useEffect, useState, type ReactNode } from "react"
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom"
 import { apiV1 } from "@/lib/api-base"
 import { CareerFooter, PortalHeader, whatsappUrl } from "@/components/CareerPublicChrome"
@@ -64,7 +64,10 @@ export function PortalShell({children,campus=false,focused=false}:{children:Reac
 
 type CatalogueState={path:string;items:Programme[];status:"loading"|"ready"|"missing"|"offline"}
 export function useProgrammes(slug?:string){
-  const path=apiV1().replace(/\/v1$/,"")+"/public/programmes"+(slug?"/"+encodeURIComponent(slug):"")
+  const list=apiV1().replace(/\/v1$/,"")+"/public/programmes"
+  // These older previews also live in the course library. Check publication without a failing slug read.
+  const preview=slug==="power-bi"||slug==="python-programming"
+  const path=list+(slug?"/"+encodeURIComponent(slug):"")
   const [retry,setRetry]=useState(0)
   const [state,setState]=useState<CatalogueState>({path,items:[],status:"loading"})
   useEffect(()=>{
@@ -74,16 +77,16 @@ export function useProgrammes(slug?:string){
       controller=new AbortController()
       const {signal}=controller
       try {
-        const response=await fetch(path,{signal,cache:"no-store"})
+        const response=await fetch(preview?list:path,{signal,cache:"no-store"})
         if(response.status===404&&slug){
           if(!signal.aborted)setState({path,items:[],status:"missing"})
           return
         }
         if(!response.ok)throw Error()
         const {data}=await response.json()
-        const items:Programme[]=slug?[data]:data
+        const items:Programme[]=preview?data.filter((row:Programme)=>row.slug===slug):slug?[data]:data
         if(!Array.isArray(items)||items.some(x=>x.status!=="published"||slug&&x.slug!==slug))throw Error()
-        if(!signal.aborted)setState({path,items,status:"ready"})
+        if(!signal.aborted)setState({path,items,status:slug&&!items.length?"missing":"ready"})
       }catch{
         if(!signal.aborted)setState({path,items:[],status:"offline"})
       }
@@ -94,7 +97,7 @@ export function useProgrammes(slug?:string){
     channel?.addEventListener("message",refresh)
     const timer=window.setInterval(()=>{if(!document.hidden)void refresh()},60000)
     return ()=>{unsubscribe();controller.abort();channel?.close();window.clearInterval(timer)}
-  },[path,retry,slug])
+  },[path,retry,slug,preview,list])
   const current=state.path===path?state:{items:[],status:"loading" as const}
   return {...current,reload:()=>setRetry(n=>n+1)}
 }
@@ -116,7 +119,7 @@ export function Loading({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}
 }
 
 const listings = {
-  all:{label:"Programmes",route:"/programmes",intro:"Compare live workshops, skill sprints, career tracks and self-paced courses. Choose a programme to see its curriculum and availability."},
+  all:{label:"Programmes",route:"/programmes",intro:"Compare live and self-paced options. Only “Start now” offers go straight to checkout."},
   skill_course:{label:"All Skills",route:"/courses",intro:"Choose a subject, explore the curriculum and see what you’ll build."},
   career_track:{label:"Career Tracks",route:"/tracks",intro:"Build in SkyLab and get senior pull request reviews. The full career track includes three mock interviews."},
   advanced_cert:{label:"Advanced Certifications",route:"/certifications",intro:"Explore specialist skills, assessment requirements and the projects you’ll complete to earn a certificate."},
@@ -128,7 +131,7 @@ export function ProgrammeFacts({item,offer}:{item:Programme;offer:ReturnType<typ
   const campus=item.type==="campus_bootcamp"
   const format=modeOf(item)
   const state=campus?"College enquiry":item.course&&item.fee_inr===0?"Free access":
-    checking?"Checking availability…":retryOffer?"Availability unconfirmed":checkout?"Enrol Now":"Enrol / Next Batch"
+    checking?"Checking availability…":retryOffer?"Availability unconfirmed":checkout?"Enrol Now":requestLabel(item)
   return <span className="programme-facts" data-programme={item.slug}>
     <span className="programme-mode">{format}</span> {item.duration_label} · {state}
   </span>
@@ -146,6 +149,9 @@ const categoryGroups:Record<string,string> = {
 function categoryOf(item:Programme) {
   return item.type==="career_track" ? "Career Tracks" : categoryGroups[item.category] ?? item.category
 }
+function requestLabel(item:Programme) {
+  return modeOf(item)==="Self-paced" ? "Request access" : "Request a batch"
+}
 function modeOf(item:Programme) {
   return item.course?.mode ?? (item.type==="campus_bootcamp" ? "On campus" : "Live online")
 }
@@ -156,28 +162,54 @@ function skillsOf(item:Programme) {
   return item.curriculum_modules.slice(0,3).map(module=>module.title)
 }
 
-export function ProgrammeCard({item}:{item:Programme}){
+type OnAvailability=(item:Programme,ready:boolean)=>void
+export function ProgrammeCard({item,onAvailability}:{item:Programme;onAvailability?:OnAvailability}){
+  const {pathname,search}=useLocation()
   const offer=useEnrolmentState(item)
+  useEffect(()=>{
+    if(!onAvailability||!offer.checkout)return
+    onAvailability(item,true)
+    return ()=>onAvailability(item,false)
+  },[onAvailability,item,offer.checkout])
   const skills=skillsOf(item)
-  return <article className="pc-card"><CoursePhoto item={item} eager/>
+  return <article className="pc-card" id={"offer-"+item.slug} data-ready={Boolean(offer.checkout)}>
     <div>
-      <span className="programme-meta"><ProgrammeIcon name={item.slug}/>{categoryOf(item)}</span>
-      <h3><Link to={programmeHref(item)}>{item.title}</Link></h3>
+      <span className="programme-meta"><ProgrammeIcon name={item.slug}/>{categoryOf(item)}{offer.checkout&&<strong>Start now</strong>}</span>
+      <h3><Link to={programmeHref(item)} state={{fromCatalogue:pathname+search+"#offer-"+item.slug}}>{item.title}</Link></h3>
       <span className="programme-facts" data-programme={item.slug}>
         <span className="programme-mode">{modeOf(item)}</span> {item.duration_label}
       </span>
-      <p>{item.short_summary}</p>
-      {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
       <footer>
         {item.type==="campus_bootcamp"||item.fee_inr===0 ?
           <Link className="pc-action" to={programmeHref(item)}>{item.fee_inr?"College enquiry":"Free access"} →</Link> :
           <EnrolAction item={item} offer={offer} compact/>}
       </footer>
+      <CoursePhoto item={item} eager/>
+      <p>{item.short_summary}</p>
+      {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
     </div>
   </article>
 }
 export function Cards({items}:{items:Programme[]}) {
-  return <div className="pc-cards">{items.map(item=><ProgrammeCard key={item.id} item={item}/>)}</div>
+  const [ready,setReady]=useState<ReadonlySet<Programme>>(new Set())
+  const onAvailability=useCallback<OnAvailability>((item,open)=>{
+    setReady(previous=>{
+      if(previous.has(item)===open)return previous
+      const next=new Set(previous)
+      if(open)next.add(item)
+      else next.delete(item)
+      return next
+    })
+  },[])
+  // Reuse each card’s exact checked quote. Keep keyboard order and visual order together.
+  const ordered=[...items].sort((a,b)=>Number(ready.has(b))-Number(ready.has(a)))
+  const {hash}=useLocation()
+  const index=ordered.findIndex(item=>hash==="#offer-"+item.slug)
+  useEffect(()=>{
+    if(index<0)return
+    document.getElementById(hash.slice(1))?.scrollIntoView({block:"start",behavior:"instant"})
+  },[hash,index])
+  return <div className="pc-cards">{ordered.map(item=><ProgrammeCard key={item.id} item={item} onAvailability={onAvailability}/>)}</div>
 }
 
 const upcomingTracks = [
@@ -186,18 +218,20 @@ const upcomingTracks = [
   { title: "Cloud & DevOps Fundamentals", skills: "Linux · Docker · CI/CD · Production Deploy", icon: "ship" },
 ]
 
-function UpcomingTracks() {
+function UpcomingTracks({needle}:{needle:string}) {
+  const matches=(track:typeof upcomingTracks[number])=>Number(searchKey(track.title+" "+track.skills).includes(needle))
+  const sorted=[...upcomingTracks].sort((a,b)=>matches(b)-matches(a))
   return <section className="pc-waitlist" aria-labelledby="upcoming-tracks">
     <h2 id="upcoming-tracks">Upcoming Tracks · <em>Register Enrolment Interest</em></h2>
     <div className="pc-waitlist-grid">
-      {upcomingTracks.map(({ title, skills, icon }) => (
+      {sorted.map(({ title, skills, icon }) => (
         <article key={title}>
           <h3><ProgrammeIcon name={icon}/>{title}</h3>
           <p className="pc-waitlist-skills">{skills}</p>
           <a className="portal-button" target="_blank" rel="noopener noreferrer"
             href={whatsappUrl(`Hi Skylent, please register my enrolment interest for ${title}`)}
             aria-label={`Register Enrolment Interest for ${title} on WhatsApp`}>
-            Register Enrolment Interest →
+            Register interest on WhatsApp ↗
           </a>
           <Callback interest={"Enrolment interest · "+title}/>
         </article>
@@ -229,16 +263,22 @@ function Listing({type}:{type:keyof typeof listings}){
     (!audience||row.audience.some(a=>a===audience))&&
     [row.title,row.slug,row.category,categoryOf(row),...skillsOf(row),...row.tools_stack,...row.target_roles].some(value=>searchKey(value).includes(needle)))
   const listing=listings[type]
+  const [expanded,setExpanded]=useState(false)
+  const hasFilters=Boolean(category||mode||audience)
+  const emptyCert=type==="advanced_cert"&&catalogue.status==="ready"&&!source.length
   const categories=[...new Set(source.map(categoryOf))]
   const audiences=[...new Set(source.flatMap(p=>p.audience))]
   return <PortalShell>
     <section className="pc-heading stone"><div className="portal-width">
       <p className="portal-label">For Individuals / {listing.label}</p>
-      <h1>{listing.label}</h1><p>{listing.intro}</p>
+      <h1>{listing.label}</h1><p>{emptyCert?"Registration hasn’t opened. Get notified when the first certification is available.":listing.intro}</p>
     </div></section>
     <section className="pc-list"><div className="portal-width">
-      {source.length>0&&<div className="pc-filters" data-modes={type==="all"}>
+      {source.length>0&&<div className="pc-filters" data-expanded={expanded} data-modes={type==="all"}>
         <label>Find a programme<input type="search" value={term} onChange={e=>filter("q",e.target.value)} placeholder="Search by skill, tool or role"/></label>
+        <button type="button" className="pc-filter-toggle" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+          {expanded?"Hide filters":hasFilters?"Edit filters":"Filters"}
+        </button>
         <label>Category<select aria-label="Category" value={category} onChange={e=>filter("category",e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
         {type==="all" && <label>Delivery Mode<select aria-label="Delivery Mode" value={mode} onChange={e=>filter("mode",e.target.value)}>
           <option value="">All</option><option>Live online</option><option>Self-paced</option>
@@ -260,16 +300,19 @@ function Listing({type}:{type:keyof typeof listings}){
           </div>
         </div>:<>
         <p role="status">{visible.length} published {visible.length===1?"programme":"programmes"}</p>
+        {audience&&visible.length>0&&<p className="pc-audience">
+          {visible.length===source.length?"All listed programmes welcome this audience. ":""}
+          {audience==="Working Pro"?"Compare live session times with self-paced options that fit around work.":audience==="Graduate"?"Compare the projects you can show in interviews.":"Check the tools and prerequisites before choosing a course."}
+        </p>}
+        {!visible.length&&source.length>0&&<button type="button" className="pc-link" onClick={()=>setQuery({})}>Clear filters</button>}
+        {!visible.length&&(type==="all"||type==="skill_course")&&<UpcomingTracks needle={needle}/>}
         {!visible.length&&<div className="pc-request">
           <h3>Can’t find your topic? Request a callback.</h3>
           <VisitorEnquiry key={term} interest={term.trim()||listing.label} campus={type==="campus_bootcamp"}/>
         </div>}
-        {visible.length?<Cards items={visible}/>:source.length?<>
-          <button className="portal-button secondary" onClick={()=>setQuery({})}>Clear filters</button>
-          {type==="skill_course" && <a className="pc-link pc-waitlist-jump" href="#upcoming-tracks">Upcoming tracks ↓</a>}
-        </>:
+        {visible.length?<Cards items={visible}/>:source.length?null:
           <p>No published {listing.label.toLowerCase()} yet. <a className="pc-link" href={whatsappUrl("Please let me know when "+listing.label+" open.")}>Ask about availability →</a></p>}
-        {type==="skill_course" && <UpcomingTracks/>}
+        {type==="skill_course"&&visible.length>0&&<UpcomingTracks needle={needle}/>}
       </>)}
     </div></section>
   </PortalShell>
@@ -374,14 +417,15 @@ export function EnrolAction({item,offer,compact=false}:{
   </Link>
   return <>
     {compact&&<span className="pc-availability">
-      {checking?"Checking availability…":retryOffer?"Availability unconfirmed":"Enrol / Next Batch"} · {money(item.fee_inr)}
+      {checking?"Checking availability…":retryOffer?"Availability unconfirmed":requestLabel(item)} · {money(item.fee_inr)}
     </span>}
     {checking ? (!compact&&<button className={style} disabled>Checking availability…</button>) :
       retryOffer ? <button className={style} onClick={retryOffer}>Check availability again</button> :
       <button type="button" className={style} data-track-enrol onClick={()=>setRequest(true)}>Enrol Now →</button>}
     {request&&createPortal(<div className="fl portal">
-      <Dialog title={item.title} close={()=>setRequest(false)}>
-        <VisitorEnquiry intent="enrolment" interest={item.title}/>
+      <Dialog enquiry title={item.title} close={()=>setRequest(false)}>
+        <p>{money(item.fee_inr)} · {schedule(item)} · {item.duration_label}</p>
+        <VisitorEnquiry intent={modeOf(item)==="Self-paced"?"access":"enrolment"} interest={item.title}/>
       </Dialog>
     </div>,document.body)}
   </>
@@ -450,7 +494,7 @@ function FocusedTrack({slug}:{slug:string}){
 
 export default function PublicCatalogue(){
   const {slug}=useParams()
-  const {pathname,search,hash}=useLocation()
+  const {pathname,search,hash,state}=useLocation()
   if(pathname.replace(/\/$/,"")==="/programmes"){
     const alias=new URLSearchParams(search).get("track")??""
     if(!alias)return <Listing type="all"/>
@@ -463,7 +507,7 @@ export default function PublicCatalogue(){
     const query=new URLSearchParams(search)
     if(slug==="builder-sprint")query.set("track","deployment")
     else query.delete("track")
-    return <Navigate replace to={{pathname:"/sprint",search:query.toString(),hash}}/>
+    return <Navigate replace state={state} to={{pathname:"/sprint",search:query.toString(),hash}}/>
   }
   if(slug)return <ProgrammeDetail slug={slug}/>
   const route=pathname.replace(/\/$/,"")

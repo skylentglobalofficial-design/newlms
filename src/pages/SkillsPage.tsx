@@ -1,7 +1,6 @@
 import { useMemo } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { PageShell } from "../components/shared"
-import { LearnPillarSubnav } from "../components/product/Architecture"
+import { PortalShell } from "./founding/PublicCatalogue"
 import {
   HarborDeskWorkspace,
   NorthwindWorkspace,
@@ -214,13 +213,12 @@ function IntentJourney({ intentId }: { intentId: LearnIntentId }) {
                 </div>
               </dl>
               <Link className="sk-btn sk-btn-primary" to={authored.to}>
-                Open this course
+                {["power-bi","python-programming"].includes(authored.slug)?"Preview syllabus":"Open this course"}
               </Link>
             </>
           ) : (
             <p className="sk-stage-empty">
-              Nothing authored end to end yet. The catalogue lists outlines for
-              this direction, not finished teaching.
+              Explore the outlines below or ask about the next course.
             </p>
           )}
         </li>
@@ -239,7 +237,7 @@ function IntentJourney({ intentId }: { intentId: LearnIntentId }) {
               </ul>
               {journey.lab ? (
                 <p className="sk-stage-note">
-                  <span>Lab in SkyLab · after enrol</span>
+                  <span>SkyLab · After enrolment</span>
                   {journey.lab.note}
                 </p>
               ) : journey.labOmission ? (
@@ -248,7 +246,7 @@ function IntentJourney({ intentId }: { intentId: LearnIntentId }) {
             </>
           ) : (
             <p className="sk-stage-empty">
-              Practice is only built where a course is authored.
+              Try a free case in SkyLab while you explore this goal.
             </p>
           )}
         </li>
@@ -264,7 +262,7 @@ function IntentJourney({ intentId }: { intentId: LearnIntentId }) {
                 </p>
               ) : null}
               <p className="sk-stage-source">
-                Kept in your workspace and can be carried into TalentBridge.
+                Keep the project in your workspace and use it to explain your decisions.
               </p>
             </>
           ) : (
@@ -293,15 +291,14 @@ function IntentJourney({ intentId }: { intentId: LearnIntentId }) {
         <section className="sk-also" aria-labelledby="sk-also-title">
           <h3 id="sk-also-title">Also listed for this direction</h3>
           <p className="sk-fine">
-            Catalogue outlines. They open a syllabus, not the authored teaching
-            shown above.
+            Preview the syllabus and check availability before requesting access.
           </p>
           <ul className="sk-also-list">
             {journey.listings.map((match: LiveMatch) => (
               <li key={`${match.kind}-${match.slug}`}>
                 <Link to={match.to}>
                   <span className="sk-also-kind">
-                    {match.kind === "programme" ? "Programme" : "Course"}
+                    {match.kind === "programme" ? "Programme preview" : "Course preview"}
                   </span>
                   <strong>{match.title}</strong>
                   <span className="sk-also-note">{match.duration}</span>
@@ -327,23 +324,17 @@ export default function SkillsPage() {
   }
 
   return (
-    <PageShell aurora={false}>
+    <PortalShell>
       <div className="skills-p4">
         <section className="sk-hero">
           <div className="sk-rail">
-            <LearnPillarSubnav current="skills" />
             <p className="skl-eyebrow">START FROM A GOAL</p>
             <h1>What do you want to be able to do?</h1>
             <p className="sk-hero-lead">
-              Pick a direction. Skylent shows what you would learn, where you
-              would practise it, and what you would have to show afterwards
-              &mdash; using only the teaching that exists today.
+              Choose a goal to compare projects, lessons and practice exercises.
             </p>
             <p className="sk-fine">
-              Skills connects to <Link to="/programmes">programmes</Link>,{" "}
-              <Link to="/labs">practice</Link>, and{" "}
-              <Link to="/career-os">TalentBridge evidence</Link> when a path is
-              authored.
+              <Link to="/programmes">Browse programmes →</Link> or <Link to="/labs">try a project →</Link>
             </p>
             <IntentPicker value={intentId} onChange={selectIntent} />
           </div>
@@ -359,8 +350,7 @@ export default function SkillsPage() {
                   Every direction runs through the same four stages.
                 </h2>
                 <p className="sk-fine sk-idle-lead">
-                  Choose a direction above to see it filled in with the real
-                  course, the real practice, and the real work sample. All four directions have interactive courses and browser labs ready to start today.
+                  Choose a goal above to explore a course and the project you can build.
                 </p>
                 <StageModel />
               </div>
@@ -368,6 +358,6 @@ export default function SkillsPage() {
           </div>
         </section>
       </div>
-    </PageShell>
+    </PortalShell>
   )
 }

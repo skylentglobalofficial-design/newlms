@@ -115,6 +115,7 @@ function NorthwindExercise({ returnsTask, fromCollege }: { returnsTask: boolean;
       <header className="public-sql__intro">
         <p className="public-sql__label">SkyLab / Data Analytics</p>
         <h1>{returnsTask ? "What changes when you exclude returns?" : "Which category earned the most?"}</h1>
+        <a className="public-sql__jump" href="#sql-editor-title">Go to the SQL editor ↓</a>
         <p>The retailer’s sales team needs revenue by product category. Run the query on its practice dataset and see how counting returns changes the report.</p>
       </header>
 
