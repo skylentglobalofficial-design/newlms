@@ -86,11 +86,18 @@
 .portal .assessment-frame .portal-check button {
   white-space: normal;
 }
-.fl .batch-page {
-  padding-top: 24px;
+.portal a.course-workspace {
+  color: var(--skylent-royal);
+  font-weight: 700;
+  margin-bottom: 14px;
+  width: fit-content;
+}
+.course-workspace:hover { text-decoration: underline }
+html[data-skylent-career-brand] #root .fl .batch-page {
+  padding-block: clamp(16px,2vw,24px) 32px;
 }
 .batch-page .fl-track-tabs {
-  margin: 0 0 28px;
+  margin: 0 0 20px;
   display: flex;
   gap: 8px;
   width: fit-content;
@@ -102,7 +109,8 @@
 }
 .batch-page .fl-track-tabs a {
   padding: 10px 18px;
-  min-height: 40px;
+  min-height: 44px;
+  justify-content: center;
   border: none;
   flex: 1;
   white-space: nowrap;
@@ -110,15 +118,14 @@
   align-items: center;
   gap: 8px;
 }
-.batch-page .fl-track-tabs a[aria-current="page"],
-.batch-page .fl-track-tabs a[aria-current="page"] span {
+.batch-page .fl-track-tabs a[aria-current="page"] {
   background: #4c1d95;
   color: #fff;
 }
 .sprint-hero.closed-batch {
   align-items: start;
   gap: clamp(24px, 6vw, 86px);
-  margin-bottom: 42px;
+  margin-bottom: 32px;
 }
 .sprint-hero #updates {
   position: sticky;
@@ -155,7 +162,7 @@
 }
 .sprint-plan {
   border-top: 1px solid #e4e6ef;
-  padding-top: 44px;
+  padding-block: 32px;
 }
 .sprint-plan aside,
 .sprint-plan article {
@@ -584,27 +591,37 @@
 .sprint-plan article ul { margin-bottom:0 }
 .sprint-mentors { padding:36px 0 }
 .sprint-mentors .team-profiles { margin-top:18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)) }
-.sprint-questions { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:clamp(24px,4vw,58px); padding:52px 0 8px }
+.sprint-questions { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:clamp(24px,4vw,58px); padding:clamp(24px,3vw,40px) 0 0 }
 .sprint-questions > * { min-width:0 }
-.sprint-questions figure { margin:0; padding:clamp(16px,3vw,26px); background:var(--skylent-stone); border-radius:14px }
+.sprint-questions figure { margin:0 }
 .sprint-questions figcaption { font-size:16px; font-weight:700; margin:0 0 16px }
 .sprint-sample {
-  display:grid; justify-items:center; text-align:center; gap:14px; isolation:isolate;
-  background:white; border:2px solid var(--skylent-royal); position:relative;
-  outline:1px solid #d8ccea; outline-offset:-9px; padding:clamp(22px,3vw,40px);
+  padding:clamp(16px,2vw,26px); text-align:center; background:white;
+  border:1px solid #d8ccea; border-top:4px solid var(--skylent-royal); border-radius:12px;
+  box-shadow:0 8px 24px #4c1d950a;
 }
-.sprint-sample::before {
-  content:"SAMPLE"; position:absolute; top:50%; left:50%; z-index:-1;
-  transform:translate(-50%,-50%) rotate(-23deg); color:#4c1d9510;
-  font:800 clamp(44px,6vw,84px)/1 var(--portal-display); letter-spacing:.05em;
+.certificate-header,.certificate-issuer,.certificate-brand {
+  display:flex; align-items:center; gap:8px; justify-content:space-between;
 }
-.certificate-brand { display:flex; align-items:center; gap:8px; font-weight:800; letter-spacing:.1em }
-.sprint-sample span,.sprint-sample dt { font:500 11px/1.5 var(--portal-mono); color:var(--skylent-royal); text-transform:uppercase }
-.sprint-sample h3 { margin:0; font-size:var(--text-h3) }
-.sprint-sample p { padding:0 20px 6px; border-bottom:1px solid var(--skylent-rule) }
-.sprint-sample dl { display:grid; grid-template-columns:1fr 1fr; width:100%; border-top:1px solid var(--skylent-rule); padding-top:14px }
-.sprint-sample dd { margin:6px 0 0; font-size:13px }
-.sprint-sample .fl-text-link { font-size:14px }
+.certificate-brand { font:800 16px var(--portal-display); letter-spacing:.03em }
+.certificate-header span {
+  padding:6px 10px; border-radius:99px; background:var(--skylent-stone); color:var(--skylent-royal);
+  font:600 11px/1.4 var(--portal-sans); letter-spacing:.06em; text-transform:uppercase;
+}
+.sprint-questions .sprint-sample h3 { margin:22px 0 10px; font-size:clamp(21px,2vw,28px) }
+.certificate-name { display:inline-block; margin:4px 0; font:700 20px var(--portal-display); color:var(--skylent-royal) }
+.sprint-sample p { font-size:14px }
+.sprint-sample .certificate-skills { margin:14px 0 18px; font-size:13px; font-weight:600; color:var(--skylent-royal) }
+.certificate-issuer { border-top:1px solid var(--skylent-rule); padding-top:16px; text-align:left; font-size:13px }
+.certificate-issuer small { display:block; color:var(--skylent-muted); font-size:12px }
+.certificate-issuer svg { width:44px; height:44px; padding:7px; background:var(--skylent-stone); border-radius:50% }
+.sprint-questions .certificate-note { margin-top:12px; font-size:13px }
+.sprint-questions figure .fl-text-link { font-size:14px; margin-top:4px }
 @media (max-width:800px) {
   .sprint-questions { grid-template-columns:minmax(0,1fr) }
+  .sprint-questions .sprint-sample h3 { margin-top:18px }
+}
+@media (max-width:360px) {
+  .certificate-brand { font-size:14px; gap:4px }
+  .certificate-header span { font-size:10px; padding:5px 7px }
 }

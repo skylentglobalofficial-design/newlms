@@ -14,7 +14,7 @@ const pathways = [
 ]
 const stages = [
   ["University study", "The partner university would admit students, set academic requirements, award credits and issue the degree."],
-  ["Practical work", "Skylent would provide SkyLab exercises, engineer reviews of GitHub pull requests and a capstone project."],
+  ["SkyLab workspace", "You would run exercises in your browser, submit changes on GitHub and use review feedback to improve your capstone.", "/skylab"],
   ["Graduation and portfolio", "After meeting university requirements, graduate with a degree and share verifiable GitHub evidence of your own work."],
 ]
 const questions = [
@@ -59,7 +59,10 @@ export default function Degrees() {
     <section><div className="portal-width">
       <p className="portal-label">Proposed model</p><h2 className="path-model-heading">How Skylent + University works</h2>
       <ol className="path-grid path-stages">
-        {stages.map(([title,text],index)=><li key={title}><span>0{index+1}</span><h3>{title}</h3><p>{text}</p></li>)}
+        {stages.map(([title,text,preview],index)=><li key={title}>
+          <span>0{index+1}</span><h3>{title}</h3><p>{text}</p>
+          {preview&&<Link className="fl-text-link" to={preview}>Preview SkyLab →</Link>}
+        </li>)}
       </ol>
     </div></section>
     <section className="stone" id="updates"><div className="portal-width portal-split path-enquiry">

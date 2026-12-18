@@ -308,7 +308,7 @@ html[data-native-app="true"] .entry-top {
 }
 
 @media (max-width: 768px) {
-  .entry-top {
+  .entry-top:not(:has(.portal-brand)) {
     min-height: 40px !important;
     padding: 6px 14px 0 !important;
   }
@@ -319,7 +319,7 @@ html[data-native-app="true"] .entry-top {
   }
 
   .entry-main {
-    padding: 4px 12px calc(28px + env(safe-area-inset-bottom, 14px)) !important;
+    padding: 4px 12px calc(28px + env(safe-area-inset-bottom, 14px));
   }
 
   .entry-pane {
@@ -422,5 +422,18 @@ html[data-native-app="true"] .entry-top {
   box-shadow: 0 0 0 1px #c4b5e4, 0 2px 5px rgb(76 29 149 / 12%);
 }
 
-.career-header + .entry { grid-template-rows: 1fr; min-height: calc(100dvh - 106px); }
+.entry-top:has(.portal-brand) {
+  justify-content: space-between;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--skylent-rule);
+}
+.entry-top .portal-brand {
+  min-height: 44px;
+  color: var(--skylent-ink);
+  text-decoration: none;
+}
+.entry-top:has(.portal-brand) + .entry-main {
+  align-content: center;
+  padding-block: 20px max(28px, 5vh);
+}
 .entry-order { display:block; padding:12px; margin:12px 0; background:#f7f8fc; color:#4c1d95; border-radius:8px; overflow-wrap:anywhere }

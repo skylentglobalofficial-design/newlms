@@ -291,7 +291,7 @@ function AppRoutes() {
       <RouteScroll />
       <DocumentTitle />
       <NativeAppShellController />
-      {!legacyCatalogue && (isPublicMarketingPath(pathname) || /^\/(contact|labs|terms|privacy|verify|checkout|login|signup|reset-password)(\/|$)/.test(pathname)) &&
+      {!legacyCatalogue && (isPublicMarketingPath(pathname) || /^\/(contact|labs|terms|privacy|verify|checkout|reset-password)(\/|$)/.test(pathname)) &&
         <TalkToTeam key={pathname}/>}
       <Routes>
         <Route path="/" element={<HomePage />} />

@@ -2,33 +2,64 @@
 .degree-actions a { white-space:nowrap }
 .degree-actions .fl-text-link { margin:0; font-size:14px; padding:10px 4px }
 .path-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin:36px 0 0; padding:0; list-style:none }
-.path-grid article,.path-form,.rubric-panel,.about-intro .leadership {
+.path-grid article,.path-form {
   background:white; border:1px solid var(--skylent-rule); border-radius:16px; padding:clamp(20px,3vw,38px);
   box-shadow:0 10px 24px #0a0a0d08;
 }
-.path-grid h3,.about-method h3 { font-size:var(--text-h3); margin:18px 0 12px }
+.path-grid h3 { font-size:var(--text-h3); margin:18px 0 12px }
 .path-grid article p+p { margin-top:14px }
 .path-grid article strong { color:var(--skylent-royal) }
 .portal .portal-width > h2.path-model-heading { margin-bottom:28px }
 .path-stages { grid-template-columns:repeat(3,minmax(0,1fr)) }
 .path-stages li { border-top:2px solid var(--skylent-royal); padding-top:18px }
 .path-stages li span { font:600 18px var(--portal-mono); color:var(--skylent-royal) }
-.path-enquiry,.about-method { align-items:start }
+.path-enquiry { align-items:start }
 .path-enquiry .fl-faq { margin-top:28px }
 .path-form .degree-interest { margin:0 0 18px; display:grid; gap:8px }
 .path-form select { width:100%; padding:12px; border:1px solid var(--skylent-rule); border-radius:8px }
-.about-intro .leadership { grid-template-columns:minmax(0,1fr); margin:0 }
-.about-intro .leadership article { padding:0; border:0; gap:14px }
-.about-intro .leadership address { font-style:normal; border-top:1px solid var(--skylent-rule); padding-top:20px }
-.about-intro .leadership address strong { display:block; margin-bottom:4px }
-.about-intro h1 { margin-bottom:24px }
-.about-intro p+p,.about-method h3,.about-method a { margin-top:24px }
-.about-method .rubric-panel { background:var(--skylent-stone) }
-.rubric-panel h3 { margin-top:0 }
-.rubric-panel dl { margin-top:24px }
-.rubric-panel dl div { display:flex; flex-wrap:wrap; gap:6px 16px; justify-content:space-between; border-top:1px solid var(--skylent-rule); padding:14px 0; font-size:14px }
-.rubric-panel dt { font-weight:700; color:var(--skylent-royal) }
+.portal main > :is(.about-intro,.about-company) { padding-block:clamp(28px,3.5vw,48px) }
+.about-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(24px,4vw,64px) }
+.about-intro .about-grid { align-items:center }
+.about-intro h1+p { margin:16px 0 10px; color:var(--skylent-ink); font:700 20px/1.45 var(--portal-display) }
+.about-intro p a,.about-company address a,.rubric-panel summary { color:var(--skylent-royal); font-weight:650 }
+.about-grid a:hover { text-decoration:underline; text-underline-offset:3px }
+.rubric-panel { margin-top:12px; font-size:14px }
+.rubric-panel summary { cursor:pointer; padding:10px 0 }
+.rubric-panel dl { margin:0 }
+.rubric-panel dl div { display:flex; flex-wrap:wrap; gap:4px 12px; justify-content:space-between; border-top:1px solid var(--skylent-rule); padding:8px 0 }
+.rubric-panel dt { font-weight:700 }
 .rubric-panel dd { margin:0 }
+.about-portals { display:grid; gap:14px }
+.about-portals a,.about-company address,.about-company .leadership article {
+  border:1px solid var(--skylent-rule); border-radius:14px; padding:clamp(16px,2vw,24px); background:white;
+}
+.about-portals a { display:flex; gap:16px; align-items:center; color:var(--skylent-muted); font-size:15px }
+.about-portals a:hover { text-decoration:none; border-color:var(--skylent-royal) }
+.about-portals strong,.about-company address strong { display:block; font:750 18px/1.4 var(--portal-display); color:var(--skylent-ink) }
+.about-portals strong { margin-bottom:6px }
+.about-portals a > span:last-child { margin-left:auto; color:var(--skylent-royal); font-size:22px }
+.about-company .about-grid > div { display:grid; grid-template-rows:auto 1fr; gap:20px }
+html #root .portal .about-company h2 { font-size:clamp(24px,2vw,30px) }
+.about-company .leadership { margin:0; gap:14px }
+.about-company .leadership article { gap:10px }
+.about-company .team-avatar { width:60px; height:60px; font-size:18px }
+html #root .portal .about-company h3 { font-size:20px }
+.about-company .leadership p { font-size:14px }
+.about-company address { display:grid; align-content:center; justify-items:start; gap:6px; font-style:normal; color:var(--skylent-muted) }
+.about-company address span { margin-bottom:6px }
+.about-company .portal-actions { margin-top:28px; padding:20px; border-radius:14px; justify-content:center; background:var(--skylent-stone) }
+@media(max-width:950px) {
+  .about-grid { grid-template-columns:minmax(0,1fr) }
+  .about-company .leadership { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:600px) {
+  .about-company .leadership { grid-template-columns:minmax(0,1fr) }
+  .about-company .leadership article { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:6px 14px }
+  .about-company .team-avatar { grid-row:1/3; width:50px; height:50px; font-size:16px }
+  .about-company .leadership a { grid-column:2 }
+  .about-company .portal-button { width:100% }
+  .about-portals a { align-items:start; gap:12px }
+}
 @media (max-width:850px) {
   .path-grid { grid-template-columns:minmax(0,1fr) }
 }

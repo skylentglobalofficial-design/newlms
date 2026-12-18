@@ -1,6 +1,7 @@
 import { catalogueOrigin } from "@/lib/catalogue-origin"
 import { courseRefund, liveRefund } from "@/lib/refund-copy"
 import { BuildShowcase, PublishedProof } from "./Showcase"
+import { ProgrammeIcon } from "./ProgrammeIcon"
 import { Syllabus } from "./PrintSheet"
 import { SkyLab } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
@@ -237,7 +238,9 @@ export function CourseOverview({
         <div className="portal-width portal-split">
           <Photo src={siteMedia.steps[1]} alt="Working through a query and checking the results" />
           <div>
-            <p className="portal-label">Hands-on project · SkyLab</p>
+            <Link className="programme-meta course-workspace" to="/skylab">
+              <ProgrammeIcon name="workspace"/> Explore the SkyLab workspace →
+            </Link>
             <h2 className="course-project-title">{project.title}</h2>
             <p>{selfPaced ? modules.find(m=>m.deliverable===project.title)?.topics.join(" · ") || project.description : project.description}</p>
             {product ? <>

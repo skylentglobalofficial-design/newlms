@@ -1302,6 +1302,7 @@ async function runFoundingLaunch(viewport) {
         }
         await page.locator('.career-footer a[href="/education"]').click()
         await page.locator(".degree-intro").waitFor()
+        assert.equal(await page.locator('main a[href="/skylab"]').count(),1)
         assert.deepEqual(await page.evaluate(()=>[scrollX,scrollY]),[0,0])
         await follow("/programmes")
         await page.locator(".pc-filters").waitFor()
@@ -1319,7 +1320,7 @@ async function runFoundingLaunch(viewport) {
           const top=await page.locator("#"+id).evaluate(el=>el.getBoundingClientRect().top)
           assert(top>=66&&top<150,id+" section at "+top)
           assert.deepEqual(await page.locator("#portal-links a").evaluateAll(links=>links.map(a=>a.getAttribute("href"))),
-            ["/programmes","/sprint","/education","/skylab","/diagnostic","/about"])
+            ["/programmes","/sprint","/education","/about"])
           await noOverflow()
         }
         await follow("/programmes")
@@ -1450,7 +1451,28 @@ async function runFoundingLaunch(viewport) {
           }
           await go("/programmes")
           if(await page.locator(".pc-filter-toggle[aria-expanded=false]").isVisible())await page.locator(".pc-filter-toggle").click()
+          const audience=page.getByLabel("Audience",{exact:true})
+          const recommendations=[
+            ["College Student","College Students",["weekend-workshop","analytics-sql","full-stack-engineering","product-management-foundations","builder-sprint"]],
+            ["Graduate","Graduates",["product-management","analytics-sql","analytics-generative-ai","full-stack-engineering","product-management-foundations","builder-sprint","full-career-track"]],
+            ["Working Pro","Working Professionals",["product-management","weekend-workshop","analytics-generative-ai","builder-sprint","data-analytics"]],
+          ]
+          await page.locator('.pc-workspace[href="/skylab"]').waitFor()
+          for(const [filter,label,slugs] of recommendations){
+            await audience.selectOption(filter)
+            await page.waitForURL(url=>url.searchParams.get("audience")===filter)
+            await page.getByText(`Showing ${slugs.length} recommended programmes for ${label}`,{exact:true}).waitFor()
+            assert.deepEqual(await page.locator(".pc-card [data-programme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.programme)),slugs)
+            await noOverflow()
+          }
           const mode=page.getByLabel("Delivery Mode",{exact:true})
+          await mode.selectOption("Self-paced")
+          await page.getByText("Showing 2 recommended programmes for Working Professionals",{exact:true}).waitFor()
+          await page.getByRole("button",{name:"Show all 9 programmes"}).click()
+          await page.getByText("9 published programmes",{exact:true}).waitFor()
+          assert.equal(await page.locator(".pc-card").count(),9)
+          assert.equal(await audience.inputValue(),"")
+          assert.equal(await mode.inputValue(),"")
           await mode.selectOption("Self-paced")
           await page.locator('.pc-card .programme-mode').filter({hasText:"Live online"}).first().waitFor({state:"detached"})
           assert.equal(await page.locator(".pc-card").count(),2)
@@ -1606,6 +1628,16 @@ async function runFoundingLaunch(viewport) {
         assert(item.apiRequests.slice(offset).every(r=>r.method==="GET"))
       })
       await step("Signup requires explicit consent and reset help stays on Sign In", async () => {
+        const checkAuthHeader = async () => {
+          assert.deepEqual(await page.locator(".entry-top a").evaluateAll(nodes=>nodes.map(a=>[a.textContent,a.getAttribute("href")])),
+            [["SKYLENT","/"],["← Back to Skylent","/"]])
+          assert.equal(await page.locator('.portal-strip,.portal-nav,.team-float,a[href*="wa.me"]').count(),0)
+          await page.getByRole("button",{name:"Continue with Google"}).waitFor()
+          assert(await page.locator('.entry a[href="/terms"]').first().isVisible())
+          assert(await page.locator('.entry a[href="/privacy"]').first().isVisible())
+          await noOverflow()
+        }
+        await page.route("**/api/v1/auth/google/status",route=>route.fulfill({json:{data:{available:true}}}))
         await page.goto(origin + "/signup")
         const consent = page.getByRole("checkbox", { name: /I agree to the Terms/ })
         const send = page.getByRole("button", { name: /Send Verification OTP to Email/ })
@@ -1616,6 +1648,7 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await reset.count(), 0)
         const active = tabs.getByRole("tab", { selected: true })
         assert.equal(await active.innerText(), "Create Account")
+        await checkAuthHeader()
         assert(await active.evaluate(el => getComputedStyle(el).backgroundColor !== getComputedStyle(el.parentElement).backgroundColor))
         await consent.check()
         assert(await send.isEnabled())
@@ -1624,8 +1657,12 @@ async function runFoundingLaunch(viewport) {
         await tabs.getByRole("tab", { name: "Sign In" }).click()
         await page.waitForURL(origin + "/login")
         assert.equal(await active.innerText(), "Sign In")
+        await checkAuthHeader()
+        await page.getByText("Instant Email OTP",{exact:true}).waitFor()
+        await page.getByText("Email & Password",{exact:true}).waitFor()
         assert.equal(await reset.getAttribute("href"), "/reset-password")
         assert.equal(await page.locator('a[href="/reset-password"]').count(), 1)
+        await page.unroute("**/api/v1/auth/google/status")
       })
       await step("The complete SQL starter fits both editor layers", async () => {
         for(const path of ["/labs","/skylab"]){
@@ -1736,7 +1773,7 @@ async function runFoundingLaunch(viewport) {
         ["Rollout","/colleges/rollout"],["Contact","/colleges/contact"],
       ])
       const expected=[
-        ["Programmes","/programmes"],["Workshop","/sprint"],["Education","/education"],["SkyLab","/skylab"],["Skill Check","/diagnostic"],["About","/about"],
+        ["Programmes","/programmes"],["Workshop","/sprint"],["Education","/education"],["About","/about"],
       ]
       assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>[a.textContent,a.getAttribute("href")])),expected)
       assert(await links.evaluateAll(nodes=>new Set(nodes.filter(a=>!a.hasAttribute("aria-current")).map(a=>{
@@ -1788,7 +1825,7 @@ async function runFoundingLaunch(viewport) {
     }
     const tab=(name)=>page.getByRole("tab",{name,exact:true})
     async function visit(path) {
-      const catalogue=["/courses","/tracks","/certifications"].includes(path)
+      const catalogue=["/courses","/tracks","/certifications","/skylab"].includes(path)
       const group=catalogue?".career-footer-grid":path.startsWith("/colleges/")?".campus-subnav":"#portal-links"
       if(group==="#portal-links"&&viewport.width<=1060)await page.locator(".portal-menu").click()
       await page.locator(group+' a[href="'+path+'"]').click()
@@ -1827,7 +1864,7 @@ async function runFoundingLaunch(viewport) {
       assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),[white,stone,white,stone,"rgb(10, 10, 13)",white,stone])
       const actions=page.locator("#hero .portal-actions > *")
       assert.equal(await actions.first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)")
-      assert.deepEqual(await actions.evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/#programmes",null])
+      assert.deepEqual(await actions.evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/#programmes"])
       assert.equal(await page.locator("#hero .portal-dock a").getAttribute("href"),"/labs/sql-practice")
       assert.equal(await page.locator("#hero .workshop-pill").getAttribute("href"),"/sprint")
       assert.equal(await actions.first().locator("span").first().innerText(),"Explore Programmes →")
@@ -1837,13 +1874,12 @@ async function runFoundingLaunch(viewport) {
           range.selectNodeContents(node.querySelector("span")??node)
           return {height:node.getBoundingClientRect().height, clipped:node.scrollWidth>node.clientWidth, top:node.getBoundingClientRect().top,lines:new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top))).size}
         }))
-        assert.equal(lines[0].top,lines[1].top)
-        assert.equal(lines[0].height,lines[1].height)
         assert(lines.every(row=>!row.clipped))
         assert(await page.locator(".fl.portal").evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom)>=96))
-        assert.deepEqual(lines.map(row=>row.lines),[1,1])
+        assert.deepEqual(lines.map(row=>row.lines),[1])
       }
-      assert.equal(await actions.last().textContent(),"Free 2-Min Skill Check")
+      assert.equal(await page.locator('a[href^="/diagnostic"]').count(),0)
+      assert.doesNotMatch(await page.locator("#hero").innerText(),/skill check/i)
       assert.match(await page.locator(".workshop-pill").textContent(),/26–27 Dec 2026 · ₹499 Workshop/)
       assert.equal(await page.locator(".fl-dossier,#video-testimonials,.portal a[href='/business']").count(),0)
       assert.deepEqual(await page.locator("#how-it-works li h3").allTextContents(),["Join the 2-Day Live Workshop","Build & Ship Inside SkyLab","Senior Engineer PR & SQL Reviews","GitHub Portfolio + Mock Interviews"])
@@ -1903,26 +1939,6 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await photos.count(),9)
       for(const image of await photos.all())assert(await image.evaluate(async img=>{img.loading="eager";await img.decode();return img.naturalWidth*9===img.naturalHeight*16}))
       await screenshot("homepage")
-      await actions.last().click()
-      const check=page.getByRole("dialog",{name:"2-Min Skill Check"})
-      await verifyWhatsApp(check)
-      for(const text of ["Skylent Global Private Limited","ceo@skylent.in","support@skylent.live","+91 6370044001"])assert((await check.innerText()).includes(text),text)
-      for(const option of [0,2,0]){
-        assert.doesNotMatch(await check.innerText(),/₹(?:10|12|14|2),000/)
-        await check.locator(".portal-check button").nth(option).click()
-      }
-      assert.match(await check.innerText(),/3 of 3 correct/)
-      await check.locator(".check-tier a").waitFor()
-      assert.equal(await check.locator(".check-tier a").getAttribute("href"),"/programmes/full-career-track")
-      assert.match(await check.locator(".check-tier").innerText(),/Request only/)
-      assert.equal(await check.locator('a[href="/diagnostic?mode=full"]').count(),1)
-      await check.locator(".check-tier a").click()
-      await page.locator(".pc-detail h1").filter({hasText:"12-Week Full Career Track"}).waitFor()
-      await page.goBack()
-      await check.locator(".check-tier a").waitFor()
-      assert.match(await check.innerText(),/3 of 3 correct/)
-      await page.keyboard.press("Escape")
-      await check.waitFor({state:"detached"})
       await page.locator("#hero .portal-dock a").click()
       await page.waitForURL(origin+"/labs/sql-practice")
       await page.locator("#public-query").waitFor()
@@ -2021,8 +2037,12 @@ async function runFoundingLaunch(viewport) {
       await page.locator("#faqs a[href='/about']").click()
       await page.locator(".team-profiles").waitFor()
       assert.match(await page.locator("main").innerText(),/Tarini Prasad Tripathy/)
-      assert.doesNotMatch(await page.locator("main").innerText(),/Co-Founder|Profile coming soon/)
-      assert.match(await page.locator(".leadership").innerText(),/Patia, Bhubaneswar, Odisha 751024/)
+      assert.deepEqual(await page.locator(".leadership h3").allTextContents(),["Tarini Prasad Tripathy","Durga Prasad Tripathy"])
+      assert.deepEqual(await page.locator(".leadership p").allTextContents(),["Founder & Managing Director","Co-Founder & Director"])
+      assert.match(await page.locator(".about-company address").innerText(),/Patia, Bhubaneswar, Odisha 751024/)
+      assert.equal(await page.locator('.about-company address a[href="mailto:support@skylent.live"]').count(),1)
+      assert.equal(await page.locator('.about-company address a[href="tel:+916370044001"]').count(),1)
+      assert.deepEqual(await page.locator(".about-company .portal-actions a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/programmes","/colleges"])
       assert.equal(await page.locator("h1").innerText(),"About Skylent")
       assert.equal(await page.locator(".rubric-panel dt").count(),5)
       await go("/team?from=qa")
@@ -2075,7 +2095,7 @@ async function runFoundingLaunch(viewport) {
       for(const [i,group] of [[1,"Graduate"],[2,"Working Pro"],[0,null]]){
         await tabs.nth(i).click()
         assert.equal(await tabs.nth(i).getAttribute("aria-selected"),"true")
-        const expected=skills.filter(row=>!group||row.audience.includes(group))
+        const expected=skills.filter(row=>group!=="Working Pro"||row.slug==="analytics-generative-ai")
         assert.deepEqual(await buttons.locator("span:nth-child(2)").evaluateAll(nodes=>nodes.map(e=>e.firstChild.textContent)),expected.map(row=>row.title))
       }
       for(const [i,row] of skills.entries()){
@@ -2083,6 +2103,8 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await buttons.nth(i).getAttribute("aria-pressed"),"true")
         const panel=studio.locator("#module-preview")
         assert.equal(await panel.locator("h3").textContent(),row.title)
+        assert.equal(await studio.locator(".studio-summary strong").textContent(),row.capstone_project.title)
+        assert.equal(await studio.locator(".studio-summary a").getAttribute("href"),"/programmes/"+row.slug)
         assert.equal(await panel.locator("ol li").count(),row.curriculum_modules.length)
         assert.equal(await panel.locator("a").getAttribute("href"),"/programmes/"+row.slug)
         const copy=await panel.textContent()
@@ -2093,6 +2115,15 @@ async function runFoundingLaunch(viewport) {
       }
       await studio.evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}))
       await screenshot("module-studio")
+      const selector=studio.getByRole("group",{name:"Select a skill"})
+      if(viewport.width>820){
+        await studio.locator(".portal-studio").evaluate(el=>scrollBy({top:el.getBoundingClientRect().top+80,behavior:"instant"}))
+        assert.equal(await selector.evaluate(el=>getComputedStyle(el).position),"sticky")
+        assert(Math.abs((await selector.boundingBox()).y-96)<1)
+        assert(await studio.locator(".studio-summary a").isVisible())
+      }else{
+        assert.equal(await selector.evaluate(el=>getComputedStyle(el).position),"static")
+      }
     })
     await step("Filter published skills and inspect all five curriculum and project records",async()=>{
       await go("/")
@@ -2132,11 +2163,12 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await page.locator(".pc-card").count(),1)
       await page.getByLabel("Category",{exact:true}).selectOption("")
       await page.getByText("7 published programmes",{exact:true}).waitFor()
-      for(const audience of ["Graduate","Working Pro"]){
+      for(const [audience,count] of [["College Student",5],["Graduate",6],["Working Pro",3]]){
         await page.getByLabel("Audience",{exact:true}).selectOption(audience)
         await page.waitForURL(url=>url.searchParams.get("audience")===audience)
-        await settle(page)
-        assert.deepEqual(await page.locator(".pc-card h3").allTextContents(),fixture.programmesV2.filter(row=>row.type!=="campus_bootcamp"&&row.audience.includes(audience)).map(row=>row.title))
+        await page.locator(".pc-results [role=status]").filter({hasText:`Showing ${count} recommended`}).waitFor()
+        assert.equal(await page.locator(".pc-card").count(),count)
+        assert(await page.getByRole("button",{name:"Show all 7 programmes"}).isVisible())
       }
       await page.getByLabel("Audience",{exact:true}).selectOption("")
       await page.getByText("7 published programmes",{exact:true}).waitFor()
@@ -2177,6 +2209,7 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await page.locator("main h1").textContent(),row.title)
         assert.equal(await page.locator("main .course-weeks summary").count(),row.curriculum_modules.length)
         assert.equal(await page.locator("main .course-project-title").textContent(),row.capstone_project.title)
+        assert.equal(await page.locator(".course-workspace").getAttribute("href"),"/skylab")
         assert.equal(await page.locator("button[data-track-enrol]").count(),3)
         assert((await page.locator("button[data-track-enrol]").allTextContents()).every(t=>t.includes("Request a batch")))
         assert.equal(await page.locator(".pc-card").count(),0)
@@ -2372,7 +2405,7 @@ async function runFoundingLaunch(viewport) {
         await go("/about")
         await page.locator(".leadership img").waitFor()
         assert.equal(await page.locator(".leadership img").count(),1)
-        assert.equal(await page.locator(".leadership article").count(),1)
+        assert.equal(await page.locator(".leadership article").count(),2)
         assert.equal(await page.locator(".mentor-roster article").count(),2)
         await noOverflow()
       }finally{fixture.site.data.content.mentors.cards=original}
@@ -2406,6 +2439,13 @@ async function runFoundingLaunch(viewport) {
         await noOverflow()
         await page.getByRole("button",{name:"Try again",exact:true}).click()
       }
+      for(const answer of [0,2,0])await page.locator(".portal-check button").nth(answer).click()
+      await page.locator(".check-tier a").click()
+      await page.locator(".pc-detail h1").filter({hasText:"12-Week Full Career Track"}).waitFor()
+      await page.goBack()
+      await page.locator(".check-tier a").waitFor()
+      assert.match(await page.locator(".portal-check").innerText(),/3 of 3 correct/)
+      assert.match(await page.locator(".check-tier").innerText(),/Request only/)
       await page.locator('a[href="/diagnostic?mode=full"]').click()
       await page.locator(".fl-lead").waitFor()
       await screenshot("diagnostic-full")
@@ -2483,7 +2523,14 @@ async function runFoundingLaunch(viewport) {
       await verifyWhatsApp(page.locator(".fl-lead"))
       assert.match(await page.locator(".sprint-hero .batch-timing").innerText(),/₹499/)
       await noOverflow()
-      await verifyTabs(page.locator(".fl-track-tabs a"))
+      const switcher=page.locator(".fl-track-tabs a")
+      await verifyTabs(switcher)
+      assert.deepEqual(await switcher.allTextContents(),["2-Day Weekend Workshop","6-Week Builder Sprint"])
+      assert.deepEqual(await page.locator(".sprint-tools strong").allTextContents(),["PostgreSQL / SQL","GitHub","SkyLab Workspace","Retail Datasets"])
+      assert.equal(await page.locator(".sprint-tools ul").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),viewport.width>800?4:2)
+      assert.equal(await page.locator(".certificate-header span").innerText(),"SAMPLE PREVIEW")
+      assert.match(await page.locator(".sprint-sample").innerText(),/SQL · Data Reconciliation · GitHub Portfolio/)
+      assert.equal(await page.locator(".certificate-issuer strong").innerText(),"Skylent Global Private Limited")
       await screenshot("applied-sprint")
       if([390,1440].includes(viewport.width)){
         await inspect(".sprint-options","sprint-actions")
