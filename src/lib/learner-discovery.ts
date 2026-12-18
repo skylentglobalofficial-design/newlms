@@ -1,3 +1,4 @@
+import { isNativeAppShell } from "./api-base"
 import type { CatalogCourseDetail, CatalogCourseSummary, CatalogProgramSummary } from "./catalog-api"
 import { catalogueProgrammeIsOpen } from "./programme-catalogue"
 
@@ -55,9 +56,21 @@ export type CatalogueSelection = {
   slug: string
 }
 
+// These LMS programmes have different public catalogue slugs. Never translate
+// a course, preview selection or checkout identifier into a live batch offer.
+export const programmePublicSlugs = new Map([
+  ["data-analytics-pro", "analytics-generative-ai"],
+  ["data-science-ai", "analytics-generative-ai"],
+  ["full-stack", "full-stack-engineering"],
+  ["generative-ai-program", "analytics-generative-ai"],
+  ["product-management", "product-management-foundations"],
+  ["sql-certificate", "analytics-sql"],
+])
+
 export function catalogueDetailPath({ kind, slug }: CatalogueSelection) {
-  // LMS records have their own route. /programmes/:slug resolves CMS publications first.
-  return `/${kind === "course" ? "course" : "programmes"}/${encodeURIComponent(slug)}`
+  if (kind === "course") return "/course/" + encodeURIComponent(slug)
+  const target = isNativeAppShell() ? slug : programmePublicSlugs.get(slug) ?? slug
+  return "/programmes/" + encodeURIComponent(target)
 }
 
 export function readCatalogueSelection(value: string | null): CatalogueSelection | null {

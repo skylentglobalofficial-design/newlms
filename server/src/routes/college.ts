@@ -1,4 +1,5 @@
-import { cohortReadiness } from "../lib/cohort-readiness.js"
+import { institutionReport, exportReport } from "../lib/institution-report.js"
+import { memberCsv, memberRows, type Member, type Enrolment } from "../lib/institution-rows.js"
 import { Router } from "express"
 import { z } from "zod"
 import { prisma } from "../lib/prisma.js"
@@ -9,31 +10,8 @@ import { capabilityAvailable, isDatabaseUnavailableError, isMissingSchemaError, 
 export const collegeRouter = Router()
 
 
-export function formatCollegeCohortCsv(
-  collegeName: string,
-  members: ReadonlyArray<{ id: string; name: string }>,
-  enrolments: ReadonlyArray<{ userId: string; status?: string | null; courseTitle?: string | null; programName?: string | null }>,
-): string {
-  const esc = (val: string) => `"${val.replace(/"/g, '""')}"`
-  const header = "College,Member ID,Learner Name,Programme or Course,Status"
-  const byUser = new Map<string, Array<{ status?: string | null; courseTitle?: string | null; programName?: string | null }>>()
-  for (const e of enrolments) {
-    const list = byUser.get(e.userId) ?? []
-    list.push(e)
-    byUser.set(e.userId, list)
-  }
-  const rows: string[] = [header]
-  for (const m of members) {
-    const userEnrols = byUser.get(m.id) ?? []
-    if (userEnrols.length === 0) {
-      rows.push([esc(collegeName), esc(m.id), esc(m.name), esc("None"), esc("not_enrolled")].join(","))
-    } else {
-      for (const e of userEnrols) {
-        rows.push([esc(collegeName), esc(m.id), esc(m.name), esc(e.courseTitle ?? e.programName ?? "Enrolment"), esc(e.status ?? "active")].join(","))
-      }
-    }
-  }
-  return rows.join("\n")
+export function formatCollegeCohortCsv(collegeName: string, members: Member[], enrolments: Enrolment[]): string {
+  return memberCsv("College", collegeName, memberRows(members, enrolments, true))
 }
 
 export function computeCollegeCohortSummary(
@@ -95,8 +73,8 @@ collegeRouter.post("/onboarding", requireAuth, requireRoles("college", "superadm
   }
 })
 
-collegeRouter.get("/dashboard", requireAuth, requireRoles("college", "superadmin"), async (req: AuthenticatedRequest, res) => {
-  const requested = z.string().uuid().optional().safeParse(typeof req.query.collegeId === "string" ? req.query.collegeId : undefined)
+collegeRouter.get(["/dashboard", "/dashboard/export.csv"], async (req: AuthenticatedRequest, res) => {
+  const requested = z.string().uuid().optional().safeParse(req.query.collegeId)
   if (!requested.success) return res.status(400).json({ error: "Invalid college" })
 
   try {
@@ -125,38 +103,15 @@ collegeRouter.get("/dashboard", requireAuth, requireRoles("college", "superadmin
     })
     if (!college) return res.status(404).json({ error: "College not found" })
 
-    const memberIds = college.memberships.map((row) => row.user.id)
-    const enrolments = memberIds.length
-      ? await prisma.userEnrollment.findMany({
-          where: { userId: { in: memberIds }, status: { in: ["active", "completed"] } },
-          select: {
-            id: true,
-            userId: true,
-            status: true,
-            course: { select: { slug: true, title: true } },
-            program: { select: { slug: true, name: true } },
-          },
-        })
-      : []
-
+    res.set("Cache-Control", "private, no-store")
+    const members = college.memberships.map(({ user }) => ({ id: user.id, name: user.displayName || user.email }))
+    const report = await institutionReport(college.name, members)
+    if (req.path.endsWith(".csv")) return exportReport(res, req.query.view, "College", college, report)
     res.json({
       data: {
         college: { id: college.id, slug: college.slug, name: college.name, sample: college.slug.startsWith("demo-") },
-        members: college.memberships.map((row) => ({
-          id: row.user.id,
-          name: row.user.displayName ?? row.user.email,
-        })),
-        enrolments: enrolments.map((row) => ({
-          id: row.id,
-          userId: row.userId,
-          status: row.status,
-          courseSlug: row.course?.slug ?? null,
-          courseTitle: row.course?.title ?? null,
-          programSlug: row.program?.slug ?? null,
-          programName: row.program?.name ?? null,
-        })),
-        departments: await cohortReadiness(memberIds,college.name),
-        cohortSummary: computeCollegeCohortSummary(college.memberships.length, enrolments),
+        ...report,
+        cohortSummary: computeCollegeCohortSummary(members.length, report.enrolments),
         note: "This view includes only people who belong to this college. It is not a platform directory.",
       },
     })
@@ -166,61 +121,5 @@ collegeRouter.get("/dashboard", requireAuth, requireRoles("college", "superadmin
     }
     console.error("Failed to load college dashboard:", error instanceof Error ? error.name : "unknown")
     res.status(500).json({ error: "Failed to load college dashboard" })
-  }
-})
-
-
-collegeRouter.get("/dashboard/export.csv", requireAuth, requireRoles("college", "superadmin"), async (req: AuthenticatedRequest, res) => {
-  const requested = z.string().uuid().optional().safeParse(typeof req.query.collegeId === "string" ? req.query.collegeId : undefined)
-  if (!requested.success) return res.status(400).json({ error: "Invalid college" })
-  try {
-    const own = await membershipFor(req.auth!.user.id)
-    const superadmin = hasApiRole(req, "superadmin")
-    let collegeId = superadmin && requested.data ? requested.data : own?.collegeId
-    if (!collegeId && superadmin) {
-      const fallback = await prisma.college.findFirst({ orderBy: { createdAt: "asc" } })
-      collegeId = fallback?.id
-    }
-    if (!collegeId) return res.status(403).json({ code: "COLLEGE_MEMBERSHIP_REQUIRED", error: "No college membership found" })
-    if (!superadmin && requested.data && requested.data !== own?.collegeId) {
-      return res.status(403).json({ error: "That college is outside your membership" })
-    }
-    const college = await prisma.college.findUnique({
-      where: { id: collegeId },
-      include: {
-        memberships: {
-          select: { user: { select: { id: true, displayName: true, email: true } } },
-          orderBy: { createdAt: "asc" },
-        },
-      },
-    })
-    if (!college) return res.status(404).json({ error: "College not found" })
-    const memberIds = college.memberships.map((row) => row.user.id)
-    const enrolments = memberIds.length
-      ? await prisma.userEnrollment.findMany({
-          where: { userId: { in: memberIds }, status: { in: ["active", "completed"] } },
-          select: {
-            id: true,
-            userId: true,
-            status: true,
-            course: { select: { slug: true, title: true } },
-            program: { select: { slug: true, name: true } },
-          },
-        })
-      : []
-    const csv = formatCollegeCohortCsv(
-      college.name,
-      college.memberships.map((r) => ({ id: r.user.id, name: r.user.displayName ?? r.user.email })),
-      enrolments.map((r) => ({ userId: r.userId, status: r.status, courseTitle: r.course?.title ?? null, programName: r.program?.name ?? null })),
-    )
-    res.setHeader("Content-Type", "text/csv; charset=utf-8")
-    res.setHeader("Content-Disposition", `attachment; filename="${college.slug}-cohort-report.csv"`)
-    res.send(csv)
-  } catch (error) {
-    if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
-      return res.status(503).json(unavailableBody(UNAVAILABLE_MESSAGES.college))
-    }
-    console.error("Failed to export college cohort CSV:", error instanceof Error ? error.name : "unknown")
-    res.status(500).json({ error: "Failed to export college cohort CSV" })
   }
 })

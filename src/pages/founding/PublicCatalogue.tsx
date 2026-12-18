@@ -1,3 +1,4 @@
+import { programmePublicSlugs } from "@/lib/learner-discovery"
 import { publicProgramme } from "../../../server/src/lib/launch-programmes"
 import {subscribePublicCatalogueChanges} from "@/lib/catalogue-updates"
 import { CourseOverview } from "./CourseOverview"
@@ -61,7 +62,7 @@ type CatalogueState={path:string;items:Programme[];status:"loading"|"ready"|"mis
 export function useProgrammes(slug?:string){
   const list=apiV1().replace(/\/v1$/,"")+"/public/programmes"
   // These older previews also live in the course library. Check publication without a failing slug read.
-  const preview=slug==="power-bi"||slug==="python-programming"
+  const preview=slug==="power-bi"||slug==="python-programming"||programmePublicSlugs.has(slug ?? "")
   const path=list+(slug?"/"+encodeURIComponent(slug):"")
   const [retry,setRetry]=useState(0)
   const [state,setState]=useState<CatalogueState>({path,items:[],status:"loading"})
@@ -79,8 +80,11 @@ export function useProgrammes(slug?:string){
         }
         if(!response.ok)throw Error()
         const {data}=await response.json()
-        const items:Programme[]=preview?data.filter((row:Programme)=>row.slug===slug):slug?[data]:data
-        if(!Array.isArray(items)||items.some(x=>x.status!=="published"||slug&&x.slug!==slug))throw Error()
+        const fallback = slug && programmePublicSlugs.get(slug)
+        const target = preview && fallback && !data.some((row:Programme) => row.slug === slug)
+          ? fallback : slug
+        const items:Programme[]=preview?data.filter((row:Programme)=>row.slug===target):slug?[data]:data
+        if(!Array.isArray(items)||items.some(x=>x.status!=="published"||target&&x.slug!==target))throw Error()
         if(!signal.aborted)setState({path,items:items.map(publicProgramme),status:slug&&!items.length?"missing":"ready"})
       }catch{
         if(!signal.aborted)setState({path,items:[],status:"offline"})
@@ -435,6 +439,7 @@ export function ProgrammeDetail({slug}:{slug:string}){
   if(catalogue.status==="missing" && slug==="data-analytics")return <Navigate replace to={{pathname:"/programmes/analytics-sql",search,hash}}/>
   if(catalogue.status==="missing")return <PreviousCourse slug={slug} catalogue={catalogue}/>
   const item=catalogue.items[0]
+  if(item && item.slug!==slug)return <Navigate replace to={{pathname:"/programmes/"+item.slug,search,hash}}/>
   return <PortalShell campus={item?.type==="campus_bootcamp"}>
     <Loading catalogue={catalogue}/>
     {item&&<Detail key={item.id+item.revision} item={item}/>}
