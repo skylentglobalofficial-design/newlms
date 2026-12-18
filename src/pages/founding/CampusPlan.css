@@ -37,6 +37,8 @@ html #root #hero.campus-hero .portal-copy h1 em { text-decoration:none; color:#c
 #campus-preview button { max-width:100%; white-space:normal; height:auto; line-height:1.4; padding:14px 20px; text-align:center; text-wrap:balance }
 #campus-preview a { display:inline-block; margin:14px }
 #campus-programmes .campus-options { margin:26px 0 40px; padding:0; list-style:none }
+#campus-programmes ol.campus-options { margin-bottom:20px }
+#campus-programmes .portal-button { display:flex; width:min(100%,15rem); margin-inline:auto }
 #campus-programmes h2+p { margin-top:14px }
 .campus-options :is(article,li) { padding:26px; border-radius:14px; background:white; display:grid; align-content:start; gap:16px; border-top:3px solid #4c1d95 }
 .campus-options strong { color:#4c1d95 }
@@ -46,6 +48,7 @@ html #root #hero.campus-hero .portal-copy h1 em { text-decoration:none; color:#c
   .campus-hero .fl-panel.fl-lead { grid-area:2/1 }
   .campus-hero .portal-frame { grid-area:3/1 }
   .campus-options { grid-template-columns:1fr }
+  #campus-programmes .portal-button { width:100% }
   .campus-indicators { grid-template-columns:1fr; gap:10px }
   .campus-indicators div { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:14px }
   .campus-indicators strong { margin:0 }

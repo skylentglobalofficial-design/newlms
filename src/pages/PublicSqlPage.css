@@ -30,7 +30,8 @@
 .public-sql h2 { margin: 0; font-size: 1.15rem; }
 .public-sql a { color: #4C1D95; text-decoration: underline; text-underline-offset: .18em; }
 
-.public-sql__editor { min-height:16rem }
+/* Allow for wrapped starter lines and the editor's top and bottom padding. */
+.public-sql__editor { min-height: 30rem; min-height: calc(20lh + 2rem); }
 
 .public-sql__actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .8rem; }
 .public-sql__actions button { min-height: 2.75rem; }
@@ -57,7 +58,6 @@
 
 @media (max-width: 48rem) {
   .public-sql__workspace { grid-template-columns: minmax(0, 1fr); }
-  .public-sql__editor { min-height:14rem }
 }
 .public-sql__jump {display:inline-flex;align-items:center;min-height:44px;color:#4c1d95;font-weight:700}
 #sql-editor-title {scroll-margin-top:104px}
