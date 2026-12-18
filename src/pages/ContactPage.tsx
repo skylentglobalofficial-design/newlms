@@ -8,6 +8,7 @@ import { useSearchParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import { ArrowRight } from "../components/skylent/primitives"
 import { TermsConsent } from "../components/legal/TermsConsent"
+import { workshops } from "../data"
 import { enquiryErrorMessage, sendEnquiry, type EnquiryKind } from "../lib/skylent-api"
 import { CONTACT, FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
 import "./ContactPage.css"
@@ -55,7 +56,8 @@ export default function ContactPage() {
   const [params] = useSearchParams()
   const contactFor = params.get("for")
   const employer = contactFor === "employer"
-  const initialFields: Fields = contactFor === "institution" || employer ? { ...EMPTY, kind: "institution" } : contactFor==="enrolment"?{...EMPTY,message:("Please notify me about enrolment: "+(params.get("programme")??"")).slice(0,2000)}:EMPTY
+  const topic=contactFor==="institution"?workshops.find(item=>item.slug===params.get("topic")):undefined
+  const initialFields: Fields = contactFor === "institution" || employer ? { ...EMPTY, kind: "institution", message:topic?"Please confirm dates and fees for "+topic.title+". Cohort size and preferred dates: ":"" } : contactFor==="enrolment"?{...EMPTY,message:("Please notify me about enrolment: "+(params.get("programme")??"")).slice(0,2000)}:EMPTY
   const [fields, setFields] = useState<Fields>(initialFields)
   const organisationEnquiry = fields.kind === "institution"
   const employerEnquiry = employer && organisationEnquiry

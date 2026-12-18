@@ -63,3 +63,21 @@ html #root #hero.campus-hero .portal-copy h1 em { text-decoration:none; color:#c
 @media (max-width:360px) {
   .campus-hero .fl-lead .fl-form-grid { grid-template-columns:1fr }
 }
+
+.campus-hero .keep-together { white-space:nowrap; display:inline; font:inherit }
+#hero.campus-hero .campus-more {display:none}
+#campus-request {scroll-margin-top:100px}
+@media(max-width:680px){
+  #root .portal #hero.campus-hero .portal-intro { gap:14px }
+  #hero.campus-hero .portal-copy .portal-actions {display:none}
+  #hero.campus-hero .portal-copy .portal-label {display:none}
+  #hero.campus-hero .campus-more {display:inline-flex;grid-row:3}
+  #hero.campus-hero .portal-frame {grid-row:4}
+  #hero.campus-hero .portal-copy h1 {margin-block:8px;font-size:32px}
+  #hero.campus-hero .portal-copy h1+p {margin-top:8px;font-size:15px;line-height:1.45}
+  #hero.campus-hero .fl-panel.fl-lead {padding:14px 16px}
+  #hero.campus-hero .fl-lead h2 {margin-bottom:10px;font-size:22px}
+  #hero.campus-hero .fl-lead .fl-form-grid {gap:6px 10px}
+  #campus-faq .campus-whatsapp { display:none }
+  #campus-faq .portal-split:has(#campus-request) #campus-request {grid-row:1}
+}

@@ -386,19 +386,19 @@ export function NativeAppShellController() {
     {
       id: "courses",
       label: isNative && !user ? "Programmes" : "Courses",
-      to: isFoundingWeb ? "/courses" : user ? "/dashboard/student#explore-programmes" : "/programmes",
+      to: !isNative ? "/courses" : user ? "/dashboard/student#explore-programmes" : "/programmes",
       match: (p) => p.startsWith("/courses") || p.startsWith("/programme") || p.startsWith("/education") || location.hash === "#explore-programmes",
     },
     {
       id: "workshops",
       label: "Workshops",
-      to: isFoundingWeb ? "/sprint" : "/events",
+      to: !isNative ? "/sprint" : "/events",
       match: (p) => p.startsWith("/event") || p.startsWith("/workshop") || p === "/sprint",
     },
     {
       id: "labs",
       label: "Labs",
-      to: isFoundingWeb ? "/labs/sql-practice" : "/labs",
+      to: !isNative ? "/labs/sql-practice" : "/labs",
       match: (p) => p === "/skylab" || p.startsWith("/labs") || p.startsWith("/os/") || p.startsWith("/path"),
     },
     {

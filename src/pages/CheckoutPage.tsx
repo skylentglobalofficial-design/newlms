@@ -1,3 +1,4 @@
+import { courseRefund, liveRefund } from "@/lib/refund-copy"
 import { ClosedBatch, VisitorEnquiry } from "../components/VisitorEnquiry"
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
@@ -176,7 +177,9 @@ export default function CheckoutPage() {
   async function handleProceedToCheckout() {
     if (submitting || validatingCoupon || !offer || !ready) return
     if (!user && !canPayAsGuest) {
-      navigate(`/login?returnTo=${encodeURIComponent(returnPath)}`)
+      navigate("/login?returnTo=" + encodeURIComponent(returnPath), {
+        state: { returnTo: returnPath, orderPreview: { title: offer.title, price: offer.price } },
+      })
       return
     }
     setError(null)
@@ -261,7 +264,7 @@ export default function CheckoutPage() {
             <Photo src={courseCover(slug,offer.title)} eager/>
             <p className="programme-fee">{amount(subtotal)}</p>
             <p>One-time fee · Inclusive of taxes</p>
-            {(founding||offer.batch)&&<p className="refund-note">100% full refund within 24 hours of Session 1</p>}
+            {(founding||offer.batch||kind==="course")&&<p className="refund-note">{founding||offer.batch ? liveRefund : courseRefund}</p>}
             <Link to="/terms#enrolment" className="pc-link">Payment and refund terms →</Link>
           </div>
           <form className="pricing-card" onSubmit={event=>{event.preventDefault();void handleProceedToCheckout()}}>

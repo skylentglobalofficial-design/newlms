@@ -1,10 +1,12 @@
+import { catalogueOrigin } from "@/lib/catalogue-origin"
+import { courseRefund, liveRefund } from "@/lib/refund-copy"
 import { BuildShowcase, PublishedProof } from "./Showcase"
 import { Syllabus } from "./PrintSheet"
 import { SkyLab } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
 import { TermsConsent } from "@/components/legal/TermsConsent"
 import { enrollInCourse } from "@/lib/lms-api"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import type { Programme } from "../../../server/src/lib/programme-schema"
@@ -101,11 +103,17 @@ export function CourseOverview({
   fee: string
 }) {
   const [request, setRequest] = useState(false)
+  const {state}=useLocation()
+  const campus=item.type==="campus_bootcamp"
   const course = item.course
-  const workshop = item.tuition_slot === "workshop" || item.tuition_slot === "campus"
-  const project = item.capstone_project
+  const selfPaced=course?.mode==="Self-paced"
+  const back=campus?"/colleges/bootcamps":catalogueOrigin(state)??"/programmes"
+  const product=item.slug==="product-management"||item.slug==="product-management-foundations"
+  const liveGuarantee=!selfPaced&&(item.tuition_slot||item.checkoutBatch||item.faqs.some(f=>/24 hours of Session 1/i.test(f.answer)))
   const modules = item.curriculum_modules
-  const contact = whatsappUrl("Hi Skylent, please confirm the dates and fee for " + item.title + " (" + fee + ").")
+  const finalProject = selfPaced && item.slug==="data-analytics" ? modules.find(m=>/capstone/i.test(m.title)) : undefined
+  const project = finalProject ? {title:finalProject.deliverable,description:finalProject.topics.join(" · ")} : item.capstone_project
+  const contact = whatsappUrl("Hi Skylent, please confirm the weekly workload and review support for " + item.title + " (" + fee + ").")
   const tools = [
     ...new Set([...item.tools_stack, ...(item.slug === "product-management-foundations" ? ["Figma"] : [])]),
   ]
@@ -118,7 +126,9 @@ export function CourseOverview({
     3,
   )
   const free = Boolean(course && item.fee_inr === 0)
-  const cta = checking ? (
+  const cta = campus ? (
+    <Link className="portal-button" to="/colleges/contact?intent=bootcamp">Plan a campus workshop →</Link>
+  ) : checking ? (
     <button type="button" className="portal-button" disabled aria-busy="true">Checking availability…</button>
   ) : retryOffer ? (
     <button type="button" className="portal-button" onClick={retryOffer}>Check availability again</button>
@@ -133,11 +143,14 @@ export function CourseOverview({
   )
   const ask = (
     <a className="portal-button secondary" href={contact} target="_blank" rel="noopener noreferrer">
-      Ask on WhatsApp ↗
+      Ask about workload on WhatsApp ↗
     </a>
   )
   const status =
-    !free && !checkout && !checking && !retryOffer ? (
+    campus ? <p className="course-note">₹0 cost to college · {fee} optional student registration for the project and certificate.</p>
+    : selfPaced && !free && !checkout && !checking && !retryOffer ? (
+      <p className="course-note">Request access · No payment or seat reservation.</p>
+    ) : !free && !checkout && !checking && !retryOffer ? (
       <p className="course-note">Enrolment enquiries only. No payment or seat reservation.</p>
     ) : null
   const personas = [
@@ -152,22 +165,15 @@ export function CourseOverview({
     <div className="course-overview">
       <section className="pc-detail">
         <div className="portal-width">
-          <Link
-            className="pc-link"
-            to={
-              item.type === "skill_course" && !item.tuition_slot && weeklyTools[item.slug]
-                ? "/?pathway=1#programmes"
-                : "/#programmes"
-            }
-          >
-            ← Back to Programmes
+          <Link className="pc-link" to={back}>
+            ← Back to {campus?"Bootcamps":back.startsWith("/courses")?"Courses":back.startsWith("/tracks")?"Career Tracks":back.startsWith("/certifications")?"Certifications":"Programmes"}
           </Link>
           <div className="portal-split">
             <div>
               <p className="portal-label">
                 {item.category} · {item.duration_label}
               </p>
-              <h1>{item.title}</h1>
+              <h1>{campus?item.title.replace("On-Campus","On‑Campus"):item.title}</h1>
               <p>{item.short_summary}</p>
               <Tools items={tools} />
               <ul className="programme-outcomes">
@@ -175,6 +181,7 @@ export function CourseOverview({
                   <li key={o}>{o}</li>
                 ))}
               </ul>
+              {campus&&status}
               <div className="portal-actions">
                 {cta}
                 <a className="pc-link" href="#curriculum">
@@ -182,16 +189,16 @@ export function CourseOverview({
                 </a>
               </div>
               <Syllabus item={item}/>
-              {status}
+              {!campus&&status}
             </div>
             <CoursePhoto item={item} eager />
           </div>
           <dl className="decision-strip">
             {[
               ["Duration", item.duration_label],
-              ["Study format", course?.mode ?? "Live online"],
-              ...(effort ? [["Weekly effort", effort]] : []),
-              ["Flat fee", fee],
+              ["Study format", campus ? "On campus" : course?.mode ?? "Live online"],
+              ...(effort ? [["Weekly effort", effort]] : modules.length ? [["Modules", String(modules.length)]] : []),
+              [campus?"Optional student fee":"Flat fee", fee],
             ].map(([key, value]) => (
               <div key={key}>
                 <dt>{key}</dt>
@@ -229,18 +236,13 @@ export function CourseOverview({
           <div>
             <p className="portal-label">Hands-on project · SkyLab</p>
             <h2 className="course-project-title">{project.title}</h2>
-            <p>{project.description}</p>
-            <p>
-              {course?.hasLab
-                ? "Your course workspace opens with the project set by your instructor."
-                : "Try a real query in your browser from day one. Run it, inspect the results and explain what changed."}
-            </p>
-            <Link
-              to={course?.hasLab ? "/labs?course=" + item.slug : "/labs/sql-practice"}
-              className="fl-text-link"
-            >
-              {course?.hasLab ? "Open enrolled SkyLab" : "Try the free SQL lab"} →
-            </Link>
+            <p>{selfPaced ? modules.find(m=>m.deliverable===project.title)?.topics.join(" · ") || project.description : project.description}</p>
+            {product ? <>
+              <p>Pick one customer problem, explain the trade-off and decide how you would measure the result.</p>
+              <Link className="fl-text-link" to="/labs?track=product-management">Try the Harbor Desk product case →</Link>
+            </> : <Link to={course?.hasLab && item.slug!=="data-analytics" ? "/labs?track=" + item.slug : "/labs/sql-practice"} className="fl-text-link">
+              {course?.hasLab && item.slug!=="data-analytics" ? "Preview the course lab" : "Try the free SQL lab"} →
+            </Link>}
           </div>
         </div>
       </section>
@@ -320,39 +322,23 @@ export function CourseOverview({
       <section className="stone course-pricing">
         <div className="portal-width portal-split">
           <div>
-            <p className="portal-label">02 / Schedule &amp; enrolment</p>
-            <h2>
-              Plan your <em>sessions.</em>
-            </h2>
-            <p>
-              {date} · {item.duration_label}
-            </p>
-            {!course ? (
-              <>
-                <div className="studio-tools">
-                  <span>Working Pros · Sat–Sun</span>
-                  <span>Students &amp; Freshers · {workshop ? "Sat–Sun" : "Weekday evenings + Sat–Sun"}</span>
-                </div>
-                <p className="refund-note">100% full refund within 24 hours of Session 1</p>
-              </>
-            ) : (
-              <p>
-                {course.mode} · {course.level}
-              </p>
-            )}
-            <p className="course-note">
-              Confirm your schedule before you pay. College credit needs institutional approval. Employment is not
-              guaranteed.
-            </p>
+            <p className="portal-label">02 / {selfPaced?"Access":"Schedule"} &amp; enrolment</p>
+            <h2>{selfPaced?"Study at your own pace.":campus?"Plan your campus workshop.":"Plan your sessions."}</h2>
+            <p>{selfPaced ? course.mode : date} · {item.duration_label}</p>
+            {campus ? <p>Your institution arranges both days. Students decide whether to register for the project and certificate.</p>
+              : selfPaced ? <p>{free?"Sign in to start.":checkout?"Sign in to continue. Access is linked to your account after payment is verified.":checking||retryOffer?"Check availability before starting.":"Request an email when course access opens. There is no live schedule."}</p>
+              : <p>Confirm the session times with your mentor before you pay.</p>}
+            {item.fee_inr>0&&<p className="refund-note">{liveGuarantee?liveRefund:courseRefund}</p>}
+            <p className="course-note">College credit needs institutional approval. Employment is not guaranteed.</p>
             <Link className="pc-link" to="/terms#enrolment">
               Payment and refund terms
             </Link>
           </div>
           <aside className="pricing-card">
             <p className="programme-fee">{fee}</p>
-            <p>{item.fee_inr ? "One-time fee · Zero hidden EMI" : "Free course"}</p>
+            <p>{campus?"Optional per student · ₹0 to college":item.fee_inr ? "One-time fee" : "Free course"}</p>
             <ul className="programme-outcomes">
-              {(course
+              {(campus ? ["On-campus workshop","Dates agreed with your department","Optional project registration"] : course
                 ? [
                     course.mode,
                     course.hasLab ? "Course SkyLab project" : "SkyLab practice",
@@ -365,15 +351,15 @@ export function CourseOverview({
               ))}
             </ul>
             {cta}
-            {ask}
+            {!campus&&ask}
             {status}
-            <Callback interest={item.title} />
+            {!campus&&checkout&&<Callback interest={item.title} />}
           </aside>
         </div>
       </section>
       <BuildShowcase item={item}/>
-      <SkyLab standalone/>
-      <PublishedProof/>
+      {!product&&<SkyLab standalone/>}
+      <PublishedProof campus={campus}/>
       <MentorRoster />
       {item.tuition_slot === "full" && <ReviewStandards />}
       {item.faqs.length > 0 && (
@@ -390,18 +376,15 @@ export function CourseOverview({
         </section>
       )}
       {request && !checkout && (
-        <Dialog title={item.title} close={() => setRequest(false)}>
+        <Dialog enquiry title={item.title} close={() => setRequest(false)}>
           <div className="enrol-closed">
             <p className="portal-label">
-              {fee} · {item.duration_label}
+              {fee} · {selfPaced?course.mode:date} · {item.duration_label}
             </p>
             {free ? (
               <FreeCourse slug={item.slug} hasLab={Boolean(course?.hasLab)} />
             ) : (
-              <>
-                <VisitorEnquiry intent="enrolment" interest={item.title} />
-                {ask}
-              </>
+              <VisitorEnquiry intent={selfPaced?"access":"enrolment"} interest={item.title} />
             )}
           </div>
         </Dialog>
@@ -432,7 +415,7 @@ function FreeCourse({ slug, hasLab }: { slug: string; hasLab: boolean }) {
           setState("Opening…")
           try {
             await enrollInCourse(slug, true)
-            navigate(hasLab ? "/labs?course=" + slug : "/learn/" + slug)
+            navigate(hasLab ? "/labs?track=" + slug : "/learn/" + slug)
           } catch {
             setState("Could not open the course. Please retry.")
           }

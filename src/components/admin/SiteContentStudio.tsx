@@ -429,6 +429,10 @@ export default function SiteContentStudio() {
             <label className="sc-field"><span>/os project showcase JSON</span><textarea className="sc-json" rows={22} maxLength={60000} spellCheck={false} value={sampleJson} onChange={(event) => { setSampleJson(event.target.value); setMessage(""); setIssues([]) }} /></label>
           </Group>
           <Group title="Weekly course effort">
+            <p className="sc-hint" role="status">
+              {draft.cataloguePresentation.courseEfforts?.filter(row=>row.slug.trim()&&row.weekly_effort.trim()).length??0} course estimates entered here · {draft.mentors.cards.filter(row=>row.id.startsWith("industry-mentor-")&&row.name.trim()&&row.role.trim()&&row.bio.trim()).length} complete mentor profiles.
+              {!draft.sections.mentors.visible&&" The mentor section is hidden."} Confirm workload with the instructor and obtain permission before publishing a profile or learner project.
+            </p>
             <p className="sc-hint">Use the last part of a course URL, such as product-management. Only add a confirmed time commitment. Remove a row to hide it.</p>
             {draft.cataloguePresentation.courseEfforts?.map((row,index)=><div className="sc-item" key={index}>
               <div className="sc-pair">

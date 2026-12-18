@@ -26,7 +26,8 @@ import { ModuleStudio, Programmes } from "./HomeProgrammes"
 import { MentorRoster } from "./MentorRoster"
 import { CampusValueBlock } from "./CampusValueBlock"
 
-import { batchDate, Loading, money, PortalShell, schedule, useProgrammes } from "./PublicCatalogue"
+import { catalogueOrigin } from "@/lib/catalogue-origin"
+import { batchDate, Loading, money, PortalShell, schedule, useEnrolmentState, useProgrammes } from "./PublicCatalogue"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 const arrow=<span aria-hidden="true">→</span>
 function Action({to,children,secondary=false}:{to:string;children:ReactNode;secondary?:boolean}){return <Link className={"fl-button"+(secondary?" fl-secondary":"")} to={to}>{children}</Link>}
@@ -76,7 +77,7 @@ function LearnerFAQs() {
   const {content,source,unavailable}=useSiteContent()
   const published=source==="published"&&!unavailable
   const cards=published?content.mentors.cards:[]
-  const mentors=content.sections.mentors.visible?cards.filter(card=>card.id.startsWith("industry-mentor-")&&card.image&&card.role.trim()&&card.bio.trim()).slice(0,3):[]
+  const mentors=content.sections.mentors.visible?cards.filter(card=>card.id.startsWith("industry-mentor-")&&card.name.trim()&&card.role.trim()&&card.bio.trim()).slice(0,3):[]
   return <section id="faqs" className="stone"><div className="portal-width portal-split">
     <div>
       <p className="portal-label">06 / Learner FAQs</p>
@@ -88,11 +89,11 @@ function LearnerFAQs() {
     ["Can beginners join?","Yes. Try the two-minute check above or start with the workshop. The full diagnostic gives feedback across 12 practice questions."],
     ["When are the live sessions?","The workshop runs Saturday and Sunday. Graduates can join weekday evenings and weekends. Working professionals attend on weekends only. Check the confirmed times in IST before paying."],
     ["How can I reach learner support?",<><p><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone} for help choosing a module or checking a batch.</a></p><Callback interest="Choosing a module or batch"/></>],
-    ["How do I request a refund?","All paid seats carry a 24-hour full refund guarantee. Email support@skylent.live within 24 hours of Session 1 with your payment reference."],
+    ["How do I request a refund?",<p>For eligible live seats, email support@skylent.live with your payment reference within 24 hours of Session 1 for a full refund. For self-paced courses, request a refund within 7 calendar days of purchase, before completing 20% of lessons or claiming a certificate. See our <Link to="/terms#enrolment">payment and refund terms</Link> for eligibility.</p>],
     ["What career support is included?","The 12-week track includes three mock interviews and a portfolio review. Employment and placement are not guaranteed."],
   ] satisfies [string,ReactNode][]).map(([q,a])=><details key={q}><summary>{q}</summary>{typeof a==="string"?<p>{a}</p>:a}</details>)}</div>
     <VideoTestimonials/>
-    {mentors.length>=2&&<div className="fl-mentor-row" id="industry-mentors"><h3>Industry Mentors</h3><div className="fl-mentor-grid">{mentors.map(mentor=>{const profile=linkedInProfile(mentor.link?.href);return <article className="fl-mentor-card" key={mentor.id}><TrustPortrait image={mentor.image} name={mentor.name} className="fl-mentor-photo"/><div><h4>{mentor.name}</h4><p className="fl-mentor-role">{mentor.role}</p><p>{mentor.bio}</p>{profile&&<a className="fl-text-link" href={profile} target="_blank" rel="noopener noreferrer">LinkedIn {arrow}</a>}</div></article>})}</div></div>}
+    {mentors.length>0&&<div className="fl-mentor-row" id="industry-mentors"><h3>Industry Mentors</h3><div className="fl-mentor-grid">{mentors.map(mentor=>{const profile=linkedInProfile(mentor.link?.href);return <article className="fl-mentor-card" key={mentor.id}><TrustPortrait image={mentor.image} name={mentor.name} className="fl-mentor-photo"/><div><h4>{mentor.name}</h4><p className="fl-mentor-role">{mentor.role}</p><p>{mentor.bio}</p>{profile&&<a className="fl-text-link" href={profile} target="_blank" rel="noopener noreferrer">LinkedIn {arrow}</a>}</div></article>})}</div></div>}
   </div></section>
 }
 function Recommendation({correct,total,catalogue}:{correct:number;total:number;catalogue:ReturnType<typeof useProgrammes>}) {
@@ -105,10 +106,16 @@ function Recommendation({correct,total,catalogue}:{correct:number;total:number;c
       {catalogue.status === "offline" && <button type="button" onClick={catalogue.reload}>Reload programmes</button>}
     </>}
   </div>
+  return <RecommendedOffer tier={tier}/>
+}
+function RecommendedOffer({tier}:{tier:Programme}){
+  const slot=tier.tuition_slot
+  const {checking,retryOffer,checkout}=useEnrolmentState(tier)
   return <div className="check-tier">
     <p className="portal-label">Suggested starting point</p>
     <h3>{tier.title}</h3>
     <strong className="suggested-fee">{money(tier.fee_inr)}</strong>
+    <p>{checking?"Checking availability…":retryOffer?"Availability unconfirmed":checkout?"Open for enrolment":"Request only · No payment or seat reservation. Try the free lab now."}</p>
     <p>{slot==="full"?"Practise technical interviews with a project you can demonstrate.":slot==="builder"?"Work through a supervised build and revise your code after review.":"Practise reading a dataset and checking your first SQL query."}</p>
     <Link className="portal-button" to={slot==="full"?"/courses/"+tier.slug:slot==="builder"?"/sprint?track=deployment":"/sprint"}>
       {slot==="full"?"Explore the full career track":"Explore this programme"} {arrow}
@@ -190,7 +197,7 @@ const proofItems = [
   ["4 Industry Tracks", "M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"],
   ["In-Browser SkyLab (SQL + Code)", "M3 4h18v16H3zM3 8h18M7 12l2 2-2 2M12 16h4"],
   ["Senior Engineer PR Reviews", "M7 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 8v8M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M13 3l-3 3 3 3M10 6h5a4 4 0 0 1 4 4v6M21 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"],
-  ["100% 24-Hr Refund Guarantee", "M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 11.5l2.5 2.5 5-5", "/terms#enrolment"],
+  ["24-hr refund · eligible live seats", "M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 11.5l2.5 2.5 5-5", "/terms#enrolment"],
 ] as const
 
 function LearnerProof() {
@@ -212,11 +219,11 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
     <div className="portal-intro">
       <div className="portal-copy">
         {campus?<><p className="portal-label">For TPOs, deans &amp; department heads</p>
-          <h1 className="campus-title">Campus partnerships <span>for <em>hands-on learning.</em></span></h1>
-          <p>Run a live AI and data workshop. Get student projects and a skills report for every department.</p>
+          <h1 className="campus-title">Campus partnerships <span>for <em><b className="keep-together">hands-on</b> learning.</em></span></h1>
+          <p>Live AI and data projects with a skills report for each department.</p>
           <div className="portal-actions">
             <Link className="portal-button" to="/colleges/bootcamps">Explore bootcamps {arrow}</Link>
-            <Link className="portal-button secondary" to="/colleges/contact">Schedule a call</Link>
+            <a className="portal-button secondary" href="#campus-request">Schedule a call</a>
           </div>
         </>:<>
           <p className="portal-label identity"><span>LIVE COHORTS · SKYLAB WORKSPACE ·</span> SENIOR ENGINEER PR REVIEWS</p>
@@ -249,7 +256,7 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
           </Link>
         </div>}
       </div>
-      {campus&&<CampusEnquiry inline/>}
+      {campus&&<><CampusEnquiry inline/><Link className="portal-button campus-more" to="/colleges/bootcamps">Explore bootcamps {arrow}</Link></>}
       {campus ? <div className="portal-proof">
         <p>₹0 cost to college · 72-hour campus rollout · Department-wise TPO &amp; NAAC Skill Report</p>
       </div> : <LearnerProof/>}
@@ -362,6 +369,8 @@ function Diagnostic() {
 function CampusEnquiry({inline=false}:{inline?:boolean}) {
   const [designation,setDesignation]=useState("")
   const [size,setSize]=useState("")
+  const [query]=useSearchParams()
+  const bootcamp=query.get("intent")==="bootcamp"
   const [name,setName]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[org,setOrg]=useState(""),[message,setMessage]=useState(""),[accepted,setAccepted]=useState(false)
   const [state,setState]=useState<{status:"idle"|"sending"|"sent"|"failed";message?:string}>({status:"idle"})
   const busy=useRef(false)
@@ -372,14 +381,14 @@ function CampusEnquiry({inline=false}:{inline?:boolean}) {
     if(busy.current||!accepted)return
     busy.current=true;setState({status:"sending"})
     try{
-      const title=inline?"Request 1-Page MoU / Book Campus Demo":"Schedule campus call"
+      const title=inline?"Request 1-Page MoU / Book Campus Demo":bootcamp?"Schedule on-campus AI & Data Bootcamp":"Schedule campus call"
       const result=await sendEnquiry({kind:"institution",name,email,phone:phone.trim()||undefined,acceptedTerms:true,message:["Founding launch: "+title,"Organisation: "+org.trim(),inline?"Designation: "+designation+" · Batch size: "+size:message.trim()].filter(Boolean).join("\n\n")})
       if(!result?.id)throw new Error("No enquiry reference came back. Please contact Skylent.")
       setState({status:"sent",message:result.id})
     }catch(error){setState({status:"failed",message:enquiryErrorMessage(error)})}
     finally{busy.current=false}
   }
-  return <div className="fl-panel fl-lead"><p className="fl-kicker">Partnership enquiry</p><h2>{inline?<>Request 1-Page MoU <br/>/ Book Campus Demo</>:"Schedule a campus call"}</h2>
+  return <div id="campus-request" className="fl-panel fl-lead"><p className="fl-kicker">Partnership enquiry</p><h2>{inline?<>Request 1-Page MoU <br/>/ Book Campus Demo</>:bootcamp?"Plan the AI & Data Bootcamp":"Schedule a campus call"}</h2>
     {state.status==="sent"?<><p ref={statusRef} tabIndex={-1} role="status" className="fl-success">Enquiry received. Reference: <strong>{state.message}</strong></p><p>Keep this reference for follow-up. The team can discuss the pilot scope with you.</p><button className="fl-button fl-secondary" type="button" onClick={()=>{setName("");setEmail("");setPhone("");setOrg("");setMessage("");setDesignation("");setSize("");setAccepted(false);setState({status:"idle"})}}>Send another enquiry</button></>:<form onSubmit={submit} aria-busy={state.status==="sending"}>
       <div className="fl-form-grid">
         {inline && <>
@@ -395,7 +404,7 @@ function CampusEnquiry({inline=false}:{inline?:boolean}) {
       <button className="fl-button" type="submit" disabled={state.status==="sending"||!accepted}>{state.status==="sending"?"Sending…":inline?"Request MoU & demo":"Request campus call"} {arrow}</button>
       {!inline&&<p className="fl-note">No payment is collected through this form. You can also contact us directly.</p>}
     </form>}
-    {!inline&&<WhatsApp message="Hello Skylent, I would like to discuss a college pilot."/>}
+    {inline&&<p className="fl-note">We’ll reply with the proposal and arrange a demo time.</p>}
   </div>
 }
 function SprintCheckout({offer}:{offer:FoundingOffer}){
@@ -426,6 +435,7 @@ function SprintCheckout({offer}:{offer:FoundingOffer}){
 }
 
 function Sprint(){
+  const origin=catalogueOrigin(useLocation().state)
   const [params]=useSearchParams()
   const offer=foundingOfferForKey(params.get("track"))
   const catalogue=useProgrammes()
@@ -435,6 +445,7 @@ function Sprint(){
   const {loading}=availability
   return <Shell><section className="fl-subpage batch-page"><div className="fl-wrap">
     <Loading catalogue={catalogue}/>
+    {origin&&<Link className="pc-link" to={origin}>← Back to results</Link>}
     <div className="fl-track-tabs" aria-label="Workshop and project programme type">{programmes.map(p=>
       <Link key={p.id} to={p.tuition_slot==="workshop"?"/sprint":"/sprint?track=deployment"} aria-current={item?.id===p.id?"page":undefined}>{p.tuition_slot==="workshop"?"Workshop":"Builder Sprint"} <span>{money(p.fee_inr)}</span></Link>)}</div>
     {loading&&<p role="status">Checking batch availability…</p>}
@@ -504,7 +515,8 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
           <p>Send a free request. We’ll confirm the dates and availability before you pay.</p>
           <div className="sprint-options">
           <button type="button" className="fl-button" data-track-enrol onClick={()=>setUpdates(true)}>Enrol Now →</button>
-          {updates&&<Dialog title={item.title} close={()=>setUpdates(false)}>
+          {updates&&<Dialog enquiry title={item.title} close={()=>setUpdates(false)}>
+            <p>{batchDate(item)} · {money(item.fee_inr)}</p>
             <VisitorEnquiry interest={interest} intent="enrolment"/>
           </Dialog>}
           <a className="fl-text-link" target="_blank" rel="noopener noreferrer" href={whatsappUrl("Please send me updates about "+interest)}>WhatsApp enquiry ↗</a>
@@ -616,7 +628,7 @@ function Rollout(){
         <li><span className="portal-label">01 / 0–24 hrs</span><h3>Agree the scope</h3><p>Confirm departments, cohort size, venue and the responsibilities of the college and Skylent.</p></li>
         <li><span className="portal-label">02 / 24–48 hrs</span><h3>Open registration</h3><p>Share the optional registration link, collect consent and arrange project access.</p></li>
         <li><span className="portal-label">03 / 48–60 hrs</span><h3>Run a lab check</h3><p>Test Wi-Fi, projector and browser access with faculty. Run the practice dataset on a student computer.</p></li>
-        <li><span className="portal-label">04 / 60–72 hrs</span><h3>Start the bootcamp</h3><p>Confirm the register, open the shared lab and start the first session on campus.</p></li>
+        <li><span className="portal-label">04 / 60–72 hrs</span><h3>Start the bootcamp</h3><p>Start the first session and share initial attendance. The final TPO report follows both workshop days and project review.</p></li>
       </ol>
     </div></section>
     <section className="stone"><div className="portal-width portal-pair">
@@ -650,7 +662,7 @@ function CampusContact(){
         <h2>Plan your <em>campus visit.</em></h2>
         <p>Share your department, batch size and preferred dates with Tarini Prasad Tripathy, Founder &amp; MD.</p>
         <address>
-          <a href={FOUNDER_WHATSAPP} className="portal-button" target="_blank" rel="noopener noreferrer">WhatsApp Founder · +91 {CONTACT.phone}</a>
+          <a href={whatsappUrl("Hi Skylent, I’d like to arrange a campus visit.")} className="portal-button campus-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp Founder · +91 {CONTACT.phone}</a>
           <a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a>
           <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a>
         </address>
@@ -680,7 +692,7 @@ export default function FoundingLaunchPage(){
   if(pathname==="/skylab")return <PortalShell><CourseSkyLab>
     <section className="pc-heading"><div className="portal-width"><p className="portal-label">For Individuals / SkyLab</p>
       <h1>Practise in <em>your browser.</em></h1><p>Run SQL against sample data, then see how a senior engineer reviews a pull request.</p>
-      <div className="pc-browse"><Link to="/labs/sql-practice">Try SQL free →</Link><Link to="/labs">Explore all six practice cases →</Link></div></div></section>
+      </div></section>
     <SkyLab standalone/>
   </CourseSkyLab></PortalShell>
   return <FoundingHome/>

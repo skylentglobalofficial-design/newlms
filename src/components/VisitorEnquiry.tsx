@@ -5,11 +5,12 @@ import { FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
 import type { FoundingOffer } from "../../server/src/lib/founding-offers"
 import "./VisitorEnquiry.css"
 
-type Props = { interest:string; intent?:"enrolment"|"education"; campus?:boolean }
+type Props = { interest:string; intent?:"enrolment"|"education"|"access"; campus?:boolean }
 
 export function VisitorEnquiry({interest,intent,campus=false}:Props) {
   const education=intent==="education"
   const label=education?"Register Enrolment Interest":intent?"Send enrolment request":"Send enquiry"
+  const [call,setCall]=useState(!intent)
   const [accepted,setAccepted]=useState(false)
   const [pending,setPending]=useState(false)
   const [error,setError]=useState("")
@@ -29,7 +30,7 @@ export function VisitorEnquiry({interest,intent,campus=false}:Props) {
       const result=await sendEnquiry({
         kind:campus?"institution":"enquiry", name:field("name"), email:field("email"),
         phone:field("phone")||undefined, acceptedTerms:true,
-        message:(intent?"Free batch updates: ":"Callback request: ")+field("interest"),
+        message:(intent==="access"?"Course access request: ":intent?"Free batch updates: ":"Callback request: ")+field("interest")+(call&&intent?" · Please call me.":""),
       })
       if(!result?.id)throw new Error("No reference was returned. Please check with Skylent.")
       setReference(result.id)
@@ -41,9 +42,16 @@ export function VisitorEnquiry({interest,intent,campus=false}:Props) {
       Request received. Reference <strong>{reference}</strong>. {intent&&"No seat has been reserved."}
     </p>:<form onSubmit={submit} aria-busy={pending} aria-label={education?"Register Enrolment Interest":intent?"Enrolment request":"Request a callback"}>
       {intent==="enrolment"&&<p className="request-disclosure">Enrolment request — no payment charged yet. Our team will confirm your batch slot.</p>}
+      {intent==="access"&&<p className="request-disclosure">Access request only. No payment or reservation. We’ll email you when access opens.</p>}
+      {intent==="enrolment"&&<small>No seat is reserved by this request.</small>}
       <label>Full name<input name="name" required maxLength={120} autoComplete="name"/></label>
       <label>Email<input name="email" type="email" required maxLength={200} autoComplete="email"/></label>
-      <label>Phone for a callback (optional)<input name="phone" type="tel" maxLength={20} autoComplete="tel"/></label>
+      {intent&&<label>Preferred reply
+        <select value={call?"call":"email"} onChange={event=>setCall(event.target.value==="call")}>
+          <option value="email">Email</option><option value="call">Phone call</option>
+        </select>
+      </label>}
+      {call&&<label>Phone for a callback<input name="phone" type="tel" required pattern=".*[0-9].*" maxLength={20} autoComplete="tel"/></label>}
       {intent?<input type="hidden" name="interest" value={interest}/>:
         <label>Interest<input name="interest" required maxLength={200} defaultValue={interest.slice(0,200)}/></label>}
       <TermsConsent checked={accepted} onChange={setAccepted} action="sending your request"/>

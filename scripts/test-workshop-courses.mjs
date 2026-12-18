@@ -47,14 +47,12 @@ async function verify(width, height) {
   await hero.getByRole("heading", { level: 1, name: /Weekend Workshop/ }).waitFor()
   assert.match(await hero.locator('a[href="/sprint"]').innerText(), /₹499/)
   assert.doesNotMatch(await page.locator("body").innerText(), /₹99\b|Events & Webinars/i)
-  const { gradient, colors } = await hero.evaluate(node => ({
-    gradient: getComputedStyle(node).backgroundImage,
+  const { surface, colors } = await hero.evaluate(node => ({
+    surface: getComputedStyle(node).backgroundColor,
     colors: Array.from(node.querySelectorAll("h1,p"), el => getComputedStyle(el).color),
   }))
-  // Both gradient stops are opaque and every RGB channel increases toward the light end.
-  const stops = gradient.match(/rgb\([^)]+\)/g)
-  assert.equal(stops?.length, 2)
-  const lightest = Math.max(...stops.map(luminance))
+  assert.equal(surface, "rgb(10, 10, 13)")
+  const lightest = luminance(surface)
   const ratios = colors.map(color => (luminance(color) + 0.05) / (lightest + 0.05))
   assert.equal(colors.length, 3)
   assert(ratios.every(value => value >= 7), "Hero contrast " + ratios)
@@ -86,6 +84,11 @@ async function verify(width, height) {
   await direct.click()
   await page.getByRole("button", { name: "Sign in to continue" }).waitFor()
   assert.equal(page.url(), origin + "/checkout?kind=course&slug=product-management")
+  await page.getByRole("button", {name:"Sign in to continue"}).click()
+  await page.locator(".entry-order").waitFor()
+  assert.match(await page.locator(".entry-order").innerText(), /Product Management · ₹6,999/)
+  assert.equal(new URL(page.url()).searchParams.get("returnTo"),"/checkout?kind=course&slug=product-management")
+  await snapshot("Checkout-Sign-in")
   console.log(width, "direct course CTA verified through the sign-in step")
 
   // Simulate a transient failure and a closed offer without changing any data.

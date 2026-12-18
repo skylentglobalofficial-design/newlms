@@ -104,3 +104,30 @@
   .pc-filters[data-modes=true] label:is(:first-child,:last-child) { grid-column:1/-1 }
   .pc-filters[data-modes=true] select { padding-inline:8px; font-size:14px }
 }
+
+.portal main>.pc-heading {padding-block:clamp(16px,2.2vw,32px)}
+.portal main>.pc-list {padding-top:20px}
+.portal .pc-heading h1+p {margin-top:10px;max-width:76ch}
+.pc-state {min-height:62vh}
+.pc-filter-toggle {display:none}
+.pc-audience {max-width:78ch;margin-block:8px 20px}
+.pc-card {scroll-margin-top:104px}
+.pc-card[data-ready=true] {border-color:var(--skylent-royal)}
+.pc-card .programme-meta {width:100%;flex-wrap:wrap}
+.pc-card .programme-meta strong {font-size:13px;margin-left:auto}
+.portal .pc-cards {margin-top:14px}
+.portal .pc-card>div {padding:20px;gap:10px}
+.portal .pc-card footer {margin-top:2px;padding:10px 0;min-height:64px}
+.portal .pc-card p {padding-bottom:0}
+.portal .pc-card .site-photo {width:100%;object-fit:cover;border-radius:8px}
+.portal .pc-list .pc-waitlist {margin-top:12px;padding-top:12px}
+@media(max-width:680px){
+  .portal .pc-heading h1 {font-size:34px}
+  .portal .pc-list .pc-filters {grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin-bottom:12px}
+  .pc-filter-toggle {display:block;border:1px solid var(--skylent-rule);padding:0 14px;border-radius:6px;color:var(--skylent-royal);font-weight:700;min-height:46px}
+  .portal .pc-filters[data-modes=true] label:first-child {grid-column:1}
+  .pc-filters input[type=search] {font-size:16px;min-height:46px}
+  .pc-filters label:not(:first-child) {grid-column:1/-1}
+  .pc-filters[data-expanded=false] label:not(:first-child) {display:none}
+  .portal .pc-card>div {padding:16px}
+}

@@ -5,7 +5,7 @@ import "./CampusPlan.css"
 const stages = [
   ["1-Page MoU", "Confirm the department, dates, learning goals and reporting scope."],
   ["Cohort onboarding", "Share the roster, check lab access and brief the faculty coordinator."],
-  ["Live SkyLab workshop & TPO report", "Run the first practical session and share a participation and skills snapshot."],
+  ["First SkyLab session", "Share initial attendance. The final TPO report follows both workshop days and project review."],
 ]
 const measures = [
   ["Batch skill readiness", 74],

@@ -441,6 +441,11 @@ export default function LoginPage() {
     }
   }
 
+  const destination = sanitizeReturnTo(redirectState?.returnTo)
+  const checkout = destination?.startsWith("/checkout?")
+  // Display only. Checkout always re-reads the server quote on return.
+  const preview = checkout && destination === location.state?.returnTo ? location.state?.orderPreview : null
+  const exercise = destination?.startsWith("/os/projects/") || destination?.startsWith("/os/labs/")
   const signingIn = tab === 'signin'
 
   return (
@@ -453,7 +458,7 @@ export default function LoginPage() {
 
       <main className="entry-main">
         <div className="entry-col">
-          <div style={{ textAlign: 'center', marginBottom: 10 }}>
+          {legacyChrome && <div style={{ textAlign: 'center', marginBottom: 10 }}>
             <Link className="entry-mark" to="/" aria-label={`${content.brand.name} home`} style={{ margin: 0, display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none", textTransform: "none", letterSpacing: "normal" }}>
               <img src="/skylent-purple-mark.svg" alt="" aria-hidden="true" width={42} height={42} style={{ width: 42, height: 42, objectFit: "contain", display: "block", flexShrink: 0 }} />
               <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left" }}>
@@ -466,7 +471,7 @@ export default function LoginPage() {
               </span>
             </Link>
 
-          </div>
+          </div>}
 
           <div className="entry-frame">
             <div className="entry-pane">
@@ -504,9 +509,14 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              <h1 className="entry-title">{signingIn ? 'Welcome back' : 'Start learning free'}</h1>
+              <h1 className="entry-title">{checkout ? "Continue to checkout" : exercise ? "Continue to your exercise" : signingIn ? 'Welcome back' : 'Start learning free'}</h1>
               <p className="entry-lead">
-                {signingIn
+                {checkout && typeof preview?.title==="string" && Number.isFinite(preview.price) && (
+                  <strong className="entry-order">{preview.title} · ₹{preview.price.toLocaleString("en-IN")}</strong>
+                )}
+                {checkout && !suOtpSent ? "Sign in or choose Create Account. You’ll return to your order to review the price before payment."
+                  : exercise && !suOtpSent ? "Sign in with a course account to return to this exercise."
+                  : signingIn
                   ? 'One sign-in for Students, Faculty, Colleges, Organisations & Recruiters — your workspace opens automatically.'
                   : suOtpSent
                     ? `Enter the 6-digit verification code sent to ${suEmail} to activate your account.`
@@ -782,7 +792,7 @@ export default function LoginPage() {
                     </div>
                   </div>
                   <button className="entry-submit" type="submit" disabled={submitting}>
-                    {submitting ? 'Signing in…' : 'Sign In to Dashboard →'}
+                    {submitting ? 'Signing in…' : checkout || exercise ? "Sign in to continue →" : "Sign In to Dashboard →"}
                   </button>
 
                   <p className="entry-alt">
