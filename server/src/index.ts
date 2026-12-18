@@ -142,7 +142,7 @@ if (process.env.NODE_ENV === "production") {
     next()
   })
 
-  app.get("/courses/:slug", (request, response, next) => {
+  app.get(["/courses", "/courses/:slug"], (request, response, next) => {
     const location = courseRedirectLocation(request.originalUrl)
     if (!location) return next()
     response.redirect(301, location)

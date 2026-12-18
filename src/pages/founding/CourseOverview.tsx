@@ -138,7 +138,7 @@ export function CourseOverview({
     </Link>
   ) : (
     <button type="button" className="portal-button" data-track-enrol onClick={() => setRequest(true)}>
-      {free ? "Start free course" : "Enrol Now"} →
+      {free ? "Start free course" : selfPaced ? "Request access" : "Enquire Now"} →
     </button>
   )
   const ask = (
@@ -166,7 +166,7 @@ export function CourseOverview({
       <section className="pc-detail">
         <div className="portal-width">
           <Link className="pc-link" to={back}>
-            ← Back to {campus?"Bootcamps":back.startsWith("/courses")?"Courses":back.startsWith("/tracks")?"Career Tracks":back.startsWith("/certifications")?"Certifications":"Programmes"}
+            ← Back to {campus?"Bootcamps":back.startsWith("/tracks")?"Career Tracks":back.startsWith("/certifications")?"Certifications":"Programmes"}
           </Link>
           <div className="portal-split">
             <div>

@@ -760,7 +760,7 @@ export default function LoginPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                       <label htmlFor="si-password" style={{ margin: 0 }}>PASSWORD</label>
                       <Link to="/reset-password" style={{ fontSize: 12, fontWeight: 600, color: 'var(--sk-public-brand)', textDecoration: 'none' }}>
-                        Forgot password?
+                        Reset password
                       </Link>
                     </div>
                     <div style={{ position: 'relative' }}>
@@ -963,7 +963,7 @@ export default function LoginPage() {
           <p className="entry-note" style={{ textAlign: 'center', marginInline: 'auto' }}>
             {signingIn ? (
               <>By continuing, you agree to Skylent&apos;s <Link to="/terms">Terms</Link> &amp;{' '}
-                <Link to="/privacy">Privacy Policy</Link>. Need help? <Link to="/reset-password">Reset password</Link> or{' '}
+                <Link to="/privacy">Privacy Policy</Link>. Need help?{' '}
                 <Link to="/contact">contact support</Link>.</>
             ) : (
               <>Need help? <Link to="/contact">Contact support</Link>.</>

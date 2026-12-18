@@ -3074,3 +3074,12 @@
   .cat-page .cat-event-card { grid-template-columns: minmax(0, 1fr) !important; }
   .cat-page .cat-event-card > :last-child { align-items: flex-start !important; }
 }
+
+#live-lab-workbench .sk-btn {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px;
+  border:1px solid #4c1d95; border-radius:8px; font:600 14px/1.4 var(--portal-sans); cursor:pointer;
+}
+#live-lab-workbench .sk-btn-primary {background:#4c1d95;color:white}
+#live-lab-workbench .sk-btn-secondary {background:white;color:#4c1d95}
+#live-lab-workbench .sk-btn:hover {background:#36136e;color:white}
+#live-lab-workbench .sk-btn:focus-visible {outline:2px solid #4c1d95;outline-offset:3px}

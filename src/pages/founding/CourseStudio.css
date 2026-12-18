@@ -159,7 +159,7 @@
   scroll-margin-top: 90px;
 }
 .sprint-hero .site-photo {
-  margin: 22px 0;
+  margin: 18px 0 0;
 }
 .sprint-hero .jump-update {
   display: none;
@@ -462,6 +462,8 @@
     gap: 4px;
   }
   .batch-page .fl-track-tabs a {
+    white-space: normal;
+    text-wrap: balance;
     display: grid;
     gap: 2px;
     justify-content: center;

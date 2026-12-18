@@ -1,15 +1,16 @@
+import { builderSprint } from "../../../server/src/lib/launch-programmes"
 import { Syllabus } from "./PrintSheet"
 import { CoursePhoto, Photo, Tools, cover } from "./CourseMedia"
 import { siteMedia } from "@/config/site-media"
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 import { batchDate, Loading, money, ProgrammeFacts, programmeHref, EnrolAction, useEnrolmentState, schedule, trackHref, type useProgrammes } from "./PublicCatalogue"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { Tabs } from "./PortalPreviews"
 
 type Catalogue = ReturnType<typeof useProgrammes>
-const categories = ["Live Workshops & Events", "6-Week Skill Sprints", "12-Week Career Track","Degree Pathways"]
+const categories = ["Live Workshops & Events", builderSprint.title, "12-Week Career Track","Degree Pathways"]
 
 function Outcomes({items}:{items:string[]}) {
   return <ul className="programme-outcomes">{items.map(text=><li key={text}>{text}</li>)}</ul>
@@ -37,14 +38,14 @@ function ProgrammeFeature({item}:{item:Programme}) {
         {workshop?"Workshop details":"Explore Career Track"} →
       </Link>
       <Syllabus item={item}/>
-      <CoursePhoto item={item} eager/>
+      <div className="programme-delivery"><ProgrammeIcon name="ship"/>{item.capstone_project.title}</div>
     </div>
     <div>
+      <CoursePhoto item={item} eager/>
       <div className="learning-help"><h4>How Skylent helps you</h4>
         <p>{workshop?"A mentor works through a retail dataset with you, then reviews your query and checks your app against the original figures.":"Work through your project with a senior engineer and rehearse a walkthrough in three mock interviews."}</p></div>
       <h4>What you build &amp; walk away with</h4>
       <Outcomes items={outcomes}/>
-      <div className="programme-delivery"><ProgrammeIcon name="ship"/>{item.capstone_project.title}</div>
     </div>
   </article>
 }
@@ -54,7 +55,7 @@ function HomeCard({item,href}:{item:Programme;href:string}){
   return <article>
     <ProgrammeFacts item={item} offer={offer}/>
     <h3>{item.title}</h3>
-    <div className="programme-schedule">{schedule(item)+" · "}<strong>{money(item.fee_inr)}</strong></div>
+    <div className="programme-schedule"><span>{schedule(item)}</span><strong>{money(item.fee_inr)}</strong></div>
     <EnrolAction item={item} offer={offer}/>
     <CoursePhoto item={item} eager/>
     <Tools items={item.tools_stack}/>
@@ -65,10 +66,10 @@ function HomeCard({item,href}:{item:Programme;href:string}){
 }
 
 export function Programmes({catalogue}:{catalogue:Catalogue}) {
-  const [tab,setTab] = useState(()=>{
-    const index=Number(new URLSearchParams(window.location.search).get("pathway"))
-    return categories[index]?index:0
-  })
+  const {search,hash}=useLocation()
+  const navigate=useNavigate()
+  const requested=Number(new URLSearchParams(search).get("pathway"))
+  const tab=categories[requested]?requested:0
   // Warm the bundled covers before the visitor changes tabs. Do not prefetch remote uploads.
   useEffect(()=>{
     const photos = new Set([siteMedia.degrees, ...catalogue.items.filter(item=>!item.course).map(cover)])
@@ -80,11 +81,10 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
     }
   },[catalogue.items])
   function changeTab(index:number){
-    setTab(index)
-    const url=new URL(window.location.href)
-    if(index)url.searchParams.set("pathway",String(index))
-    else url.searchParams.delete("pathway")
-    history.replaceState(history.state,"",url)
+    const query=new URLSearchParams(search)
+    if(index)query.set("pathway",String(index))
+    else query.delete("pathway")
+    navigate({search:query.toString(),hash},{replace:true,preventScrollReset:true})
   }
   const slot = (name:Programme["tuition_slot"])=>catalogue.items.find(item=>item.tuition_slot===name)
   const feature = slot(tab===0?"workshop":"full")
@@ -95,7 +95,7 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
     return href && !item.course && item.type==="skill_course" ? [{item,href}] : []
   })
   const campus = slot("campus")
-  const empty = <p role="status">No programmes are available in this category. <Link className="fl-text-link" to="/courses">Browse all skills →</Link></p>
+  const empty = <p role="status">No programmes are available in this category. <Link className="fl-text-link" to="/programmes">Browse all skills →</Link></p>
 
   return <section id="programmes" aria-labelledby="programmes-title"><div className="portal-width">
     <p className="portal-label">02 / Programmes &amp; Events</p>

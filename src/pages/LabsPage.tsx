@@ -109,7 +109,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                     {currentTrack.label}
                   </h2>
                 </div>
-                {currentTrack.projectType === "northwind-margin-audit" ? <Link className="os-btn os-btn-primary" to="/labs/sql-practice">Run SQL free</Link> : null}
+                {currentTrack.projectType === "northwind-margin-audit" ? <Link className="sk-btn sk-btn-secondary" to="/labs/sql-practice">Run SQL free</Link> : null}
                 <Link
                   to={currentTrack.studioHref}
                   style={{

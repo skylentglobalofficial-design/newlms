@@ -28,7 +28,7 @@ const TERMS: Section[] = [
     body: [
       "Give accurate details when you sign up and keep your password private. You are responsible for activity on your account.",
       "To protect certificate integrity, your full name printed on certificates can be updated once every 180 days (6 months) from your Profile Settings.",
-      "We may suspend an account that is used to harm other learners, share single-user login sessions across unauthorized devices, misuse the platform, or break these terms.",
+      "We may suspend an account that is used to harm other learners, share single-user login sessions across unauthorised devices, misuse the platform, or break these terms.",
     ],
   },
   {

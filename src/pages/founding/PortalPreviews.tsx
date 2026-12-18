@@ -44,13 +44,14 @@ export function Tabs({label,items,current,onSelect,children}:{label:string;items
   </div>
 }
 
-const starter = "SELECT region,\n       COUNT(*) AS orders,\n       SUM(units) AS units\nFROM retail_sales\nWHERE returned = 'no'\nGROUP BY region\nORDER BY units DESC;"
+const sqlFile = "RETAIL_SALES.SQL"
+const starter = "SELECT region,\n       COUNT(*) AS orders,\n       SUM(units) AS units\nFROM retail_sales\nWHERE returned = 'no'\n  AND units > 0\n  AND unit_price > 0\nGROUP BY region\nORDER BY units DESC;"
 const review = [
   "  SELECT region,",
   "-        COUNT(*) AS units",
   "+        SUM(units) AS units",
   "  FROM retail_sales",
-  "+ WHERE returned = 'no'",
+  "+ WHERE returned = 'no' AND units > 0 AND unit_price > 0",
   "  GROUP BY region;",
 ]
 type Output = {headers:string[];rows:string[][];truncated:boolean} | {error:string}
@@ -59,7 +60,7 @@ type Output = {headers:string[];rows:string[][];truncated:boolean} | {error:stri
 // regression runs the same query in the worker and compares every cell.
 const starterOutput:Output={
   headers:["region","orders","units"],
-  rows:[["South","43","207"],["West","47","204"],["North","40","168"],["East","36","163"],["NULL","2","12"]],
+  rows:[["South","43","207"],["West","46","203"],["North","39","170"],["East","36","163"],["NULL","2","12"]],
   truncated:false,
 }
 
@@ -89,12 +90,12 @@ function SqlPreview({editable}:{editable:boolean}){
   useEffect(()=>()=>stop.current?.(),[])
   return <div className="portal-console">
     <div>
-      {editable ? <><label htmlFor="preview-query" className="portal-label">01 / retail_sales.sql</label>
-      <CodeEditor id="preview-query" spellCheck={false} rows={8} value={sql} disabled={running} onChange={e=>{setSql(e.target.value);setResult(null)}}/>
+      {editable ? <><label htmlFor="preview-query" className="portal-label">{sqlFile}</label>
+      <CodeEditor id="preview-query" spellCheck={false} rows={10} value={sql} disabled={running} onChange={e=>{setSql(e.target.value);setResult(null)}}/>
       <div className="portal-actions"><button className="portal-button" disabled={running||!sql.trim()} onClick={()=>run(sql)}>Run query ▸</button>
         <button disabled={running||sql===starter} onClick={()=>{setSql(starter);setResult(starterOutput)}}>Reset</button>
       </div></> : <>
-        <p className="portal-label">01 / retail_sales.sql</p>
+        <p className="portal-label">{sqlFile}</p>
         <pre className="skylab-syntax preview-source"><code><CodeText value={starter}/></code></pre>
       </>}
     </div>
@@ -107,6 +108,7 @@ function SqlPreview({editable}:{editable:boolean}){
               <tbody>{result.rows.map((row,i)=><tr key={i}>{row.map((value,j)=><td key={j}>{value}</td>)}</tr>)}</tbody>
             </table>
           </div>
+          {sql===starter && <p>166 of 180 orders qualify. Two have no region (NULL).</p>}
           <p>{result.truncated?"First 100 rows":result.rows.length+(result.rows.length===1?" row":" rows")} · Practice data</p>
         </>}
       </div>
@@ -134,12 +136,12 @@ export function SkyLab({standalone=false}:{standalone?:boolean}){
       : <Link className="portal-button preview-link" to="/labs/sql-practice">Open in SkyLab →</Link>}</div>
     <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior Engineer PR Review"]} current={active} onSelect={setActive}>
       {active===0?<SqlPreview editable={standalone}/>:<div className="portal-console">
-        <div><p className="portal-label">sales.sql · Sample pull request</p>
+        <div><p className="portal-label">{sqlFile} · Sample pull request</p>
           <pre className="skylab-syntax">{review.map(line=><code key={line} data-change={line[0]}><CodeText value={line}/>{"\n"}</code>)}</pre>
         </div>
         <div><p className="portal-label">Senior reviewer · Feedback</p>
-          <h3>Line 3 · Count units</h3><p>One order can include five units. Sum the units column so that order contributes five, instead of one.</p>
-          <h3>Line 5 · Exclude returns</h3><p>Filter out returned orders before grouping. Add a test with a returned order and confirm that the total stays the same.</p>
+          <h3>Line 2 · Count units</h3><p>One order can include five units. Sum the units column so that order contributes five, instead of one.</p>
+          <h3>Line 4 · Exclude returns</h3><p>Filter out returned orders before grouping. Add a test with a returned order and confirm that the total stays the same.</p>
         </div>
       </div>}
     </Tabs>

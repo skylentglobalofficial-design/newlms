@@ -24,9 +24,9 @@ export function CourseDetailContent({ slug, preview = false }: { slug?: string; 
   }, [catalog.data?.title, preview])
 
   if (catalog.loading) return <ProgrammeSkeleton />
-  if (catalog.error) return <ProgrammeMessage alert title="This course could not be loaded." actions={<><button className="sk-btn sk-btn-primary" type="button" onClick={() => void catalog.reload()}>Try again</button><Link className="sk-btn sk-btn-secondary" to="/courses">Back to courses</Link></>}>The catalogue request failed. Please try again.</ProgrammeMessage>
+  if (catalog.error) return <ProgrammeMessage alert title="This course could not be loaded." actions={<><button className="sk-btn sk-btn-primary" type="button" onClick={() => void catalog.reload()}>Try again</button><Link className="sk-btn sk-btn-secondary" to="/programmes">Back to courses</Link></>}>The catalogue request failed. Please try again.</ProgrammeMessage>
   const course = catalog.data
-  if (!course) return <ProgrammeMessage title="This course is not in the catalogue." actions={<Link className="sk-btn sk-btn-primary" to="/courses">Browse courses</Link>}>It may have been renamed, withdrawn or not yet published.</ProgrammeMessage>
+  if (!course) return <ProgrammeMessage title="This course is not in the catalogue." actions={<Link className="sk-btn sk-btn-primary" to="/programmes">Browse courses</Link>}>It may have been renamed, withdrawn or not yet published.</ProgrammeMessage>
 
   const confirmed = !catalog.offline
   // Keep the existing legacy-course eligibility fallback, but an explicit API decision wins.

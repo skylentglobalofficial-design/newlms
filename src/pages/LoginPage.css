@@ -125,7 +125,8 @@ html[data-native-app="true"] .entry-top {
 }
 
 .entry-field input::placeholder {
-  color: var(--sk-public-focus,#94a3b8);
+  color: #6b707b;
+  opacity: 1;
 }
 
 /* Primary Submit & Google Buttons used by LoginPage.tsx (.entry-submit, .entry-google) */

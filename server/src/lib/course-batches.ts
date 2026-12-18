@@ -3,16 +3,11 @@ import { PRODUCT_MANAGEMENT_SLUG } from "./authored-courses.js"
 import { courseIsEnrolable } from "./course-publication.js"
 import { FOUNDING_OFFERS, foundingOfferForSlug } from "./founding-offers.js"
 import { prisma } from "./prisma.js"
+import { programmeFees } from "./launch-programmes.js"
 
 // Public catalogue IDs and LMS IDs are separate namespaces. A specialisation
 // buys its own event registration. Never grant a similarly named legacy course.
-export const programmeFees = new Map([
-  ["analytics-sql", 4999],
-  ["analytics-generative-ai", 4999],
-  ["full-stack-engineering", 4999],
-  ["product-management-foundations", 4999],
-  ["full-career-track", 11999],
-])
+export { programmeFees }
 export const reservedEvents = FOUNDING_OFFERS.map((offer) => offer.slug)
 type Client = Prisma.TransactionClient
 type Product = {
