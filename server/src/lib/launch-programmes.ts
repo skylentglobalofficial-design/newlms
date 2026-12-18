@@ -17,10 +17,19 @@ export const programmeFees = new Map([
   ["full-career-track", 11999] as const,
 ])
 
+function foundingForSlug(slug:string) {
+  return slug === "weekend-workshop" ? workshop : slug === "builder-sprint" ? builderSprint : undefined
+}
+
+export function programmeTitle(item:Pick<Programme,"slug"|"title"> & {course?:unknown}) {
+  if (item.course) return item.title
+  return foundingForSlug(item.slug)?.title ?? specialisations.get(item.slug) ?? item.title
+}
+
 export function publicProgramme(item: Programme): Programme {
   if (item.course) return item
-  const founding = item.slug === "weekend-workshop" ? workshop : item.slug === "builder-sprint" ? builderSprint : undefined
-  const title = founding?.title ?? specialisations.get(item.slug) ?? item.title
+  const founding = foundingForSlug(item.slug)
+  const title = programmeTitle(item)
   const fee_inr = founding?.fee ?? programmeFees.get(item.slug) ?? item.fee_inr
   return { ...item, title, fee_inr }
 }

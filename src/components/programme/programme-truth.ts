@@ -33,7 +33,7 @@ export function linkedLearningFromApi(slugs: string[]): LinkedLearning[] {
     return {
       slug: courseSlug,
       title: course?.title ?? courseSlug,
-      to: `/courses/${courseSlug}`,
+      to: `/programmes/${courseSlug}`,
       authored,
       maturityLabel: authored ? "Ready to start" : "Catalogue listing",
     }

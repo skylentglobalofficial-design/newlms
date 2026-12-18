@@ -210,7 +210,7 @@ function NorthwindExercise({ returnsTask, fromCollege }: { returnsTask: boolean;
       </div>
 
       <nav className="public-sql__return" aria-label="Continue learning">
-        {fromCollege ? <Link to="/institutions">Back to Campus Lab Pack</Link> : <Link to="/courses/analytics-sql">Back to Data Analytics</Link>}
+        {fromCollege ? <Link to="/institutions">Back to Campus Lab Pack</Link> : <Link to="/programmes/analytics-sql">Back to Data Analytics</Link>}
         <Link to="/labs">All six practice cases</Link>
         <Link to="/os/labs/data-analytics/northwind?mode=sql">Full course workspace · Sign-in required</Link>
       </nav>

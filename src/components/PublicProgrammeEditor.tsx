@@ -125,7 +125,7 @@ export default function PublicProgrammeEditor(){
       <option value="">Create a programme</option>
       {rows.map(row=><option value={row.id} key={row.id}>{row.title} · {row.status}</option>)}
     </select></label>
-    <div role="status">{status} {current?.status==="published"&&<a href={"/courses/"+current.slug} target="_blank" rel="noreferrer">View public page ↗</a>}</div>
+    <div role="status">{status} {current?.status==="published"&&<a href={"/programmes/"+current.slug} target="_blank" rel="noreferrer">View public page ↗</a>}</div>
     <RecordForm key={current?current.id+current.revision:"new"} item={current} saved={row=>{
       setRows(previous=>[row,...previous.filter(x=>x.id!==row.id)])
       setCurrent(row)

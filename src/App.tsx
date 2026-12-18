@@ -302,6 +302,7 @@ function AppRoutes() {
         <Route path="/colleges/rollout" element={<FoundingLaunchPage />} />
         <Route path="/colleges/contact" element={<FoundingLaunchPage />} />
         <Route path="/skylab" element={<FoundingLaunchPage />} />
+        <Route path="/campus" element={<Navigate replace to={{ pathname: "/colleges", search, hash }} />} />
         <Route path="/business" element={<Navigate replace to={{ pathname: "/colleges", search, hash }} />} />
 
         {/* Dedicated Order Details & Real PayU Checkout */}
@@ -357,7 +358,7 @@ function AppRoutes() {
 
         {/* Programmes are the learner-facing product layer; keep /programs for compatibility. */}
         <Route path="/programmes" element={legacyCatalogue ? <ProgramsPage /> : <PublicCatalogue />} />
-        <Route path="/programmes/:slug" element={<ProgramPage />} />
+        <Route path="/programmes/:slug" element={legacyCatalogue ? <ProgramPage /> : <PublicCatalogue />} />
         <Route
           path="/programs"
           element={<Navigate to="/programmes" replace />}

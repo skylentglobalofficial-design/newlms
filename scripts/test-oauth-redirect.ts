@@ -165,19 +165,19 @@ try {
   assert(apexRedirectLocation("www.skylent.live", "//evil.example") === "https://skylent.live/", "a protocol-relative path cannot leave the apex")
   assert(apexRedirectLocation("www.skylent.live", "/\\evil") === "https://skylent.live/", "a backslash path cannot leave the apex")
   assert(
-    canonicalUrlForPath("/programmes/data-analytics-pro") === "https://skylent.live/courses/data-analytics-pro",
+    canonicalUrlForPath("/programmes/data-analytics-pro") === "https://skylent.live/programmes/data-analytics-pro",
     "programme detail aliases point to the public catalogue canonical",
   )
   for (const listing of ["/programs", "/programmes/"]) {
     assert(canonicalUrlForPath(listing) === "https://skylent.live/programmes", "catalogue aliases match the sitemap")
   }
-  assert(canonicalUrlForPath("/courses?q=sql") === "https://skylent.live/courses", "skill listing is canonical")
+  assert(canonicalUrlForPath("/courses?q=sql") === "https://skylent.live/programmes", "skill listing is canonical")
   assert(canonicalUrlForPath("/contact?for=institution") === "https://skylent.live/contact", "canonical omits the query")
   assert(canonicalUrlForPath("//evil.example/phish") === "https://skylent.live/", "canonical rejects a protocol-relative path")
   const withCanonical = injectCanonicalLink("<head><title>Skylent</title></head>", "/courses/sql")
-  assert(withCanonical.includes('<link rel="canonical" href="https://skylent.live/courses/sql">'), "HTML gains one canonical link")
+  assert(withCanonical.includes('<link rel="canonical" href="https://skylent.live/programmes/sql">'), "HTML gains one canonical link")
   const replaced = injectCanonicalLink(withCanonical, "/")
-  assert(replaced.includes('href="https://skylent.live/"') && !replaced.includes("/courses/sql"), "a later canonical replaces the first")
+  assert(replaced.includes('href="https://skylent.live/"') && !replaced.includes("/programmes/sql"), "a later canonical replaces the first")
   const indexHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8")
   const institution = injectOpenGraphMeta(indexHtml, "/institutions")
   assert(institution.includes("<title>Campus Lab Pack for Colleges · Skylent</title>"), "College share metadata names the actual page")

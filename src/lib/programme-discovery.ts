@@ -103,7 +103,7 @@ export function programmeDiscoveryCards(): ProgrammeDiscoveryCard[] {
       material: dataset?.filename ?? "",
       materialDetail: dataset?.detail ?? "",
       courseTitle: course.title,
-      courseHref: `/courses/${courseSlug}`,
+      courseHref: `/programmes/${courseSlug}`,
       visual: profile.visual,
       honesty: view.honesty,
       enrollOpen: view.enrollOpen,

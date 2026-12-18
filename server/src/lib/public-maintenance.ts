@@ -11,7 +11,7 @@ export function publicMaintenanceEnabled(hostname: string | undefined, setting: 
 }
 
 const marketing = new Set([
-  "preview", "diagnostic", "sprint", "tracks", "certifications", "skylab", "colleges", "business", "path", "find-my-path", "education", "exams", "programme", "programmes",
+  "preview", "diagnostic", "sprint", "tracks", "certifications", "skylab", "colleges", "business", "campus", "path", "find-my-path", "education", "exams", "programme", "programmes",
   "program", "programs", "skills", "institutions", "employers", "universities",
   "courses", "course", "workshops", "workshop", "event", "events", "degree", "degrees",
   "stories", "about", "team", "blog",

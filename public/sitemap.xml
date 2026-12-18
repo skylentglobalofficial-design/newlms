@@ -16,4 +16,15 @@
   <url><loc>https://skylent.live/diagnostic</loc></url>
   <url><loc>https://skylent.live/verify</loc></url>
   <url><loc>https://skylent.live/about</loc></url>
+  <!-- Published programmes -->
+  <url><loc>https://skylent.live/programmes/analytics-generative-ai</loc></url>
+  <url><loc>https://skylent.live/programmes/analytics-sql</loc></url>
+  <url><loc>https://skylent.live/programmes/builder-sprint</loc></url>
+  <url><loc>https://skylent.live/programmes/campus-ai-data-bootcamp</loc></url>
+  <url><loc>https://skylent.live/programmes/data-analytics</loc></url>
+  <url><loc>https://skylent.live/programmes/full-career-track</loc></url>
+  <url><loc>https://skylent.live/programmes/full-stack-engineering</loc></url>
+  <url><loc>https://skylent.live/programmes/product-management</loc></url>
+  <url><loc>https://skylent.live/programmes/product-management-foundations</loc></url>
+  <url><loc>https://skylent.live/programmes/weekend-workshop</loc></url>
 </urlset>

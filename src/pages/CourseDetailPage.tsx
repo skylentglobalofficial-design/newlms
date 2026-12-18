@@ -35,7 +35,7 @@ export function CourseDetailContent({ slug, preview = false }: { slug?: string; 
   // request a standalone quote for a paid Builder course reached by an old link.
   if (confirmed && !preview && course.authoredInApp && course.price > 0 &&
       !isAuthoredCourse(course.slug) && location.pathname.startsWith("/course/")) {
-    return <Navigate replace to={"/courses/" + encodeURIComponent(course.slug) + location.search + location.hash}/>
+    return <Navigate replace to={"/programmes/" + encodeURIComponent(course.slug) + location.search + location.hash}/>
   }
   const payment = searchParams.get("payment")
 

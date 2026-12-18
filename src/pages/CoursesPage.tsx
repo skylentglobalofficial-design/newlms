@@ -168,7 +168,7 @@ function CourseCard({ view, confirmed = true }: { view: CatalogCourseListView; c
 
   return (
     <Link
-      to={`/courses/${view.slug}`}
+      to={`/programmes/${view.slug}`}
       style={{
         display: "flex",
         flexDirection: "column",

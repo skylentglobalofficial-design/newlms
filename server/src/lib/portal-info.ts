@@ -22,6 +22,9 @@ export const CAMPUS_META = {
 }
 
 const publicPages:Record<string,[string,string]> = {
+  "/labs":["Practice Labs","Practise SQL in your browser and check the results against a retail sales dataset."],
+  "/terms":["Terms & Conditions","Read Skylent’s enrolment, payment and refund terms and find out how to raise a grievance."],
+  "/privacy":["Privacy Policy","Learn how Skylent collects, uses and protects personal data and how to contact our Grievance Officer."],
   "/about":["About Skylent","Meet the founder and learn how SkyLab, code reviews and capstone feedback work at Skylent Global Private Limited."],
   "/programmes":["Programmes","Compare our live workshops, career tracks and self-paced courses by topic, format and fee."],
   "/tracks":["Career Tracks","Compare live Builder Sprints and full career tracks with SkyLab reviews and interview practice."],
@@ -43,21 +46,22 @@ export function portalForPath(pathname: string) {
 
 /** Preserve campaign parameters on the old campus entry point. */
 export function campusRedirectLocation(url: string) {
-  const match = /^\/business\/?(\?.*)?$/i.exec(url)
+  const match = /^\/(?:business|campus)\/?([?#].*)?$/i.exec(url)
   return match ? "/colleges" + (match[1] ?? "") : null
 }
 
-const courseRedirects = new Map([
-  ["/courses", "/programmes"],
-  ["/courses/full-stack-web", "/courses/full-stack-engineering"],
-  ["/courses/generative-ai", "/courses/analytics-generative-ai"],
+const legacyCourseSlugs = new Map([
+  ["full-stack-web", "full-stack-engineering"],
+  ["generative-ai", "analytics-generative-ai"],
 ])
 
-// Only public course URLs are aliases. LMS and checkout slugs are separate identifiers.
+// Only public course URLs are aliases. LMS and checkout identifiers stay unchanged.
 export function courseRedirectLocation(url: string) {
   const path = url.split(/[?#]/, 1)[0]
-  const destination = courseRedirects.get(path.replace(/\/$/, ""))
-  return destination ? destination + url.slice(path.length) : null
+  const match = /^\/courses(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?\/?$/.exec(path)
+  if (!match) return null
+  const slug = match[1]
+  return "/programmes" + (slug ? "/" + (legacyCourseSlugs.get(slug) ?? slug) : "") + url.slice(path.length)
 }
 
 export function canonicalPublicPath(path: string) {
@@ -65,8 +69,9 @@ export function canonicalPublicPath(path: string) {
   const course = courseRedirectLocation(route)
   if (course) return course
   if (route === "/team") return "/about"
-  if (route === "/business") return "/colleges"
+  if (campusRedirectLocation(route)) return "/colleges"
   if (route === "/workshops" || route === "/workshop") return "/workshop"
   if (["/programs", "/programmes"].includes(route)) return "/programmes"
-  return path.replace(/^\/(?:programmes|programs)(?=\/|$)/, "/courses")
+  if (/^\/(?:programmes|programs)\//.test(route)) return route.replace(/^\/programs\//, "/programmes/")
+  return path
 }

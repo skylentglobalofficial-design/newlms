@@ -244,7 +244,7 @@ export default function EventDetailPage() {
                   ) : founding ? (
                     <Link className="cat-btn cat-btn-primary cat-btn-lg" to={"/sprint?track="+founding.key}>Review founding sprint</Link>
                   ) : event.batchCourse ? (
-                    <Link className="cat-btn cat-btn-primary cat-btn-lg" to={"/courses/"+encodeURIComponent(event.batchCourse)}>View course and enrolment</Link>
+                    <Link className="cat-btn cat-btn-primary cat-btn-lg" to={"/programmes/"+encodeURIComponent(event.batchCourse)}>View course and enrolment</Link>
                   ) : event.feeRupees ? (
                     <Link className="cat-btn cat-btn-primary cat-btn-lg" to={`/checkout?kind=workshop&slug=${encodeURIComponent(event.slug)}`}>
                       Review registration

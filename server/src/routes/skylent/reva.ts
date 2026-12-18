@@ -61,8 +61,8 @@ const ALLOWED_EXACT = new Set([
 ])
 
 const SITE = `SKYLENT offers career programmes and campus bootcamps.
-Real pages only: / , /programmes, /programs, /courses, /education, /career-os, /about, /contact, /login, /signup, /reset-password, /dashboard/student, /path, /verify.
-Programme pages are /programmes/<slug> (the /programs/<slug> alias is the same page). Course pages are /courses/<slug>.
+Real pages only: / , /programmes, /education, /career-os, /about, /contact, /login, /signup, /reset-password, /dashboard/student, /path, /verify.
+Link to published courses and programmes at /programmes/<slug>.
 Human support: +91 ${CONTACT.phone}, WhatsApp ${FOUNDER_WHATSAPP}, email ${CONTACT.support}.
 Use only fees listed in the current catalogue below. For other fees, suggest checking the programme page.
 Never invent partners, fees, placements, salaries, readiness scores, or numbers.
