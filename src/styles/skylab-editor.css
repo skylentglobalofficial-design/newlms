@@ -13,8 +13,11 @@ html #root .skylab-editor > :is(textarea,pre) {
   text-transform:none; font-variant-ligatures:none;
 }
 html #root .skylab-editor > textarea {
-  resize:vertical; overflow:auto; background:var(--skylent-obsidian) !important;
+  resize:none; overflow:auto; scrollbar-width:thin; scrollbar-color:#686779 #15151b; background:var(--skylent-obsidian) !important;
   color:transparent !important; caret-color:white; opacity:1;
+}
+@media(max-width:768px) {
+  html #root .skylab-editor > textarea.retail-query {min-height:calc(13lh + 28px)}
 }
 html #root .skylab-editor > textarea::selection { background:#543289; color:transparent }
 html #root .skylab-editor > textarea::placeholder { color:#bebccb }

@@ -99,13 +99,13 @@ async function verify(width, height) {
   for (const [status, json] of [[404, {}], [200, { data: { price: 4999 } }]]) {
     await page.route(origin + quote, route => route.fulfill({ status, json }), { times: 1 })
     await page.goto(origin + pm)
-    await summary.getByRole("button", { name: /Enrol Now/ }).waitFor()
+    await summary.getByRole("button", { name: /Request access/ }).waitFor()
     assert.equal(await page.locator("a[data-track-enrol]").count(), 0)
   }
   await page.evaluate(() => window.dispatchEvent(new Event("focus")))
   await direct.waitFor()
   await page.goto(origin + "/courses/product-management-foundations")
-  await summary.getByRole("button", { name: /Enrol Now/ }).waitFor()
+  await summary.getByRole("button", { name: /Enquire Now/ }).waitFor()
   assert.equal(await direct.count(), 0)
   console.log(width, "closed offer, price mismatch, retry, refresh and separate specialisation verified")
 
@@ -137,8 +137,8 @@ async function verify(width, height) {
   assert.equal((await missing).status(), 404)
   await page.getByRole("heading", { level: 1, name: "Course not found" }).waitFor()
   assert.equal(await page.locator("main [data-track-enrol]").count(), 0)
-  await page.locator('main a[href="/courses"]').click()
-  await page.waitForURL(origin + "/courses")
+  await page.locator('main a[href="/programmes"]').click()
+  await page.waitForURL(origin + "/programmes")
   await page.close()
 }
 

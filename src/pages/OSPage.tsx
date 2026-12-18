@@ -17,7 +17,7 @@ export default function OSPage() {
           <p>{section.description}</p>
           <div className="se-actions">
             <Link className="se-btn se-primary" to="/dashboard/student#student-projects">Open my projects <span aria-hidden="true">→</span></Link>
-            <Link className="se-btn se-outline" to="/courses">Explore courses</Link>
+            <Link className="se-btn se-outline" to="/programmes">Explore courses</Link>
           </div>
         </div>
       </header>

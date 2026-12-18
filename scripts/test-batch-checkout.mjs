@@ -113,7 +113,7 @@ export async function checkBatches({ session, origin, prisma, shot, fits, errors
       const cta = p.locator("[data-track-enrol]").first()
       assert.equal(await cta.evaluate((n) => n.tagName), closed ? "BUTTON" : "A")
       if (closed) {
-        assert.match(await cta.innerText(), /Enrol Now/)
+        assert.match(await cta.innerText(), /Enquire Now|Request access/)
         await cta.click()
         await p.getByRole("dialog").getByRole("form", { name: "Enrolment request" }).waitFor()
         await shot(p, width, "closed-" + t.index)

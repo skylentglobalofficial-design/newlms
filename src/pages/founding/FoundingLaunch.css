@@ -180,7 +180,7 @@ html:has(.portal),body:has(.portal) { overflow-x:clip }
 .portal-console h3 { font-size:19px; margin:18px 0 7px }
 .portal-console h3+p+p { margin-top:16px; font-size:13px }
 .portal-console label { display:block; margin-bottom:12px; color:var(--skylent-lavender-active)!important }
-.portal-console>div>pre { width:100%; background:transparent; border:0; resize:vertical; min-height:170px; padding:0; margin:0 0 16px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.7 var(--portal-mono)!important; color:white }
+.portal-console>div>pre { width:100%; background:transparent; border:0; min-height:170px; padding:0; margin:0 0 16px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.7 var(--portal-mono)!important; color:white }
 .portal-console code { font:inherit!important; display:block; padding:4px 8px }
 .portal-console code[data-change="+"] { background:#12302a; color:#acebd4 }
 .portal-console code[data-change="-"] { background:#361d26; color:#ffccd5 }
@@ -601,4 +601,17 @@ html #root .individual-hero .portal-copy h1 + p { max-width:56ch; margin-top:18p
   #updates .path-enquiry > div:first-child {display:contents}
   #updates .path-enquiry .fl-faq {order:1}
   #updates .path-form {padding:14px}
+}
+
+.programme-feature > div + div > .site-photo { margin-bottom:20px }
+#root .portal :is(.pc-filters,#campus-request) select {
+  appearance:none;
+  padding-inline-end: 36px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2352525b' stroke-width='1.6'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+  background-position:right 12px center;
+  background-size:16px;
+  background-repeat:no-repeat;
+}
+@media(forced-colors:active) {
+  #root .portal :is(.pc-filters,#campus-request) select { appearance:auto; background-image:none }
 }

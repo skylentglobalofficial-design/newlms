@@ -8,5 +8,5 @@ export function ProgrammeSkeleton() {
 }
 
 export function ProgrammeMessage({ title, children, actions, alert = false }: { title: string; children: ReactNode; actions: ReactNode; alert?: boolean }) {
-  return <div className="pld pld-state"><section className="pld-container" role={alert ? "alert" : undefined}><Link className="pld-back" to="/courses"><CourseArrow direction="left" /> All courses</Link><h1>{title}</h1><div className="pld-state__copy">{children}</div><div className="pld-state__actions">{actions}</div></section></div>
+  return <div className="pld pld-state"><section className="pld-container" role={alert ? "alert" : undefined}><Link className="pld-back" to="/programmes"><CourseArrow direction="left" /> All courses</Link><h1>{title}</h1><div className="pld-state__copy">{children}</div><div className="pld-state__actions">{actions}</div></section></div>
 }

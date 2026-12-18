@@ -313,7 +313,7 @@ export default function CareerOSPublicPage() {
               Sign in to build <em>your profile.</em>
             </h2>
             <div className="hx-hero__actions">
-              <Link className="sk-btn sk-btn-primary hx-btn" to="/courses">
+              <Link className="sk-btn sk-btn-primary hx-btn" to="/programmes">
                 Explore programmes
                 <ArrowRight />
               </Link>

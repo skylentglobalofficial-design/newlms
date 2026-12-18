@@ -88,7 +88,7 @@
 .career-footer-bottom div { display:flex; gap:24px }
 /* Reserve the right edge for the fixed WhatsApp control at every width. */
 .career-footer .career-footer-bottom {
-  padding-inline-end: calc(64px + env(safe-area-inset-right));
+  padding-inline-end: calc(88px + env(safe-area-inset-right));
 }
 .career-footer-bottom a { display:inline-flex; align-items:center; min-height:40px }
 .career-footer .career-footer-grid p + h2 { margin:16px 0 0 }
@@ -140,11 +140,21 @@
 .portal-nav .portal-contact-actions a.portal-button.secondary {color:#4c1d95!important;-webkit-text-fill-color:#4c1d95;background:white!important}
 .portal-nav .portal-contact-actions a.portal-button.secondary:hover {background:#f7f8fc!important}
 
-@media(max-width:1060px){
-  .portal-nav[data-sections=true] button.portal-menu { width:auto; gap:6px; padding-inline:3px }
-  .portal-nav .section-label { white-space:nowrap; font-size:12px; font-weight:700; color:var(--skylent-royal); text-decoration:underline; text-underline-offset:5px }
+.career-footer .footer-request {
+  color:white; background:transparent; border:0; padding:8px 0; cursor:pointer;
+  font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:4px;
 }
-@media(max-width:600px){
-  .portal-nav[data-sections=true] .portal-contact-actions a:last-child span { display:none }
-  .portal-nav[data-sections=true] .portal-contact-actions a:last-child { padding:8px }
+.footer-dialog {
+  margin:auto; width:min(460px,calc(100% - 32px)); max-height:90dvh; padding:24px;
+  border:0; border-radius:14px; background:white; color:#0a0a0d; overflow:auto; overscroll-behavior:contain;
+}
+.footer-dialog::backdrop {background:rgb(10 10 13 / 45%)}
+body:has(.footer-dialog[open]) {overflow:hidden}
+.footer-dialog > header {display:flex;align-items:center;justify-content:space-between;margin:0 0 16px}
+.footer-dialog > header button {width:44px;height:44px;border-radius:50%;background:#f7f8fc;cursor:pointer;font-size:22px}
+.footer-dialog .visitor-enquiry button {background:#4c1d95;color:white;border-radius:8px;min-height:44px;font-weight:600}
+.footer-dialog .visitor-enquiry button:disabled {opacity:.6}
+.career-footer .footer-dialog .visitor-enquiry a {color:#4c1d95}
+@media(max-width:800px) {
+  .career-footer .career-footer-bottom {padding-inline-end:0}
 }

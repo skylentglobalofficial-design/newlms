@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { isNativeAppShell } from "../lib/api-base"
 import { CONTACT, FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
-import { Callback } from "./VisitorEnquiry"
+import { VisitorEnquiry } from "./VisitorEnquiry"
 import { loginFor } from "../lib/safe-return"
 import "./CareerPublicChrome.css"
 
@@ -25,13 +25,31 @@ export function CareerHeader() {
 }
 
 const catalogueLinks = [
-  ["All Skills","/courses"], ["Degrees","/education"], ["Career Tracks","/tracks"], ["Advanced Certifications","/certifications"],
+  ["All programmes","/programmes"], ["Degrees","/education"], ["Career Tracks","/tracks"], ["Advanced Certifications","/certifications"],
 ]
+
+function FooterCallback({campus,close}:{campus:boolean;close:()=>void}) {
+  const ref=useRef<HTMLDialogElement>(null)
+  useEffect(()=>{
+    const dialog=ref.current!
+    dialog.showModal()
+    return ()=>dialog.close()
+  },[])
+  return <dialog className="footer-dialog" ref={ref} aria-labelledby="footer-request-title" onClose={close}>
+    <header>
+      <strong id="footer-request-title">Request a callback</strong>
+      <button type="button" aria-label="Close" onClick={()=>ref.current?.close()}>×</button>
+    </header>
+    <VisitorEnquiry interest={campus?"Campus bootcamp":"Programme information"} campus={campus}/>
+  </dialog>
+}
 
 export function CareerFooter({focused=false}:{focused?:boolean}={}){
   const account=useAccountLink()
   const campus=useLocation().pathname.startsWith("/colleges")
-  if(focused)return <footer className="career-footer"><div className="portal-width career-footer-bottom"><span>{CONTACT.company} · {CONTACT.support}</span><div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></div></div></footer>
+  const [callbackOpen,setCallbackOpen]=useState(false)
+  const copyright=<>© 2026 {CONTACT.company}. All rights reserved.</>
+  if(focused)return <footer className="career-footer"><div className="portal-width career-footer-bottom"><span>{copyright} · {CONTACT.support}</span><div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></div></div></footer>
   return <footer className="career-footer">
     <div className="portal-width career-footer-grid">
       <div>
@@ -44,15 +62,14 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
       <div>
         <h2>Learn &amp; work</h2>
         {catalogueLinks.map(([name,path])=><NavLink key={path} to={path}>{name}</NavLink>)}
-        <Link to="/programmes">All programmes</Link>
         <Link to="/sprint">Workshops</Link>
         <Link to="/skylab">SkyLab</Link>
         <Link to="/labs">Practice labs</Link>
       </div>
       <div>
         <h2>Who we serve</h2>
-        <Link to="/courses?audience=Graduate">Graduates</Link>
-        <Link to="/courses?audience=Working+Pro">Working professionals</Link>
+        <Link to="/programmes?audience=Graduate">Graduates</Link>
+        <Link to="/programmes?audience=Working+Pro">Working professionals</Link>
         <Link to="/colleges">Colleges &amp; universities</Link>
         <Link to="/diagnostic">Skill Check</Link>
         <Link to="/verify">Verify a certificate</Link>
@@ -61,14 +78,15 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
       <div>
         <h2>Contact</h2>
         <a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone}</a>
-        <Callback interest={campus?"Campus bootcamp":"Programme information"} campus={campus}/>
+        <button type="button" className="footer-request" aria-haspopup="dialog" onClick={()=>setCallbackOpen(true)}>Request a callback</button>
+        {callbackOpen&&<FooterCallback campus={campus} close={()=>setCallbackOpen(false)}/>}
         <a href={"tel:+91"+CONTACT.phone}>Call +91 {CONTACT.phone}</a>
-        <a href={"mailto:"+CONTACT.ceo}>{CONTACT.ceo}</a>
-        <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a>
+        <a href={"mailto:"+CONTACT.ceo}>Founder · {CONTACT.ceo}</a>
+        <a href={"mailto:"+CONTACT.support}>Support · {CONTACT.support}</a>
       </div>
     </div>
     <div className="portal-width career-footer-bottom">
-      <span>No job guarantee — outcomes depend on shipped work and interview readiness</span>
+      <span>{copyright}<br/>No job guarantee — outcomes depend on shipped work and interview readiness</span>
       <div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></div>
     </div>
   </footer>
@@ -80,52 +98,6 @@ const individualLinks = [
   ["Programmes","/programmes"], ["Workshop","/sprint"], ["Education","/education"], ["SkyLab","/skylab"],
   ["Skill Check","/diagnostic"], ["About","/about"],
 ]
-const sectionLinks = [
-  ["How It Works","/#how-it-works"], ["Programmes","/#programmes"], ["Modules","/#modules"],
-  ["SkyLab","/#skylab"], ["Who It's For","/#what-you-get"], ["FAQs","/#faqs"],
-]
-
-// Sample layout once per animation frame. The programme list can arrive after the first paint.
-function useHomeSection(enabled:boolean) {
-  const [active,setActive] = useState("")
-  useEffect(()=>{
-    if (!enabled) return
-    const hero=document.getElementById("hero")
-    if (!hero) return
-    const firstSection=document.getElementById("how-it-works")
-    const header=document.querySelector(".portal-nav")
-    let frame=0
-    function measure(){
-      frame=0
-      // A section link leaves a gap below the sticky header. Honour that same offset on scroll.
-      const margin=firstSection ? parseFloat(getComputedStyle(firstSection).scrollMarginTop) : 0
-      const top=Math.max(header?.getBoundingClientRect().height ?? 66, margin || 0)
-      let current=""
-      if (hero && hero.getBoundingClientRect().bottom <= top+1) {
-        current=sectionLinks[0][1]
-        for (const [,href] of sectionLinks) {
-          const section=document.getElementById(href.slice(2))
-          if(section && section.getBoundingClientRect().top <= top+1) current=href
-        }
-      }
-      setActive(current)
-    }
-    const schedule=()=>{if(!frame) frame=requestAnimationFrame(measure)}
-    const observer=new ResizeObserver(schedule)
-    observer.observe(document.body)
-    observer.observe(hero)
-    window.addEventListener("scroll",schedule,{passive:true})
-    window.addEventListener("resize",schedule)
-    measure()
-    return ()=>{
-      cancelAnimationFrame(frame)
-      observer.disconnect()
-      window.removeEventListener("scroll",schedule)
-      window.removeEventListener("resize",schedule)
-    }
-  },[enabled])
-  return enabled ? active : ""
-}
 const campusLinks = [
   ["Overview","/colleges"], ["Bootcamps","/colleges/bootcamps"],
   ["TPO & NAAC Report","/colleges/tpo-report"], ["Rollout","/colleges/rollout"],
@@ -155,7 +127,6 @@ export function PortalHeader({ campus, focused=false }: { campus: boolean; focus
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
   const location = useLocation()
-  const active=useHomeSection(location.pathname==="/" && !campus && !focused)
   const account=useAccountLink()
   useEffect(() => setOpen(false), [location.key])
   useEffect(() => {
@@ -171,20 +142,18 @@ export function PortalHeader({ campus, focused=false }: { campus: boolean; focus
   }, [open])
   return <>
     <PortalSwitcher campus={campus} />
-    <header className="portal-nav career-header" data-sections={Boolean(active)}>
+    <header className="portal-nav career-header">
       <div className="portal-width">
         <Link className="portal-brand" to={campus ? "/colleges" : "/"}>
           <img src="/skylent-purple-mark.svg" alt="" width="32" height="32" />SKYLENT
           <span>{campus ? "For campuses" : "Individuals"}</span>
         </Link>
         {!focused&&<><button ref={menu} className="portal-menu" type="button" aria-label="Menu" aria-expanded={open} aria-controls="portal-links" onClick={()=>setOpen(v=>!v)}>
-          {active && <span className="section-label">{sectionLinks.find(([,href])=>href===active)?.[0]}</span>}
           <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={open ? "M3 3L17 17M17 3L3 17" : "M1 5H19M1 10H19M1 15H19"}/></svg>
         </button>
-        <nav key={active?"sections":"pages"} id="portal-links" aria-label={active ? "Homepage sections" : "Individual navigation"} className={open ? "is-open" : ""} onClick={()=>setOpen(false)}>
-          {(active ? sectionLinks : individualLinks).map(([label, href]) =>
-            <Link key={href} to={href} aria-current={active ? (active===href ? "location" : undefined)
-              : href===(location.pathname.replace(/\/$/,"")||"/") ? "page" : undefined}>{label}</Link>)}
+        <nav id="portal-links" aria-label="Individual navigation" className={open ? "is-open" : ""} onClick={()=>setOpen(false)}>
+          {individualLinks.map(([label, href]) =>
+            <Link key={href} to={href} aria-current={href===location.pathname.replace(/\/$/,"") ? "page" : undefined}>{label}</Link>)}
         </nav>
         </>}
         <div className="portal-contact-actions">

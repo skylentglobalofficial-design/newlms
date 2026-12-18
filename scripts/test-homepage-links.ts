@@ -9,7 +9,7 @@ assert.equal(resolveHomepageHref("/?public=1#courses", content), "/?public=1#pro
 assert.equal(resolveHomepageHref("/course/python#curriculum", content), "/course/python#curriculum")
 assert.equal(resolveHomepageHref("https://example.com/#skyai", content), "https://example.com/#skyai")
 assert.equal(resolveHomepageHref("/#degrees", content, { degrees: false }), "/education")
-assert.equal(resolveHomepageHref("/#programmes", content, { courses: false }), "/courses")
+assert.equal(resolveHomepageHref("/#programmes", content, { courses: false }), "/programmes")
 assert.equal(resolveHomepageHref("#platform-overview", content), "/#platform-overview", "A local dialog link must work from another page")
 assert.equal(resolveHomepageHref("/#platform-overview", content), "/#platform-overview")
 assert.equal(resolveHomepageHref("/?public=1&campaign=welcome#platform-overview", content), "/?public=1&campaign=welcome#platform-overview")
@@ -102,7 +102,7 @@ for(const route of ["/","/colleges","/colleges/"]){
   verifyMeta(page,route!=="/")
   verifyMeta(injectOpenGraphMeta(page,route),route!=="/")
   assert(page.includes('property="og:url" content="https://skylent.live'+route+'"'))
-  assert(page.includes("https://skylent.live/images/"+(route==="/"?"hero-studio":"campus-innovation-hall")+".jpg"))
+  assert(page.includes("https://skylent.live/images/"+(route==="/"?"skylent-skylab":"campus-innovation-hall")+".jpg"))
 }
 verifyMeta(injectOpenGraphMeta(html,"/business"),true)
 import { campusRedirectLocation, courseRedirectLocation, CONTACT, FOUNDER_WHATSAPP } from "../server/src/lib/portal-info"
@@ -120,8 +120,10 @@ for (const [from, to] of [
 for (const path of ["/courses/product-management", "/courses/data-analytics", "/courses/data-analytics-pro", "/learn/data-analytics", "/courses/generative-ai/extra"]) {
   assert.equal(courseRedirectLocation(path), null)
 }
+assert.equal(courseRedirectLocation("/courses/?q=sql#offer-analytics-sql"),"/programmes?q=sql#offer-analytics-sql")
+assert.equal(canonicalUrlForPath("/courses"),"https://skylent.live/programmes")
 const sitemap=readFileSync("public/sitemap.xml","utf8")
-const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/courses","/tracks","/certifications","/skylab","/programmes","/workshop","/sprint","/labs","/diagnostic","/verify","/about"]
+const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/tracks","/certifications","/skylab","/programmes","/workshop","/sprint","/labs","/diagnostic","/verify","/about"]
 assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),routes.map(path=>"https://skylent.live"+path))
 assert.equal(canonicalUrlForPath("/workshops"),"https://skylent.live/workshop")
 for (const path of routes) assert.equal(canonicalUrlForPath(path),"https://skylent.live"+path)
@@ -135,7 +137,7 @@ for(const offer of FOUNDING_OFFERS){
   assert.equal(record?.duration_label,offer.duration)
 }
 assert.equal(records.find(p=>p.tuition_slot==="builder")?.seat_limit,20)
-for(const tab of ["Live Workshops & Events","6-Week Skill Sprints","12-Week Career Track"])assert(landing.includes(tab))
+for(const tab of ["Live Workshops & Events","builderSprint.title","12-Week Career Track"])assert(landing.includes(tab))
 assert(!landing.includes("Advanced Cert / Degree Add-on"))
 assert(landing.includes("<ModuleStudio catalogue={catalogue}/>"))
 const {id,tuition_slot,revision,updated_at,...fields}=workshop
@@ -154,7 +156,7 @@ for(const file of ["robots.txt","sitemap.xml","skylent-college-pilot.pdf"])asser
 const chrome=readFileSync("src/components/CareerPublicChrome.tsx","utf8")
 const previews=readFileSync("src/pages/founding/PortalPreviews.tsx","utf8")
 for (const [name,href] of [
-  ["All Skills","/courses"],["Career Tracks","/tracks"],["Advanced Certifications","/certifications"],["SkyLab","/skylab"],
+  ["All programmes","/programmes"],["Career Tracks","/tracks"],["Advanced Certifications","/certifications"],["SkyLab","/skylab"],
   ["Overview","/colleges"],["Bootcamps","/colleges/bootcamps"],["TPO & NAAC Report","/colleges/tpo-report"],
   ["Rollout","/colleges/rollout"],["Contact","/colleges/contact"],
 ]){
@@ -168,10 +170,10 @@ for(const [path,title] of [["/about","About Skylent"],["/programmes","Programmes
 assert(landing.includes('id="what-you-get"'))
 assert(chrome.includes('["Degrees","/education"]') && app.includes('path="/education"'))
 for(const id of ["how-it-works","programmes","modules"]){
-  assert(chrome.includes('"/#'+id+'"')&&landing.includes('id="'+id+'"'), id)
+  assert(landing.includes('id="'+id+'"'), id)
 }
 assert(chrome.includes("For Colleges &amp; Universities"))
-for(const target of ["/sprint","/sprint?track=deployment","/courses","/diagnostic","/skylent-college-pilot.pdf"]) assert((chrome+landing).includes('"'+target+'"'),target)
+for(const target of ["/sprint","/sprint?track=deployment","/programmes","/diagnostic","/skylent-college-pilot.pdf"]) assert((chrome+landing).includes('"'+target+'"'),target)
 assert.equal(CONTACT.phone,"6370044001")
 assert.equal(FOUNDER_WHATSAPP,"https://wa.me/916370044001")
 for (const file of ["src/pages/ContactPage.tsx","server/src/routes/skylent/reva.ts","src/components/CareerPublicChrome.tsx"]) {

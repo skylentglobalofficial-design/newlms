@@ -11,8 +11,8 @@ export const FOUNDER_WHATSAPP = "https://wa.me/91" + CONTACT.phone
 export const PORTAL_META = {
   title: "Skylent — Practical Tech, Data & AI Career Programmes",
   desc: "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches.",
-  image: "/images/hero-studio.jpg",
-  alt: "Sunlit studio with a laptop and notebook",
+  image: "/images/skylent-skylab.jpg",
+  alt: "Skylent SkyLab showing a retail sales SQL query and its results",
 }
 export const CAMPUS_META = {
   title: "AI & Data Bootcamps for Colleges and Universities | Skylent",
@@ -24,7 +24,6 @@ export const CAMPUS_META = {
 const publicPages:Record<string,[string,string]> = {
   "/about":["About Skylent","Meet the founder and learn how SkyLab, code reviews and capstone feedback work at Skylent Global Private Limited."],
   "/programmes":["Programmes","Compare our live workshops, career tracks and self-paced courses by topic, format and fee."],
-  "/courses":["All Skills","Browse published skill courses by category, audience and project."],
   "/tracks":["Career Tracks","Compare live Builder Sprints and full career tracks with SkyLab reviews and interview practice."],
   "/certifications":["Advanced Certifications","Explore industry projects alongside a B.Tech, BCA or MBA."],
   "/skylab":["Inside SkyLab","Run a SQL query and see a senior engineer review a pull request."],
@@ -49,6 +48,7 @@ export function campusRedirectLocation(url: string) {
 }
 
 const courseRedirects = new Map([
+  ["/courses", "/programmes"],
   ["/courses/full-stack-web", "/courses/full-stack-engineering"],
   ["/courses/generative-ai", "/courses/analytics-generative-ai"],
 ])

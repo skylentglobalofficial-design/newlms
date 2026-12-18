@@ -14,7 +14,7 @@ const anchors = {
   skylab: "skylab", skyai: "skyai", mentors: "mentors", testimonials: "testimonials", "learner-stories": "testimonials",
 } as const
 
-const catalogueFallbacks = { courses: "/courses", degrees: "/education", skylab: "/labs" } as const
+const catalogueFallbacks = { courses: "/programmes", degrees: "/education", skylab: "/labs" } as const
 
 /** A hidden homepage section must not leave an advertised dead-end anchor.
  * Dedicated catalogue routes remain useful even when their home previews are empty.
