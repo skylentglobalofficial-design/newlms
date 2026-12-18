@@ -385,8 +385,8 @@ export function NativeAppShellController() {
     },
     {
       id: "courses",
-      label: isNative && !user ? "Programmes" : "Courses",
-      to: !isNative ? "/programmes" : user ? "/dashboard/student#explore-programmes" : "/programmes",
+      label: isNative && user ? "Courses" : "Programmes",
+      to: isNative && user ? "/dashboard/student#explore-programmes" : "/programmes",
       match: (p) => p.startsWith("/courses") || p.startsWith("/programme") || p.startsWith("/education") || location.hash === "#explore-programmes",
     },
     {

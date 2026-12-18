@@ -8,7 +8,7 @@
 .portal-strip nav { gap:28px }
 .portal-strip nav a { display:block; line-height:38px; border-bottom:2px solid transparent; text-decoration:none; color:var(--skylent-rule); font-weight:500 }
 .portal-strip nav a[aria-current],.portal-strip nav a:hover { color:white; border-color:var(--skylent-lavender-active) }
-.portal-contact a { white-space:nowrap }
+#root .portal-strip .portal-contact a { white-space:nowrap; font-family:var(--portal-mono)!important }
 .portal-contact { gap:7px }
 .portal-contact span,.portal-contact a { font:11px var(--portal-mono)!important; text-decoration:none; color:white }
 .portal-contact span { text-transform:uppercase; color:var(--skylent-stone); letter-spacing:.05em; padding-right:0 }
@@ -42,7 +42,9 @@
   .portal-contact .utility-dot { display:none }
   .portal-strip nav a { white-space:nowrap }
 }
-@media(max-width:374px) { .portal-strip .portal-contact span { display:none } }
+@media(width < 640px) {
+  .portal-strip .portal-contact span { display:none }
+}
 @media(max-width:680px) {
   .portal-width { width:calc(100% - 36px) }
   .portal-nav .portal-width { gap:9px; height:60px }
@@ -157,4 +159,16 @@ body:has(.footer-dialog[open]) {overflow:hidden}
 .career-footer .footer-dialog .visitor-enquiry a {color:#4c1d95}
 @media(max-width:800px) {
   .career-footer .career-footer-bottom {padding-inline-end:0}
+}
+
+#root :is(.portal .pc-filters, .portal #campus-request, .footer-dialog) select {
+  appearance:none;
+  padding-inline-end: 36px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2352525b' stroke-width='1.6'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+  background-position:right 12px center;
+  background-size:16px;
+  background-repeat:no-repeat;
+}
+@media(forced-colors:active) {
+  #root :is(.portal .pc-filters, .portal #campus-request, .footer-dialog) select { appearance:auto; background-image:none }
 }

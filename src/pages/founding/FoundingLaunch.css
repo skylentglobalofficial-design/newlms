@@ -604,14 +604,3 @@ html #root .individual-hero .portal-copy h1 + p { max-width:56ch; margin-top:18p
 }
 
 .programme-feature > div + div > .site-photo { margin-bottom:20px }
-#root .portal :is(.pc-filters,#campus-request) select {
-  appearance:none;
-  padding-inline-end: 36px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2352525b' stroke-width='1.6'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
-  background-position:right 12px center;
-  background-size:16px;
-  background-repeat:no-repeat;
-}
-@media(forced-colors:active) {
-  #root .portal :is(.pc-filters,#campus-request) select { appearance:auto; background-image:none }
-}

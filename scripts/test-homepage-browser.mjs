@@ -1334,7 +1334,21 @@ async function runFoundingLaunch(viewport) {
         const height=(await footer.boundingBox()).height
         const callback=footer.getByRole("button",{name:"Request a callback",exact:true})
         await callback.click()
-        await page.getByRole("dialog",{name:"Request a callback"}).getByRole("checkbox").waitFor()
+        const dialog=page.getByRole("dialog",{name:"Request a callback"})
+        const interest=dialog.getByRole("combobox",{name:"Interest",exact:true})
+        await interest.waitFor()
+        assert.equal(await interest.inputValue(),"Programme information")
+        assert(await interest.evaluate(el=>{
+          const style=getComputedStyle(el)
+          return style.backgroundImage!=="none"&&parseFloat(style.paddingRight)>=32
+        }))
+        await interest.selectOption({label:"Other"})
+        await dialog.getByLabel("Your interest").fill("Custom topic")
+        const topics=()=>interest.evaluate(el=>new FormData(el.form).getAll("interest"))
+        assert.deepEqual(await topics(),["Custom topic"])
+        await interest.selectOption({label:"Builder Sprint"})
+        assert.deepEqual(await topics(),["Builder Sprint"])
+        assert(await dialog.locator("button[type=submit]").isDisabled())
         assert.equal((await footer.boundingBox()).height,height)
         await page.keyboard.press("Escape")
         await page.locator(".footer-dialog").waitFor({state:"detached"})
@@ -1609,6 +1623,7 @@ async function runFoundingLaunch(viewport) {
           assert.equal(await editor.locator("textarea").evaluate(el=>getComputedStyle(el).resize),"none")
           assert(await editor.locator("textarea,pre").evaluateAll(nodes=>nodes.length===2&&nodes.every(el=>el.scrollHeight<=el.clientHeight)))
           if(path==="/labs"){
+            assert.match(await editor.locator("textarea").inputValue(),/WHERE units > 0 AND unit_price > 0 AND returned = 'no'/)
             assert.match(await editor.locator("textarea").inputValue(),/ORDER BY net_revenue_inr DESC;$/)
             assert.match(await page.locator("#live-lab-workbench").textContent(),/Retail Sales Query & Valid-Row Auditor/)
           }
@@ -1676,6 +1691,7 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await phone.getAttribute("href"),viewport.width<=800?"tel:+916370044001":"https://wa.me/916370044001")
       assert(await phone.isVisible())
       assert.equal(await phone.innerText(),"+91 6370044001")
+      assert.equal(await strip.locator(".portal-contact span").first().isVisible(),viewport.width>=640)
       await verifyWhatsApp(page)
       await verifyPortalMeta(campus)
       const footer=await page.locator(".career-footer").innerText()
@@ -1829,6 +1845,10 @@ async function runFoundingLaunch(viewport) {
       if(viewport.width<=768){
         const nav=page.locator('.skylent-mobile-tabbar[data-brand="career-purple"] .is-active')
         await nav.waitFor({state:"visible"})
+        const programmes=page.getByRole("navigation",{name:"Mobile quick navigation"}).getByRole("link").nth(1)
+        assert.equal(await programmes.innerText(),"Programmes")
+        assert.equal(await programmes.getAttribute("href"),"/programmes")
+        assert(await programmes.evaluate(el=>el.scrollWidth<=el.clientWidth))
         assert.equal(await nav.evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)")
         bottom=(await page.locator(".skylent-mobile-tabbar").boundingBox()).y
       }
@@ -2629,6 +2649,9 @@ async function runFoundingLaunch(viewport) {
         await page.goto(origin+path,{waitUntil:"domcontentloaded"})
         await page.locator(path==="/programmes"?".portal-nav":".skylent-public-canvas .career-header").waitFor()
         await settle(page)
+        const phone=page.locator(".portal-strip .portal-contact a")
+        assert.equal(await phone.innerText(),"+91 6370044001")
+        assert.match(await phone.evaluate(el=>getComputedStyle(el).fontFamily),/JetBrains Mono/)
         await verifySurfaceTokens()
         assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://skylent.live"+path)
         await noOverflow()
