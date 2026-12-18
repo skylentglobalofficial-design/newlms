@@ -100,7 +100,7 @@ try {
       const lab = page.locator("#live-lab-workbench")
       await lab.getByRole("heading", { name: "SkyLab SQL Practice" }).waitFor()
       await check("SkyLab")
-      await lab.getByRole("link", { name: "Run real SQL" }).click()
+      await lab.getByRole("link", { name: "Run SQL free", exact: true }).click()
       await page.getByRole("button", { name: "Run query", exact: true }).click()
       await page.locator(".public-sql__table-scroll tbody tr").first().waitFor()
       await check("SQL results")
