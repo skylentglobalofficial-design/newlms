@@ -210,7 +210,7 @@ async function run(browser) {
   await db.collegeMembership.create({ data: { collegeId: original, userId: users.student.id } })
   await college.goto("/dashboard/college")
   await college.getByRole("button", { name: "Enrolments", exact: true }).click()
-  await college.locator(".folio-row").filter({ hasText: users.student.id }).filter({ hasText: users.student.displayName }).waitFor()
+  await college.locator("table[aria-label=Enrolments] tbody tr").filter({ hasText: users.student.id }).filter({ hasText: users.student.displayName }).waitFor()
   console.log("A3 C2 college provisioning, persistence, isolation and learner ID passed")
 
   const employer = (await request(recruiter, "/career/employer/jobs")).employers[0]

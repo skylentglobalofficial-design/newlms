@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react"
+import { memberRows, memberCsv, programmeBreakdown, type Enrolment, type Member, type Readiness } from "../../../server/src/lib/institution-rows"
+import { ProgressTable } from "./ProgressTable"
 import { CertificateCheck } from "./CertificateCheck"
 import { AuthDashboardShell } from "../AuthDashboardShell"
 import { apiV1 } from "../../lib/api-base"
@@ -17,13 +19,12 @@ type Department = {
   workshopCompleted: number
 }
 type Report = {
-  college?: { name: string; sample: boolean }
-  organisation?: { name: string }
+  college?: { id: string; name: string; sample: boolean }
+  organisation?: { id: string; name: string }
   departments: Department[]
-  members?: Array<{ id: string; name: string }>
-  enrolments?: Array<{ id: string; userId: string; status: string; courseTitle: string | null; programName: string | null }>
-  courses?: Array<{ slug: string; title: string; category: string }>
-  programs?: Array<{ slug: string; name: string; enrollmentCount: number }>
+  members: Member[]
+  enrolments: Enrolment[]
+  readiness: Readiness
 }
 
 const percent = (n: number, d: number) => (d ? Math.round((100 * n) / d) + "%" : "—")
@@ -55,15 +56,86 @@ function values(r: Department) {
     r.workshopLinked,
   ]
 }
-function download(rows: Department[], scope: string) {
+function downloadDepartments(rows: Department[], scope: string) {
   // All row names come from a closed department list. No PII or free-text cells.
   const csv = [headings, ...rows.map(values)].map((row) => row.join(",")).join("\r\n")
+  download(csv, scope + "-cohort")
+}
+
+function download(csv: string, name: string) {
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }))
   const anchor = document.createElement("a")
   anchor.href = url
-  anchor.download = scope + "-cohort-" + new Date().toISOString().slice(0, 10) + ".csv"
+  anchor.download = name + "-" + new Date().toISOString().slice(0, 10) + ".csv"
   anchor.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function Breakdown({ enrolments }: { enrolments: Enrolment[] }) {
+  return (
+    <section className="folio-panel">
+      <h2>Programme progress</h2>
+      <ProgressTable
+        title="Programme progress"
+        headings={["Programme or course", "Learners", "Completed", "Average progress"]}
+        rows={programmeBreakdown(enrolments).map(row => [row.name, row.learners, row.completed, row.averageProgress + "%"])}
+        empty="No programme or course enrolments yet."
+      />
+    </section>
+  )
+}
+
+function Roster({ data, members }: { data: Report; members: boolean }) {
+  const [query, setQuery] = useState("")
+  const [course, setCourse] = useState("")
+  const [status, setStatus] = useState("")
+  const title = members ? "Members" : data.college ? "Enrolments" : "Learner progress"
+  const rows = memberRows(data.members, data.enrolments, members)
+  const search = query.trim().toLowerCase()
+  const filtered = rows.filter(row =>
+    (!course || row.course === course) && (!status || row.status === status) &&
+    (row.name.toLowerCase().includes(search) || row.id.toLowerCase().includes(search)),
+  )
+  function exportRows() {
+    const name = data.college?.name ?? data.organisation!.name
+    download(memberCsv(data.college ? "College" : "Organisation", name, filtered), title.toLowerCase().replace(" ", "-"))
+  }
+  return (
+    <section className="folio-panel">
+      <div className="report-actions">
+        <strong role="status">{filtered.length} {filtered.length === 1 ? "record" : "records"}</strong>
+        <button className="folio-link" disabled={!filtered.length} onClick={exportRows}>Export {title.toLowerCase()} CSV</button>
+      </div>
+      <div className="report-filters">
+        <label>Search learners
+          <input type="search" placeholder="Name or member ID" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
+        <label>Course or programme
+          <select value={course} onChange={event => setCourse(event.target.value)}>
+            <option value="">All courses and programmes</option>
+            {[...new Set(rows.map(row => row.course))].sort().map(name => <option key={name}>{name}</option>)}
+          </select>
+        </label>
+        <label>Status
+          <select value={status} onChange={event => setStatus(event.target.value)}>
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+            {members && <option value="not_enrolled">Not enrolled</option>}
+          </select>
+        </label>
+      </div>
+      <ProgressTable
+        title={title}
+        headings={["Learner Name", "Member ID", "Course", "Completion %", "Status"]}
+        rows={filtered.map(row => [
+          row.name, <code>{row.id}</code>, row.course, row.completion,
+          row.status === "not_enrolled" ? "Not enrolled" : row.status === "completed" ? "Completed" : "Active",
+        ])}
+        empty={rows.length ? "No results match these filters." : members ? "No members yet." : "No enrolments yet."}
+      />
+    </section>
+  )
 }
 
 function Setup({ endpoint, reload }: { endpoint: string; reload: () => void }) {
@@ -111,14 +183,18 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
   const college = scope === "college"
   const nav = [
     { id: "overview", label: "Readiness", short: "Home" },
-    { id: "cohort", label: college ? "Enrolments" : "Programmes", short: "Cohort" },
+    { id: "cohort", label: college ? "Enrolments" : "Programmes" },
     ...(college ? [{ id: "roster", label: "Members" }] : []),
     { id: "reports", label: "Reports" },
   ]
   const [active, setActive] = useState("overview")
   const { data, setup, ...request } = useWorkspace<Report>("/" + scope + "/dashboard")
   const rows = data?.departments ?? []
-  const memberNames = new Map(data?.members?.map(member => [member.id, member.name]))
+  const institution = data?.college ?? data?.organisation
+  const exportPath = apiV1() + (college
+    ? "/college/dashboard/export.csv?collegeId="
+    : "/organisation/dashboard/export.csv?organisationId=") + institution?.id
+  const showReport = active === "reports" || active === "overview"
   const sum = (k: Exclude<keyof Department, "name">) => rows.reduce((a, r) => a + r[k], 0)
   return (
     <AuthDashboardShell
@@ -151,7 +227,7 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
         </svg>
       )}
     >
-      <div className="folio-stack">
+      <div className={showReport ? "folio-stack institution-report" : "folio-stack"}>
         <Masthead
           label={data?.college?.name ?? data?.organisation?.name ?? "Institutional reporting"}
           title={college ? "TPO" : "Team"}
@@ -163,10 +239,13 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
               : nav.find((n) => n.id === active)!.label.toLowerCase()
           }
         >
-          {data && (
-            <button className="folio-button" onClick={() => download(rows, scope)}>
-              Export cohort CSV ↓
-            </button>
+          {data && showReport && (
+            <div className="report-actions">
+              <button className="folio-link" onClick={() => window.print()}>Print report</button>
+              <a className="folio-button" href={exportPath + "&view=readiness"}>
+                {college ? "Export readiness CSV" : "Export team readiness CSV"}
+              </a>
+            </div>
           )}
         </Masthead>
         {setup ? (
@@ -176,8 +255,17 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
         ) : (
           <>
             {data.college?.sample && <p className="folio-kicker">Sample college</p>}
-            {(active === "overview" || active === "reports") && (
+            {showReport && (
               <>
+                <section className="folio-metrics readiness-metrics" aria-label="Readiness summary">
+                  <Metric label="Enrolled learners" value={data.readiness.enrolledLearners} note="Distinct members" />
+                  <Metric label="Active courses" value={data.readiness.activeCourses} note="Including linked courses" />
+                  <Metric label="Completion rate"
+                    value={data.readiness.completionRatePercent == null ? "—" : data.readiness.completionRatePercent + "%"}
+                    note={data.readiness.completedEnrolments + " of " + data.readiness.totalEnrolments + " enrolments"} />
+                  <Metric label="Issued certificates" value={data.readiness.issuedCertificates} note="Excludes revoked certificates" />
+                </section>
+                {active === "reports" && <Breakdown enrolments={data.enrolments} />}
                 <section className="folio-metrics">
                   <Metric
                     label="Learners"
@@ -261,56 +349,16 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
                       attended workshops with a completed linked course. Unlinked attendance is excluded from
                       that rate. A dash means there’s no data. Revoked certificates are excluded.
                     </p>
-                    {college && (
-                      <a className="folio-link" href={apiV1() + "/college/dashboard/export.csv"}>
-                        Download detailed enrolments ↓
-                      </a>
-                    )}
+                    <div className="report-actions">
+                      <button className="folio-link" onClick={() => downloadDepartments(rows, scope)}>Export cohort CSV</button>
+                      <a className="folio-link" href={exportPath + "&view=enrolments"}>Download detailed enrolments</a>
+                    </div>
                   </section>
                 </div>
               </>
             )}
-            {active === "roster" && (
-              <section className="folio-panel">
-                <h2>College members</h2>
-                {!data.members?.length && <p>No members yet.</p>}
-                {data.members?.map((m) => (
-                  <div className="folio-row" key={m.id}>
-                    {m.name}
-                  </div>
-                ))}
-              </section>
-            )}
-            {active === "cohort" && (
-              <section className="folio-panel">
-                <h2>{college ? "Enrolments" : "Programmes and courses"}</h2>
-                {data.enrolments?.map((e) => (
-                  <div className="folio-row" key={e.id}>
-                    <div style={{ overflowWrap: "anywhere" }}>
-                      <strong>{memberNames.get(e.userId) ?? "Learner"}</strong>
-                      <div>{e.courseTitle ?? e.programName}</div>
-                      <small>Member ID {e.userId}</small>
-                    </div>
-                    <small>{e.status}</small>
-                  </div>
-                ))}
-                {data.programs?.map((p) => (
-                  <div className="folio-row" key={p.slug}>
-                    {p.name}
-                    <code>{p.enrollmentCount} enrolled</code>
-                  </div>
-                ))}
-                {data.courses?.map((c) => (
-                  <div className="folio-row" key={c.slug}>
-                    {c.title}
-                    <small>{c.category}</small>
-                  </div>
-                ))}
-                {!data.enrolments?.length && !data.programs?.length && !data.courses?.length && (
-                  <p>No enrolments recorded for this institution.</p>
-                )}
-              </section>
-            )}
+            {active === "cohort" && !college && <Breakdown enrolments={data.enrolments} />}
+            {!showReport && <Roster key={active} data={data} members={active === "roster"} />}
           </>
         )}
       </div>

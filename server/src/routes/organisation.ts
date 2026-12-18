@@ -1,4 +1,4 @@
-import { cohortReadiness } from "../lib/cohort-readiness.js"
+import { institutionReport, exportReport } from "../lib/institution-report.js"
 import { Router } from "express"
 import { prisma } from "../lib/prisma.js"
 import { z } from "zod"
@@ -42,37 +42,32 @@ organisationRouter.post("/onboarding", requireAuth, requireRoles("organisation",
   }
 })
 
-organisationRouter.get("/dashboard", requireAuth, requireRoles("organisation", "superadmin"), async (req: AuthenticatedRequest, res) => {
+organisationRouter.get(["/dashboard", "/dashboard/export.csv"], requireAuth, requireRoles("organisation", "superadmin"), async (req: AuthenticatedRequest, res) => {
   try {
-    const userId = req.auth!.user.id
-    let membership = await requireOrganisationMembership(userId)
-
-    if (!membership && hasApiRole(req, "superadmin")) {
-      let fallbackOrg = await prisma.organisation.findFirst({ orderBy: { createdAt: "asc" } })
-      if (!fallbackOrg) {
-        fallbackOrg = await prisma.organisation.create({
-          data: { slug: "skylent-enterprise-partner", name: "Skylent Enterprise L&D Partner" },
-        })
-      }
-      membership = {
-        id: "superadmin-preview",
-        userId,
-        organisationId: fallbackOrg.id,
-        createdAt: new Date(),
-        organisation: fallbackOrg,
-      }
+    const requested = z.string().uuid().optional().safeParse(req.query.organisationId)
+    if (!requested.success) return res.status(400).json({ error: "Invalid organisation" })
+    const membership = await requireOrganisationMembership(req.auth!.user.id)
+    const superadmin = hasApiRole(req, "superadmin")
+    if (!superadmin && requested.data && requested.data !== membership?.organisationId) {
+      return res.status(403).json({ error: "That organisation is outside your membership" })
     }
-
-    if (!membership) {
-      return res.status(403).json({ code:"ORGANISATION_MEMBERSHIP_REQUIRED", error: "No organisation membership found" })
+    const organisation = superadmin && requested.data
+      ? await prisma.organisation.findUnique({ where: { id: requested.data } })
+      : membership?.organisation ?? (superadmin
+        ? await prisma.organisation.findFirst({ orderBy: { createdAt: "asc" } }) : null)
+    if (!organisation) {
+      return res.status(403).json({ code: "ORGANISATION_MEMBERSHIP_REQUIRED", error: "No organisation membership found" })
     }
-
-    const members = await prisma.organisationMembership.findMany({
-      select:{userId:true},
-      where: { organisationId: membership.organisationId },
+    res.set("Cache-Control", "private, no-store")
+    const roster = await prisma.organisationMembership.findMany({
+      where: { organisationId: organisation.id },
+      select: { user: { select: { id: true, displayName: true } } },
+      orderBy: { createdAt: "asc" },
     })
-
-    const scoped = await getOrganisationScopedEnrollmentStats(membership.organisationId)
+    const members = roster.map(({ user }) => ({ id: user.id, name: user.displayName || "Unnamed member" }))
+    const report = await institutionReport(organisation.name, members)
+    if (req.path.endsWith(".csv")) return exportReport(res, req.query.view, "Organisation", organisation, report)
+    const scoped = await getOrganisationScopedEnrollmentStats(organisation.id)
     const programIds = scoped.programRows.map((row) => row.programId)
 
     const programs = programIds.length
@@ -105,8 +100,9 @@ organisationRouter.get("/dashboard", requireAuth, requireRoles("organisation", "
     res.json({
       data: {
         organisation: {
-          slug: membership.organisation.slug,
-          name: membership.organisation.name,
+          id: organisation.id,
+          slug: organisation.slug,
+          name: organisation.name,
         },
         programs: programs.map((program) => ({
           slug: program.slug,
@@ -123,14 +119,14 @@ organisationRouter.get("/dashboard", requireAuth, requireRoles("organisation", "
           enrollmentCount: scoped.enrollmentCount,
           memberCount:members.length,
         },
-        departments:await cohortReadiness(members.map(m=>m.userId),membership.organisation.name),
+        ...report,
         batches: [],
         batchModelRequired: "Member enrolment totals are available. Batch management, workload analytics and cohort-level proof-of-work reporting are not enabled.",
         catalogScopeMessage:
           programs.length === 0 && courses.length === 0
             ? "No program or course ownership is modeled per organisation. Only enrollments by organisation members are included when present."
             : null,
-        cohortAnalyticsAvailable: false,
+        cohortAnalyticsAvailable: true,
       },
     })
   } catch (error) {

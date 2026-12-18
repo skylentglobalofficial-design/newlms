@@ -1,6 +1,7 @@
 import { reviewRubric } from "@/config/review-rubric"
 import { MentorStudio } from "../components/workspace/MentorStudio"
-import { WorkspaceSkeleton, Masthead, sessionTime } from "../components/workspace/Workspace"
+import { ProgressTable } from "../components/workspace/ProgressTable"
+import { WorkspaceSkeleton, Masthead, sessionTime, useWorkspace, Waiting } from "../components/workspace/Workspace"
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { C, T } from '../tokens'
@@ -898,21 +899,51 @@ function AssignmentReview({ submissions, onReload }: {
   )
 }
 
-function LearnerProgress({ dashboard }: { dashboard: FacultyDashboard | null }) {
+type FacultyProgress = {
+  learnerName: string
+  courseTitle: string
+  completionPercent: number
+  completedCount: number
+  totalLessons: number
+  lastActivity: string | null
+}
+
+function LearnerProgress({ dashboard }: { dashboard: FacultyDashboard }) {
+  const [course, setCourse] = useState("")
+  const { data, ...request } = useWorkspace<FacultyProgress[]>(
+    "/faculty/progress" + (course ? "?courseSlug=" + encodeURIComponent(course) : ""),
+  )
   return (
-    <div style={canvasSectionStyle}>
-      <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
-        ASSIGNED COURSES
-      </span>
-      <h3 style={{ margin: '0 0 12px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Learner progress</h3>
-      <div style={{ padding: '16px', background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-line,#e0e3d8)', borderRadius: 12 }}>
-        <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, lineHeight: 1.6 }}>
-          {dashboard?.teachingScopeAvailable === false
-            ? (dashboard.teachingScopeMessage ?? "Ask an administrator to assign your courses.")
-            : "Check the review queue for submissions and learner questions for requests for help."}
-        </div>
-      </div>
-    </div>
+    <section className="folio-panel">
+      <span className="folio-kicker">Assigned courses</span>
+      <h2>Learner progress</h2>
+      {!dashboard.courses.length ? <p>No courses are assigned to you yet.</p> : (
+        <>
+          <div className="report-filters">
+            <label>Course
+              <select value={course} onChange={event => setCourse(event.target.value)}>
+                <option value="">All assigned courses</option>
+                {dashboard.courses.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+              </select>
+            </label>
+          </div>
+          {!data ? <Waiting {...request} /> : (
+            <ProgressTable
+              title="Learner progress"
+              headings={["Learner Name", "Course", "Completion %", "Lessons Completed", "Last Activity"]}
+              empty={course ? "No learners are enrolled in this course." : "No learners are enrolled in your assigned courses."}
+              rows={data.map(row => [
+                row.learnerName, row.courseTitle, row.completionPercent + "%",
+                row.completedCount + " / " + row.totalLessons,
+                row.lastActivity ? <time dateTime={row.lastActivity}>{new Date(row.lastActivity).toLocaleString("en-IN", {
+                  day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
+                })}</time> : "No activity yet",
+              ])}
+            />
+          )}
+        </>
+      )}
+    </section>
   )
 }
 
@@ -1154,6 +1185,9 @@ function FacultyWorkspace() {
       themeId="data-analytics"
       workspaceLabel="Teaching"
       roleLabel="Faculty"
+      header={<header style={{ textAlign: "right", marginBottom: 12 }}>
+        <Link className="folio-link" to="/account/password">Account &amp; Password</Link>
+      </header>}
       navItems={NAV_ITEMS}
       bottomNavItems={NAV_ITEMS.filter(n => ['overview', 'classes', 'curriculum', 'assignments', 'assessments'].includes(n.id))}
       activeNav={activeNav}
