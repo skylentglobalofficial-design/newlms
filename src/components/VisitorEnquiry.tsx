@@ -7,7 +7,21 @@ import "./VisitorEnquiry.css"
 
 type Props = { interest:string; intent?:"enrolment"|"education"|"access"; campus?:boolean }
 
-export function VisitorEnquiry({interest,intent,campus=false}:Props) {
+function CallbackInterest({interest,options}:{interest:string;options:readonly string[]}) {
+  const [other,setOther]=useState(false)
+  return <>
+    <label>Interest
+      <select name={other?undefined:"interest"} defaultValue={interest} onChange={event=>setOther(event.target.value==="")}>
+        <option>{interest}</option>
+        {options.map(option=><option key={option}>{option}</option>)}
+        <option value="">Other</option>
+      </select>
+    </label>
+    {other&&<label>Your interest<input name="interest" required maxLength={200}/></label>}
+  </>
+}
+
+export function VisitorEnquiry({interest,intent,campus=false,interestOptions}:Props & {interestOptions?:readonly string[]}) {
   const education=intent==="education"
   const label=education?"Register Enrolment Interest":intent?"Send enrolment request":"Send enquiry"
   const [call,setCall]=useState(!intent)
@@ -53,6 +67,7 @@ export function VisitorEnquiry({interest,intent,campus=false}:Props) {
       </label>}
       {call&&<label>Phone for a callback<input name="phone" type="tel" required pattern=".*[0-9].*" maxLength={20} autoComplete="tel"/></label>}
       {intent?<input type="hidden" name="interest" value={interest}/>:
+        interestOptions?<CallbackInterest interest={interest} options={interestOptions}/>:
         <label>Interest<input name="interest" required maxLength={200} defaultValue={interest.slice(0,200)}/></label>}
       <TermsConsent checked={accepted} onChange={setAccepted} action="sending your request"/>
       {error&&<p role="alert" className="fl-error">{error}</p>}

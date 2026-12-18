@@ -40,7 +40,11 @@ function FooterCallback({campus,close}:{campus:boolean;close:()=>void}) {
       <strong id="footer-request-title">Request a callback</strong>
       <button type="button" aria-label="Close" onClick={()=>ref.current?.close()}>×</button>
     </header>
-    <VisitorEnquiry interest={campus?"Campus bootcamp":"Programme information"} campus={campus}/>
+    <VisitorEnquiry
+      interest={campus?"Campus bootcamp":"Programme information"}
+      interestOptions={campus?["Campus rollout","TPO & NAAC report"]:["Weekend workshop","Builder Sprint","Career tracks","Degree pathways"]}
+      campus={campus}
+    />
   </dialog>
 }
 

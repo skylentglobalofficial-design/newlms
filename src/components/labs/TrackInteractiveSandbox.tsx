@@ -26,7 +26,7 @@ const NORTHWIND_PRESET: SandboxPreset = {
     "  COUNT(*) AS valid_orders,",
     "  ROUND(SUM(units * unit_price * (1 - discount_pct / 100.0))) AS net_revenue_inr",
     "FROM retail_sales",
-    "WHERE units >0 AND unit_price >0 AND returned = 'no'",
+    "WHERE units > 0 AND unit_price > 0 AND returned = 'no'",
     "GROUP BY category",
     "ORDER BY net_revenue_inr DESC;",
   ].join("\n"),
@@ -62,7 +62,7 @@ const NORTHWIND_PRESET: SandboxPreset = {
     const diagnostics: string[] = [
       filtersReturned && filtersPositive
         ? "✓ Row hygiene verified: 12 returns and 2 non-positive unit or price rows excluded → 166 valid rows."
-        : "Missing WHERE units >0 AND unit_price >0 AND returned = 'no' (14 invalid rows still included).",
+        : "Missing WHERE units > 0 AND unit_price > 0 AND returned = 'no' (14 invalid rows still included).",
       hasDiscount
         ? "✓ Net revenue formula applied: ₹8,12,020 total across 4 standardised categories."
         : "Apply (1 - discount_pct / 100.0) to isolate net revenue after promotional discounts.",
