@@ -99,6 +99,9 @@ html:has(.portal),body:has(.portal) { overflow-x:clip }
 .portal .portal-label { font:500 11px/1.6 var(--portal-mono)!important; color:var(--skylent-royal); text-transform:uppercase; letter-spacing:.14em }
 .portal p.portal-label { margin-bottom:14px }
 .portal main>section { padding:clamp(64px,7vw,96px) 0; border-bottom:1px solid var(--skylent-rule); background:var(--skylent-porcelain); scroll-margin-top:66px }
+/* The sticky header is already visible. Applying content offsets to its
+   controls can scroll the page back across the section navigation boundary. */
+.fl .portal-nav :is(button, a) { scroll-margin-block: 0 }
 .portal main>.stone { background:var(--skylent-stone) }
 .portal main>#hero { padding:clamp(38px,4.2vw,60px) 0 0 }
 .portal-intro { display:grid; grid-template-columns:1.06fr 1fr; align-items:center; gap:44px clamp(32px,4vw,60px) }
