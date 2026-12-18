@@ -86,7 +86,7 @@ function LearnerFAQs() {
       <Photo src={siteMedia.support} alt="Two colleagues reviewing code together at a desktop monitor"/>
     </div>
     <div className="fl-faq">{([
-    ["Can beginners join?","Yes. Try the two-minute check above or start with the workshop. The full diagnostic gives feedback across 12 practice questions."],
+    ["Can beginners join?","Yes. Start with the weekend workshop or try a query in the free SkyLab SQL exercise. You can practise in your browser without installing a database."],
     ["When are the live sessions?","The workshop runs Saturday and Sunday. Graduates can join weekday evenings and weekends. Working professionals attend on weekends only. Check the confirmed times in IST before paying."],
     ["How can I reach learner support?",<><p><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone} for help choosing a module or checking a batch.</a></p><Callback interest="Choosing a module or batch"/></>],
     ["How do I request a refund?",<p>For eligible live seats, email support@skylent.live with your payment reference within 24 hours of Session 1 for a full refund. For self-paced courses, request a refund within 7 calendar days of purchase, before completing 20% of lessons or claiming a certificate. See our <Link to="/terms#enrolment">payment and refund terms</Link> for eligibility.</p>],
@@ -144,7 +144,7 @@ function useSkillResult(){
   return {read,save}
 }
 
-function QuickCheck({close}:{close?:()=>void}){
+function QuickCheck(){
   // One practice question per domain. Keep hypothetical sales figures out of the tuition page.
   const sample=[questions[3],questions[1],questions[2]]
   const catalogue=useProgrammes()
@@ -171,7 +171,6 @@ function QuickCheck({close}:{close?:()=>void}){
       {answers.length>0&&<button type="button" className="check-back" onClick={()=>answer(answers.slice(0,-1))}>Back</button>}
     </div>
   const full=<Link className="fl-text-link" to="/diagnostic?mode=full">Take the full 12-question diagnostic {arrow}</Link>
-  if(close)return <Dialog title="2-Min Skill Check" close={close}>{card}{!question&&full}</Dialog>
   return <PortalShell>
     <section className="stone skill-page">
       <div className="portal-width assessment-frame"><div>
@@ -213,8 +212,6 @@ function LearnerProof() {
 function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Programme;loading?:boolean}){
   const {user}=useAuth()
   const checkout=useWorkshopCheckout()
-  const result=useSkillResult()
-  const [checking,setChecking]=useState(()=>!campus&&result.read().length>0)
   return <section id="hero" className={campus?"campus-hero":"individual-hero"}><div className="portal-width">
     <div className="portal-intro">
       <div className="portal-copy">
@@ -231,7 +228,6 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
           <p>Skip passive video lectures. Write real SQL, Python, and full-stack code inside SkyLab, get line-by-line PR reviews from senior engineers, and graduate with verifiable GitHub proof.</p>
           <div className="portal-actions">
             <Link className="portal-button" to="/#programmes"><span>Explore Programmes →</span></Link>
-            <button type="button" className="portal-button secondary" onClick={()=>setChecking(true)}>Free 2-Min Skill Check</button>
           </div>
           {offer && !loading && <Link className="workshop-pill" to={checkout ?? "/sprint"}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -261,7 +257,6 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
         <p>₹0 cost to college · 72-hour campus rollout · Department-wise TPO &amp; NAAC Skill Report</p>
       </div> : <LearnerProof/>}
     </div>
-    {checking&&<QuickCheck close={()=>{result.save([]);setChecking(false)}}/>}
   </div></section>
 }
 
@@ -448,8 +443,10 @@ function Sprint(){
     {catalogue.status==="loading" || (catalogue.status==="ready" && loading)
       ? <CatalogueSkeleton label="Checking batch availability"/> : <Loading catalogue={catalogue}/>}
     {origin&&<Link className="pc-link" to={origin}>← Back to results</Link>}
-    {!loading&&<div className="fl-track-tabs" aria-label="Workshop and project programme type">{programmes.map(p=>
-      <Link key={p.id} to={p.tuition_slot==="workshop"?"/sprint":"/sprint?track=deployment"} aria-current={item?.id===p.id?"page":undefined}>{p.tuition_slot==="workshop"?"Workshop":p.title} <span>{money(p.fee_inr)}</span></Link>)}</div>}
+    {!loading&&<nav className="fl-track-tabs" aria-label="Workshop and project programme type">{programmes.map(p=>
+      <Link key={p.id} to={p.tuition_slot==="workshop"?"/sprint":"/sprint?track=deployment"} aria-current={item?.id===p.id?"page":undefined}>
+        {p.tuition_slot==="workshop"?"2-Day Weekend Workshop":"6-Week Builder Sprint"}
+      </Link>)}</nav>}
     {catalogue.status==="ready"&&!loading&&!item&&<p role="status">This batch is unavailable. <Link to="/programmes">Explore programmes →</Link></p>}
     {item&&!loading&&<SprintOffer key={item.id+item.revision} item={item} offer={offer} availability={availability}/>}
   </div></section></Shell>
@@ -472,17 +469,24 @@ function SprintQuestions({title, workshop}:{title:string;workshop:boolean}){
     <figure>
       <figcaption>Sample Certificate Preview</figcaption>
       <div className="sprint-sample">
-        <div className="certificate-brand"><img src="/skylent-purple-mark.svg" width="26" height="26" alt=""/>SKYLENT</div>
-        <span>Sample · Not an issued credential</span>
+        <div className="certificate-header">
+          <div className="certificate-brand"><img src="/skylent-purple-mark.svg" width="26" height="26" alt=""/>SKYLENT</div>
+          <span>Sample preview</span>
+        </div>
         <h3>Certificate of Completion</h3>
-        <p>Learner name</p>
-        <strong>{title}</strong>
-        <dl>
-          <div><dt>Issue date</dt><dd>DD / MM / YYYY</dd></div>
-          <div><dt>Certificate ID</dt><dd>Sample only</dd></div>
-        </dl>
-        <Link className="fl-text-link" to="/verify">Verify an issued certificate →</Link>
+        <p>Presented to</p>
+        <strong className="certificate-name">Learner Name</strong>
+        <p>for completing <strong>{title}</strong></p>
+        <p className="certificate-skills">{workshop
+          ? "SQL · Data Reconciliation · GitHub Portfolio"
+          : "Project Planning · Code Review · Deployment"}</p>
+        <div className="certificate-issuer">
+          <div><strong>{CONTACT.company}</strong><small>Authorised signatory</small></div>
+          <ProgrammeIcon name="credential"/>
+        </div>
       </div>
+      <p className="certificate-note">Sample only · No credential issued</p>
+      <Link className="fl-text-link" to="/verify">Verify an issued certificate →</Link>
     </figure>
   </section>
 }

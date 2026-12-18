@@ -166,7 +166,7 @@ for(const file of ["robots.txt","sitemap.xml","skylent-college-pilot.pdf"])asser
 const chrome=readFileSync("src/components/CareerPublicChrome.tsx","utf8")
 const previews=readFileSync("src/pages/founding/PortalPreviews.tsx","utf8")
 for (const [name,href] of [
-  ["All programmes","/programmes"],["Career Tracks","/tracks"],["Advanced Certifications","/certifications"],["SkyLab","/skylab"],
+  ["All programmes","/programmes"],["Career Tracks","/tracks"],["Advanced Certifications","/certifications"],
   ["Overview","/colleges"],["Bootcamps","/colleges/bootcamps"],["TPO & NAAC Report","/colleges/tpo-report"],
   ["Rollout","/colleges/rollout"],["Contact","/colleges/contact"],
 ]){
@@ -183,6 +183,8 @@ for(const id of ["how-it-works","programmes","modules"]){
   assert(landing.includes('id="'+id+'"'), id)
 }
 assert(chrome.includes("For Colleges &amp; Universities"))
+assert(chrome.includes('to="/skylab">SkyLab</NavLink>'))
+assert(!chrome.includes('"/diagnostic"'))
 for(const target of ["/sprint","/sprint?track=deployment","/programmes","/diagnostic","/skylent-college-pilot.pdf"]) assert((chrome+landing).includes('"'+target+'"'),target)
 assert.equal(CONTACT.phone,"6370044001")
 assert.equal(FOUNDER_WHATSAPP,"https://wa.me/916370044001")

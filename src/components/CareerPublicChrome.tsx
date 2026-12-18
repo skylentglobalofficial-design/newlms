@@ -72,15 +72,15 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
         <h2>Learn &amp; work</h2>
         {catalogueLinks.map(([name,path])=><NavLink key={path} to={path}>{name}</NavLink>)}
         <Link to="/sprint">Workshops</Link>
-        <Link to="/skylab">SkyLab</Link>
+        <NavLink to="/skylab">SkyLab</NavLink>
         <Link to="/labs">Practice labs</Link>
       </div>
       <div>
         <h2>Who we serve</h2>
+        <Link to="/programmes?audience=College+Student">College students</Link>
         <Link to="/programmes?audience=Graduate">Graduates</Link>
         <Link to="/programmes?audience=Working+Pro">Working professionals</Link>
         <Link to="/colleges">Colleges &amp; universities</Link>
-        <Link to="/diagnostic">Skill Check</Link>
         <Link to="/verify">Verify a certificate</Link>
         <Link to={account}>{account.startsWith("/login")?"Sign in":"My workspace"}</Link>
       </div>
@@ -104,8 +104,7 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
 export const CAMPUS_PROPOSAL = "/skylent-college-pilot.pdf"
 
 const individualLinks = [
-  ["Programmes","/programmes"], ["Workshop","/sprint"], ["Education","/education"], ["SkyLab","/skylab"],
-  ["Skill Check","/diagnostic"], ["About","/about"],
+  ["Programmes","/programmes"], ["Workshop","/sprint"], ["Education","/education"], ["About","/about"],
 ]
 const campusLinks = [
   ["Overview","/colleges"], ["Bootcamps","/colleges/bootcamps"],

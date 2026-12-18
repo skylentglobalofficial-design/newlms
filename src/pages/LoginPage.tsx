@@ -1,4 +1,4 @@
-import { CareerHeader, useLegacyPublicChrome } from "@/components/CareerPublicChrome"
+import { useLegacyPublicChrome } from "@/components/CareerPublicChrome"
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { useNavigate, useLocation, Link, type NavigateFunction } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -454,12 +454,13 @@ export default function LoginPage() {
   const signingIn = tab === 'signin'
 
   return (
-    <>
-      {!legacyChrome && <CareerHeader />}
-      <div className="entry">
-      {legacyChrome && <div className="entry-top">
-        <Link className="entry-back" to="/">← Back to {content.brand.name}</Link>
-      </div>}
+    <div className="entry">
+      <header className="entry-top">
+        {!legacyChrome && <Link className="portal-brand" to="/" aria-label="Skylent home">
+          <img src="/skylent-purple-mark.svg" width="32" height="32" alt="" />SKYLENT
+        </Link>}
+        <Link className="entry-back" to="/">← Back to {legacyChrome ? content.brand.name : "Skylent"}</Link>
+      </header>
 
       <main id="main-content" tabIndex={-1} className="entry-main">
         <div className="entry-col">
@@ -990,6 +991,5 @@ export default function LoginPage() {
         </div>
       </main>
     </div>
-    </>
   )
 }

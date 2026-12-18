@@ -1,4 +1,5 @@
 import { SkyLab, Dialog } from "./PortalPreviews"
+import { ProgrammeIcon } from "./ProgrammeIcon"
 import { VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { useState } from "react"
 import { useSiteContent } from "@/hooks/useSiteContent"
@@ -23,6 +24,23 @@ export function ToolStrip({ stack }: { stack?: string[] }) {
     <h2>Tools &amp; Technologies You Master</h2>
     <ul>{visible.map(([label, icon]) =>
       <li key={label}><img width="36" height="36" src={"/images/tools/"+icon+".svg"} alt="" aria-hidden="true"/>{label}</li>
+    )}</ul>
+  </div>
+}
+
+function SprintTools({workshop}: {workshop: boolean}) {
+  const items = [
+    {label:"PostgreSQL / SQL", icon:<img src="/images/tools/postgresql.svg" alt=""/>, note:workshop ? "Calculate net sales." : "Check your project data."},
+    {label:"GitHub", icon:<img src="/images/tools/github-icon.svg" alt=""/>, note:workshop ? "Share your mini-app." : "Submit a pull request."},
+    {label:"SkyLab Workspace", icon:<ProgrammeIcon name="workspace"/>, note:workshop ? "Run queries online." : "Test your build online."},
+    workshop
+      ? {label:"Retail Datasets", icon:<ProgrammeIcon name="dataset"/>, note:"Match orders to returns."}
+      : {label:"Test Cases", icon:<ProgrammeIcon name="review"/>, note:"Check the project brief."},
+  ]
+  return <div className="skill-strip sprint-tools">
+    <h2>Tools &amp; Technologies You Master</h2>
+    <ul>{items.map(({label,icon,note})=>
+      <li key={label}>{icon}<strong>{label}</strong><span>{note}</span></li>
     )}</ul>
   </div>
 }
@@ -57,7 +75,9 @@ export function BuildShowcase({ item }: { item?: Programme }) {
     ? [...item.tools_stack, ...item.curriculum_modules.flatMap(m => m.topics), ...(item.slug === "product-management-foundations" ? ["Figma"] : [])]
     : ["SQL", "Excel", "Power BI"]
   return <div className="store-block">
-    <ToolStrip stack={stack}/>
+    {item?.tuition_slot==="workshop" || item?.tuition_slot==="builder"
+      ? <SprintTools workshop={item.tuition_slot==="workshop"}/>
+      : <ToolStrip stack={stack}/>}
     {projects.length > 0 && <section className="build-examples">
       <p className="store-label">Capstone project showcase</p>
       <h2>What You Build</h2>

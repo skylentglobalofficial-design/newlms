@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useSiteContent } from "@/hooks/useSiteContent"
 import { reviewRubric } from "@/config/review-rubric"
 
-export type TeamMember = { id:string; name:string; role:string; bio:string; image:{src:string;alt:string}|null; link?:{href:string}|null }
+export type TeamMember = { id:string; name:string; role:string; bio?:string; image:{src:string;alt:string}|null; link?:{href:string}|null }
 
 export function Profile({member}:{member:TeamMember}) {
   const [failed,setFailed]=useState("")
@@ -13,9 +13,9 @@ export function Profile({member}:{member:TeamMember}) {
     {image?.src && failed!==image.src
       ? <img className="team-avatar" src={image.src} alt={image.alt} width={80} height={80} onError={()=>setFailed(image.src)}/>
       : <span className="team-avatar" aria-hidden="true">{initials}</span>}
-    {name&&<p className="portal-label">{role}</p>}
+    {bio && name && <p className="portal-label">{role}</p>}
     <h3>{name}</h3>
-    <p>{bio}</p>
+    <p>{bio || role}</p>
     {linkedin && <a className="fl-text-link" href={linkedin} rel="noopener noreferrer" target="_blank">LinkedIn ↗</a>}
   </article>
 }

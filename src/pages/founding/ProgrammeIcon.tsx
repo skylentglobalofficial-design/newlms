@@ -1,4 +1,6 @@
 const paths: Record<string,string> = {
+  "workspace": "M3 4h18v16H3zM3 9h18M7 12l2 2-2 2m5 0h4",
+  "dataset": "M3 4h18v16H3zM3 9h18M3 15h18M10 9v11",
   "weekend-workshop": "M4 5h16v16H4z M8 3v4m8-4v4M4 10h16m-12 5 2.5 2.5L16 13",
   "analytics-sql": "M3 3v18h18 M8 16v-4m5 4V6m5 10V9",
   "analytics-generative-ai": "M10 3q0 8 8 8-8 0-8 9 0-9-8-9 8 0 8-8ZM19 2v5m-2.5-2.5h5M18 17v5m-2.5-2.5h5",

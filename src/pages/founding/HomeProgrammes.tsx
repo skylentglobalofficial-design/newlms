@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 import { batchDate, Loading, ProgrammeCard, programmeHref, TRACK_SLUGS, type useProgrammes } from "./PublicCatalogue"
+import { recommendedAudiences } from "./programme-audiences"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { Tabs } from "./PortalPreviews"
 
@@ -94,7 +95,7 @@ export function ModuleStudio({catalogue}:{catalogue:Catalogue}) {
   const [selected,setSelected] = useState("")
   const courses = ["analytics-sql","analytics-generative-ai","full-stack-engineering","product-management-foundations"]
     .flatMap(slug=>catalogue.items.filter(item=>item.slug===slug).slice(0,1))
-  const filtered = courses.filter(item=>audience===0||item.audience.includes(audience===1?"Graduate":"Working Pro"))
+  const filtered = courses.filter(item=>audience===0||recommendedAudiences(item).includes(audience===1?"Graduate":"Working Pro"))
   const current = filtered.find(item=>item.id===selected) ?? filtered[0]
   if(!courses.length) return null
   return <section id="modules" className="stone" aria-labelledby="studio-title">
@@ -111,6 +112,11 @@ export function ModuleStudio({catalogue}:{catalogue:Catalogue}) {
               <span>{item.title}<small>{item.duration_label}</small></span>
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2"><path d="m7 4 6 6-6 6"/></svg>
             </button>)}
+            <div className="studio-summary">
+              <span className="portal-label">Your project · {current.duration_label}</span>
+              <strong>{current.capstone_project.title}</strong>
+              <Link className="portal-button" to={programmeHref(current)}>View {current.title} →</Link>
+            </div>
           </div>
           <ModulePreview key={current.id+current.revision} item={current}/>
         </div>:<p role="status">No courses are published for this audience yet.</p>}

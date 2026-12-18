@@ -14,6 +14,7 @@ import { useCatalogCourses, useCatalogPrograms } from "@/hooks/useCatalog"
 import { fetchCatalogCourse, fetchCatalogProgram } from "@/lib/catalog-api"
 import { programmeTruth } from "@/components/programme/programme-truth"
 import { ProgrammeIcon } from "./ProgrammeIcon"
+import { audienceLabels, recommendedAudiences } from "./programme-audiences"
 
 import { courseRedirectLocation } from "../../../server/src/lib/portal-info"
 import type { Programme } from "../../../server/src/lib/programme-schema"
@@ -228,7 +229,14 @@ function Listing({type}:{type:keyof typeof listings}){
   const requestedCategory=query.get("category")??""
   const category=categoryGroups[requestedCategory]??requestedCategory
   const mode=query.get("mode")??""
-  const audience=query.get("audience")??"",term=query.get("q")??""
+  const audiences=[...new Set(source.flatMap(item=>item.audience))]
+  const audience=audiences.find(value=>value===query.get("audience"))
+  const term=query.get("q")??""
+  const resetFilters=()=>{
+    const next=new URLSearchParams(query)
+    for(const key of ["category","mode","audience","q"]) next.delete(key)
+    setQuery(next,{replace:true})
+  }
   const filter=(name:string,value:string)=>{
     const next=new URLSearchParams(query)
     if(value)next.set(name,value);else next.delete(name)
@@ -237,18 +245,25 @@ function Listing({type}:{type:keyof typeof listings}){
   const needle=searchKey(term)
   const visible=source.filter(row=>(!category||categoryOf(row)===category)&&
     (!mode||modeOf(row)===mode)&&
-    (!audience||row.audience.some(a=>a===audience))&&
+    (!audience||recommendedAudiences(row).includes(audience))&&
     [row.title,row.slug,row.category,categoryOf(row),...skillsOf(row),...row.tools_stack,...row.target_roles].some(value=>searchKey(value).includes(needle)))
   const listing=listings[type]
   const [expanded,setExpanded]=useState(false)
   const hasFilters=Boolean(category||mode||audience)
   const emptyCert=type==="advanced_cert"&&catalogue.status==="ready"&&!source.length
   const categories=[...new Set(source.map(categoryOf))]
-  const audiences=[...new Set(source.flatMap(p=>p.audience))]
+  const campus=type==="all" && audience==="College Student" && catalogue.items.some(item=>item.type==="campus_bootcamp")
   return <PortalShell>
-    <section id="programmes" className="pc-heading stone"><div className="portal-width">
-      {type!=="all"&&<p className="portal-label">For Individuals / {listing.label}</p>}
-      <h1>{listing.label}</h1><p>{emptyCert?"Registration hasn’t opened. Get notified when the first certification is available.":listing.intro}</p>
+    <section id="programmes" className="pc-heading stone"><div className="portal-width pc-intro">
+      <div>
+        {type!=="all"&&<p className="portal-label">For Individuals / {listing.label}</p>}
+        <h1>{listing.label}</h1><p>{emptyCert?"Registration hasn’t opened. Get notified when the first certification is available.":listing.intro}</p>
+      </div>
+      {type==="all"&&<Link className="pc-workspace" to="/skylab">
+        <ProgrammeIcon name="workspace"/>
+        <span><strong>Inside SkyLab</strong>Run SQL in your browser and see a project review.</span>
+        <span aria-hidden="true">→</span>
+      </Link>}
     </div></section>
     <section id="courses" className="pc-list"><div className="portal-width">
       {source.length>0&&(type!=="career_track"||source.length>2||hasFilters||term)&&<div className="pc-filters" data-expanded={expanded} data-modes={type==="all"}>
@@ -260,7 +275,7 @@ function Listing({type}:{type:keyof typeof listings}){
         {type==="all" && <label>Delivery Mode<select aria-label="Delivery Mode" value={mode} onChange={e=>filter("mode",e.target.value)}>
           <option value="">All</option><option>Live online</option><option>Self-paced</option>
         </select></label>}
-        <label>Audience<select aria-label="Audience" value={audience} onChange={e=>filter("audience",e.target.value)}><option value="">All learners</option>{audiences.map(a=><option key={a}>{a}</option>)}</select></label>
+        <label>Audience<select aria-label="Audience" value={audience??""} onChange={e=>filter("audience",e.target.value)}><option value="">All learners</option>{audiences.map(a=><option key={a}>{a}</option>)}</select></label>
       </div>}
       <Loading catalogue={catalogue}/>
       {catalogue.status==="ready"&&(type==="advanced_cert"&&!source.length?
@@ -276,12 +291,15 @@ function Listing({type}:{type:keyof typeof listings}){
             <Link className="pc-link" to="/programmes">Explore courses →</Link>
           </div>
         </div>:<>
-        <p role="status">{visible.length} published {visible.length===1?"programme":"programmes"}</p>
-        {audience&&visible.length>0&&<p className="pc-audience">
-          {visible.length===source.length?"All listed programmes welcome this audience. ":""}
-          {audience==="Working Pro"?"Compare live session times with self-paced options that fit around work.":audience==="Graduate"?"Compare the projects you can show in interviews.":"Check the tools and prerequisites before choosing a course."}
-        </p>}
-        {!visible.length&&source.length>0&&<button type="button" className="pc-link" onClick={()=>setQuery({})}>Clear filters</button>}
+        <div className="pc-results">
+          <p role="status">{audience
+            ? `Showing ${visible.length} recommended ${visible.length===1?"programme":"programmes"} for ${audienceLabels[audience]}`
+            : `${visible.length} published ${visible.length===1?"programme":"programmes"}`}</p>
+          {(hasFilters||term)&&source.length>0&&<button type="button" className="pc-link" onClick={resetFilters}>
+            {audience ? `Show all ${source.length} ${source.length===1?"programme":"programmes"}` : "Clear filters"}
+          </button>}
+        </div>
+        {campus&&<Link className="pc-link pc-campus" to="/colleges/bootcamps">Looking for an on-campus bootcamp? →</Link>}
         {!visible.length&&type==="all"&&<UpcomingTracks needle={needle}/>}
         {!visible.length&&<div className="pc-request">
           <h3>Can’t find your topic? Request a callback.</h3>
