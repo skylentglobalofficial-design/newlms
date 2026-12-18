@@ -391,7 +391,7 @@ html #root .portal .portal-proof p { max-width:none; text-wrap:balance; font-wei
 .programme-feature,.programme-sprints article,.team-profiles article {
   padding:clamp(20px,3vw,40px); border:1px solid var(--skylent-rule); border-radius:12px;
 }
-.programme-feature { align-items:center; gap:clamp(24px,4vw,64px) }
+.programme-feature { align-items:start; gap:clamp(24px,4vw,64px) }
 .programme-feature>div:first-child,.programme-sprints article,.team-profiles article,#what-you-get article {
   display:flex; flex-direction:column; align-items:flex-start; gap:16px; min-width:0;
 }
@@ -567,3 +567,16 @@ html #root .individual-hero .portal-copy h1 + p { max-width:56ch; margin-top:18p
   .individual-hero .lab-preview .lab-ai { padding-block:4px }
   .individual-hero .lab-preview .lab-review { margin-bottom:6px; padding-block:4px }
 }
+
+.portal main > section:is(#how-it-works,#programmes,#modules,#skylab,#what-you-get,#faqs) { scroll-margin-top:96px }
+#programmes .all-programmes { display:flex; width:fit-content; margin:22px auto 0 }
+#what-you-get .portal-pair article {
+  background:white; box-shadow:0 8px 24px #0a0a0d0a; gap:14px; border-top:3px solid var(--skylent-royal)
+}
+#what-you-get .portal-pair .site-photo { object-position:top; margin:0; border-radius:8px }
+#what-you-get .portal-pair ul { margin-top:0; width:100% }
+#what-you-get .programme-delivery { margin-top:auto }
+#what-you-get .portal-button { width:100% }
+.portal #skylab .preview-source { margin-top:20px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.75 }
+.portal #skylab .preview-link { background:white; color:var(--skylent-royal); flex:none }
+.portal #skylab .preview-link:hover { background:var(--skylent-stone) }

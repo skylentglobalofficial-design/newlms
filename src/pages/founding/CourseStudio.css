@@ -603,3 +603,20 @@
   color:#4c1d95;
   text-wrap:balance;
 }
+
+.sprint-hero .sprint-name { margin:14px 0 4px; font-weight:600; color:var(--skylent-royal) }
+.sprint-plan aside h2 { margin-top:30px; font-size:var(--text-h3) }
+.sprint-plan article ul { margin-bottom:0 }
+.sprint-mentors { padding:36px 0 }
+.sprint-mentors .team-profiles { margin-top:18px; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)) }
+.sprint-questions { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:clamp(24px,4vw,58px); padding:52px 0 8px }
+.sprint-questions > * { min-width:0 }
+.sprint-questions figure { margin:0; padding:clamp(16px,3vw,26px); background:var(--skylent-stone); border-radius:14px }
+.sprint-questions figcaption { font-size:16px; font-weight:700; margin:0 0 16px }
+.sprint-sample { display:grid; justify-items:center; text-align:center; gap:14px; background:white; border:4px double var(--skylent-rule); border-top:4px solid var(--skylent-royal); padding:clamp(16px,3vw,40px) }
+.sprint-sample span { font:500 12px/1.5 var(--portal-mono); color:var(--skylent-royal); text-transform:uppercase }
+.sprint-sample h3 { margin:0; font-size:var(--text-h3) }
+.sprint-sample p { padding:0 20px 6px; border-bottom:1px solid var(--skylent-rule) }
+@media (max-width:800px) {
+  .sprint-questions { grid-template-columns:minmax(0,1fr) }
+}

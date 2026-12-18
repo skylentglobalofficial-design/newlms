@@ -1,42 +1,51 @@
-import { MentorRoster, Profile, type TeamMember } from "./founding/MentorRoster"
 import { Link } from "react-router-dom"
+import { CONTACT } from "@/components/CareerPublicChrome"
+import { reviewRubric } from "@/config/review-rubric"
 import { useSiteContent } from "@/hooks/useSiteContent"
+import { Profile, type TeamMember } from "./founding/MentorRoster"
 import { PortalShell } from "./founding/PublicCatalogue"
+import "./founding/Pathways.css"
 
-// The corresponding published mentor cards can supply profiles without a code release.
-// Leave unconfirmed fields empty rather than attributing them to a real person.
-const team:TeamMember[] = [
-  {
-    id:"founder-tarini", name:"Tarini Prasad Tripathy", role:"Founder & Managing Director", image:null,
-    bio:"Tarini leads Skylent’s work with learners and colleges. His focus is helping students turn classroom learning into projects they can build, test and explain.",
-  },
-]
+const founder:TeamMember = {
+  id:"founder-tarini", name:"Tarini Prasad Tripathy", role:"Founder & Managing Director", image:null,
+  bio:"Tarini leads Skylent’s work with learners and colleges. His focus is helping students turn classroom learning into projects they can build, test and explain.",
+}
 
 export default function AboutPage(){
   const {content,source,unavailable}=useSiteContent()
-  const cards=source==="published"&&!unavailable ? content.mentors.cards : []
-  const coFounder=content.sections.mentors.visible&&cards.find(card=>
-    card.id==="co-founder"&&card.name.trim()&&card.role.trim()&&card.bio.trim()&&card.image?.src)
+  const cards=source==="published" && !unavailable && content.sections.mentors.visible ? content.mentors.cards : []
+  const profile=cards.find(card=>card.id===founder.id && card.name.trim()===founder.name)
+  const coFounder=cards.find(card=>card.id==="co-founder" && card.name.trim() && card.role.trim() && card.bio.trim() && card.image?.src)
   return <PortalShell>
-    <section className="pc-heading stone"><div className="portal-width">
-      <p className="portal-label">Skylent Global</p>
-      <h1>Our <em>Team</em></h1>
-      <p>We help learners write their first queries, review code with engineers and present their work to employers.</p>
-    </div></section>
-    <section aria-label="Leadership"><div className="portal-width">
-      <h2>Leadership</h2>
-      <div className="team-profiles leadership">
-        {team.map(person=>{
-          const profile=cards.find(card=>card.id===person.id && card.name.trim() && card.name===person.name)
-          return <Profile key={person.id} member={profile?{
-            ...person,
-            image:profile.image??person.image,bio:profile.bio.trim()||person.bio,
-          }:person}/>
-        })}
-        {coFounder&&<Profile member={{...coFounder,image:coFounder.image??null}}/>}
+    <section className="stone about-intro"><div className="portal-width portal-split">
+      <div>
+        <p className="portal-label">Bhubaneswar · India</p>
+        <h1>About Skylent</h1>
+        <p>{CONTACT.company} helps students and working professionals turn what they learn into projects they can test, share and explain.</p>
+        <p>We work with colleges to bring the same hands-on approach into the classroom, from the first SQL query to a reviewed project.</p>
+        <div className="portal-actions">
+          <Link className="portal-button" to="/programmes">Explore programmes →</Link>
+          <Link className="portal-button secondary" to="/colleges">For colleges →</Link>
+        </div>
       </div>
-      <div className="pc-browse"><Link to="/#programmes">Explore programmes →</Link><Link to="/colleges">College partnerships →</Link></div>
+      <div className="team-profiles leadership" aria-label="Leadership">
+        <Profile member={{...founder,image:profile?.image??null,bio:profile?.bio.trim()||founder.bio,link:profile?.link}}/>
+        {coFounder && <Profile member={{...coFounder,image:coFounder.image??null}}/>}
+        <address><strong>Headquarters</strong>{CONTACT.address}</address>
+      </div>
     </div></section>
-    <MentorRoster/>
+    <section><div className="portal-width portal-split about-method">
+      <div>
+        <p className="portal-label">Our method</p><h2>How Skylent teaches</h2>
+        <h3>Practise in the browser</h3><p>Open SkyLab and run a query on a practice dataset. Check what happens to your sales total when you exclude returned orders.</p>
+        <h3>Get a senior engineer’s review</h3><p>Submit a pull request with your code, test results and a short explanation. Use the feedback to improve the project and show what changed.</p>
+        <Link className="fl-text-link" to="/labs/sql-practice">Try the SQL lab →</Link>
+      </div>
+      <div className="rubric-panel">
+        <h3>Capstone Review Rubric</h3>
+        <p>Five criteria guide the review. Each assignment lists its specific requirements.</p>
+        <dl>{reviewRubric.map(([label,description])=><div key={label}><dt>{label}</dt><dd>{description}</dd></div>)}</dl>
+      </div>
+    </div></section>
   </PortalShell>
 }

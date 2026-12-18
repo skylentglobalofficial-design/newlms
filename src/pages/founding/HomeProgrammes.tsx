@@ -48,19 +48,19 @@ function ProgrammeFeature({item}:{item:Programme}) {
   </article>
 }
 
-function HomeCard({item,href,sprint=false}:{item:Programme;href:string;sprint?:boolean}){
+function HomeCard({item,href}:{item:Programme;href:string}){
   const checkout = useEnrolment(item)
   return <article>
     <CoursePhoto item={item} eager/>
     <ProgrammeFacts item={item} checkout={checkout}/>
     <h3>{item.title}</h3>
-    {sprint ? <>
+    <>
       <Tools items={item.tools_stack}/>
       <div className="ship-summary"><strong>{item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
-    </> : <p>{item.short_summary}</p>}
-    <div className="programme-schedule">{sprint && schedule(item)+" · "}<strong>{money(item.fee_inr)}</strong></div>
-    <Link className="portal-button" to={checkout ?? href} aria-label={!checkout && sprint ? "Explore Sprint · "+item.title : undefined}>
-      {checkout ? "Enroll Now · "+money(item.fee_inr) : sprint ? "Explore Sprint" : "Explore course"} →
+    </>
+    <div className="programme-schedule">{schedule(item)+" · "}<strong>{money(item.fee_inr)}</strong></div>
+    <Link className="portal-button" to={checkout ?? href} aria-label={!checkout ? "Explore Sprint · "+item.title : undefined}>
+      {checkout ? "Enroll Now · "+money(item.fee_inr) : "Explore Sprint"} →
     </Link>
     <Syllabus item={item}/>
   </article>
@@ -97,9 +97,6 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
     return href && !item.course && item.type==="skill_course" ? [{item,href}] : []
   })
   const campus = slot("campus")
-  // Include new CMS records even when they have no dedicated tab or specialization alias.
-  const featured = new Set([slot("workshop"), slot("full"), campus, ...sprints.map(row=>row.item)])
-  const more = catalogue.items.filter(item=>item.type!=="campus_bootcamp"&&!featured.has(item))
   const empty = <p role="status">No programmes are available in this category. <Link className="fl-text-link" to="/courses">Browse all skills →</Link></p>
 
   return <section id="programmes" aria-labelledby="programmes-title"><div className="portal-width">
@@ -113,12 +110,10 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
             <Link className="portal-button" to="/education">Explore degrees →</Link></div>
         </article> : tab===1 ?
         (sprints.length ? <div className="programme-sprints">
-          {sprints.map(({item,href})=><HomeCard key={item.id} item={item} href={href} sprint/>)}
+          {sprints.map(({item,href})=><HomeCard key={item.id} item={item} href={href}/>)}
         </div> : empty) : feature ? <ProgrammeFeature item={feature}/> : empty}
     </Tabs>
-    {more.length>0&&<div className="new-courses"><h3>More courses</h3>
-      <div className="programme-sprints">{more.map(item=>
-        <HomeCard key={item.id} item={item} href={programmeHref(item)}/>)}</div></div>}
+    <Link className="portal-button secondary all-programmes" to="/programmes">View all courses &amp; programmes →</Link>
     {campus&&<Link className="programme-campus" to="/colleges">
       <strong><ProgrammeIcon name="campus"/>Looking for a campus bootcamp?</strong>
       <span>Explore campus partnerships →</span>
@@ -129,7 +124,8 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
 export function ModuleStudio({catalogue}:{catalogue:Catalogue}) {
   const [audience,setAudience] = useState(0)
   const [selected,setSelected] = useState("")
-  const courses = catalogue.items.filter(item=>item.type==="skill_course")
+  const courses = ["analytics-sql","analytics-generative-ai","full-stack-engineering","product-management-foundations"]
+    .flatMap(slug=>catalogue.items.filter(item=>item.slug===slug).slice(0,1))
   const filtered = courses.filter(item=>audience===0||item.audience.includes(audience===1?"Graduate":"Working Pro"))
   const current = filtered.find(item=>item.id===selected) ?? filtered[0]
   if(!courses.length) return null
@@ -157,8 +153,7 @@ export function ModuleStudio({catalogue}:{catalogue:Catalogue}) {
 
 function ModulePreview({item}:{item:Programme}) {
   const checkout = useEnrolment(item)
-  const workshop = item.tuition_slot==="workshop"
-  const tools = [...new Set([...item.tools_stack,"SkyLab",...(workshop?["SkyAI"]:[])])]
+  const tools = [...new Set([...item.tools_stack,"SkyLab"])]
   const track = trackHref(item.slug)
   return <article id="module-preview" aria-labelledby="module-title">
     <CoursePhoto item={item} eager/>
@@ -174,8 +169,8 @@ function ModulePreview({item}:{item:Programme}) {
       <strong>{item.capstone_project.title}</strong>
       <p>{item.capstone_project.description}</p>
     </div>
-    <Link className="portal-button" to={checkout ?? (workshop?"/sprint":track??programmeHref(item))}>
-      {checkout ? "Enroll Now · "+money(item.fee_inr) : workshop?"Get workshop updates":track?"Explore Sprint":"Explore course"} →
+    <Link className="portal-button" to={checkout ?? (track??programmeHref(item))}>
+      {checkout ? "Enroll Now · "+money(item.fee_inr) : track?"Explore Sprint":"Explore course"} →
     </Link>
   </article>
 }

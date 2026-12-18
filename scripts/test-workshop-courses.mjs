@@ -106,7 +106,12 @@ async function verify(width, height) {
   assert.equal(await direct.count(), 0)
   console.log(width, "closed offer, price mismatch, retry, refresh and separate specialisation verified")
 
-  for (const [from, to] of [["data-analytics", "analytics-sql"], ["full-stack-web", "full-stack-engineering"], ["generative-ai", "analytics-generative-ai"]]) {
+  const about = await page.request.get(origin + "/team?source=qa", { maxRedirects: 0 })
+  assert.equal(about.status(), 301)
+  assert.equal(about.headers().location, "/about?source=qa")
+  const analyticsPage = await page.request.get(origin + "/courses/data-analytics", { maxRedirects: 0 })
+  assert.equal(analyticsPage.status(), 200)
+  for (const [from, to] of [["full-stack-web", "full-stack-engineering"], ["generative-ai", "analytics-generative-ai"]]) {
     const path = "/courses/" + from + "?utm_source=qa"
     const destination = "/courses/" + to + "?utm_source=qa"
     const redirect = await page.request.get(origin + path, { maxRedirects: 0 })

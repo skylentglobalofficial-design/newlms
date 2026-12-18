@@ -148,6 +148,11 @@ if (process.env.NODE_ENV === "production") {
     response.redirect(301, location)
   })
 
+  app.get("/team", (request, response) => {
+    const query = request.originalUrl.indexOf("?")
+    response.redirect(301, "/about" + (query < 0 ? "" : request.originalUrl.slice(query)))
+  })
+
   app.get("/business", (request, response) => {
     response.redirect(301, campusRedirectLocation(request.originalUrl) ?? "/colleges")
   })

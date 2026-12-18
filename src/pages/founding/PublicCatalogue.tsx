@@ -123,7 +123,7 @@ const listings = {
 // Both storefronts display the published price and check the same eligibility as the detail page.
 export function ProgrammeFacts({item,checkout}:{item:Programme;checkout:string|null}){
   const campus=item.type==="campus_bootcamp"
-  const format=item.course?.mode ?? (campus?"On campus":"Live online")
+  const format=modeOf(item)
   const state=campus?"College enquiry":item.course&&item.fee_inr===0?"Free access":checkout?"Enrolment open":"Waitlist"
   return <span className="programme-facts" data-programme={item.slug}>
     <span className="programme-mode">{format}</span> {item.duration_label} · {state}
@@ -132,20 +132,42 @@ export function ProgrammeFacts({item,checkout}:{item:Programme;checkout:string|n
 
 export function programmeHref(item:Programme){
   if(item.type==="campus_bootcamp")return "/colleges/bootcamps"
-  const path="/courses/"+item.slug
-  // Plural legacy aliases can point to a different live specialisation.
-  return item.course && courseRedirectLocation(path) ? "/course/"+item.slug : path
+  return "/courses/"+item.slug
+}
+
+const categoryGroups:Record<string,string> = {
+  "Data":"Data & AI", "Business":"Product", "Project delivery":"Career Tracks",
+  "Career preparation":"Career Tracks",
+}
+function categoryOf(item:Programme) {
+  return item.type==="career_track" ? "Career Tracks" : categoryGroups[item.category] ?? item.category
+}
+function modeOf(item:Programme) {
+  return item.course?.mode ?? (item.type==="campus_bootcamp" ? "On campus" : "Live online")
+}
+function skillsOf(item:Programme) {
+  if (item.tools_stack.length) return [...new Set(item.tools_stack)].slice(0,3)
+  if (item.slug==="product-management") return ["User research","Prioritisation","Roadmaps"]
+  if (item.slug==="data-analytics") return ["SQL","Excel","Power BI"]
+  return item.curriculum_modules.slice(0,3).map(module=>module.title)
 }
 
 export function ProgrammeCard({item}:{item:Programme}){
-  const checkout=useEnrolment(item)
+  const {checkout,checking,retryOffer}=useEnrolmentState(item)
+  const skills=skillsOf(item)
   return <article className="pc-card"><CoursePhoto item={item} eager/>
     <div>
-      <span className="programme-meta"><ProgrammeIcon name={item.slug}/>{item.category}</span>
+      <span className="programme-meta"><ProgrammeIcon name={item.slug}/>{categoryOf(item)}</span>
       <h3><Link to={programmeHref(item)}>{item.title}</Link></h3>
-      <ProgrammeFacts item={item} checkout={checkout}/>
+      <span className="programme-facts" data-programme={item.slug}>
+        <span className="programme-mode">{modeOf(item)}</span> {item.duration_label}
+      </span>
       <p>{item.short_summary}</p>
-      <footer><span>{item.course&&!item.checkoutBatch?"View course":schedule(item)}</span><strong>{money(item.fee_inr)}{item.type==="campus_bootcamp"?"/student":""} ↗</strong></footer>
+      {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
+      <footer><span className="pc-availability" data-open={Boolean(checkout)}>
+        {item.type==="campus_bootcamp" ? "College enquiry" : item.course && item.fee_inr===0 ? "Free access" :
+          checking ? "Checking availability" : retryOffer ? "Check availability" : checkout ? "Enrolment open" : "Waitlist"}
+      </span><strong>{money(item.fee_inr)}{item.type==="campus_bootcamp"?"/student":""} ↗</strong></footer>
     </div>
   </article>
 }
@@ -187,18 +209,22 @@ function Listing({type}:{type:keyof typeof listings}){
   const catalogue=useProgrammes()
   const source=catalogue.items.filter(item=>type==="all"?item.type!=="campus_bootcamp":item.type===type)
   const [query,setQuery]=useSearchParams()
-  const category=query.get("category")??"",audience=query.get("audience")??"",term=query.get("q")??""
+  const requestedCategory=query.get("category")??""
+  const category=categoryGroups[requestedCategory]??requestedCategory
+  const mode=query.get("mode")??""
+  const audience=query.get("audience")??"",term=query.get("q")??""
   const filter=(name:string,value:string)=>{
     const next=new URLSearchParams(query)
     if(value)next.set(name,value);else next.delete(name)
     setQuery(next,{replace:true})
   }
   const needle=searchKey(term)
-  const visible=source.filter(row=>(!category||row.category===category)&&
+  const visible=source.filter(row=>(!category||categoryOf(row)===category)&&
+    (!mode||modeOf(row)===mode)&&
     (!audience||row.audience.some(a=>a===audience))&&
-    [row.title,row.slug,row.category,...row.tools_stack,...row.target_roles].some(value=>searchKey(value).includes(needle)))
+    [row.title,row.slug,row.category,categoryOf(row),...skillsOf(row),...row.tools_stack,...row.target_roles].some(value=>searchKey(value).includes(needle)))
   const listing=listings[type]
-  const categories=[...new Set(source.map(p=>p.category))]
+  const categories=[...new Set(source.map(categoryOf))]
   const audiences=[...new Set(source.flatMap(p=>p.audience))]
   return <PortalShell>
     <section className="pc-heading stone"><div className="portal-width">
@@ -206,9 +232,12 @@ function Listing({type}:{type:keyof typeof listings}){
       <h1>{listing.label}</h1><p>{listing.intro}</p>
     </div></section>
     <section className="pc-list"><div className="portal-width">
-      {source.length>0&&<div className="pc-filters">
+      {source.length>0&&<div className="pc-filters" data-modes={type==="all"}>
         <label>Find a programme<input type="search" value={term} onChange={e=>filter("q",e.target.value)} placeholder="Search by skill, tool or role"/></label>
         <label>Category<select aria-label="Category" value={category} onChange={e=>filter("category",e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
+        {type==="all" && <label>Delivery Mode<select aria-label="Delivery Mode" value={mode} onChange={e=>filter("mode",e.target.value)}>
+          <option value="">All</option><option>Live online</option><option>Self-paced</option>
+        </select></label>}
         <label>Audience<select aria-label="Audience" value={audience} onChange={e=>filter("audience",e.target.value)}><option value="">All learners</option>{audiences.map(a=><option key={a}>{a}</option>)}</select></label>
       </div>}
       <Loading catalogue={catalogue}/>
@@ -362,6 +391,9 @@ function PreviousCourse({slug,catalogue}:{slug:string;catalogue:ReturnType<typeo
 
 export function ProgrammeDetail({slug}:{slug:string}){
   const catalogue=useProgrammes(slug)
+  const {search,hash}=useLocation()
+  // Prefer the published self-paced programme. Keep the historical sprint fallback if withdrawn.
+  if(catalogue.status==="missing" && slug==="data-analytics")return <Navigate replace to={{pathname:"/courses/analytics-sql",search,hash}}/>
   if(catalogue.status==="missing")return <PreviousCourse slug={slug} catalogue={catalogue}/>
   const item=catalogue.items[0]
   return <PortalShell campus={item?.type==="campus_bootcamp"}>

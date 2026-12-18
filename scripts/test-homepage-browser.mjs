@@ -120,11 +120,11 @@ async function checkSkyLabContrast(page) {
   assert.equal(background, "rgb(10, 10, 13)", "The walkthrough owns its dark surface in every layout")
   const title = lab.locator(".portal-line h2")
   assert.equal(await title.innerText(), "Run a query. Review a change.")
-  for (const { text, color, heading } of await lab.locator("h2, h3, .portal-label, .portal-line a").evaluateAll(nodes =>
-    nodes.map(el => ({ text: el.innerText, color: getComputedStyle(el).color, heading: el.matches("h2, h3") }))
+  for (const { text, color, surface, heading } of await lab.locator("h2, h3, .portal-label, .portal-line a").evaluateAll(nodes =>
+    nodes.map(el => ({ text: el.innerText, color: getComputedStyle(el).color, surface: getComputedStyle(el).backgroundColor, heading: el.matches("h2, h3") }))
   )) {
     if (heading) assert.equal(color, "rgb(255, 255, 255)", text)
-    assert(contrast(color, background) >= 4.5, text + " must remain legible on Obsidian")
+    assert(contrast(color, surface==="rgba(0, 0, 0, 0)" ? background : surface) >= 4.5, text + " must remain legible on its surface")
   }
 }
 
@@ -1277,16 +1277,24 @@ async function runFoundingLaunch(viewport) {
           await page.waitForURL(origin+href)
           await settle(page)
         }
-        for(const id of ["modules","how-it-works","programmes"]){
-          await page.evaluate(()=>window.scrollTo({top:1500,behavior:"instant"}))
-          await follow("/education")
-          await page.locator(".degree-intro").waitFor()
-          assert.deepEqual(await page.evaluate(()=>[scrollX,scrollY]),[0,0])
+        await page.locator('.career-footer a[href="/education"]').click()
+        await page.locator(".degree-intro").waitFor()
+        assert.deepEqual(await page.evaluate(()=>[scrollX,scrollY]),[0,0])
+        await follow("/programmes")
+        await page.locator(".pc-filters").waitFor()
+        assert.equal(await page.title(),"Programmes · Skylent")
+        await go("/")
+        await page.locator("#module-preview").waitFor()
+        await page.locator("#how-it-works").evaluate(el=>el.scrollIntoView({behavior:"instant"}))
+        await page.locator('#portal-links [aria-current="location"][href="/#how-it-works"]').waitFor({state:"attached"})
+        for(const id of ["programmes","modules","skylab","what-you-get","faqs","how-it-works"]){
+          await page.locator('#portal-links a[href="/#'+id+'"]').waitFor({state:"attached"})
           await follow("/#"+id)
+          await page.locator('#portal-links [aria-current="location"][href="/#'+id+'"]').waitFor({state:"attached"})
           await page.locator("#module-preview").waitFor()
           await stableScroll(page)
           const top=await page.locator("#"+id).evaluate(el=>el.getBoundingClientRect().top)
-          assert(top>=0&&top<150,id+" section at "+top)
+          assert(top>=66&&top<150,id+" section at "+top)
           await noOverflow()
         }
         await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"instant"}))
@@ -1309,8 +1317,10 @@ async function runFoundingLaunch(viewport) {
           }))]
           fixture.careerQuotes={"product-management":{title:"Product Management",price:6999,tier:"certificate"}}
           await go("/")
-          await page.locator(".new-courses .programme-schedule").first().waitFor()
-          assert.deepEqual(await page.locator(".new-courses .programme-schedule strong").allTextContents(),["₹4,999","₹6,999"])
+          await page.locator("#module-preview").waitFor()
+          assert.equal(await page.locator(".new-courses").count(),0)
+          assert.equal(await page.locator(".all-programmes").getAttribute("href"),"/programmes")
+          assert.equal(await page.locator(".portal-studio [aria-pressed]").count(),4)
           for(const path of ["/programmes","/courses"]){
             await go(path)
             for(const [track,slug] of pairs){
@@ -1320,10 +1330,20 @@ async function runFoundingLaunch(viewport) {
               assert.equal(await self.locator(".programme-mode").innerText(),"Self-paced")
               assert.notEqual(await self.locator("img").getAttribute("src"),await live.locator("img").getAttribute("src"))
               assert.equal(await self.locator("a").count(),1)
-              assert.equal(await self.locator("a").getAttribute("href"),slug==="data-analytics"?"/course/data-analytics":"/courses/product-management")
+              assert((await self.locator("img").getAttribute("alt")).trim())
+              assert.equal(await self.locator(".pc-skills li").count(),3)
+              assert.equal(await self.locator("a").getAttribute("href"),"/courses/"+slug)
             }
             await noOverflow()
           }
+          await go("/programmes")
+          const mode=page.getByLabel("Delivery Mode",{exact:true})
+          await mode.selectOption("Self-paced")
+          await page.locator('.pc-card .programme-mode').filter({hasText:"Live online"}).first().waitFor({state:"detached"})
+          assert.equal(await page.locator(".pc-card").count(),2)
+          await page.locator('a[href="/courses/data-analytics"]').click()
+          await page.locator(".pc-detail h1").waitFor()
+          assert.equal(await page.locator("main h1").textContent(),"Data Analytics")
           await page.goto(origin+"/verify")
           await page.locator(".vfy-form input").waitFor()
           assert.doesNotMatch(await page.locator(".vfy").innerText(),/coming soon/i)
@@ -1344,11 +1364,13 @@ async function runFoundingLaunch(viewport) {
           const helper=page.locator(".team-float")
           assert.equal(await helper.getAttribute("href"),"https://wa.me/916370044001")
           assert.equal(await page.locator(".proof-wall,.sample-class").count(),0)
-          await page.locator("#skylab #preview-query").waitFor()
+          await page.locator("#skylab .preview-source").waitFor()
+          assert.equal(await page.locator("#skylab textarea,#skylab .portal-actions button").count(),0)
+          assert.equal(await page.locator("#skylab .preview-link").getAttribute("href"),"/labs/sql-practice")
           await checkSkyLabContrast(page)
           assert.deepEqual(await page.locator(".skill-strip li").allTextContents(),
             ["PostgreSQL / SQL","Power BI","Microsoft Excel","Python","React","Node.js","GitHub","Figma"])
-          assert.equal(await page.locator(".skill-strip svg path").count(),8)
+          assert.equal(await page.locator(".skill-strip img").count(),8)
           await inspect(".skill-strip","tools")
           const sheet=await printed("#programmes .sheet-download")
           for(const module of fixture.programmesV2.find(p=>p.tuition_slot==="workshop").curriculum_modules)
@@ -1497,7 +1519,7 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await strip.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(10, 10, 13)")
       assert.equal(await page.locator(".portal-nav .portal-brand img").getAttribute("src"),"/skylent-purple-mark.svg")
       const footerHeadings=page.locator(".portal .career-footer h2")
-      assert.deepEqual(await footerHeadings.allTextContents(),["Learn & work","Who we serve","Contact"])
+      assert.deepEqual(await footerHeadings.allTextContents(),["Company","Learn & work","Who we serve","Contact"])
       assert(await footerHeadings.evaluateAll(nodes=>nodes.every(node=>parseFloat(getComputedStyle(node).fontSize)===14)),"Footer labels must not inherit the section display size")
       const nav=page.locator(".portal-nav")
       assert.equal(await nav.evaluate(el=>getComputedStyle(el).position),"sticky")
@@ -1505,11 +1527,12 @@ async function runFoundingLaunch(viewport) {
       if(viewport.width<=1060)await menu.click()
       const links=nav.locator("nav a")
       await links.first().waitFor({state:"visible"})
-      const expected=campus?[
+      if(campus)assert.deepEqual(await page.locator(".campus-subnav a").evaluateAll(nodes=>nodes.map(a=>[a.textContent,a.getAttribute("href")])),[
         ["Overview","/colleges"],["Bootcamps","/colleges/bootcamps"],["TPO & NAAC Report","/colleges/tpo-report"],
         ["Rollout","/colleges/rollout"],["Contact","/colleges/contact"],
-      ]:[
-        ["How It Works","/#how-it-works"],["Programmes","/#programmes"],["Degrees","/education"],["Modules","/#modules"],["SkyLab","/skylab"],["Skill Check","/diagnostic"],
+      ])
+      const expected=[
+        ["Programmes","/programmes"],["Workshop","/sprint"],["SkyLab","/skylab"],["Skill Check","/diagnostic"],["About","/about"],
       ]
       assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>[a.textContent,a.getAttribute("href")])),expected)
       assert(await links.evaluateAll(nodes=>new Set(nodes.filter(a=>!a.hasAttribute("aria-current")).map(a=>{
@@ -1523,7 +1546,7 @@ async function runFoundingLaunch(viewport) {
       }),"A single circular WhatsApp helper with an accessible name")
       assert.equal(await nav.locator(".portal-contact-actions a:last-child").getAttribute("href"),"https://wa.me/916370044001")
       assert.match(await nav.locator(".portal-contact-actions a:last-child").textContent(),/Talk to Team/)
-      assert.equal(await nav.locator('a[href*="#"]').count(),campus?0:3)
+      assert.equal(await nav.locator('a[href*="#"]').count(),0)
       assert.equal(await nav.locator(".portal-contact-actions a:first-child").getAttribute("href"),campus?"/login?returnTo=%2Fcolleges":"/login")
       assert(footer.includes("No job guarantee — outcomes depend on shipped work and interview readiness"))
       if(viewport.width<=1060){
@@ -1562,8 +1585,8 @@ async function runFoundingLaunch(viewport) {
     const tab=(name)=>page.getByRole("tab",{name,exact:true})
     async function visit(path) {
       const catalogue=["/courses","/tracks","/certifications"].includes(path)
-      const group=catalogue?".career-footer-grid":"#portal-links"
-      if(!catalogue&&viewport.width<=1060)await page.locator(".portal-menu").click()
+      const group=catalogue?".career-footer-grid":path.startsWith("/colleges/")?".campus-subnav":"#portal-links"
+      if(group==="#portal-links"&&viewport.width<=1060)await page.locator(".portal-menu").click()
       await page.locator(group+' a[href="'+path+'"]').click()
       await page.waitForURL(origin+path)
       await page.locator(group+' [aria-current=page][href="'+path+'"]').waitFor({state:"attached"})
@@ -1625,7 +1648,7 @@ async function runFoundingLaunch(viewport) {
       assert.deepEqual(await page.locator("#what-you-get article .programme-badge").allTextContents(),["Weekday evenings + Sat–Sun","Sat–Sun only · No weekday sessions"])
       assert.equal(await page.locator("#what-you-get a.portal-button").count(),2)
       assert.doesNotMatch(await page.locator("main").innerText(),/Patia|751024|Founder’s note|Tarini Prasad/)
-      assert.equal(await page.locator(".career-footer a[href='/team'],#faqs a[href='/team']").count(),2)
+      assert.equal(await page.locator(".career-footer a[href='/about'],#faqs a[href='/about']").count(),2)
       const dock=await page.locator(".portal-dock").boundingBox()
       let bottom=viewport.height
       if(viewport.width<=768){
@@ -1747,11 +1770,16 @@ async function runFoundingLaunch(viewport) {
       await section.locator(".programme-campus").click()
       await page.locator(".campus-dock").filter({hasText:"₹499"}).waitFor()
       await go("/")
-      await page.locator("#faqs a[href='/team']").click()
+      await page.locator("#faqs a[href='/about']").click()
       await page.locator(".team-profiles").waitFor()
       assert.match(await page.locator("main").innerText(),/Tarini Prasad Tripathy/)
       assert.doesNotMatch(await page.locator("main").innerText(),/Co-Founder|Profile coming soon/)
-      assert.doesNotMatch(await page.locator("main").innerText(),/Patia|751024/)
+      assert.match(await page.locator(".leadership").innerText(),/Patia, Bhubaneswar, Odisha 751024/)
+      assert.equal(await page.locator("h1").innerText(),"About Skylent")
+      assert.equal(await page.locator(".rubric-panel dt").count(),5)
+      await go("/team?from=qa")
+      await page.waitForURL(origin+"/about?from=qa")
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://skylent.live/about")
       await noOverflow()
       await go("/")
       for(const path of ["/courses","/tracks","/certifications"]){
@@ -1789,7 +1817,7 @@ async function runFoundingLaunch(viewport) {
       const studio=page.locator("#modules")
       const buttons=studio.getByRole("group",{name:"Select a skill"}).getByRole("button")
       await buttons.first().waitFor()
-      const skills=fixture.programmesV2.filter(p=>p.type==="skill_course")
+      const skills=fixture.programmesV2.filter(p=>p.type==="skill_course" && p.tuition_slot!=="workshop")
       const tabs=studio.getByRole("tab")
       assert.deepEqual(await tabs.allTextContents(),["All","Graduates","Working Pros"])
       for(const [i,group] of [[1,"Graduate"],[2,"Working Pro"],[0,null]]){
@@ -1807,7 +1835,7 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await panel.locator("a").getAttribute("href"),({"analytics-sql":"/programmes?track=data-analytics","analytics-generative-ai":"/programmes?track=data-analytics-genai","full-stack-engineering":"/programmes?track=full-stack","product-management-foundations":"/programmes?track=product-management"})[row.slug]??"/sprint")
         const copy=await panel.textContent()
         for(const text of [...row.tools_stack,row.capstone_project.title,"How we help & what you ship",...row.curriculum_modules.map(m=>m.title)])assert(copy.includes(text),text)
-        assert.match(await panel.locator("a").innerText(),i===0?/Get workshop updates/:/Explore Sprint/)
+        assert.match(await panel.locator("a").innerText(),/Explore Sprint/)
         assert.equal(await buttons.nth(i).locator("svg").count(),2)
         await noOverflow()
       }
@@ -1864,7 +1892,7 @@ async function runFoundingLaunch(viewport) {
         if (row.tuition_slot==="workshop") {
           await page.locator('.pc-card a[href="/courses/weekend-workshop"]').click()
           await page.waitForURL(origin+"/sprint")
-          await page.locator(".sprint-hero h1").filter({hasText:row.title}).waitFor()
+          await page.locator(".sprint-hero .sprint-name").filter({hasText:row.title}).waitFor()
           assert.equal(await page.locator(".sprint-plan article").count(),row.curriculum_modules.length)
           await page.goBack()
           await page.locator(".pc-card").first().waitFor()
@@ -1906,7 +1934,8 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await page.locator("main .course-project-title").textContent(),row.capstone_project.title)
         assert.equal(await page.locator("button[data-track-enrol]").count(),3)
         assert((await page.locator("button[data-track-enrol]").allTextContents()).every(t=>t.includes("Join Waitlist")))
-        assert.equal(await page.locator(".pc-card,.portal-nav a[href='/sprint']").count(),0)
+        assert.equal(await page.locator(".pc-card").count(),0)
+        assert.equal(await page.locator(".portal-nav a[href='/sprint']").count(),1)
         for(const other of fixture.programmesV2.filter(p=>p.slug!==slug&&p.type==="skill_course"))assert(!(await page.locator("main").innerText()).includes(other.title))
         await verifyWhatsApp(page.locator(".pricing-card"))
         assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
@@ -1917,7 +1946,7 @@ async function runFoundingLaunch(viewport) {
       await page.getByRole("heading",{name:"Specialization unavailable"}).waitFor()
       assert.equal(await page.locator("[data-track-enrol],.pc-card").count(),0)
       await go("/education")
-      await page.getByText("Planned / Admissions Opening Soon",{exact:true}).waitFor()
+      await page.locator(".degree-intro").getByText("Planned · Partner TBA",{exact:true}).waitFor()
       assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
     })
     if (viewport.width === 390 || viewport.width === 1440) {
@@ -1931,7 +1960,12 @@ async function runFoundingLaunch(viewport) {
           await go(path)
           if(path.endsWith("/weekend-workshop"))assert.equal(page.url(),origin+"/sprint")
           if(path.endsWith("/builder-sprint"))assert.equal(page.url(),origin+"/sprint?track=deployment")
-          if(path.startsWith("/courses/"))assert.equal(await page.locator(".mentor-roster dt").count(),5)
+          if(path.endsWith("/full-career-track"))assert.equal(await page.locator(".mentor-roster dt").count(),5)
+          if(path.endsWith("workshop")||path.endsWith("builder-sprint")){
+            assert.equal(await page.getByText(/Apply to Mentor/).count(),0)
+            assert.equal(await page.locator(".sprint-questions details").count(),5)
+            assert.equal(await page.locator(".sprint-sample").count(),1)
+          }
           const sizes = await checkWaitlist(page)
           assert(item.apiRequests.slice(requests).every(request => request.method === "GET"))
           return sizes
@@ -2057,10 +2091,12 @@ async function runFoundingLaunch(viewport) {
         await go("/")
         await page.locator("#industry-mentors").waitFor({state:"visible"})
         assert.equal(await page.locator(".fl-mentor-card").count(),2)
+        await go("/sprint")
+        assert.equal(await page.locator(".sprint-mentors article").count(),3)
         await go("/about")
         await page.locator(".leadership img").waitFor()
         assert.equal(await page.locator(".leadership img").count(),1)
-        assert.equal(await page.locator(".mentor-roster .team-profiles article").count(),2)
+        assert.equal(await page.locator(".leadership article").count(),1)
         await noOverflow()
       }finally{fixture.site.data.content.mentors.cards=original}
       await go("/")
@@ -2148,7 +2184,7 @@ async function runFoundingLaunch(viewport) {
     await step("Unconfirmed founding batches cannot take payment",async()=>{
       await go("/sprint?track=applied")
       await verifySurfaceTokens()
-      assert.equal(await page.locator(".sprint-hero h1").textContent(),"2-Day Live Weekend Workshop")
+      assert.match(await page.locator(".sprint-hero h1").textContent(),/retail data mini-app with SQL/i)
       await page.getByText("Sales not open yet — no seat reserved",{exact:true}).waitFor()
       assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
       await verifyWhatsApp(page.locator(".fl-lead"))
@@ -2397,18 +2433,19 @@ async function runFoundingLaunch(viewport) {
     if ([390,1440].includes(viewport.width)) await step("Degree updates separate student and college interest and preserve the disclosure",async()=>{
       await go("/education")
       assert.match(await page.locator(".degree-intro").innerText(),/Only a recognised partner institution/)
-      await page.getByRole("button",{name:/Degree Updates Waitlist/}).click()
-      const interest=page.locator("dialog input[name=interest]")
+      await page.locator(".degree-actions a[href='#updates']").click()
+      const interest=page.locator(".path-form input[name=interest]")
       assert.match(await interest.inputValue(),/Student/)
-      await page.locator("dialog select").selectOption("college")
+      await page.locator(".path-form select").selectOption("college")
       assert.match(await interest.inputValue(),/College/)
-      assert(await page.locator('dialog button[type=submit]').isDisabled())
+      assert(await page.locator('.path-form button[type=submit]').isDisabled())
       await page.keyboard.press("Escape")
       await noOverflow()
     })
     await step("Published programme index uses CMS prices, formats and closed availability", async () => {
       const requestStart=item.apiRequests.length
       await go("/programmes")
+      await page.locator(".pc-availability").first().filter({hasText:"Waitlist"}).waitFor()
       await page.locator(".pc-card").first().waitFor()
       const published=fixture.programmesV2.filter(item=>item.status==="published"&&item.type!=="campus_bootcamp")
       assert.equal(await page.locator(".pc-card .portal-button,.pc-card a[href='/colleges/bootcamps']").count(),0)

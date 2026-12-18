@@ -3,18 +3,17 @@ import { VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { useState } from "react"
 import { useSiteContent } from "@/hooks/useSiteContent"
 import type { Programme } from "../../../server/src/lib/programme-schema"
-import { marks } from "./tool-marks"
 import "./Showcase.css"
 
 const tools = [
-  ["PostgreSQL / SQL", marks.postgresql, /sql|postgres/i],
-  ["Power BI", marks.powerbi, /power\s?bi|dax/i],
-  ["Microsoft Excel", marks.microsoftexcel, /excel/i],
-  ["Python", marks.python, /python/i],
-  ["React", marks.react, /react/i],
-  ["Node.js", marks.nodedotjs, /node\b/i],
-  ["GitHub", marks.github, /\bgit(?:hub)?\b|pull request/i],
-  ["Figma", marks.figma, /figma/i],
+  ["PostgreSQL / SQL", "postgresql", /sql|postgres/i],
+  ["Power BI", "microsoft-power-bi", /power\s?bi|dax/i],
+  ["Microsoft Excel", "excel", /excel/i],
+  ["Python", "python", /python/i],
+  ["React", "react", /react/i],
+  ["Node.js", "nodejs-icon", /node\b/i],
+  ["GitHub", "github-icon", /\bgit(?:hub)?\b|pull request/i],
+  ["Figma", "figma", /figma/i],
 ] as const
 
 export function ToolStrip({ stack }: { stack?: string[] }) {
@@ -22,8 +21,8 @@ export function ToolStrip({ stack }: { stack?: string[] }) {
   if (!visible.length) return null
   return <div className="skill-strip">
     <h2>Tools &amp; Technologies You Master</h2>
-    <ul>{visible.map(([label, path]) =>
-      <li key={label}><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d={path}/></svg>{label}</li>
+    <ul>{visible.map(([label, icon]) =>
+      <li key={label}><img width="36" height="36" src={"/images/tools/"+icon+".svg"} alt="" aria-hidden="true"/>{label}</li>
     )}</ul>
   </div>
 }

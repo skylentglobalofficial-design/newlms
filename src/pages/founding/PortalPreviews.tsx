@@ -55,7 +55,7 @@ const review = [
 ]
 type Output = {headers:string[];rows:string[][];truncated:boolean} | {error:string}
 
-function SqlPreview(){
+function SqlPreview({editable}:{editable:boolean}){
   const [sql,setSql]=useState(starter)
   const [result,setResult]=useState<Output|null>(null)
   const [running,setRunning]=useState(false)
@@ -91,16 +91,19 @@ function SqlPreview(){
   },[])
   return <div className="portal-console" ref={frame}>
     <div>
-      <label htmlFor="preview-query" className="portal-label">01 / retail_sales.sql</label>
+      {editable ? <><label htmlFor="preview-query" className="portal-label">01 / retail_sales.sql</label>
       <CodeEditor id="preview-query" spellCheck={false} rows={8} value={sql} disabled={running} onChange={e=>{setSql(e.target.value);setResult(null)}}/>
       <div className="portal-actions"><button className="portal-button" disabled={running||!sql.trim()} onClick={()=>run(sql)}>Run query ▸</button>
         <button disabled={running||sql===starter} onClick={()=>{setSql(starter);run(starter)}}>Reset</button>
-      </div>
+      </div></> : <>
+        <p className="portal-label">01 / retail_sales.sql</p>
+        <pre className="skylab-syntax preview-source"><code><CodeText value={starter}/></code></pre>
+      </>}
     </div>
     <div>
       <p className="portal-label">02 / Query output</p>
       <div aria-live="polite">
-        {running?<p>Running query…</p>:!result?<p>Run the query to see the results.</p>:"error" in result?<p role="alert">{result.error}</p>:<>
+        {running?<p>Running query…</p>:!result?<p>Preparing practice data…</p>:"error" in result?<p role="alert">{result.error}</p>:<>
           <div className="portal-results" tabIndex={0} role="region" aria-label="SQL results">
             <table><thead><tr>{result.headers.map((header,index)=><th key={index}>{header}</th>)}</tr></thead>
               <tbody>{result.rows.map((row,i)=><tr key={i}>{row.map((value,j)=><td key={j}>{value}</td>)}</tr>)}</tbody>
@@ -127,11 +130,12 @@ function SampleClass(){
 export function SkyLab({standalone=false}:{standalone?:boolean}){
   const [active,setActive]=useState(0)
   return <section className="obsidian" id="skylab"><div className="portal-width">
-    <SampleClass/>
-    <p className="portal-label">{!standalone && "04 / "}Interactive SkyLab walkthrough</p>
-    <div className="portal-line"><h2>Run a query. Review a change.</h2><Link to="/labs/sql-practice">Try SQL free →</Link><Link to="/labs">All six practice cases →</Link></div>
+    {standalone && <SampleClass/>}
+    <p className="portal-label">{standalone ? "Interactive SkyLab walkthrough" : "04 / SkyLab Walkthrough"}</p>
+    <div className="portal-line"><h2>Run a query. Review a change.</h2>{standalone ? <><Link to="/labs/sql-practice">Try SQL free →</Link><Link to="/labs">All six practice cases →</Link></>
+      : <Link className="portal-button preview-link" to="/labs/sql-practice">Open in SkyLab →</Link>}</div>
     <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior Engineer PR Review"]} current={active} onSelect={setActive}>
-      {active===0?<SqlPreview/>:<div className="portal-console">
+      {active===0?<SqlPreview editable={standalone}/>:<div className="portal-console">
         <div><p className="portal-label">sales.sql · Sample pull request</p>
           <pre className="skylab-syntax">{review.map(line=><code key={line} data-change={line[0]}><CodeText value={line}/>{"\n"}</code>)}</pre>
         </div>
