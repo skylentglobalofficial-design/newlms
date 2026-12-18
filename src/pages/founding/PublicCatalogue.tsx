@@ -49,7 +49,6 @@ export function PortalShell({children,campus=false,focused=false}:{children:Reac
     if(focused&&!hash)window.scrollTo({top:0,left:0,behavior:"instant"})
   },[focused,search,hash])
   const body=<div className="fl portal">
-    <a href="#main-content" className="fl-skip">Skip to content</a>
     <PortalHeader campus={campus} focused={focused}/>
     <main id="main-content" tabIndex={-1}>{children}</main>
     <CareerFooter focused={focused}/>
@@ -145,11 +144,19 @@ function skillsOf(item:Programme) {
   return item.curriculum_modules.slice(0,3).map(module=>module.title)
 }
 
+const programmeScope = new Map([
+  ["product-management", "Full track from research to product specs"],
+  ["product-management-foundations", "Live sprint on product fundamentals"],
+  ["data-analytics", "Full track across Excel, SQL and Power BI"],
+  ["analytics-sql", "Live sprint on SQL and reporting"],
+])
+
 // One accessible link covers the entire card. Availability is checked only
 // on the detail page, so quote latency cannot reorder the listing.
 export function ProgrammeCard({item}:{item:Programme}){
   const {pathname,search}=useLocation()
   const skills=skillsOf(item)
+  const scope=pathname.replace(/\/$/,"")==="/programmes" && programmeScope.get(item.slug)
   const origin=pathname==="/"?undefined:{fromCatalogue:pathname+search+"#offer-"+item.slug}
   return <article className="pc-card" id={"offer-"+item.slug}>
     <CoursePhoto item={item} eager/>
@@ -158,6 +165,7 @@ export function ProgrammeCard({item}:{item:Programme}){
         <span className="programme-mode">{modeOf(item)}</span> {item.duration_label}
       </span>
       <h3>{item.title}</h3>
+      {scope && <span className="pc-scope">{scope}</span>}
       {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
       <footer>
         <strong>{item.fee_inr ? money(item.fee_inr) : "Free"}</strong>

@@ -1015,14 +1015,6 @@ export function PageShell({
   const showAurora = aurora ?? false
 
   useEffect(() => {
-    const skipLink = document.querySelector<HTMLAnchorElement>(".figma-bypass-link")
-    if (!skipLink) return
-    const target = skipLink.getAttribute("href") ?? "#root"
-    skipLink.setAttribute("href", "#main-content")
-    return () => skipLink.setAttribute("href", target)
-  }, [])
-
-  useEffect(() => {
     // A resolving catalogue can remove a skeleton above the destination. Wait
     // for the initial home layout instead of scrolling to a transient position.
     if (!anchorReady) return

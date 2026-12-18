@@ -3,11 +3,12 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { readFileSync } from 'node:fs'
-import { campusRedirectLocation, courseRedirectLocation, PORTAL_META } from './server/src/lib/portal-info.ts'
+import { REFUND_ALIASES, REFUND_POLICY, campusRedirectLocation, courseRedirectLocation, PORTAL_META } from './server/src/lib/portal-info.ts'
 
 const redirectPublicVisitors: Connect.NextHandleFunction = (request, response, next) => {
   const url = request.url ?? ''
-  const location = campusRedirectLocation(url) ?? courseRedirectLocation(url)
+  const path = url.split('?', 1)[0].replace(/\/$/, '')
+  const location = REFUND_ALIASES.includes(path) ? REFUND_POLICY : campusRedirectLocation(url) ?? courseRedirectLocation(url)
   if (!location || (request.method !== 'GET' && request.method !== 'HEAD')) return next()
   response.writeHead(301, { Location: location })
   response.end()

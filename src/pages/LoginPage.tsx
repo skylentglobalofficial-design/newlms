@@ -461,7 +461,7 @@ export default function LoginPage() {
         <Link className="entry-back" to="/">← Back to {content.brand.name}</Link>
       </div>}
 
-      <main className="entry-main">
+      <main id="main-content" tabIndex={-1} className="entry-main">
         <div className="entry-col">
           {legacyChrome && <div style={{ textAlign: 'center', marginBottom: 10 }}>
             <Link className="entry-mark" to="/" aria-label={`${content.brand.name} home`} style={{ margin: 0, display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none", textTransform: "none", letterSpacing: "normal" }}>

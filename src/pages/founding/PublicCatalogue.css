@@ -79,6 +79,7 @@
 .pc-detail .portal-copy{min-width:0}
 .pc-detail .portal-actions .portal-button{white-space:normal}
 
+.pc-card .pc-scope { font-size:14px; line-height:1.5; color:var(--skylent-muted) }
 .pc-card .pc-skills { display:flex; flex-wrap:wrap; list-style:none; gap:6px; padding:0; margin:0 0 8px }
 .pc-skills li { padding:5px 9px; color:var(--skylent-royal); font-size:13px; font-weight:600; background:var(--skylent-stone); border-radius:6px }
 .portal .pc-card .pc-action {

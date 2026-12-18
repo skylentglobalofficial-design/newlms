@@ -1,4 +1,4 @@
-import { canonicalPublicPath, portalForPath } from "../server/src/lib/portal-info"
+import { canonicalPublicPath, portalForPath, REFUND_ALIASES, REFUND_POLICY } from "../server/src/lib/portal-info"
 import { lazy, Suspense, useEffect, useLayoutEffect } from "react"
 import { usesEditorialWorkspace } from "./lib/editorial-theme"
 import { isNativeAppShell } from "./lib/api-base"
@@ -119,6 +119,8 @@ const CANONICAL_ORIGIN = "https://skylent.live"
 function RouteScroll() {
   const { pathname, hash } = useLocation()
   useLayoutEffect(() => {
+    const skip = document.querySelector<HTMLAnchorElement>(".figma-bypass-link")
+    skip?.setAttribute("href", document.getElementById("main-content") ? "#main-content" : "#root")
     if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" })
   }, [pathname, hash])
   return null
@@ -420,6 +422,7 @@ function AppRoutes() {
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        {REFUND_ALIASES.map(path => <Route key={path} path={path} element={<Navigate replace to={REFUND_POLICY} />} />)}
         <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />
         <Route path="/verify" element={<VerifyPage />} />
