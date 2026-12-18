@@ -27,7 +27,10 @@ const viewports = [
   { width: 1366, height: 900 }, { width: 1280, height: 720 },
   { width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 320, height: 812 },
 ]
-const studioOnly = process.argv.includes("--course-studio")
+// After npm run build, --production runs the two storefront viewports against
+// dist. The historical Vite-only homepage variants cannot run in production.
+const production = process.argv.includes("--production")
+const studioOnly = production || process.argv.includes("--course-studio")
 const portalViewports = [...(studioOnly ? viewports.filter(v=>v.width===390) : viewports), {width:1440,height:900}]
 const result = { notice: FIXTURE_NOTICE, startedAt: new Date().toISOString(), commit: process.env.GITHUB_SHA || null, playwright: PLAYWRIGHT_VERSION, origin, cases: [], fatalErrors: [] }
 const sleep = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms))
@@ -71,7 +74,7 @@ async function writeReport() {
 
 async function startVite(legacy = false, teal = false) {
   serverLog = createWriteStream(resolve(out, legacy ? "vite-legacy.log" : teal ? "vite-teal.log" : "vite.log"))
-  server = spawn(process.execPath, [resolve(root, "node_modules/vite/bin/vite.js"), "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
+  server = spawn(process.execPath, [resolve(root, "node_modules/vite/bin/vite.js"), ...(production ? ["preview"] : []), "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
     cwd: root,
     env: { ...process.env, VITE_API_BASE: "/api/v1", VITE_API_BASE_URL: "/api/v1", VITE_DEMO_MODE: "false", VITE_SKYLENT_LEGACY_HOME_TEST: legacy ? "1" : "0", VITE_SKYLENT_TEAL_HOME_TEST: teal ? "1" : "0", BROWSER: "none" },
     stdio: ["ignore", "pipe", "pipe"],
@@ -1283,7 +1286,16 @@ async function runFoundingLaunch(viewport) {
         await settle(page)
         assert.equal(page.url(),origin+"/")
         const follow=async href=>{
-          if(await page.locator(".portal-menu").isVisible())await page.locator(".portal-menu").click()
+          const menu = page.locator(".portal-menu")
+          if (await menu.isVisible()) {
+            const top = await page.evaluate(() => scrollY)
+            await menu.click()
+            if (href.startsWith("/#")) {
+              await settle(page)
+              assert.equal(await page.evaluate(() => scrollY), top, "Opening the sticky menu moved the page")
+              assert.equal(await menu.getAttribute("aria-expanded"), "true")
+            }
+          }
           await page.locator('#portal-links a[href="'+href+'"]').click()
           await page.waitForURL(origin+href)
           await settle(page)
@@ -2103,7 +2115,10 @@ async function runFoundingLaunch(viewport) {
       await checkSkyLabContrast(page)
       const initialRows=await lab.locator("tbody td").allTextContents()
       await lab.getByRole("button",{name:/Run query/}).click()
-      await lab.locator("tbody tr").first().waitFor()
+      // Surface a worker startup error immediately instead of timing out on a missing row.
+      const result = lab.locator("tbody tr, [role=alert]").first()
+      await result.waitFor()
+      assert.equal(await result.getAttribute("role"), null, await result.innerText())
       assert.deepEqual(await lab.locator("tbody td").allTextContents(),initialRows)
       await screenshot("live-sql")
       await lab.locator("textarea").fill("SELECT COUNT(*) AS orders FROM retail_sales")
