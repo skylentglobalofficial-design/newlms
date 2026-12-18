@@ -32,8 +32,22 @@ export function cover(item: Programme) {
   return item.course?.cover ?? courseCover(item.slug, item.category + " " + item.title)
 }
 
+const descriptions: Record<string,string> = {
+  "weekend-workshop": "Workshop participants comparing code on laptops around a table",
+  "analytics-sql": "Analyst checking a bar chart against sales figures",
+  "analytics-generative-ai": "Analyst working with a data dashboard on a laptop",
+  "full-stack-engineering": "Developer testing a web interface alongside source code",
+  "product-management-foundations": "Product team arranging research notes on a desk",
+  "builder-sprint": "Two developers reviewing a build together",
+  "full-career-track": "Presenter explaining dashboard results to a group",
+  "product-management": "Product planning session with laptops, notes and a shared workspace",
+  "data-analytics": "Analyst annotating charts beside a laptop",
+  "campus-ai-data-bootcamp": "Students working through a laptop exercise with an instructor",
+}
+
 export function CoursePhoto({ item, eager }: { item: Programme; eager?: boolean }) {
-  return <Photo src={cover(item)} fallback={courseCover(item.slug, item.category)} eager={eager} />
+  const alt=item.course?.cover ? item.title+" course cover" : descriptions[item.slug] ?? item.title+" programme cover"
+  return <Photo src={cover(item)} alt={alt} fallback={courseCover(item.slug, item.category)} eager={eager} />
 }
 
 export function Tools({ items }: { items: string[] }) {

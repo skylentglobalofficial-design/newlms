@@ -110,7 +110,6 @@ assert.equal(campusRedirectLocation("/business"),"/colleges")
 assert.equal(campusRedirectLocation("/business/?utm_source=campus"),"/colleges?utm_source=campus")
 for (const path of ["/api/business","/business/courses","/businesses","//business"]) assert.equal(campusRedirectLocation(path),null)
 for (const [from, to] of [
-  ["data-analytics", "analytics-sql"],
   ["full-stack-web", "full-stack-engineering"],
   ["generative-ai", "analytics-generative-ai"],
 ]) {
@@ -118,11 +117,11 @@ for (const [from, to] of [
   assert.equal(canonicalUrlForPath("/courses/" + from), "https://skylent.live/courses/" + to)
   assert.equal(courseRedirectLocation("/courses/" + to), null)
 }
-for (const path of ["/courses/product-management", "/courses/data-analytics-pro", "/learn/data-analytics", "/courses/generative-ai/extra"]) {
+for (const path of ["/courses/product-management", "/courses/data-analytics", "/courses/data-analytics-pro", "/learn/data-analytics", "/courses/generative-ai/extra"]) {
   assert.equal(courseRedirectLocation(path), null)
 }
 const sitemap=readFileSync("public/sitemap.xml","utf8")
-const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/courses","/tracks","/certifications","/skylab","/programmes","/workshop","/sprint","/labs","/diagnostic","/verify"]
+const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/courses","/tracks","/certifications","/skylab","/programmes","/workshop","/sprint","/labs","/diagnostic","/verify","/about"]
 assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),routes.map(path=>"https://skylent.live"+path))
 assert.equal(canonicalUrlForPath("/workshops"),"https://skylent.live/workshop")
 for (const path of routes) assert.equal(canonicalUrlForPath(path),"https://skylent.live"+path)
@@ -162,7 +161,10 @@ for (const [name,href] of [
   assert(chrome.includes('"'+name+'"')&&chrome.includes('"'+href+'"'),name)
   assert(app.includes('path="'+href+'"'),href)
 }
-// The audience section is still a homepage destination, outside the three header anchors.
+assert.equal(canonicalUrlForPath("/team"),"https://skylent.live/about")
+for(const [path,title] of [["/about","About Skylent"],["/programmes","Programmes"]]){
+  assert(injectOpenGraphMeta(html,path).includes("<title>"+title+" · Skylent</title>"))
+}
 assert(landing.includes('id="what-you-get"'))
 assert(chrome.includes('["Degrees","/education"]') && app.includes('path="/education"'))
 for(const id of ["how-it-works","programmes","modules"]){

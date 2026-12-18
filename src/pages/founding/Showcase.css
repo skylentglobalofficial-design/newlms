@@ -36,7 +36,10 @@
   font-size: 13px;
   font-weight: 650;
 }
-.skill-strip svg { color: #4c1d95 }
+.skill-strip li img { object-fit:contain; width:36px; height:36px }
+.batch-page .skill-strip { display:flex; flex-wrap:wrap; gap:24px; align-items:center; justify-content:space-between }
+.batch-page .skill-strip ul { margin:0; gap:16px; flex:1 1 260px; max-width:400px }
+.batch-page .skill-strip li { padding:14px 8px; background:white; border:1px solid var(--skylent-rule); border-radius:12px }
 .store-block .work-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:16px; margin-top:26px }
 .work-cards article { background:#f7f8fc; border:1px solid #e3e6ef; padding:clamp(22px, 2vw, 30px); border-radius:16px; display:flex; flex-direction:column; gap:16px }
 .batch-page .work-cards article { background:white }

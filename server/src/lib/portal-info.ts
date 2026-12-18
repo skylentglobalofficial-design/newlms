@@ -22,6 +22,8 @@ export const CAMPUS_META = {
 }
 
 const publicPages:Record<string,[string,string]> = {
+  "/about":["About Skylent","Meet the founder and learn how SkyLab, code reviews and capstone feedback work at Skylent Global Private Limited."],
+  "/programmes":["Programmes","Compare our live workshops, career tracks and self-paced courses by topic, format and fee."],
   "/courses":["All Skills","Browse published skill courses by category, audience and project."],
   "/tracks":["Career Tracks","Compare live Builder Sprints and full career tracks with SkyLab reviews and interview practice."],
   "/certifications":["Advanced Certifications","Explore industry projects alongside a B.Tech, BCA or MBA."],
@@ -47,7 +49,6 @@ export function campusRedirectLocation(url: string) {
 }
 
 const courseRedirects = new Map([
-  ["/courses/data-analytics", "/courses/analytics-sql"],
   ["/courses/full-stack-web", "/courses/full-stack-engineering"],
   ["/courses/generative-ai", "/courses/analytics-generative-ai"],
 ])
@@ -63,6 +64,7 @@ export function canonicalPublicPath(path: string) {
   const route = path.split(/[?#]/, 1)[0].replace(/\/$/, "")
   const course = courseRedirectLocation(route)
   if (course) return course
+  if (route === "/team") return "/about"
   if (route === "/business") return "/colleges"
   if (route === "/workshops" || route === "/workshop") return "/workshop"
   if (["/programs", "/programmes"].includes(route)) return "/programmes"

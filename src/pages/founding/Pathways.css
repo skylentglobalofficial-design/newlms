@@ -1,0 +1,37 @@
+.portal .degree-intro .degree-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.degree-actions a { white-space:nowrap }
+.degree-actions .fl-text-link { margin:0; font-size:14px; padding:10px 4px }
+.path-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin:36px 0 0; padding:0; list-style:none }
+.path-grid article,.path-form,.rubric-panel,.about-intro .leadership {
+  background:white; border:1px solid var(--skylent-rule); border-radius:16px; padding:clamp(20px,3vw,38px);
+  box-shadow:0 10px 24px #0a0a0d08;
+}
+.path-grid h3,.about-method h3 { font-size:var(--text-h3); margin:18px 0 12px }
+.path-grid article p+p { margin-top:14px }
+.path-grid article strong { color:var(--skylent-royal) }
+.path-stages { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.path-stages li { border-top:2px solid var(--skylent-royal); padding-top:18px }
+.path-stages li span { font:600 18px var(--portal-mono); color:var(--skylent-royal) }
+.path-enquiry,.about-method { align-items:start }
+.path-enquiry .fl-faq { margin-top:28px }
+.path-form .degree-interest { margin:0 0 18px; display:grid; gap:8px }
+.path-form select { width:100%; padding:12px; border:1px solid var(--skylent-rule); border-radius:8px }
+.about-intro .leadership { grid-template-columns:minmax(0,1fr); margin:0 }
+.about-intro .leadership article { padding:0; border:0; gap:14px }
+.about-intro .leadership address { font-style:normal; border-top:1px solid var(--skylent-rule); padding-top:20px }
+.about-intro .leadership address strong { display:block; margin-bottom:4px }
+.about-intro h1 { margin-bottom:24px }
+.about-intro p+p,.about-method h3,.about-method a { margin-top:24px }
+.about-method .rubric-panel { background:var(--skylent-stone) }
+.rubric-panel h3 { margin-top:0 }
+.rubric-panel dl { margin-top:24px }
+.rubric-panel dl div { display:flex; flex-wrap:wrap; gap:6px 16px; justify-content:space-between; border-top:1px solid var(--skylent-rule); padding:14px 0; font-size:14px }
+.rubric-panel dt { font-weight:700; color:var(--skylent-royal) }
+.rubric-panel dd { margin:0 }
+@media (max-width:850px) {
+  .path-grid { grid-template-columns:minmax(0,1fr) }
+}
+@media (max-width:1100px) {
+  .portal .degree-intro .degree-actions { display:grid; grid-template-columns:minmax(0,1fr) }
+  .degree-actions a { text-align:center; justify-content:center }
+}

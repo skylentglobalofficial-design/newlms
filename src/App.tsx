@@ -87,8 +87,8 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/universities", "Universities"],
   ["/labs", "Labs"],
   ["/stories", "Stories"],
-  ["/about", "Our Team"],
-  ["/team", "Our Team"],
+  ["/about", "About Skylent"],
+  ["/team", "About Skylent"],
   ["/blog", "Journal"],
   ["/contact", "Contact"],
   ["/terms", "Terms"],
@@ -105,7 +105,7 @@ const PAGE_TITLES: Array<[string, string]> = [
 function titleForPath(pathname: string): string {
   const portal = portalForPath(pathname)
   if (portal) return portal.title
-  if (["/courses", "/programmes", "/programs"].includes(pathname.replace(/\/$/, ""))) return "Courses · Skylent"
+  if (["/courses", "/programs"].includes(pathname.replace(/\/$/, ""))) return "Courses · Skylent"
   const match = PAGE_TITLES.find(
     ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   )
@@ -414,7 +414,7 @@ function AppRoutes() {
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:slug" element={<EventDetailPage />} />
         <Route path="/stories" element={<StoriesPage />} />
-        <Route path="/team" element={<AboutPage />} />
+        <Route path="/team" element={<Navigate to={{pathname:"/about",search,hash}} replace />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />

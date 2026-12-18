@@ -59,7 +59,7 @@
   .portal-nav .portal-button { padding-inline:8px; font-size:11px }
 }
 
-.portal-nav nav a[aria-current=page]{color:var(--skylent-royal);font-weight:700;text-decoration:underline;text-underline-offset:6px}
+.portal-nav nav a[aria-current]{color:var(--skylent-royal);font-weight:700;text-decoration:underline;text-underline-offset:6px}
 @media(min-width:1061px) and (max-width:1180px){.portal-brand span{display:none}}
 
 .portal-nav, .career-footer { font: 15px/1.5 var(--portal-sans); color:var(--skylent-ink); background:var(--skylent-porcelain) }
@@ -86,12 +86,28 @@
 .career-footer a:is(:hover,[aria-current=page]) { color:var(--skylent-porcelain); text-decoration:underline; text-underline-offset:4px }
 .career-footer-bottom { border-top:1px solid var(--skylent-rule); margin-top:40px; padding-top:24px; display:flex; gap:16px; justify-content:space-between; flex-wrap:wrap }
 .career-footer-bottom div { display:flex; gap:24px }
-@media (min-width:801px) {
-  .career-footer-bottom div {
-    /* Reserve only the part of the launcher that extends into the content column. */
-    padding-inline-end:max(0px,calc(84px + env(safe-area-inset-right) - (100vw - 100%) / 2));
+/* Reserve the right edge for the fixed WhatsApp control at every width. */
+.career-footer .career-footer-bottom {
+  padding-inline-end: calc(64px + env(safe-area-inset-right));
+}
+.career-footer-bottom a { display:inline-flex; align-items:center; min-height:40px }
+.career-footer .career-footer-grid p + h2 { margin:16px 0 0 }
+.portal-nav #portal-links { white-space:nowrap }
+@media(min-width:1061px) {
+  .portal-nav #portal-links { gap:clamp(14px,1.45vw,24px); justify-content:center }
+  .portal-nav #portal-links a { display:flex; align-items:center; height:66px; position:relative; text-decoration:none }
+  .portal-nav #portal-links a[aria-current]::after {
+    position:absolute; content:""; bottom:0; height:3px; left:0; right:0;
+    border-radius:3px 3px 0 0; background:var(--skylent-royal);
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .portal-nav #portal-links { animation:portal-swap .18s ease-out }
+    @keyframes portal-swap { from { transform:translateY(4px); opacity:.25 } }
   }
 }
+.campus-subnav { display:flex; justify-content:center; flex-wrap:wrap; gap:8px 24px; padding:12px 18px; background:var(--skylent-stone); font-size:14px }
+.campus-subnav a { padding:4px; text-decoration:none; font-weight:600 }
+.campus-subnav a:is([aria-current],:hover) { color:var(--skylent-royal); text-decoration:underline; text-underline-offset:4px }
 @media(max-width:960px) {
   .career-footer-grid { grid-template-columns:1fr 1fr }
 }
@@ -123,3 +139,12 @@
 
 .portal-nav .portal-contact-actions a.portal-button.secondary {color:#4c1d95!important;-webkit-text-fill-color:#4c1d95;background:white!important}
 .portal-nav .portal-contact-actions a.portal-button.secondary:hover {background:#f7f8fc!important}
+
+@media(max-width:1060px){
+  .portal-nav[data-sections=true] button.portal-menu { width:auto; gap:6px; padding-inline:3px }
+  .portal-nav .section-label { white-space:nowrap; font-size:12px; font-weight:700; color:var(--skylent-royal); text-decoration:underline; text-underline-offset:5px }
+}
+@media(max-width:600px){
+  .portal-nav[data-sections=true] .portal-contact-actions a:last-child span { display:none }
+  .portal-nav[data-sections=true] .portal-contact-actions a:last-child { padding:8px }
+}

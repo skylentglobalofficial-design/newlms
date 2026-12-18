@@ -79,3 +79,19 @@
 .pc-modules summary{gap:10px;flex-wrap:wrap}
 .pc-detail .portal-copy{min-width:0}
 .pc-detail .portal-actions .portal-button{white-space:normal}
+
+.pc-card .pc-skills { display:flex; flex-wrap:wrap; list-style:none; gap:6px; padding:0; margin:0 0 8px }
+.pc-skills li { padding:5px 9px; color:var(--skylent-royal); font-size:13px; font-weight:600; background:var(--skylent-stone); border-radius:6px }
+.pc-card .pc-availability { font-weight:600; font-size:14px }
+.pc-card .pc-availability[data-open=true] { color:var(--skylent-royal) }
+.pc-card>div>p { padding:0; line-height:1.6 }
+@media(min-width:681px){ .pc-filters[data-modes=true] { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(min-width:1000px){ .pc-filters[data-modes=true] { grid-template-columns:1.65fr repeat(3,minmax(0,1fr)) } }
+
+@media(max-width:680px){
+  .portal main>.pc-heading:has(+ .pc-list) { padding-block:32px }
+  .portal main>.pc-list { padding-top:22px }
+  .pc-filters[data-modes=true] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+  .pc-filters[data-modes=true] label:is(:first-child,:last-child) { grid-column:1/-1 }
+  .pc-filters[data-modes=true] select { padding-inline:8px; font-size:14px }
+}

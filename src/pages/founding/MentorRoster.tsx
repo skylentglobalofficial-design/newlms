@@ -2,11 +2,12 @@ import { useState } from "react"
 import { useSiteContent } from "@/hooks/useSiteContent"
 import { reviewRubric } from "@/config/review-rubric"
 
-export type TeamMember = { id:string; name:string; role:string; bio:string; image:{src:string;alt:string}|null }
+export type TeamMember = { id:string; name:string; role:string; bio:string; image:{src:string;alt:string}|null; link?:{href:string}|null }
 
 export function Profile({member}:{member:TeamMember}) {
   const [failed,setFailed]=useState("")
-  const {name,role,image,bio}=member
+  const {name,role,image,bio,link}=member
+  const linkedin=link?.href && /^https:\/\/(?:www\.)?linkedin\.com\/in\/[\w%-]+\/?$/i.test(link.href) ? link.href : null
   const initials=name.trim().split(/\s+/).slice(0,3).map(word=>word[0]).join("").toUpperCase()
   return <article>
     {image?.src && failed!==image.src
@@ -15,16 +16,21 @@ export function Profile({member}:{member:TeamMember}) {
     {name&&<p className="portal-label">{role}</p>}
     <h3>{name}</h3>
     <p>{bio}</p>
+    {linkedin && <a className="fl-text-link" href={linkedin} rel="noopener noreferrer" target="_blank">LinkedIn ↗</a>}
   </article>
 }
 
 // Use only named, explicitly published industry profiles. Generic advice cards are never people.
-export function MentorRoster() {
+export function MentorRoster({workshop=false}:{workshop?:boolean}={}) {
   const {content, source, unavailable} = useSiteContent()
   const profiles = source === "published" && !unavailable && content.sections.mentors.visible
-    ? content.mentors.cards.filter(card => card.id.startsWith("industry-mentor-") &&
+    ? content.mentors.cards.filter(card => (card.id.startsWith("industry-mentor-") || (workshop && card.id==="founder-tarini" && card.name.trim()==="Tarini Prasad Tripathy")) &&
         card.name.trim() && card.role.trim() && card.bio.trim())
     : []
+  if(workshop) return profiles.length ? <section className="mentor-roster sprint-mentors" aria-labelledby="sprint-mentor-label">
+    <h2 id="sprint-mentor-label">Mentor Details</h2>
+    <div className="team-profiles">{profiles.map(card=><Profile key={card.id} member={{...card,image:card.image??null}}/>)}</div>
+  </section> : null
   return <section className="mentor-roster" aria-labelledby="review-standards">
     <div className="portal-width">
       <p className="portal-label">How reviews &amp; mentorship work</p>

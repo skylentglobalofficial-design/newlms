@@ -81,8 +81,8 @@ function LearnerFAQs() {
     <div>
       <p className="portal-label">06 / Learner FAQs</p>
       <h2>Before you <em>join.</em></h2>
-      <Link to="/team" className="fl-text-link team-link">Meet Our Team →</Link>
-      <Photo src={siteMedia.support} alt="A mentor on a learner support call"/>
+      <Link to="/about" className="fl-text-link team-link">Meet Our Team →</Link>
+      <Photo src={siteMedia.support} alt="Two colleagues reviewing code together at a desktop monitor"/>
     </div>
     <div className="fl-faq">{([
     ["Can beginners join?","Yes. Try the two-minute check above or start with the workshop. The full diagnostic gives feedback across 12 practice questions."],
@@ -277,7 +277,7 @@ function AudiencePaths(){
     <h2>What <em>you receive.</em></h2>
     <div className="portal-pair">
       <article>
-        <Photo src={siteMedia.graduates}/>
+        <Photo src={siteMedia.graduates} alt="Learner studying code at a laptop"/>
         <span className="programme-badge">Weekday evenings + Sat–Sun</span>
         <h3>Graduates &amp; Freshers</h3>
         <ul>
@@ -287,10 +287,10 @@ function AudiencePaths(){
           <li>Prepare for placements by explaining your work in interviews.</li>
         </ul>
         <div className="programme-delivery"><ProgrammeIcon name="credential"/>Verifiable credential</div>
-        <Link to="/courses?audience=Graduate" className="portal-button">Explore graduate courses →</Link>
+        <Link to="/programmes?audience=Graduate" className="portal-button">Explore graduate courses →</Link>
       </article>
       <article>
-        <Photo src={siteMedia.professionals}/>
+        <Photo src={siteMedia.professionals} alt="Professional working on a laptop at home"/>
         <span className="programme-badge">Sat–Sun only · No weekday sessions</span>
         <h3>Working Professionals</h3>
         <ul>
@@ -300,7 +300,7 @@ function AudiencePaths(){
           <li>Practise a role switch in 3 mock interviews on the full career track.</li>
         </ul>
         <div className="programme-delivery"><ProgrammeIcon name="review"/>GitHub pull request review</div>
-        <Link to="/tracks" className="portal-button">Explore career tracks →</Link>
+        <Link to="/programmes?audience=Working+Pro" className="portal-button">Explore professional courses →</Link>
       </article>
     </div>
   </div></section>
@@ -442,6 +442,33 @@ function Sprint(){
   </div></section></Shell>
 }
 
+function SprintQuestions({title, workshop}:{title:string;workshop:boolean}){
+  const questions=[
+    ["Will I get a recording?", "Recording access is unconfirmed. Plan to attend live and check the batch details before paying."],
+    ["What should I know beforehand?", workshop ? "It helps to know how to read rows and columns. You can practise a first query in the free SQL lab." : "Practise using GitHub and bring a small project you can test and explain."],
+    ["How do I set up my laptop?", "Use a current browser and a stable connection. Open the SQL practice lab to test SkyLab before the session. You don’t need a local database for this exercise."],
+    ["How do I request a refund?", "Email support@skylent.live with your payment reference within 24 hours of Session 1 to request a full refund."],
+    ["Will I receive a certificate?", "Check the confirmed batch terms for eligibility and completion requirements. This sample shows the layout only."],
+  ]
+  return <section className="sprint-questions" aria-labelledby="workshop-faq">
+    <div><h2 id="workshop-faq">Before you join</h2>
+      <div className="fl-faq">{questions.map(([question,answer])=><details key={question}>
+        <summary>{question}</summary><p>{answer}</p>
+      </details>)}</div>
+    </div>
+    <figure>
+      <figcaption>Sample Certificate Preview</figcaption>
+      <div className="sprint-sample">
+        <img src="/skylent-purple-mark.svg" width="34" height="34" alt="Skylent"/>
+        <span>Sample · Not an issued credential</span>
+        <h3>Certificate of Completion</h3>
+        <p>Learner name</p>
+        <strong>{title}</strong>
+      </div>
+    </figure>
+  </section>
+}
+
 function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOffer;availability:ReturnType<typeof useConfirmedBatch>}){
   const {batch,loading}=availability
   const location=useLocation()
@@ -455,7 +482,8 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
     <div className="closed-batch sprint-hero">
       <div>
         <p className="fl-kicker">{batch?"Enrolment open":"Registrations are currently closed"}</p>
-        <h1>{item.title}</h1>
+        {workshop && <p className="sprint-name">{item.title}</p>}
+        <h1>{workshop ? "Build a retail data mini-app with SQL" : item.title}</h1>
         <p className="batch-timing">{batchDate(item)} · {batch?"Fee":"Expected fee"} {money(item.fee_inr)}</p>
         {batch?<p>{batch.hostName} · {new Date(batch.startTime).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",timeStyle:"short"})} IST · Live online</p>:<p>Sales not open yet — no seat reserved</p>}
         {batch?<Link data-track-enrol className="fl-button sprint-direct" to={"/checkout?kind=workshop&slug="+offer.slug}>Enroll Now · {money(offer.fee)} →</Link>:
@@ -485,10 +513,16 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
         <p className="fl-kicker">Hands-on plan</p>
         <h2>{workshop?"Your workshop weekend":"Your six-week sprint"}</h2>
         {item.curriculum_modules.map(m=><article key={m.period}>
-          <p className="fl-kicker">{m.period}</p><h3>{m.title}</h3><p>{m.deliverable}</p>
+          <p className="fl-kicker">{m.period}</p><h3>{m.title}</h3><ul className="programme-outcomes">{m.topics.map(topic=><li key={topic}>{topic}</li>)}</ul>
         </article>)}
       </div>
-      <aside><p className="fl-kicker">Review &amp; refund standard</p>
+      <aside>
+        <p className="fl-kicker">Before you start</p>
+        <h3>Session timings</h3>
+        <p>{batch ? "First session · "+new Date(batch.startTime).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"})+" IST"
+          : batchDate(item)+" · Session times in IST to be confirmed."}</p>
+        <h3>Prerequisites</h3>
+        <p>{workshop?"Bring a laptop with an up-to-date browser. We’ll start with a table of sales and returns.":"Bring a project idea or brief, a laptop and a GitHub account. Be ready to share a change for review."}</p>
         <h2>100% refund within 24 hours</h2>
         <p>Email <a href="mailto:support@skylent.live">support@skylent.live</a> with your payment reference within 24 hours of Session 1 for a full refund, no questions asked.</p>
         <h3>What your mentor reviews</h3>
@@ -499,7 +533,8 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
     <BuildShowcase item={item}/>
     <div className="lesson-screen fl portal"><SkyLab standalone/></div>
     <PublishedProof/>
-    <MentorRoster/>
+    <MentorRoster workshop/>
+    <SprintQuestions title={item.title} workshop={workshop}/>
       {offer.key==="deployment"&&<section id="internship-sprint" aria-labelledby="internship-heading">
         <h3 id="internship-heading">Internship Sprint</h3>
         <p>Ask whether a Builder Sprint project fits your college’s internship requirements. Share your department, timetable and project brief before enrolling. Skylent does not award degrees or academic credit. Your college must approve any internship recognition.</p>
