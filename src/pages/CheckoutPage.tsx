@@ -210,7 +210,7 @@ export default function CheckoutPage() {
   if(kind==="batch"&&closedKey===quoteKey&&paymentStatus!=="pending"){
     return <div className="fl portal"><CareerHeader/><main className="order-main"><div className="portal-width order-grid">
       <div><h1>Batch closed</h1><p>Request enrolment for the next batch. No payment or seat reservation.</p>
-      <Link className="pc-link" to={"/courses/"+encodeURIComponent(slug)}>View the course →</Link></div>
+      <Link className="pc-link" to={"/programmes/"+encodeURIComponent(slug)}>View the course →</Link></div>
       <aside className="pricing-card"><VisitorEnquiry intent="enrolment" interest={slug}/></aside>
     </div></main><CareerFooter/></div>
   }
@@ -238,13 +238,13 @@ export default function CheckoutPage() {
     )
   }
   const backHref =
-    kind==="batch"?"/courses/"+encodeURIComponent(slug):founding ? "/sprint?track="+founding.key : kind === "workshop"
+    kind==="batch"?"/programmes/"+encodeURIComponent(slug):founding ? "/sprint?track="+founding.key : kind === "workshop"
       ? `/events/${slug}`
       : user
         ? `/dashboard/student?tab=explore`
         : kind === "program"
           ? `/programmes/${slug}`
-          : `/courses/${slug}`
+          : `/programmes/${slug}`
 
   const amount=(value:number)=>"₹"+value.toLocaleString("en-IN")
   return <div className="fl portal">

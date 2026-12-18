@@ -50,7 +50,7 @@ export async function checkBatches({ session, origin, prisma, shot, fits, errors
   const route = "/payments/payu/initiate"
   const quote = (target) =>
     signed.call("/payments/offer?" + new URLSearchParams({ ...target, availability: "1" }))
-  const consent = { accepted: true, policyVersion: "2026-12-15" }
+  const consent = { accepted: true, policyVersion: "2026-12-18" }
   const order = (t) => ({ ...t.target, amount: t.price, phone: "5555550100", consent })
   const reject = async (data, status = 409) =>
     assert.rejects(signed.call(route, data), new RegExp(" " + status + " "))
@@ -113,7 +113,7 @@ export async function checkBatches({ session, origin, prisma, shot, fits, errors
       const cta = p.locator("[data-track-enrol]").first()
       assert.equal(await cta.evaluate((n) => n.tagName), closed ? "BUTTON" : "A")
       if (closed) {
-        assert.match(await cta.innerText(), /Enquire Now|Request access/)
+        assert.match(await cta.innerText(), /Request a batch|Request access/)
         await cta.click()
         await p.getByRole("dialog").getByRole("form", { name: "Enrolment request" }).waitFor()
         await shot(p, width, "closed-" + t.index)
@@ -121,7 +121,8 @@ export async function checkBatches({ session, origin, prisma, shot, fits, errors
         assert.equal(attempted, 0)
         return
       }
-      assert.equal(await cta.innerText(), "Enrol Now · ₹" + t.price.toLocaleString("en-IN") + " →")
+      assert.equal(await cta.innerText(), "Enrol Now →")
+      assert((await p.locator(".decision-strip").innerText()).includes("₹"+t.price.toLocaleString("en-IN")))
       await cta.click()
       await p.locator("#checkout-phone").waitFor()
       const query = new URL(p.url()).searchParams
@@ -229,7 +230,7 @@ export async function checkBatches({ session, origin, prisma, shot, fits, errors
         },
       })
       const target = { targetKind: "batch", targetSlug: c.slug, batchId: event.id, courseId: c.id }
-      const t = { ...c, event, index, target, path: paths[index] ?? "/courses/" + courseSlug }
+      const t = { ...c, event, index, target, path: paths[index] ?? "/programmes/" + courseSlug }
       fixtures.push(t)
       const link = { batchId: event.id, courseId: c.id, courseSlug }
       if (index === 5) {

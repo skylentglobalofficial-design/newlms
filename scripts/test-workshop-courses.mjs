@@ -5,7 +5,7 @@ import { mkdir } from "node:fs/promises"
 import { pathToFileURL } from "node:url"
 
 const origin = "http://127.0.0.1:3099"
-const pm = "/courses/product-management"
+const pm = "/programmes/product-management"
 const quote = "/api/v1/payments/offer?targetKind=course&targetSlug=product-management"
 const { chromium } = await import(process.env.HOMEPAGE_PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.HOMEPAGE_PLAYWRIGHT_MODULE).href : "playwright")
@@ -75,7 +75,8 @@ async function verify(width, height) {
   const offer = await response
   assert.equal(offer.status(), 200)
   assert.equal((await offer.json()).data.price, 6999)
-  const direct = summary.getByRole("link", { name: /Enrol Now · ₹6,999/ })
+  const direct = summary.getByRole("link", { name: "Enrol Now →", exact: true })
+  assert.match(await summary.locator(".decision-strip").innerText(), /₹6,999/)
   await direct.waitFor()
   assert.equal(await direct.getAttribute("href"), "/checkout?kind=course&slug=product-management")
   assert.equal(await page.locator("a[data-track-enrol]").count(), 3)
@@ -105,7 +106,7 @@ async function verify(width, height) {
   await page.evaluate(() => window.dispatchEvent(new Event("focus")))
   await direct.waitFor()
   await page.goto(origin + "/courses/product-management-foundations")
-  await summary.getByRole("button", { name: /Enquire Now/ }).waitFor()
+  await summary.getByRole("button", { name: /Request a batch/ }).waitFor()
   assert.equal(await direct.count(), 0)
   console.log(width, "closed offer, price mismatch, retry, refresh and separate specialisation verified")
 
@@ -113,10 +114,16 @@ async function verify(width, height) {
   assert.equal(about.status(), 301)
   assert.equal(about.headers().location, "/about?source=qa")
   const analyticsPage = await page.request.get(origin + "/courses/data-analytics", { maxRedirects: 0 })
-  assert.equal(analyticsPage.status(), 200)
+  assert.equal(analyticsPage.status(), 301)
+  assert.equal(analyticsPage.headers().location, "/programmes/data-analytics")
+  for (const [from,to] of [["/courses","/programmes"],["/campus","/colleges"]]) {
+    const redirect = await page.request.get(origin + from + "?source=qa", { maxRedirects: 0 })
+    assert.equal(redirect.status(), 301)
+    assert.equal(redirect.headers().location, to + "?source=qa")
+  }
   for (const [from, to] of [["full-stack-web", "full-stack-engineering"], ["generative-ai", "analytics-generative-ai"]]) {
     const path = "/courses/" + from + "?utm_source=qa"
-    const destination = "/courses/" + to + "?utm_source=qa"
+    const destination = "/programmes/" + to + "?utm_source=qa"
     const redirect = await page.request.get(origin + path, { maxRedirects: 0 })
     assert.equal(redirect.status(), 301)
     assert.equal(redirect.headers().location, destination)

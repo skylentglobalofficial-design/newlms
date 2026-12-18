@@ -214,16 +214,9 @@ async function project(width, admin, mentor) {
     }
     const click = (label) => p.getByRole("button", { name: label, exact: true }).click()
     await go("/#programmes")
-    await p
-      .locator('#programmes a[href="/courses/' + slug + '"]')
-      .first()
-      .waitFor()
-    await go("/courses")
-    await p
-      .locator('a[href="/courses/' + slug + '"]')
-      .first()
-      .waitFor()
-    await go("/courses/" + slug)
+    await p.locator('#programmes a[href="/programmes"]').click()
+    await p.locator('.pc-card a[href="/programmes/' + slug + '"]').click()
+    await p.waitForURL(origin + "/programmes/" + slug)
     await p.getByText(title, { exact: true }).first().waitFor()
     assert(!(await p.locator("body").innerText()).includes("Pens,4"))
     await shot(p, width, "custom")
@@ -375,7 +368,7 @@ async function payment(width) {
           body: "<p>Sandbox form received locally</p>",
         })
       })
-      await p.goto(origin + "/courses/" + slug, { waitUntil: "networkidle" })
+      await p.goto(origin + "/programmes/" + slug, { waitUntil: "networkidle" })
       assert.equal(new URL(p.url()).pathname, "/sprint")
       await p.locator('#sprint-payment a[href^="/checkout"]').click()
       await p.locator("#checkout-phone").fill("5555550100")
@@ -468,7 +461,7 @@ async function preview(width) {
       .evaluateAll((links) => links.map((a) => a.getAttribute("href")))
     for (const path of [
       ...tracks,
-      "/courses/full-career-track",
+      "/programmes/full-career-track",
       "/courses",
       "/education",
       "/sprint",
@@ -487,7 +480,7 @@ async function preview(width) {
       }
     }
     for (const [slug, target] of offerings) {
-      await go("/courses/" + slug)
+      await go("/programmes/" + slug)
       assert.equal(await p.locator("a[data-track-enrol]").count(), 0)
       const canonical = slug === "weekend-workshop" ? "/sprint" : "/sprint?track=deployment"
       assert.equal(p.url(), origin + canonical)

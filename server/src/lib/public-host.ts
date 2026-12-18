@@ -58,8 +58,8 @@ const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: ke
   "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
   "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting.", image: "study" },
   "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },
-  "/courses/data-analytics-pro": { title: "Data Analytics · Skylent", desc: "Explore the SQL and spreadsheet curriculum and investigate sales in the SkyLab SQL practice." },
-  "/courses/product-management": { title: "Product Management · Skylent", desc: "Explore the product curriculum, practise prioritisation and build a product specification." },
+  "/programmes/data-analytics-pro": { title: "Data Analytics · Skylent", desc: "Explore the SQL and spreadsheet curriculum and investigate sales in the SkyLab SQL practice." },
+  "/programmes/product-management": { title: "Product Management · Skylent", desc: "Explore the product curriculum, practise prioritisation and build a product specification." },
   "/labs/sql-practice": { title: "SkyLab SQL Practice · Skylent", desc: "Write and run SQL against a practice sales dataset in your browser." },
   "/labs/northwind": { title: "Free SkyLab SQL Practice · Skylent", desc: "Write and run SQL against a practice sales dataset in your browser." },
 }
@@ -100,9 +100,10 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
   } else if (route === "/events" || route === "/workshop" || route.startsWith("/events/")) {
     ogTitle = "Workshops and Events · Skylent"
     ogDesc = "See the published schedule, price and registration availability for Skylent workshops."
-  } else if (route === "/programmes" || route.startsWith("/courses/")) {
-    ogTitle = "Courses and Career Tracks · Skylent"
-    ogDesc = "Compare the published learning paths, see enrolment availability and try the browser SQL lab."
+  } else if (route.startsWith("/programmes/")) {
+    const name = route.slice("/programmes/".length).replace(/-/g, " ").replace(/\b[a-z]/g, letter => letter.toUpperCase())
+    ogTitle = name + " · Skylent"
+    ogDesc = "Check availability and programme details for " + name + " at Skylent."
   } else if (route.startsWith("/career-os")) {
     ogTitle = "Project Portfolio and Skills Review · Skylent"
     ogDesc =
@@ -140,4 +141,16 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
   ].join("\n    ")
 
   return cleaned.replace("</head>", () => `    ${metaBlock}\n  </head>`)
+}
+
+// Static hosts have a release snapshot. Express replaces it on every refresh,
+// so newly published and withdrawn programmes are both reflected.
+export function programmeSitemap(template:string, slugs:readonly string[]) {
+  const marker = "<!-- Published programmes -->"
+  const start = template.indexOf(marker)
+  if (start < 0) throw new Error("Missing programme sitemap marker")
+  const urls = [...new Set(slugs)].sort()
+    .filter(slug => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
+    .map(slug => `  <url><loc>${CANONICAL_ORIGIN}/programmes/${slug}</loc></url>`)
+  return template.slice(0, start) + marker + "\n" + urls.join("\n") + "\n</urlset>\n"
 }

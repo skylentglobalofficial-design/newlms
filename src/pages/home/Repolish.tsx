@@ -62,7 +62,7 @@ export function HomeHero() {
             <Link className="hx-product-hero__primary" to="/courses">
               Explore programmes <span aria-hidden="true">→</span>
             </Link>
-            <Link className="hx-product-hero__secondary" to="/courses/product-management#pp-stage">
+            <Link className="hx-product-hero__secondary" to="/programmes/product-management#pp-stage">
               See a project brief
             </Link>
           </div>
@@ -178,8 +178,8 @@ export function WalkControls({
 
 const DA_SLUG = "data-analytics-pro"
 const LMS_STAGES = [
-  { key: "programme", label: "1. Course Syllabus", href: "/courses/data-analytics-pro", action: "Explore Programmes" },
-  { key: "lesson", label: "2. Interactive Lesson", href: "/courses/data-analytics", action: "Preview Lessons" },
+  { key: "programme", label: "1. Course Syllabus", href: "/programmes/data-analytics-pro", action: "Explore Programmes" },
+  { key: "lesson", label: "2. Interactive Lesson", href: "/programmes/data-analytics", action: "Preview Lessons" },
   { key: "practice", label: "3. SkyLab SQL Studio", href: "/labs", action: "See Browser Labs" },
   { key: "project", label: "4. Capstone Project", href: "/verify", action: "View Capstones" },
   { key: "evidence", label: "5. Verified Certificate", href: "/verify", action: "Verify Credentials" },
@@ -1031,7 +1031,7 @@ export function HomeAi() {
                 Explore Programmes
                 <ArrowRight />
               </Link>
-              <Link className="sk-btn sk-btn-secondary" to="/courses/data-analytics">
+              <Link className="sk-btn sk-btn-secondary" to="/programmes/data-analytics">
                 Try inside Data Analytics
               </Link>
             </div>

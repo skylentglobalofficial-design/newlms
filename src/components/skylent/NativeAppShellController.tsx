@@ -370,7 +370,7 @@ export function NativeAppShellController() {
     : isNative ? "/login" : loginFor(location)
 
   const isCampusWeb = !isNative && /^\/colleges(?:\/|$)/.test(location.pathname)
-  const isFoundingWeb = !isNative && (isCampusWeb || ["/","/sprint","/diagnostic","/courses","/certifications","/tracks","/skylab","/business","/team","/about","/programmes","/checkout"].includes(location.pathname) || location.pathname.startsWith("/courses/")) && !(import.meta.env.DEV && (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1" || import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1"))
+  const isFoundingWeb = !isNative && (isCampusWeb || ["/","/sprint","/diagnostic","/courses","/certifications","/tracks","/skylab","/business","/team","/about","/programmes","/checkout"].includes(location.pathname) || location.pathname.startsWith("/courses/") || location.pathname.startsWith("/programmes/")) && !(import.meta.env.DEV && (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1" || import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1"))
   const tabs: Array<{
     id: "home" | "courses" | "workshops" | "labs" | "account"
     label: string

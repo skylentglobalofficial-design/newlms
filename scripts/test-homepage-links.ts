@@ -77,7 +77,7 @@ console.log("Public metadata, favicon, manifest and proposed workshop dates veri
 
 // Exercise the same post-build metadata transformation used by Express, including
 // a second pass to detect duplicate titles and social tags on hard refresh.
-import { canonicalUrlForPath, injectCanonicalLink, injectOpenGraphMeta } from "../server/src/lib/public-host"
+import { canonicalUrlForPath, injectCanonicalLink, programmeSitemap, injectOpenGraphMeta } from "../server/src/lib/public-host"
 
 
 const description = "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
@@ -110,20 +110,30 @@ assert.equal(campusRedirectLocation("/business"),"/colleges")
 assert.equal(campusRedirectLocation("/business/?utm_source=campus"),"/colleges?utm_source=campus")
 for (const path of ["/api/business","/business/courses","/businesses","//business"]) assert.equal(campusRedirectLocation(path),null)
 for (const [from, to] of [
+  ["product-management","product-management"], ["data-analytics","data-analytics"],
+  ["analytics-sql","analytics-sql"], ["new-published-course","new-published-course"],
   ["full-stack-web", "full-stack-engineering"],
   ["generative-ai", "analytics-generative-ai"],
 ]) {
-  assert.equal(courseRedirectLocation("/courses/" + from + "/?utm_source=qa#curriculum"), "/courses/" + to + "?utm_source=qa#curriculum")
-  assert.equal(canonicalUrlForPath("/courses/" + from), "https://skylent.live/courses/" + to)
-  assert.equal(courseRedirectLocation("/courses/" + to), null)
+  assert.equal(courseRedirectLocation("/courses/" + from + "/?utm_source=qa#curriculum"), "/programmes/" + to + "?utm_source=qa#curriculum")
+  assert.equal(canonicalUrlForPath("/courses/" + from), "https://skylent.live/programmes/" + to)
+  assert.equal(courseRedirectLocation("/programmes/" + to), null)
 }
-for (const path of ["/courses/product-management", "/courses/data-analytics", "/courses/data-analytics-pro", "/learn/data-analytics", "/courses/generative-ai/extra"]) {
+for (const path of ["/courses/../private", "/api/courses/foo", "/learn/data-analytics", "/courses/generative-ai/extra"]) {
   assert.equal(courseRedirectLocation(path), null)
 }
 assert.equal(courseRedirectLocation("/courses/?q=sql#offer-analytics-sql"),"/programmes?q=sql#offer-analytics-sql")
 assert.equal(canonicalUrlForPath("/courses"),"https://skylent.live/programmes")
 const sitemap=readFileSync("public/sitemap.xml","utf8")
 const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/tracks","/certifications","/skylab","/programmes","/workshop","/sprint","/labs","/diagnostic","/verify","/about"]
+assert.equal(campusRedirectLocation("/campus/?utm_source=qa"),"/colleges?utm_source=qa")
+assert.equal(canonicalUrlForPath("/campus"),"https://skylent.live/colleges")
+const slugs=[...records.map(r=>r.slug),"product-management","data-analytics"]
+assert.equal(programmeSitemap(sitemap,slugs),sitemap)
+const revised=programmeSitemap(sitemap,["new-course","new-course","<invalid>"])
+assert.equal((revised.match(/<loc>/g)??[]).length,routes.length+1)
+assert(revised.includes("/programmes/new-course")&&!revised.includes("/programmes/analytics-sql"))
+routes.push(...slugs.sort().map(slug=>"/programmes/"+slug))
 assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),routes.map(path=>"https://skylent.live"+path))
 assert.equal(canonicalUrlForPath("/workshops"),"https://skylent.live/workshop")
 for (const path of routes) assert.equal(canonicalUrlForPath(path),"https://skylent.live"+path)
@@ -151,7 +161,7 @@ for (const href of ["/education","/education?level=pg","/#degrees","https://skyl
 }
 assert(!visiblePublicLink({label:"Degrees",href:"/"}))
 const app=readFileSync("src/App.tsx","utf8")
-for(const route of [...routes,"/business"])assert(app.includes('path="'+route+'"'),route)
+for(const route of [...routes.filter(p=>!p.startsWith("/programmes/")), "/programmes/:slug", "/business", "/campus"])assert(app.includes('path="'+route+'"'),route)
 for(const file of ["robots.txt","sitemap.xml","skylent-college-pilot.pdf"])assert(readFileSync("public/"+file).length>0)
 const chrome=readFileSync("src/components/CareerPublicChrome.tsx","utf8")
 const previews=readFileSync("src/pages/founding/PortalPreviews.tsx","utf8")
@@ -193,7 +203,12 @@ for(const m of records){
 for(const label of ["Live SQL Lab","Senior Engineer PR Review"])assert(previews.includes('"'+label+'"'),label)
 console.log("Portal pages, programme records, controls and served metadata verified.")
 
-const preview = injectOpenGraphMeta(html,"/courses/public-preview",{
+for (const [path, title] of [["/terms","Terms &amp; Conditions"],["/privacy","Privacy Policy"],["/labs","Practice Labs"]]) {
+  const page=injectOpenGraphMeta(html,path)
+  assert(page.includes("<title>"+title+" · Skylent</title>"))
+  assert(page.includes('property="og:title" content="'+title+' · Skylent"'))
+}
+const preview = injectOpenGraphMeta(html,"/programmes/public-preview",{
   title:"Data & SQL $&", short_summary:'Review "</title><script>invalid()</script>"',
   hero_image_url:"https://example.test/photo.jpg?size=wide&v=1",
 })

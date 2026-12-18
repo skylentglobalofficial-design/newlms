@@ -201,12 +201,12 @@ export const COURSES_NAV: MegaNavGroup = {
     {
       label: "Data Analytics",
       sub: "SQL, spreadsheets, and a dashboard you keep.",
-      to: "/courses/data-analytics",
+      to: "/programmes/data-analytics",
     },
     {
       label: "Product Management",
       sub: "Evidence → spec on a live case.",
-      to: "/courses/product-management",
+      to: "/programmes/product-management",
     },
     {
       label: "Skills",

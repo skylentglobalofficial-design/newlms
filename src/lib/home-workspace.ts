@@ -18,7 +18,7 @@ export function authoredWorkspace(slug: string) {
   return {
     slug: course.slug,
     title: course.title,
-    href: `/courses/${course.slug}`,
+    href: `/programmes/${course.slug}`,
     modules: course.modules.map((module) => module.title),
     path: course.modules.slice(0, 3).map((module, index) => ({
       id: module.id,

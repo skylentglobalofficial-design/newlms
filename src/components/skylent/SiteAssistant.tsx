@@ -59,7 +59,6 @@ const FAILURE_COPY: Record<Failure, string> = {
 const KNOWN_ROUTES: Record<string, string> = {
   "/": "Go to the home page",
   "/programmes": "Open programmes",
-  "/courses": "Open programmes (redirects)",
   "/education": "Open degrees",
   "/career-os": "Open TalentBridge",
   "/verify": "Check a certificate",
@@ -83,12 +82,12 @@ export function mapAssistantPath(path: string | null): { to: string; label: stri
   if (path === "/labs/sql-practice" || path === "/labs/northwind") return { to: "/labs/sql-practice", label: "Try the free SQL exercise" }
   const clean = path.split(/[?#]/)[0].replace(/\/+$/, "") || "/"
   let to = clean
-  if (clean === "/programs") to = "/programmes"
+  if (clean === "/programs" || clean === "/courses") to = "/programmes"
   else if (clean === "/learn/sign-in") to = "/login"
   const programme = clean.match(new RegExp(`^/(?:programs|programmes)/(${SLUG})$`))
   if (programme) return { to: `/programmes/${programme[1]}`, label: "Open this programme" }
   const course = clean.match(new RegExp(`^/courses/(${SLUG})$`))
-  if (course) return { to: `/courses/${course[1]}`, label: "Open this course" }
+  if (course) return { to: `/programmes/${course[1]}`, label: "Open this course" }
   const careerArea = clean.match(/^\/career-os\/(profile|projects|jobs|applications|interviews|support)$/)
   if (careerArea) return { to: clean, label: "Open TalentBridge" }
   return KNOWN_ROUTES[to] ? { to, label: KNOWN_ROUTES[to] } : null

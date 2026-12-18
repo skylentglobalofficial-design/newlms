@@ -134,11 +134,11 @@ export function CourseOverview({
     <button type="button" className="portal-button" onClick={retryOffer}>Check availability again</button>
   ) : checkout ? (
     <Link className="portal-button" data-track-enrol to={checkout}>
-      Enrol Now · {fee} →
+      Enrol Now →
     </Link>
   ) : (
     <button type="button" className="portal-button" data-track-enrol onClick={() => setRequest(true)}>
-      {free ? "Start free course" : selfPaced ? "Request access" : "Enquire Now"} →
+      {free ? "Start free course" : selfPaced ? "Request access" : "Request a batch"} →
     </button>
   )
   const ask = (
@@ -400,7 +400,7 @@ function FreeCourse({ slug, hasLab }: { slug: string; hasLab: boolean }) {
   const [state, setState] = useState("")
   if (!user)
     return (
-      <Link className="portal-button" to={"/login?returnTo=" + encodeURIComponent("/courses/" + slug)}>
+      <Link className="portal-button" to={"/login?returnTo=" + encodeURIComponent("/programmes/" + slug)}>
         Sign in to enrol →
       </Link>
     )

@@ -25,18 +25,31 @@ for (const router of [publicProgrammes,programmeAdmin]) {
 function unavailable(res: Response) {
   return res.status(503).json({error:"Programme catalogue temporarily unavailable."})
 }
+// Share publication rules and CMS precedence with page previews and the sitemap.
+// Resolving availability belongs only to the public API.
+export async function publishedProgrammes() {
+  const [rows, builder] = await Promise.all([
+    prisma.publicProgramme.findMany({where:published, orderBy}),
+    builderCatalogue(),
+  ])
+  const slugs = new Set(rows.map(row => row.slug))
+  return [...rows, ...builder.filter(row => !slugs.has(row.slug))]
+}
+
+export async function publishedProgramme(slug:string) {
+  return await prisma.publicProgramme.findFirst({where:{...published, slug}}) ?? (await builderCatalogue(slug))[0]
+}
+
 publicProgrammes.get("/",async (_req,res) => {
   try {
-    const [rows,builder]=await Promise.all([prisma.publicProgramme.findMany({where:published,orderBy}),builderCatalogue()])
-    const slugs=new Set(rows.map(row=>row.slug))
-    res.json({data:await withBatchTargets([...rows,...builder.filter(row=>!slugs.has(row.slug))])})
+    res.json({data:await withBatchTargets(await publishedProgrammes())})
   } catch { unavailable(res) }
 })
 publicProgrammes.get("/:slug",async (req,res) => {
   const slug = programmeSlug.safeParse(req.params.slug)
   if (!slug.success) return res.status(404).json({error:"Programme not found."})
   try {
-    const data = await prisma.publicProgramme.findFirst({where:{...published,slug:slug.data}}) ?? (await builderCatalogue(slug.data))[0]
+    const data = await publishedProgramme(slug.data)
     if (!data) return res.status(404).json({error:"Programme not found."})
     res.json({data:(await withBatchTargets([data]))[0]})
   } catch { unavailable(res) }

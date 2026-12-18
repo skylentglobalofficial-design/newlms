@@ -56,7 +56,7 @@ export type CatalogueSelection = {
 }
 
 export function catalogueDetailPath({ kind, slug }: CatalogueSelection) {
-  // LMS records have their own route. /courses/:slug resolves CMS publications first.
+  // LMS records have their own route. /programmes/:slug resolves CMS publications first.
   return `/${kind === "course" ? "course" : "programmes"}/${encodeURIComponent(slug)}`
 }
 

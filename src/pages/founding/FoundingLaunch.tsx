@@ -27,7 +27,7 @@ import { MentorRoster } from "./MentorRoster"
 import { CampusValueBlock } from "./CampusValueBlock"
 
 import { catalogueOrigin } from "@/lib/catalogue-origin"
-import { batchDate, CatalogueSkeleton, Loading, money, PortalShell, schedule, useEnrolmentState, useProgrammes } from "./PublicCatalogue"
+import { batchDate, CatalogueSkeleton, Loading, money, PortalShell, useEnrolmentState, useProgrammes } from "./PublicCatalogue"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 const arrow=<span aria-hidden="true">→</span>
 function Action({to,children,secondary=false}:{to:string;children:ReactNode;secondary?:boolean}){return <Link className={"fl-button"+(secondary?" fl-secondary":"")} to={to}>{children}</Link>}
@@ -117,7 +117,7 @@ function RecommendedOffer({tier}:{tier:Programme}){
     <strong className="suggested-fee">{money(tier.fee_inr)}</strong>
     <p>{checking?"Checking availability…":retryOffer?"Availability unconfirmed":checkout?"Open for enrolment":"Request only · No payment or seat reservation. Try the free lab now."}</p>
     <p>{slot==="full"?"Practise technical interviews with a project you can demonstrate.":slot==="builder"?"Work through a supervised build and revise your code after review.":"Practise reading a dataset and checking your first SQL query."}</p>
-    <Link className="portal-button" to={slot==="full"?"/courses/"+tier.slug:slot==="builder"?"/sprint?track=deployment":"/sprint"}>
+    <Link className="portal-button" to={"/programmes/"+tier.slug}>
       {slot==="full"?"Explore the full career track":"Explore this programme"} {arrow}
     </Link>
   </div>
@@ -315,11 +315,12 @@ function AudiencePaths(){
 
 export function FoundingHome(){
   const catalogue=useProgrammes()
-  const {hash,key}=useLocation()
+  const {hash,key,search}=useLocation()
   useEffect(()=>{
-    if(!hash||catalogue.status==="loading")return
+    const pathway=new URLSearchParams(search).get("pathway")
+    if((!hash&&!/^[0-3]$/.test(pathway??""))||catalogue.status==="loading")return
     const aliases:Record<string,string> = {tuition:"programmes",featured:"programmes",goals:"programmes",trust:"faqs",courses:"programmes"}
-    const id=hash.slice(1)
+    const id=hash.slice(1)||"programmes"
     const target=document.getElementById(aliases[id]??id)
     if(!target)return
     let cancelled=false
@@ -327,7 +328,7 @@ export function FoundingHome(){
       if(!cancelled)target.scrollIntoView({block:"start",behavior:"instant"})
     })
     return ()=>{cancelled=true}
-  },[hash,key,catalogue.status])
+  },[hash,key,search,catalogue.status])
   return <PortalShell>
     <Hero loading={catalogue.status==="loading"} offer={catalogue.items.find(item=>item.tuition_slot==="workshop")}/>
     <Journey/>
@@ -504,7 +505,7 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
         <p className="batch-timing">{batchDate(item)} · {batch?"Fee":"Expected fee"} {money(item.fee_inr)}</p>
         {batch?<p>{batch.hostName} · {new Date(batch.startTime).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",timeStyle:"short"})} IST · Live online</p>:<p>Sales not open yet — no seat reserved</p>}
         {batch?<Link data-track-enrol className="fl-button sprint-direct" to={"/checkout?kind=workshop&slug="+offer.slug}>Enrol Now · {money(offer.fee)} →</Link>:
-          <button type="button" className="fl-button jump-update" data-track-enrol onClick={()=>setUpdates(true)}>Enquire Now →</button>}
+          <button type="button" className="fl-button jump-update" data-track-enrol onClick={()=>setUpdates(true)}>Request a batch →</button>}
         <Syllabus item={item}/>
         <h3>What you’ll build &amp; walk away with</h3>
         <ul className="programme-outcomes">{[...new Set([...item.key_outcomes,item.capstone_project.title])].slice(0,3).map(t=><li key={t}>{t}</li>)}</ul>
@@ -514,7 +515,7 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
           <h2>Ask about the next batch</h2>
           <p>Send a free request. We’ll confirm the dates and availability before you pay.</p>
           <div className="sprint-options">
-          <button type="button" className="fl-button" data-track-enrol onClick={()=>setUpdates(true)}>Enquire Now →</button>
+          <button type="button" className="fl-button" data-track-enrol onClick={()=>setUpdates(true)}>Request a batch →</button>
           {updates&&<Dialog enquiry title={item.title} close={()=>setUpdates(false)}>
             <p>{batchDate(item)} · {money(item.fee_inr)}</p>
             <VisitorEnquiry interest={interest} intent="enrolment"/>
@@ -611,7 +612,7 @@ function Bootcamps(){
         </>}
         <p><strong>Output</strong> · {m.deliverable}</p>
       </article>)}</div>
-      <div className="pc-browse"><Link to={"/courses/"+item.slug}>Project details →</Link><Link to="/colleges/contact">Schedule a campus call →</Link></div>
+      <div className="pc-browse"><Link to={"/programmes/"+item.slug}>Project details →</Link><Link to="/colleges/contact">Schedule a campus call →</Link></div>
     </div></section>)}
     <section className="stone"><div className="portal-width"><Link className="portal-button" to="/colleges/tpo-report">View the batch report →</Link></div></section>
   </PortalShell>

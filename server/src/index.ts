@@ -53,7 +53,9 @@ import { paymentsRouter } from "./routes/payments.js"
 import { capabilityRouter } from "./routes/capability.js"
 import { siteContentRouter } from "./routes/site-content.js"
 import { adminProgramsRouter } from "./routes/admin-programs.js"
-import { publicProgrammes, programmeAdmin } from "./routes/public-programmes.js"
+import { programmeSitemap } from "./lib/public-host.js"
+import { programmeTitle } from "./lib/launch-programmes.js"
+import { publicProgrammes, programmeAdmin, publishedProgramme, publishedProgrammes } from "./routes/public-programmes.js"
 
 assertProductionEnv()
 
@@ -153,8 +155,19 @@ if (process.env.NODE_ENV === "production") {
     response.redirect(301, "/about" + (query < 0 ? "" : request.originalUrl.slice(query)))
   })
 
-  app.get("/business", (request, response) => {
+  app.get(["/business", "/campus"], (request, response) => {
     response.redirect(301, campusRedirectLocation(request.originalUrl) ?? "/colleges")
+  })
+
+  app.get("/sitemap.xml", async (_request, response) => {
+    try {
+      const template = readFileSync(resolve(clientDist, "sitemap.xml"), "utf8")
+      const items = await publishedProgrammes()
+      response.set("Cache-Control", "public, max-age=300").type("application/xml")
+        .send(programmeSitemap(template, items.map(item => item.slug)))
+    } catch {
+      response.status(503).set("Retry-After", "60").end()
+    }
   })
 
   app.use(
@@ -205,11 +218,9 @@ if (process.env.NODE_ENV === "production") {
     }
     const canonicalHtml = injectCanonicalLink(html, request.path)
     // Inject the requested portal’s preview into the shared HTML before React loads.
-    const slug = /^\/courses\/([a-z0-9-]{1,100})\/?$/.exec(request.path)?.[1]
-    const programme = slug ? await prisma.publicProgramme.findFirst({
-      where: {slug, status:"published"},
-      select: {title:true, short_summary:true, hero_image_url:true},
-    }).catch(() => null) : null
+    const slug = /^\/programmes\/([a-z0-9-]{1,100})\/?$/.exec(request.path)?.[1]
+    const item = slug ? await publishedProgramme(slug).catch(() => null) : null
+    const programme = item ? {...item, title:programmeTitle(item)} : null
     const pageHtml = injectOpenGraphMeta(canonicalHtml, request.path, programme)
     response.type("html").send(pageHtml)
   })

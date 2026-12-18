@@ -133,7 +133,7 @@ check(/https:\/\/skylent\.live/.test(appSource) && /rel="canonical"|link\.rel = 
 // 6. The homepage introduces project-based learning and links to a public brief.
 const homeHero = files.home.slice(files.home.indexOf("export function HomeHero("), files.home.indexOf("export function HomeTrust("))
 check(homeHero.includes('to="/courses"') && homeHero.includes("Explore programmes"), "Hero opens the programme catalogue")
-check(homeHero.includes('to="/courses/product-management#pp-stage"') && homeHero.includes("See a project brief"), "Hero opens the public Product Management project brief")
+check(homeHero.includes('to="/programmes/product-management#pp-stage"') && homeHero.includes("See a project brief"), "Hero opens the public Product Management project brief")
 check(homeHero.includes("src={heroPlane}") && homeHero.includes('fetchPriority="high"'), "Hero prioritises the reviewed paper-plane illustration")
 check(!/\.jpg/.test(files.home), "Homepage must not import the original JPEG photographs")
 const homePhotos = [...files.home.matchAll(/<img\b[^>]*>/g)].map(([image]) => image)
