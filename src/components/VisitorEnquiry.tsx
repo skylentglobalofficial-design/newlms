@@ -5,9 +5,11 @@ import { FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
 import type { FoundingOffer } from "../../server/src/lib/founding-offers"
 import "./VisitorEnquiry.css"
 
-type Props = { interest:string; waitlist?:boolean; campus?:boolean }
+type Props = { interest:string; intent?:"enrolment"|"education"; campus?:boolean }
 
-export function VisitorEnquiry({interest,waitlist=false,campus=false}:Props) {
+export function VisitorEnquiry({interest,intent,campus=false}:Props) {
+  const education=intent==="education"
+  const label=education?"Register Enrolment Interest":intent?"Send enrolment request":"Send enquiry"
   const [accepted,setAccepted]=useState(false)
   const [pending,setPending]=useState(false)
   const [error,setError]=useState("")
@@ -27,7 +29,7 @@ export function VisitorEnquiry({interest,waitlist=false,campus=false}:Props) {
       const result=await sendEnquiry({
         kind:campus?"institution":"enquiry", name:field("name"), email:field("email"),
         phone:field("phone")||undefined, acceptedTerms:true,
-        message:(waitlist?"Free batch updates: ":"Callback request: ")+field("interest"),
+        message:(intent?"Free batch updates: ":"Callback request: ")+field("interest"),
       })
       if(!result?.id)throw new Error("No reference was returned. Please check with Skylent.")
       setReference(result.id)
@@ -36,17 +38,18 @@ export function VisitorEnquiry({interest,waitlist=false,campus=false}:Props) {
   }
   return <div className="visitor-enquiry">
     {reference?<p className="fl-success" role="status">
-      Request received. Reference <strong>{reference}</strong>. {waitlist&&"No seat has been reserved."}
-    </p>:<form onSubmit={submit} aria-busy={pending} aria-label={waitlist?"Free waitlist":"Request a callback"}>
+      Request received. Reference <strong>{reference}</strong>. {intent&&"No seat has been reserved."}
+    </p>:<form onSubmit={submit} aria-busy={pending} aria-label={education?"Register Enrolment Interest":intent?"Enrolment request":"Request a callback"}>
+      {intent==="enrolment"&&<p className="request-disclosure">Enrolment request — no payment charged yet. Our team will confirm your batch slot.</p>}
       <label>Full name<input name="name" required maxLength={120} autoComplete="name"/></label>
       <label>Email<input name="email" type="email" required maxLength={200} autoComplete="email"/></label>
       <label>Phone for a callback (optional)<input name="phone" type="tel" maxLength={20} autoComplete="tel"/></label>
-      {waitlist?<input type="hidden" name="interest" value={interest}/>:
+      {intent?<input type="hidden" name="interest" value={interest}/>:
         <label>Interest<input name="interest" required maxLength={200} defaultValue={interest.slice(0,200)}/></label>}
       <TermsConsent checked={accepted} onChange={setAccepted} action="sending your request"/>
       {error&&<p role="alert" className="fl-error">{error}</p>}
       <button className="fl-button" disabled={pending||!accepted} type="submit">
-        {pending?"Sending…":waitlist?"Join free waitlist":"Send enquiry"} <span aria-hidden="true">→</span>
+        {pending?"Sending…":label} <span aria-hidden="true">→</span>
       </button>
     </form>}
   </div>
@@ -71,8 +74,8 @@ export function ClosedBatch({offer,date}:{offer:FoundingOffer;date?:string}){
       <p>Sales not open yet — no seat reserved</p>
     </div>
     <div className="fl-panel fl-lead">
-      <h2>{offer.key==="applied"?"Get workshop updates":"Get sprint updates"}</h2>
-      <VisitorEnquiry key={interest} interest={interest} waitlist/>
+      <h2>Request enrolment</h2>
+      <VisitorEnquiry key={interest} interest={interest} intent="enrolment"/>
       <a className="fl-text-link" target="_blank" rel="noopener noreferrer"
          href={FOUNDER_WHATSAPP+"?text="+encodeURIComponent("Please send me updates about "+interest)}>WhatsApp enquiry ↗</a>
     </div>

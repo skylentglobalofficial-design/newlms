@@ -12,7 +12,8 @@ import { siteMedia } from "@/config/site-media"
 import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { whatsappUrl } from "@/components/CareerPublicChrome"
 import { CoursePhoto, Photo, Tools } from "./CourseMedia"
-import { MentorRoster } from "./MentorRoster"
+import { useSiteContent } from "@/hooks/useSiteContent"
+import { MentorRoster, ReviewStandards } from "./MentorRoster"
 import { Dialog } from "./PortalPreviews"
 import "./CourseStudio.css"
 
@@ -108,13 +109,10 @@ export function CourseOverview({
   const tools = [
     ...new Set([...item.tools_stack, ...(item.slug === "product-management-foundations" ? ["Figma"] : [])]),
   ]
-  const effort = course
-    ? "Ask for hours"
-    : workshop
-      ? "2 live days"
-      : item.tuition_slot === "full"
-        ? "Project + review"
-        : "Weekly build + review"
+  const {content,source,unavailable}=useSiteContent()
+  const effort = item.weekly_effort?.trim() || (source==="published"&&!unavailable
+    ? content.cataloguePresentation.courseEfforts?.find(row=>row.slug===item.slug)?.weekly_effort
+    : undefined)
   const outcomes = [...new Set([...item.key_outcomes, ...modules.map((m) => m.deliverable), project.title])].slice(
     0,
     3,
@@ -126,11 +124,11 @@ export function CourseOverview({
     <button type="button" className="portal-button" onClick={retryOffer}>Check availability again</button>
   ) : checkout ? (
     <Link className="portal-button" data-track-enrol to={checkout}>
-      {course && !item.checkoutBatch ? "Enrol Now" : "Enroll Now"} · {fee} →
+      Enrol Now · {fee} →
     </Link>
   ) : (
     <button type="button" className="portal-button" data-track-enrol onClick={() => setRequest(true)}>
-      {free ? "Start free course" : "Join Waitlist"} →
+      {free ? "Start free course" : "Enrol Now"} →
     </button>
   )
   const ask = (
@@ -192,7 +190,7 @@ export function CourseOverview({
             {[
               ["Duration", item.duration_label],
               ["Study format", course?.mode ?? "Live online"],
-              ["Weekly effort", effort],
+              ...(effort ? [["Weekly effort", effort]] : []),
               ["Flat fee", fee],
             ].map(([key, value]) => (
               <div key={key}>
@@ -376,7 +374,8 @@ export function CourseOverview({
       <BuildShowcase item={item}/>
       <SkyLab standalone/>
       <PublishedProof/>
-      {item.tuition_slot === "full" && <MentorRoster />}
+      <MentorRoster />
+      {item.tuition_slot === "full" && <ReviewStandards />}
       {item.faqs.length > 0 && (
         <section>
           <div className="portal-width fl-faq pc-faq">
@@ -400,8 +399,7 @@ export function CourseOverview({
               <FreeCourse slug={item.slug} hasLab={Boolean(course?.hasLab)} />
             ) : (
               <>
-                <p>Get free updates when enrolment opens. No payment or seat reservation.</p>
-                <VisitorEnquiry waitlist interest={item.title} />
+                <VisitorEnquiry intent="enrolment" interest={item.title} />
                 {ask}
               </>
             )}

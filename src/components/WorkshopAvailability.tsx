@@ -45,9 +45,3 @@ export function WorkshopAvailability({ children }: { children:ReactNode }) {
 export function useWorkshopCheckout(){
   return useContext(WorkshopOpen) ? "/checkout?kind=workshop&slug="+foundingOfferForKey("applied").slug : null
 }
-
-export function WorkshopLabel({compact=false}:{compact?:boolean}) {
-  const open=useContext(WorkshopOpen)
-  if(!open)return compact?"Join free waitlist":"Get workshop updates"
-  return "Enroll Now · ₹"+foundingOfferForKey("applied").fee
-}

@@ -4,7 +4,7 @@ import { siteMedia } from "@/config/site-media"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import type { Programme } from "../../../server/src/lib/programme-schema"
-import { batchDate, Loading, money, ProgrammeFacts, programmeHref, useEnrolment, schedule, trackHref, type useProgrammes } from "./PublicCatalogue"
+import { batchDate, Loading, money, ProgrammeFacts, programmeHref, EnrolAction, useEnrolmentState, schedule, trackHref, type useProgrammes } from "./PublicCatalogue"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { Tabs } from "./PortalPreviews"
 
@@ -16,7 +16,7 @@ function Outcomes({items}:{items:string[]}) {
 }
 
 function ProgrammeFeature({item}:{item:Programme}) {
-  const checkout = useEnrolment(item)
+  const offer = useEnrolmentState(item)
   const workshop = item.tuition_slot==="workshop"
   const outcomes = workshop ? item.curriculum_modules.map(m=>m.deliverable) : [
     "Build a production capstone and publish the code on GitHub.",
@@ -30,11 +30,12 @@ function ProgrammeFeature({item}:{item:Programme}) {
         {workshop ? batchDate(item)+" · Sat–Sun" : "Portfolio review · 3 mock interviews"}
       </div>
       <h3>{item.title}</h3>
-      <ProgrammeFacts item={item} checkout={checkout}/>
+      <ProgrammeFacts item={item} offer={offer}/>
       <p className="programme-fee">{money(item.fee_inr)}</p>
       {workshop && <span className="programme-badge">100% refund within 24 hours of Session 1</span>}
-      <Link className="portal-button" to={checkout ?? (workshop?"/sprint":"/courses/"+item.slug)}>
-        {checkout ? "Enroll Now · "+money(item.fee_inr) : workshop?"Get workshop updates":"Explore Career Track"} →
+      <EnrolAction item={item} offer={offer}/>
+      <Link className="fl-text-link" to={workshop?"/sprint":programmeHref(item)}>
+        {workshop?"Workshop details":"Explore Career Track"} →
       </Link>
       <Syllabus item={item}/>
     </div>
@@ -49,19 +50,18 @@ function ProgrammeFeature({item}:{item:Programme}) {
 }
 
 function HomeCard({item,href}:{item:Programme;href:string}){
-  const checkout = useEnrolment(item)
+  const offer = useEnrolmentState(item)
   return <article>
     <CoursePhoto item={item} eager/>
-    <ProgrammeFacts item={item} checkout={checkout}/>
+    <ProgrammeFacts item={item} offer={offer}/>
     <h3>{item.title}</h3>
     <>
       <Tools items={item.tools_stack}/>
       <div className="ship-summary"><strong>{item.capstone_project.title}</strong><p>{item.capstone_project.description}</p></div>
     </>
     <div className="programme-schedule">{schedule(item)+" · "}<strong>{money(item.fee_inr)}</strong></div>
-    <Link className="portal-button" to={checkout ?? href} aria-label={!checkout ? "Explore Sprint · "+item.title : undefined}>
-      {checkout ? "Enroll Now · "+money(item.fee_inr) : "Explore Sprint"} →
-    </Link>
+    <EnrolAction item={item} offer={offer}/>
+    <Link className="fl-text-link" to={href} aria-label={"Explore Sprint · "+item.title}>Explore Sprint →</Link>
     <Syllabus item={item}/>
   </article>
 }
@@ -152,7 +152,7 @@ export function ModuleStudio({catalogue}:{catalogue:Catalogue}) {
 }
 
 function ModulePreview({item}:{item:Programme}) {
-  const checkout = useEnrolment(item)
+  const offer = useEnrolmentState(item)
   const tools = [...new Set([...item.tools_stack,"SkyLab"])]
   const track = trackHref(item.slug)
   return <article id="module-preview" aria-labelledby="module-title">
@@ -169,8 +169,7 @@ function ModulePreview({item}:{item:Programme}) {
       <strong>{item.capstone_project.title}</strong>
       <p>{item.capstone_project.description}</p>
     </div>
-    <Link className="portal-button" to={checkout ?? (track??programmeHref(item))}>
-      {checkout ? "Enroll Now · "+money(item.fee_inr) : track?"Explore Sprint":"Explore course"} →
-    </Link>
+    <EnrolAction item={item} offer={offer}/>
+    <Link className="fl-text-link" to={track??programmeHref(item)}>{track?"Explore Sprint":"Explore course"} →</Link>
   </article>
 }

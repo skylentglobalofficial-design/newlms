@@ -40,6 +40,7 @@ export const programmeInput = z.strictObject({
 export type ProgrammeInput = z.infer<typeof programmeInput>
 export type Programme = Omit<ProgrammeInput,"fee_inr"> & {
   fee_inr:number
+  weekly_effort?:string | null
   checkoutBatch?:{courseSlug:string;courseId:string;batchId:string;startTime:string;endTime:string}|null
   course?: {
     cover?: string

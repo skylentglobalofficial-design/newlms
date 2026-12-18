@@ -459,11 +459,16 @@ function SprintQuestions({title, workshop}:{title:string;workshop:boolean}){
     <figure>
       <figcaption>Sample Certificate Preview</figcaption>
       <div className="sprint-sample">
-        <img src="/skylent-purple-mark.svg" width="34" height="34" alt="Skylent"/>
+        <div className="certificate-brand"><img src="/skylent-purple-mark.svg" width="26" height="26" alt=""/>SKYLENT</div>
         <span>Sample · Not an issued credential</span>
         <h3>Certificate of Completion</h3>
         <p>Learner name</p>
         <strong>{title}</strong>
+        <dl>
+          <div><dt>Issue date</dt><dd>DD / MM / YYYY</dd></div>
+          <div><dt>Certificate ID</dt><dd>Sample only</dd></div>
+        </dl>
+        <Link className="fl-text-link" to="/verify">Verify an issued certificate →</Link>
       </div>
     </figure>
   </section>
@@ -481,13 +486,13 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
   return <>
     <div className="closed-batch sprint-hero">
       <div>
-        <p className="fl-kicker">{batch?"Enrolment open":"Registrations are currently closed"}</p>
+        <p className="fl-kicker">{batch?"Enrol Now":"Admissions Open Soon"}</p>
         {workshop && <p className="sprint-name">{item.title}</p>}
         <h1>{workshop ? "Build a retail data mini-app with SQL" : item.title}</h1>
         <p className="batch-timing">{batchDate(item)} · {batch?"Fee":"Expected fee"} {money(item.fee_inr)}</p>
         {batch?<p>{batch.hostName} · {new Date(batch.startTime).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",timeStyle:"short"})} IST · Live online</p>:<p>Sales not open yet — no seat reserved</p>}
-        {batch?<Link data-track-enrol className="fl-button sprint-direct" to={"/checkout?kind=workshop&slug="+offer.slug}>Enroll Now · {money(offer.fee)} →</Link>:
-          <button type="button" className="fl-button jump-update" data-track-enrol onClick={()=>setUpdates(true)}>Join Waitlist →</button>}
+        {batch?<Link data-track-enrol className="fl-button sprint-direct" to={"/checkout?kind=workshop&slug="+offer.slug}>Enrol Now · {money(offer.fee)} →</Link>:
+          <button type="button" className="fl-button jump-update" data-track-enrol onClick={()=>setUpdates(true)}>Enrol Now →</button>}
         <Syllabus item={item}/>
         <CoursePhoto item={item} eager/>
         <h3>What you’ll build &amp; walk away with</h3>
@@ -495,13 +500,12 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
       </div>
       <div id="updates">{batch?<SprintCheckout key={offer.key} offer={offer}/>:
         <div className="fl-panel fl-lead">
-          <h2>{workshop?"Get workshop updates":"Get sprint updates"}</h2>
-          <p>Join the free waitlist. We’ll email you when your batch is confirmed.</p>
+          <h2>Enrol for the next batch</h2>
+          <p>Send a free request. We’ll confirm the dates and availability before you pay.</p>
           <div className="sprint-options">
-          <button type="button" className="fl-button" data-track-enrol onClick={()=>setUpdates(true)}>Join Waitlist →</button>
+          <button type="button" className="fl-button" data-track-enrol onClick={()=>setUpdates(true)}>Enrol Now →</button>
           {updates&&<Dialog title={item.title} close={()=>setUpdates(false)}>
-            <p>{batchDate(item)} · {money(item.fee_inr)}. Updates are free. No seat is reserved.</p>
-            <VisitorEnquiry interest={interest} waitlist/>
+            <VisitorEnquiry interest={interest} intent="enrolment"/>
           </Dialog>}
           <a className="fl-text-link" target="_blank" rel="noopener noreferrer" href={whatsappUrl("Please send me updates about "+interest)}>WhatsApp enquiry ↗</a>
           </div>

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom"
 import { CONTACT } from "@/components/CareerPublicChrome"
 import { reviewRubric } from "@/config/review-rubric"
 import { useSiteContent } from "@/hooks/useSiteContent"
-import { Profile, type TeamMember } from "./founding/MentorRoster"
+import { MentorRoster, Profile, type TeamMember } from "./founding/MentorRoster"
 import { PortalShell } from "./founding/PublicCatalogue"
 import "./founding/Pathways.css"
 
@@ -14,6 +14,7 @@ const founder:TeamMember = {
 export default function AboutPage(){
   const {content,source,unavailable}=useSiteContent()
   const cards=source==="published" && !unavailable && content.sections.mentors.visible ? content.mentors.cards : []
+  const portrait=source==="published"&&!unavailable?content.mentors.founderPhoto:undefined
   const profile=cards.find(card=>card.id===founder.id && card.name.trim()===founder.name)
   const coFounder=cards.find(card=>card.id==="co-founder" && card.name.trim() && card.role.trim() && card.bio.trim() && card.image?.src)
   return <PortalShell>
@@ -29,7 +30,7 @@ export default function AboutPage(){
         </div>
       </div>
       <div className="team-profiles leadership" aria-label="Leadership">
-        <Profile member={{...founder,image:profile?.image??null,bio:profile?.bio.trim()||founder.bio,link:profile?.link}}/>
+        <Profile member={{...founder,image:portrait??profile?.image??null,bio:profile?.bio.trim()||founder.bio,link:profile?.link}}/>
         {coFounder && <Profile member={{...coFounder,image:coFounder.image??null}}/>}
         <address><strong>Headquarters</strong>{CONTACT.address}</address>
       </div>
@@ -47,5 +48,6 @@ export default function AboutPage(){
         <dl>{reviewRubric.map(([label,description])=><div key={label}><dt>{label}</dt><dd>{description}</dd></div>)}</dl>
       </div>
     </div></section>
+    <MentorRoster/>
   </PortalShell>
 }

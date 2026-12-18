@@ -53,7 +53,7 @@ export function programmeTruth(
     program.enrollmentStatus === "open"
       ? "Open"
       : program.enrollmentStatus === "waitlist"
-        ? "Waitlist"
+        ? "Admissions Open Soon"
         : program.enrollmentStatus === "coming_soon"
           ? "Coming soon"
           : ""

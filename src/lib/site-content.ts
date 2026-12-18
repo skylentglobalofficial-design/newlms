@@ -180,6 +180,10 @@ const aiFeatureSchema = (key: typeof AI_FEATURE_KEYS[number]) => z.object({
 }).strict().transform((value) => ({ ...value, label: value.label ?? DEFAULT_AI_LABELS[key].label, hint: value.hint ?? DEFAULT_AI_LABELS[key].hint }))
 const aiFeaturesSchema = z.object({ chat: aiFeatureSchema("chat"), workspace: aiFeatureSchema("workspace"), insights: aiFeatureSchema("insights"), prompts: aiFeatureSchema("prompts"), notes: aiFeatureSchema("notes") }).strict()
 const cataloguePresentationSchema = z.object({
+  courseEfforts: z.array(z.strictObject({
+    slug: z.string().trim().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Enter the course slug"),
+    weekly_effort: text(80, 1),
+  })).max(100).refine(rows => new Set(rows.map(row=>row.slug)).size === rows.length, "Add each course only once").optional(),
   featuredKeys: z.array(z.string().trim().min(1).max(180).regex(/^(course|program):[a-z0-9]+(?:-[a-z0-9]+)*$/, "Choose a published course or programme")).max(50),
 }).strict()
 const testimonialsSchema = z.object({
@@ -254,6 +258,7 @@ export const siteContentSchema = z.object({
     courses: sectionSchema, degrees: sectionSchema, skylab: sectionSchema, skyai: sectionSchema, mentors: sectionSchema,
   }).strict(),
   mentors: z.object({
+    founderPhoto: imageSchema.optional(),
     note: text(600),
     cards: z.array(z.object({
       id, name: text(100, 1), role: text(140), bio: text(600),

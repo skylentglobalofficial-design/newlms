@@ -113,15 +113,15 @@ export async function checkBatches({ session, origin, prisma, shot, fits, errors
       const cta = p.locator("[data-track-enrol]").first()
       assert.equal(await cta.evaluate((n) => n.tagName), closed ? "BUTTON" : "A")
       if (closed) {
-        assert.match(await cta.innerText(), /Join Waitlist/)
+        assert.match(await cta.innerText(), /Enrol Now/)
         await cta.click()
-        await p.getByRole("dialog").getByRole("form", { name: "Free waitlist" }).waitFor()
+        await p.getByRole("dialog").getByRole("form", { name: "Enrolment request" }).waitFor()
         await shot(p, width, "closed-" + t.index)
         assert.equal(await p.locator("#checkout-phone").count(), 0)
         assert.equal(attempted, 0)
         return
       }
-      assert.equal(await cta.innerText(), "Enroll Now · ₹" + t.price.toLocaleString("en-IN") + " →")
+      assert.equal(await cta.innerText(), "Enrol Now · ₹" + t.price.toLocaleString("en-IN") + " →")
       await cta.click()
       await p.locator("#checkout-phone").waitFor()
       const query = new URL(p.url()).searchParams

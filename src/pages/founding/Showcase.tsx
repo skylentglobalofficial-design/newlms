@@ -123,7 +123,7 @@ export function CourseShowcase({ slug, title, waitlist, close }: {
     <div className="lesson-screen fl portal"><SkyLab standalone/></div>
     <PublishedProof/>
     {waitlist && <div className="fl portal"><Dialog title={title} close={close}>
-      <VisitorEnquiry interest={title} waitlist/>
+      <VisitorEnquiry interest={title} intent="enrolment"/>
     </Dialog></div>}
   </>
 }

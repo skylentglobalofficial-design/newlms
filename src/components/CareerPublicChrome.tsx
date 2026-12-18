@@ -77,7 +77,7 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
 export const CAMPUS_PROPOSAL = "/skylent-college-pilot.pdf"
 
 const individualLinks = [
-  ["Programmes","/programmes"], ["Workshop","/sprint"], ["SkyLab","/skylab"],
+  ["Programmes","/programmes"], ["Workshop","/sprint"], ["Education","/education"], ["SkyLab","/skylab"],
   ["Skill Check","/diagnostic"], ["About","/about"],
 ]
 const sectionLinks = [
@@ -133,13 +133,20 @@ const campusLinks = [
 ]
 
 function PortalSwitcher({campus}:{campus:boolean}) {
+  const [mobile,setMobile]=useState(()=>typeof window!=="undefined" && window.matchMedia("(max-width: 800px)").matches)
+  useEffect(()=>{
+    const media=window.matchMedia("(max-width: 800px)")
+    const update=()=>setMobile(media.matches)
+    media.addEventListener("change",update)
+    return ()=>media.removeEventListener("change",update)
+  },[])
   return <div className="portal-strip">
     <div className="portal-width">
       <nav aria-label="Choose a portal">
         <Link to="/" aria-current={!campus ? "page" : undefined} aria-label="For Individuals"><span>For </span>Individuals</Link>
         <Link to="/colleges" aria-current={campus ? "page" : undefined} aria-label="For Colleges &amp; Universities"><span>For </span>Colleges<span> &amp; Universities</span></Link>
       </nav>
-      <div className="portal-contact"><span>{campus ? "ON-CAMPUS ACROSS INDIA · BHUBANESWAR HQ" : "LIVE ONLINE ACROSS INDIA"}</span><span className="utility-dot"> · </span><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">+91 {CONTACT.phone}</a></div>
+      <div className="portal-contact"><span>{campus ? "ON-CAMPUS ACROSS INDIA · BHUBANESWAR HQ" : "LIVE ONLINE ACROSS INDIA"}</span><span className="utility-dot"> · </span><a href={mobile?"tel:+91"+CONTACT.phone:FOUNDER_WHATSAPP} target={mobile?undefined:"_blank"} rel="noopener noreferrer">+91 {CONTACT.phone}</a></div>
     </div>
   </div>
 }

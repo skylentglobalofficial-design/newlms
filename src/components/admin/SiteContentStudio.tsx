@@ -428,14 +428,36 @@ export default function SiteContentStudio() {
             <p className="sc-hint">This presentation controls the chart, slides and feedback on /os and the approved homepage learning/work examples. The workspace catalogue above controls dedicated SkyLab listings. This JSON object contains the labPreview fields only.</p>
             <label className="sc-field"><span>/os project showcase JSON</span><textarea className="sc-json" rows={22} maxLength={60000} spellCheck={false} value={sampleJson} onChange={(event) => { setSampleJson(event.target.value); setMessage(""); setIssues([]) }} /></label>
           </Group>
+          <Group title="Weekly course effort">
+            <p className="sc-hint">Use the last part of a course URL, such as product-management. Only add a confirmed time commitment. Remove a row to hide it.</p>
+            {draft.cataloguePresentation.courseEfforts?.map((row,index)=><div className="sc-item" key={index}>
+              <div className="sc-pair">
+                <Field label="Course slug" value={row.slug} required maxLength={100} onChange={value=>edit(next=>{next.cataloguePresentation.courseEfforts![index].slug=value})}/>
+                <Field label="Weekly effort" hint="Include units, e.g. 4–6 hrs/week" value={row.weekly_effort} required maxLength={80} onChange={value=>edit(next=>{next.cataloguePresentation.courseEfforts![index].weekly_effort=value})}/>
+              </div>
+              <button type="button" onClick={()=>edit(next=>{next.cataloguePresentation.courseEfforts?.splice(index,1)})}>Remove effort</button>
+            </div>)}
+            <button type="button" disabled={(draft.cataloguePresentation.courseEfforts?.length??0)>=100}
+              onClick={()=>edit(next=>{(next.cataloguePresentation.courseEfforts??=[]).push({slug:"",weekly_effort:""})})}>Add weekly effort</button>
+          </Group>
           <Group title="Mentor and support cards">
+            <label className="sc-check"><input type="checkbox" checked={Boolean(draft.mentors.founderPhoto)}
+              onChange={event=>edit(next=>{
+                if(event.target.checked)next.mentors.founderPhoto={src:"",alt:"Tarini Prasad Tripathy"}
+                else delete next.mentors.founderPhoto
+              })}/>Use a founder photo on About</label>
+            {draft.mentors.founderPhoto&&<ImageFields value={draft.mentors.founderPhoto} onChange={value=>edit(next=>{next.mentors.founderPhoto=value})}/>}
+            <p className="sc-hint">Add verified mentors and senior reviewers with their permission. Keep the generated industry-mentor- ID, enter a role and company, and add a short bio. Portraits and LinkedIn profiles are optional.</p>
             <Field label="Availability note" value={draft.mentors.note} multiline onChange={(value) => edit((next) => { next.mentors.note = value })} />
-            {draft.mentors.cards.map((card, index) => <div className="sc-item" key={index}><h3>Card {index + 1}</h3><Field label="ID" value={card.id} maxLength={80} required onChange={(value) => edit((next) => { next.mentors.cards[index].id = value })} /><div className="sc-pair"><Field label="Name or support title" value={card.name} maxLength={100} required onChange={(value) => edit((next) => { next.mentors.cards[index].name = value })} /><Field label="Role" value={card.role} maxLength={140} onChange={(value) => edit((next) => { next.mentors.cards[index].role = value })} /></div><Field label="Description" value={card.bio} multiline onChange={(value) => edit((next) => { next.mentors.cards[index].bio = value })} />
+            {draft.mentors.cards.map((card, index) => <div className="sc-item" key={index}><h3>Card {index + 1}</h3><Field label="ID" value={card.id} maxLength={80} required onChange={(value) => edit((next) => { next.mentors.cards[index].id = value })} /><div className="sc-pair"><Field label="Name or support title" value={card.name} maxLength={100} required onChange={(value) => edit((next) => { next.mentors.cards[index].name = value })} /><Field label="Role / company" value={card.role} maxLength={140} onChange={(value) => edit((next) => { next.mentors.cards[index].role = value })} /></div><Field label="Description" value={card.bio} multiline onChange={(value) => edit((next) => { next.mentors.cards[index].bio = value })} />
               <label className="sc-check"><input type="checkbox" checked={Boolean(card.image)} onChange={(event) => edit((next) => { next.mentors.cards[index].image = event.target.checked ? { src: "", alt: "" } : null })} />Add a portrait</label>
               {card.image && <ImageFields value={card.image} onChange={(value) => edit((next) => { next.mentors.cards[index].image = value })} />}
-              <OptionalLink title="Card action" value={card.link} onChange={(value) => edit((next) => { next.mentors.cards[index].link = value })} />
+              <OptionalLink title={card.id.startsWith("industry-mentor-")?"LinkedIn profile":"Card action"} value={card.link} onChange={(value) => edit((next) => { next.mentors.cards[index].link = value })} />
               <MoveButtons index={index} count={draft.mentors.cards.length} move={(direction) => edit((next) => moveItem(next.mentors.cards, index, direction))} remove={() => edit((next) => { next.mentors.cards.splice(index, 1) })} />
             </div>)}
+            <button type="button" disabled={draft.mentors.cards.length >= 12} onClick={()=>edit(next=>{
+              next.mentors.cards.push({id:newId("industry-mentor"),name:"",role:"",bio:"",image:null,link:null})
+            })}>Add mentor or senior reviewer</button>
             <button type="button" disabled={draft.mentors.cards.length >= 12} onClick={() => edit((next) => { next.mentors.cards.push({ id: newId("mentor"), name: "", role: "", bio: "", image: null, link: null }) })}>Add card</button>
           </Group>
           <Group title="Brand and navigation">

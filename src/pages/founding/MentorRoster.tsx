@@ -27,10 +27,18 @@ export function MentorRoster({workshop=false}:{workshop?:boolean}={}) {
     ? content.mentors.cards.filter(card => (card.id.startsWith("industry-mentor-") || (workshop && card.id==="founder-tarini" && card.name.trim()==="Tarini Prasad Tripathy")) &&
         card.name.trim() && card.role.trim() && card.bio.trim())
     : []
-  if(workshop) return profiles.length ? <section className="mentor-roster sprint-mentors" aria-labelledby="sprint-mentor-label">
-    <h2 id="sprint-mentor-label">Mentor Details</h2>
-    <div className="team-profiles">{profiles.map(card=><Profile key={card.id} member={{...card,image:card.image??null}}/>)}</div>
-  </section> : null
+  if (!profiles.length) return null
+  return <section className={"mentor-roster"+(workshop?" sprint-mentors":"")} aria-labelledby="mentor-roster-title">
+    <div className={workshop?undefined:"portal-width"}>
+      <h2 id="mentor-roster-title">Mentors &amp; Senior Reviewers</h2>
+      <div className="team-profiles" aria-label="Mentor roster">
+        {profiles.map(card=><Profile key={card.id} member={{...card,image:card.image??null}}/>)}
+      </div>
+    </div>
+  </section>
+}
+
+export function ReviewStandards(){
   return <section className="mentor-roster" aria-labelledby="review-standards">
     <div className="portal-width">
       <p className="portal-label">How reviews &amp; mentorship work</p>
@@ -55,9 +63,6 @@ export function MentorRoster({workshop=false}:{workshop?:boolean}={}) {
           <p>Use this as a guide. The criteria published with your assignment determine your grade.</p>
         </article>
       </div>
-      {profiles.length > 0 && <div className="team-profiles" aria-label="Mentor roster">
-        {profiles.map(card => <Profile key={card.id} member={{...card, image:card.image ?? null}}/>)}
-      </div>}
     </div>
   </section>
 }

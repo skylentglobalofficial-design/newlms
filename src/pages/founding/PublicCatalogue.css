@@ -83,7 +83,16 @@
 .pc-card .pc-skills { display:flex; flex-wrap:wrap; list-style:none; gap:6px; padding:0; margin:0 0 8px }
 .pc-skills li { padding:5px 9px; color:var(--skylent-royal); font-size:13px; font-weight:600; background:var(--skylent-stone); border-radius:6px }
 .pc-card .pc-availability { font-weight:600; font-size:14px }
-.pc-card .pc-availability[data-open=true] { color:var(--skylent-royal) }
+.pc-card footer { align-items:center; gap:8px }
+.pc-card .pc-availability { color:var(--skylent-muted); font-size:13px }
+.pc-card .pc-action {
+  position:relative; padding:10px 14px; color:var(--skylent-royal);
+  background:var(--skylent-stone); border:1px solid var(--skylent-rule);
+  border-radius:8px; font-size:14px; font-weight:700; cursor:pointer;
+}
+.pc-card .pc-action:is(:hover,:focus-visible) { border-color:var(--skylent-royal) }
+.pc-card .pc-action[data-track-enrol][href] { background:var(--skylent-royal); color:white; border-color:transparent }
+.pc-card .pc-availability[data-open=true] { color:inherit; font:inherit }
 .pc-card>div>p { padding:0; line-height:1.6 }
 @media(min-width:681px){ .pc-filters[data-modes=true] { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 @media(min-width:1000px){ .pc-filters[data-modes=true] { grid-template-columns:1.65fr repeat(3,minmax(0,1fr)) } }

@@ -20,6 +20,13 @@ assert.equal(
   "Browser and server validation/defaults must stay identical",
 )
 assert.deepEqual(siteContentSchema.parse(DEFAULT_SITE_CONTENT), DEFAULT_SITE_CONTENT)
+const effort = {slug:"product-management", weekly_effort:"4–6 hrs/week"}
+const withEffort = (courseEfforts: unknown[]) => siteContentSchema.safeParse({
+  ...DEFAULT_SITE_CONTENT, cataloguePresentation:{featuredKeys:[],courseEfforts},
+})
+assert(withEffort([effort]).success)
+assert(!withEffort([effort, effort]).success)
+assert(!withEffort([{...effort,weekly_effort:" "}]).success)
 assert.equal(DEFAULT_SITE_CONTENT.announcement, null)
 assert.equal(DEFAULT_SITE_CONTENT.companyLogos.entries.length, 0)
 assert.equal(DEFAULT_SITE_CONTENT.testimonials.entries.length, 0, "New sites must not invent learner reviews")

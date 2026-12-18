@@ -206,9 +206,9 @@ export default function CheckoutPage() {
   if(paymentStatus==="received")return <div className="checkout-brand checkout-brand-founding"><CareerHeader/><main style={{maxWidth:680,margin:"auto",padding:"60px 24px"}}><h1>Review your payment & account</h1><p>Sign in with the email used at checkout. If you are new to Skylent, use the secure password setup email or Forgot password to access your account.</p><p>If your registration is not visible, contact support@skylent.live with reference {params.get("reference")}. Do not pay again until the first payment is confirmed.</p><Link className="sk-btn sk-btn-primary" to="/login">Sign in</Link> <Link className="sk-btn sk-btn-secondary" to="/sprint">View sprints</Link></main><CareerFooter/></div>
   if(kind==="batch"&&closedKey===quoteKey&&paymentStatus!=="pending"){
     return <div className="fl portal"><CareerHeader/><main className="order-main"><div className="portal-width order-grid">
-      <div><h1>Batch closed</h1><p>Join the waitlist for the next dates. No payment or seat reservation.</p>
+      <div><h1>Batch closed</h1><p>Request enrolment for the next batch. No payment or seat reservation.</p>
       <Link className="pc-link" to={"/courses/"+encodeURIComponent(slug)}>View the course →</Link></div>
-      <aside className="pricing-card"><VisitorEnquiry waitlist interest={slug}/></aside>
+      <aside className="pricing-card"><VisitorEnquiry intent="enrolment" interest={slug}/></aside>
     </div></main><CareerFooter/></div>
   }
   if (founding && closedKey === quoteKey && paymentStatus !== "pending") {

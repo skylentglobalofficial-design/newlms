@@ -23,5 +23,10 @@ body:has(dialog[open], [aria-modal="true"], .portal-menu[aria-expanded="true"], 
   pointer-events: none;
 }
 @media (max-width: 800px) {
+  /* The sticky header already has a WhatsApp action. Keep course-specific links in dialogs. */
+  body:has(.career-header .portal-contact-actions a[href*="wa.me"]) :is(
+    .team-float,
+    :is(.sprint-options, .degree-actions, .course-pricing, .career-footer) a[href*="wa.me"]
+  ) { display:none }
   .team-float { right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)) }
 }
