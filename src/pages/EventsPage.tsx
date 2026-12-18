@@ -117,7 +117,15 @@ export default function EventsPage() {
       <h1>Live schedule</h1>
       <p>Only scheduled sessions appear here. Check a session for its date, format and registration status.</p>
     </div></section>
-    <section className="discovery"><div className="portal-width">
+    <section className="discovery" aria-labelledby="events-launch-tracks-title"><div className="portal-width">
+      <h2 id="events-launch-tracks-title">Workshop topics</h2>
+      <div className="portal-actions">
+        <Link className="portal-button" to="/sprint">Retail SQL Weekend Workshop · {money(weekend.fee)} · Check availability →</Link>
+        <Link className="pc-link" to="/workshop#topics">Request a topic for your institution →</Link>
+      </div>
+    </div></section>
+    <section className="discovery" aria-labelledby="events-list-title"><div className="portal-width">
+      <h2 id="events-list-title">Scheduled events</h2>
       <label className="discovery-filter">Show events
         <select value={filter} onChange={e=>setFilter(e.target.value as typeof filter)}>
           <option value="upcoming">Upcoming</option><option value="past">Past</option><option value="all">All events</option>
@@ -129,19 +137,15 @@ export default function EventsPage() {
           const fee=event.foundingFee??event.feeRupees
           return <article key={event.id}>
             <p className="portal-label">{formatDate(event.startTime)} · {formatTime(event.startTime)} IST</p>
-            <h2>{event.title}</h2><p>{event.description}</p>
+            <h3>{event.title}</h3><p>{event.description}</p>
             <p>{event.location||(event.isOnline?"Online":"In person")} · {fee==null?"See event details":money(fee)}
               {event.spotsRemaining===0?" · Full":null}</p>
             <Link className="pc-link" to={"/events/"+event.slug}>Event details →</Link>
           </article>
         })}</div>}
-      <div className="portal-actions">
-        <Link className="portal-button" to="/sprint">Retail SQL Weekend Workshop · {money(weekend.fee)} · Check availability →</Link>
-        <Link className="pc-link" to="/workshop#topics">Request a topic for your institution →</Link>
-      </div>
     </div></section>
-    <section className="stone discovery"><div className="portal-width">
-      <h2>Practise between sessions</h2>
+    <section className="stone discovery" aria-labelledby="events-practice-title"><div className="portal-width">
+      <h2 id="events-practice-title">Practise between sessions</h2>
       <Link className="fl-text-link" to="/labs/sql-practice">Run SQL free →</Link>
       <div className="discovery-grid">{CASE_STUDIES.map(item=><article key={item.title}>
         <p className="portal-label">{item.kind}</p><h3>{item.title}</h3><p>{item.desc}</p>
