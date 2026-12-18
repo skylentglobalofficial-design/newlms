@@ -113,7 +113,7 @@ export default function LoginPage() {
   const [suEmail, setSuEmail] = useState('')
   const [suPassword, setSuPassword] = useState('')
   const [showSuPassword, setShowSuPassword] = useState(false)
-  const [suTerms, setSuTerms] = useState(true)
+  const [suTerms, setSuTerms] = useState(false)
   const [suTermsTried, setSuTermsTried] = useState(false)
   const [suOtpSent, setSuOtpSent] = useState(false)
   const [suOtpCode, setSuOtpCode] = useState('')
@@ -249,7 +249,12 @@ export default function LoginPage() {
     target?.focus()
   }, [error])
 
-  function startGoogleAuth(acceptedTerms = true) {
+  function startGoogleAuth() {
+    if (!signingIn && !suTerms) {
+      setSuTermsTried(true)
+      termsRef.current?.focus()
+      return
+    }
     if (googleAvailable === false) {
       reportError('Google sign-in is not enabled on this server yet. Please use Email & Password or Email OTP above.')
       return
@@ -259,7 +264,7 @@ export default function LoginPage() {
     window.location.assign(buildGoogleOAuthStartUrl({
       returnTo: sanitizeReturnTo(redirectState?.returnTo) ?? undefined,
       enrollTarget: redirectState?.enrollTarget,
-      acceptedTerms,
+      acceptedTerms: signingIn || suTerms,
     }))
   }
 
@@ -529,7 +534,7 @@ export default function LoginPage() {
                   <button
                     className="entry-google"
                     type="button"
-                    onClick={() => startGoogleAuth(true)}
+                    onClick={startGoogleAuth}
                     disabled={submitting || googleLoading}
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -864,7 +869,7 @@ export default function LoginPage() {
                     </div>
                   </div>
                   <TermsConsent inputRef={termsRef} checked={suTerms} onChange={setSuTerms} action="creating an account" showError={suTermsTried} />
-                  <button className="entry-submit" type="submit" disabled={submitting || googleLoading}>
+                  <button className="entry-submit" type="submit" disabled={!suTerms || submitting || googleLoading}>
                     {submitting ? 'Sending Verification OTP…' : 'Send Verification OTP to Email →'}
                   </button>
 
@@ -956,9 +961,13 @@ export default function LoginPage() {
           </div>
 
           <p className="entry-note" style={{ textAlign: 'center', marginInline: 'auto' }}>
-            By continuing, you agree to Skylent&apos;s <Link to="/terms">Terms</Link> &amp;{' '}
-            <Link to="/privacy">Privacy Policy</Link>. Need help? <Link to="/reset-password">Reset password</Link> or{' '}
-            <Link to="/contact">contact support</Link>.
+            {signingIn ? (
+              <>By continuing, you agree to Skylent&apos;s <Link to="/terms">Terms</Link> &amp;{' '}
+                <Link to="/privacy">Privacy Policy</Link>. Need help? <Link to="/reset-password">Reset password</Link> or{' '}
+                <Link to="/contact">contact support</Link>.</>
+            ) : (
+              <>Need help? <Link to="/contact">Contact support</Link>.</>
+            )}
           </p>
 
           {DEMO_MODE ? (

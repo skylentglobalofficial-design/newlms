@@ -417,8 +417,8 @@ html[data-native-app="true"] .entry-top {
 .entry-mode-tab.is-active,
 .entry-mode-tab[aria-selected="true"] {
   background: #ffffff !important;
-  color: var(--sk-public-ink,#0f172a) !important;
-  box-shadow: none;
+  color: var(--sk-public-brand,#4C1D95) !important;
+  box-shadow: 0 0 0 1px #c4b5e4, 0 2px 5px rgb(76 29 149 / 12%);
 }
 
 .career-header + .entry { grid-template-rows: 1fr; min-height: calc(100dvh - 106px); }
