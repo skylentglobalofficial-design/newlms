@@ -150,7 +150,7 @@ export type JobListing = {
     matchScore: number
     matchedSkills: string[]
     missingSkills: string[]
-  }
+  } | null
   createdAt: string
   updatedAt: string
 }

@@ -41,8 +41,8 @@ export default function ChangePasswordPage() {
 
   return (
     <main style={{ maxWidth: 480, margin: "48px auto", padding: 24 }}>
-      <h1>Change your password</h1>
-      <p>This account must set a new password before the rest of Skylent opens.</p>
+      <h1>{user.mustChangePassword ? "Change your password" : "Update your password"}</h1>
+      {user.mustChangePassword && <p>This account must set a new password before the rest of Skylent opens.</p>}
       <form onSubmit={onSubmit} style={{ display: "grid", gap: 12 }}>
         <label>
           Current password

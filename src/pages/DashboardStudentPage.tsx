@@ -888,7 +888,7 @@ function StudentWorkspace() {
     <section className="sh-card sh-proof" id="student-evidence" aria-labelledby="sh-evidence">
       <header className="sh-card-head">
         <h2 id="sh-evidence">Evidence and certificates</h2>
-        {certificates.status === 'ready' ? <TruthChip state={truthOf('certificates')} /> : null}
+        {certificates.status === 'ready' && !certificateRows.length ? <TruthChip state={truthOf('certificates')} /> : null}
       </header>
       {certificates.status === 'loading' ? (
         <div className="sh-row"><span className="os-skeleton" style={{ width: '50%' }} /></div>

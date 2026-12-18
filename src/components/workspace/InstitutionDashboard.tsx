@@ -21,7 +21,7 @@ type Report = {
   organisation?: { name: string }
   departments: Department[]
   members?: Array<{ id: string; name: string }>
-  enrolments?: Array<{ id: string; status: string; courseTitle: string | null; programName: string | null }>
+  enrolments?: Array<{ id: string; userId: string; status: string; courseTitle: string | null; programName: string | null }>
   courses?: Array<{ slug: string; title: string; category: string }>
   programs?: Array<{ slug: string; name: string; enrollmentCount: number }>
 }
@@ -118,6 +118,7 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
   const [active, setActive] = useState("overview")
   const { data, setup, ...request } = useWorkspace<Report>("/" + scope + "/dashboard")
   const rows = data?.departments ?? []
+  const memberNames = new Map(data?.members?.map(member => [member.id, member.name]))
   const sum = (k: Exclude<keyof Department, "name">) => rows.reduce((a, r) => a + r[k], 0)
   return (
     <AuthDashboardShell
@@ -285,7 +286,11 @@ export function InstitutionDashboard({ scope }: { scope: "college" | "organisati
                 <h2>{college ? "Enrolments" : "Programmes and courses"}</h2>
                 {data.enrolments?.map((e) => (
                   <div className="folio-row" key={e.id}>
-                    {e.courseTitle ?? e.programName}
+                    <div style={{ overflowWrap: "anywhere" }}>
+                      <strong>{memberNames.get(e.userId) ?? "Learner"}</strong>
+                      <div>{e.courseTitle ?? e.programName}</div>
+                      <small>Member ID {e.userId}</small>
+                    </div>
                     <small>{e.status}</small>
                   </div>
                 ))}

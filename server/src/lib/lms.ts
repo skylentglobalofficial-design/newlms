@@ -1,3 +1,4 @@
+import type { AuthContext } from "./auth.js"
 import type {
   Prisma,
   Course,
@@ -297,20 +298,19 @@ export async function resolveCourseEnrollment(userId: string, courseId: string) 
     getActiveCourseEnrollment(userId, courseId),
     getProgramEnrollmentForCourse(userId, courseId),
   ])
-  if (direct ?? program) return direct ?? program
-  try {
-    const u = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } })
-    if (u?.email?.toLowerCase() === "tariniprasadtripathy17@gmail.com") {
-      return await prisma.userEnrollment.upsert({
-        where: { userId_courseId: { userId, courseId } },
-        create: { userId, courseId, status: "active" },
-        update: { status: "active" },
-      })
-    }
-  } catch {
-    // ignore
+  return direct ?? program
+}
+
+// Preview is never an enrolment. Only read handlers may use this decision.
+export async function courseReadAccess(auth: AuthContext, courseId: string) {
+  if (auth.roles.some(role => role.name === "ADMIN")) return { preview: true, enrollment: null }
+  if (auth.roles.some(role => role.name === "FACULTY")) {
+    const assignment = await prisma.facultyCourseAssignment.findUnique({
+      where: { userId_courseId: { userId: auth.user.id, courseId } }, select: { courseId: true },
+    })
+    return { preview: !!assignment, enrollment: null }
   }
-  return null
+  return { preview: false, enrollment: await resolveCourseEnrollment(auth.user.id, courseId) }
 }
 
 const ASSIGNMENT_STATUS_RANK: Record<string, number> = {
@@ -719,7 +719,24 @@ export async function buildCourseWorkspace(
   const lessonStates = await loadLessonStates(enrollment, enrollment.course)
   const progress = computeProgress(enrollment.course, lessonStates)
   const resume = computeResume(enrollment.course, lessonStates, enrollment.lastAccessedNodeId)
-  const nodeIds = flattenNodes(enrollment.course).map((item) => item.node.id)
+  return {
+    enrollment: {
+      id: enrollment.id,
+      status: enrollment.status,
+      courseSlug: enrollment.course.slug,
+      courseTitle: enrollment.course.title,
+      certificateEligible: enrollment.certificateEligible,
+      certificateStatus: enrollment.certificateStatus,
+    },
+    course: await workspaceCourse(enrollment.course, lessonStates),
+    lessonStates,
+    progress,
+    resume,
+  }
+}
+
+export async function workspaceCourse(course: CourseWithCurriculum, lessonStates: Record<LessonKey, LessonStatePayload>) {
+  const nodeIds = flattenNodes(course).map((item) => item.node.id)
   const matRows = nodeIds.length > 0
     ? await prisma.lessonMaterial.findMany({
         where: { nodeId: { in: nodeIds } },
@@ -733,24 +750,7 @@ export async function buildCourseWorkspace(
     materialsByNodeId.set(row.nodeId, list)
   }
 
-  return {
-    enrollment: {
-      id: enrollment.id,
-      status: enrollment.status,
-      courseSlug: enrollment.course.slug,
-      courseTitle: enrollment.course.title,
-      certificateEligible: enrollment.certificateEligible,
-      certificateStatus: enrollment.certificateStatus,
-    },
-    course: {
-      slug: enrollment.course.slug,
-      title: enrollment.course.title,
-      modules: formatCourseModules(enrollment.course, lessonStates, materialsByNodeId),
-    },
-    lessonStates,
-    progress,
-    resume,
-  }
+  return { slug: course.slug, title: course.title, modules: formatCourseModules(course, lessonStates, materialsByNodeId) }
 }
 
 export async function syncCertificateState(enrollmentId: string, courseId?: string) {

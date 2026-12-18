@@ -16,7 +16,7 @@ const saveSchema = z.object({
 savedJobsRouter.get("/", requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
     const entries = await prisma.savedJob.findMany({
-      where: { userId: req.auth!.user.id },
+      where: { userId: req.auth!.user.id, job: { employer: { verificationStatus: "VERIFIED" } } },
       orderBy: { createdAt: "desc" },
       include: { job: { include: { employer: true } } },
     })
@@ -35,7 +35,7 @@ savedJobsRouter.post("/", requireAuth, requireCsrf, async (req: AuthenticatedReq
   if (!parsed.success) return validationError(res, parsed.error)
 
   try {
-    const job = await prisma.job.findUnique({ where: { id: parsed.data.jobId } })
+    const job = await prisma.job.findUnique({ where: { id: parsed.data.jobId, employer: { verificationStatus: "VERIFIED" } } })
     if (!job || job.status !== JobStatus.OPEN) {
       return res.status(404).json({ error: "Job not found" })
     }

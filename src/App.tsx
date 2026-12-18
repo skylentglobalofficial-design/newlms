@@ -549,7 +549,7 @@ function AppRoutes() {
         <Route
           path="/os/practice/:courseSlug"
           element={
-            <RoleRouteGuard allowedRoles={["student"]}>
+            <RoleRouteGuard allowedRoles={["student", "superadmin", "faculty"]}>
               <PracticeWorkspacePage />
             </RoleRouteGuard>
           }

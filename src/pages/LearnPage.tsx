@@ -9,6 +9,7 @@ import { AiMark } from '../components/skylent/primitives'
 import { getLessonMeta } from '../content/course-lookups'
 import type { QuizQuestion } from '../components/lms/AssessmentSurface'
 import { courseProductProfile } from '../lib/course-product'
+import { publishedBindingFor } from '../lib/practice-platform'
 import { lessonPracticeLink } from '../lib/practice-environments'
 import { fetchLearnerPracticeWorkspace, type LearnerPracticeWorkspace } from '../lib/practice-api'
 import {
@@ -210,7 +211,7 @@ function LearnerCourse() {
   }, [lessonId])
 
   useEffect(() => {
-    if (!slug || !user) {
+    if (!slug || !user || access.status !== 'ready' || publishedBindingFor(slug)) {
       setDynamicPractice(null)
       return
     }
@@ -221,7 +222,7 @@ function LearnerCourse() {
         if (!controller.signal.aborted) setDynamicPractice(null)
       })
     return () => controller.abort()
-  }, [slug, user, selectedLessonId])
+  }, [slug, user, selectedLessonId, access.status])
 
   useEffect(() => {
     stageRef.current?.scrollTo({ top: 0 })
@@ -402,6 +403,34 @@ function LearnerCourse() {
           <span className="os-skeleton" style={{ width: '60%' }} />
         </div>
       </StateScreen>
+    )
+  }
+
+  if (access.status === 'preview') {
+    const { course } = access
+    const lessons = course.modules.flatMap(module => module.lessons)
+    const current = lessons.find(item => item.id === selectedLessonId) ?? lessons[0]
+    const binding = publishedBindingFor(course.slug)
+    return (
+      <main className="course-preview">
+        <Link className="os-link" to={dashRoute(user?.role)}>← Dashboard</Link>
+        <p className="os-eyebrow">Read-only preview</p>
+        <h1>{course.title}</h1>
+        <p>Explore the lessons without recording progress or submitting work.</p>
+        {binding?.adapterId === "sql-lab" && <Link className="os-btn os-btn-primary" to={binding.href+"?mode=sql"}>Preview SQL lab</Link>}
+        {current ? <>
+          <label>Lesson
+            <select value={current.id} onChange={e => navigate("/learn/"+course.slug+"/"+e.target.value)}>
+              {course.modules.map(module => <optgroup key={module.id} label={module.title}>
+                {module.lessons.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+              </optgroup>)}
+            </select>
+          </label>
+          <h2>{current.title}</h2>
+          <LessonContentView key={current.id} lesson={current} lessonState={EMPTY_LESSON_STATE}
+            courseSlug={course.slug} accent={ACCENT} preview onComplete={()=>{}} />
+        </> : <p>No lessons available.</p>}
+      </main>
     )
   }
 

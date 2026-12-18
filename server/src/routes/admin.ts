@@ -77,6 +77,7 @@ async function loadUser(id: string) {
     select: {
       ...userCredentialSelect(caps.userMustChangePassword),
       ...userInclude,
+      collegeMemberships: caps.collegeMembership ? { select: { collegeId: true }, orderBy: { createdAt: 'asc' }, take: 1 } : false,
     },
   })
 }
@@ -93,6 +94,7 @@ function serializeUser(user: NonNullable<AdminUser>) {
     roles: roles.map(toApiRole),
     role: primaryRole(roles),
     hasPassword: Boolean(user.passwordHash),
+    collegeId: user.collegeMemberships?.[0]?.collegeId ?? null,
     organisations: user.memberships.map((membership) => ({
       id: membership.organisation.id,
       slug: membership.organisation.slug,
@@ -181,6 +183,7 @@ adminRouter.get("/users", ...guards, async (req: AuthenticatedRequest, res) => {
         select: {
           ...userCredentialSelect(caps.userMustChangePassword),
           ...userInclude,
+          collegeMemberships: caps.collegeMembership ? { select: { collegeId: true }, orderBy: { createdAt: 'asc' }, take: 1 } : false,
         },
         orderBy: { createdAt: "desc" },
         take: limit,
@@ -343,6 +346,8 @@ adminRouter.patch("/users/:id/role", ...guards, requireCsrf, async (req: Authent
         })
       }
       if (collegeId) {
+        // The dashboard resolves a single college. Never leave the previous tenant active.
+        await tx.collegeMembership.deleteMany({ where: { userId: target.id, collegeId: { not: collegeId } } })
         await tx.collegeMembership.upsert({
           where: { collegeId_userId: { collegeId, userId: target.id } },
           update: {},
@@ -505,6 +510,17 @@ adminRouter.post("/organisations", ...guards, requireCsrf, async (req: Authentic
   }
 })
 
+adminRouter.get("/colleges", ...guards, async (_req, res) => {
+  if (!(await capabilityAvailable("collegeMembership"))) {
+    return res.status(503).json(unavailableBody(UNAVAILABLE_MESSAGES.college))
+  }
+  const colleges = await prisma.college.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, slug: true, _count: { select: { memberships: true } } },
+  })
+  res.json({ data: colleges.map(({ _count, ...college }) => ({ ...college, memberCount: _count.memberships })) })
+})
+
 adminRouter.post("/colleges", ...guards, requireCsrf, async (req: AuthenticatedRequest, res) => {
   const parsed = organisationSchema.safeParse(req.body)
   if (!parsed.success) {
@@ -524,7 +540,7 @@ adminRouter.post("/colleges", ...guards, requireCsrf, async (req: AuthenticatedR
       targetId: college.id,
       summary: `Created college ${college.slug}`,
     })
-    res.status(201).json({ data: { id: college.id, slug: college.slug, name: college.name } })
+    res.status(201).json({ data: { id: college.id, slug: college.slug, name: college.name, memberCount: 0 } })
   } catch (error) {
     if (typeof error === "object" && error && "code" in error && (error as { code?: string }).code === "P2002") {
       return res.status(409).json({ error: "A college with this slug already exists" })

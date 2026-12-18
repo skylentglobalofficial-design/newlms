@@ -100,6 +100,11 @@ export type ApiCourseWorkspace = {
   program?: ApiProgramWorkspace | null
 }
 
+export type ApiCoursePreview = Pick<ApiCourseWorkspace, "course" | "lessonStates"> & {
+  preview: true
+  enrollment: null
+}
+
 export type ApiCourseAccess = {
   authenticated: boolean
   enrolled: boolean
@@ -228,8 +233,8 @@ export async function fetchProgramAccess(slug: string): Promise<ApiProgramAccess
   return parseProgramAccess(result)
 }
 
-export async function fetchCourseWorkspace(slug: string): Promise<ApiCourseWorkspace> {
-  const result = await lmsGet<{ data: ApiCourseWorkspace }>(`/lms/courses/${slug}`)
+export async function fetchCourseWorkspace(slug: string): Promise<ApiCourseWorkspace | ApiCoursePreview> {
+  const result = await lmsGet<{ data: ApiCourseWorkspace | ApiCoursePreview }>(`/lms/courses/${slug}`)
   return result.data
 }
 
@@ -366,7 +371,7 @@ export function apiLessonStateToUi(state: ApiLessonState) {
   }
 }
 
-export function workspaceToCourse(workspace: ApiCourseWorkspace): LmsCourseView {
+export function workspaceToCourse(workspace: ApiCourseWorkspace | ApiCoursePreview): LmsCourseView {
   const slug = workspace.course.slug
   const multiTrackMods = getMultiTrackCourseModules(slug)
   const staticCourse = authoredCatalogCourses.find((c) => c.slug === slug)
@@ -402,7 +407,7 @@ export function workspaceToCourse(workspace: ApiCourseWorkspace): LmsCourseView 
           }
         })
 
-  if (authoredMods && workspace.progress.totalLessons < 15) {
+  if (authoredMods && workspace.enrollment && workspace.progress.totalLessons < 15) {
     workspace.progress.totalLessons = 15
     workspace.resume.moduleTotal = 5
     if (workspace.resume.lessonTitle === "HTML & CSS" || workspace.resume.lessonTitle.startsWith("Lecture 1:")) {

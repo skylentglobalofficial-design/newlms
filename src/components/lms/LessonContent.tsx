@@ -129,7 +129,9 @@ export function LessonContentView({
   onAssignmentDraft,
   lessonMedia,
   courseSlug,
+  preview = false,
 }: {
+  preview?: boolean
   lesson: CourseLesson
   lessonState: LessonState
   accent: Accent
@@ -148,10 +150,17 @@ export function LessonContentView({
 }) {
   if (courseSlug && /^(lab|lck)-/.test(lesson.id)) return <section className="lms-activity-surface">
     <h2>{lesson.title}</h2><p>{lesson.id.startsWith("lck-")?"Graded practical · Review Lock Mode before starting.":"Guided practice · Run and revise your work freely."}</p>
-    <Link className="folio-button" to={"/labs?course="+encodeURIComponent(courseSlug)+"&activity="+lesson.id}>Open in SkyLab →</Link>
+    {!preview && <Link className="folio-button" to={"/labs?course="+encodeURIComponent(courseSlug)+"&activity="+lesson.id}>Open in SkyLab →</Link>}
   </section>
   const material = getCourseLessonContent(courseSlug, lesson.id)
   const evidence = getCareerEvidence(courseSlug, lesson.id)
+  if (preview && (lesson.type === "quiz" || lesson.type === "assignment")) {
+    return <>
+      {material?.body && <LessonDocument markdown={material.body} accent={accent} skipHeading={lesson.title} />}
+      {material?.assignment && <AssignmentBriefView brief={material.assignment} accent={accent} />}
+      <p>Assessment attempts are disabled in preview.</p>
+    </>
+  }
 
   if (lesson.type === 'video' && lessonMedia && (lessonMedia.status === 'ready' || (('playbackUrl' in lessonMedia && lessonMedia.playbackUrl) || ('embedUrl' in lessonMedia && lessonMedia.embedUrl)))) {
     return (
