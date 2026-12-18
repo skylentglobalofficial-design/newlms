@@ -1,4 +1,6 @@
 import {subscribePublicCatalogueChanges} from "@/lib/catalogue-updates"
+import { createPortal } from "react-dom"
+import { Dialog } from "./PortalPreviews"
 import { CourseOverview } from "./CourseOverview"
 import { CoursePhoto, cover } from "./CourseMedia"
 import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
@@ -121,10 +123,12 @@ const listings = {
   campus_bootcamp:{label:"Campus Bootcamps",route:"/colleges/bootcamps",intro:"Hands-on projects and assessment for your department."},
 }
 // Both storefronts display the published price and check the same eligibility as the detail page.
-export function ProgrammeFacts({item,checkout}:{item:Programme;checkout:string|null}){
+export function ProgrammeFacts({item,offer}:{item:Programme;offer:ReturnType<typeof useEnrolmentState>}){
+  const {checking,retryOffer,checkout}=offer
   const campus=item.type==="campus_bootcamp"
   const format=modeOf(item)
-  const state=campus?"College enquiry":item.course&&item.fee_inr===0?"Free access":checkout?"Enrolment open":"Waitlist"
+  const state=campus?"College enquiry":item.course&&item.fee_inr===0?"Free access":
+    checking?"Checking availability…":retryOffer?"Availability unconfirmed":checkout?"Enrol Now":"Enrol / Next Batch"
   return <span className="programme-facts" data-programme={item.slug}>
     <span className="programme-mode">{format}</span> {item.duration_label} · {state}
   </span>
@@ -153,7 +157,7 @@ function skillsOf(item:Programme) {
 }
 
 export function ProgrammeCard({item}:{item:Programme}){
-  const {checkout,checking,retryOffer}=useEnrolmentState(item)
+  const offer=useEnrolmentState(item)
   const skills=skillsOf(item)
   return <article className="pc-card"><CoursePhoto item={item} eager/>
     <div>
@@ -164,10 +168,11 @@ export function ProgrammeCard({item}:{item:Programme}){
       </span>
       <p>{item.short_summary}</p>
       {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
-      <footer><span className="pc-availability" data-open={Boolean(checkout)}>
-        {item.type==="campus_bootcamp" ? "College enquiry" : item.course && item.fee_inr===0 ? "Free access" :
-          checking ? "Checking availability" : retryOffer ? "Check availability" : checkout ? "Enrolment open" : "Waitlist"}
-      </span><strong>{money(item.fee_inr)}{item.type==="campus_bootcamp"?"/student":""} ↗</strong></footer>
+      <footer>
+        {item.type==="campus_bootcamp"||item.fee_inr===0 ?
+          <Link className="pc-action" to={programmeHref(item)}>{item.fee_inr?"College enquiry":"Free access"} →</Link> :
+          <EnrolAction item={item} offer={offer} compact/>}
+      </footer>
     </div>
   </article>
 }
@@ -181,20 +186,20 @@ const upcomingTracks = [
   { title: "Cloud & DevOps Fundamentals", skills: "Linux · Docker · CI/CD · Production Deploy", icon: "ship" },
 ]
 
-function PriorityWaitlist() {
+function UpcomingTracks() {
   return <section className="pc-waitlist" aria-labelledby="upcoming-tracks">
-    <h2 id="upcoming-tracks">Upcoming Tracks · <em>Join Priority Waitlist</em></h2>
+    <h2 id="upcoming-tracks">Upcoming Tracks · <em>Register Enrolment Interest</em></h2>
     <div className="pc-waitlist-grid">
       {upcomingTracks.map(({ title, skills, icon }) => (
         <article key={title}>
           <h3><ProgrammeIcon name={icon}/>{title}</h3>
           <p className="pc-waitlist-skills">{skills}</p>
           <a className="portal-button" target="_blank" rel="noopener noreferrer"
-            href={whatsappUrl(`Hi Skylent, please add me to the priority waitlist for ${title}`)}
-            aria-label={`Join Priority Waitlist for ${title} on WhatsApp`}>
-            Join Priority Waitlist →
+            href={whatsappUrl(`Hi Skylent, please register my enrolment interest for ${title}`)}
+            aria-label={`Register Enrolment Interest for ${title} on WhatsApp`}>
+            Register Enrolment Interest →
           </a>
-          <Callback interest={"Priority waitlist · "+title}/>
+          <Callback interest={"Enrolment interest · "+title}/>
         </article>
       ))}
     </div>
@@ -261,10 +266,10 @@ function Listing({type}:{type:keyof typeof listings}){
         </div>}
         {visible.length?<Cards items={visible}/>:source.length?<>
           <button className="portal-button secondary" onClick={()=>setQuery({})}>Clear filters</button>
-          {type==="skill_course" && <a className="pc-link pc-waitlist-jump" href="#upcoming-tracks">Priority waitlist ↓</a>}
+          {type==="skill_course" && <a className="pc-link pc-waitlist-jump" href="#upcoming-tracks">Upcoming tracks ↓</a>}
         </>:
           <p>No published {listing.label.toLowerCase()} yet. <a className="pc-link" href={whatsappUrl("Please let me know when "+listing.label+" open.")}>Ask about availability →</a></p>}
-        {type==="skill_course" && <PriorityWaitlist/>}
+        {type==="skill_course" && <UpcomingTracks/>}
       </>)}
     </div></section>
   </PortalShell>
@@ -321,9 +326,9 @@ async function confirmedTarget(item:Programme, signal:AbortSignal) {
     && (kind==="course"?event.courseSlug===slug:event.programSlug===slug))
 }
 
-// A pending quote is neither a waitlist nor a confirmed checkout. Bind results
+// Keep pending quotes separate from closed offers. Bind results
 // to the exact catalogue response so a stale offer cannot enable another course.
-function useEnrolmentState(item: Programme) {
+export function useEnrolmentState(item: Programme) {
   const { checkout_kind: kind, checkout_slug: slug, checkoutBatch: batch } = item
   const [result, setResult] = useState<{ item: Programme; state: "open" | "closed" | "failed" }>()
   const [attempt, setAttempt] = useState(0)
@@ -357,8 +362,29 @@ function useEnrolmentState(item: Programme) {
   return { checkout, checking: state === "checking", retryOffer: state === "failed" ? retry : undefined }
 }
 
-export function useEnrolment(item: Programme) {
-  return useEnrolmentState(item).checkout
+// Use the same checked offer for the availability badge and the action.
+export function EnrolAction({item,offer,compact=false}:{
+  item:Programme; offer:ReturnType<typeof useEnrolmentState>; compact?:boolean
+}){
+  const [request,setRequest]=useState(false)
+  const {checkout,checking,retryOffer}=offer
+  const style=compact?"pc-action":"portal-button"
+  if(checkout)return <Link className={style} data-track-enrol to={checkout}>
+    <span className="pc-availability" data-open="true">Enrol Now</span> · {money(item.fee_inr)} →
+  </Link>
+  return <>
+    {compact&&<span className="pc-availability">
+      {checking?"Checking availability…":retryOffer?"Availability unconfirmed":"Enrol / Next Batch"} · {money(item.fee_inr)}
+    </span>}
+    {checking ? (!compact&&<button className={style} disabled>Checking availability…</button>) :
+      retryOffer ? <button className={style} onClick={retryOffer}>Check availability again</button> :
+      <button type="button" className={style} data-track-enrol onClick={()=>setRequest(true)}>Enrol Now →</button>}
+    {request&&createPortal(<div className="fl portal">
+      <Dialog title={item.title} close={()=>setRequest(false)}>
+        <VisitorEnquiry intent="enrolment" interest={item.title}/>
+      </Dialog>
+    </div>,document.body)}
+  </>
 }
 
 function Detail({item}:{item:Programme}){

@@ -55,12 +55,19 @@ const review = [
 ]
 type Output = {headers:string[];rows:string[][];truncated:boolean} | {error:string}
 
+// Snapshot of the starter SELECT against the bundled Northwind CSV. Browser
+// regression runs the same query in the worker and compares every cell.
+const starterOutput:Output={
+  headers:["region","orders","units"],
+  rows:[["South","43","207"],["West","47","204"],["North","40","168"],["East","36","163"],["NULL","2","12"]],
+  truncated:false,
+}
+
 function SqlPreview({editable}:{editable:boolean}){
   const [sql,setSql]=useState(starter)
-  const [result,setResult]=useState<Output|null>(null)
+  const [result,setResult]=useState<Output|null>(starterOutput)
   const [running,setRunning]=useState(false)
   const stop=useRef<(()=>void)|null>(null)
-  const frame=useRef<HTMLDivElement>(null)
   function run(query:string) {
     stop.current?.()
     setRunning(true)
@@ -79,22 +86,13 @@ function SqlPreview({editable}:{editable:boolean}){
       worker.postMessage({sql:query,csvUrl:new URL("/content/data-analytics/northwind_sales.csv",window.location.origin).href})
     } catch {finish({error:"SkyLab could not start. Please retry."})}
   }
-  useEffect(()=>{
-    const observer=new IntersectionObserver(([entry])=>{
-      if(entry.isIntersecting){
-        observer.disconnect()
-        run(starter)
-      }
-    },{rootMargin:"240px"})
-    observer.observe(frame.current!)
-    return ()=>{observer.disconnect();stop.current?.()}
-  },[])
-  return <div className="portal-console" ref={frame}>
+  useEffect(()=>()=>stop.current?.(),[])
+  return <div className="portal-console">
     <div>
       {editable ? <><label htmlFor="preview-query" className="portal-label">01 / retail_sales.sql</label>
       <CodeEditor id="preview-query" spellCheck={false} rows={8} value={sql} disabled={running} onChange={e=>{setSql(e.target.value);setResult(null)}}/>
       <div className="portal-actions"><button className="portal-button" disabled={running||!sql.trim()} onClick={()=>run(sql)}>Run query ▸</button>
-        <button disabled={running||sql===starter} onClick={()=>{setSql(starter);run(starter)}}>Reset</button>
+        <button disabled={running||sql===starter} onClick={()=>{setSql(starter);setResult(starterOutput)}}>Reset</button>
       </div></> : <>
         <p className="portal-label">01 / retail_sales.sql</p>
         <pre className="skylab-syntax preview-source"><code><CodeText value={starter}/></code></pre>
@@ -103,7 +101,7 @@ function SqlPreview({editable}:{editable:boolean}){
     <div>
       <p className="portal-label">02 / Query output</p>
       <div aria-live="polite">
-        {running?<p>Running query…</p>:!result?<p>Preparing practice data…</p>:"error" in result?<p role="alert">{result.error}</p>:<>
+        {running?<p>Running query…</p>:!result?<p>Run the query to see the updated results.</p>:"error" in result?<p role="alert">{result.error}</p>:<>
           <div className="portal-results" tabIndex={0} role="region" aria-label="SQL results">
             <table><thead><tr>{result.headers.map((header,index)=><th key={index}>{header}</th>)}</tr></thead>
               <tbody>{result.rows.map((row,i)=><tr key={i}>{row.map((value,j)=><td key={j}>{value}</td>)}</tr>)}</tbody>

@@ -9,6 +9,7 @@
 .path-grid h3,.about-method h3 { font-size:var(--text-h3); margin:18px 0 12px }
 .path-grid article p+p { margin-top:14px }
 .path-grid article strong { color:var(--skylent-royal) }
+.portal .portal-width > h2.path-model-heading { margin-bottom:28px }
 .path-stages { grid-template-columns:repeat(3,minmax(0,1fr)) }
 .path-stages li { border-top:2px solid var(--skylent-royal); padding-top:18px }
 .path-stages li span { font:600 18px var(--portal-mono); color:var(--skylent-royal) }

@@ -215,7 +215,7 @@ function Hero() {
 
 function statusLabel(status: LiveProgram["status"]) {
   if (status === "coming_soon") return "Coming soon"
-  if (status === "waitlist") return "Waitlist"
+  if (status === "waitlist") return "Admissions Open Soon"
   if (status === "open") return "Live"
   return "Live"
 }

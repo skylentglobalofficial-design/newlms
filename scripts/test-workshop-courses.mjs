@@ -96,13 +96,13 @@ async function verify(width, height) {
   for (const [status, json] of [[404, {}], [200, { data: { price: 4999 } }]]) {
     await page.route(origin + quote, route => route.fulfill({ status, json }), { times: 1 })
     await page.goto(origin + pm)
-    await summary.getByRole("button", { name: /Join Waitlist/ }).waitFor()
+    await summary.getByRole("button", { name: /Enrol Now/ }).waitFor()
     assert.equal(await page.locator("a[data-track-enrol]").count(), 0)
   }
   await page.evaluate(() => window.dispatchEvent(new Event("focus")))
   await direct.waitFor()
   await page.goto(origin + "/courses/product-management-foundations")
-  await summary.getByRole("button", { name: /Join Waitlist/ }).waitFor()
+  await summary.getByRole("button", { name: /Enrol Now/ }).waitFor()
   assert.equal(await direct.count(), 0)
   console.log(width, "closed offer, price mismatch, retry, refresh and separate specialisation verified")
 

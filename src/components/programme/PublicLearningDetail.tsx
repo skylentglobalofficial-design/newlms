@@ -91,11 +91,11 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
   const primaryAction = canRetryOffer ? (
     <button className="pld-button pld-button--primary" type="button" onClick={offer.retry} data-clear-launcher>Check fee again</button>
   ) : ready ? enrolTo ? (
-    <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>{waitlist ? "Enroll Now · " + money.format(offer.price) + " →" : "Review enrolment"}</Link>
+    <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>{waitlist ? "Enrol Now · " + money.format(offer.price) + " →" : "Review enrolment"}</Link>
   ) : (
     <button className="pld-button pld-button--primary" type="button" onClick={onEnrol} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></button>
   ) : waitlist && confirmed && offer.status !== "loading" ? (
-    <button className="pld-button pld-button--primary" type="button" data-track-enrol onClick={waitlist}>Join Waitlist →</button>
+    <button className="pld-button pld-button--primary" type="button" data-track-enrol onClick={waitlist}>Enrol Now →</button>
   ) : (
     <Link className="pld-button pld-button--primary" to={"/contact?for=enrolment&programme="+encodeURIComponent(record.title)} data-clear-launcher>Notify me <CourseArrow direction="up-right" /></Link>
   )

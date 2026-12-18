@@ -492,7 +492,7 @@ async function preview(width) {
       const canonical = slug === "weekend-workshop" ? "/sprint" : "/sprint?track=deployment"
       assert.equal(p.url(), origin + canonical)
       await p.locator("button[data-track-enrol]:visible").first().click()
-      await p.getByRole("dialog").getByRole("form", { name: "Free waitlist" }).waitFor()
+      await p.getByRole("dialog").getByRole("form", { name: "Enrolment request" }).waitFor()
       if (slug === "weekend-workshop") await shot(p, width, "closed")
       await go("/checkout?kind=workshop&slug=" + target)
       assert.equal(await p.locator("#checkout-phone").count(), 0)

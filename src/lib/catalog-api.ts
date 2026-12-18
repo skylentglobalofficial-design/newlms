@@ -119,7 +119,7 @@ export function programEnrollmentMessage(
     return "Enrolment is not open yet. Register your interest through the contact form and the Skylent team will reply."
   }
   if (program.enrollmentStatus === "waitlist") {
-    return "This program is on waitlist. Join the waitlist and we will contact you when a seat opens."
+    return "Admissions open soon. Register your interest to hear about the next batch."
   }
   if (program.linkedCourseSlugs.length === 0) {
     return "Enrollment is not available yet. Learning content for this program is still being prepared."

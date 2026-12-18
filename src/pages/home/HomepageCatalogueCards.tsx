@@ -92,7 +92,7 @@ export function ProgrammeCard({row,courses,programmes}:{row:CatalogueCardRow;cou
   // Do not attach an authored example to a draft, unknown, or multi-course programme.
   const project = example && course?.authoredInApp===true && course.projectCount>0 && (!programme || programme.projectCount>0) ? example.project : undefined
   const kind = example?.kind ?? subjectArtwork[catalogueCoverKind(row)]
-  const availability = row.open ? "Open for enrolment" : programme?.enrollmentStatus === "waitlist" ? "Waitlist" : programme?.enrollmentStatus === "coming_soon" ? "Coming soon" : undefined
+  const availability = row.open ? "Open for enrolment" : programme?.enrollmentStatus === "waitlist" ? "Admissions Open Soon" : programme?.enrollmentStatus === "coming_soon" ? "Coming soon" : undefined
   const isProgramme = row.selection.kind === "program"
   const moduleFact = isProgramme && project && row.moduleCount > 0 ? row.moduleCount + (row.moduleCount === 1 ? " module" : " modules") : ""
   const facts = [row.duration,row.format,row.level,moduleFact].filter(value=>value?.trim())
@@ -123,7 +123,7 @@ export function AcademicCard({degree}:{degree:Degree}) {
       <h3>{degree.title}</h3>
       {degree.description&&<p className="slh-compact-desc">{degree.description}</p>}
       {facts.length>0&&<p className="slh-compact-facts">{facts.join(" · ")}</p>}
-      <div className="slh-compact-project slh-academic-facts">{degree.eligibility&&<div><span>Eligibility</span><p>{degree.eligibility}</p></div>}<div><span>{degree.intake?"Published intake":"Listing information"}</span><p>{degree.intake|| (degree.status==="waitlist"?"Waitlist":degree.status==="coming_soon"?"Coming soon":"Published listing · see admissions details")}</p></div></div>
+      <div className="slh-compact-project slh-academic-facts">{degree.eligibility&&<div><span>Eligibility</span><p>{degree.eligibility}</p></div>}<div><span>{degree.intake?"Published intake":"Listing information"}</span><p>{degree.intake|| (degree.status==="waitlist"?"Admissions Open Soon":degree.status==="coming_soon"?"Coming soon":"Published listing · see admissions details")}</p></div></div>
     </div>
     <Link className="slh-compact-action" to={degreePath(degree)}>Degree details <span aria-hidden="true">→</span></Link>
   </article>
