@@ -121,7 +121,10 @@ export function CourseOverview({
   const effort = item.weekly_effort?.trim() || (source==="published"&&!unavailable
     ? content.cataloguePresentation.courseEfforts?.find(row=>row.slug===item.slug)?.weekly_effort
     : undefined)
-  const outcomes = [...new Set([...item.key_outcomes, ...modules.map((m) => m.deliverable), project.title])].slice(
+  const keyOutcomes = item.slug === "product-management"
+    ? item.key_outcomes.map(text => text.replace(/\b[Pp]rioritize\b|\b[Ss]ynthesize\b/g, word => word.replace("z", "s")))
+    : item.key_outcomes
+  const outcomes = [...new Set([...keyOutcomes, ...modules.map((m) => m.deliverable), project.title])].slice(
     0,
     3,
   )

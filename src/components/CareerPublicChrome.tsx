@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { isNativeAppShell } from "../lib/api-base"
-import { CONTACT, FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
+import { CONTACT, FOUNDER_WHATSAPP, REFUND_POLICY } from "../../server/src/lib/portal-info"
 import { VisitorEnquiry } from "./VisitorEnquiry"
 import { loginFor } from "../lib/safe-return"
 import "./CareerPublicChrome.css"
@@ -53,7 +53,12 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
   const campus=useLocation().pathname.startsWith("/colleges")
   const [callbackOpen,setCallbackOpen]=useState(false)
   const copyright=<>© 2026 {CONTACT.company}. All rights reserved.</>
-  if(focused)return <footer className="career-footer"><div className="portal-width career-footer-bottom"><span>{copyright} · {CONTACT.support}</span><div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></div></div></footer>
+  const policies=<div>
+    <Link to="/terms">Terms</Link>
+    <Link to={REFUND_POLICY}>Refund Policy</Link>
+    <Link to="/privacy">Privacy</Link>
+  </div>
+  if(focused)return <footer className="career-footer"><div className="portal-width career-footer-bottom"><span>{copyright} · {CONTACT.support}</span>{policies}</div></footer>
   return <footer className="career-footer">
     <div className="portal-width career-footer-grid">
       <div>
@@ -91,7 +96,7 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
     </div>
     <div className="portal-width career-footer-bottom">
       <span>{copyright}<br/>No job guarantee — outcomes depend on shipped work and interview readiness</span>
-      <div><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></div>
+      {policies}
     </div>
   </footer>
 }

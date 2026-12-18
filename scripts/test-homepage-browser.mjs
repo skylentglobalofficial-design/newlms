@@ -1396,6 +1396,7 @@ async function runFoundingLaunch(viewport) {
         try {
           fixture.programmesV2=[...original,...pairs.map(([track,slug,title,fee])=>({
             ...original.find(row=>row.slug===track),id:slug,slug,title,fee_inr:fee,course:{mode:"Self-paced"},
+            key_outcomes:["Prioritize opportunities and synthesize research"],
             checkout_kind:slug==="product-management"?"course":null,checkout_slug:slug==="product-management"?slug:null,
           }))]
           fixture.careerQuotes={"product-management":{title:"Product Management",price:6999,tier:"certificate"}}
@@ -1411,6 +1412,9 @@ async function runFoundingLaunch(viewport) {
               const live=card(track),self=card(slug)
               assert.equal(await live.locator(".programme-mode").innerText(),"Live online")
               assert.equal(await self.locator(".programme-mode").innerText(),"Self-paced")
+              assert.match(await live.locator(".pc-scope").innerText(),/Live sprint/)
+              assert.match(await self.locator(".pc-scope").innerText(),/Full track/)
+              for(const c of [live,self])assert(await c.locator(".pc-scope").evaluate(el=>el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1))
               assert.notEqual(await self.locator("img").getAttribute("src"),await live.locator("img").getAttribute("src"))
               assert.equal(await self.locator("a").count(),1)
               assert((await self.locator("img").getAttribute("alt")).trim())
@@ -1427,6 +1431,7 @@ async function runFoundingLaunch(viewport) {
                 const pay=page.locator(".pc-detail a[data-track-enrol]").first()
                 assert.equal(await pay.getAttribute("href"),"/checkout?kind=course&slug=product-management")
                 assert.equal(await pay.innerText(),"Enrol Now →")
+                assert.match(await page.locator(".pc-detail").innerText(),/Prioritise opportunities and synthesise research/)
                 await pay.click()
                 await page.getByRole("button",{name:"Sign in to continue"}).waitFor()
                 assert.equal(await page.locator(".order-main .programme-fee").innerText(),"₹6,999")
@@ -1952,6 +1957,10 @@ async function runFoundingLaunch(viewport) {
         await go(path)
         await section.locator(".pc-action").first().waitFor()
         await verifyPathwayJump()
+        if(path==="/?pathway=1"){
+          assert.deepEqual(await section.getByRole("tab").evaluateAll(els=>els.map(el=>el.getAttribute("aria-selected"))),["false","true","false","false"])
+          assert.deepEqual(await page.getByText("Skip to content",{exact:true}).evaluateAll(els=>els.map(el=>el.getAttribute("href"))),["#main-content"])
+        }
       }
       const tabs=section.getByRole("tab")
       const offer=section.locator("article")
@@ -1999,7 +2008,14 @@ async function runFoundingLaunch(viewport) {
       await page.locator(".decision-strip").filter({hasText:"₹11,999"}).waitFor()
       await noOverflow()
       await go("/")
-      await section.locator(".programme-campus").click()
+      const campusLink=section.locator(".programme-campus")
+      await campusLink.evaluate(el=>el.scrollIntoView({block:"end",behavior:"instant"}))
+      await settle(page)
+      assert(await campusLink.evaluate(el=>{
+        const helper=document.querySelector(".team-float"), a=el.getBoundingClientRect(), b=helper.getBoundingClientRect()
+        return !helper.checkVisibility({visibilityProperty:true}) || a.right+6<=b.left || a.bottom+6<=b.top
+      }),"Keep the campus link clear of WhatsApp")
+      await campusLink.click()
       await page.locator(".campus-dock").filter({hasText:"₹499"}).waitFor()
       await go("/")
       await page.locator("#faqs a[href='/about']").click()
@@ -2419,7 +2435,16 @@ async function runFoundingLaunch(viewport) {
       await screenshot("diagnostic-result")
     })
     await step("Refund terms cover every live tier and campus seats while retaining other rights",async()=>{
-      await page.goto(origin+"/terms#enrolment",{waitUntil:"domcontentloaded"})
+      for(const path of ["/refund","/refund-policy"]){
+        const response=await page.request.get(origin+path,{maxRedirects:0})
+        assert.equal(response.status(),301)
+        assert.equal(response.headers().location,"/terms#enrolment")
+      }
+      await go("/")
+      const refund=page.locator("footer").getByRole("link",{name:"Refund Policy"})
+      assert.equal(await refund.getAttribute("href"),"/terms#enrolment")
+      await refund.click()
+      await page.waitForURL(origin+"/terms#enrolment")
       const section=page.locator(".lg-doc #enrolment")
       await section.waitFor()
       assert.equal(await page.locator(".lg-updated").innerText(),"Last updated 18 December 2026")
@@ -2429,6 +2454,7 @@ async function runFoundingLaunch(viewport) {
       }
       await verifyGrievance()
       const terms=await section.innerText()
+      assert(terms.includes("Admin authorisation"))
       for(const text of ["24-hour full refund guarantee","₹499 2-Day Live Weekend Workshop","₹4,999 6-Week Live Builder Sprint","₹11,999 12-Week Full Career Track","₹499 on-campus AI & Data Bootcamp","within 24 hours of Session 1","100% refund, no questions asked","If Skylent cancels the batch","does not limit your rights","within 7 calendar days","less than 20%","have not claimed a certificate","Self-paced Product Management (₹6,999)","5–7 business days"])assert(terms.includes(text),text)
       await noOverflow()
       await page.locator(".lg-switch a[href='/privacy']").click()

@@ -8,7 +8,7 @@ import express from "express"
 
 import { assertProductionEnv, redactSecrets } from "./lib/env.js"
 import { describeAiReadiness } from "./lib/skylent-ai/service.js"
-import { campusRedirectLocation, courseRedirectLocation } from "./lib/portal-info.js"
+import { REFUND_ALIASES, REFUND_POLICY, campusRedirectLocation, courseRedirectLocation } from "./lib/portal-info.js"
 import { apexRedirectLocation, injectCanonicalLink, injectOpenGraphMeta } from "./lib/public-host.js"
 import { isPublicMarketingPath, publicMaintenanceEnabled, MAINTENANCE_HTML, MAINTENANCE_META } from "./lib/public-maintenance.js"
 import { checkMigrationState, decideStartup } from "./lib/migration-guard.js"
@@ -143,6 +143,8 @@ if (process.env.NODE_ENV === "production") {
     }
     next()
   })
+
+  app.get(REFUND_ALIASES, (_request, response) => response.redirect(301, REFUND_POLICY))
 
   app.get(["/courses", "/courses/:slug"], (request, response, next) => {
     const location = courseRedirectLocation(request.originalUrl)

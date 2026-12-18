@@ -6,6 +6,8 @@ export const CONTACT = {
   ceo: "ceo@skylent.in",
   address: "Patia, Bhubaneswar, Odisha 751024",
 } as const
+export const REFUND_POLICY = "/terms#enrolment"
+export const REFUND_ALIASES = ["/refund", "/refund-policy"]
 export const FOUNDER_WHATSAPP = "https://wa.me/91" + CONTACT.phone
 
 export const PORTAL_META = {
