@@ -151,7 +151,10 @@ for(const tab of ["Live Workshops & Events","builderSprint.title","12-Week Caree
 assert(!landing.includes("Advanced Cert / Degree Add-on"))
 assert(landing.includes("<ModuleStudio catalogue={catalogue}/>"))
 const {id,tuition_slot,revision,updated_at,...fields}=workshop
-for(const invalid of [{slug:"../draft"},{status:"unlisted"},{fee_inr:2000},{hero_image_url:"javascript:alert(1)"},{curriculum_modules:[]},{checkout_kind:null}]){
+for(const fee_inr of [0,499,4999,5000,6999,11999,500000]){
+  assert(programmeInput.safeParse({...fields,checkout_kind:null,checkout_slug:null,fee_inr}).success)
+}
+for(const invalid of [{slug:"../draft"},{status:"unlisted"},{fee_inr:-1},{fee_inr:1.25},{fee_inr:500001},{hero_image_url:"javascript:alert(1)"},{curriculum_modules:[]},{checkout_kind:null}]){
   assert.equal(programmeInput.safeParse({...fields,...invalid}).success,false)
 }
 assert(content.navigation.every(visiblePublicLink))

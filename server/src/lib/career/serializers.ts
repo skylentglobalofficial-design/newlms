@@ -22,10 +22,10 @@ function cleanDemoText(value: string | null | undefined, fallback = ""): string 
 export function computeJobSkillMatch(
   jobSkills: readonly string[] | null | undefined,
   learnerSkills: readonly string[] | null | undefined,
-): JobSkillMatch {
+): JobSkillMatch | null {
   const required = (jobSkills ?? []).map((s) => s.trim()).filter(Boolean)
   if (required.length === 0) {
-    return { matchScore: 100, matchedSkills: [], missingSkills: [] }
+    return null
   }
   const normalizedLearner = new Set(
     (learnerSkills ?? []).map((s) => s.trim().toLowerCase()).filter(Boolean),
@@ -61,7 +61,7 @@ export function serializeEmployer(employer: Employer) {
 export function serializeJob(
   job: Job & { employer?: Employer },
   saved?: boolean,
-  skillMatch?: JobSkillMatch,
+  skillMatch?: JobSkillMatch | null,
 ) {
   return {
     id: job.id,
@@ -84,7 +84,7 @@ export function serializeJob(
     postedAt: isoDateTime(job.postedAt),
     expiresAt: isoDateTime(job.expiresAt),
     saved: saved ?? false,
-    ...(skillMatch ? { skillMatch } : {}),
+    skillMatch,
     createdAt: job.createdAt.toISOString(),
     updatedAt: job.updatedAt.toISOString(),
   }

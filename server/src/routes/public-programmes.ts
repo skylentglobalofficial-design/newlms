@@ -1,12 +1,14 @@
 import { withBatchTargets } from "../lib/course-batches.js"
 import { builderCatalogue } from "../lib/builder-catalogue.js"
-import { Router, type Response } from "express"
+import { randomUUID } from "node:crypto"
+import { downloadFile, isStorageConfigured, uploadFile } from "../lib/storage.js"
+import { raw, Router, type Response } from "express"
 import { Prisma } from "@prisma/client"
 import { z } from "zod"
 import { prisma } from "../lib/prisma.js"
 import { programmeInput, programmeSlug } from "../lib/programme-schema.js"
-import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth.js"
-import { requireRoles } from "../lib/roles.js"
+import { attachAuth, requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth.js"
+import { hasApiRole, requireRoles } from "../lib/roles.js"
 import { recordAdminAudit } from "../lib/admin-audit.js"
 import { foundingOfferForSlug } from "../lib/founding-offers.js"
 
@@ -54,6 +56,41 @@ publicProgrammes.get("/:slug",async (req,res) => {
     res.json({data:(await withBatchTargets([data]))[0]})
   } catch { unavailable(res) }
 })
+// Keep uploads in a dedicated namespace. No user-supplied storage paths or SVG.
+const heroTypes = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const
+function heroFormat(bytes: Buffer) {
+  if (bytes.subarray(0, 3).equals(Buffer.from("ffd8ff", "hex"))) return "jpg"
+  if (bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))) return "png"
+  if (bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "webp"
+}
+
+programmeAdmin.post("/hero", ...guards, requireCsrf, raw({ type: Object.values(heroTypes), limit: "5mb" }), async (req, res) => {
+  const format = Buffer.isBuffer(req.body) && heroFormat(req.body)
+  if (!format || !req.is(heroTypes[format])) return res.status(400).json({ error: "Choose a JPEG, PNG or WebP image." })
+  if (process.env.NODE_ENV === "production" && (!isStorageConfigured() || process.env.R2_IN_MEMORY_MODE === "1" || process.env.R2_ENDPOINT_URL === "memory://")) {
+    return res.status(503).json({ error: "Image storage is unavailable. Use an HTTPS image URL." })
+  }
+  const file = randomUUID() + "." + format
+  await uploadFile("programme-heroes/" + file, req.body, { contentType: heroTypes[format] })
+  res.status(201).json({ url: "/api/public/programmes/hero/" + file })
+})
+
+publicProgrammes.get("/hero/:file", async (req: AuthenticatedRequest, res) => {
+  const match = /^([a-f0-9-]{36})\.(jpg|png|webp)$/.exec(String(req.params.file))
+  if (!match) return res.sendStatus(404)
+  const url = "/api/public/programmes/hero/" + match[0]
+  const listing = await prisma.publicProgramme.findFirst({
+    where: { ...published, OR: [{ hero_image_url: url }, { capstone_project: { path: ["preview_image_url"], equals: url } }] },
+    select: { id: true },
+  })
+  if (!listing) {
+    const auth = await attachAuth(req)
+    if (!auth || auth.user.mustChangePassword || !hasApiRole(req, "superadmin")) return res.sendStatus(404)
+  }
+  const data = await downloadFile("programme-heroes/" + match[0])
+  res.set("X-Content-Type-Options", "nosniff").type(heroTypes[match[2] as keyof typeof heroTypes]).send(data)
+})
+
 programmeAdmin.get("/",...guards,async (_req,res) => {
   try {
     res.json({data:await prisma.publicProgramme.findMany({orderBy})})

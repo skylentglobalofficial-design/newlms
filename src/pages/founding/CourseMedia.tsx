@@ -29,7 +29,7 @@ export function Photo({
 }
 
 export function cover(item: Programme) {
-  return item.course?.cover ?? courseCover(item.slug, item.category + " " + item.title)
+  return item.hero_image_url?.trim() || item.course?.cover || courseCover(item.slug, item.category + " " + item.title)
 }
 
 const descriptions: Record<string,string> = {
@@ -46,8 +46,10 @@ const descriptions: Record<string,string> = {
 }
 
 export function CoursePhoto({ item, eager }: { item: Programme; eager?: boolean }) {
-  const alt=item.course?.cover ? item.title+" course cover" : descriptions[item.slug] ?? item.title+" programme cover"
-  return <Photo src={cover(item)} alt={alt} fallback={courseCover(item.slug, item.category)} eager={eager} />
+  const alt=item.hero_image_url || item.course?.cover ? item.title+" course cover" : descriptions[item.slug] ?? item.title+" programme cover"
+  const src=cover(item)
+  const fallback=item.course?.cover && item.course.cover !== src ? item.course.cover : courseCover(item.slug, item.category + " " + item.title)
+  return <Photo src={src} alt={alt} fallback={fallback} eager={eager} />
 }
 
 export function Tools({ items }: { items: string[] }) {

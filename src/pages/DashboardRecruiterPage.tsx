@@ -159,7 +159,7 @@ export default function DashboardRecruiterPage() {
   if (!ready || !user) return null
 
   const selected = jobs.find((job) => job.id === selectedId) ?? null
-  const openCount = jobs.filter((job) => job.status === 'OPEN').length
+  const openCount = jobs.filter((job) => job.status === 'OPEN' && job.employer?.verificationStatus === 'VERIFIED').length
 
   function payloadFromDraft() {
     return {
@@ -295,9 +295,12 @@ export default function DashboardRecruiterPage() {
 
         {status === 'ready' && linked && activeNav === 'jobs' ? (
           <section id="rec-jobs" style={{ display: 'grid', gap: 16 }}>
+            {employers.filter(e => e.verificationStatus !== 'VERIFIED').map(e => (
+              <p role="status" key={e.id}>{employers.length > 1 && e.name + " · "}Employer verification pending — publish unlocks after admin approval</p>
+            ))}
             <div style={panelStyle}>
               <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
-                ACTIVE JOB POSTINGS ({jobs.length})
+                ACTIVE JOB POSTINGS ({openCount})
               </span>
               <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)', margin: '2px 0 12px' }}>Jobs</h2>
               {jobs.length === 0 ? (
@@ -329,7 +332,7 @@ export default function DashboardRecruiterPage() {
                         {job.status === 'OPEN' ? (
                           <button type="button" className="os-btn os-btn-ghost" onClick={() => void setPublished(job, false)}>Close</button>
                         ) : (
-                          <button type="button" className="os-btn os-btn-primary" style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)' }} onClick={() => void setPublished(job, true)}>Publish</button>
+                          <button type="button" className="os-btn os-btn-primary" style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)' }} disabled={job.employer?.verificationStatus !== "VERIFIED"} onClick={() => void setPublished(job, true)}>Publish</button>
                         )}
                         <button
                           type="button"

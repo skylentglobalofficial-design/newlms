@@ -1,3 +1,4 @@
+import { denyPreviewMutation } from "../lib/roles.js"
 import { Router } from "express"
 import { z } from "zod"
 import rateLimit, { ipKeyGenerator } from "express-rate-limit"
@@ -122,7 +123,7 @@ labsRouter.get("/:courseSlug/:labSlug", requireAuth, async (req: AuthenticatedRe
   }
   try {
     const data = await getLabWorkspace({
-      userId: req.auth!.user.id,
+      auth: req.auth!,
       courseSlug: params.courseSlug,
       labSlug: params.labSlug,
       lessonKey: lessonParsed.data,
@@ -137,6 +138,7 @@ labsRouter.post(
   "/:courseSlug/:labSlug/sql/run",
   requireAuth,
   requireCsrf,
+  denyPreviewMutation,
   labRateLimit,
   async (req: AuthenticatedRequest, res) => {
     const params = parseLabParams(req)
@@ -172,6 +174,7 @@ labsRouter.post(
   "/:courseSlug/:labSlug/run",
   requireAuth,
   requireCsrf,
+  denyPreviewMutation,
   labRateLimit,
   async (req: AuthenticatedRequest, res) => {
     const params = parseLabParams(req)
@@ -202,6 +205,7 @@ labsRouter.post(
   "/:courseSlug/:labSlug/work",
   requireAuth,
   requireCsrf,
+  denyPreviewMutation,
   labRateLimit,
   async (req: AuthenticatedRequest, res) => {
     const params = parseLabParams(req)

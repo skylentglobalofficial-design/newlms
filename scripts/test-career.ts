@@ -73,6 +73,7 @@ async function createTestJobFixture() {
   const suffix = crypto.randomBytes(4).toString("hex")
   const employer = await prisma.employer.create({
     data: {
+      verificationStatus: "VERIFIED",
       name: `Test Employer ${suffix}`,
       slug: `test-employer-${suffix}`,
       description: "Integration test fixture",

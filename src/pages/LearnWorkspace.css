@@ -1584,3 +1584,7 @@
   color: #0f172a;
   font-weight: 700;
 }
+
+.course-preview {max-width: 880px; margin: auto; padding: clamp(20px, 5vw, 64px); color: #0A0A0D; overflow-wrap: anywhere}
+.course-preview > :is(h1,h2,p,label) {display: block; margin: 16px 0}
+.course-preview select {display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #d6d6de; border-radius: 8px}

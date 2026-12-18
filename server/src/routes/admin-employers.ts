@@ -1,6 +1,7 @@
 import { Router } from "express"
 import { z } from "zod"
 import { Prisma, RoleName } from "@prisma/client"
+import { recordAdminAudit } from "../lib/admin-audit.js"
 import { prisma } from "../lib/prisma.js"
 import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth.js"
 import { requireRoles } from "../lib/roles.js"
@@ -72,6 +73,21 @@ adminEmployersRouter.post("/employers", ...guards, requireCsrf, async (req: Auth
     console.error("Failed to create employer:", error instanceof Error ? error.name : "unknown")
     res.status(500).json({ error: "Failed to create employer" })
   }
+})
+
+adminEmployersRouter.post("/employers/:id/verify", ...guards, requireCsrf, async (req: AuthenticatedRequest, res) => {
+  const id = z.uuid().safeParse(req.params.id)
+  if (!id.success) return res.status(400).json({ error: "Invalid employer id" })
+  const result = await prisma.$transaction(async (tx) => {
+    const employer = await tx.employer.findUnique({ where: { id: id.data } })
+    if (!employer || employer.verificationStatus === "VERIFIED") return employer
+    // Legacy postings must be deliberately published after approval.
+    await tx.job.updateMany({ where: { employerId: employer.id, status: "OPEN" }, data: { status: "DRAFT", postedAt: null } })
+    return tx.employer.update({ where: { id: employer.id }, data: { verificationStatus: "VERIFIED" } })
+  })
+  if (!result) return res.status(404).json({ error: "Employer not found" })
+  await recordAdminAudit({ actorId: req.auth!.user.id, action: "employer.verify", targetType: "Employer", targetId: result.id, summary: "Verified employer " + result.slug })
+  res.json({ data: serializeEmployer(result) })
 })
 
 async function membershipReady(res: import("express").Response) {

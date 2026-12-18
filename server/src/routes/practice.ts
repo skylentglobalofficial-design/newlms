@@ -1,3 +1,5 @@
+import { courseReadAccess, findCourseBySlug, loadLessonStates } from "../lib/lms.js"
+import { publishedBindingFor } from "../lib/practice-platform/bindings.js"
 import { Router } from "express"
 import { z } from "zod"
 import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth.js"
@@ -57,6 +59,29 @@ practiceRouter.get("/workspaces/:courseSlug", requireAuth, async (req: Authentic
     return
   }
   try {
+    const binding = publishedBindingFor(slug.data)
+    if (binding) {
+      const course = await findCourseBySlug(slug.data)
+      if (!course) return res.status(404).json({ error: "Course not found" })
+      const { preview, enrollment } = await courseReadAccess(req.auth!, course.id)
+      if (!enrollment && !(preview && binding.adapterId === "sql-lab")) {
+        return res.status(403).json({ error: "Enrolment required" })
+      }
+      const id = lesson.data
+      if (id) {
+        const states = enrollment ? await loadLessonStates(enrollment, course) : null
+        if (!binding.lessonIds.includes(id) || (states && (!states[id] || states[id].locked))) {
+          return res.status(403).json({ error: "That lesson is not open for this workspace." })
+        }
+      }
+      const query = id ? binding.lessonQuery(id) : binding.adapterId === "sql-lab" ? "mode=sql" : null
+      const href = binding.href + (query ? "?" + query : "")
+      return res.json({ data: {
+        courseSlug: course.slug, courseTitle: course.title, adapterId: binding.adapterId,
+        title: binding.title, lessonIds: binding.lessonIds, learnerNote: binding.learnerNote,
+        href, redirect: true, preview, savedBody: null,
+      } })
+    }
     res.json({ data: await learnerPracticeWorkspace(req.auth!.user.id, slug.data, lesson.data) })
   } catch (error) {
     sendError(res, error)

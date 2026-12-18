@@ -112,7 +112,7 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
 
   const escTitle = escapeMetadata(ogTitle)
   const escDesc = escapeMetadata(ogDesc)
-  const imageUrl = escapeMetadata(new URL(programme?.hero_image_url ?? image.path, CANONICAL_ORIGIN).href)
+  const imageUrl = escapeMetadata(new URL(programme?.hero_image_url || image.path, CANONICAL_ORIGIN).href)
 
   // Replace the static tags so crawlers see a single preview per route.
   const cleaned = html

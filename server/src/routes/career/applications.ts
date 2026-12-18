@@ -108,7 +108,7 @@ applicationsRouter.post("/share", requireAuth, requireCsrf, async (req: Authenti
     const sharing = (await readSchemaCapabilities()).jobApplicationSharing
     if (!sharing) return res.status(503).json({ error: "Sharing an application with an employer is not available yet.", code: "unavailable" })
 
-    const job = await prisma.job.findUnique({ where: { id: parsed.data.jobId } })
+    const job = await prisma.job.findUnique({ where: { id: parsed.data.jobId, employer: { verificationStatus: "VERIFIED" } } })
     if (!job || job.status !== JobStatus.OPEN) return res.status(404).json({ error: "Job not found" })
 
     const existing = await prisma.jobApplication.findFirst({
@@ -166,7 +166,7 @@ applicationsRouter.post("/", requireAuth, requireCsrf, async (req: Authenticated
 
   try {
     if (parsed.data.jobId) {
-      const job = await prisma.job.findUnique({ where: { id: parsed.data.jobId } })
+      const job = await prisma.job.findUnique({ where: { id: parsed.data.jobId, employer: { verificationStatus: "VERIFIED" } } })
       if (!job || !isJobOpenForApplications(job.status)) return res.status(404).json({ error: "Job not found" })
     }
     if (parsed.data.employerId) {

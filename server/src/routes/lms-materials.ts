@@ -2,8 +2,7 @@ import { Router } from "express"
 import { z } from "zod"
 import { prisma } from "../lib/prisma.js"
 import { requireAuth, type AuthenticatedRequest } from "../lib/auth.js"
-import { hasApiRole } from "../lib/roles.js"
-import { resolveCourseEnrollment } from "../lib/lms.js"
+import { courseReadAccess } from "../lib/lms.js"
 import { isDatabaseUnavailableError, isMissingSchemaError } from "../lib/schema-capabilities.js"
 import { downloadFile, StorageServiceError } from "../lib/storage.js"
 
@@ -21,9 +20,8 @@ lmsMaterialsRouter.get("/materials/:materialId", requireAuth, async (req: Authen
     const courseId = material?.node.module.courseId
     if (!material || !courseId) return res.status(404).json({ error: "Material not found" })
 
-    const isStaff = hasApiRole(req, "superadmin") || hasApiRole(req, "admin") || hasApiRole(req, "faculty")
-    const enrollment = isStaff ? true : await resolveCourseEnrollment(req.auth!.user.id, courseId)
-    if (!enrollment) return res.status(403).json({ error: "Not enrolled in this course" })
+    const { preview, enrollment } = await courseReadAccess(req.auth!, courseId)
+    if (!preview && !enrollment) return res.status(403).json({ error: "Not enrolled in this course" })
 
     const bytes = await downloadFile(material.storageKey)
     res.setHeader("Content-Type", material.mimeType)

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { apiV1 } from "@/lib/api-base"
 import { ensureCsrfToken } from "@/lib/auth-api"
-import { audiences, programmeTypes, type Programme } from "../../server/src/lib/programme-schema"
+import { audiences, programmeImage, programmeTypes, type Programme } from "../../server/src/lib/programme-schema"
 import "./PublicProgrammeEditor.css"
 
 const endpoint = apiV1()+"/admin/programmes"
@@ -12,6 +12,19 @@ function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void})
   const [faqs,setFaqs]=useState(item?.faqs.map((_,i)=>i) ?? [0])
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState("")
+  const [hero,setHero]=useState(item?.hero_image_url ?? "")
+  const [file,setFile]=useState<File>()
+  const [preview,setPreview]=useState("")
+  const [failed,setFailed]=useState("")
+  useEffect(()=>{
+    if (!file) { setPreview(""); return }
+    const url=URL.createObjectURL(file)
+    setPreview(url)
+    return ()=>URL.revokeObjectURL(url)
+  },[file])
+  const validUrl=!hero.trim() || programmeImage.safeParse(hero).success
+  const src=file ? preview : validUrl ? hero.trim() : ""
+  const broken=!!src && failed===src
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
@@ -31,6 +44,18 @@ function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void})
     setBusy(true)
     setError("")
     try {
+      if(file) {
+        const upload=await fetch(endpoint+"/hero",{
+          credentials:"include",method:"POST",body:file,
+          headers:{"X-CSRF-Token":await ensureCsrfToken()},
+        })
+        const result=await upload.json()
+        if(!upload.ok)throw new Error(result.error || "Unable to upload the hero image.")
+        programme.hero_image_url=result.url
+        if(!value("preview"))programme.capstone_project.preview_image_url=result.url
+        setHero(result.url)
+        setFile(undefined)
+      }
       const response = await fetch(endpoint+(item?"/"+item.id:""),{
         credentials:"include",method:item?"PUT":"POST",
         headers:{"Content-Type":"application/json","X-CSRF-Token":await ensureCsrfToken()},
@@ -59,11 +84,27 @@ function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void})
       <div className="pe-wide">{audiences.map(a=><label className="pe-check" key={a}><input type="checkbox" name="audience" value={a} defaultChecked={item?.audience.includes(a)}/>{a}</label>)}
       <label className="pe-check"><input type="checkbox" name="featured" defaultChecked={item?.is_featured}/>Featured on home</label></div>
       <label className="pe-wide">Summary<textarea required name="summary" defaultValue={item?.short_summary}/></label>
-      <label className="pe-wide">Hero image URL<input required name="image" defaultValue={item?.hero_image_url} placeholder="/images/hero-studio.jpg or HTTPS URL"/></label>
+      <label>Hero image URL<input name="image" value={file ? "" : hero} placeholder="/images/hero-studio.jpg or HTTPS URL"
+        onChange={e=>{setHero(e.target.value); setFile(undefined); setFailed("")}}/></label>
+      <label>Upload hero image (up to 5 MB)
+        <input type="file" key={file ? "selected" : "empty"} accept=".jpg,.jpeg,.png,.webp" onChange={e=>{
+          const selected=e.target.files?.[0]
+          if(!selected)return
+          if(!/\.(jpe?g|png|webp)$/i.test(selected.name) || !["image/jpeg","image/png","image/webp"].includes(selected.type) || selected.size>5*1024*1024) {
+            e.target.value=""
+            setError("Choose a JPEG, PNG or WebP file up to 5 MB.")
+            return
+          }
+          setError(""); setFailed(""); setFile(selected)
+        }}/>
+      </label>
+      {file&&<button type="button" onClick={()=>setFile(undefined)}>Remove {file.name}</button>}
+      {src&&!broken&&<img key={src} src={src} alt="Hero preview" referrerPolicy="no-referrer" style={{width:"100%",maxHeight:200,objectFit:"contain"}} onError={()=>setFailed(src)}/>}
+      {(!validUrl&&!file || broken)&&<p role="alert" className="pe-wide">Image could not load. Choose a valid image or paste a direct HTTPS image URL.</p>}
     </fieldset>
     <fieldset disabled={busy}>
       <legend>Tuition and enrolment</legend>
-      <label>Fee in INR<input required type="number" name="fee" min="1" defaultValue={item?.fee_inr} readOnly={!!item?.tuition_slot}/></label>
+      <label>Fee in INR<input required type="number" name="fee" min="0" max="500000" step="1" defaultValue={item?.fee_inr} readOnly={!!item?.tuition_slot}/></label>
       <label>Duration<input name="duration" required defaultValue={item?.duration_label}/></label>
       <label>Next batch date<input name="date" type="date" defaultValue={item?.next_batch_date??""}/></label>
       <label>Seat limit<input name="limit" type="number" min="1" defaultValue={item?.seat_limit??""}/></label>
@@ -103,7 +144,7 @@ function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void})
     </fieldset>)}
     <button type="button" onClick={()=>setFaqs([...faqs,Math.max(...faqs,item?.faqs.length??0)+1])}>Add FAQ</button>
     {error&&<p role="alert">{error}</p>}
-    <button className="pe-save" disabled={busy} type="submit">{busy?"Saving…":"Save programme"}</button>
+    <button className="pe-save" disabled={busy || (!!file && broken)} type="submit">{busy?"Saving…":"Save programme"}</button>
   </form>
 }
 
