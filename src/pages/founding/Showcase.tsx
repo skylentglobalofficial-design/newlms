@@ -56,11 +56,11 @@ const analytics: Work[] = [
 function workFor(item: Programme): Work[] {
   if (item.tuition_slot === "workshop") return [
     { title:"Retail sales SQL & returns audit", detail:"Reconcile orders with refunds and trace a revenue total back to the original transactions.", skills:["SQL", "Data validation"] },
-    { title:item.capstone_project.title, detail:item.capstone_project.description, skills:["SkyLab", "GitHub"] },
+    { title:item.capstone_project.title, detail:item.capstone_project.description, skills:["SkyLab", "Mentor review"] },
   ]
   if (item.tuition_slot === "full" || item.tuition_slot === "builder") return [
     { title:"Working prototype", detail:"Turn a project brief into a working build with a repeatable test case.", skills:["SkyLab", "Testing"] },
-    { title:"GitHub PR portfolio", detail:"Show the first implementation, a review comment and the code change that addresses it.", skills:["GitHub", "Code review"] },
+    { title:"Shareable project portfolio", detail:"Show the first version, a review comment and the change that addresses it.", skills:["SkyLab", "Mentor review"] },
     { title:item.capstone_project.title, detail:item.capstone_project.description, skills:["Documentation", "Project demo"] },
   ]
   const modules = item.curriculum_modules

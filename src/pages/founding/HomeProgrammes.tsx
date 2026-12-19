@@ -20,8 +20,8 @@ function Outcomes({items}:{items:string[]}) {
 function ProgrammeFeature({item}:{item:Programme}) {
   const workshop = item.tuition_slot==="workshop"
   const outcomes = workshop ? item.curriculum_modules.map(m=>m.deliverable) : [
-    "Build a production capstone and publish the code on GitHub.",
-    "Revise your work with a senior engineer and document your decisions.",
+    "Build a production capstone and publish it as a shareable project portfolio.",
+    "Revise your work after structured mentor review and document your decisions.",
     "Practise explaining the project in 3 mock interviews and get a portfolio review.",
   ]
   return <div className="pathway-feature">
