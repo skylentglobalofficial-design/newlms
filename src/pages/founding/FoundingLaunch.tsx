@@ -195,7 +195,7 @@ function retryPhoto(image:HTMLImageElement, fallback:string){
 const proofItems = [
   ["4 Industry Tracks", "M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"],
   ["In-Browser SkyLab (SQL + Code)", "M3 4h18v16H3zM3 8h18M7 12l2 2-2 2M12 16h4"],
-  ["Senior Engineer PR Reviews", "M7 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 8v8M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M13 3l-3 3 3 3M10 6h5a4 4 0 0 1 4 4v6M21 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"],
+  ["Structured Mentor Reviews", "M7 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 8v8M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M13 3l-3 3 3 3M10 6h5a4 4 0 0 1 4 4v6M21 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"],
   ["24-hr refund · eligible live seats", "M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 11.5l2.5 2.5 5-5", "/terms#enrolment"],
 ] as const
 
@@ -267,8 +267,8 @@ function Journey(){
       <ol className="portal-steps">{[
         ["Join the 2-Day Live Workshop","Start with a retail dataset. Work out which orders count towards sales and why."],
         ["Build & Ship Inside SkyLab","Run the query, check the totals and publish a mini-app that explains the result."],
-        ["Senior Engineer PR & SQL Reviews","Open a pull request. Fix the issues your reviewer flags and show the test that caught each one."],
-        ["GitHub Portfolio + Mock Interviews","Document your decisions on GitHub. Practise explaining them in the full track’s three mock interviews."],
+        ["Structured Mentor & Project Reviews","Submit your project for mentor feedback. Fix the issues your reviewer flags and show how you checked each fix."],
+        ["Shareable Project Portfolio + Mock Interviews","Document your decisions in a portfolio you can share. Practise explaining them in the full track’s three mock interviews."],
       ].map(([title,body],i)=><li key={title}><Photo src={siteMedia.steps[i]}/><span className="portal-label">0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
   </div></section>
 }

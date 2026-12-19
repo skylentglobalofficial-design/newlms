@@ -1831,7 +1831,7 @@ async function runFoundingLaunch(viewport) {
         ?"ON-CAMPUS ACROSS INDIA · BHUBANESWAR HQ · +91 6370044001":"LIVE ONLINE ACROSS INDIA · +91 6370044001")
       if(campus)assert.equal(await page.locator(".portal-proof").textContent(),"₹0 cost to college · 72-hour campus rollout · Department-wise TPO & NAAC Skill Report")
       else assert.deepEqual(await page.locator(".learner-proof li").allTextContents(),[
-        "4 Industry Tracks","In-Browser SkyLab (SQL + Code)","Senior Engineer PR Reviews","24-hr refund · eligible live seats",
+        "4 Industry Tracks","In-Browser SkyLab (SQL + Code)","Structured Mentor Reviews","24-hr refund · eligible live seats",
       ])
       assert.equal(await strip.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(247, 248, 252)")
       assert.equal(await page.locator(".portal-nav .portal-brand img").getAttribute("src"),"/skylent-purple-mark.svg")
@@ -1958,7 +1958,7 @@ async function runFoundingLaunch(viewport) {
       assert.doesNotMatch(await page.locator("#hero").innerText(),/skill check/i)
       assert.match(await page.locator(".workshop-pill").textContent(),/26–27 Dec 2026 · ₹499 Workshop/)
       assert.equal(await page.locator(".fl-dossier,#video-testimonials,.portal a[href='/business']").count(),0)
-      assert.deepEqual(await page.locator("#how-it-works li h3").allTextContents(),["Join the 2-Day Live Workshop","Build & Ship Inside SkyLab","Senior Engineer PR & SQL Reviews","GitHub Portfolio + Mock Interviews"])
+      assert.deepEqual(await page.locator("#how-it-works li h3").allTextContents(),["Join the 2-Day Live Workshop","Build & Ship Inside SkyLab","Structured Mentor & Project Reviews","Shareable Project Portfolio + Mock Interviews"])
       assert.deepEqual(await page.locator("#what-you-get article h3").allTextContents(),["Graduates & Freshers","Working Professionals"])
       const audienceCopy=await page.locator("#what-you-get").innerText()
       for(const text of ["Shareable project portfolio","Industry-grade capstone with structured mentor feedback","Structured mentor review"])assert(audienceCopy.includes(text),text)
@@ -2356,7 +2356,7 @@ async function runFoundingLaunch(viewport) {
       await lab.locator("textarea").fill("SELECT 1; SELECT 2")
       await lab.getByRole("button",{name:/Run query/}).click()
       await lab.getByRole("alert").filter({hasText:"one query at a time"}).waitFor()
-      await tab("Senior Engineer PR Review").click()
+      await tab("Structured Mentor Review").click()
       assert.equal(await lab.locator("code[data-change='+']").count(),2)
       assert.equal(await lab.locator("code[data-change='-']").count(),1)
       assert.match(await lab.innerText(),/Line 2 · Count units/)
@@ -2849,7 +2849,7 @@ async function runFoundingLaunch(viewport) {
         await checkSkyLabContrast(page)
         await settle(page)
         await screenshot("analytics-skylab")
-        await tab("Senior Engineer PR Review").click()
+        await tab("Structured Mentor Review").click()
         assert.equal(await lab.locator("h3").count(), 2)
         await checkSkyLabContrast(page)
         assert.match(await page.locator(".pld-refund").innerText(),/7 calendar days.*less than 20%.*certificate/s)

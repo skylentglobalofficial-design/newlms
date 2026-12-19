@@ -32,8 +32,10 @@ function FooterCallback({campus,close}:{campus:boolean;close:()=>void}) {
   const ref=useRef<HTMLDialogElement>(null)
   useEffect(()=>{
     const dialog=ref.current!
-    dialog.showModal()
-    return ()=>dialog.close()
+    // StrictMode mounts effects twice in development. Closing in cleanup queues a
+    // `close` event that fires after the second mount and dismisses the form, so
+    // open only once and let unmounting remove the modal.
+    if(!dialog.open)dialog.showModal()
   },[])
   return <dialog className="footer-dialog" ref={ref} aria-labelledby="footer-request-title" onClose={close}>
     <header>
