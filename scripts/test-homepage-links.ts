@@ -205,7 +205,7 @@ for(const m of records){
   assert(m.capstone_project.title&&m.key_outcomes.length&&m.tools_stack.length&&m.faqs.length)
   for(const path of [m.hero_image_url,m.capstone_project.preview_image_url])assert.equal(readFileSync("public"+path).readUInt16BE(),0xffd8)
 }
-for(const label of ["Live SQL Lab","Senior Engineer PR Review"])assert(previews.includes('"'+label+'"'),label)
+for(const label of ["Live SQL Lab","Structured Mentor Review"])assert(previews.includes('"'+label+'"'),label)
 console.log("Portal pages, programme records, controls and served metadata verified.")
 
 for (const [path, title] of [["/terms","Terms &amp; Conditions"],["/privacy","Privacy Policy"],["/labs","Practice Labs"]]) {

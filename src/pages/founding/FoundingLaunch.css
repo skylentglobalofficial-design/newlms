@@ -576,6 +576,8 @@ html #root .individual-hero .portal-copy h1 + p { max-width:50ch; margin-top:18p
   .learner-proof svg { width:18px; height:18px }
   html #root .individual-hero .portal-copy .identity { margin-bottom:8px; line-height:1.45 !important }
 }
+/* Keep the first phone viewport to one eyebrow line so SkyLab clears the tab bar. */
+@media(max-width:680px) { html #root .individual-hero .portal-copy .identity > span { display:none } }
 @media(max-width:680px) {
   html #root .portal #hero.individual-hero .portal-copy h1 + p { margin-top:10px; font-size:14px; line-height:1.45 }
   #hero.individual-hero .portal-copy .portal-button { font-size:14px }

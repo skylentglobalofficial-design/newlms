@@ -11,6 +11,14 @@ const specialisations = new Map([
   ["product-management-foundations", "Product Management Foundations"],
 ])
 
+// Two pairs share a subject but not a format. Say which is which wherever a title is shown.
+const formatTitles = new Map([
+  ["analytics-sql", "Data Analytics & SQL · Live Cohort"],
+  ["data-analytics", "Data Analytics · Self-Paced"],
+  ["product-management-foundations", "Product Management Foundations · Live Cohort"],
+  ["product-management", "Product Management · Self-Paced"],
+])
+
 // Only these programmes use course batches. The two founding offers have separate event IDs.
 export const programmeFees = new Map([
   ...Array.from(specialisations.keys(), slug => [slug, builderSprint.fee] as const),
@@ -22,12 +30,14 @@ function foundingForSlug(slug:string) {
 }
 
 export function programmeTitle(item:Pick<Programme,"slug"|"title"> & {course?:unknown}) {
+  const labelled = formatTitles.get(item.slug)
+  if (labelled) return labelled
   if (item.course) return item.title
   return foundingForSlug(item.slug)?.title ?? specialisations.get(item.slug) ?? item.title
 }
 
 export function publicProgramme(item: Programme): Programme {
-  if (item.course) return item
+  if (item.course) return { ...item, title: programmeTitle(item) }
   const founding = foundingForSlug(item.slug)
   const title = programmeTitle(item)
   const fee_inr = founding?.fee ?? programmeFees.get(item.slug) ?? item.fee_inr

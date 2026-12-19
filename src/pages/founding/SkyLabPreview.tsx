@@ -13,7 +13,7 @@ const query = [
 
 export function SkyLabPreview() {
   return (
-    <figure className="lab-preview" aria-label="SkyLab example of SQL analysis and a senior engineer review">
+    <figure className="lab-preview" aria-label="SkyLab example of SQL analysis and a structured mentor review">
       <figcaption>
         <img alt="" src="/skylent-purple-mark.svg" width="28" height="28" />
         <strong>SkyLab <span><span className="lab-separator">· </span>Retail sales</span></strong>
@@ -60,7 +60,7 @@ export function SkyLabPreview() {
           <path d="m5 10 3 3 7-7" />
         </svg>
         <div>
-          <div className="lab-review-label">Senior Engineer PR Review</div>
+          <div className="lab-review-label">Structured Mentor Review</div>
           Add a test for a returned order.
         </div>
       </div>

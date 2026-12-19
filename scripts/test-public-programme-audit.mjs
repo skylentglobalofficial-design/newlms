@@ -52,7 +52,7 @@ try {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     await page.goto("/programmes")
-    await card("product-management").getByRole("link", { name: "Enrol Now · Product Management" }).waitFor()
+    await card("product-management").getByRole("link", { name: "Enrol Now · Product Management · Self-Paced" }).waitFor()
     for (const slug of ["weekend-workshop", "builder-sprint"]) {
       await card(slug).getByText("Enrolment closed", { exact: true }).waitFor()
       await card(slug).getByRole("button", { name: /^Join Waitlist/ }).waitFor()

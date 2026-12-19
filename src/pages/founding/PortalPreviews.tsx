@@ -134,12 +134,12 @@ export function SkyLab({standalone=false}:{standalone?:boolean}){
     <p className="portal-label">{standalone ? "Interactive SkyLab walkthrough" : "04 / SkyLab Walkthrough"}</p>
     <div className="portal-line"><h2>Run a query. Review a change.</h2>{standalone ? <><Link className="portal-button preview-link" to="/labs/sql-practice">Run SQL free →</Link><Link to="/labs">All six practice cases →</Link></>
       : <Link className="portal-button preview-link" to="/labs/sql-practice">Open in SkyLab →</Link>}</div>
-    <Tabs label="SkyLab preview" items={["Live SQL Lab","Senior Engineer PR Review"]} current={active} onSelect={setActive}>
+    <Tabs label="SkyLab preview" items={["Live SQL Lab","Structured Mentor Review"]} current={active} onSelect={setActive}>
       {active===0?<SqlPreview editable={standalone}/>:<div className="portal-console">
-        <div><p className="portal-label">{sqlFile} · Sample pull request</p>
+        <div><p className="portal-label">{sqlFile} · Sample project review</p>
           <pre className="skylab-syntax">{review.map(line=><code key={line} data-change={line[0]}><CodeText value={line}/>{"\n"}</code>)}</pre>
         </div>
-        <div><p className="portal-label">Senior reviewer · Feedback</p>
+        <div><p className="portal-label">Mentor · Feedback</p>
           <h3>Line 2 · Count units</h3><p>One order can include five units. Sum the units column so that order contributes five, instead of one.</p>
           <h3>Line 4 · Exclude returns</h3><p>Filter out returned orders before grouping. Add a test with a returned order and confirm that the total stays the same.</p>
         </div>
