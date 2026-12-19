@@ -475,20 +475,16 @@ html #root .portal .portal-proof p { max-width:none; text-wrap:balance; font-wei
 }
 
 .batch-notes { margin-top:20px }
-#programmes .portal-tabs button[role=tab], .batch-page .fl-track-tabs a {
+#programmes .portal-tabs button[role=tab] {
   color:#111318; background:#fff; border:1px solid #d1d5db; transition:none;
 }
-#programmes .portal-tabs button[aria-selected=true], .batch-page .fl-track-tabs a[aria-current=page] {
+#programmes .portal-tabs button[aria-selected=true] {
   color:#fff; background:#4c1d95; border-color:#4c1d95;
 }
 #programmes .site-photo, .pc-card .site-photo {
   display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; flex:none;
 }
 .programme-facts { font-size:14px; font-weight:600; color:var(--skylent-muted); line-height:1.75 }
-.programme-mode {
-  display:inline-block; background:var(--skylent-stone); color:var(--skylent-royal);
-  font-size:13px; font-weight:700; border-radius:6px; padding:2px 8px; margin-right:4px;
-}
 .fl .portal-dialog { max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain }
 .fl .portal-dialog .portal-line { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; margin-bottom:12px }
 .fl .portal-dialog .portal-line h2 { font-size:clamp(20px,3vw,24px); margin:4px 0; overflow-wrap:anywhere }

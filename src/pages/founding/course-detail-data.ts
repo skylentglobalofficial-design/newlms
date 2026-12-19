@@ -64,3 +64,10 @@ export function otherProgrammes(items: readonly Programme[], currentSlug: string
     .slice(0, limit)
 }
 
+// A confirmed batch has its own target. Free Builder courses enrol directly.
+export function enquiryOnly(item: Programme) {
+  return item.status === "published" && item.checkout_kind === null && !item.checkoutBatch
+    && !(item.course && item.fee_inr === 0)
+}
+
+export const RESERVE_LABEL = "Reserve Seat for Next Batch"

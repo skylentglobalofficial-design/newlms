@@ -1,9 +1,9 @@
-import { programmePublicSlugs } from "@/lib/learner-discovery"
+import { syncImageDimensions } from "@/lib/image-dimensions"
 import { publicProgramme } from "../../../server/src/lib/launch-programmes"
 import {subscribePublicCatalogueChanges} from "@/lib/catalogue-updates"
 import { programmeTools, weeklyTools } from "./programme-tools"
 import { CourseOverview } from "./CourseOverview"
-import { otherProgrammes } from "./course-detail-data"
+import { enquiryOnly, oneLine, otherProgrammes, RESERVE_LABEL } from "./course-detail-data"
 import { withCatalogueFallbacks } from "@/lib/programme-fallbacks"
 import { CoursePhoto, cover } from "./CourseMedia"
 import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
@@ -62,12 +62,10 @@ export function PortalShell({children,campus=false,focused=false}:{children:Reac
   return campus||focused?body:<WorkshopAvailability>{body}</WorkshopAvailability>
 }
 
-type CatalogueState={path:string;items:Programme[];status:"loading"|"ready"|"missing"|"offline"}
+type CatalogueState={path:string;fallback?:boolean|string;items:Programme[];status:"loading"|"ready"|"missing"|"offline"}
 export function useProgrammes(slug?:string){
   const list=apiV1().replace(/\/v1$/,"")+"/public/programmes"
-  // These older previews also live in the course library. Check publication without a failing slug read.
-  const preview=slug==="power-bi"||slug==="python-programming"||programmePublicSlugs.has(slug ?? "")
-  const path=list+(slug?"/"+encodeURIComponent(slug):"")
+  const path=list+(slug?"?resolve="+encodeURIComponent(slug):"")
   const [retry,setRetry]=useState(0)
   const [state,setState]=useState<CatalogueState>({path,items:[],status:"loading"})
   useEffect(()=>{
@@ -77,19 +75,12 @@ export function useProgrammes(slug?:string){
       controller=new AbortController()
       const {signal}=controller
       try {
-        const response=await fetch(preview?list:path,{signal,cache:"no-store"})
-        if(response.status===404&&slug){
-          if(!signal.aborted)setState({path,items:[],status:"missing"})
-          return
-        }
+        const response=await fetch(path,{signal,cache:"no-store"})
         if(!response.ok)throw Error()
-        const {data}=await response.json()
-        const fallback = slug && programmePublicSlugs.get(slug)
-        const target = preview && fallback && !data.some((row:Programme) => row.slug === slug)
-          ? fallback : slug
-        const items:Programme[]=preview?data.filter((row:Programme)=>row.slug===target):slug?[data]:data
-        if(!Array.isArray(items)||items.some(x=>x.status!=="published"||target&&x.slug!==target))throw Error()
-        if(!signal.aborted)setState({path,items:items.map(row=>withCatalogueFallbacks(publicProgramme(row))),status:slug&&!items.length?"missing":"ready"})
+        const {data,fallback}=await response.json()
+        if(!Array.isArray(data)||data.some(x=>x.status!=="published"))throw Error()
+        const items:Programme[]=slug?data.filter(row=>row.slug===slug):data
+        if(!signal.aborted)setState({path,fallback,items:items.map(row=>withCatalogueFallbacks(publicProgramme(row))),status:slug&&!items.length?"missing":"ready"})
       }catch{
         if(!signal.aborted)setState({path,items:[],status:"offline"})
       }
@@ -100,7 +91,7 @@ export function useProgrammes(slug?:string){
     channel?.addEventListener("message",refresh)
     const timer=window.setInterval(()=>{if(!document.hidden)void refresh()},60000)
     return ()=>{unsubscribe();controller.abort();channel?.close();window.clearInterval(timer)}
-  },[path,retry,slug,preview,list])
+  },[path,retry,slug])
   const current=state.path===path?state:{items:[],status:"loading" as const}
   return {...current,reload:()=>setRetry(n=>n+1)}
 }
@@ -166,16 +157,17 @@ export function ProgrammeCard({item}:{item:Programme}){
   const {checkout, checking, retryOffer}=useEnrolmentState(item)
   const [request,setRequest]=useState(false)
   const requestTrigger=useRef<HTMLButtonElement>(null)
-  const skills=skillsOf(item)
+  const reserve=enquiryOnly(item)
+  const skills=skillsOf(item).slice(0,2)
   const scope=pathname.replace(/\/$/,"")==="/programmes" && programmeScope.get(item.slug)
   const origin=pathname==="/"?undefined:{fromCatalogue:pathname+search+"#offer-"+item.slug}
   const href=programmeHref(item)
   const campus=item.type==="campus_bootcamp"
   const free=Boolean(item.course && item.fee_inr===0)
-  const waitlist=!campus && !free && !checking && !retryOffer && !checkout
+  const opensDialog=reserve || (!campus && !free && !checking && !retryOffer && !checkout)
   const status=campus?"By arrangement":free?"Free course":checking?"Checking availability…"
     :retryOffer?"Availability unconfirmed":checkout?"Open for enrolment":"Enrolment closed"
-  const primary=campus?"Campus enquiry":free?"Start free course":checking?"Checking availability…"
+  const primary=reserve?RESERVE_LABEL:campus?"Campus enquiry":free?"Start free course":checking?"Checking availability…"
     :retryOffer?"Check availability":checkout?"Enrol Now":"Join Waitlist"
   const actionLabel=primary+" · "+item.title
   const actionClass="portal-button pc-primary"
@@ -183,29 +175,28 @@ export function ProgrammeCard({item}:{item:Programme}){
     <CoursePhoto item={item} eager/>
     <div>
       <span className="programme-facts" data-programme={item.slug}>
-        <span className="programme-mode">{modeOf(item)}</span> · {item.duration_label}
+        {categoryOf(item)} · <span className="programme-mode">{modeOf(item)}</span> · {item.duration_label}
       </span>
-      <h3>{item.title}</h3>
-      {scope && <span className="pc-scope">{scope}</span>}
-      <p className="pc-outcome"><strong>What you’ll build</strong>{item.capstone_project.title}</p>
+      <h3><Link className="pc-action" to={href} state={origin}>{item.title}</Link></h3>
+      <p className="pc-outcome">{scope||oneLine(item.short_summary,110)}</p>
       {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
       <footer className="pc-card-footer">
         <div className="pc-card-price">
           <span>Fee <strong>{item.fee_inr ? money(item.fee_inr) : "Free"}</strong></span>
           <span className="pc-availability" data-open={Boolean(checkout)}>{status}</span>
         </div>
-        {campus || free || checkout
+        {!reserve && (campus || free || checkout)
           ? <Link className={actionClass} to={campus?"/colleges/contact?intent=bootcamp":checkout??href} state={free?origin:undefined} aria-label={actionLabel}>{primary}</Link>
           : <button ref={requestTrigger} type="button" className={actionClass} disabled={checking} aria-label={actionLabel}
-              aria-haspopup={waitlist?"dialog":undefined} onClick={retryOffer??(()=>setRequest(true))}>{primary}</button>}
-        <Link className="pc-action" to={href} state={origin} aria-label={"See what you’ll build · "+item.title}>See what you’ll build →</Link>
+              aria-haspopup={opensDialog?"dialog":undefined} onClick={retryOffer??(()=>setRequest(true))}>{primary}</button>}
       </footer>
     </div>
-    {request && <Dialog enquiry title={"Join Waitlist · "+item.title} close={()=>{
+    {request && <Dialog enquiry title={actionLabel} close={()=>{
       setRequest(false)
       requestAnimationFrame(()=>requestTrigger.current?.focus())
     }}>
-      <VisitorEnquiry interest={item.title} intent={item.course && !/live/i.test(item.course.mode)?"access":"enrolment"}/>
+      <VisitorEnquiry interest={item.title} programmeSlug={reserve?item.slug:undefined} campus={campus}
+        intent={!reserve && item.course && !/live/i.test(item.course.mode)?"access":"enrolment"}/>
     </Dialog>}
   </article>
 }
@@ -240,7 +231,7 @@ function UpcomingTracks({needle}:{needle:string}) {
         <article key={title}>
           <h3><ProgrammeIcon name={icon}/>{title}</h3>
           <p className="pc-waitlist-skills">{skills}</p>
-          <a className="portal-button" target="_blank" rel="noopener noreferrer"
+          <a className="portal-button secondary" target="_blank" rel="noopener noreferrer"
             href={whatsappUrl(`Hi Skylent, please register my enrolment interest for ${title}`)}
             aria-label={`Register Enrolment Interest for ${title} on WhatsApp`}>
             Register interest on WhatsApp ↗
@@ -311,11 +302,10 @@ function Listing({type}:{type:keyof typeof listings}){
         {type!=="all"&&<p className="portal-label">For Individuals / {listing.label}</p>}
         <h1>{listing.label}</h1><p>{emptyCert?"Registration hasn’t opened. Get notified when the first certification is available.":listing.intro}</p>
       </div>
-      {type==="all"&&<Link className="pc-workspace" to="/skylab">
-        <ProgrammeIcon name="workspace"/>
-        <span><strong>Inside SkyLab</strong>Run SQL in your browser and see a project review.</span>
-        <span aria-hidden="true">→</span>
-      </Link>}
+      {type==="all"&&<div className="pc-intro-actions">
+        <Link className="portal-button" to="/diagnostic">Take the free diagnostic</Link>
+        <Link className="pc-link pc-workspace" to="/skylab">Inside SkyLab →</Link>
+      </div>}
     </div></section>
     <section id="courses" className="pc-list"><div className="portal-width">
       {type==="all" && source.length>0 && <FeeComparison items={source}/>}
@@ -459,6 +449,7 @@ function Detail({item}:{item:Programme}){
   useEffect(()=>{
     document.title=item.title+" · Skylent"
     const image=new URL(cover(item),"https://skylent.live").href
+    const restoreDimensions=syncImageDimensions(image)
     const fields:Record<string,string>={"og:title":document.title,"twitter:title":document.title,description:item.short_summary,"og:description":item.short_summary,"twitter:description":item.short_summary,"og:image":image,"og:image:alt":item.title,"twitter:image":image,"og:url":"https://skylent.live/programmes/"+item.slug}
     const restore=Object.entries(fields).map(([key,value])=>{
       const tag=document.querySelector<HTMLMetaElement>('meta[name="'+key+'"],meta[property="'+key+'"]')
@@ -467,7 +458,7 @@ function Detail({item}:{item:Programme}){
       tag.content=value
       return ()=>{tag.content=before}
     })
-    return ()=>restore.forEach(reset=>reset())
+    return ()=>{restoreDimensions();restore.forEach(reset=>reset())}
   },[item])
   return <CourseOverview item={item} {...enrolment} date={batchDate(item)} fee={money(item.fee_inr)} others={catalogue.status==="ready"?otherProgrammes(catalogue.items,item.slug):[]}/>
 }
@@ -485,11 +476,10 @@ function PreviousCourse({slug,catalogue}:{slug:string;catalogue:ReturnType<typeo
 export function ProgrammeDetail({slug}:{slug:string}){
   const catalogue=useProgrammes(slug)
   const {search,hash}=useLocation()
-  // Prefer the published self-paced programme. Keep the historical sprint fallback if withdrawn.
-  if(catalogue.status==="missing" && slug==="data-analytics")return <Navigate replace to={{pathname:"/programmes/analytics-sql",search,hash}}/>
-  if(catalogue.status==="missing")return <PreviousCourse slug={slug} catalogue={catalogue}/>
+  if(catalogue.status==="missing" && typeof catalogue.fallback==="string")
+    return <Navigate replace to={{pathname:"/programmes/"+catalogue.fallback,search,hash}}/>
+  if(catalogue.status==="missing" && catalogue.fallback===true)return <PreviousCourse slug={slug} catalogue={catalogue}/>
   const item=catalogue.items[0]
-  if(item && item.slug!==slug)return <Navigate replace to={{pathname:"/programmes/"+item.slug,search,hash}}/>
   return <PortalShell campus={item?.type==="campus_bootcamp"}>
     <Loading catalogue={catalogue}/>
     {item&&<Detail key={item.id+item.revision} item={item}/>}

@@ -84,3 +84,39 @@ html[data-skylent-editorial] #root .auth-shell .auth-shell-main { background:var
   }
   html[data-skylent-career-brand] #root .skylent-mobile-tabbar { box-shadow:none!important; border-top:1px solid var(--skylent-rule)!important }
 }
+
+/* One primary action per storefront section, including one per results grid. */
+:is(.pc-heading,.pc-list,.course-overview,.batch-page,.cpx) {
+  --skylent-royal-hover:color-mix(in srgb,var(--skylent-royal) 86%,var(--skylent-ink));
+  font-variant-numeric:tabular-nums;
+}
+html #root :is(.pc-heading,.pc-list,.course-overview,.batch-page,.cpx) :is(.portal-button,.fl-button,.sk-btn) {
+  border-radius:8px;
+  font-weight:500;
+  box-shadow:none;
+  transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease;
+  transform:none;
+  white-space:normal;
+  text-align:center;
+}
+html #root :is(.pc-heading,.pc-list,.course-overview,.batch-page,.cpx) :is(.portal-button,.fl-button,.sk-btn-primary):not(:disabled,:hover) {
+  background:var(--skylent-royal);
+  color:var(--skylent-porcelain);
+}
+html #root :is(.pc-heading,.pc-list,.course-overview,.batch-page,.cpx) :is(.portal-button,.fl-button,.sk-btn-primary):hover:not(:disabled) {
+  background:var(--skylent-royal-hover);
+  color:var(--skylent-porcelain);
+}
+html #root :is(.pc-heading,.pc-list,.course-overview,.batch-page,.cpx) :is(.portal-button.secondary,.fl-button.fl-secondary,.sk-btn.sk-btn-secondary,.pc-cards .pc-card:not(:first-child) .pc-primary):not(:disabled) {
+  border:1px solid var(--skylent-rule);
+  background:var(--skylent-porcelain);
+  color:var(--skylent-ink);
+}
+html #root :is(.pc-heading,.pc-list,.course-overview,.batch-page,.cpx) :is(.portal-button.secondary,.fl-button.fl-secondary,.sk-btn.sk-btn-secondary,.pc-cards .pc-card:not(:first-child) .pc-primary):hover:not(:disabled) {
+  border-color:rgb(76 29 149 / 50%);
+}
+@media(max-width:800px) {
+  :is(.pc-list,.course-overview,.batch-page,.cpx,.career-footer) :is(button,a,summary,input,select) {
+    scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom,0px));
+  }
+}

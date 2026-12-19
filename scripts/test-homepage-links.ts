@@ -220,3 +220,21 @@ const preview = injectOpenGraphMeta(html,"/programmes/public-preview",{
 assert(preview.includes("<title>Data &amp; SQL $&amp; · Skylent</title>"))
 assert(!preview.includes("<script>invalid()"))
 assert(preview.includes('property="og:image" content="https://example.test/photo.jpg?size=wide&amp;v=1"'))
+
+for (const [route, image, width, height] of [
+  ["/colleges", "campus-innovation-hall", 960, 540],
+  ["/sprint", "hero-studio", 1088, 612],
+] as const) {
+  const src = "/images/" + image + ".jpg"
+  for (const page of [
+    injectOpenGraphMeta(html, route),
+    injectOpenGraphMeta(html, "/programmes/preview", {title:"Preview",short_summary:"Preview",hero_image_url:src}),
+  ]) {
+    assert(page.includes('property="og:image" content="https://skylent.live'+src+'"'))
+    for (const [axis, size] of Object.entries({width, height})) {
+      assert.equal(page.split('property="og:image:'+axis+'"').length, 2)
+      assert(page.includes('property="og:image:'+axis+'" content="'+size+'"'))
+    }
+  }
+}
+assert(!preview.includes('property="og:image:width"'), "Unknown uploads must not inherit the previous image dimensions")

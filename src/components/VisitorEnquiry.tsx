@@ -5,7 +5,7 @@ import { FOUNDER_WHATSAPP } from "../../server/src/lib/portal-info"
 import type { FoundingOffer } from "../../server/src/lib/founding-offers"
 import "./VisitorEnquiry.css"
 
-type Props = { interest:string; intent?:"enrolment"|"education"|"access"; campus?:boolean }
+type Props = { interest:string; programmeSlug?:string; intent?:"enrolment"|"education"|"access"; campus?:boolean }
 
 function CallbackInterest({interest,options}:{interest:string;options:readonly string[]}) {
   const [other,setOther]=useState(false)
@@ -21,7 +21,7 @@ function CallbackInterest({interest,options}:{interest:string;options:readonly s
   </>
 }
 
-export function VisitorEnquiry({interest,intent,campus=false,interestOptions}:Props & {interestOptions?:readonly string[]}) {
+export function VisitorEnquiry({interest,programmeSlug,intent,campus=false,interestOptions}:Props & {interestOptions?:readonly string[]}) {
   const education=intent==="education"
   const label=education?"Register Enrolment Interest":intent?"Send enrolment request":"Send enquiry"
   const [call,setCall]=useState(!intent)
@@ -40,11 +40,13 @@ export function VisitorEnquiry({interest,intent,campus=false,interestOptions}:Pr
     busy.current=true
     setPending(true)
     setError("")
+    const reason=programmeSlug?"Next batch request":intent==="access"?"Course access request":intent?"Free batch updates":"Callback request"
+    const subject=field("interest")+(programmeSlug?" (/"+programmeSlug+")":"")
     try{
       const result=await sendEnquiry({
         kind:campus?"institution":"enquiry", name:field("name"), email:field("email"),
         phone:field("phone")||undefined, acceptedTerms:true,
-        message:(intent==="access"?"Course access request: ":intent?"Free batch updates: ":"Callback request: ")+field("interest")+(call&&intent?" · Please call me.":""),
+        message:reason+": "+subject+(call&&intent?" · Please call me.":""),
       })
       if(!result?.id)throw new Error("No reference was returned. Please check with Skylent.")
       setReference(result.id)
@@ -66,6 +68,7 @@ export function VisitorEnquiry({interest,intent,campus=false,interestOptions}:Pr
         </select>
       </label>}
       {call&&<label>Phone for a callback<input name="phone" type="tel" required pattern=".*[0-9].*" maxLength={20} autoComplete="tel"/></label>}
+      {programmeSlug&&<input type="hidden" name="programmeSlug" value={programmeSlug}/>}
       {intent?<input type="hidden" name="interest" value={interest}/>:
         interestOptions?<CallbackInterest interest={interest} options={interestOptions}/>:
         <label>Interest<input name="interest" required maxLength={200} defaultValue={interest.slice(0,200)}/></label>}

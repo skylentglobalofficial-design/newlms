@@ -12,3 +12,22 @@
 .programme-editor [role=status]{margin:12px 0}
 .programme-editor a{text-decoration:underline;color:var(--skylent-royal)}
 @media(max-width:680px){.programme-editor fieldset{grid-template-columns:1fr}}
+
+.pe-list { margin:16px 0 28px; padding:0; list-style:none }
+.pe-list li { display:grid; grid-template-columns:minmax(0,1fr) 100px 148px; gap:12px; align-items:center; padding:14px 0; border-bottom:1px solid var(--skylent-rule); overflow-wrap:anywhere }
+.pe-list small { display:block; color:var(--skylent-muted) }
+.pe-list .pe-badge { justify-self:start; padding:4px 10px; background:var(--skylent-stone); border:1px solid var(--skylent-rule); border-radius:6px; font-size:13px }
+.pe-list .pe-badge[data-live=true] { color:var(--skylent-royal); border-color:currentColor }
+.programme-editor .pe-list button { background:white; color:var(--skylent-ink); border:1px solid var(--skylent-rule); font-weight:500; border-radius:8px; min-height:44px }
+.pe-list button:hover { border-color:var(--skylent-royal) }
+.pe-list button:disabled { cursor:wait; opacity:.65 }
+.programme-editor .pe-toast {
+  position:fixed; z-index:1100; inset:calc(16px + env(safe-area-inset-top)) 16px auto auto;
+  max-width:min(400px,calc(100vw - 32px)); margin:0; padding:14px 18px; overflow-wrap:anywhere;
+  border:1px solid var(--skylent-rule); border-radius:8px; color:white; background:var(--skylent-ink)
+}
+.pe-toast button { margin-left:10px }
+@media(max-width:680px) {
+  .pe-list li { grid-template-columns:1fr auto }
+  .pe-list li>div { grid-column:1/-1 }
+}

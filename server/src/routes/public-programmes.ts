@@ -33,13 +33,18 @@ function unavailable(res: Response) {
 // Share publication rules and CMS precedence with page previews and the sitemap.
 // Resolving availability belongs only to the public API.
 // Database rows carry read-only metadata that the strict write schema must reject.
-function publishable({id, revision, updated_at, tuition_slot, ...input}: PublicProgramme) {
-  return programmeInput.safeParse(input).success
+function validateListing({id, revision, updated_at, tuition_slot, ...input}: PublicProgramme) {
+  return programmeInput.safeParse(input)
+}
+
+function publishable(row: PublicProgramme) {
+  return row.status === "published" && validateListing(row).success
 }
 
 export async function publishedProgrammes() {
   const [rows, builder] = await Promise.all([
-    prisma.publicProgramme.findMany({where:published, orderBy}),
+    // An unpublished CMS slug still owns its URL. Never substitute a Builder course.
+    prisma.publicProgramme.findMany({orderBy}),
     builderCatalogue(),
   ])
   const slugs = new Set(rows.map(row => row.slug))
@@ -47,15 +52,17 @@ export async function publishedProgrammes() {
 }
 
 export async function publishedProgramme(slug:string) {
-  const row = await prisma.publicProgramme.findFirst({where:{...published, slug}})
-  return row ? (publishable(row) ? row : undefined) : (await builderCatalogue(slug))[0]
+  const row = await prisma.publicProgramme.findUnique({where:{slug}})
+  // null blocks legacy links. undefined allows resolution of a non-CMS slug.
+  if (row) return publishable(row) ? row : null
+  return (await builderCatalogue(slug)).at(0)
 }
 
 // ProgrammeDetail also resolves historical programme links and public LMS courses.
-export async function publicDetailExists(slug: string) {
+async function legacyDetail(slug: string) {
   if (!programmeSlug.safeParse(slug).success) return false
   const alias = slug === "data-analytics" ? "analytics-sql" : programmePublicSlugs.get(slug)
-  if (alias && await publishedProgramme(alias)) return true
+  if (alias && await publishedProgramme(alias)) return alias
   const program = await prisma.program.findUnique({where:{slug},select:{id:true}})
   if (program && await programIsCatalogueVisible(prisma, program.id)) return true
   const course = await prisma.course.findUnique({
@@ -64,8 +71,23 @@ export async function publicDetailExists(slug: string) {
   return course?.publicationStatus === "PUBLISHED" && (!course.authoredInApp || hasPublicCourseDescription(course.desc))
 }
 
-publicProgrammes.get("/",async (_req,res) => {
+// HTML and the SPA use the same resolution order, including for already-open tabs.
+export async function resolveProgramme(slug: string) {
+  const item = await publishedProgramme(slug)
+  const fallback = item === undefined && await legacyDetail(slug)
+  return { item, fallback }
+}
+
+publicProgrammes.get("/",async (req,res) => {
   try {
+    // A lookup can legitimately return an empty collection after a withdrawal.
+    // The canonical detail endpoint and HTML route still return HTTP 404.
+    if (req.query.resolve !== undefined) {
+      const slug = programmeSlug.safeParse(req.query.resolve)
+      if (!slug.success) return res.json({data:[]})
+      const {item, fallback} = await resolveProgramme(slug.data)
+      return res.json({data:item ? await withBatchTargets([item]) : [], fallback})
+    }
     res.json({data:await withBatchTargets(await publishedProgrammes())})
   } catch { unavailable(res) }
 })
@@ -117,6 +139,45 @@ programmeAdmin.get("/",...guards,async (_req,res) => {
     res.json({data:await prisma.publicProgramme.findMany({orderBy})})
   } catch { unavailable(res) }
 })
+const visibility = z.strictObject({revision:z.int().positive(), status:z.enum(["draft","published"])})
+programmeAdmin.patch("/:id/status", ...guards, requireCsrf, async (req:AuthenticatedRequest, res) => {
+  const id = z.uuid().safeParse(req.params.id)
+  const change = visibility.safeParse(req.body)
+  if (!id.success || !change.success) return res.status(400).json({error:"Invalid programme status or revision."})
+  const {status, revision} = change.data
+  try {
+    const row = await prisma.publicProgramme.findUnique({where:{id:id.data}})
+    if (!row) return res.status(404).json({error:"Programme not found."})
+    if (row.revision !== revision) return conflict(res)
+    // Always allow withdrawal, even for legacy rows that fail today's publish checks.
+    if (status === "published") {
+      const parsed = validateListing({...row,status})
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0]
+        return res.status(400).json({error:issue.path.join(".")+" — "+issue.message})
+      }
+      if (!validWorkshop(parsed.data)) return res.status(400).json({error:workshopError})
+    }
+    const data = await prisma.publicProgramme.update({
+      where:{id:row.id, revision}, data:{status, revision:{increment:1}},
+    })
+    await recordAdminAudit({actorId:req.auth!.user.id,action:"programme.status",
+      targetType:"public_programme",targetId:data.id,summary:data.slug+" / "+data.status+" / revision "+data.revision})
+    res.json({data})
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code==="P2025") return conflict(res)
+    unavailable(res)
+  }
+})
+
+function conflict(res:Response) {
+  return res.status(409).json({error:"This programme changed in another session. Reload before saving."})
+}
+const workshopError = "Workshop target and fee must match a founding offer."
+function validWorkshop(input:z.infer<typeof programmeInput>) {
+  return input.checkout_kind !== "workshop" || (input.checkout_slug && foundingOfferForSlug(input.checkout_slug)?.fee === input.fee_inr)
+}
+
 const edit = z.strictObject({revision:z.int().positive(),programme:programmeInput})
 async function save(req:AuthenticatedRequest,res:Response) {
   const id = typeof req.params.id === "string" ? req.params.id : undefined
@@ -128,10 +189,7 @@ async function save(req:AuthenticatedRequest,res:Response) {
   }
   const input = "programme" in parsed.data ? parsed.data.programme : parsed.data
   const revision = "revision" in parsed.data ? parsed.data.revision : 0
-  if (input.checkout_kind === "workshop" && input.checkout_slug) {
-    const offer = foundingOfferForSlug(input.checkout_slug)
-    if (!offer || offer.fee !== input.fee_inr) return res.status(400).json({error:"Workshop target and fee must match a founding offer."})
-  }
+  if (!validWorkshop(input)) return res.status(400).json({error:workshopError})
   try {
     const existing = id ? await prisma.publicProgramme.findUnique({where:{id}}) : null
     if (id && !existing) return res.status(404).json({error:"Programme not found."})
@@ -149,7 +207,7 @@ async function save(req:AuthenticatedRequest,res:Response) {
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
       if (e.code==="P2002") return res.status(409).json({error:"That slug is already in use."})
-      if (e.code==="P2025") return res.status(409).json({error:"This programme changed in another session. Reload before saving."})
+      if (e.code==="P2025") return conflict(res)
     }
     unavailable(res)
   }

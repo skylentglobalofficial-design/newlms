@@ -8,6 +8,7 @@
  */
 import assert from "node:assert/strict"
 import { foundingOfferForSlug } from "../server/src/lib/founding-offers.ts"
+import { programmePublicSlugs } from "../server/src/lib/portal-info.ts"
 import { programmeTitle } from "../server/src/lib/launch-programmes.ts"
 import { initialProgrammes } from "./fixtures/homepage/programmes.ts"
 import { spawn } from "node:child_process"
@@ -269,7 +270,15 @@ async function scenario(viewport, name, fixture, callback, gate) {
     if (url.pathname.startsWith("/api/public/programmes") && request.method()==="GET" && fixture.programmesV2) {
       if(fixture.catalogueUnavailable)return respond({error:"Offline"},503)
       const published=fixture.programmesV2.filter(p=>p.status==="published")
-      if(url.pathname==="/api/public/programmes")return respond({data:published})
+      if(url.pathname==="/api/public/programmes") {
+        const slug=url.searchParams.get("resolve")
+        if (!slug) return respond({data:published})
+        const data=published.filter(row=>row.slug===slug)
+        const alias=slug==="data-analytics"?"analytics-sql":programmePublicSlugs.get(slug)
+        const fallback=!fixture.programmesV2.some(row=>row.slug===slug) &&
+          (published.some(row=>row.slug===alias)?alias:fixture.courses.data.some(row=>row.slug===slug))
+        return respond({data,fallback})
+      }
       const data=published.find(item=>url.pathname==="/api/public/programmes/"+item.slug)
       return data?respond({data}):respond({error:"Not found"},404)
     }
@@ -1186,7 +1195,7 @@ async function runTealVisibility(){
 
 async function checkEnrolmentRequest(page) {
   const trigger = page.locator("button[data-track-enrol]:visible").first()
-  assert.match(await trigger.innerText(), /Enquire Now|Request a batch|Request access/i)
+  assert.match(await trigger.innerText(), /Enquire Now|Request a batch|Request access|Reserve Seat for Next Batch/i)
   await trigger.click()
   const dialog = page.locator("dialog.portal-dialog[open]")
   const form = dialog.getByRole("form", { name: "Enrolment request" })
@@ -1278,6 +1287,16 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await page.locator(".pc-card").first().getAttribute("id"),"offer-product-management")
         await imagesLoaded(".pc-card img.site-photo")
         for(const slug of ["product-management","data-analytics"])assert.equal(await page.locator("#offer-"+slug+" img.site-photo").count(),1)
+        assert(await page.locator(".pc-card").evaluateAll(cards=>cards.every(card=>
+          card.querySelectorAll(".pc-skills li").length<=2 && card.querySelectorAll("footer :is(a,button)").length===1
+          && card.querySelector("h3 a")?.getAttribute("href")==="/programmes/"+card.querySelector("[data-programme]").dataset.programme)))
+        const reservation=page.locator("#offer-analytics-sql").getByRole("button",{name:/^Reserve Seat for Next Batch/})
+        await reservation.click()
+        const form=page.getByRole("dialog").getByRole("form",{name:"Enrolment request"})
+        assert.equal(await form.locator('[name="interest"]').inputValue(),programmeTitle(template))
+        assert.equal(await form.locator('[name="programmeSlug"]').inputValue(),template.slug)
+        await page.keyboard.press("Escape")
+        await page.locator("#offer-analytics-sql .pc-primary:focus").waitFor()
         await noOverflow()
         await screenshot("programmes")
       })
@@ -1344,7 +1363,12 @@ async function runFoundingLaunch(viewport) {
           // A progressive JPEG contains an SOF2 marker (0xFFC2).
           assert(body.includes(Buffer.from([0xff,0xc2])),file+" is not progressive")
           const size=await page.evaluate(async url=>{const img=new Image();img.src=url;await img.decode();return [img.naturalWidth,img.naturalHeight]},"/images/"+file+".jpg")
-          assert(Math.abs(size[0]/size[1]-16/9)<0.01,file+" aspect "+size)
+          assert.deepEqual(size,file==="hero-studio"?[1088,612]:[960,540])
+          const webp="/images/"+file+".webp"
+          const variant=await page.request.get(origin+webp)
+          assert.equal(variant.status(),200)
+          assert((await variant.body()).length<130000,file+" WebP budget")
+          assert.deepEqual(await page.evaluate(async url=>{const img=new Image();img.src=url;await img.decode();return [img.naturalWidth,img.naturalHeight]},webp),[1600,900])
         }
       })
       await step("No console or page errors across the checked pages",async()=>{assert.deepEqual(consoleErrors,[])})
@@ -1535,7 +1559,8 @@ async function runFoundingLaunch(viewport) {
           const card=page.locator("#offer-"+slug)
           await card.getByText("Enrolment closed",{exact:true}).waitFor()
           assert.equal(await card.locator(".pc-card-price strong").innerText(),fee)
-          assert.match(await card.locator(".pc-outcome").innerText(),/What you’ll build\n.+/)
+          assert(await card.locator(".pc-outcome").innerText())
+          assert.equal(await card.locator("footer :is(a,button)").count(),1)
           assert(await card.locator(".programme-facts").innerText())
           assert.equal(await card.locator('a[href^="/checkout"]').count(),0)
           const button=card.getByRole("button",{name:/Join Waitlist/})
@@ -1726,14 +1751,14 @@ async function runFoundingLaunch(viewport) {
               assert.match(titles[1],/ · Self-Paced$/)
               assert.notEqual(titles[0].split(" · ")[0],titles[1].split(" · ")[0])
               assert.equal(await self.locator(".programme-mode").innerText(),"Self-paced")
-              assert.match(await live.locator(".pc-scope").innerText(),/Live sprint/)
-              assert.match(await self.locator(".pc-scope").innerText(),/Full track/)
-              for(const c of [live,self])assert(await c.locator(".pc-scope").evaluate(el=>el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1))
+              assert.match(await live.locator(".pc-outcome").innerText(),/Live sprint/)
+              assert.match(await self.locator(".pc-outcome").innerText(),/Full track/)
+              for(const c of [live,self])assert(await c.locator(".pc-outcome").evaluate(el=>el.offsetHeight<=2*parseFloat(getComputedStyle(el).lineHeight)+1))
               assert.notEqual(await self.locator("img").getAttribute("src"),await live.locator("img").getAttribute("src"))
               assert((await self.locator("img").getAttribute("alt")).trim())
-              assert.equal(await self.locator(".pc-skills li").count(),3)
+              assert.equal(await self.locator(".pc-skills li").count(),2)
               assert.equal(await self.locator(".pc-action").getAttribute("href"),"/programmes/"+slug)
-              assert.equal(await self.locator(".pc-action").innerText(),"See what you’ll build →")
+              assert.equal(await self.locator(".pc-action").innerText(),titles[1])
               if(slug==="product-management"){
                 assert.equal(await self.locator("footer strong").innerText(),"₹6,999")
                 assert.equal(await page.locator(".pc-card").first().getAttribute("id"),"offer-product-management")
@@ -1754,12 +1779,12 @@ async function runFoundingLaunch(viewport) {
                 await page.goBack()
                 await pay.waitFor()
               }else{
-                const waitlist=self.getByRole("button",{name:/Join Waitlist/})
+                const waitlist=self.getByRole("button",{name:/Reserve Seat for Next Batch/})
                 await waitlist.focus()
                 await waitlist.press("Enter")
-                await page.getByRole("dialog",{name:/Join Waitlist/}).getByRole("form",{name:"Enrolment request"}).waitFor()
+                await page.getByRole("dialog",{name:/Reserve Seat for Next Batch/}).getByRole("form",{name:"Enrolment request"}).waitFor()
                 await page.keyboard.press("Escape")
-                await page.getByRole("dialog",{name:/Join Waitlist/}).waitFor({state:"hidden"})
+                await page.getByRole("dialog",{name:/Reserve Seat for Next Batch/}).waitFor({state:"hidden"})
                 await page.locator(".pc-primary:focus").waitFor()
                 assert(await waitlist.evaluate(el=>document.activeElement===el))
                 await self.locator(".pc-action").click()
@@ -1802,7 +1827,9 @@ async function runFoundingLaunch(viewport) {
           await page.locator('a[href="/programmes/data-analytics"]').click()
           await page.locator(".pc-detail h1").waitFor()
           assert.equal(await page.locator("main h1").textContent(),"Data Analytics · Self-Paced")
-          assert.doesNotMatch(await page.locator(".course-pricing").innerText(),/Ask about dates|Confirm your schedule|Next Batch/i)
+          const pricing = page.locator(".course-pricing")
+          assert.doesNotMatch(await pricing.innerText(), /Ask about dates|Confirm your schedule/i)
+          assert.equal(await pricing.locator("[data-track-enrol]").innerText(), "Reserve Seat for Next Batch")
           await page.locator(".pc-detail .pc-link").first().click()
           await page.locator("#offer-data-analytics").waitFor()
           assert.equal(new URL(page.url()).searchParams.get("mode"),"Self-paced")
@@ -2037,6 +2064,7 @@ async function runFoundingLaunch(viewport) {
       const styles=await controls.evaluateAll(nodes=>nodes.map(node=>{
         const style=getComputedStyle(node)
         return {
+          sprint:!!node.closest(".fl-track-tabs"),
           active:node.getAttribute("aria-selected")==="true" || node.getAttribute("aria-current")==="page",
           fill:style.backgroundColor, text:style.color, border:style.borderTopColor,
           price:getComputedStyle(node.querySelector("span")??node).color,
@@ -2045,6 +2073,11 @@ async function runFoundingLaunch(viewport) {
       assert.equal(styles.filter(s=>s.active).length,1)
       for(const style of styles){
         const purple="rgb(76, 29, 149)",white="rgb(255, 255, 255)"
+        if (style.sprint) {
+          assert.equal(style.fill,style.active?white:"rgb(247, 248, 252)")
+          assert.equal(style.text,style.active?purple:"rgb(10, 10, 13)")
+          continue
+        }
         assert.equal(style.fill,style.active?purple:white)
         assert.equal(style.text,style.active?white:"rgb(17, 19, 24)")
         assert.equal(style.price,style.text)
@@ -2323,7 +2356,7 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await offer.count(),1)
       for(const text of ["₹499","26–27 Dec 2026","100% refund","Session 1"])assert((await section.innerText()).includes(text),text)
       assert.equal(await offer.locator("a").getAttribute("href"),"/programmes/weekend-workshop")
-      assert.equal(await offer.locator(".pc-action").innerText(),"See what you’ll build →")
+      assert.equal(await offer.locator(".pc-action").innerText(),"2-Day Live Weekend Workshop")
       await selectPathway(1)
       await verifyTabs(tabs)
       for(const image of await offer.locator("img.site-photo").all()){
@@ -2337,7 +2370,7 @@ async function runFoundingLaunch(viewport) {
       const sprints=await offer.allInnerTexts()
       assert.equal(sprints.length,5)
       assert(!sprints.some(copy=>copy.includes("Ask about dates ·")))
-      assert(sprints.every(t=>t.includes("See what you’ll build →")&&t.includes("₹4,999")&&!t.includes("Enrol Now")))
+      assert(sprints.every(t=>/Reserve Seat for Next Batch|Join Waitlist/.test(t)&&t.includes("₹4,999")&&!t.includes("Enrol Now")))
       await verifyPathwayJump()
       assert.match(sprints[4],/Builder Sprint[\s\S]*₹4,999/)
       assert.equal(await offer.locator("img.site-photo").count(),5)
@@ -2538,7 +2571,7 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await page.locator("main .course-project-title").textContent(),row.capstone_project.title)
         assert.equal(await page.locator(".course-workspace").getAttribute("href"),"/skylab")
         assert.equal(await page.locator("button[data-track-enrol]").count(),3)
-        assert((await page.locator("button[data-track-enrol]").allTextContents()).every(t=>t.includes("Request a batch")))
+        assert((await page.locator("button[data-track-enrol]").allTextContents()).every(t=>t==="Reserve Seat for Next Batch"))
         assert.equal(await page.locator(".pc-card").count(),0)
         assert.equal(await page.locator(".portal-nav a[href='/sprint']").count(),1)
         // The "Other programmes" cross-sell names other courses on purpose; everything else must stay on this one.
@@ -2696,11 +2729,11 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await page.locator('.pc-card a[href="/programmes/digital-marketing-mastery"]').count(),0)
         custom.status="published"
         await page.evaluate(()=>window.dispatchEvent(new Event("focus")))
-        await page.getByRole("link",{name:"See what you’ll build · "+custom.title,exact:true}).waitFor()
+        await page.getByRole("link",{name:custom.title,exact:true}).waitFor()
         if(await page.locator(".pc-filter-toggle[aria-expanded=false]").isVisible())await page.locator(".pc-filter-toggle").click()
         const categories=await page.getByLabel("Category",{exact:true}).locator("option").allTextContents()
         assert.deepEqual(categories,["All categories","Data & AI","Full Stack","Product","Career Tracks"])
-        await page.getByRole("link",{name:"See what you’ll build · "+custom.title,exact:true}).click()
+        await page.getByRole("link",{name:custom.title,exact:true}).click()
         await page.locator(".pc-detail").waitFor()
         await page.reload({waitUntil:"domcontentloaded"})
         await page.locator(".pc-detail").waitFor()
@@ -3139,12 +3172,12 @@ async function runFoundingLaunch(viewport) {
         const card=page.locator(".pc-card").filter({has:page.locator('[data-programme="'+row.slug+'"]')})
         const text=await card.innerText()
         assert(text.includes(row.duration_label) && text.includes("₹"+row.fee_inr.toLocaleString("en-IN")))
-        assert(text.includes(row.capstone_project.title),row.slug+" outcome")
+        assert(await card.locator(".pc-outcome").innerText(),row.slug+" summary")
         await card.getByText("Enrolment closed",{exact:true}).waitFor()
-        await card.getByRole("button",{name:"Join Waitlist · "+programmeTitle(row),exact:true}).waitFor()
+        await card.getByRole("button",{name:(row.checkout_kind?"Join Waitlist":"Reserve Seat for Next Batch")+" · "+programmeTitle(row),exact:true}).waitFor()
         assert.equal(await card.locator("a").count(),1)
         assert.equal(await card.locator(".pc-action").getAttribute("href"),"/programmes/"+row.slug)
-        assert(text.includes("See what you’ll build →")&&!/Enrol Now|Request a batch/.test(text))
+        assert(text.includes(programmeTitle(row))&&!/Enrol Now|Request a batch/.test(text))
         assert(await card.evaluate(el=>{
           const tops=["img",".programme-mode","h3",".pc-outcome",".pc-skills","footer"].map(selector=>el.querySelector(selector).getBoundingClientRect().top)
           return tops.every((y,i)=>!i||y>tops[i-1])
