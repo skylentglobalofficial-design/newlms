@@ -8,7 +8,7 @@ export function CampusValueBlock(){
         <li>TPO placement analytics: participation, assessed skills and gaps</li><li>1-page MoU for agreed delivery and reporting</li>
       </ul></article>
       <article><h3>What Every Student Walks Away With</h3><ul>
-        <li>12-hour live build</li><li>Live GitHub repository or dashboard portfolio link</li>
+        <li>12-hour live build</li><li>Live project or dashboard portfolio link</li>
         <li>Verified completion certificate after successful assessment</li><li>Placement readiness score based on the practical assessment, not a hiring prediction</li>
         <li>₹500 credit toward the 6-week sprint when the next cohort opens. Campus pilot eligibility is checked at enrolment.</li>
       </ul></article>

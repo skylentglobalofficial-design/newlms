@@ -14,7 +14,7 @@ const measures = [
 ] as const
 const evidence = [
   ["Placement-readiness tiers", "Independent project · Guided practice · Core skills to revisit"],
-  ["GitHub portfolio links per student", "Student ID · Repository URL · Reviewed pull request · Mentor notes"],
+  ["Shareable project portfolio per student", "Student ID · Project link · Mentor-reviewed work · Mentor notes"],
   ["NAAC / IQAC summary", "Attendance · Lab completion · Assessment rubric · Next actions"],
 ]
 const sample = "Sample dashboard layout · Illustrative scores only. No student records."

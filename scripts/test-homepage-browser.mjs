@@ -33,6 +33,7 @@ const viewports = [
 const production = process.argv.includes("--production")
 const cardsOnly = process.argv.includes("--storefront-cards")
 const detailOnly = process.argv.includes("--course-detail")
+const polishOnly = process.argv.includes("--catalogue-polish")
 const studioOnly = production || process.argv.includes("--course-studio")
 const portalViewports = [...(studioOnly ? viewports.filter(v=>v.width===390) : viewports), {width:1440,height:900}]
 const result = { notice: FIXTURE_NOTICE, startedAt: new Date().toISOString(), commit: process.env.GITHUB_SHA || null, playwright: PLAYWRIGHT_VERSION, origin, cases: [], fatalErrors: [] }
@@ -1251,6 +1252,104 @@ async function runFoundingLaunch(viewport) {
   await scenario(viewport,"founding-launch",fixture,async({page,item,step,screenshot})=>{
     const go=async(path)=>{await page.goto(origin+path,{waitUntil:"domcontentloaded"});await page.locator(".fl h1").waitFor();await settle(page)}
     const noOverflow=async()=>{const g=await geometry(page);assert(g.scrollWidth<=g.clientWidth+1,"Founding page horizontal overflow: "+g.scrollWidth+" / "+g.clientWidth)}
+    if(polishOnly){
+      const FORBIDDEN=/coming soon|\bdraft\b|\bpartial\b|in development|no live openings|not available yet/i
+      const consoleErrors=[]
+      page.on("console",m=>{if(m.type()==="error"&&!/Failed to load resource/.test(m.text()))consoleErrors.push(m.text())})
+      page.on("pageerror",e=>consoleErrors.push(e.message))
+      const template=fixture.programmesV2.find(row=>row.slug==="analytics-sql")
+      // Course Builder rows arrive with no image, FAQs, tools, roles, featured flag or order.
+      const generated={...template,hero_image_url:"",faqs:[],tools_stack:[],target_roles:[],is_featured:false,display_order:1000,tuition_slot:null,revision:1}
+      fixture.programmesV2.push(
+        {...generated,id:"product-management",slug:"product-management",title:"Product Management",category:"Business",fee_inr:6999,course:{mode:"Self-paced",level:"Intermediate",hasLab:false,graded:false,forWhom:["Final-year students and graduates targeting APM or Product Analyst roles"]},checkout_kind:"course",checkout_slug:"product-management"},
+        {...generated,id:"data-analytics",slug:"data-analytics",title:"Data Analytics",category:"Data",fee_inr:4999,course:{mode:"Self-paced",level:"Beginner",hasLab:false,graded:false},checkout_kind:null,checkout_slug:null},
+      )
+      fixture.careerQuotes={"product-management":{title:"Product Management",price:6999,tier:"certificate"}}
+      const imagesLoaded=async selector=>{
+        const result=await page.locator(selector).evaluateAll(async images=>Promise.all(images.map(async img=>{img.loading="eager";try{await img.decode()}catch{}return {src:img.getAttribute("src")||"",ok:img.complete&&img.naturalWidth>0}})))
+        assert(result.length>0,selector+" has no images")
+        for(const image of result)assert(image.src.trim()&&image.ok,selector+" empty or broken image: "+JSON.stringify(image))
+        return result.length
+      }
+      await step("/programmes: every card has a loaded cover, including generated courses",async()=>{
+        await go("/programmes")
+        await page.locator("#offer-product-management").waitFor()
+        await settle(page)
+        assert.equal(await page.locator(".pc-card").first().getAttribute("id"),"offer-product-management")
+        await imagesLoaded(".pc-card img.site-photo")
+        for(const slug of ["product-management","data-analytics"])assert.equal(await page.locator("#offer-"+slug+" img.site-photo").count(),1)
+        await noOverflow()
+        await screenshot("programmes")
+      })
+      await step("/programmes/product-management: cover, grounded metadata, four FAQs and the sign-in gate",async()=>{
+        await page.goto(origin+"/programmes/product-management",{waitUntil:"domcontentloaded"})
+        await page.locator(".cd-subnav").waitFor()
+        await settle(page)
+        await imagesLoaded(".pc-detail img.site-photo")
+        assert.equal((await page.locator("h1").innerText()).replace(/\s+/g," "),"Product Management · Self-Paced")
+        assert.match(await page.locator("#overview").innerText(),/Roles to explore · Associate Product Manager · Product Analyst/)
+        assert.deepEqual(await page.locator(".pc-detail .studio-tools span").allTextContents(),["Research note","Priority memo","Product specification"])
+        const faqs=page.locator(".pc-faq details")
+        assert.deepEqual(await faqs.locator("summary").allTextContents(),["How does this course work?","How do I get access after paying?","What is the refund policy?","Is the certificate a job guarantee?"])
+        const faqCopy=await page.locator(".pc-faq").textContent()
+        assert.match(faqCopy,/within 7 calendar days of purchase/)
+        assert.match(faqCopy,/not project evidence, and not a job guarantee/)
+        assert.doesNotMatch(faqCopy+await page.locator("main").innerText(),FORBIDDEN)
+        assert.doesNotMatch(faqCopy,/placement|guaranteed job|100%/i)
+        const pay=page.locator(".pc-detail a[data-track-enrol]").first()
+        assert.equal(await pay.getAttribute("href"),"/checkout?kind=course&slug=product-management")
+        assert.match(await page.locator(".cd-badges").innerText(),/Open for enrolment[\s\S]*₹6,999/)
+        await noOverflow()
+        await screenshot("product-management")
+        await pay.click()
+        await page.getByRole("button",{name:"Sign in to continue"}).waitFor()
+        assert.equal(await page.locator(".order-main .programme-fee").innerText(),"₹6,999")
+      })
+      await step("Cross-sell puts the featured paid course first",async()=>{
+        await page.goto(origin+"/programmes/analytics-sql",{waitUntil:"domcontentloaded"})
+        await page.locator("#more").waitFor()
+        assert.match(await page.locator("#more .cd-more-feature h3").innerText(),/Product Management/)
+      })
+      await step("Homepage: loads cleanly and stays discipline-neutral",async()=>{
+        await go("/")
+        assert.equal(await page.locator("#hero h1").textContent(),"Build real projects and show verified proof.")
+        await noOverflow()
+        await go("/?pathway=2")
+        await page.locator("#programmes .pathway-outcomes").waitFor()
+        // The CMS tools chips may still name GitHub as a real tool; the outcome copy must not.
+        const outcomes=await page.locator("#programmes .programme-outcomes").innerText()
+        assert.match(outcomes,/shareable project portfolio/i)
+        assert.doesNotMatch(outcomes,/GitHub|senior engineer|pull request/i)
+        await screenshot("homepage")
+      })
+      await step("Public copy on programme and campus pages is discipline-neutral",async()=>{
+        await page.goto(origin+"/programmes/builder-sprint",{waitUntil:"domcontentloaded"})
+        await page.locator("main h1").first().waitFor()
+        await settle(page)
+        assert.match(await page.locator("main").innerText(),/Shareable project portfolio/)
+        assert.doesNotMatch(await page.locator("main").innerText(),/GitHub PR portfolio|Code review/)
+        for(const path of ["/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout"]){
+          await page.goto(origin+path,{waitUntil:"domcontentloaded"})
+          await page.locator("main h1").first().waitFor()
+          await settle(page)
+          assert.doesNotMatch(await page.locator("main").innerText(),/Repository URL|Reviewed pull request|GitHub portfolio links per student|Live GitHub repository/i,path)
+        }
+      })
+      await step("Oversized JPEGs are optimised: under 150 KB, progressive, still 16:9",async()=>{
+        for(const file of ["campus-innovation-hall","hero-studio"]){
+          const response=await page.request.get(origin+"/images/"+file+".jpg")
+          assert.equal(response.status(),200)
+          const body=await response.body()
+          assert(body.length<150000,file+" is "+body.length+" bytes")
+          // A progressive JPEG contains an SOF2 marker (0xFFC2).
+          assert(body.includes(Buffer.from([0xff,0xc2])),file+" is not progressive")
+          const size=await page.evaluate(async url=>{const img=new Image();img.src=url;await img.decode();return [img.naturalWidth,img.naturalHeight]},"/images/"+file+".jpg")
+          assert(Math.abs(size[0]/size[1]-16/9)<0.01,file+" aspect "+size)
+        }
+      })
+      await step("No console or page errors across the checked pages",async()=>{assert.deepEqual(consoleErrors,[])})
+      return
+    }
     if(detailOnly){
       const FORBIDDEN=/coming soon|\bdraft\b|\bpartial\b|in development|no live openings|not available yet/i
       const consoleErrors=[]

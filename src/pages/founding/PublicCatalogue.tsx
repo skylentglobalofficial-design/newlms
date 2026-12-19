@@ -4,6 +4,7 @@ import {subscribePublicCatalogueChanges} from "@/lib/catalogue-updates"
 import { programmeTools, weeklyTools } from "./programme-tools"
 import { CourseOverview } from "./CourseOverview"
 import { otherProgrammes } from "./course-detail-data"
+import { withCatalogueFallbacks } from "@/lib/programme-fallbacks"
 import { CoursePhoto, cover } from "./CourseMedia"
 import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { WorkshopAvailability } from "@/components/WorkshopAvailability"
@@ -88,7 +89,7 @@ export function useProgrammes(slug?:string){
           ? fallback : slug
         const items:Programme[]=preview?data.filter((row:Programme)=>row.slug===target):slug?[data]:data
         if(!Array.isArray(items)||items.some(x=>x.status!=="published"||target&&x.slug!==target))throw Error()
-        if(!signal.aborted)setState({path,items:items.map(publicProgramme),status:slug&&!items.length?"missing":"ready"})
+        if(!signal.aborted)setState({path,items:items.map(row=>withCatalogueFallbacks(publicProgramme(row))),status:slug&&!items.length?"missing":"ready"})
       }catch{
         if(!signal.aborted)setState({path,items:[],status:"offline"})
       }
