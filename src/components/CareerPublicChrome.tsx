@@ -104,7 +104,7 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
 export const CAMPUS_PROPOSAL = "/skylent-college-pilot.pdf"
 
 const individualLinks = [
-  ["Programmes","/programmes"], ["Workshop","/sprint"], ["Education","/education"], ["About","/about"],
+  ["Programmes","/programmes"], ["Workshop","/sprint"], ["About","/about"],
 ]
 const campusLinks = [
   ["Overview","/colleges"], ["Bootcamps","/colleges/bootcamps"],

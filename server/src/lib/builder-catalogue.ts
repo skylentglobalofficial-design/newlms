@@ -1,5 +1,5 @@
 import { prisma } from "./prisma.js"
-import { hasPublicCourseDescription } from "./course-publication.js"
+import { builderCopyReady } from "./public-copy.js"
 import type { Programme } from "./programme-schema.js"
 import { readSchemaCapabilities } from "./schema-capabilities.js"
 
@@ -35,7 +35,7 @@ export async function builderCatalogue(slug?: string): Promise<Programme[]> {
     },
   })
   return courses
-    .filter((c) => hasPublicCourseDescription(c.desc) && c.curriculum.some((m) => m.nodes.length))
+    .filter((c) => builderCopyReady(c) && c.curriculum.some(m => m.nodes.length))
     .map((c) => {
       const nodes = c.curriculum.flatMap((m) => m.nodes)
       const labs = nodes.filter((n) => /^(lab|lck)-/.test(n.sourceId ?? ""))

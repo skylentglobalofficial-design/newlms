@@ -20,22 +20,7 @@ import { MentorRoster, ReviewStandards } from "./MentorRoster"
 import { Dialog } from "./PortalPreviews"
 import "./CourseStudio.css"
 
-const weeklyTools: Record<string, string[]> = {
-  "full-career-track": ["SkyLab", "GitHub", "Mock interviews"],
-  "weekend-workshop": ["SQL", "GitHub"],
-  "builder-sprint": ["Planning", "GitHub", "Deployment"],
-  "analytics-sql": ["SQL", "SQL", "Python", "Power BI", "Power BI", "GitHub"],
-  "analytics-generative-ai": ["JSON", "SQL", "Python", "Python", "GenAI", "GitHub"],
-  "full-stack-engineering": ["React", "REST", "Node.js", "PostgreSQL", "Git", "GitHub"],
-  "product-management-foundations": [
-    "User research",
-    "Journey mapping",
-    "Figma",
-    "PRD",
-    "SQL",
-    "Product strategy",
-  ],
-}
+import { programmeTools, weeklyTools } from "./programme-tools"
 
 // The public curriculum owns module order and topics. Supplement short starter
 // modules with a specific exercise without changing authored course content.
@@ -115,9 +100,7 @@ export function CourseOverview({
   const finalProject = selfPaced && item.slug==="data-analytics" ? modules.find(m=>/capstone/i.test(m.title)) : undefined
   const project = finalProject ? {title:finalProject.deliverable,description:finalProject.topics.join(" · ")} : item.capstone_project
   const contact = whatsappUrl("Hi Skylent, please confirm the weekly workload and review support for " + item.title + " (" + fee + ").")
-  const tools = [
-    ...new Set([...item.tools_stack, ...(item.slug === "product-management-foundations" ? ["Figma"] : [])]),
-  ]
+  const tools = programmeTools(item)
   const {content,source,unavailable}=useSiteContent()
   const effort = item.weekly_effort?.trim() || (source==="published"&&!unavailable
     ? content.cataloguePresentation.courseEfforts?.find(row=>row.slug===item.slug)?.weekly_effort
@@ -162,9 +145,10 @@ export function CourseOverview({
     ["Working pros", "Connect the project to a problem you recognise at work."],
     ["Role switchers", "Show the decisions and skills behind your move to a new role."],
   ]
+  const productReview = item.slug === "product-management-foundations" ? "PRD, wireframe & product case review" : null
   const steps = course
     ? ["Complete the published modules", "Submit the required work", "Check your course completion status"]
-    : ["Build the capstone in SkyLab", "Pass the senior pull request review", "Share your verification link"]
+    : ["Build the capstone in SkyLab", productReview ?? "Pass the senior pull request review", "Share your verification link"]
   return (
     <div className="course-overview">
       <section className="pc-detail">
@@ -351,7 +335,7 @@ export function CourseOverview({
                     course.graded ? "Graded practical" : "Module exercises",
                     "Progress tracking",
                   ]
-                : ["Live sessions", "SkyLab workspace", "Senior PR review", "Verifiable credential"]
+                : ["Live sessions", "SkyLab workspace", productReview ?? "Senior PR review", "Verifiable credential"]
               ).map((t, i) => (
                 <li key={i}>{t}</li>
               ))}

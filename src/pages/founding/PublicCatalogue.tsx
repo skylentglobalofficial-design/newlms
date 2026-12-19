@@ -1,9 +1,10 @@
 import { programmePublicSlugs } from "@/lib/learner-discovery"
 import { publicProgramme } from "../../../server/src/lib/launch-programmes"
 import {subscribePublicCatalogueChanges} from "@/lib/catalogue-updates"
+import { programmeTools, weeklyTools } from "./programme-tools"
 import { CourseOverview } from "./CourseOverview"
 import { CoursePhoto, cover } from "./CourseMedia"
-import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
+import { Callback } from "@/components/VisitorEnquiry"
 import { WorkshopAvailability } from "@/components/WorkshopAvailability"
 
 import { lazy, useEffect, useState, type ReactNode } from "react"
@@ -157,8 +158,19 @@ const programmeScope = new Map([
   ["analytics-sql", "Live sprint on SQL and reporting"],
 ])
 
-// One accessible link covers the entire card. Availability is checked only
-// on the detail page, so quote latency cannot reorder the listing.
+// Use the detail page's verified offer without changing card order or bypassing sign-in.
+function Availability({item}:{item: Programme}) {
+  const {checkout, checking, retryOffer} = useEnrolmentState(item)
+  const label = item.type === "campus_bootcamp" ? "Campus enquiry"
+    : item.course && !item.fee_inr ? "Start free course"
+    : checking ? "Checking availability…"
+    : retryOffer ? "Check availability"
+    : checkout ? "Enrol Now"
+    : item.course && !/live/i.test(item.course.mode) ? "Request access · Waitlist"
+    : "Next cohort opens soon · Waitlist"
+  return <span className="pc-availability" data-open={Boolean(checkout)}>{label}</span>
+}
+
 export function ProgrammeCard({item}:{item:Programme}){
   const {pathname,search}=useLocation()
   const skills=skillsOf(item)
@@ -171,6 +183,7 @@ export function ProgrammeCard({item}:{item:Programme}){
         <span className="programme-mode">{modeOf(item)}</span> {item.duration_label}
       </span>
       <h3>{item.title}</h3>
+      <Availability item={item}/>
       {scope && <span className="pc-scope">{scope}</span>}
       {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
       <footer>
@@ -227,6 +240,21 @@ function searchKey(text:string){
   return text.normalize("NFKC").toLowerCase().replace(/[\s\p{Dash_Punctuation}]+/gu,"").replace(/generativeai/g,"genai")
 }
 
+function FeeComparison({items}: {items: Programme[]}) {
+  const groups = [
+    ["Workshop", items.filter(item => item.tuition_slot === "workshop")],
+    ["Live", items.filter(item => item.tuition_slot === "builder")],
+    ["Self-paced", items.filter(item => modeOf(item) === "Self-paced")],
+    ["Career Track", items.filter(item => item.tuition_slot === "full")],
+  ] as const
+  return <ul className="pc-fees" aria-label="Compare programme fees">
+    {groups.map(([label, rows]) => {
+      const fees = [...new Set(rows.map(item => item.fee_inr))].sort((a, b) => a - b)
+      return fees.length ? <li key={label}>{label} <strong>{fees.map(money).join(" / ")}</strong></li> : null
+    })}
+  </ul>
+}
+
 function Listing({type}:{type:keyof typeof listings}){
   const catalogue=useProgrammes()
   const source=catalogue.items.filter(item=>type==="all"?item.type!=="campus_bootcamp":item.type===type)
@@ -251,7 +279,10 @@ function Listing({type}:{type:keyof typeof listings}){
   const visible=source.filter(row=>(!category||categoryOf(row)===category)&&
     (!mode||modeOf(row)===mode)&&
     (!audience||recommendedAudiences(row).includes(audience))&&
-    [row.title,row.slug,row.category,categoryOf(row),...skillsOf(row),...row.tools_stack,...row.target_roles].some(value=>searchKey(value).includes(needle)))
+    [row.title,row.slug,row.category,categoryOf(row),...skillsOf(row),...programmeTools(row),...(weeklyTools[row.slug] ?? []),...row.target_roles,
+      row.short_summary,...row.key_outcomes,row.capstone_project.title,row.capstone_project.description,
+      ...row.curriculum_modules.flatMap(module=>[module.title,...module.topics,module.deliverable]),
+    ].some(value=>searchKey(value).includes(needle)))
   const listing=listings[type]
   const [expanded,setExpanded]=useState(false)
   const hasFilters=Boolean(category||mode||audience)
@@ -271,6 +302,7 @@ function Listing({type}:{type:keyof typeof listings}){
       </Link>}
     </div></section>
     <section id="courses" className="pc-list"><div className="portal-width">
+      {type==="all" && source.length>0 && <FeeComparison items={source}/>}
       {source.length>0&&(type!=="career_track"||source.length>2||hasFilters||term)&&<div className="pc-filters" data-expanded={expanded} data-modes={type==="all"}>
         <label>Find a programme<input type="search" value={term} onChange={e=>filter("q",e.target.value)} placeholder="Search by skill, tool or role"/></label>
         <button type="button" className="pc-filter-toggle" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
@@ -300,15 +332,15 @@ function Listing({type}:{type:keyof typeof listings}){
           <p role="status">{audience
             ? `Showing ${visible.length} recommended ${visible.length===1?"programme":"programmes"} for ${audienceLabels[audience]}`
             : `${visible.length} published ${visible.length===1?"programme":"programmes"}`}</p>
-          {(hasFilters||term)&&source.length>0&&<button type="button" className="pc-link" onClick={resetFilters}>
+          {(hasFilters||term)&&visible.length>0&&<button type="button" className="pc-link" onClick={resetFilters}>
             {audience ? `Show all ${source.length} ${source.length===1?"programme":"programmes"}` : "Clear filters"}
           </button>}
         </div>
-        {campus&&<Link className="pc-link pc-campus" to="/colleges/bootcamps">Looking for an on-campus bootcamp? →</Link>}
-        {!visible.length&&type==="all"&&<UpcomingTracks needle={needle}/>}
-        {!visible.length&&<div className="pc-request">
-          <h3>Can’t find your topic? Request a callback.</h3>
-          <VisitorEnquiry key={term} interest={term.trim()||listing.label} campus={type==="campus_bootcamp"}/>
+        {campus&&visible.length>0&&<Link className="pc-link pc-campus" to="/colleges/bootcamps">Looking for an on-campus bootcamp? →</Link>}
+        {!visible.length&&source.length>0&&<div className="pc-empty">
+          <h2>No programmes match your filters</h2>
+          <p>Try a different skill or clear your search and filters.</p>
+          <button type="button" className="portal-button" onClick={resetFilters}>Reset filters</button>
         </div>}
         {visible.length?<Cards items={visible}/>:source.length?null:
           <p>No published {listing.label.toLowerCase()} yet. <a className="pc-link" href={whatsappUrl("Please let me know when "+listing.label+" open.")}>Ask about availability →</a></p>}

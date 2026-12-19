@@ -81,7 +81,7 @@ async function main() {
       title: `Builder course ${suffix}`,
       slug: `builder-${suffix}`,
       description: "A draft created through the curriculum API.",
-      category: "Test",
+      category: "Business",
       price: 3500,
       originalPrice: 4100,
       duration: "6 weeks",
@@ -180,6 +180,10 @@ async function main() {
 
   const published = await request(adminJar, `/admin/curriculum/courses/${courseId}/publish`, { method: "POST", csrf: true, body: {} })
   assert(published.response.status === 200 && published.data.data.publicationStatus === "PUBLISHED", "publish failed")
+  const invalidEdit = await request(adminJar, `/admin/curriculum/courses/${courseId}`, {
+    method: "PATCH", csrf: true, body: { category: "zzz" },
+  })
+  assert(invalidEdit.response.status === 400, "Published courses cannot be patched with placeholder metadata")
   const visible = await fetch(`${API_BASE}/catalog/courses/${created.data.data.slug}`)
   assert(visible.status === 200, "Published course must appear in the catalogue")
   const publicDetail = (await visible.json()).data

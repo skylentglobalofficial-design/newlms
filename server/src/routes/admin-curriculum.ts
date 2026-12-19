@@ -1,6 +1,6 @@
 import { batchProducts, reservedEvents } from "../lib/course-batches.js"
 import crypto from "node:crypto"
-import { hasPublicCourseDescription } from "../lib/course-publication.js"
+import { builderCopyReady, usableCopy } from "../lib/public-copy.js"
 import { Router } from "express"
 import { z } from "zod"
 import { CoursePublicationStatus, CurriculumNodeType, RoleName } from "@prisma/client"
@@ -291,8 +291,16 @@ adminCurriculumRouter.patch("/courses/:courseId", ...guards, async (req: Authent
   if (!params.success || !body.success) return res.status(400).json({ error: "Validation failed" })
   if (await refuseAuthoring(res)) return
   try {
-    const existing = await prisma.course.findUnique({ where: { id: params.data.courseId }, select: { id: true, slug: true } })
+    const existing = await prisma.course.findUnique({
+      where: { id: params.data.courseId }, select: { id: true, slug: true, publicationStatus: true },
+    })
     if (!existing) return res.status(404).json({ error: "Course not found" })
+    const { title, category, description } = body.data
+    if (existing.publicationStatus === "PUBLISHED" &&
+      ((title !== undefined && !usableCopy(title)) || (category !== undefined && !usableCopy(category)) ||
+        (description !== undefined && !usableCopy(description, true)))) {
+      return res.status(400).json({ error: "Replace placeholder copy or revert the course to draft first." })
+    }
     await prisma.course.update({
       where: { id: existing.id },
       select: { id: true },
@@ -679,8 +687,8 @@ adminCurriculumRouter.post("/courses/:courseId/publish", ...guards, async (req: 
   try {
     const course = await loadCourse(params.data.courseId)
     if (!course) return res.status(404).json({ error: "Course not found" })
-    if (optionalField<boolean>(course, "authoredInApp") && !hasPublicCourseDescription(course.desc)) {
-      return res.status(400).json({ error: "Add a course description before publishing." })
+    if (optionalField<boolean>(course, "authoredInApp") && !builderCopyReady(course)) {
+      return res.status(400).json({ error: "Replace missing or placeholder title, category, description or lesson titles before publishing." })
     }
     const lectures = course.curriculum.reduce((sum, module) => sum + module.nodes.length, 0)
     if (course.curriculum.length === 0 || lectures === 0) {

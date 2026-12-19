@@ -1,9 +1,12 @@
 import { withBatchTargets } from "../lib/course-batches.js"
+import { programmePublicSlugs } from "../lib/portal-info.js"
+import { programIsCatalogueVisible } from "../lib/program-catalogue-visibility.js"
+import { hasPublicCourseDescription } from "../lib/course-publication.js"
 import { builderCatalogue } from "../lib/builder-catalogue.js"
 import { randomUUID } from "node:crypto"
 import { downloadFile, isStorageConfigured, uploadFile } from "../lib/storage.js"
 import { raw, Router, type Response } from "express"
-import { Prisma } from "@prisma/client"
+import { Prisma, type PublicProgramme } from "@prisma/client"
 import { z } from "zod"
 import { prisma } from "../lib/prisma.js"
 import { programmeInput, programmeSlug } from "../lib/programme-schema.js"
@@ -29,17 +32,36 @@ function unavailable(res: Response) {
 }
 // Share publication rules and CMS precedence with page previews and the sitemap.
 // Resolving availability belongs only to the public API.
+// Database rows carry read-only metadata that the strict write schema must reject.
+function publishable({id, revision, updated_at, tuition_slot, ...input}: PublicProgramme) {
+  return programmeInput.safeParse(input).success
+}
+
 export async function publishedProgrammes() {
   const [rows, builder] = await Promise.all([
     prisma.publicProgramme.findMany({where:published, orderBy}),
     builderCatalogue(),
   ])
   const slugs = new Set(rows.map(row => row.slug))
-  return [...rows, ...builder.filter(row => !slugs.has(row.slug))]
+  return [...rows.filter(publishable), ...builder.filter(row => !slugs.has(row.slug))]
 }
 
 export async function publishedProgramme(slug:string) {
-  return await prisma.publicProgramme.findFirst({where:{...published, slug}}) ?? (await builderCatalogue(slug))[0]
+  const row = await prisma.publicProgramme.findFirst({where:{...published, slug}})
+  return row ? (publishable(row) ? row : undefined) : (await builderCatalogue(slug))[0]
+}
+
+// ProgrammeDetail also resolves historical programme links and public LMS courses.
+export async function publicDetailExists(slug: string) {
+  if (!programmeSlug.safeParse(slug).success) return false
+  const alias = slug === "data-analytics" ? "analytics-sql" : programmePublicSlugs.get(slug)
+  if (alias && await publishedProgramme(alias)) return true
+  const program = await prisma.program.findUnique({where:{slug},select:{id:true}})
+  if (program && await programIsCatalogueVisible(prisma, program.id)) return true
+  const course = await prisma.course.findUnique({
+    where: {slug}, select: { publicationStatus:true, authoredInApp:true, desc:true },
+  })
+  return course?.publicationStatus === "PUBLISHED" && (!course.authoredInApp || hasPublicCourseDescription(course.desc))
 }
 
 publicProgrammes.get("/",async (_req,res) => {
@@ -81,9 +103,8 @@ publicProgrammes.get("/hero/:file", async (req: AuthenticatedRequest, res) => {
   const url = "/api/public/programmes/hero/" + match[0]
   const listing = await prisma.publicProgramme.findFirst({
     where: { ...published, OR: [{ hero_image_url: url }, { capstone_project: { path: ["preview_image_url"], equals: url } }] },
-    select: { id: true },
   })
-  if (!listing) {
+  if (!listing || !publishable(listing)) {
     const auth = await attachAuth(req)
     if (!auth || auth.user.mustChangePassword || !hasApiRole(req, "superadmin")) return res.sendStatus(404)
   }

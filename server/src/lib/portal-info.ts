@@ -48,7 +48,7 @@ export function portalForPath(pathname: string) {
 
 /** Preserve campaign parameters on the old campus entry point. */
 export function campusRedirectLocation(url: string) {
-  const match = /^\/(?:business|campus)\/?([?#].*)?$/i.exec(url)
+  const match = /^\/(?:business|campus|institutions)\/?([?#].*)?$/i.exec(url)
   return match ? "/colleges" + (match[1] ?? "") : null
 }
 
@@ -77,3 +77,14 @@ export function canonicalPublicPath(path: string) {
   if (/^\/(?:programmes|programs)\//.test(route)) return route.replace(/^\/programs\//, "/programmes/")
   return path
 }
+
+// These LMS programmes have different public catalogue slugs. Never translate
+// a course, preview selection or checkout identifier into a live batch offer.
+export const programmePublicSlugs = new Map([
+  ["data-analytics-pro", "analytics-generative-ai"],
+  ["data-science-ai", "analytics-generative-ai"],
+  ["full-stack", "full-stack-engineering"],
+  ["generative-ai-program", "analytics-generative-ai"],
+  ["product-management", "product-management-foundations"],
+  ["sql-certificate", "analytics-sql"],
+])
