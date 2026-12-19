@@ -1,4 +1,4 @@
-import { canonicalPublicPath, heroAsset, portalForPath } from "./portal-info.js"
+import { canonicalPublicPath, heroAsset, portalForPath, programmePreviewText } from "./portal-info.js"
 
 /** Public site origin. www is an alias; pages and redirects use the apex. */
 export const CANONICAL_ORIGIN = "https://skylent.live"
@@ -80,7 +80,8 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
 
   const route = new URL(cleanUrl).pathname.replace(/\/$/, "")
   const page = PUBLIC_PAGE_META[route]
-  const portal = portalForPath(route)
+  // An alias shares its canonical URL but keeps the page title visitors see.
+  const portal = portalForPath(pathname) ?? portalForPath(route)
   const image = portal
     ? { path: portal.image, alt: portal.alt }
     : SHARE_IMAGES[page?.image ?? "workspace"]
@@ -96,7 +97,7 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
   } else if (route === "/verify" || route.startsWith("/verify/")) {
     ogTitle = "Verify a Skylent certificate"
     ogDesc = "Check an issued certificate and view any assessed evidence available on its record."
-  } else if (route === "/events" || route === "/workshop" || route.startsWith("/events/")) {
+  } else if (route === "/events" || /^\/workshops?\/?$/.test(pathname) || route.startsWith("/events/")) {
     ogTitle = "Workshops and Events · Skylent"
     ogDesc = "See the published schedule, price and registration availability for Skylent workshops."
   } else if (route.startsWith("/programmes/")) {
@@ -109,8 +110,8 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
       "Unite your graded projects, verifiable certificates, and role skill-gap match in one recruiter-ready profile."
   }
 
-  const escTitle = escapeMetadata(ogTitle)
-  const escDesc = escapeMetadata(ogDesc)
+  const escTitle = escapeMetadata(programmePreviewText(ogTitle))
+  const escDesc = escapeMetadata(programmePreviewText(ogDesc))
   const src = programme?.hero_image_url || image.path
   const imageUrl = escapeMetadata(new URL(src, CANONICAL_ORIGIN).href)
   const dimensions = heroAsset(src) ?? (!programme?.hero_image_url && !portal ? SHARE_IMAGES[page?.image ?? "workspace"] : undefined)

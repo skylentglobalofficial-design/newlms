@@ -1345,6 +1345,10 @@ async function runFoundingLaunch(viewport) {
         await page.goto(origin+"/programmes/builder-sprint",{waitUntil:"domcontentloaded"})
         await page.locator("main h1").first().waitFor()
         await settle(page)
+        for (const tag of ["meta[name=description]", 'meta[property="og:description"]']) {
+          const copy = await page.locator(tag).getAttribute("content")
+          assert.doesNotMatch(copy, /senior engineer|pull request/i)
+        }
         assert.match(await page.locator("main").innerText(),/Shareable project portfolio/)
         assert.doesNotMatch(await page.locator("main").innerText(),/GitHub PR portfolio|Code review/)
         for(const path of ["/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout"]){
@@ -3094,7 +3098,7 @@ async function runFoundingLaunch(viewport) {
       await screenshot("business")
     })
     if ([1440,390].includes(viewport.width)) await step("Secondary pages share the public palette and sitemap canonicals",async()=>{
-      for (const path of ["/labs","/verify","/programmes"]) {
+      for (const [path, primary] of [["/labs","/skylab"],["/verify","/verify"],["/programmes","/programmes"]]) {
         await page.goto(origin+path,{waitUntil:"domcontentloaded"})
         await page.locator(path==="/programmes"?".portal-nav":".skylent-public-canvas .career-header").waitFor()
         await settle(page)
@@ -3102,7 +3106,7 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await phone.innerText(),"+91 6370044001")
         assert.match(await phone.evaluate(el=>getComputedStyle(el).fontFamily),/Inter/)
         await verifySurfaceTokens()
-        assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://skylent.live"+path)
+        assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://skylent.live"+primary)
         await noOverflow()
       }
     })

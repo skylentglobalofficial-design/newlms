@@ -41,6 +41,15 @@ export function heroAsset(src: string) {
   return heroAssets.get(src.replace(/^https:\/\/skylent\.live\//, "/").split(/[?#]/,1)[0])
 }
 
+// Older CMS summaries also populate social tags after client-side navigation.
+export function programmePreviewText(text: string) {
+  return text
+    .replace(/\ba mentor and senior engineer review\b/gi, "structured mentor feedback")
+    .replace(/\bsenior (?:PR|pull request) reviews?\b/gi, "structured mentor feedback")
+    .replace(/\bsenior\s+engineer(s?)\b/gi, "mentor$1")
+    .replace(/\bpull\s+request(s?)\b/gi, "project submission$1")
+}
+
 const publicPages:Record<string,[string,string]> = {
   "/labs":["Practice Labs","Practise SQL in your browser and check the results against a retail sales dataset."],
   "/terms":["Terms & Conditions","Read Skylent’s enrolment, payment and refund terms and find out how to raise a grievance."],
@@ -49,7 +58,7 @@ const publicPages:Record<string,[string,string]> = {
   "/programmes":["Programmes","Compare our live workshops, career tracks and self-paced courses by topic, format and fee."],
   "/tracks":["Career Tracks","Compare live Builder Sprints and full career tracks with SkyLab reviews and interview practice."],
   "/certifications":["Advanced Certifications","Explore industry projects alongside a B.Tech, BCA or MBA."],
-  "/skylab":["Inside SkyLab","Run a SQL query and see a senior engineer review a pull request."],
+  "/skylab":["Inside SkyLab","Try SkyLab live: run real SQL queries in your browser and see how structured mentor project reviews work."],
   "/colleges/bootcamps":["Campus Bootcamps","Review the two-day AI and data bootcamp curriculum, projects and registration details."],
   "/colleges/tpo-report":["TPO & NAAC Report","Preview a department-wise skills report for placement and NAAC documentation."],
   "/colleges/rollout":["Campus Rollout","Plan the 72-hour rollout, campus lab setup and agreement with Skylent."],
@@ -91,8 +100,9 @@ export function canonicalPublicPath(path: string) {
   if (course) return course
   if (route === "/team") return "/about"
   if (campusRedirectLocation(route)) return "/colleges"
-  if (route === "/workshops" || route === "/workshop") return "/workshop"
-  if (["/programs", "/programmes"].includes(route)) return "/programmes"
+  if (route === "/workshops" || route === "/workshop") return "/programmes/weekend-workshop"
+  if (route === "/labs") return "/skylab"
+  if (["/programs", "/programmes", "/tracks", "/certifications"].includes(route)) return "/programmes"
   if (/^\/(?:programmes|programs)\//.test(route)) return route.replace(/^\/programs\//, "/programmes/")
   return path
 }

@@ -1,4 +1,5 @@
 import { foundingOfferForKey } from "./founding-offers.js"
+import { programmePreviewText } from "./portal-info.js"
 import type { Programme } from "./programme-schema.js"
 
 // Public slugs only. Self-paced LMS courses keep their own published prices and identities.
@@ -37,9 +38,10 @@ export function programmeTitle(item:Pick<Programme,"slug"|"title"> & {course?:un
 }
 
 export function publicProgramme(item: Programme): Programme {
-  if (item.course) return { ...item, title: programmeTitle(item) }
+  const title = programmePreviewText(programmeTitle(item))
+  const short_summary = programmePreviewText(item.short_summary)
+  if (item.course) return { ...item, title, short_summary }
   const founding = foundingForSlug(item.slug)
-  const title = programmeTitle(item)
   const fee_inr = founding?.fee ?? programmeFees.get(item.slug) ?? item.fee_inr
-  return { ...item, title, fee_inr }
+  return { ...item, title, short_summary, fee_inr }
 }

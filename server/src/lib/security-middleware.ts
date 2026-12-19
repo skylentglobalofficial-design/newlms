@@ -2,8 +2,10 @@ import crypto from "node:crypto"
 import cors from "cors"
 import express, { type NextFunction, type Request, type Response } from "express"
 import rateLimit from "express-rate-limit"
+import onHeaders from "on-headers"
 
 export const JSON_BODY_LIMIT = process.env.JSON_BODY_LIMIT ?? "500kb"
+export const NO_STORE = "no-store, no-cache, must-revalidate, proxy-revalidate"
 
 const SAFE_REQUEST_ID = /^[a-zA-Z0-9._-]{1,64}$/
 
@@ -117,6 +119,13 @@ export function securityHeaders(request: Request, response: Response, next: Next
   response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
   if (process.env.NODE_ENV === "production") {
     response.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if (!response.hasHeader("Content-Security-Policy")) {
+      response.setHeader("Content-Security-Policy", "frame-ancestors 'none'")
+    }
+    // Enforce at send time, including API media handlers that set their own cache policy.
+    if (/^\/(?:api(?:\/|$)|dashboard|learn|admin|login|signup|account|os(?:\/|$))/i.test(request.path)) {
+      onHeaders(response, () => response.setHeader("Cache-Control", NO_STORE))
+    }
   }
   next()
 }

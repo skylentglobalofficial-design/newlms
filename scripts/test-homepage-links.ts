@@ -125,7 +125,7 @@ for (const path of ["/courses/../private", "/api/courses/foo", "/learn/data-anal
 assert.equal(courseRedirectLocation("/courses/?q=sql#offer-analytics-sql"),"/programmes?q=sql#offer-analytics-sql")
 assert.equal(canonicalUrlForPath("/courses"),"https://skylent.live/programmes")
 const sitemap=readFileSync("public/sitemap.xml","utf8")
-const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/tracks","/certifications","/skylab","/programmes","/workshop","/sprint","/labs","/diagnostic","/verify","/about"]
+const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/skylab","/programmes","/career-os","/sprint","/diagnostic","/verify","/about"]
 assert.equal(campusRedirectLocation("/campus/?utm_source=qa"),"/colleges?utm_source=qa")
 assert.equal(canonicalUrlForPath("/campus"),"https://skylent.live/colleges")
 const slugs=[...records.map(r=>r.slug),"product-management","data-analytics"]
@@ -135,8 +135,23 @@ assert.equal((revised.match(/<loc>/g)??[]).length,routes.length+1)
 assert(revised.includes("/programmes/new-course")&&!revised.includes("/programmes/analytics-sql"))
 routes.push(...slugs.sort().map(slug=>"/programmes/"+slug))
 assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]),routes.map(path=>"https://skylent.live"+path))
-assert.equal(canonicalUrlForPath("/workshops"),"https://skylent.live/workshop")
-for (const path of routes) assert.equal(canonicalUrlForPath(path),"https://skylent.live"+path)
+for (const [alias, primary] of [
+  ["/workshop", "/programmes/weekend-workshop"], ["/workshops", "/programmes/weekend-workshop"],
+  ["/labs", "/skylab"], ["/tracks", "/programmes"], ["/certifications", "/programmes"],
+]) {
+  assert(!routes.includes(alias) && routes.includes(primary))
+  assert.equal(canonicalUrlForPath(alias + "/?from=qa"), "https://skylent.live" + primary)
+}
+const skyLabDescription = "Try SkyLab live: run real SQL queries in your browser and see how structured mentor project reviews work."
+const skyLab = injectOpenGraphMeta(html, "/skylab")
+assert(skyLab.includes('<meta name="description" content="' + skyLabDescription + '">'))
+assert(skyLab.includes('<meta property="og:description" content="' + skyLabDescription + '">'))
+for (const path of routes) {
+  assert.equal(canonicalUrlForPath(path), "https://skylent.live" + path)
+  const programme = records.find(row => path === "/programmes/" + row.slug)
+  const head = injectOpenGraphMeta(html, path, programme).split("</head>")[0]
+  assert.doesNotMatch(head, /senior engineer|pull request/i, path)
+}
 assert.deepEqual(records.filter(p=>p.tuition_slot&&p.tuition_slot!=="campus").map(p=>p.fee_inr),[499,4999,11999])
 assert.equal(workshop.title,"2-Day Live Weekend Workshop")
 assert.equal(workshop.checkout_slug,"founding-applied-work-sprint")
