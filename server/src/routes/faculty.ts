@@ -264,7 +264,11 @@ facultyRouter.get("/progress", requireAuth, requireRoles("faculty", "superadmin"
   res.set("Cache-Control", "private, no-store")
   try {
     const assignments = await prisma.facultyCourseAssignment.findMany({
-      where: { userId: req.auth!.user.id, courseId, course: { slug: courseSlug } },
+      where: {
+        userId: req.auth!.user.id,
+        ...(courseId ? { courseId } : {}),
+        ...(courseSlug ? { course: { slug: courseSlug } } : {}),
+      },
       select: { courseId: true },
     })
     if (!assignments.length) {
