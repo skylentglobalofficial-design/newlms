@@ -32,6 +32,7 @@ const viewports = [
 // dist. The historical Vite-only homepage variants cannot run in production.
 const production = process.argv.includes("--production")
 const cardsOnly = process.argv.includes("--storefront-cards")
+const detailOnly = process.argv.includes("--course-detail")
 const studioOnly = production || process.argv.includes("--course-studio")
 const portalViewports = [...(studioOnly ? viewports.filter(v=>v.width===390) : viewports), {width:1440,height:900}]
 const result = { notice: FIXTURE_NOTICE, startedAt: new Date().toISOString(), commit: process.env.GITHUB_SHA || null, playwright: PLAYWRIGHT_VERSION, origin, cases: [], fatalErrors: [] }
@@ -1250,6 +1251,154 @@ async function runFoundingLaunch(viewport) {
   await scenario(viewport,"founding-launch",fixture,async({page,item,step,screenshot})=>{
     const go=async(path)=>{await page.goto(origin+path,{waitUntil:"domcontentloaded"});await page.locator(".fl h1").waitFor();await settle(page)}
     const noOverflow=async()=>{const g=await geometry(page);assert(g.scrollWidth<=g.clientWidth+1,"Founding page horizontal overflow: "+g.scrollWidth+" / "+g.clientWidth)}
+    if(detailOnly){
+      const FORBIDDEN=/coming soon|\bdraft\b|\bpartial\b|in development|no live openings|not available yet/i
+      const consoleErrors=[]
+      page.on("console",m=>{if(m.type()==="error"&&!/Failed to load resource/.test(m.text()))consoleErrors.push(m.text())})
+      page.on("pageerror",e=>consoleErrors.push(e.message))
+      const template=fixture.programmesV2.find(row=>row.slug==="analytics-sql")
+      const selfModules=template.curriculum_modules
+      fixture.programmesV2.push(
+        {...template,id:"data-analytics",slug:"data-analytics",title:"Data Analytics",fee_inr:4999,course:{mode:"Self-paced",level:"Beginner",hasLab:false,graded:true,forWhom:["Analysts starting out"]},checkout_kind:null,checkout_slug:null,key_outcomes:["Write SQL","write  sql","WRITE SQL","Build a dashboard"]},
+        {...template,id:"qa-demo",slug:"xyz",title:"xyz",category:"zzz",fee_inr:1,checkout_kind:null,checkout_slug:null},
+      )
+      fixture.analytics={slug:"data-analytics",title:"Data Analytics",mode:"Self-paced",enrollable:true,desc:"Real course payload",outcomes:["x"],forWhom:[],
+        curriculum:[{title:selfModules[0].title,order:0,nodes:[
+          {title:"Intro video",order:0,nodeType:"VIDEO"},{title:"Reading",order:1,nodeType:"NOTES"},{title:"Check",order:2,nodeType:"QUIZ"},{title:"Submit analysis",order:3,nodeType:"ASSIGNMENT"},{title:"Subtopic",order:4,nodeType:"TOPIC"}]}]}
+      const header=viewport.width<=680?60:66
+      async function inspectDetail(slug,{practice,counts}){
+        await page.goto(origin+"/programmes/"+slug,{waitUntil:"domcontentloaded"})
+        await page.locator(".cd-subnav").waitFor()
+        await settle(page)
+        await screenshot("detail-top-"+slug)
+        const row=fixture.programmesV2.find(item=>item.slug===slug)
+        const labels=await page.locator(".cd-subnav a").allTextContents()
+        assert.deepEqual(labels,["Overview",...(row.key_outcomes.length?["Learn"]:[]),"Curriculum","Evidence",...(practice?["Practice"]:[])],slug+" sub-nav")
+        assert.equal(await page.locator("#skylab").count(),practice?1:0,slug+" practice section")
+        assert.equal(await page.locator(".cd-subnav").evaluate(el=>getComputedStyle(el).position),"sticky")
+        // Sticky bar sits directly under the sticky site header after scrolling.
+        await page.evaluate(()=>window.scrollTo({top:document.getElementById("curriculum").offsetTop-40,behavior:"instant"}))
+        await settle(page)
+        const top=await page.locator(".cd-subnav").evaluate(el=>el.getBoundingClientRect().top)
+        assert(Math.abs(top-header)<=2,slug+" sub-nav top "+top)
+        await page.locator('.cd-subnav a[href="#evidence"]').click()
+        await page.locator('.cd-subnav a[href="#evidence"][aria-current]').waitFor()
+        // Smooth scrolling is still moving: wait until the section is under the bars or the page ends.
+        await page.waitForFunction(h=>{const t=document.getElementById("evidence").getBoundingClientRect().top;return t<=h+160||scrollY+innerHeight>=document.documentElement.scrollHeight-2},header,{timeout:6000})
+        await settle(page)
+        const evidenceTop=await page.locator("#evidence").evaluate(el=>el.getBoundingClientRect().top)
+        assert(evidenceTop>=header&&evidenceTop<=header+160,slug+" evidence anchor "+evidenceTop)
+        if(viewport.width===390)assert(await page.locator(".cd-subnav ul").evaluate(el=>getComputedStyle(el).overflowX==="auto"&&el.scrollWidth>=el.clientWidth))
+        // Summary uses real counts only.
+        const summary=Object.fromEntries(await page.locator(".cd-summary dl div").evaluateAll(rows=>rows.map(r=>[r.querySelector("dt").textContent,Number(r.querySelector("dd").textContent)])))
+        assert.equal(summary.Modules,row.curriculum_modules.length,slug+" modules")
+        assert(Object.values(summary).every(value=>value>0),slug+" zero metric shown")
+        for(const [label,value] of Object.entries(counts))assert.equal(summary[label],value,slug+" "+label)
+        for(const label of Object.keys(summary))assert(["Modules","Lessons","Quizzes","Tasks / Assignments"].includes(label))
+        assert.equal(await page.locator(".cd-capstone strong").innerText(),await page.locator(".course-project-title").innerText().catch(()=>row.capstone_project.title))
+        // Learning items are unique, numbered and complete.
+        const learn=await page.locator(".cd-learn li p").allTextContents()
+        assert.equal(new Set(learn.map(t=>t.toLowerCase().replace(/\s+/g," ").trim())).size,learn.length,slug+" duplicate outcomes")
+        assert.deepEqual(await page.locator(".cd-learn li > span").allTextContents(),learn.map((_,i)=>String(i+1).padStart(2,"0")))
+        if(viewport.width>760)assert.equal(await page.locator(".cd-learn").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),2)
+        // Timeline: Module 01 open with Preview, the rest collapsed and togglable.
+        const modules=page.locator(".cd-timeline > li")
+        assert.equal(await modules.count(),row.curriculum_modules.length)
+        assert.deepEqual(await page.locator(".cd-timeline > li .cd-step").allTextContents(),row.curriculum_modules.map((_,i)=>String(i+1).padStart(2,"0")))
+        assert.equal(await modules.first().locator("details").getAttribute("open")!==null,true)
+        assert.equal(await modules.first().locator(".cd-pill").innerText(),"Preview")
+        for(let i=1;i<await modules.count();i++){
+          assert.equal(await modules.nth(i).locator("details").getAttribute("open"),null,slug+" module "+(i+1)+" should start collapsed")
+          assert.equal(await modules.nth(i).locator(".cd-pill").innerText(),"Enrolled learners")
+        }
+        const second=modules.nth(1).locator("details")
+        await modules.nth(1).locator("summary").click()
+        assert.notEqual(await second.getAttribute("open"),null)
+        await modules.nth(1).locator("summary").click()
+        assert.equal(await second.getAttribute("open"),null)
+        // Evidence honesty, verify widget and clean copy.
+        assert.equal(await page.locator(".cd-statement").innerText(),"A certificate is a verifiable record of completion — not project evidence, and not a job guarantee.")
+        const input=page.getByLabel("Certificate ID")
+        await input.fill("not-a-code")
+        await page.getByRole("button",{name:"Verify",exact:true}).click()
+        await page.getByText("Certificate IDs look like SKL-2026-DA-1A2B3C.").waitFor()
+        assert.doesNotMatch(await page.locator("main").innerText(),FORBIDDEN,slug+" forbidden badge copy")
+        // Cross-sell: at most four, never this course, never placeholders.
+        const more=await page.locator("#more a").evaluateAll(links=>links.map(a=>a.getAttribute("href")))
+        assert(more.length>=1&&more.length<=4,slug+" cross-sell count "+more.length)
+        assert(!more.includes("/programmes/"+slug)&&!more.some(href=>/xyz|zzz|qa/i.test(href)),slug+" cross-sell leak "+more)
+        assert.doesNotMatch(await page.locator("#more").innerText(),/xyz|zzz|qa demo/i)
+        await noOverflow()
+      }
+      await step("Programme detail: analytics-sql sub-nav, counts, timeline, evidence and cross-sell",async()=>{
+        await inspectDetail("analytics-sql",{practice:true,counts:{}})
+        await screenshot("detail-analytics-sql")
+      })
+      await step("Programme detail: full-stack-engineering has no mismatched practice preview",async()=>{
+        await inspectDetail("full-stack-engineering",{practice:false,counts:{}})
+      })
+      await step("Programme detail: self-paced course shows real lesson, quiz and assignment counts",async()=>{
+        await inspectDetail("data-analytics",{practice:true,counts:{Lessons:2,Quizzes:1,"Tasks / Assignments":1}})
+        const first=await page.locator(".cd-timeline > li").first().innerText()
+        assert(/2 lessons · 1 quiz · 1 assignment/.test(first)&&first.includes("Intro video")&&first.includes("Submit analysis")&&!first.includes("Subtopic"))
+        assert.equal((await page.locator(".cd-learn li p").allTextContents()).length,2)
+        // Preview Module 1 and the callback trigger.
+        await page.locator('.cd-hero-actions a[href="#module-1"]').click()
+        assert.notEqual(await page.locator("#module-1").getAttribute("open"),null)
+        const trigger=page.getByRole("button",{name:"Request a callback",exact:true}).first()
+        await trigger.click()
+        await page.getByRole("dialog",{name:"Request a callback"}).getByLabel("Full name").waitFor()
+        await page.keyboard.press("Escape")
+        await page.locator(".cd-hero-actions button:focus").waitFor()
+      })
+      await step("Hero keeps fee, availability and one primary action; closed offers stay closed",async()=>{
+        await page.goto(origin+"/programmes/weekend-workshop",{waitUntil:"domcontentloaded"})
+        await page.locator(".cd-badges").waitFor()
+        await settle(page)
+        assert.match(await page.locator(".cd-badges").innerText(),/Enrolment closed[\s\S]*₹499/)
+        assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
+        assert.equal(await page.locator(".pc-detail .portal-actions > :is(a,button)[data-track-enrol]").count(),1)
+        assert((await page.locator(".cd-subtitle").innerText()).length<=152)
+      })
+      await step("/sprint copy, closed state, titles and canonicals",async()=>{
+        const read=async path=>{
+          await page.goto(origin+path,{waitUntil:"domcontentloaded"})
+          await page.locator("main h1").first().waitFor()
+          await settle(page)
+          return {title:await page.title(),canonical:await page.locator('link[rel="canonical"]').getAttribute("href"),text:await page.locator("main").innerText(),checkout:await page.locator('a[href^="/checkout"]').count()}
+        }
+        const sprint=await read("/sprint")
+        const workshop=await read("/programmes/weekend-workshop")
+        assert.equal(sprint.canonical,"https://skylent.live/sprint")
+        assert.equal(workshop.canonical,"https://skylent.live/programmes/weekend-workshop")
+        assert(sprint.title&&workshop.title&&sprint.title!==workshop.title,"titles must differ: "+sprint.title+" | "+workshop.title)
+        for(const page_ of [sprint,workshop])assert.equal(page_.checkout,0)
+        assert.doesNotMatch(sprint.text,/GitHub Portfolio|senior engineer|senior pull request|Senior Engineer PR/i)
+        assert.doesNotMatch(sprint.text,FORBIDDEN)
+        await page.goto(origin+"/skylab",{waitUntil:"domcontentloaded"})
+        await page.locator("main h1").first().waitFor()
+        assert.doesNotMatch(await page.locator("main").innerText(),/senior engineer|pull request/i)
+      })
+      await step("Career record preview on /career-os",async()=>{
+        await page.goto(origin+"/career-os",{waitUntil:"domcontentloaded"})
+        await page.locator(".cpx-record").waitFor()
+        await settle(page)
+        assert.deepEqual(await page.locator(".cpx-record__flow b").allTextContents(),["Lessons","Quizzes","Tasks","Projects","Certificates"])
+        assert.doesNotMatch(await page.locator("main").innerText(),FORBIDDEN)
+        await noOverflow()
+        await screenshot("career-record")
+      })
+      await step("Homepage regression: hero and footer callback dialog",async()=>{
+        await go("/")
+        assert.equal(await page.locator("#hero h1").textContent(),"Build real projects and show verified proof.")
+        await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"instant"}))
+        await page.locator(".career-footer").getByRole("button",{name:"Request a callback",exact:true}).click()
+        await page.getByRole("dialog",{name:"Request a callback"}).getByRole("combobox",{name:"Interest",exact:true}).waitFor()
+        await page.keyboard.press("Escape")
+      })
+      await step("No console or page errors across the checked pages",async()=>{assert.deepEqual(consoleErrors,[])})
+      return
+    }
     if(cardsOnly){
       await step("Homepage spacing, contrast, audience copy and legal links",async()=>{
         await go("/")
@@ -1442,7 +1591,7 @@ async function runFoundingLaunch(viewport) {
           }
           for(const [slug,title] of cases){
             await go("/courses/"+slug)
-            assert.equal(await page.locator("h1").innerText(),title)
+            assert.equal((await page.locator("h1").innerText()).replace(/\s+/g," "),title)
             assert.match(await page.locator(".course-pricing").innerText(),/₹4,999/)
           }
           await go("/courses?q=SQL#offer-analytics-sql")
@@ -1499,7 +1648,7 @@ async function runFoundingLaunch(viewport) {
                 const pay=page.locator(".pc-detail a[data-track-enrol]").first()
                 assert.equal(await pay.getAttribute("href"),"/checkout?kind=course&slug=product-management")
                 assert.equal(await pay.innerText(),"Enrol Now →")
-                assert.match(await page.locator(".pc-detail").innerText(),/Prioritise opportunities and synthesise research/)
+                assert.match(await page.locator("#learn").innerText(),/Prioritise opportunities and synthesise research/)
                 await pay.click()
                 await page.getByRole("button",{name:"Sign in to continue"}).waitFor()
                 assert.equal(await page.locator(".order-main .programme-fee").innerText(),"₹6,999")
@@ -2293,7 +2442,9 @@ async function runFoundingLaunch(viewport) {
         assert((await page.locator("button[data-track-enrol]").allTextContents()).every(t=>t.includes("Request a batch")))
         assert.equal(await page.locator(".pc-card").count(),0)
         assert.equal(await page.locator(".portal-nav a[href='/sprint']").count(),1)
-        for(const other of fixture.programmesV2.filter(p=>p.slug!==slug&&p.type==="skill_course"))assert(!(await page.locator("main").innerText()).includes(other.title))
+        // The "Other programmes" cross-sell names other courses on purpose; everything else must stay on this one.
+        const ownCopy=await page.locator("main").evaluate(el=>{const clone=el.cloneNode(true);clone.querySelector("#more")?.remove();return clone.textContent})
+        for(const other of fixture.programmesV2.filter(p=>p.slug!==slug&&p.type==="skill_course"))assert(!ownCopy.includes(other.title),"Leaked "+other.title)
         await verifyWhatsApp(page.locator(".pricing-card"))
         assert.equal(await page.locator('a[href^="/checkout"]').count(),0)
         await noOverflow()
@@ -2606,7 +2757,7 @@ async function runFoundingLaunch(viewport) {
       assert.deepEqual(await page.locator(".sprint-tools strong").allTextContents(),["PostgreSQL / SQL","GitHub","SkyLab Workspace","Retail Datasets"])
       assert.equal(await page.locator(".sprint-tools ul").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),viewport.width>800?4:2)
       assert.equal(await page.locator(".certificate-header span").innerText(),"SAMPLE PREVIEW")
-      assert.match(await page.locator(".sprint-sample").innerText(),/SQL · Data Reconciliation · GitHub Portfolio/)
+      assert.match(await page.locator(".sprint-sample").innerText(),/SQL · Data Reconciliation · Shareable Project Portfolio/)
       assert.equal(await page.locator(".certificate-issuer strong").innerText(),"Skylent Global Private Limited")
       await screenshot("applied-sprint")
       if([390,1440].includes(viewport.width)){

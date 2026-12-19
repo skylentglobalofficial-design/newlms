@@ -3,6 +3,7 @@ import { publicProgramme } from "../../../server/src/lib/launch-programmes"
 import {subscribePublicCatalogueChanges} from "@/lib/catalogue-updates"
 import { programmeTools, weeklyTools } from "./programme-tools"
 import { CourseOverview } from "./CourseOverview"
+import { otherProgrammes } from "./course-detail-data"
 import { CoursePhoto, cover } from "./CourseMedia"
 import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { WorkshopAvailability } from "@/components/WorkshopAvailability"
@@ -126,7 +127,7 @@ export function Loading({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}
 
 const listings = {
   all:{label:"Programmes",route:"/programmes",intro:"Compare live and self-paced options."},
-  career_track:{label:"Career Tracks",route:"/tracks",intro:"Build in SkyLab and get senior pull request reviews. The full career track includes three mock interviews."},
+  career_track:{label:"Career Tracks",route:"/tracks",intro:"Build in SkyLab and get structured mentor reviews. The full career track includes three mock interviews."},
   advanced_cert:{label:"Advanced Certifications",route:"/certifications",intro:"Explore specialist skills, assessment requirements and the projects you’ll complete to earn a certificate."},
   campus_bootcamp:{label:"Campus Bootcamps",route:"/colleges/bootcamps",intro:"Hands-on projects and assessment for your department."},
 }
@@ -453,6 +454,7 @@ export function useEnrolmentState(item: Programme) {
 
 function Detail({item}:{item:Programme}){
   const enrolment = useEnrolmentState(item)
+  const catalogue = useProgrammes()
   useEffect(()=>{
     document.title=item.title+" · Skylent"
     const image=new URL(cover(item),"https://skylent.live").href
@@ -466,7 +468,7 @@ function Detail({item}:{item:Programme}){
     })
     return ()=>restore.forEach(reset=>reset())
   },[item])
-  return <CourseOverview item={item} {...enrolment} date={batchDate(item)} fee={money(item.fee_inr)}/>
+  return <CourseOverview item={item} {...enrolment} date={batchDate(item)} fee={money(item.fee_inr)} others={catalogue.status==="ready"?otherProgrammes(catalogue.items,item.slug):[]}/>
 }
 
 const CoursePage=lazy(()=>import("../CourseDetailPage"))

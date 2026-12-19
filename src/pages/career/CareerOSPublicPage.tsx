@@ -23,7 +23,7 @@ const CARD_META: Record<
     code: "01 · Career Profile",
     tag: "Role Alignment",
     previewLabel: "STRUCTURED PROFILE FIELDS",
-    previewValue: "Target Role · Domain Focus · GitHub & Portfolio Links · Education",
+    previewValue: "Target Role · Domain Focus · Portfolio Links · Education",
     svgPath: "M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z",
   },
   skills: {
@@ -85,10 +85,8 @@ const CARD_META: Record<
 }
 
 function statusLabel(status: ProductFeature["status"]): string {
-  if (status === "live") return "Access required"
-  if (status === "soon") return "Coming soon"
-  if (status === "sample") return "Interactive Preview"
-  return "In development"
+  if (status === "sample") return "Interactive preview"
+  return "Access required"
 }
 
 function FeatureCard({ feature, index }: { feature: ProductFeature; index: number }) {
@@ -143,9 +141,17 @@ function FeatureCard({ feature, index }: { feature: ProductFeature; index: numbe
 
 const SOURCES = [
   { title: "Live Courses & Programmes", text: "Career Rise uses completed curriculum modules. Portfolio access is checked separately; add eligible project evidence when access is granted.", to: "/courses" },
-  { title: "Career profile", text: "Record your target role and self-entered skills. General target-role gap analysis is still in development.", to: "/career-os/profile" },
+  { title: "Career profile", text: "Record your target role and self-entered skills. A profile is a record of your goals, not a readiness score.", to: "/career-os/profile" },
   { title: "Certificate verification", text: "Check issued credentials and any assessment evidence attached to them. Production issuance and verification need confirmation.", to: "/verify" },
 ]
+
+const RECORD_STAGES = [
+  ["Lessons", "Complete the published lessons in your course."],
+  ["Quizzes", "Pass the concept quizzes that check each module."],
+  ["Tasks", "Submit assignments and read the feedback."],
+  ["Projects", "Keep eligible project work from your own course workspace."],
+  ["Certificates", "Receive an issued certificate that anyone can check by ID."],
+] as const
 
 const FEATURES = publicFeatures(CAREER_OS_FEATURES).filter((feature) => ["profile", "projects", "opportunities"].includes(feature.id))
 
@@ -177,45 +183,19 @@ export default function CareerOSPublicPage() {
               </div>
             </div>
 
-            {/* Right-Hand Interactive project portfolio Preview Card */}
-            <aside className="cpx-dossier-preview" aria-label="Sample Career Portfolio project portfolio">
-              <div className="cpx-dossier-preview__top">
-                <div>
-                  <span className="cpx-dossier-preview__eyebrow">Illustrative portfolio</span>
-                  <strong>Retail Sales Commercial Margin &amp; SQL Audit</strong>
-                </div>
-                <span className="cpx-dossier-preview__badge">Illustrative artefact</span>
-              </div>
-              <div className="cpx-dossier-preview__rubric">
-                {[
-                  ["Knowledge", "15%"],
-                  ["Execution", "30%"],
-                  ["Judgement", "20%"],
-                  ["Oral Defence", "15%"],
-                  ["V1→V2 Revision", "20%"],
-                ].map(([dim, wt]) => (
-                  <div key={dim}>
-                    <span>{dim}</span>
-                    <strong>{wt}</strong>
-                  </div>
+            {/* Career record: the five things a learner's record is built from. */}
+            <aside className="cpx-record" aria-labelledby="cpx-record-title">
+              <span className="cpx-record__eyebrow">Career record</span>
+              <strong id="cpx-record-title">From first lesson to a certificate anyone can check.</strong>
+              <ol className="cpx-record__flow">
+                {RECORD_STAGES.map(([name, text], index) => (
+                  <li key={name}>
+                    <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                    <div><b>{name}</b><p>{text}</p></div>
+                  </li>
                 ))}
-              </div>
-              <div className="cpx-dossier-preview__rows">
-                <div>
-                  <span>ILLUSTRATIVE LAB EVIDENCE</span>
-                  <p>166 validated Retail Sales order rows · Category discount leakage SQL query · 3-point executive memo</p>
-                </div>
-                <div>
-                  <span>EXAMPLE SKILLS FROM THE WORK</span>
-                  <div className="cpx-dossier-preview__pills">
-                    <span>PostgreSQL &amp; CTEs</span>
-                    <span>Data Hygiene</span>
-                    <span>Margin Analysis</span>
-                    <span>Executive Synthesis</span>
-                  </div>
-                </div>
-              </div>
-              <div className="cpx-dossier-preview__foot">
+              </ol>
+              <div className="cpx-record__foot">
                 <code>skylent.live/verify</code>
                 <Link to="/verify">Verify a certificate →</Link>
               </div>

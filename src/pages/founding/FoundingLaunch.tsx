@@ -478,7 +478,7 @@ function SprintQuestions({title, workshop}:{title:string;workshop:boolean}){
         <strong className="certificate-name">Learner Name</strong>
         <p>for completing <strong>{title}</strong></p>
         <p className="certificate-skills">{workshop
-          ? "SQL · Data Reconciliation · GitHub Portfolio"
+          ? "SQL · Data Reconciliation · Shareable Project Portfolio"
           : "Project Planning · Code Review · Deployment"}</p>
         <div className="certificate-issuer">
           <div><strong>{CONTACT.company}</strong><small>Authorised signatory</small></div>
@@ -548,7 +548,7 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
         <h2>100% refund within 24 hours</h2>
         <p>Email <a href="mailto:support@skylent.live">support@skylent.live</a> with your payment reference within 24 hours of Session 1 for a full refund, no questions asked.</p>
         <h3>What your mentor reviews</h3>
-        <p>{workshop?"Your mentor checks the sales query, how you handle refunds and whether your mini-app explains the totals.":"A senior engineer checks your project plan, test results and changes after review. Any client work needs the client’s approval."}</p>
+        <p>{workshop?"Your mentor checks the sales query, how you handle refunds and whether your mini-app explains the totals.":"A mentor checks your project plan, results and changes after review. Any client work needs the client’s approval."}</p>
         <Link className="fl-text-link" to="/terms#enrolment">Payment and refund terms →</Link>
       </aside>
     </div>
@@ -697,7 +697,7 @@ export default function FoundingLaunchPage(){
   </PortalShell>
   if(pathname==="/skylab")return <PortalShell><CourseSkyLab>
     <section className="pc-heading"><div className="portal-width"><p className="portal-label">For Individuals / SkyLab</p>
-      <h1>Practise in <em>your browser.</em></h1><p>Run SQL against sample data, then see how a senior engineer reviews a pull request.</p>
+      <h1>Practise in <em>your browser.</em></h1><p>Run SQL against sample data, then see how a mentor reviews your work.</p>
       </div></section>
     <SkyLab standalone/>
   </CourseSkyLab></PortalShell>

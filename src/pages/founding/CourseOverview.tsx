@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext"
 import { TermsConsent } from "@/components/legal/TermsConsent"
 import { enrollInCourse } from "@/lib/lms-api"
 import { useNavigate, useLocation } from "react-router-dom"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 import { siteMedia } from "@/config/site-media"
@@ -18,6 +18,12 @@ import { CoursePhoto, Photo, Tools } from "./CourseMedia"
 import { useSiteContent } from "@/hooks/useSiteContent"
 import { MentorRoster, ReviewStandards } from "./MentorRoster"
 import { Dialog } from "./PortalPreviews"
+import { useCatalogCourse } from "@/hooks/useCatalog"
+import {
+  CERTIFICATE_STATEMENT, CompletionCard, CurriculumTimeline, LearnGrid, OtherProgrammes, SectionNav, VerifyWidget,
+  type SectionLink, type TimelineModule,
+} from "./CourseDetailParts"
+import { countNodes, dedupeText, describeCounts, oneLine } from "./course-detail-data"
 import "./CourseStudio.css"
 
 import { programmeTools, weeklyTools } from "./programme-tools"
@@ -73,6 +79,8 @@ const exercises: Record<string, string[]> = {
   ],
 }
 
+const LESSON_KIND: Record<string, string> = { QUIZ: "Quiz", ASSIGNMENT: "Assignment", PROJECT: "Assignment" }
+
 export function CourseOverview({
   item,
   checkout,
@@ -80,6 +88,7 @@ export function CourseOverview({
   retryOffer,
   date,
   fee,
+  others = [],
 }: {
   item: Programme
   checkout: string | null
@@ -87,6 +96,7 @@ export function CourseOverview({
   retryOffer?: () => void
   date: string
   fee: string
+  others?: Programme[]
 }) {
   const [request, setRequest] = useState(false)
   const {state}=useLocation()
@@ -108,10 +118,16 @@ export function CourseOverview({
   const keyOutcomes = item.slug === "product-management"
     ? item.key_outcomes.map(text => text.replace(/\b[Pp]rioritize\b|\b[Ss]ynthesize\b/g, word => word.replace("z", "s")))
     : item.key_outcomes
-  const outcomes = [...new Set([...keyOutcomes, ...modules.map((m) => m.deliverable), project.title])].slice(
-    0,
-    3,
-  )
+  // "Data Analytics · Self-Paced": keep the whole title in the text, show the format on its own line.
+  const [titleBase, ...titleRest] = item.title.split(" · ")
+  const title = { base: titleBase, format: titleRest.join(" · ") }
+  const learnItems = dedupeText(keyOutcomes)
+  const catalog = useCatalogCourse(course ? item.slug : undefined)
+  const catalogModules = catalog.data?.curriculum ?? []
+  const totals = countNodes(catalogModules.flatMap(module => module.nodes))
+  const catalogBacked = totals.lessons + totals.quizzes + totals.tasks > 0
+  const [callbackOpen, setCallbackOpen] = useState(false)
+  const callbackTrigger = useRef<HTMLButtonElement>(null)
   const free = Boolean(course && item.fee_inr === 0)
   const cta = campus ? (
     <Link className="portal-button" to="/colleges/contact?intent=bootcamp">Plan a campus workshop →</Link>
@@ -128,6 +144,12 @@ export function CourseOverview({
       {free ? "Start free course" : selfPaced ? "Request access" : "Request a batch"} →
     </button>
   )
+  const availabilityLabel = campus ? "By arrangement" : free ? "Free course" : checking ? "Checking availability…"
+    : retryOffer ? "Availability unconfirmed" : checkout ? "Open for enrolment" : "Enrolment closed"
+  const feeLabel = free ? "Free" : campus ? fee + " optional per student" : fee + " one-time fee"
+  const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const norm = (text: string) => text.toLowerCase().replace(/\s+/g, " ").trim()
+  const kindLabel = (type: string) => LESSON_KIND[type.toUpperCase()] ?? "Lesson"
   const ask = (
     <a className="portal-button secondary" href={contact} target="_blank" rel="noopener noreferrer">
       Ask about workload on WhatsApp ↗
@@ -148,7 +170,44 @@ export function CourseOverview({
   const productReview = item.slug === "product-management-foundations" ? "PRD, wireframe & product case review" : null
   const steps = course
     ? ["Complete the published modules", "Submit the required work", "Check your course completion status"]
-    : ["Build the capstone in SkyLab", productReview ?? "Pass the senior pull request review", "Share your verification link"]
+    : ["Build the capstone in SkyLab", productReview ?? "Complete the structured mentor review", "Share your verification link"]
+  const summaryRows = [
+    { label: "Modules", value: modules.length },
+    { label: "Lessons", value: catalogBacked ? totals.lessons : 0 },
+    { label: "Quizzes", value: catalogBacked ? totals.quizzes : 0 },
+    // Live programmes publish one deliverable per module; self-paced courses count real assignments.
+    { label: "Tasks / Assignments", value: catalogBacked ? totals.tasks : modules.filter(m => m.deliverable.trim()).length },
+  ]
+  const timeline: TimelineModule[] = modules.map((m, i) => {
+    const tool = weeklyTools[item.slug]?.[i] ?? tools[i % tools.length] ?? "SkyLab"
+    const exercise = exercises[item.slug]?.[i]
+    const topics = [...new Set([...m.topics, ...(exercise ? [exercise] : [])])].slice(0, course ? undefined : 4)
+    const real = catalogModules.find(module => norm(module.title) === norm(m.title))?.nodes.filter(node => node.nodeType.toUpperCase() !== "TOPIC") ?? []
+    return {
+      eyebrow: m.period + " · " + tool,
+      title: m.title,
+      summary: real.length ? describeCounts(countNodes(real)) : topics.length + (topics.length === 1 ? " topic" : " topics") + " · 1 deliverable",
+      items: real.length ? real.map(node => ({ title: node.title, kind: kindLabel(node.nodeType) })) : topics.map(title => ({ title })),
+      footer: <div className="ship-summary"><strong>Deliverable</strong> {m.deliverable}</div>,
+    }
+  })
+  // A SQL preview only belongs on courses that teach SQL; never show a mismatched workspace.
+  const showPractice = !product && tools.some(tool => /\bsql\b/i.test(tool))
+  const sections: SectionLink[] = [
+    { id: "overview", label: "Overview" },
+    ...(learnItems.length ? [{ id: "learn", label: "Learn" }] : []),
+    ...(modules.length ? [{ id: "curriculum", label: "Curriculum" }] : []),
+    { id: "evidence", label: "Evidence" },
+    ...(showPractice ? [{ id: "skylab", label: "Practice" }] : []),
+  ]
+  function previewFirstModule(event: React.MouseEvent) {
+    const first = document.getElementById("module-1") as HTMLDetailsElement | null
+    if (!first) return
+    event.preventDefault()
+    first.open = true
+    first.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" })
+    history.replaceState(null, "", "#module-1")
+  }
   return (
     <div className="course-overview">
       <section className="pc-detail">
@@ -161,20 +220,18 @@ export function CourseOverview({
               <p className="portal-label">
                 {item.category} · {item.duration_label}
               </p>
-              <h1>{campus?item.title.replace("On-Campus","On‑Campus"):item.title}</h1>
-              <p>{item.short_summary}</p>
+              <h1>{campus?item.title.replace("On-Campus","On‑Campus"):<>{title.base}{title.format&&<span className="cd-format"><span className="cd-sep"> · </span>{title.format}</span>}</>}</h1>
+              <p className="cd-subtitle">{oneLine(item.short_summary)}</p>
+              <div className="cd-badges" aria-label="Fee and availability">
+                <span data-open={Boolean(checkout)}>{availabilityLabel}</span>
+                <span>{feeLabel}</span>
+              </div>
               <Tools items={tools} />
-              <ul className="programme-outcomes">
-                {outcomes.map((o) => (
-                  <li key={o}>{o}</li>
-                ))}
-              </ul>
               {campus&&status}
-              <div className="portal-actions">
+              <div className="portal-actions cd-hero-actions">
                 {cta}
-                <a className="pc-link" href="#curriculum">
-                  See curriculum ↓
-                </a>
+                {modules.length > 0 && <a className="cd-link" href="#module-1" onClick={previewFirstModule}>Preview Module 1 ↓</a>}
+                <button ref={callbackTrigger} type="button" className="cd-link" aria-haspopup="dialog" onClick={() => setCallbackOpen(true)}>Request a callback</button>
               </div>
               <Syllabus item={item}/>
               {!campus&&status}
@@ -196,28 +253,43 @@ export function CourseOverview({
           </dl>
         </div>
       </section>
-      <section className="stone">
-        <div className="portal-width">
-          <h2>
-            Who is this <em>for?</em>
-          </h2>
-          {item.target_roles.length > 0 && <p>Roles to explore · {item.target_roles.join(" · ")}</p>}
-          {course?.forWhom?.length ? (
-            <ul className="programme-outcomes">
-              {course.forWhom.map((audience, i) => <li key={i}>{audience}</li>)}
-            </ul>
-          ) : (
-            <div className="persona-row">
-              {personas.map(([title, body]) => (
-                <article key={title}>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                </article>
-              ))}
-            </div>
-          )}
+      <SectionNav sections={sections} />
+      <section id="overview" className="stone">
+        <div className="portal-width cd-overview">
+          <div>
+            <h2>
+              Who is this <em>for?</em>
+            </h2>
+            {item.target_roles.length > 0 && <p>Roles to explore · {item.target_roles.join(" · ")}</p>}
+            {course?.forWhom?.length ? (
+              <ul className="programme-outcomes">
+                {course.forWhom.map((audience, i) => <li key={i}>{audience}</li>)}
+              </ul>
+            ) : (
+              <div className="persona-row">
+                {personas.map(([title, body]) => (
+                  <article key={title}>
+                    <h3>{title}</h3>
+                    <p>{body}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+          <CompletionCard rows={summaryRows} capstone={{ title: project.title, description: oneLine(project.description, 160) }} />
         </div>
       </section>
+      {learnItems.length > 0 && (
+        <section id="learn">
+          <div className="portal-width">
+            <p className="portal-label">What you’ll learn</p>
+            <h2>
+              Skills you will <em>practise.</em>
+            </h2>
+            <LearnGrid outcomes={learnItems} />
+          </div>
+        </section>
+      )}
       <section>
         <div className="portal-width portal-split">
           <Photo src={siteMedia.steps[1]} alt="Working through a query and checking the results" />
@@ -257,56 +329,29 @@ export function CourseOverview({
               {cta}
             </aside>
             <div className="course-weeks">
-              {modules.map((m, i) => {
-                const tool = weeklyTools[item.slug]?.[i] ?? tools[i % tools.length] ?? "SkyLab"
-                const exercise = exercises[item.slug]?.[i]
-                const topics = [...new Set([...m.topics, ...(exercise ? [exercise] : [])])]
-                return (
-                  <details key={i} open={i === 0}>
-                    <summary>
-                      <span>
-                        {m.period} · {tool}
-                      </span>
-                      {m.title}
-                    </summary>
-                    <ul>
-                      {topics.slice(0, course ? topics.length : 4).map((t) => (
-                        <li key={t}>{t}</li>
-                      ))}
-                    </ul>
-                    <div className="ship-summary">
-                      <strong>Deliverable</strong> {m.deliverable}
-                    </div>
-                  </details>
-                )
-              })}
+              <CurriculumTimeline modules={timeline} />
             </div>
           </div>
         </div>
       </section>
-      <section>
-        <div className="portal-width portal-split">
+      <section id="evidence">
+        <div className="portal-width cd-evidence">
           <div>
-            <p className="portal-label">Completion criteria</p>
+            <p className="portal-label">Evidence &amp; certificate</p>
             <h2>
               Show what you <em>built.</em>
             </h2>
+            <p className="cd-statement">{CERTIFICATE_STATEMENT}</p>
             <ul className="programme-outcomes">
               {steps.map((s) => (
                 <li key={s}>{s}</li>
               ))}
             </ul>
             <Link className="pc-link" to="/verify">
-              Verify a certificate →
+              Open the full verify page →
             </Link>
           </div>
-          <article className="sample-award">
-            <span className="programme-badge">Sample Credential</span>
-            <h3>{item.title}</h3>
-            <p>{project.title}</p>
-            <strong>SKYLENT</strong>
-            <small>Preview only · No certificate issued</small>
-          </article>
+          <VerifyWidget />
         </div>
       </section>
       <section className="stone course-pricing">
@@ -335,7 +380,7 @@ export function CourseOverview({
                     course.graded ? "Graded practical" : "Module exercises",
                     "Progress tracking",
                   ]
-                : ["Live sessions", "SkyLab workspace", productReview ?? "Senior PR review", "Verifiable credential"]
+                : ["Live sessions", "SkyLab workspace", productReview ?? "Structured Mentor Review", "Verifiable credential"]
               ).map((t, i) => (
                 <li key={i}>{t}</li>
               ))}
@@ -348,7 +393,7 @@ export function CourseOverview({
         </div>
       </section>
       <BuildShowcase item={item}/>
-      {!product&&<SkyLab standalone/>}
+      {showPractice && <SkyLab standalone />}
       <PublishedProof campus={campus}/>
       <MentorRoster />
       {item.tuition_slot === "full" && <ReviewStandards />}
@@ -364,6 +409,15 @@ export function CourseOverview({
             ))}
           </div>
         </section>
+      )}
+      {!campus && <OtherProgrammes items={others} />}
+      {callbackOpen && (
+        <Dialog enquiry title="Request a callback" close={() => {
+          setCallbackOpen(false)
+          requestAnimationFrame(() => callbackTrigger.current?.focus())
+        }}>
+          <VisitorEnquiry interest={item.title} />
+        </Dialog>
       )}
       {request && !checkout && (
         <Dialog enquiry title={item.title} close={() => setRequest(false)}>
