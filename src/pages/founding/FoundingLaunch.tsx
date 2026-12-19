@@ -22,6 +22,7 @@ import "./FoundingLaunch.css"
 import { SkyLabPreview } from "./SkyLabPreview"
 import campusPhoto from "../../../public/images/campus-innovation-hall.jpg?url"
 import { ProgrammeIcon } from "./ProgrammeIcon"
+import { useExperiment } from "@/lib/experiments"
 import { ModuleStudio, Programmes } from "./HomeProgrammes"
 import { MentorRoster } from "./MentorRoster"
 import { CampusValueBlock } from "./CampusValueBlock"
@@ -212,6 +213,7 @@ function LearnerProof() {
 function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Programme;loading?:boolean}){
   const {user}=useAuth()
   const checkout=useWorkshopCheckout()
+  const {variant,track}=useExperiment("hero_copy")
   return <section id="hero" className={campus?"campus-hero":"individual-hero"}><div className="portal-width">
     <div className="portal-intro">
       <div className="portal-copy">
@@ -223,11 +225,17 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
             <a className="portal-button secondary" href="#campus-request">Schedule a call</a>
           </div>
         </>:<>
+          {variant==="b"?<>
+          <p className="portal-label identity"><span>LIVE COHORTS · SKYLAB WORKSPACE ·</span> STRUCTURED MENTOR REVIEW</p>
+          <h1>Build real projects <span>and <em>show verified proof.</em></span></h1>
+          <p>Practise in SkyLab, get structured mentor feedback on every project, and finish with a shareable portfolio and a credential anyone can verify.</p>
+          </>:<>
           <p className="portal-label identity"><span>LIVE COHORTS · SKYLAB WORKSPACE ·</span> SENIOR ENGINEER PR REVIEWS</p>
           <h1>Learn Tech, Data &amp; AI <span>by <em>shipping real work.</em></span></h1>
           <p>Skip passive video lectures. Write real SQL, Python, and full-stack code inside SkyLab, get line-by-line PR reviews from senior engineers, and graduate with verifiable GitHub proof.</p>
+          </>}
           <div className="portal-actions">
-            <Link className="portal-button" to="/#programmes"><span>Explore Programmes →</span></Link>
+            <Link className="portal-button" to="/#programmes" onClick={()=>track("primary_click")}><span>Explore Programmes →</span></Link>
           </div>
           {offer && !loading && <Link className="workshop-pill" to={checkout ?? "/sprint"}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -246,7 +254,7 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
           <div><dt>Cost to College</dt><dd>₹0</dd></div>
           <div><dt>Optional registration</dt><dd>{campusRegistration(offer)} <small>per student</small></dd></div>
         </dl>:<div className="portal-dock">
-          <Link to={user ? "/os/labs/data-analytics/northwind?mode=sql" : "/labs/sql-practice"}>
+          <Link to={user ? "/os/labs/data-analytics/northwind?mode=sql" : "/labs/sql-practice"} onClick={()=>track("secondary_click")}>
             <span className="lab-open-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m4 5 7 7-7 7m9-1h8"/></svg></span>
             <span><strong>{user ? "Open full SkyLab workspace →" : "Try SQL free →"}</strong><small>Run the retail sales query in SkyLab</small></span>
           </Link>

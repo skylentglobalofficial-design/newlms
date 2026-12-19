@@ -18,6 +18,7 @@ import { programmeTruth } from "@/components/programme/programme-truth"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { audienceLabels, recommendedAudiences } from "./programme-audiences"
 import { Dialog } from "./PortalPreviews"
+import { useExperiment } from "@/lib/experiments"
 
 import { courseRedirectLocation } from "../../../server/src/lib/portal-info"
 import type { Programme } from "../../../server/src/lib/programme-schema"
@@ -164,6 +165,7 @@ export function ProgrammeCard({item}:{item:Programme}){
   const {checkout, checking, retryOffer}=useEnrolmentState(item)
   const [request,setRequest]=useState(false)
   const requestTrigger=useRef<HTMLButtonElement>(null)
+  const {variant:linkVariant,track}=useExperiment("card_link_copy")
   const skills=skillsOf(item)
   const scope=pathname.replace(/\/$/,"")==="/programmes" && programmeScope.get(item.slug)
   const origin=pathname==="/"?undefined:{fromCatalogue:pathname+search+"#offer-"+item.slug}
@@ -196,7 +198,7 @@ export function ProgrammeCard({item}:{item:Programme}){
           ? <Link className={actionClass} to={campus?"/colleges/contact?intent=bootcamp":checkout??href} state={free?origin:undefined} aria-label={actionLabel}>{primary}</Link>
           : <button ref={requestTrigger} type="button" className={actionClass} disabled={checking} aria-label={actionLabel}
               aria-haspopup={waitlist?"dialog":undefined} onClick={retryOffer??(()=>setRequest(true))}>{primary}</button>}
-        <Link className="pc-action" to={href} state={origin} aria-label={"View Programme · "+item.title}>View Programme →</Link>
+        <Link className="pc-action" to={href} state={origin} aria-label={"View Programme · "+item.title} onClick={()=>track("card_click")}>{linkVariant==="b"?"See what you’ll build →":"View Programme →"}</Link>
       </footer>
     </div>
     {request && <Dialog enquiry title={"Join Waitlist · "+item.title} close={()=>{

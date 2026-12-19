@@ -52,6 +52,7 @@ import { eventsRouter } from "./routes/events.js"
 import { degreesRouter } from "./routes/degrees.js"
 import { paymentsRouter } from "./routes/payments.js"
 import { capabilityRouter } from "./routes/capability.js"
+import { experimentsRouter } from "./routes/experiments.js"
 import { siteContentRouter } from "./routes/site-content.js"
 import { adminProgramsRouter } from "./routes/admin-programs.js"
 import { programmeSitemap } from "./lib/public-host.js"
@@ -125,6 +126,7 @@ app.use("/api/v1/events", eventsRouter)
 app.use("/api/v1/degrees", degreesRouter)
 app.use("/api/v1/payments", paymentsRouter)
 app.use("/api/v1/capability", capabilityRouter)
+app.use("/api/v1/experiments", experimentsRouter)
 app.use("/api", (_request, response) => {
   response.status(404).json({ error: "Not found" })
 })
