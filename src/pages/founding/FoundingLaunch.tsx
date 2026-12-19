@@ -223,9 +223,9 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
             <a className="portal-button secondary" href="#campus-request">Schedule a call</a>
           </div>
         </>:<>
-          <p className="portal-label identity"><span>LIVE COHORTS · SKYLAB WORKSPACE ·</span> SENIOR ENGINEER PR REVIEWS</p>
-          <h1>Learn Tech, Data &amp; AI <span>by <em>shipping real work.</em></span></h1>
-          <p>Skip passive video lectures. Write real SQL, Python, and full-stack code inside SkyLab, get line-by-line PR reviews from senior engineers, and graduate with verifiable GitHub proof.</p>
+          <p className="portal-label identity"><span>LIVE COHORTS · SKYLAB WORKSPACE ·</span> STRUCTURED MENTOR REVIEW</p>
+          <h1>Build real projects <span>and <em>show verified proof.</em></span></h1>
+          <p>Build in SkyLab, get structured mentor feedback, and finish with a portfolio and credential anyone can verify.</p>
           <div className="portal-actions">
             <Link className="portal-button" to="/#programmes"><span>Explore Programmes →</span></Link>
           </div>

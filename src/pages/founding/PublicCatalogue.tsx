@@ -196,7 +196,7 @@ export function ProgrammeCard({item}:{item:Programme}){
           ? <Link className={actionClass} to={campus?"/colleges/contact?intent=bootcamp":checkout??href} state={free?origin:undefined} aria-label={actionLabel}>{primary}</Link>
           : <button ref={requestTrigger} type="button" className={actionClass} disabled={checking} aria-label={actionLabel}
               aria-haspopup={waitlist?"dialog":undefined} onClick={retryOffer??(()=>setRequest(true))}>{primary}</button>}
-        <Link className="pc-action" to={href} state={origin} aria-label={"View Programme · "+item.title}>View Programme →</Link>
+        <Link className="pc-action" to={href} state={origin} aria-label={"See what you’ll build · "+item.title}>See what you’ll build →</Link>
       </footer>
     </div>
     {request && <Dialog enquiry title={"Join Waitlist · "+item.title} close={()=>{
