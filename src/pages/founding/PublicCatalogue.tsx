@@ -136,6 +136,7 @@ const categoryGroups:Record<string,string> = {
   "Data":"Data & AI", "Business":"Product", "Project delivery":"Career Tracks",
   "Career preparation":"Career Tracks",
 }
+const publicProgrammeCategories = new Set(["Data & AI", "Full Stack", "Product", "Career Tracks"])
 function categoryOf(item:Programme) {
   return item.type==="career_track" ? "Career Tracks" : categoryGroups[item.category] ?? item.category
 }
@@ -255,7 +256,7 @@ function Listing({type}:{type:keyof typeof listings}){
   const [expanded,setExpanded]=useState(false)
   const hasFilters=Boolean(category||mode||audience)
   const emptyCert=type==="advanced_cert"&&catalogue.status==="ready"&&!source.length
-  const categories=[...new Set(source.map(categoryOf))]
+  const categories=[...new Set(source.map(categoryOf).filter(category=>publicProgrammeCategories.has(category)))]
   const campus=type==="all" && audience==="College Student" && catalogue.items.some(item=>item.type==="campus_bootcamp")
   return <PortalShell>
     <section id="programmes" className="pc-heading stone"><div className="portal-width pc-intro">

@@ -16,7 +16,7 @@ const ids = []
 const colleges = [], orgs = []
 const pages = {}
 const secret = randomBytes(32).toString("base64url")
-let browser, learner, assigned, other, empty, programme
+let browser, learner, assigned, other, empty, done, programme
 const at = new Date("2026-01-12T14:30:00Z")
 
 async function get(page, path, status = 200) {
@@ -80,7 +80,8 @@ before(async () => {
   const direct = await db.userEnrollment.create({ data: { userId: learner.id, courseId: assigned.id } })
   const linked = await db.userEnrollment.create({ data: { userId: learner.id, programId: programme.id } })
   await db.userEnrollment.create({ data: { userId: outsider.id, courseId: other.id } })
-  const done = await course("full-stack-web")
+  done = await course("full-stack-web")
+  await db.facultyCourseAssignment.create({ data: { userId: faculty.id, courseId: done.id } })
   await db.userEnrollment.create({ data: { userId: learner.id, courseId: done.id, status: "completed",
     lessonProgress: { create: done.curriculum.flatMap(m => m.nodes).map(node => ({ nodeId: node.id, completedAt: at })) },
   } })
@@ -153,15 +154,23 @@ for (const width of [1440, 390]) {
     await get(p, "/faculty/progress?courseId=" + other.id, 403)
     await get(p, "/faculty/progress?courseSlug=" + other.slug, 403)
     const rows = await get(p, "/faculty/progress")
-    assert.equal(rows.length, 1)
-    assert.equal(rows[0].lastActivity, at.toISOString())
-    assert.equal(rows[0].learnerName, "Jaya")
-    assert.equal(rows[0].completedCount, 1)
-    assert.equal(rows[0].totalLessons, assigned.curriculum.flatMap(m => m.nodes).length)
+    assert.equal(rows.length, 2)
+    const analytics = rows.find(row => row.courseTitle === assigned.title)
+    const fullStack = rows.find(row => row.courseTitle === done.title)
+    assert.ok(analytics && fullStack)
+    assert.equal(analytics.lastActivity, at.toISOString())
+    assert.equal(analytics.learnerName, "Jaya")
+    assert.equal(analytics.completedCount, 1)
+    assert.equal(analytics.totalLessons, assigned.curriculum.flatMap(m => m.nodes).length)
+    assert.equal(fullStack.learnerName, "Jaya")
+    assert.equal(fullStack.completionPercent, 100)
     await nav(p, "Progress")
     const table = p.getByRole("table", { name: "Learner progress" })
     await table.getByText("Jaya").waitFor()
+    assert.equal(await table.locator("tbody tr").count(), 2)
     assert.match(await table.innerText(), /7%/)
+    assert.match(await table.innerText(), /100%/)
+    assert.equal(await table.locator("time").count(), 1)
     assert.equal(await table.locator("time").getAttribute("datetime"), at.toISOString())
     await fits(p)
     const select = p.getByRole("combobox", { name: "Course", exact: true })
@@ -169,12 +178,24 @@ for (const width of [1440, 390]) {
     await p.getByText("No learners are enrolled in this course.").waitFor()
     await select.selectOption(assigned.slug)
     await table.getByText("Jaya").waitFor()
+    assert.equal(await table.locator("tbody tr").count(), 1)
+    assert.match(await table.innerText(), /Data Analytics/)
   })
   test(width + " F3 account link", async () => {
     const p = await open("faculty")
     await p.getByRole("link", { name: "Account & Password" }).click()
     await p.getByText("Update your password", { exact: true }).waitFor()
     assert.equal(new URL(p.url()).pathname, "/account/password")
+  })
+  test(width + " public programme category filter omits test categories", async () => {
+    const p = pages.student
+    await p.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    await p.goto("/programmes")
+    await p.getByRole("button", { name: "Filters", exact: true }).click()
+    const category = p.getByRole("combobox", { name: "Category", exact: true })
+    await category.waitFor()
+    const options = (await category.locator("option").allTextContents()).map(text => text.trim())
+    assert.deepEqual(options, ["All categories", "Data & AI", "Full Stack", "Product", "Career Tracks"])
   })
   for (const scope of ["college", "organisation"]) {
     const isCollege = scope === "college"
