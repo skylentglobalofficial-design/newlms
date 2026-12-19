@@ -19,6 +19,7 @@ import {
   authCredentialsRateLimit,
   createCorsMiddleware,
   jsonBodyParser,
+  NO_STORE,
   securityHeaders,
 } from "./lib/security-middleware.js"
 import catalogRouter from "./routes/catalog.js"
@@ -131,6 +132,9 @@ app.use("/api", (_request, response) => {
 
 if (process.env.NODE_ENV === "production") {
   const clientDist = resolve(dirname(fileURLToPath(import.meta.url)), "../../dist")
+  const publicPages = new Set([
+    "/", "/programmes", "/colleges", "/skylab", "/career-os", "/sprint", "/about", "/terms", "/privacy", "/verify",
+  ])
 
   // Before static index.html and the SPA fallback; APIs have already been routed.
   app.use((request, response, next) => {
@@ -179,7 +183,7 @@ if (process.env.NODE_ENV === "production") {
       setHeaders(response, filePath) {
         if (filePath.endsWith("manifest.webmanifest")) response.setHeader("Content-Type", "application/manifest+json; charset=utf-8")
         if (filePath.endsWith("index.html") || filePath.endsWith("sw.js") || filePath.endsWith("manifest.webmanifest")) {
-          response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate")
+          response.setHeader("Cache-Control", NO_STORE)
           response.setHeader("Pragma", "no-cache")
           response.setHeader("Expires", "0")
           return
@@ -213,13 +217,10 @@ if (process.env.NODE_ENV === "production") {
       next(error)
       return
     }
-    response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate")
-    response.setHeader("Pragma", "no-cache")
-    response.setHeader("Expires", "0")
-    if (publicMaintenanceEnabled(request.hostname, process.env.SKYLENT_PUBLIC_MAINTENANCE)) {
+    const maintenance = publicMaintenanceEnabled(request.hostname, process.env.SKYLENT_PUBLIC_MAINTENANCE)
+    if (maintenance) {
       html = html.replace("</head>", MAINTENANCE_META + "\n</head>")
     }
-    const canonicalHtml = injectCanonicalLink(html, request.path)
     // Inject the requested portal’s preview into the shared HTML before React loads.
     const slug = /^\/programmes\/([^/]+)\/?$/i.exec(request.path)?.[1]
     let item
@@ -236,6 +237,18 @@ if (process.env.NODE_ENV === "production") {
         response.set("Retry-After", "60")
       }
     }
+    // Only share successful marketing shells. Never cache a draft 404 or a DB outage.
+    const path = request.path.replace(/\/$/, "") || "/"
+    const marketing = publicPages.has(path) || path.startsWith("/programmes/") || path.startsWith("/colleges/")
+    if (marketing && status === 200 && !maintenance && !response.hasHeader("Set-Cookie")) {
+      response.setHeader("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600")
+      html = html.replace(/\s*<meta\s+http-equiv="(?:Cache-Control|Pragma|Expires)"[^>]*>/gi, "")
+    } else {
+      response.setHeader("Cache-Control", NO_STORE)
+      response.setHeader("Pragma", "no-cache")
+      response.setHeader("Expires", "0")
+    }
+    const canonicalHtml = injectCanonicalLink(html, request.path)
     const programme = item ? {...item, title:programmeTitle(item)} : null
     const pageHtml = injectOpenGraphMeta(canonicalHtml, request.path, programme)
     response.status(status).type("html").send(pageHtml)
