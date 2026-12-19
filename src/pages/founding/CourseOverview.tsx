@@ -23,7 +23,7 @@ import {
   CERTIFICATE_STATEMENT, CompletionCard, CurriculumTimeline, LearnGrid, OtherProgrammes, SectionNav, VerifyWidget,
   type SectionLink, type TimelineModule,
 } from "./CourseDetailParts"
-import { countNodes, dedupeText, describeCounts, oneLine } from "./course-detail-data"
+import { countNodes, dedupeText, describeCounts, enquiryOnly, oneLine, RESERVE_LABEL } from "./course-detail-data"
 import "./CourseStudio.css"
 
 import { programmeTools, weeklyTools } from "./programme-tools"
@@ -129,7 +129,14 @@ export function CourseOverview({
   const [callbackOpen, setCallbackOpen] = useState(false)
   const callbackTrigger = useRef<HTMLButtonElement>(null)
   const free = Boolean(course && item.fee_inr === 0)
-  const cta = campus ? (
+  const reserve = enquiryOnly(item)
+  const requestTrigger = useRef<HTMLButtonElement | null>(null)
+  const cta = reserve ? (
+    <button type="button" className="portal-button" data-track-enrol aria-haspopup="dialog" onClick={event => {
+      requestTrigger.current = event.currentTarget
+      setRequest(true)
+    }}>{RESERVE_LABEL}</button>
+  ) : campus ? (
     <Link className="portal-button" to="/colleges/contact?intent=bootcamp">Plan a campus workshop →</Link>
   ) : checking ? (
     <button type="button" className="portal-button" disabled aria-busy="true">Checking availability…</button>
@@ -157,6 +164,7 @@ export function CourseOverview({
   )
   const status =
     campus ? <p className="course-note">₹0 cost to college · {fee} optional student registration for the project and certificate.</p>
+    : reserve ? <p className="course-note">We’ll confirm availability by email or phone. Sending a request is free and does not guarantee a seat.</p>
     : selfPaced && !free && !checkout && !checking && !retryOffer ? (
       <p className="course-note">Request access · No payment or seat reservation.</p>
     ) : !free && !checkout && !checking && !retryOffer ? (
@@ -230,7 +238,7 @@ export function CourseOverview({
               {campus&&status}
               <div className="portal-actions cd-hero-actions">
                 {cta}
-                {modules.length > 0 && <a className="cd-link" href="#module-1" onClick={previewFirstModule}>Preview Module 1 ↓</a>}
+                {modules.length > 0 && <a className="cd-link" href="#module-1" onClick={previewFirstModule}>Preview Module 1 →</a>}
                 <button ref={callbackTrigger} type="button" className="cd-link" aria-haspopup="dialog" onClick={() => setCallbackOpen(true)}>Request a callback</button>
               </div>
               <Syllabus item={item}/>
@@ -361,6 +369,7 @@ export function CourseOverview({
             <h2>{selfPaced?"Study at your own pace.":campus?"Plan your campus workshop.":"Plan your sessions."}</h2>
             <p>{selfPaced ? course.mode : date} · {item.duration_label}</p>
             {campus ? <p>Your institution arranges both days. Students decide whether to register for the project and certificate.</p>
+              : reserve ? <p>Send your request and we’ll contact you about the next opening.</p>
               : selfPaced ? <p>{free?"Sign in to start.":checkout?"Sign in to continue. Access is linked to your account after payment is verified.":checking||retryOffer?"Check availability before starting.":"Request an email when course access opens. There is no live schedule."}</p>
               : <p>Confirm the session times with your mentor before you pay.</p>}
             {item.fee_inr>0&&<p className="refund-note">{liveGuarantee?liveRefund:courseRefund}</p>}
@@ -420,7 +429,10 @@ export function CourseOverview({
         </Dialog>
       )}
       {request && !checkout && (
-        <Dialog enquiry title={item.title} close={() => setRequest(false)}>
+        <Dialog enquiry title={item.title} close={() => {
+          setRequest(false)
+          requestAnimationFrame(() => requestTrigger.current?.focus())
+        }}>
           <div className="enrol-closed">
             <p className="portal-label">
               {fee} · {selfPaced?course.mode:date} · {item.duration_label}
@@ -428,7 +440,8 @@ export function CourseOverview({
             {free ? (
               <FreeCourse slug={item.slug} hasLab={Boolean(course?.hasLab)} />
             ) : (
-              <VisitorEnquiry intent={selfPaced?"access":"enrolment"} interest={item.title} />
+              <VisitorEnquiry intent={selfPaced&&!reserve?"access":"enrolment"} interest={item.title}
+                programmeSlug={reserve?item.slug:undefined} campus={campus} />
             )}
           </div>
         </Dialog>

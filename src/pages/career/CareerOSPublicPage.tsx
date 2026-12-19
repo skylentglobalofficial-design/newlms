@@ -177,8 +177,8 @@ export default function CareerOSPublicPage() {
                 <Link className="sk-btn sk-btn-secondary hx-btn" to="/verify">
                   Verify a certificate
                 </Link>
-                <Link className="sk-btn sk-btn-secondary hx-btn" to="/login" state={{ returnTo: "/career-os" }}>
-                  Sign in
+                <Link className="cpx-login" to="/login" state={{ returnTo: "/career-os" }}>
+                  Sign in →
                 </Link>
               </div>
             </div>
@@ -287,7 +287,6 @@ export default function CareerOSPublicPage() {
         </section>
 
         <section className="hx-close" aria-labelledby="cpx-close-title">
-          <div className="hx-hero__glow" aria-hidden="true" />
           <div className="sky-container hx-close__inner">
             <h2 id="cpx-close-title" className="hx-close__title">
               Sign in to build <em>your profile.</em>
@@ -297,7 +296,7 @@ export default function CareerOSPublicPage() {
                 Explore programmes
                 <ArrowRight />
               </Link>
-              <Link className="sk-btn hx-btn hx-btn--ghost" to="/login" state={{ returnTo: "/career-os" }}>
+              <Link className="sk-btn sk-btn-secondary hx-btn" to="/login" state={{ returnTo: "/career-os" }}>
                 Sign in to Career Portfolio
               </Link>
             </div>

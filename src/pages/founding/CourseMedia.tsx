@@ -1,3 +1,4 @@
+import { heroAsset } from "../../../server/src/lib/portal-info"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 import { courseCover } from "@/config/site-media"
 
@@ -16,13 +17,17 @@ export function Photo({
     <img
       className="site-photo"
       src={src}
+      srcSet={heroAsset(src)?.webp}
       alt={alt}
       width={1200}
       height={675}
       decoding={eager ? "sync" : "async"}
       loading={eager ? "eager" : "lazy"}
       onError={(e) => {
-        if (fallback && e.currentTarget.getAttribute("src") !== fallback) e.currentTarget.src = fallback
+        if (e.currentTarget.srcset) {
+          e.currentTarget.removeAttribute("srcset")
+          e.currentTarget.src = src
+        } else if (fallback && e.currentTarget.getAttribute("src") !== fallback) e.currentTarget.src = fallback
       }}
     />
   )

@@ -1,4 +1,4 @@
-import { canonicalPublicPath, portalForPath } from "./portal-info.js"
+import { canonicalPublicPath, heroAsset, portalForPath } from "./portal-info.js"
 
 /** Public site origin. www is an alias; pages and redirects use the apex. */
 export const CANONICAL_ORIGIN = "https://skylent.live"
@@ -54,7 +54,6 @@ const SHARE_IMAGES = {
 
 const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: keyof typeof SHARE_IMAGES }> = {
   "/diagnostic": { title: "Free Skill Diagnostic · Skylent", desc: "Twelve practice questions across data, product and applied AI with immediate feedback." },
-  "/sprint": { title: "Live Weekend Workshop and Builder Sprint · Skylent", desc: "Explore guided practical work and a supervised deployment pathway. Confirm batch details before enrolling." },
   "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
   "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting.", image: "study" },
   "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },
@@ -83,7 +82,7 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
   const page = PUBLIC_PAGE_META[route]
   const portal = portalForPath(route)
   const image = portal
-    ? { path: portal.image, width: 1600, height: 900, alt: portal.alt }
+    ? { path: portal.image, alt: portal.alt }
     : SHARE_IMAGES[page?.image ?? "workspace"]
   if (programme) {
     ogTitle = programme.title + " · Skylent"
@@ -112,7 +111,9 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
 
   const escTitle = escapeMetadata(ogTitle)
   const escDesc = escapeMetadata(ogDesc)
-  const imageUrl = escapeMetadata(new URL(programme?.hero_image_url || image.path, CANONICAL_ORIGIN).href)
+  const src = programme?.hero_image_url || image.path
+  const imageUrl = escapeMetadata(new URL(src, CANONICAL_ORIGIN).href)
+  const dimensions = heroAsset(src) ?? (!programme?.hero_image_url && !portal ? SHARE_IMAGES[page?.image ?? "workspace"] : undefined)
 
   // Replace the static tags so crawlers see a single preview per route.
   const cleaned = html
@@ -129,10 +130,10 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
     `<meta property="og:description" content="${escDesc}">`,
     `<meta property="og:url" content="${cleanUrl}">`,
     `<meta property="og:image" content="${imageUrl}">`,
-    ...programme ? [] : [
-      `<meta property="og:image:width" content="${image.width}">`,
-      `<meta property="og:image:height" content="${image.height}">`,
-    ],
+    ...dimensions ? [
+      `<meta property="og:image:width" content="${dimensions.width}">`,
+      `<meta property="og:image:height" content="${dimensions.height}">`,
+    ] : [],
     `<meta property="og:image:alt" content="${escapeMetadata(programme?.title ?? image.alt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escTitle}">`,

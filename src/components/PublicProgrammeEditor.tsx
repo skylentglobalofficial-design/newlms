@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
+import { notifyPublicCatalogueChange } from "@/lib/catalogue-updates"
 import { apiV1 } from "@/lib/api-base"
 import { ensureCsrfToken } from "@/lib/auth-api"
 import { audiences, programmeImage, programmeTypes, type Programme } from "../../server/src/lib/programme-schema"
@@ -7,10 +8,18 @@ import "./PublicProgrammeEditor.css"
 const endpoint = apiV1()+"/admin/programmes"
 const split = (value:string) => value.split("\n").map(line=>line.trim()).filter(Boolean)
 
-function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void}) {
+function announceChange() {
+  notifyPublicCatalogueChange("courses")
+  if(typeof BroadcastChannel!=="undefined"){
+    const channel=new BroadcastChannel("skylent-catalogue")
+    channel.postMessage("changed")
+    channel.close()
+  }
+}
+
+function RecordForm({item,saved,busy,setBusy}:{item?:Programme;saved:(item:Programme)=>void;busy:boolean;setBusy:(busy:boolean)=>void}) {
   const [modules,setModules]=useState(item?.curriculum_modules.map((_,i)=>i) ?? [0])
   const [faqs,setFaqs]=useState(item?.faqs.map((_,i)=>i) ?? [0])
-  const [busy,setBusy]=useState(false)
   const [error,setError]=useState("")
   const [hero,setHero]=useState(item?.hero_image_url ?? "")
   const [file,setFile]=useState<File>()
@@ -64,11 +73,7 @@ function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void})
       const payload=await response.json()
       if(!response.ok)throw new Error(payload.error||"Save failed.")
       saved(payload.data)
-      if(typeof BroadcastChannel!=="undefined"){
-        const channel=new BroadcastChannel("skylent-catalogue")
-        channel.postMessage("changed")
-        channel.close()
-      }
+      announceChange()
     }catch(e){setError(e instanceof Error?e.message:"Unable to save changes.")}
     finally{setBusy(false)}
   }
@@ -79,7 +84,7 @@ function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void})
       <label>Slug<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={item?.slug}/></label>
       <label>Programme type<select name="type" defaultValue={item?.type}>{programmeTypes.map(type=><option key={type}>{type}</option>)}</select></label>
       <label>Category<input name="category" required defaultValue={item?.category}/></label>
-      <label>Status<select name="status" defaultValue={item?.status}><option>draft</option><option>published</option></select></label>
+      <label>Status<select key={item?.status} name="status" defaultValue={item?.status}><option>draft</option><option>published</option></select></label>
       <label>Display order<input type="number" min="0" name="order" defaultValue={item?.display_order??0}/></label>
       <div className="pe-wide">{audiences.map(a=><label className="pe-check" key={a}><input type="checkbox" name="audience" value={a} defaultChecked={item?.audience.includes(a)}/>{a}</label>)}
       <label className="pe-check"><input type="checkbox" name="featured" defaultChecked={item?.is_featured}/>Featured on home</label></div>
@@ -150,7 +155,42 @@ function RecordForm({item,saved}:{item?:Programme;saved:(item:Programme)=>void})
 
 export default function PublicProgrammeEditor(){
   const [rows,setRows]=useState<Programme[]>([])
-  const [current,setCurrent]=useState<Programme>()
+  const [selected,setSelected]=useState("")
+  const current=rows.find(row=>row.id===selected)
+  const [busy,setBusy]=useState(false)
+  const [pending,setPending]=useState("")
+  const [toast,setToast]=useState("")
+  const [failure,setFailure]=useState("")
+  useEffect(()=>{
+    if (!toast) return
+    const timer=window.setTimeout(()=>setToast(""),4500)
+    return ()=>window.clearTimeout(timer)
+  },[toast])
+
+  async function toggle(row:Programme) {
+    if (busy || pending) return
+    const next=row.status==="published"?"draft":"published"
+    setPending(row.id)
+    setFailure("")
+    setToast("")
+    setStatus("")
+    try {
+      const response=await fetch(endpoint+"/"+row.id+"/status",{
+        method:"PATCH", credentials:"include",
+        headers:{"Content-Type":"application/json","X-CSRF-Token":await ensureCsrfToken()},
+        body:JSON.stringify({revision:row.revision,status:next}),
+      })
+      const {data,error}=await response.json()
+      if (!response.ok || data?.id!==row.id || data.status!==next) throw Error(error||"Could not confirm the status. Reload to check.")
+      setRows(previous=>previous.map(item=>item.id===row.id?data:item))
+      setToast(row.title+(next==="published"?" published.":" moved to draft."))
+      announceChange()
+    } catch (error) {
+      setFailure(row.title+" — "+(error instanceof Error?error.message:"Reload to check the status."))
+    } finally {
+      setPending("")
+    }
+  }
   const [status,setStatus]=useState("Loading programmes…")
   useEffect(()=>{
     const controller=new AbortController()
@@ -162,14 +202,34 @@ export default function PublicProgrammeEditor(){
   },[])
   return <section className="programme-editor">
     <h2>Public programmes</h2>
-    <label>Edit listing<select value={current?.id??""} onChange={e=>{setCurrent(rows.find(x=>x.id===e.target.value));setStatus("")}}>
+    {rows.length>0&&<>
+      <p>Visibility applies to the saved listing. It does not open checkout.</p>
+      <ul className="pe-list" aria-label="Programme visibility">
+        {rows.map(row=>{
+          const live=row.status==="published"
+          const label=live?"Move to draft":"Publish"
+          return <li key={row.id}>
+            <div><strong>{row.title}</strong><small>/{row.slug}</small></div>
+            <span className="pe-badge" data-live={live}>{live?"Published":"Draft"}</span>
+            <button type="button" disabled={busy||!!pending} aria-busy={pending===row.id}
+              aria-label={label+" · "+row.title} onClick={()=>toggle(row)}>
+              {pending===row.id?"Updating…":label}
+            </button>
+          </li>
+        })}
+      </ul>
+    </>}
+    {toast&&<div className="pe-toast" role="status">{toast}</div>}
+    {failure&&<div className="pe-toast" role="alert">{failure}<button type="button" onClick={()=>setFailure("")}>Dismiss</button></div>}
+    <label>Edit listing<select value={selected} disabled={busy||!!pending} onChange={e=>{setSelected(e.target.value);setStatus("")}}>
       <option value="">Create a programme</option>
       {rows.map(row=><option value={row.id} key={row.id}>{row.title} · {row.status}</option>)}
     </select></label>
     <div role="status">{status} {current?.status==="published"&&<a href={"/programmes/"+current.slug} target="_blank" rel="noreferrer">View public page ↗</a>}</div>
-    <RecordForm key={current?current.id+current.revision:"new"} item={current} saved={row=>{
+    <RecordForm key={selected||"new"} item={current} busy={busy||!!pending} setBusy={setBusy} saved={row=>{
       setRows(previous=>[row,...previous.filter(x=>x.id!==row.id)])
-      setCurrent(row)
+      setSelected(row.id)
+      setFailure("")
       setStatus(row.title+" saved as "+row.status+".")
     }}/>
   </section>

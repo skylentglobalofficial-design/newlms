@@ -56,7 +56,7 @@ import { siteContentRouter } from "./routes/site-content.js"
 import { adminProgramsRouter } from "./routes/admin-programs.js"
 import { programmeSitemap } from "./lib/public-host.js"
 import { programmeTitle } from "./lib/launch-programmes.js"
-import { publicProgrammes, programmeAdmin, publicDetailExists, publishedProgramme, publishedProgrammes } from "./routes/public-programmes.js"
+import { publicProgrammes, programmeAdmin, resolveProgramme, publishedProgrammes } from "./routes/public-programmes.js"
 
 assertProductionEnv()
 
@@ -227,8 +227,9 @@ if (process.env.NODE_ENV === "production") {
     if (slug && !/^[a-z0-9-]{1,100}$/.test(slug)) status = 404
     else if (slug) {
       try {
-        item = await publishedProgramme(slug)
-        if (!item && !await publicDetailExists(slug)) status = 404
+        const resolved = await resolveProgramme(slug)
+        item = resolved.item
+        if (!item && !resolved.fallback) status = 404
       } catch {
         // Do not tell crawlers to remove a real programme during a DB outage.
         status = 503

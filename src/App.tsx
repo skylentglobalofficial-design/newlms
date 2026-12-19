@@ -1,3 +1,4 @@
+import { syncImageDimensions } from "./lib/image-dimensions"
 import { canonicalPublicPath, portalForPath, REFUND_ALIASES, REFUND_POLICY } from "../server/src/lib/portal-info"
 import { lazy, Suspense, useEffect, useLayoutEffect } from "react"
 import { usesEditorialWorkspace } from "./lib/editorial-theme"
@@ -147,10 +148,10 @@ function DocumentTitle() {
     const tags = {
       description: portal.desc,
       "og:title": portal.title, "og:description": portal.desc, "og:url": href,
-      "og:image": image, "og:image:alt": portal.alt, "og:image:width": "1600", "og:image:height": "900",
+      "og:image": image, "og:image:alt": portal.alt,
       "twitter:title": portal.title, "twitter:description": portal.desc, "twitter:image": image,
     }
-    const restore: Array<() => void> = []
+    const restore = [syncImageDimensions(image)]
     for (const [name, content] of Object.entries(tags)) {
       const attr = name.startsWith("og:") ? "property" : "name"
       const tag = document.querySelector<HTMLMetaElement>(`meta[${attr}="${name}"]`)

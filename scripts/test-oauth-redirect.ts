@@ -180,12 +180,13 @@ try {
   assert(replaced.includes('href="https://skylent.live/"') && !replaced.includes("/programmes/sql"), "a later canonical replaces the first")
   const indexHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8")
   const institution = injectOpenGraphMeta(indexHtml, "/institutions")
-  assert(institution.includes("<title>Campus Lab Pack for Colleges · Skylent</title>"), "College share metadata names the actual page")
+  assert(institution === injectOpenGraphMeta(indexHtml, "/colleges"), "The legacy URL shares the canonical colleges preview")
+  assert(institution.includes("<title>AI &amp; Data Bootcamps for Colleges and Universities | Skylent</title>"), "College share metadata names the actual page")
   assert((institution.match(/property="og:image"/g) ?? []).length === 1, "Share metadata has one main image")
-  assert(institution.includes('content="https://skylent.live/images/home-workflow-study.jpg"'), "College metadata uses a shipped JPEG")
+  assert(institution.includes('content="https://skylent.live/images/campus-innovation-hall.jpg"'), "College metadata uses a shipped JPEG")
   const alias = injectOpenGraphMeta(indexHtml, "/programmes/data-analytics-pro/")
   assert(alias.includes("<title>Data Analytics · Skylent</title>"), "Programme aliases use the matching course share title")
-  for (const photo of ["home-workflow-study.jpg", "home-hero-workspace.jpg"]) {
+  for (const photo of ["campus-innovation-hall.jpg", "hero-studio.jpg", "home-workflow-study.jpg", "home-hero-workspace.jpg"]) {
     const image = readFileSync(new URL(`../public/images/${photo}`, import.meta.url))
     assert(image[0] === 0xff && image[1] === 0xd8, `Share asset ${photo} must be a JPEG`)
   }

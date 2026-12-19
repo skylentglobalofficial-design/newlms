@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { countNodes, dedupeText, describeCounts, oneLine, otherProgrammes } from "../src/pages/founding/course-detail-data.ts"
+import { countNodes, dedupeText, describeCounts, enquiryOnly, oneLine, otherProgrammes } from "../src/pages/founding/course-detail-data.ts"
 import type { Programme } from "../server/src/lib/programme-schema.ts"
 
 // Learning outcomes: case-insensitive, whitespace-insensitive, first wording wins, order kept.
@@ -38,3 +38,11 @@ assert.equal(picked[0].slug, "b", "featured first")
 assert(picked.every(p => !["current", "draft", "xyz", "qa", "z", "camp"].includes(p.slug)))
 assert.deepEqual(otherProgrammes([row("only"), row("current")], "current").map(p => p.slug), ["only"])
 console.log("Course detail helpers: dedupe, subtitle, real counts and cross-sell filtering passed")
+
+const enquiry = row("next-batch", {checkout_kind:null,fee_inr:11999})
+assert(enquiryOnly(enquiry))
+assert(!enquiryOnly({...enquiry,status:"draft"}))
+assert(!enquiryOnly({...enquiry,checkout_kind:"workshop"}))
+assert(!enquiryOnly({...enquiry,checkout_kind:"course"}))
+assert(!enquiryOnly({...enquiry,checkoutBatch:{courseSlug:enquiry.slug,courseId:enquiry.id,batchId:"batch",startTime:"",endTime:""}}))
+assert(!enquiryOnly({...enquiry,fee_inr:0,course:{mode:"Self-paced",level:"Beginner",graded:false,hasLab:false}}))

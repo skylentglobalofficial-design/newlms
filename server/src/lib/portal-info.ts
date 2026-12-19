@@ -23,6 +23,24 @@ export const CAMPUS_META = {
   alt: "Daylight in a university innovation hall",
 }
 
+export const SPRINT_META = {
+  title: "Live Weekend Workshop and Builder Sprint · Skylent",
+  desc: "Explore guided practical work and a supervised deployment pathway. Confirm batch details before enrolling.",
+  image: "/images/hero-studio.jpg",
+  alt: "Sunlit studio with worktables and open notebooks",
+}
+
+// The JPEGs are social previews. The larger WebPs are for the page itself.
+const heroAssets = new Map([
+  [CAMPUS_META.image, { width:960, height:540, webp:"/images/campus-innovation-hall.webp" }],
+  [SPRINT_META.image, { width:1088, height:612, webp:"/images/hero-studio.webp" }],
+  [PORTAL_META.image, { width:1600, height:900, webp:undefined }],
+])
+
+export function heroAsset(src: string) {
+  return heroAssets.get(src.replace(/^https:\/\/skylent\.live\//, "/").split(/[?#]/,1)[0])
+}
+
 const publicPages:Record<string,[string,string]> = {
   "/labs":["Practice Labs","Practise SQL in your browser and check the results against a retail sales dataset."],
   "/terms":["Terms & Conditions","Read Skylent’s enrolment, payment and refund terms and find out how to raise a grievance."],
@@ -42,6 +60,7 @@ export function portalForPath(pathname: string) {
   const route = pathname.replace(/\/$/, "")
   if (route === "") return PORTAL_META
   if (route === "/colleges") return CAMPUS_META
+  if (route === "/sprint") return SPRINT_META
   const page = publicPages[route]
   if (page) return { ...(route.startsWith("/colleges/") ? CAMPUS_META : PORTAL_META), title:page[0]+" · Skylent", desc:page[1] }
 }

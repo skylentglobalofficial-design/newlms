@@ -20,7 +20,7 @@ import { foundingOfferForKey, type FoundingOffer } from "../../../server/src/lib
 import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "../../../server/src/lib/founding-diagnostic"
 import "./FoundingLaunch.css"
 import { SkyLabPreview } from "./SkyLabPreview"
-import campusPhoto from "../../../public/images/campus-innovation-hall.jpg?url"
+import { CAMPUS_META, heroAsset } from "../../../server/src/lib/portal-info"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { ModuleStudio, Programmes } from "./HomeProgrammes"
 import { MentorRoster } from "./MentorRoster"
@@ -187,11 +187,6 @@ function QuickCheck(){
 // Show the approved pilot price while the catalogue loads. Published fees take precedence.
 const campusRegistration = (programme?:Programme) => money(programme?.fee_inr ?? 499)
 
-// A versioned build asset and the original public URL have separate CDN cache entries.
-function retryPhoto(image:HTMLImageElement, fallback:string){
-  if(image.getAttribute("src")!==fallback)image.src=fallback
-}
-
 const proofItems = [
   ["4 Industry Tracks", "M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"],
   ["In-Browser SkyLab (SQL + Code)", "M3 4h18v16H3zM3 8h18M7 12l2 2-2 2M12 16h4"],
@@ -239,8 +234,8 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
         </>}
       </div>
       <div className={"portal-frame"+(campus?"":" portal-frame--studio")}>
-        {campus?<img width={1600} height={900} loading="eager" fetchPriority="high" src={campusPhoto}
-          onError={event=>retryPhoto(event.currentTarget,"/images/campus-innovation-hall.jpg")}
+        {campus?<img width={1600} height={900} loading="eager" fetchPriority="high" src={CAMPUS_META.image}
+          srcSet={heroAsset(CAMPUS_META.image)?.webp} onError={event=>event.currentTarget.removeAttribute("srcset")}
           alt="Sunlit Indian university innovation hall with shared worktables"/>:<SkyLabPreview/>}
         {campus?<dl className="portal-dock campus-dock">
           <div><dt>Cost to College</dt><dd>₹0</dd></div>
@@ -508,8 +503,8 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
         <h1>{workshop ? "Build a retail data mini-app with SQL" : item.title}</h1>
         <p className="batch-timing">{batchDate(item)} · {batch?"Fee":"Expected fee"} {money(item.fee_inr)}</p>
         {batch?<p>{batch.hostName} · {new Date(batch.startTime).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",timeStyle:"short"})} IST · Live online</p>:<p>Sales not open yet — no seat reserved</p>}
-        {batch?<Link data-track-enrol className="fl-button sprint-direct" to={"/checkout?kind=workshop&slug="+offer.slug}>Enrol Now · {money(offer.fee)} →</Link>:
-          <button type="button" className="fl-button jump-update" data-track-enrol onClick={()=>setUpdates(true)}>Request a batch →</button>}
+        {batch?<Link data-track-enrol className="fl-text-link sprint-direct" to={"/checkout?kind=workshop&slug="+offer.slug}>Enrol Now · {money(offer.fee)} →</Link>:
+          <button type="button" className="fl-button jump-update" aria-haspopup="dialog" data-track-enrol onClick={()=>setUpdates(true)}>Request a batch →</button>}
         <Syllabus item={item}/>
         <h3>What you’ll build &amp; walk away with</h3>
         <ul className="programme-outcomes">{[...new Set([...item.key_outcomes,item.capstone_project.title])].slice(0,3).map(t=><li key={t}>{t}</li>)}</ul>
@@ -519,7 +514,7 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
           <h2>Ask about the next batch</h2>
           <p>Send a free request. We’ll confirm the dates and availability before you pay.</p>
           <div className="sprint-options">
-          <button type="button" className="fl-button" data-track-enrol onClick={()=>setUpdates(true)}>Request a batch →</button>
+          <Callback interest={interest}/>
           {updates&&<Dialog enquiry title={item.title} close={()=>setUpdates(false)}>
             <p>{batchDate(item)} · {money(item.fee_inr)}</p>
             <VisitorEnquiry interest={interest} intent="enrolment"/>
