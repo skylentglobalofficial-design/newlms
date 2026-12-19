@@ -42,17 +42,17 @@ export function ReviewStandards(){
   return <section className="mentor-roster" aria-labelledby="review-standards">
     <div className="portal-width">
       <p className="portal-label">How reviews &amp; mentorship work</p>
-      <h2 id="review-standards">Industry PR reviewers &amp; mentor standards</h2>
+      <h2 id="review-standards">Industry reviewers &amp; mentor standards</h2>
       <div className="review-grid">
         <article>
-          <h3>GitHub pull request checklist</h3>
+          <h3>Project review checklist</h3>
           <ol>
-            <li>Link the brief and describe the decision in your README.</li>
-            <li>Include a reproducible run, expected output and an edge case.</li>
-            <li>Respond to each review comment. Push the fix with test results and explain what changed.</li>
+            <li>Link the brief and describe your decision in the project write-up.</li>
+            <li>Show how a reviewer can reproduce your result, with the expected output and an edge case.</li>
+            <li>Respond to each review comment. Share the revised work with evidence and explain what changed.</li>
           </ol>
           <h3>Who can review</h3>
-          <p>Applicants should show relevant industry work, a project they can walk through and a sample code review with specific, actionable feedback.</p>
+          <p>Applicants should show relevant industry work, a project they can walk through and a sample review with specific, actionable feedback.</p>
           <a className="fl-button" href="mailto:support@skylent.live?subject=Apply%20to%20Mentor">Apply to Mentor →</a>
         </article>
         <article>
