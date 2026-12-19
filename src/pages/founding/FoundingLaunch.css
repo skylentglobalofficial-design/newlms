@@ -237,7 +237,7 @@ body:has(.portal-dialog[open]) { overflow:hidden }
 @media(max-width:680px) {
   .portal main>section { scroll-margin-top:60px }
   .portal main>#hero { padding:26px 0 0 }
-  .portal main>#hero:has(.portal-frame--studio) { padding-top:16px }
+  .portal main>#hero.individual-hero { padding-top:10px }
   .portal #hero .portal-copy .portal-actions { margin-top:12px }
   .portal-proof { flex-wrap:wrap; font-size:13px; gap:6px; padding:14px 0 }
   .portal-copy h1+p { font-size:15px; line-height:1.5 }
@@ -525,6 +525,13 @@ html #root .portal .portal-proof p { max-width:none; text-wrap:balance; font-wei
 }
 
 /* Individual storefront */
+html #root .portal #hero.individual-hero .portal-intro { row-gap:clamp(14px,2vw,24px) }
+@media(min-width:821px) {
+  .portal #hero.individual-hero .portal-intro {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+    column-gap:clamp(32px,3.5vw,52px);
+  }
+}
 .individual-hero .portal-copy { min-width:0; container-type:inline-size }
 html #root .individual-hero .portal-copy h1 {
   font-size:min(9.05cqi,54px) !important;
@@ -537,7 +544,7 @@ html #root .individual-hero .portal-copy .identity {
   font-size:clamp(10px,1.91cqi,12px) !important;
   letter-spacing:.07em !important; max-width:none; text-wrap:balance;
 }
-html #root .individual-hero .portal-copy h1 + p { max-width:56ch; margin-top:18px; text-wrap:pretty }
+html #root .individual-hero .portal-copy h1 + p { max-width:50ch; margin-top:18px; text-wrap:pretty }
 .individual-hero .workshop-pill {
   display:inline-flex; align-items:center; gap:9px; padding:8px 14px;
   margin-top:18px; border-radius:999px; border:1px solid var(--skylent-rule);
@@ -571,7 +578,7 @@ html #root .individual-hero .portal-copy h1 + p { max-width:56ch; margin-top:18p
 }
 @media(max-width:680px) {
   html #root .portal #hero.individual-hero .portal-copy h1 + p { margin-top:10px; font-size:14px; line-height:1.45 }
-  #hero.individual-hero .portal-copy .portal-button { font-size:clamp(12px,3.25vw,14px) }
+  #hero.individual-hero .portal-copy .portal-button { font-size:14px }
   .individual-hero .portal-actions .portal-button span { display:inline }
   .individual-hero .lab-preview figcaption { padding-block:5px }
   .individual-hero .lab-preview figcaption strong > span { display:none }
