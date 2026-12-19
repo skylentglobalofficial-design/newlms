@@ -4,10 +4,10 @@ import {subscribePublicCatalogueChanges} from "@/lib/catalogue-updates"
 import { programmeTools, weeklyTools } from "./programme-tools"
 import { CourseOverview } from "./CourseOverview"
 import { CoursePhoto, cover } from "./CourseMedia"
-import { Callback } from "@/components/VisitorEnquiry"
+import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { WorkshopAvailability } from "@/components/WorkshopAvailability"
 
-import { lazy, useEffect, useState, type ReactNode } from "react"
+import { lazy, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom"
 import { apiV1 } from "@/lib/api-base"
 import { CareerFooter, PortalHeader, whatsappUrl } from "@/components/CareerPublicChrome"
@@ -17,6 +17,7 @@ import { fetchCatalogCourse, fetchCatalogProgram } from "@/lib/catalog-api"
 import { programmeTruth } from "@/components/programme/programme-truth"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { audienceLabels, recommendedAudiences } from "./programme-audiences"
+import { Dialog } from "./PortalPreviews"
 
 import { courseRedirectLocation } from "../../../server/src/lib/portal-info"
 import type { Programme } from "../../../server/src/lib/programme-schema"
@@ -158,39 +159,52 @@ const programmeScope = new Map([
   ["analytics-sql", "Live sprint on SQL and reporting"],
 ])
 
-// Use the detail page's verified offer without changing card order or bypassing sign-in.
-function Availability({item}:{item: Programme}) {
-  const {checkout, checking, retryOffer} = useEnrolmentState(item)
-  const label = item.type === "campus_bootcamp" ? "Campus enquiry"
-    : item.course && !item.fee_inr ? "Start free course"
-    : checking ? "Checking availability…"
-    : retryOffer ? "Check availability"
-    : checkout ? "Enrol Now"
-    : item.course && !/live/i.test(item.course.mode) ? "Request access · Waitlist"
-    : "Next cohort opens soon · Waitlist"
-  return <span className="pc-availability" data-open={Boolean(checkout)}>{label}</span>
-}
-
 export function ProgrammeCard({item}:{item:Programme}){
   const {pathname,search}=useLocation()
+  const {checkout, checking, retryOffer}=useEnrolmentState(item)
+  const [request,setRequest]=useState(false)
+  const requestTrigger=useRef<HTMLButtonElement>(null)
   const skills=skillsOf(item)
   const scope=pathname.replace(/\/$/,"")==="/programmes" && programmeScope.get(item.slug)
   const origin=pathname==="/"?undefined:{fromCatalogue:pathname+search+"#offer-"+item.slug}
+  const href=programmeHref(item)
+  const campus=item.type==="campus_bootcamp"
+  const free=Boolean(item.course && item.fee_inr===0)
+  const waitlist=!campus && !free && !checking && !retryOffer && !checkout
+  const status=campus?"By arrangement":free?"Free course":checking?"Checking availability…"
+    :retryOffer?"Availability unconfirmed":checkout?"Open for enrolment":"Enrolment closed"
+  const primary=campus?"Campus enquiry":free?"Start free course":checking?"Checking availability…"
+    :retryOffer?"Check availability":checkout?"Enrol Now":"Join Waitlist"
+  const actionLabel=primary+" · "+item.title
+  const actionClass="portal-button pc-primary"
   return <article className="pc-card" id={"offer-"+item.slug}>
     <CoursePhoto item={item} eager/>
     <div>
       <span className="programme-facts" data-programme={item.slug}>
-        <span className="programme-mode">{modeOf(item)}</span> {item.duration_label}
+        <span className="programme-mode">{modeOf(item)}</span> · {item.duration_label}
       </span>
       <h3>{item.title}</h3>
-      <Availability item={item}/>
       {scope && <span className="pc-scope">{scope}</span>}
+      <p className="pc-outcome"><strong>What you’ll build</strong>{item.capstone_project.title}</p>
       {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
-      <footer>
-        <strong>{item.fee_inr ? money(item.fee_inr) : "Free"}</strong>
-        <Link className="pc-action" to={programmeHref(item)} state={origin} aria-label={"View Programme · "+item.title}>View Programme →</Link>
+      <footer className="pc-card-footer">
+        <div className="pc-card-price">
+          <span>Fee <strong>{item.fee_inr ? money(item.fee_inr) : "Free"}</strong></span>
+          <span className="pc-availability" data-open={Boolean(checkout)}>{status}</span>
+        </div>
+        {campus || free || checkout
+          ? <Link className={actionClass} to={campus?"/colleges/contact?intent=bootcamp":checkout??href} state={free?origin:undefined} aria-label={actionLabel}>{primary}</Link>
+          : <button ref={requestTrigger} type="button" className={actionClass} disabled={checking} aria-label={actionLabel}
+              aria-haspopup={waitlist?"dialog":undefined} onClick={retryOffer??(()=>setRequest(true))}>{primary}</button>}
+        <Link className="pc-action" to={href} state={origin} aria-label={"View Programme · "+item.title}>View Programme →</Link>
       </footer>
     </div>
+    {request && <Dialog enquiry title={"Join Waitlist · "+item.title} close={()=>{
+      setRequest(false)
+      requestAnimationFrame(()=>requestTrigger.current?.focus())
+    }}>
+      <VisitorEnquiry interest={item.title} intent={item.course && !/live/i.test(item.course.mode)?"access":"enrolment"}/>
+    </Dialog>}
   </article>
 }
 

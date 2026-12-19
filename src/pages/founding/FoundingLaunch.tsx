@@ -283,8 +283,8 @@ function AudiencePaths(){
         <span className="programme-badge">Weekday evenings + Sat–Sun</span>
         <h3>Graduates &amp; Freshers</h3>
         <ul>
-          <li>Build your first GitHub portfolio with a README and commit history.</li>
-          <li>Use SQL to check the figures in your AI project.</li>
+          <li>Shareable project portfolio</li>
+          <li>Apply what you learn to a project in your chosen field.</li>
           <li>Earn a verifiable Skylent credential on completion.</li>
           <li>Prepare for placements by explaining your work in interviews.</li>
         </ul>
@@ -296,12 +296,12 @@ function AudiencePaths(){
         <span className="programme-badge">Sat–Sun only · No weekday sessions</span>
         <h3>Working Professionals</h3>
         <ul>
-          <li>Deploy a production-grade capstone with tests and release notes.</li>
-          <li>Get senior engineer PR reviews and apply the feedback in your next commit.</li>
-          <li>Turn a technical decision into a case study for your next role.</li>
+          <li>Industry-grade capstone with structured mentor feedback</li>
+          <li>Refine your work and explain the decisions behind it.</li>
+          <li>Turn a project decision into a case study for your next role.</li>
           <li>Practise a role switch in 3 mock interviews on the full career track.</li>
         </ul>
-        <div className="programme-delivery"><ProgrammeIcon name="review"/>GitHub pull request review</div>
+        <div className="programme-delivery"><ProgrammeIcon name="review"/>Structured mentor review</div>
         <Link to="/programmes?audience=Working+Pro" className="portal-button">Explore professional courses →</Link>
       </article>
     </div>

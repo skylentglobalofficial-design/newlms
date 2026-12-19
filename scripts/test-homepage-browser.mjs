@@ -30,6 +30,7 @@ const viewports = [
 // After npm run build, --production runs the two storefront viewports against
 // dist. The historical Vite-only homepage variants cannot run in production.
 const production = process.argv.includes("--production")
+const cardsOnly = process.argv.includes("--storefront-cards")
 const studioOnly = production || process.argv.includes("--course-studio")
 const portalViewports = [...(studioOnly ? viewports.filter(v=>v.width===390) : viewports), {width:1440,height:900}]
 const result = { notice: FIXTURE_NOTICE, startedAt: new Date().toISOString(), commit: process.env.GITHUB_SHA || null, playwright: PLAYWRIGHT_VERSION, origin, cases: [], fatalErrors: [] }
@@ -1248,6 +1249,64 @@ async function runFoundingLaunch(viewport) {
   await scenario(viewport,"founding-launch",fixture,async({page,item,step,screenshot})=>{
     const go=async(path)=>{await page.goto(origin+path,{waitUntil:"domcontentloaded"});await page.locator(".fl h1").waitFor();await settle(page)}
     const noOverflow=async()=>{const g=await geometry(page);assert(g.scrollWidth<=g.clientWidth+1,"Founding page horizontal overflow: "+g.scrollWidth+" / "+g.clientWidth)}
+    if(cardsOnly){
+      await step("Homepage spacing, contrast, audience copy and legal links",async()=>{
+        await go("/")
+        const strip=page.locator(".portal-strip")
+        assert.equal(await strip.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(247, 248, 252)")
+        assert(await strip.locator("a").evaluateAll(links=>links.every(link=>getComputedStyle(link).color!=="rgb(255, 255, 255)"&&link.getBoundingClientRect().height>=44)))
+        const hero=await page.locator(".portal-copy").first().boundingBox()
+        const lab=await page.locator(".portal-frame--studio").boundingBox()
+        if(viewport.width===390) {
+          assert(lab.y >= hero.y+hero.height+14)
+          const cdp=await page.context().newCDPSession(page)
+          try {
+            await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{bottom:34}})
+            const dock=await page.locator(".portal-dock a").boundingBox()
+            const bar=await page.locator(".skylent-mobile-tabbar").boundingBox()
+            assert(bar.y-dock.y-dock.height>=12,"Keep SkyLab above the mobile safe area")
+          }finally{
+            await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{}})
+            await cdp.detach()
+          }
+        } else assert(lab.x>=hero.x+hero.width+24 && lab.width>=hero.width)
+        const audience=await page.locator("#what-you-get").innerText()
+        for(const copy of ["Shareable project portfolio","Industry-grade capstone with structured mentor feedback","Structured mentor review"])assert(audience.includes(copy))
+        assert.doesNotMatch(audience,/GitHub|pull request|senior engineer|commit history/i)
+        for(const href of ["/terms","/privacy","/terms#enrolment"])assert(await page.locator(`.career-footer a[href="${href}"]`).count())
+        await noOverflow()
+        await screenshot("homepage")
+      })
+      await step("Verified offers, outcome and fee hierarchy, waitlist keyboard flow and sign-in",async()=>{
+        const template=fixture.programmesV2.find(row=>row.slug==="product-management-foundations")
+        fixture.programmesV2.push({...template,id:"product-management",slug:"product-management",title:"Product Management",fee_inr:6999,course:{mode:"Self-paced"},checkout_kind:"course",checkout_slug:"product-management"})
+        fixture.careerQuotes={"product-management":{title:"Product Management",price:6999,tier:"certificate"}}
+        await go("/programmes")
+        for(const [slug,fee] of [["weekend-workshop","₹499"],["builder-sprint","₹4,999"]]){
+          const card=page.locator("#offer-"+slug)
+          await card.getByText("Enrolment closed",{exact:true}).waitFor()
+          assert.equal(await card.locator(".pc-card-price strong").innerText(),fee)
+          assert.match(await card.locator(".pc-outcome").innerText(),/What you’ll build\n.+/)
+          assert(await card.locator(".programme-facts").innerText())
+          assert.equal(await card.locator('a[href^="/checkout"]').count(),0)
+          const button=card.getByRole("button",{name:/Join Waitlist/})
+          await button.focus()
+          await button.press("Enter")
+          await page.getByRole("dialog",{name:/Join Waitlist/}).getByRole("form",{name:"Enrolment request"}).waitFor()
+          await page.keyboard.press("Escape")
+          await page.locator(".pc-primary:focus").waitFor()
+          assert(await button.evaluate(el=>document.activeElement===el))
+        }
+        await noOverflow()
+        await screenshot("programme-cards")
+        const open=page.locator("#offer-product-management")
+        await open.getByText("Open for enrolment",{exact:true}).waitFor()
+        await open.getByRole("link",{name:"Enrol Now · Product Management",exact:true}).click()
+        await page.getByRole("button",{name:"Sign in to continue"}).waitFor()
+        assert.equal(await page.locator(".order-main .programme-fee").innerText(),"₹6,999")
+      })
+      return
+    }
     async function printed(selector) {
       const [download] = await Promise.all([page.waitForEvent("download"),page.locator(selector).first().click()])
       assert.match(download.suggestedFilename(), /^Skylent-.+\.html$/)
@@ -1418,17 +1477,19 @@ async function runFoundingLaunch(viewport) {
               assert.match(await self.locator(".pc-scope").innerText(),/Full track/)
               for(const c of [live,self])assert(await c.locator(".pc-scope").evaluate(el=>el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1))
               assert.notEqual(await self.locator("img").getAttribute("src"),await live.locator("img").getAttribute("src"))
-              assert.equal(await self.locator("a").count(),1)
               assert((await self.locator("img").getAttribute("alt")).trim())
               assert.equal(await self.locator(".pc-skills li").count(),3)
               assert.equal(await self.locator(".pc-action").getAttribute("href"),"/programmes/"+slug)
               assert.equal(await self.locator(".pc-action").innerText(),"View Programme →")
-              assert.equal(await self.locator("button,[href*='/checkout']").count(),0)
               if(slug==="product-management"){
                 assert.equal(await self.locator("footer strong").innerText(),"₹6,999")
                 assert.equal(await page.locator(".pc-card").first().getAttribute("id"),"offer-product-management")
-                // Click the cover, outside the CTA, then verify the quoted detail action.
-                await self.click({position:{x:50,y:50}})
+                const cardEnrol=self.getByRole("link",{name:"Enrol Now · Product Management"})
+                await cardEnrol.click()
+                await page.getByRole("button",{name:"Sign in to continue"}).waitFor()
+                assert.equal(await page.locator(".order-main .programme-fee").innerText(),"₹6,999")
+                await page.goBack()
+                await self.locator(".pc-action").click()
                 await page.waitForURL(origin+"/programmes/"+slug)
                 const pay=page.locator(".pc-detail a[data-track-enrol]").first()
                 assert.equal(await pay.getAttribute("href"),"/checkout?kind=course&slug=product-management")
@@ -1440,6 +1501,14 @@ async function runFoundingLaunch(viewport) {
                 await page.goBack()
                 await pay.waitFor()
               }else{
+                const waitlist=self.getByRole("button",{name:/Join Waitlist/})
+                await waitlist.focus()
+                await waitlist.press("Enter")
+                await page.getByRole("dialog",{name:/Join Waitlist/}).getByRole("form",{name:"Enrolment request"}).waitFor()
+                await page.keyboard.press("Escape")
+                await page.getByRole("dialog",{name:/Join Waitlist/}).waitFor({state:"hidden"})
+                await page.locator(".pc-primary:focus").waitFor()
+                assert(await waitlist.evaluate(el=>document.activeElement===el))
                 await self.locator(".pc-action").click()
                 await page.locator(".pc-detail button[data-track-enrol]").first().click()
                 await page.getByRole("form",{name:"Enrolment request"}).waitFor()
@@ -1504,7 +1573,7 @@ async function runFoundingLaunch(viewport) {
             await page.locator(".pc-state").waitFor({state:"detached"})
             await settle(page)
             const copy=await page.locator("body").innerText()
-            assert.doesNotMatch(copy.replaceAll("Next cohort opens soon · Waitlist",""),/waitlist|ask for hours|preparing practice data|Enrol Now/i,path)
+            assert.doesNotMatch(copy.replaceAll("Join Waitlist",""),/waitlist|ask for hours|preparing practice data|Enrol Now/i,path)
             assert.equal(await page.locator(".decision-strip dt").filter({hasText:"Weekly effort"}).count(),0)
             if(viewport.width===390){
               assert(await page.locator(".team-float").isHidden(),path)
@@ -1759,7 +1828,7 @@ async function runFoundingLaunch(viewport) {
       else assert.deepEqual(await page.locator(".learner-proof li").allTextContents(),[
         "4 Industry Tracks","In-Browser SkyLab (SQL + Code)","Senior Engineer PR Reviews","24-hr refund · eligible live seats",
       ])
-      assert.equal(await strip.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(10, 10, 13)")
+      assert.equal(await strip.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(247, 248, 252)")
       assert.equal(await page.locator(".portal-nav .portal-brand img").getAttribute("src"),"/skylent-purple-mark.svg")
       const footerHeadings=page.locator(".portal .career-footer h2")
       assert.deepEqual(await footerHeadings.allTextContents(),["Company","Learn & work","Who we serve","Contact"])
@@ -1886,6 +1955,9 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await page.locator(".fl-dossier,#video-testimonials,.portal a[href='/business']").count(),0)
       assert.deepEqual(await page.locator("#how-it-works li h3").allTextContents(),["Join the 2-Day Live Workshop","Build & Ship Inside SkyLab","Senior Engineer PR & SQL Reviews","GitHub Portfolio + Mock Interviews"])
       assert.deepEqual(await page.locator("#what-you-get article h3").allTextContents(),["Graduates & Freshers","Working Professionals"])
+      const audienceCopy=await page.locator("#what-you-get").innerText()
+      for(const text of ["Shareable project portfolio","Industry-grade capstone with structured mentor feedback","Structured mentor review"])assert(audienceCopy.includes(text),text)
+      assert.doesNotMatch(audienceCopy,/GitHub|pull request|senior engineer|commit history/i)
       assert.equal(new Set(await page.locator("#what-you-get li").allTextContents()).size,8)
       assert.deepEqual(await page.locator("#what-you-get article .programme-badge").allTextContents(),["Weekday evenings + Sat–Sun","Sat–Sun only · No weekday sessions"])
       assert.equal(await page.locator("#what-you-get a.portal-button").count(),2)
@@ -2055,7 +2127,7 @@ async function runFoundingLaunch(viewport) {
       for(const path of ["/programmes","/tracks","/certifications"]){
         await page.locator('.career-footer a[href="'+path+'"]').click()
         await page.waitForURL(origin+path)
-        await page.locator(path==="/certifications"?".pc-cert-empty":".pc-card:visible").first().waitFor()
+        await page.locator(path==="/certifications"?".pc-cert-empty":".pc-list .pc-card:visible").first().waitFor()
         await settle(page)
         await noOverflow()
         if(path==="/certifications"){
@@ -2740,7 +2812,7 @@ async function runFoundingLaunch(viewport) {
         await settle(page)
         const phone=page.locator(".portal-strip .portal-contact a")
         assert.equal(await phone.innerText(),"+91 6370044001")
-        assert.match(await phone.evaluate(el=>getComputedStyle(el).fontFamily),/JetBrains Mono/)
+        assert.match(await phone.evaluate(el=>getComputedStyle(el).fontFamily),/Inter/)
         await verifySurfaceTokens()
         assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://skylent.live"+path)
         await noOverflow()
@@ -2806,17 +2878,20 @@ async function runFoundingLaunch(viewport) {
       await page.locator(".pc-card .pc-action").first().waitFor()
       await page.locator(".pc-card").first().waitFor()
       const published=fixture.programmesV2.filter(item=>item.status==="published"&&item.type!=="campus_bootcamp")
-      assert.equal(await page.locator(".pc-card .portal-button,.pc-card a[href='/colleges/bootcamps']").count(),0)
+      assert.equal(await page.locator(".pc-card a[href^='/checkout'],.pc-card a[href='/colleges/bootcamps']").count(),0)
       assert.deepEqual(await page.locator(".pc-card h3").allTextContents(),published.map(p=>p.title))
       for(const row of published){
         const card=page.locator(".pc-card").filter({has:page.locator('[data-programme="'+row.slug+'"]')})
         const text=await card.innerText()
         assert(text.includes(row.duration_label) && text.includes("₹"+row.fee_inr.toLocaleString("en-IN")))
+        assert(text.includes(row.capstone_project.title),row.slug+" outcome")
+        await card.getByText("Enrolment closed",{exact:true}).waitFor()
+        await card.getByRole("button",{name:"Join Waitlist · "+row.title,exact:true}).waitFor()
         assert.equal(await card.locator("a").count(),1)
         assert.equal(await card.locator(".pc-action").getAttribute("href"),"/programmes/"+row.slug)
         assert(text.includes("View Programme →")&&!/Enrol Now|Request a batch/.test(text))
         assert(await card.evaluate(el=>{
-          const tops=["img",".programme-mode","h3",".pc-skills","footer"].map(selector=>el.querySelector(selector).getBoundingClientRect().top)
+          const tops=["img",".programme-mode","h3",".pc-outcome",".pc-skills","footer"].map(selector=>el.querySelector(selector).getBoundingClientRect().top)
           return tops.every((y,i)=>!i||y>tops[i-1])
         }))
       }

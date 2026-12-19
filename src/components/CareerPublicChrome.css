@@ -1,17 +1,17 @@
 .portal-width { width:min(1216px,calc(100% - 80px)); margin-inline:auto; min-width:0 }
 .portal-strip,.portal-strip a,.portal-strip span { font-family:var(--portal-sans)!important }
-.portal-strip { background:var(--skylent-obsidian); font-size:12px; color:var(--skylent-porcelain) }
+.portal-strip { background:var(--skylent-stone); font-size:14px; color:var(--skylent-ink); border-bottom:1px solid var(--skylent-rule) }
 .portal-strip .portal-width,.portal-strip nav,.portal-contact,.portal-nav .portal-width,.portal-nav nav,.portal-brand,:is(.portal,.portal-nav) .portal-button,.portal-nav button {
   display:flex; align-items:center;
 }
 .portal-strip .portal-width,.portal-nav .portal-width { justify-content:space-between }
 .portal-strip nav { gap:28px }
-.portal-strip nav a { display:block; line-height:38px; border-bottom:2px solid transparent; text-decoration:none; color:var(--skylent-rule); font-weight:500 }
-.portal-strip nav a[aria-current],.portal-strip nav a:hover { color:white; border-color:var(--skylent-lavender-active) }
-#root .portal-strip .portal-contact a { white-space:nowrap; font-family:var(--portal-mono)!important }
+.portal-strip nav a { display:inline-flex; align-items:center; gap:.25em; min-height:44px; border-bottom:2px solid transparent; text-decoration:none; color:var(--skylent-muted); font-weight:500 }
+html body #root .portal-strip .portal-width nav a:is([aria-current],:hover) { color:var(--skylent-royal); border-color:var(--skylent-royal) }
+html body #root .portal-strip .portal-width .portal-contact a { color:var(--skylent-ink); white-space:nowrap; display:inline-flex; align-items:center; min-height:44px }
 .portal-contact { gap:7px }
-.portal-contact span,.portal-contact a { font:11px var(--portal-mono)!important; text-decoration:none; color:white }
-.portal-contact span { text-transform:uppercase; color:var(--skylent-stone); letter-spacing:.05em; padding-right:0 }
+.portal-contact span,.portal-contact a { text-decoration:none; color:var(--skylent-ink) }
+.portal-contact span { text-transform:uppercase; font-size:12px; color:var(--skylent-muted); letter-spacing:.05em }
 .portal-contact a:hover { text-decoration:underline }
 .portal-nav { position:sticky; top:0; z-index:90; background:var(--skylent-porcelain); border-bottom:1px solid var(--skylent-rule) }
 .portal-nav .portal-width { height:66px; gap:20px; font-size:13px; font-weight:550 }
@@ -27,7 +27,8 @@
 :is(.portal,.portal-nav) .portal-button.secondary:hover { border-color:var(--skylent-ink) }
 .portal-nav .portal-button { min-height:40px }
 .portal-nav button.portal-menu { display:none }
-.portal .portal-strip :focus-visible,.portal .obsidian :focus-visible { outline-color:white }
+.portal .portal-strip :focus-visible { outline-color:var(--skylent-royal); outline-offset:-2px }
+.portal .obsidian :focus-visible { outline-color:white }
 @media(max-width:1060px) {
   .portal-width { width:calc(100% - 48px) }
   .portal-nav .portal-button { margin-left:auto }
@@ -37,8 +38,8 @@
   .portal-nav nav a,.portal-nav nav button { min-height:44px; display:flex; align-items:center; margin:0 }
 }
 @media(max-width:900px) {
-  .portal-strip .portal-contact { display:grid; text-align:right; gap:0; justify-items:end; padding-block:4px }
-  .portal-strip .portal-contact span { font-size:9px!important; line-height:1.25!important; letter-spacing:0; text-wrap:balance }
+  .portal-strip .portal-contact { display:grid; text-align:right; gap:0; justify-items:end }
+  .portal-strip .portal-contact span:not(.utility-dot) { line-height:1.25; letter-spacing:0; text-wrap:balance }
   .portal-contact .utility-dot { display:none }
   .portal-strip nav a { white-space:nowrap }
 }
@@ -49,14 +50,15 @@
   .portal-width { width:calc(100% - 36px) }
   .portal-nav .portal-width { gap:9px; height:60px }
   .portal-brand span,.portal-contact .portal-login { display:none }
-  .portal-strip nav { gap:12px; font-size:11px }
+  .portal-strip nav { gap:12px }
+  .portal-strip nav a span { display:none }
   .portal-brand { font-size:16px!important; gap:6px }
   .portal-brand img { width:26px; height:26px }
   .portal-nav .portal-button { margin-left:auto; padding-inline:12px; font-size:12px }
   .portal-nav button.portal-menu { width:32px; margin-left:0 }
 }
 @media(max-width:360px) {
-  .portal-strip nav { font-size:10px; gap:8px }
+  .portal-strip nav { gap:8px }
   .portal-brand { font-size:14px!important }
   .portal-nav .portal-button { padding-inline:8px; font-size:11px }
 }
@@ -115,15 +117,10 @@
 }
 @media(max-width:680px) {
   .portal-strip .portal-width { width:calc(100% - 32px) }
-  .portal-strip .portal-contact a { font-size:10px!important }
   .career-footer { padding-block:40px 24px }
   .career-footer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px 16px }
   .career-footer-grid>div:first-child,.career-footer-grid>div:last-child { grid-column:1/-1 }
   .career-footer-grid a:not(.portal-brand) { padding-block:4px }
-}
-@media(max-width:380px) {
-  .portal-strip nav a span:first-child { display:none }
-  .portal-strip .portal-contact a { font-size:9px!important }
 }
 
 .portal-nav .portal-contact-actions {display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
