@@ -16,7 +16,7 @@
     "prisma:generate": "prisma generate",
     "postinstall": "prisma generate",
     "backend:typecheck": "prisma generate && tsc -p tsconfig.backend.json --noEmit",
-    "backend:build": "tsc -p tsconfig.backend.json && node scripts/stamp-web-release.mjs",
+    "backend:build": "tsc -p tsconfig.backend.json && node scripts/web-routes.mjs && node scripts/stamp-web-release.mjs",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "prisma db seed",

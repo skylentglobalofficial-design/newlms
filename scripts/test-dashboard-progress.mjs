@@ -72,6 +72,8 @@ before(async () => {
   async function course(slug) {
     return db.course.findUniqueOrThrow({ where: { slug }, include: { curriculum: { include: { nodes: true } } } })
   }
+  // The first dashboard read syncs the seeded curriculum. Count the same nodes the UI will use.
+  await get(pages.faculty, "/faculty/dashboard")
   assigned = await course("data-analytics")
   other = await course("python-programming")
   empty = await course("power-bi")
@@ -83,7 +85,7 @@ before(async () => {
   done = await course("full-stack-web")
   await db.facultyCourseAssignment.create({ data: { userId: faculty.id, courseId: done.id } })
   await db.userEnrollment.create({ data: { userId: learner.id, courseId: done.id, status: "completed",
-    lessonProgress: { create: done.curriculum.flatMap(m => m.nodes).map(node => ({ nodeId: node.id, completedAt: at })) },
+    lessonProgress: { create: done.curriculum.flatMap(m => m.nodes).map(node => ({ nodeId: node.id, completedAt: at, lastAccessedAt: at })) },
   } })
   await db.lessonProgress.createMany({ data: [
     { enrollmentId: direct.id, nodeId: assigned.curriculum[0].nodes[0].id, completedAt: at, lastAccessedAt: at },
@@ -166,14 +168,15 @@ for (const width of [1440, 390]) {
     assert.equal(fullStack.completionPercent, 100)
     await nav(p, "Progress")
     const table = p.getByRole("table", { name: "Learner progress" })
-    await table.getByText("Jaya").waitFor()
+    await table.getByText("Jaya").nth(1).waitFor()
+    const select = p.getByRole("combobox", { name: "Course", exact: true })
+    assert.equal(await select.inputValue(), "")
+    assert.equal(await select.locator("option:checked").innerText(), "All assigned courses")
     assert.equal(await table.locator("tbody tr").count(), 2)
     assert.match(await table.innerText(), /7%/)
     assert.match(await table.innerText(), /100%/)
-    assert.equal(await table.locator("time").count(), 1)
-    assert.equal(await table.locator("time").getAttribute("datetime"), at.toISOString())
+    assert.deepEqual(await table.locator("time").evaluateAll(times => times.map(t => t.dateTime)), [at.toISOString(), at.toISOString()])
     await fits(p)
-    const select = p.getByRole("combobox", { name: "Course", exact: true })
     await select.selectOption(empty.slug)
     await p.getByText("No learners are enrolled in this course.").waitFor()
     await select.selectOption(assigned.slug)
@@ -191,7 +194,7 @@ for (const width of [1440, 390]) {
     const p = pages.student
     await p.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     await p.goto("/programmes")
-    await p.getByRole("button", { name: "Filters", exact: true }).click()
+    if (width === 390) await p.getByRole("button", { name: "Filters", exact: true }).click()
     const category = p.getByRole("combobox", { name: "Category", exact: true })
     await category.waitFor()
     const options = (await category.locator("option").allTextContents()).map(text => text.trim())
@@ -224,7 +227,9 @@ for (const width of [1440, 390]) {
       await fits(p)
       await p.getByRole("combobox", { name: "Course or programme", exact: true }).selectOption({ label: programme.name })
       assert.equal(await table.locator("tbody tr").count(), 1)
-      assert.match(await table.innerText(), /10%/)
+      // Two completed nodes across both linked courses, including the direct enrolment.
+      const lessonCount = [assigned, other].flatMap(c => c.curriculum.flatMap(m => m.nodes)).length
+      await table.getByText(Math.round(200 / lessonCount) + "%", { exact: true }).waitFor()
       const filtered = await csv(p, isCollege ? "Export enrolments CSV" : "Export learner progress CSV")
       assert.ok(filtered.includes(programme.name) && filtered.includes(learner.id))
       assert.equal(filtered.trim().split("\n").length, 2)

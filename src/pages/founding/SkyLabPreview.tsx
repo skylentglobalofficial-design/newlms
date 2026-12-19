@@ -42,9 +42,9 @@ export function SkyLabPreview() {
           <table aria-label="Sample order counts by city excluding returns">
             <thead><tr><th scope="col">city</th><th scope="col">orders</th></tr></thead>
             <tbody>
-              <tr><td>Mumbai</td><td>47</td></tr>
-              <tr><td>Bengaluru</td><td>38</td></tr>
-              <tr><td>Ahmedabad</td><td>24</td></tr>
+              <tr><td>Ahmedabad</td><td>19</td></tr>
+              <tr><td>Chennai</td><td>19</td></tr>
+              <tr><td>Mumbai</td><td>19</td></tr>
             </tbody>
           </table>
         </div>

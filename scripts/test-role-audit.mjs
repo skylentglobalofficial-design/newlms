@@ -157,7 +157,18 @@ async function run(browser) {
   const { id, tuition_slot, revision, updated_at, ...template } = listings.find(item => item.tuition_slot === "workshop")
   const body = { ...template, title: "QA listing", slug: tag, checkout_kind: null, checkout_slug: null, fee_inr: 5000 }
   const endpoint = "/admin/programmes"
-  let listing = (await request(admin, endpoint, 201, body)).data
+  for (const invalid of [
+    { title: "xyz" }, { category: "zzz" }, { short_summary: "TBD" }, { curriculum_modules: [] },
+    { curriculum_modules: [{ ...body.curriculum_modules[0], deliverable: "xxxx" }] },
+    { capstone_project: { ...body.capstone_project, description: "placeholder" } },
+  ]) await request(admin, endpoint, 400, { ...body, ...invalid })
+  const draft = (await request(admin, endpoint, 201, { ...body, title: "xyz", status: "draft" })).data
+  await request(admin, endpoint + "/" + draft.id, 400, {
+    programme: { ...body, category: "zzz" }, revision: draft.revision,
+  }, "PUT")
+  let listing = (await request(admin, endpoint + "/" + draft.id, 200, {
+    programme: body, revision: draft.revision,
+  }, "PUT")).data
   for (const fee_inr of [0, 499, 4999, 11999, 500000, 6999]) {
     listing = (await request(admin, endpoint + "/" + listing.id, 200, {
       programme: { ...body, fee_inr }, revision: listing.revision,

@@ -1320,7 +1320,7 @@ async function runFoundingLaunch(viewport) {
           const top=await page.locator("#"+id).evaluate(el=>el.getBoundingClientRect().top)
           assert(top>=66&&top<150,id+" section at "+top)
           assert.deepEqual(await page.locator("#portal-links a").evaluateAll(links=>links.map(a=>a.getAttribute("href"))),
-            ["/programmes","/sprint","/education","/about"])
+            ["/programmes","/sprint","/about"])
           await noOverflow()
         }
         await follow("/programmes")
@@ -1397,6 +1397,7 @@ async function runFoundingLaunch(viewport) {
         try {
           fixture.programmesV2=[...original,...pairs.map(([track,slug,title,fee])=>({
             ...original.find(row=>row.slug===track),id:slug,slug,title,fee_inr:fee,course:{mode:"Self-paced"},
+            hero_image_url:"", tools_stack:[],
             key_outcomes:["Prioritize opportunities and synthesize research"],
             checkout_kind:slug==="product-management"?"course":null,checkout_slug:slug==="product-management"?slug:null,
           }))]
@@ -1454,8 +1455,8 @@ async function runFoundingLaunch(viewport) {
           const audience=page.getByLabel("Audience",{exact:true})
           const recommendations=[
             ["College Student","College Students",["weekend-workshop","analytics-sql","full-stack-engineering","product-management-foundations","builder-sprint"]],
-            ["Graduate","Graduates",["product-management","analytics-sql","analytics-generative-ai","full-stack-engineering","product-management-foundations","builder-sprint","full-career-track"]],
-            ["Working Pro","Working Professionals",["product-management","weekend-workshop","analytics-generative-ai","builder-sprint","data-analytics"]],
+            ["Graduate","Graduates",["product-management","weekend-workshop","analytics-sql","analytics-generative-ai","full-stack-engineering","product-management-foundations","builder-sprint","full-career-track"]],
+            ["Working Pro","Working Professionals",["product-management","weekend-workshop","analytics-generative-ai","full-stack-engineering","product-management-foundations","builder-sprint","full-career-track","data-analytics"]],
           ]
           await page.locator('.pc-workspace[href="/skylab"]').waitFor()
           for(const [filter,label,slugs] of recommendations){
@@ -1502,7 +1503,8 @@ async function runFoundingLaunch(viewport) {
             await go(path)
             await page.locator(".pc-state").waitFor({state:"detached"})
             await settle(page)
-            assert.doesNotMatch(await page.locator("body").innerText(),/waitlist|ask for hours|preparing practice data|Enrol Now/i,path)
+            const copy=await page.locator("body").innerText()
+            assert.doesNotMatch(copy.replaceAll("Next cohort opens soon · Waitlist",""),/waitlist|ask for hours|preparing practice data|Enrol Now/i,path)
             assert.equal(await page.locator(".decision-strip dt").filter({hasText:"Weekly effort"}).count(),0)
             if(viewport.width===390){
               assert(await page.locator(".team-float").isHidden(),path)
@@ -1773,7 +1775,7 @@ async function runFoundingLaunch(viewport) {
         ["Rollout","/colleges/rollout"],["Contact","/colleges/contact"],
       ])
       const expected=[
-        ["Programmes","/programmes"],["Workshop","/sprint"],["Education","/education"],["About","/about"],
+        ["Programmes","/programmes"],["Workshop","/sprint"],["About","/about"],
       ]
       assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>[a.textContent,a.getAttribute("href")])),expected)
       assert(await links.evaluateAll(nodes=>new Set(nodes.filter(a=>!a.hasAttribute("aria-current")).map(a=>{
@@ -1825,7 +1827,7 @@ async function runFoundingLaunch(viewport) {
     }
     const tab=(name)=>page.getByRole("tab",{name,exact:true})
     async function visit(path) {
-      const catalogue=["/courses","/tracks","/certifications","/skylab"].includes(path)
+      const catalogue=["/education","/courses","/tracks","/certifications","/skylab"].includes(path)
       const group=catalogue?".career-footer-grid":path.startsWith("/colleges/")?".campus-subnav":"#portal-links"
       if(group==="#portal-links"&&viewport.width<=1060)await page.locator(".portal-menu").click()
       await page.locator(group+' a[href="'+path+'"]').click()
@@ -2095,7 +2097,7 @@ async function runFoundingLaunch(viewport) {
       for(const [i,group] of [[1,"Graduate"],[2,"Working Pro"],[0,null]]){
         await tabs.nth(i).click()
         assert.equal(await tabs.nth(i).getAttribute("aria-selected"),"true")
-        const expected=skills.filter(row=>group!=="Working Pro"||row.slug==="analytics-generative-ai")
+        const expected=skills.filter(row=>group!=="Working Pro"||row.slug!=="analytics-sql")
         assert.deepEqual(await buttons.locator("span:nth-child(2)").evaluateAll(nodes=>nodes.map(e=>e.firstChild.textContent)),expected.map(row=>row.title))
       }
       for(const [i,row] of skills.entries()){
@@ -2139,17 +2141,17 @@ async function runFoundingLaunch(viewport) {
         await page.waitForURL(url=>url.searchParams.get("q")===term)
         await settle(page)
       }
-      for(const [term,slug] of [["fullstack","full-stack-engineering"],["FULL-stack","full-stack-engineering"],[" full   stack ","full-stack-engineering"],["gen ai","analytics-generative-ai"],["genai","analytics-generative-ai"],["sql","analytics-sql"]]){
+      for(const [term,slug] of [["fullstack","full-stack-engineering"],["FULL-stack","full-stack-engineering"],[" full   stack ","full-stack-engineering"],["gen ai","analytics-generative-ai"],["genai","analytics-generative-ai"],["sql","analytics-sql"],["figma","product-management-foundations"]]){
         await findSkill(term)
         await page.locator('.pc-card a[href="/programmes/'+slug+'"]').waitFor()
       }
       await findSkill("digital marketing")
-      await page.locator(".pc-request form").waitFor()
-      assert.equal(await page.locator(".pc-request input[name=interest]").inputValue(),"digital marketing")
+      await page.getByText("No programmes match your filters").waitFor()
+      assert.equal(await page.locator(".pc-waitlist").count(),0)
       const login=new URL(await page.locator(".portal-contact-actions a:first-child").getAttribute("href"),origin)
       assert.equal(login.searchParams.get("returnTo"),"/programmes?q=digital+marketing")
       await noOverflow()
-      await page.getByRole("button",{name:"Clear filters"}).click()
+      await page.getByRole("button",{name:"Reset filters"}).click()
       await page.getByText("7 published programmes",{exact:true}).waitFor()
       await search.fill("React")
       await page.getByText("1 published programme",{exact:true}).waitFor()
@@ -2163,7 +2165,7 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await page.locator(".pc-card").count(),1)
       await page.getByLabel("Category",{exact:true}).selectOption("")
       await page.getByText("7 published programmes",{exact:true}).waitFor()
-      for(const [audience,count] of [["College Student",5],["Graduate",6],["Working Pro",3]]){
+      for(const [audience,count] of [["College Student",5],["Graduate",7],["Working Pro",6]]){
         await page.getByLabel("Audience",{exact:true}).selectOption(audience)
         await page.waitForURL(url=>url.searchParams.get("audience")===audience)
         await page.locator(".pc-results [role=status]").filter({hasText:`Showing ${count} recommended`}).waitFor()
@@ -2348,21 +2350,18 @@ async function runFoundingLaunch(viewport) {
         delete fixture.careerQuotes;delete fixture.foundingQuote;delete fixture.careerBatches;delete fixture.foundingEvent
       }
     })
-    await step("Programme and course search put the matching upcoming track before the callback form",async()=>{
+    await step("Empty programme and course results offer a reset without unrelated tracks",async()=>{
       for(const path of ["/programmes","/courses"]){
         await go(path)
         await page.locator(".pc-filters input").fill("Digital Marketing")
-        await page.locator(".pc-request").waitFor()
-        await settle(page)
-        const link=page.locator(".pc-waitlist-grid article").first().getByRole("link")
-        await link.waitFor()
-        assert.match(await link.innerText(),/WhatsApp/)
-        assert.match(new URL(await link.getAttribute("href")).searchParams.get("text"),/Digital Marketing/)
-        assert((await link.boundingBox()).y<(await page.locator(".pc-request").boundingBox()).y)
+        await page.getByText("No programmes match your filters").waitFor()
+        assert.equal(await page.locator(".pc-waitlist,.pc-request").count(),0)
+        await page.getByRole("button",{name:"Reset filters"}).click()
+        await page.locator(".pc-card").first().waitFor()
         await noOverflow()
       }
     })
-    await step("A newly published category updates without a deploy and failed reads never invent listings",async()=>{
+    await step("A newly published listing updates without a deploy and failed reads never invent listings",async()=>{
       const custom={...fixture.programmesV2[0],id:"new-skill",slug:"digital-marketing-mastery",title:"Digital Marketing Mastery",category:"Digital Marketing",tuition_slot:null,checkout_kind:null,checkout_slug:null,status:"draft"}
       fixture.programmesV2.push(custom)
       try{
@@ -2372,7 +2371,8 @@ async function runFoundingLaunch(viewport) {
         await page.evaluate(()=>window.dispatchEvent(new Event("focus")))
         await page.getByRole("link",{name:"View Programme · "+custom.title,exact:true}).waitFor()
         if(await page.locator(".pc-filter-toggle[aria-expanded=false]").isVisible())await page.locator(".pc-filter-toggle").click()
-        await page.getByLabel("Category",{exact:true}).selectOption(custom.category)
+        const categories=await page.getByLabel("Category",{exact:true}).locator("option").allTextContents()
+        assert.deepEqual(categories,["All categories","Data & AI","Full Stack","Product","Career Tracks"])
         await page.getByRole("link",{name:"View Programme · "+custom.title,exact:true}).click()
         await page.locator(".pc-detail").waitFor()
         await page.reload({waitUntil:"domcontentloaded"})

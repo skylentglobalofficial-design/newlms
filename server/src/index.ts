@@ -8,6 +8,7 @@ import express from "express"
 
 import { assertProductionEnv, redactSecrets } from "./lib/env.js"
 import { describeAiReadiness } from "./lib/skylent-ai/service.js"
+import { isWebRoute } from "./lib/web-routes.js"
 import { REFUND_ALIASES, REFUND_POLICY, campusRedirectLocation, courseRedirectLocation } from "./lib/portal-info.js"
 import { apexRedirectLocation, injectCanonicalLink, injectOpenGraphMeta } from "./lib/public-host.js"
 import { isPublicMarketingPath, publicMaintenanceEnabled, MAINTENANCE_HTML, MAINTENANCE_META } from "./lib/public-maintenance.js"
@@ -55,7 +56,7 @@ import { siteContentRouter } from "./routes/site-content.js"
 import { adminProgramsRouter } from "./routes/admin-programs.js"
 import { programmeSitemap } from "./lib/public-host.js"
 import { programmeTitle } from "./lib/launch-programmes.js"
-import { publicProgrammes, programmeAdmin, publishedProgramme, publishedProgrammes } from "./routes/public-programmes.js"
+import { publicProgrammes, programmeAdmin, publicDetailExists, publishedProgramme, publishedProgrammes } from "./routes/public-programmes.js"
 
 assertProductionEnv()
 
@@ -157,7 +158,7 @@ if (process.env.NODE_ENV === "production") {
     response.redirect(301, "/about" + (query < 0 ? "" : request.originalUrl.slice(query)))
   })
 
-  app.get(["/business", "/campus"], (request, response) => {
+  app.get(["/business", "/campus", "/institutions"], (request, response) => {
     response.redirect(301, campusRedirectLocation(request.originalUrl) ?? "/colleges")
   })
 
@@ -220,11 +221,23 @@ if (process.env.NODE_ENV === "production") {
     }
     const canonicalHtml = injectCanonicalLink(html, request.path)
     // Inject the requested portal’s preview into the shared HTML before React loads.
-    const slug = /^\/programmes\/([a-z0-9-]{1,100})\/?$/.exec(request.path)?.[1]
-    const item = slug ? await publishedProgramme(slug).catch(() => null) : null
+    const slug = /^\/programmes\/([^/]+)\/?$/i.exec(request.path)?.[1]
+    let item
+    let status = isWebRoute(request.path) ? 200 : 404
+    if (slug && !/^[a-z0-9-]{1,100}$/.test(slug)) status = 404
+    else if (slug) {
+      try {
+        item = await publishedProgramme(slug)
+        if (!item && !await publicDetailExists(slug)) status = 404
+      } catch {
+        // Do not tell crawlers to remove a real programme during a DB outage.
+        status = 503
+        response.set("Retry-After", "60")
+      }
+    }
     const programme = item ? {...item, title:programmeTitle(item)} : null
     const pageHtml = injectOpenGraphMeta(canonicalHtml, request.path, programme)
-    response.type("html").send(pageHtml)
+    response.status(status).type("html").send(pageHtml)
   })
 }
 

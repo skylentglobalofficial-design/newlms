@@ -10,13 +10,10 @@ export const audienceLabels: Record<Audience, string> = {
 
 // Recommendations narrow the published audience. They never grant or restrict enrolment.
 const primaryAudiences = new Map<string, Audience[]>([
-  ["weekend-workshop", ["College Student", "Working Pro"]],
   ["analytics-sql", ["College Student", "Graduate"]],
   ["analytics-generative-ai", ["Graduate", "Working Pro"]],
-  ["full-stack-engineering", ["College Student", "Graduate"]],
-  ["product-management-foundations", ["College Student", "Graduate"]],
   ["builder-sprint", ["College Student", "Graduate", "Working Pro"]],
-  ["full-career-track", ["Graduate"]],
+  ["full-career-track", ["Graduate", "Working Pro"]],
   ["product-management", ["Graduate", "Working Pro"]],
   ["data-analytics", ["Working Pro"]],
 ])

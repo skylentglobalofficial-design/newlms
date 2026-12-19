@@ -1,3 +1,4 @@
+import { programmeTools } from "./programme-tools"
 import { SkyLab, Dialog } from "./PortalPreviews"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { VisitorEnquiry } from "@/components/VisitorEnquiry"
@@ -72,7 +73,7 @@ function workFor(item: Programme): Work[] {
 export function BuildShowcase({ item }: { item?: Programme }) {
   const projects = item ? workFor(item) : analytics
   const stack = item
-    ? [...item.tools_stack, ...item.curriculum_modules.flatMap(m => m.topics), ...(item.slug === "product-management-foundations" ? ["Figma"] : [])]
+    ? [...programmeTools(item), ...item.curriculum_modules.flatMap(m => m.topics)]
     : ["SQL", "Excel", "Power BI"]
   return <div className="store-block">
     {item?.tuition_slot==="workshop" || item?.tuition_slot==="builder"

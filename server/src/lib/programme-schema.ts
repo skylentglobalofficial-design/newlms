@@ -1,3 +1,4 @@
+import { usableCopy } from "./public-copy.js"
 import { z } from "zod"
 
 export const programmeTypes = ["skill_course", "career_track", "advanced_cert", "campus_bootcamp"] as const
@@ -27,6 +28,17 @@ export const programmeInput = z.strictObject({
   const error = (field:string, message:string) => ctx.addIssue({code:"custom",path:[field],message})
   if (!!item.checkout_slug !== !!item.checkout_kind) error("checkout_slug","Choose both a target type and slug, or neither.")
   if (item.status === "published") {
+    for (const key of ["title", "category", "short_summary"] as const) {
+      if (!usableCopy(item[key], key === "short_summary")) error(key, "Replace placeholder copy before publishing.")
+    }
+    if (!usableCopy(item.capstone_project.title) || !usableCopy(item.capstone_project.description, true)) {
+      error("capstone_project", "Provide a real project title and description.")
+    }
+    item.curriculum_modules.forEach((module, index) => {
+      if (!usableCopy(module.deliverable, true)) {
+        ctx.addIssue({code:"custom", path:["curriculum_modules",index,"deliverable"], message:"Describe the work learners will submit."})
+      }
+    })
     for (const key of ["key_outcomes","tools_stack","curriculum_modules","faqs"] as const) {
       if (!item[key].length) error(key,"Add at least one entry before publishing.")
     }
