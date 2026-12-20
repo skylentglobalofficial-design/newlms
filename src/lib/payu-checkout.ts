@@ -28,9 +28,11 @@ export async function startPayuCheckout({guest,guestName,guestEmail,...order}:Pa
   if(!response.ok)throw new Error(payload.error||"Unable to initiate checkout right now.")
   if(!["https://secure.payu.in/_payment","https://test.payu.in/_payment"].includes(payload.actionUrl)||!payload.params||typeof payload.params!=="object"||Array.isArray(payload.params))throw Error("Payment gateway could not be verified.")
   const form=document.createElement("form")
-  form.method="POST";form.action=payload.actionUrl
+  form.method="POST";form.action=payload.actionUrl;form.acceptCharset="UTF-8"
   for(const [key,value] of Object.entries(payload.params)){
-    const input=document.createElement("input");input.type="hidden";input.name=key;input.value=String(value??"");form.appendChild(input)
+    // Do not coerce or normalize signed values. Browsers normalize CR/LF during form submission.
+    if(typeof value!=="string"||/[\r\n]/.test(value))throw Error("Payment gateway could not be verified.")
+    const input=document.createElement("input");input.type="hidden";input.name=key;input.value=value;form.appendChild(input)
   }
   document.body.appendChild(form)
   form.submit()

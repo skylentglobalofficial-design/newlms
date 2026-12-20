@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto"
 import { Router, type Response } from "express"
 import rateLimit from "express-rate-limit"
 import { z } from "zod"
-import { ensurePayuConfigHydrated, generatePayuHash, getPayuConfig, savePayuConfigToDatabase, verifyPayuResponseHash } from "../lib/payu.js"
+import { buildPayuCheckoutParams, ensurePayuConfigHydrated, getPayuConfig, savePayuConfigToDatabase, verifyPayuResponseHash } from "../lib/payu.js"
 import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth.js"
 import { requireRoles } from "../lib/roles.js"
 import { prisma } from "../lib/prisma.js"
@@ -732,21 +732,15 @@ async function initiatePayment(req: AuthenticatedRequest, res: Response, guestMo
     const payu = getPayuConfig()
     if(!payu.key||!payu.salt)return res.status(503).json({error:"Payment configuration is not ready. Contact Skylent before paying."})
     const txnid = `SKL${randomUUID().replaceAll("-", "").slice(0, 20)}`
-    const amountStr = Number(finalAmount).toFixed(2)
     const product = offer.batch ? payuBatchFields(offer.batch) : {productinfo:cleanProductInfo(targetKind,targetSlug)}
 
-    const publicOrigin = (process.env.PUBLIC_ORIGIN || process.env.FRONTEND_URL || "https://skylent.live").replace(/\/+$/, "")
-    const surl = `${publicOrigin}/api/v1/payments/payu/response`
-    const furl = `${publicOrigin}/api/v1/payments/payu/response`
-
-    const hash = generatePayuHash({
-      key: payu.key,
+    const params = buildPayuCheckoutParams(payu, {
       txnid,
-      amount: amountStr,
+      amount: finalAmount,
       ...product,
       firstname,
       email,
-      salt: payu.salt,
+      phone,
     })
 
     await ensureRuntimeTable()
@@ -771,18 +765,7 @@ async function initiatePayment(req: AuthenticatedRequest, res: Response, guestMo
 
     res.json({
       actionUrl: payu.actionUrl,
-      params: {
-        key: payu.key,
-        txnid,
-        amount: amountStr,
-        ...product,
-        firstname,
-        email,
-        phone,
-        surl,
-        furl,
-        hash,
-      },
+      params,
     })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
