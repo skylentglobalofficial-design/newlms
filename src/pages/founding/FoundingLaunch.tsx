@@ -11,7 +11,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link, useLocation, useSearchParams } from "react-router-dom"
 import { CareerHeader, CareerFooter, whatsappUrl, CONTACT, CAMPUS_PROPOSAL, FOUNDER_WHATSAPP } from "@/components/CareerPublicChrome"
 import { useSiteContent } from "@/hooks/useSiteContent"
-import { Dialog, SkyLab, Report } from "./PortalPreviews"
+import { Dialog, SkyLab, ProjectReview, Report } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
 import { startPayuCheckout } from "@/lib/payu-checkout"
 import { TermsConsent } from "@/components/legal/TermsConsent"
@@ -19,7 +19,6 @@ import { enquiryErrorMessage, sendEnquiry } from "@/lib/skylent-api"
 import { foundingOfferForKey, type FoundingOffer } from "../../../server/src/lib/founding-offers"
 import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "../../../server/src/lib/founding-diagnostic"
 import "./FoundingLaunch.css"
-import { SkyLabPreview } from "./SkyLabPreview"
 import { CAMPUS_META, heroAsset } from "../../../server/src/lib/portal-info"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { ModuleStudio, Programmes } from "./HomeProgrammes"
@@ -189,7 +188,7 @@ const campusRegistration = (programme?:Programme) => money(programme?.fee_inr ??
 
 const proofItems = [
   ["4 Industry Tracks", "M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"],
-  ["In-Browser SkyLab (SQL + Code)", "M3 4h18v16H3zM3 8h18M7 12l2 2-2 2M12 16h4"],
+  ["Hands-on practice in SkyLab", "M3 4h18v16H3zM3 8h18M7 12l2 2-2 2M12 16h4"],
   ["Structured Mentor Reviews", "M7 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 8v8M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M13 3l-3 3 3 3M10 6h5a4 4 0 0 1 4 4v6M21 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"],
   ["24-hr refund · eligible live seats", "M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 11.5l2.5 2.5 5-5", "/terms#enrolment"],
 ] as const
@@ -204,8 +203,32 @@ function LearnerProof() {
   </ul>
 }
 
+function LearnerPortrait() {
+  return (
+    <div className="brand-portrait" aria-hidden="true" data-clear-launcher>
+      <svg viewBox="0 0 620 476" fill="none">
+        <defs>
+          <linearGradient id="ribbon-top" x1="78" y1="280" x2="553" y2="32" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#4c1d95"/><stop offset=".45" stopColor="#7c3aed"/><stop offset="1" stopColor="#c4a5ff"/>
+          </linearGradient>
+          <linearGradient id="ribbon-fold" x1="126" y1="226" x2="516" y2="364" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#2c0a61"/><stop offset=".68" stopColor="#4c1d95"/><stop offset="1" stopColor="#9261ed"/>
+          </linearGradient>
+        </defs>
+        {/* The rising sweep and return fold follow the Skylent ribbon mark. */}
+        <path d="M62 217C69 107 373 108 568 13C558 145 377 141 190 228Q126 257 169 307C91 283 57 258 62 217Z" fill="url(#ribbon-top)"/>
+        <path d="M62 217C70 312 495 171 562 308C596 379 476 438 399 446L169 307C97 282 60 259 62 217Z" fill="url(#ribbon-fold)"/>
+        <path d="M37 208C61 104 330 91 443 40M489 245Q616 264 587 367" stroke="#b498ed" strokeWidth="1.5"/>
+      </svg>
+      <img width="1024" height="1536" fetchPriority="high" src="/images/skylent-learner-portrait-v2.webp" alt="" />
+      <svg viewBox="0 0 620 476" fill="none">
+        <path d="M562 308C598 424 264 383 56 476H310C473 476 616 390 562 308Z" fill="url(#ribbon-top)"/>
+      </svg>
+    </div>
+  )
+}
+
 function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Programme;loading?:boolean}){
-  const {user}=useAuth()
   const checkout=useWorkshopCheckout()
   return <section id="hero" className={campus?"campus-hero":"individual-hero"}><div className="portal-width">
     <div className="portal-intro">
@@ -218,9 +241,9 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
             <a className="portal-button secondary" href="#campus-request">Schedule a call</a>
           </div>
         </>:<>
-          <p className="portal-label identity"><span>LIVE COHORTS · SKYLAB WORKSPACE ·</span> STRUCTURED MENTOR REVIEW</p>
+          <p className="portal-label identity">Applied learning by Skylent</p>
           <h1>Build real projects <span>and <em>show verified proof.</em></span></h1>
-          <p>Build in SkyLab, get structured mentor feedback, and finish with a portfolio and credential anyone can verify.</p>
+          <p>Start with a brief in SkyLab. Use mentor feedback to improve your work and build a portfolio you can share in interviews.</p>
           <div className="portal-actions">
             <Link className="portal-button" to="/#programmes"><span>Explore Programmes →</span></Link>
           </div>
@@ -233,20 +256,15 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
           </Link>}
         </>}
       </div>
-      <div className={"portal-frame"+(campus?"":" portal-frame--studio")}>
-        {campus?<img width={1600} height={900} loading="eager" fetchPriority="high" src={CAMPUS_META.image}
+      {campus ? <div className="portal-frame">
+        <img width={1600} height={900} loading="eager" fetchPriority="high" src={CAMPUS_META.image}
           srcSet={heroAsset(CAMPUS_META.image)?.webp} onError={event=>event.currentTarget.removeAttribute("srcset")}
-          alt="Sunlit Indian university innovation hall with shared worktables"/>:<SkyLabPreview/>}
-        {campus?<dl className="portal-dock campus-dock">
+          alt="Sunlit Indian university innovation hall with shared worktables"/>
+        <dl className="portal-dock campus-dock">
           <div><dt>Cost to College</dt><dd>₹0</dd></div>
           <div><dt>Optional registration</dt><dd>{campusRegistration(offer)} <small>per student</small></dd></div>
-        </dl>:<div className="portal-dock">
-          <Link to={user ? "/os/labs/data-analytics/northwind?mode=sql" : "/labs/sql-practice"}>
-            <span className="lab-open-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m4 5 7 7-7 7m9-1h8"/></svg></span>
-            <span><strong>{user ? "Open full SkyLab workspace →" : "Try SQL free →"}</strong><small>Run the retail sales query in SkyLab</small></span>
-          </Link>
-        </div>}
-      </div>
+        </dl>
+      </div> : <LearnerPortrait/>}
       {campus&&<><CampusEnquiry inline/><Link className="portal-button campus-more" to="/colleges/bootcamps">Explore bootcamps {arrow}</Link></>}
       {campus ? <div className="portal-proof">
         <p>₹0 cost to college · 72-hour campus rollout · Department-wise TPO &amp; NAAC Skill Report</p>
@@ -260,8 +278,8 @@ function Journey(){
       <p className="portal-label">01 / How It Works</p>
       <h2>From a workshop to <em>your portfolio.</em></h2>
       <ol className="portal-steps">{[
-        ["Join the 2-Day Live Workshop","Start with a retail dataset. Work out which orders count towards sales and why."],
-        ["Build & Ship Inside SkyLab","Run the query, check the totals and publish a mini-app that explains the result."],
+        ["Join the 2-Day Live Workshop","Start with a project brief. Identify the problem, who it affects and what a good result would look like."],
+        ["Build & Ship Inside SkyLab","Build a first version, test it and show someone else how to use it."],
         ["Structured Mentor & Project Reviews","Submit your project for mentor feedback. Fix the issues your reviewer flags and show how you checked each fix."],
         ["Shareable Project Portfolio + Mock Interviews","Document your decisions in a portfolio you can share. Practise explaining them in the full track’s three mock interviews."],
       ].map(([title,body],i)=><li key={title}><Photo src={siteMedia.steps[i]}/><span className="portal-label">0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
@@ -325,7 +343,7 @@ export function FoundingHome(){
     <Programmes catalogue={catalogue}/>
     <div className="portal-width"><ToolStrip/></div>
     <ModuleStudio catalogue={catalogue}/>
-    <SkyLab/>
+    <ProjectReview/>
     <PublishedProof/>
     <PublishedProof campus/>
     <AudiencePaths/>
@@ -548,7 +566,7 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
       </aside>
     </div>
     <BuildShowcase item={item}/>
-    <div className="lesson-screen fl portal"><SkyLab standalone/></div>
+    <div className="lesson-screen fl portal"><SkyLab/></div>
     <PublishedProof/>
     <MentorRoster workshop/>
     <SprintQuestions title={item.title} workshop={workshop}/>
@@ -694,7 +712,7 @@ export default function FoundingLaunchPage(){
     <section className="pc-heading"><div className="portal-width"><p className="portal-label">For Individuals / SkyLab</p>
       <h1>Practise in <em>your browser.</em></h1><p>Run SQL against sample data, then see how a mentor reviews your work.</p>
       </div></section>
-    <SkyLab standalone/>
+    <SkyLab/>
   </CourseSkyLab></PortalShell>
   return <FoundingHome/>
 }

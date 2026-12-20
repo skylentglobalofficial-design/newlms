@@ -88,7 +88,7 @@ try {
   await page.goto("/programmes/product-management-foundations")
   await page.getByText("PRD, wireframe & product case review", { exact:true }).first().waitFor()
   assert.doesNotMatch(await page.locator("main").innerText(), /senior (?:pull request|PR) review/i)
-  await page.goto("/")
+  await page.goto("/programmes/analytics-sql")
   const sql = await page.locator(".lab-preview code").textContent()
   const rows = table => table.locator("tbody tr").evaluateAll(trs => trs.map(tr => [...tr.cells].map(td => td.innerText)))
   const expected = await rows(page.locator(".lab-preview table"))

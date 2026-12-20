@@ -1,0 +1,40 @@
+.portal .legacy-sample { max-width: 680px; margin-block: 32px }
+.portal .practice-case {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 16px;
+  color: white;
+  background: radial-gradient(ellipse at right top, #352057, transparent 55%), #0a0a0d;
+}
+.practice-case .case-kicker {
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font: 600 12px/1.5 var(--portal-mono);
+  color: #d5bfff;
+}
+.portal .course-overview .practice-case h2, .portal .legacy-sample .practice-case h2 {
+  color: white;
+  font-size: clamp(23px, 2.2vw, 32px);
+  margin: 10px 0 12px;
+}
+.portal .practice-case p { font-size: 16px; color: #e1dfea; line-height: 1.55; margin: 0 }
+.practice-case fieldset { padding: 0; margin: 22px 0 0; border: none; min-width: 0 }
+.practice-case legend { padding: 0 0 6px; font-size: 16px; font-weight: 700; line-height: 1.45 }
+.portal .practice-case button {
+  display: flex; gap: 12px; align-items: center;
+  width: 100%; min-height: 48px; padding: 10px 12px; margin-top: 8px;
+  color: white; background: #ffffff0d; border: 1px solid #797584; border-radius: 8px;
+  font: 500 15px/1.45 var(--portal-sans); text-align: left; cursor: pointer;
+}
+.practice-case button span {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px;
+  background: #38265a; color: #e7dbff; border-radius: 6px;
+  font: 600 13px/1 var(--portal-mono);
+}
+.portal .practice-case button:hover { border-color: #d7c3ff }
+.portal .practice-case button[aria-pressed=true] { border-color: #c4a5ff; background: #38265a }
+.practice-case button[aria-pressed=true] span { color: #30204a; background: #e7dbff }
+.portal .practice-case :is(a,button):focus-visible { outline: 3px solid #d7c3ff; outline-offset: 3px }
+.practice-case [role=status] { margin-top: 16px; font-size: 14px; line-height: 1.55; color: #d1cdd9 }
+.portal .practice-case a { display: inline-flex; align-items: center; min-height: 44px; margin: 8px 0 -8px; font-size: 15px; font-weight: 700; color: #ddcaff }
+.practice-case a:hover { text-decoration: underline }
