@@ -379,7 +379,6 @@ html #root .portal .portal-copy h1 {text-wrap:balance}
   html #root .portal #hero .portal-button {min-height:48px; text-wrap:nowrap}
   html #root .portal #hero .portal-copy h1+p {margin-top:10px;line-height:1.45}
   html #root .portal #hero .portal-proof p {font-size:clamp(12px, 3.2vw, 14px); line-height:1.4}
-  html #root .portal #hero .portal-frame--studio .portal-dock a {padding:7px 10px;min-height:48px}
 }
 
 /* Programme catalogue and module selector */
@@ -528,17 +527,28 @@ html #root .portal #hero.individual-hero .portal-intro { row-gap:clamp(14px,2vw,
     column-gap:clamp(32px,3.5vw,52px);
   }
 }
+.brand-portrait {
+  position:relative; width:100%; max-width:640px; aspect-ratio:620 / 476;
+  justify-self:center; align-self:end; overflow:hidden;
+  background:radial-gradient(ellipse closest-side,#e3d6ff 40%,transparent);
+}
+.brand-portrait svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.brand-portrait img {
+  position:absolute; top:-1%; left:52%; transform:translateX(-50%);
+  height:137%; width:auto; max-width:none;
+  clip-path:ellipse(60% 46% at 50% 27%);
+}
+@media(max-width:820px) { .brand-portrait {max-width:420px} }
 .individual-hero .portal-copy { min-width:0; container-type:inline-size }
 html #root .individual-hero .portal-copy h1 {
-  font-size:min(9.05cqi,54px) !important;
+  font-size:min(8.55cqi,56px) !important;
   line-height:1.12 !important;
 }
 .individual-hero h1 > span { display:block }
-.individual-hero .identity span { display:inline-block }
 .individual-hero .portal-copy h1 em { display:inline }
 html #root .individual-hero .portal-copy .identity {
   font-size:clamp(10px,1.91cqi,12px) !important;
-  letter-spacing:.07em !important; max-width:none; text-wrap:balance;
+  letter-spacing:.12em !important; max-width:none; text-wrap:balance;
 }
 html #root .individual-hero .portal-copy h1 + p { max-width:50ch; margin-top:18px; text-wrap:pretty }
 .individual-hero .workshop-pill {
@@ -572,17 +582,10 @@ html #root .individual-hero .portal-copy h1 + p { max-width:50ch; margin-top:18p
   .learner-proof svg { width:18px; height:18px }
   html #root .individual-hero .portal-copy .identity { margin-bottom:8px; line-height:1.45 !important }
 }
-/* Keep the first phone viewport to one eyebrow line so SkyLab clears the tab bar. */
-@media(max-width:680px) { html #root .individual-hero .portal-copy .identity > span { display:none } }
 @media(max-width:680px) {
   html #root .portal #hero.individual-hero .portal-copy h1 + p { margin-top:10px; font-size:14px; line-height:1.45 }
   #hero.individual-hero .portal-copy .portal-button { font-size:14px }
   .individual-hero .portal-actions .portal-button span { display:inline }
-  .individual-hero .lab-preview figcaption { padding-block:5px }
-  .individual-hero .lab-preview figcaption strong > span { display:none }
-  .individual-hero .lab-preview pre { line-height:1.35 }
-  .individual-hero .lab-preview .lab-ai { padding-block:4px }
-  .individual-hero .lab-preview .lab-review { margin-bottom:6px; padding-block:4px }
 }
 
 .portal main > section:is(#how-it-works,#programmes,#modules,#skylab,#what-you-get,#faqs) { scroll-margin-top:96px }
@@ -594,7 +597,6 @@ html #root .individual-hero .portal-copy h1 + p { max-width:50ch; margin-top:18p
 #what-you-get .portal-pair ul { margin-top:0; width:100% }
 #what-you-get .programme-delivery { margin-top:auto }
 #what-you-get .portal-button { width:100% }
-.portal #skylab .preview-source { margin-top:20px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.75 }
 .portal #skylab .preview-link { background:white; color:var(--skylent-royal); flex:none }
 .portal #skylab .preview-link:hover { background:var(--skylent-stone) }
 
