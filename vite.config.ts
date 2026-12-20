@@ -34,6 +34,17 @@ function readManifest() {
   return readFileSync(path.resolve(import.meta.dirname, 'pwa/manifest.webmanifest'))
 }
 
+// Keep the fallback out of the React bundle and serve it from this origin.
+// Ship the standalone build unchanged, including its copyright and license.
+const webMcpFallback: Plugin = {
+  name: 'skylent-webmcp-fallback',
+  generateBundle() {
+    const entry = import.meta.resolve('@w3c/webmcp-polyfill')
+    this.emitFile({ type: 'asset', fileName: 'webmcp/polyfill.js', source: readFileSync(new URL('./polyfill.js', entry)) })
+    this.emitFile({ type: 'asset', fileName: 'webmcp/LICENSE.txt', source: readFileSync(new URL('../LICENSE', entry)) })
+  },
+}
+
 const siteConfiguration: FigmaSiteConfiguration = {
   title: PORTAL_META.title,
   description: PORTAL_META.desc,
@@ -63,6 +74,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       webManifest,
+      webMcpFallback,
       {
         name: 'skylent-public-redirect',
         configureServer(server) { server.middlewares.use(redirectPublicVisitors) },
