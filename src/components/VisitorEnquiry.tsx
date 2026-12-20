@@ -57,7 +57,7 @@ export function VisitorEnquiry({interest,programmeSlug,intent,campus=false,inter
     {reference?<p className="fl-success" role="status">
       Request received. Reference <strong>{reference}</strong>. {intent&&"No seat has been reserved."}
     </p>:<form onSubmit={submit} aria-busy={pending} aria-label={education?"Register Enrolment Interest":intent?"Enrolment request":"Request a callback"}>
-      {intent==="enrolment"&&<p className="request-disclosure">Enrolment request — no payment charged yet. Our team will confirm your batch slot.</p>}
+      {intent==="enrolment"&&<p className="request-disclosure">This request is free. We’ll contact you about batch availability.</p>}
       {intent==="access"&&<p className="request-disclosure">Access request only. No payment or reservation. We’ll email you when access opens.</p>}
       {intent==="enrolment"&&<small>No seat is reserved by this request.</small>}
       <label>Full name<input name="name" required maxLength={120} autoComplete="name"/></label>

@@ -23,7 +23,7 @@ export function ToolStrip({ stack }: { stack?: string[] }) {
   const visible = tools.filter(([, , pattern]) => !stack || stack.some(value => pattern.test(value)))
   if (!visible.length) return null
   return <div className="skill-strip">
-    <h2>Tools &amp; Technologies You Master</h2>
+    <h2>{stack ? "Tools in these programmes" : "Tools & Technologies You Master"}</h2>
     <ul>{visible.map(([label, icon]) =>
       <li key={label}><img width="36" height="36" src={"/images/tools/"+icon+".svg"} alt="" aria-hidden="true"/>{label}</li>
     )}</ul>

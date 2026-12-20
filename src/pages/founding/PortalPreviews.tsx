@@ -124,33 +124,54 @@ export function SampleClass(){
   </div>
 }
 
-export function ProjectReview() {
+const eventReview = {
+  title: "Campus event guide",
+  first: "I made a list of upcoming events.",
+  feedback: "Where did students lose track of updates? Show how a reader can check a change.",
+  final: "I grouped events by date and linked each one to the organiser’s original announcement.",
+  evidence: "A student can check a last-minute venue change without searching every group chat.",
+}
+
+const reviews = new Map([
+  ["Data & AI", {
+    title: "Sales dashboard",
+    first: "East had the most sales this week with 84 units.",
+    feedback: "Did you count returned units? Check the ranking again after excluding them.",
+    final: "West led with 78 units after returns. East fell to 72, with 12 of its 84 units returned.",
+    evidence: "The report shows sales and returns in separate columns so a reader can reproduce the ranking.",
+  }],
+  ["Product", {
+    title: "Delivery handover",
+    first: "I added a list of delayed deliveries for the next shift.",
+    feedback: "What happens when no one is assigned to a delayed delivery?",
+    final: "I added an owner and next step to each delay. The handover stays pending until both are filled in.",
+    evidence: "I tested the prototype with one missing owner. It highlighted the row and kept the other entries intact.",
+  }],
+  ["Full Stack", {
+    title: "Transfer API",
+    first: "The app sends another transfer request after a timeout.",
+    feedback: "What if the server saved the first transfer and only the response was lost?",
+    final: "Retries reuse the same request ID. The API returns the original receipt for an identical retry.",
+    evidence: "Two requests returned one receipt. I checked that the test ledger contained a single transfer.",
+  }],
+])
+
+export function ProjectReview({subject}: {subject?:string}) {
   const [active, setActive] = useState(0)
+  const sample = reviews.get(subject ?? "") ?? eventReview
   return <section className="obsidian" id="skylab"><div className="portal-width">
-    <p className="portal-label">04 / Inside SkyLab</p>
+    <p className="portal-label">04 / Inside SkyLab · Illustrative review</p>
     <div className="portal-line">
       <h2>See how feedback shapes a project.</h2>
-      <Link className="portal-button preview-link" to="/programmes">Explore programmes →</Link>
+      <a className="portal-button preview-link" href="#how-it-works">Explore subjects ↑</a>
     </div>
     <Tabs label="Sample project review" items={["First draft", "After feedback"]} current={active} onSelect={setActive}>
       <div className="portal-console">
-        <div>
-          <p className="portal-label">Sample portfolio entry</p>
-          <h3>Campus event guide</h3>
-          {active === 0
-            ? <p>I built a guide to help students find events on campus.</p>
-            : <p>Club announcements were scattered across group chats. I collected them in one weekly guide, sorted by date. Each entry links to the organiser’s original announcement so students can check for changes.</p>}
-        </div>
-        <div>
-          <p className="portal-label">{active === 0 ? "Sample mentor feedback" : "What changed"}</p>
-          {active === 0 ? <>
-            <h3>What made events hard to find?</h3>
-            <p>Show the problem you noticed. Explain one choice you made and how a reader can check the details.</p>
-          </> : <>
-            <h3>The reader can follow your decisions.</h3>
-            <p>You explained why the guide exists, how you organised it and where a student can verify an event.</p>
-          </>}
-        </div>
+        <div><p className="portal-label">Sample portfolio entry</p><h3>{sample.title}</h3>
+          <p>{active ? sample.final : sample.first}</p></div>
+        <div><p className="portal-label">{active ? "Evidence" : "Sample mentor feedback"}</p>
+          <h3>{active ? "How to check the change" : "What to revisit"}</h3>
+          <p>{active ? sample.evidence : sample.feedback}</p></div>
       </div>
     </Tabs>
   </div></section>

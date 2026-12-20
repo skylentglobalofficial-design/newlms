@@ -70,4 +70,6 @@ export function enquiryOnly(item: Programme) {
     && !(item.course && item.fee_inr === 0)
 }
 
-export const RESERVE_LABEL = "Reserve Seat for Next Batch"
+export function updatesLabel(item: Programme) {
+  return item.course?.mode === "Self-paced" ? "Get access updates" : "Get batch updates"
+}

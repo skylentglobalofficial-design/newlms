@@ -5,10 +5,10 @@ import { CourseSkyLab } from "@/components/labs/CourseSkyLab"
 import { siteMedia } from "@/config/site-media"
 import { Photo, CoursePhoto } from "./CourseMedia"
 import "./CourseStudio.css"
-import { useWorkshopCheckout, useConfirmedBatch } from "@/components/WorkshopAvailability"
+import { useConfirmedBatch } from "@/components/WorkshopAvailability"
 import { VisitorEnquiry, Callback } from "@/components/VisitorEnquiry"
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
-import { Link, useLocation, useSearchParams } from "react-router-dom"
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { CareerHeader, CareerFooter, whatsappUrl, CONTACT, CAMPUS_PROPOSAL, FOUNDER_WHATSAPP } from "@/components/CareerPublicChrome"
 import { useSiteContent } from "@/hooks/useSiteContent"
 import { Dialog, SkyLab, ProjectReview, Report } from "./PortalPreviews"
@@ -21,7 +21,10 @@ import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "..
 import "./FoundingLaunch.css"
 import { CAMPUS_META, heroAsset } from "../../../server/src/lib/portal-info"
 import { ProgrammeIcon } from "./ProgrammeIcon"
-import { ModuleStudio, Programmes } from "./HomeProgrammes"
+import { ModuleStudio, Programmes, Subjects } from "./HomeProgrammes"
+import { groupSubjects } from "./programme-discovery"
+import { SubjectFinder } from "./SubjectFinder"
+import "./SubjectHome.css"
 import { MentorRoster } from "./MentorRoster"
 import { CampusValueBlock } from "./CampusValueBlock"
 
@@ -58,41 +61,21 @@ function VideoTestimonials(){
   if(!entries.length)return null
   return <div className="fl-video-stories" id="video-testimonials"><h3>Learner video stories</h3><div>{entries.map(({entry,video})=><article key={entry.id}><video src={video} controls playsInline preload="metadata" onError={()=>setFailed(previous=>[...previous,entry.id])}/><strong>{entry.name}</strong><p>{entry.course}</p></article>)}</div></div>
 }
-// Only explicitly published, named profiles are eligible for the trust section.
-function linkedInProfile(href?:string) {
-  try {
-    const url=new URL(href??"")
-    return url.protocol==="https:" && ["linkedin.com","www.linkedin.com"].includes(url.hostname) && /^\/in\/[^/]+\/?$/.test(url.pathname) && !url.username && !url.password ? url.href : null
-  } catch { return null }
-}
-function TrustPortrait({image,name,className,monogram}:{image:{src:string;alt:string}|null|undefined;name:string;className:string;monogram?:string}) {
-  const [failedSrc,setFailedSrc]=useState<string|null>(null)
-  const parts=name.trim().split(/\s+/);const initials=((parts[0]?.[0]??"")+(parts.length>1?parts[parts.length-1][0]:"")).toUpperCase()
-  return image && failedSrc!==image.src
-    ? <img className={className} src={image.src} alt={image.alt} loading="lazy" decoding="async" width={88} height={88} onError={()=>setFailedSrc(image.src)}/>
-    : <span className={className+" fl-person-initials"} aria-hidden="true">{monogram??initials}</span>
-}
 function LearnerFAQs() {
-  const {content,source,unavailable}=useSiteContent()
-  const published=source==="published"&&!unavailable
-  const cards=published?content.mentors.cards:[]
-  const mentors=content.sections.mentors.visible?cards.filter(card=>card.id.startsWith("industry-mentor-")&&card.name.trim()&&card.role.trim()&&card.bio.trim()).slice(0,3):[]
   return <section id="faqs" className="stone"><div className="portal-width portal-split">
     <div>
-      <p className="portal-label">06 / Learner FAQs</p>
+      <p className="portal-label">Learner FAQs</p>
       <h2>Before you <em>join.</em></h2>
       <Link to="/about" className="fl-text-link team-link">Meet Our Team →</Link>
       <Photo src={siteMedia.support} alt="Two colleagues reviewing code together at a desktop monitor"/>
     </div>
     <div className="fl-faq">{([
-    ["Can beginners join?","Yes. Start with the weekend workshop or try a query in the free SkyLab SQL exercise. You can practise in your browser without installing a database."],
-    ["When are the live sessions?","The workshop runs Saturday and Sunday. Graduates can join weekday evenings and weekends. Working professionals attend on weekends only. Check the confirmed times in IST before paying."],
+    ["Can beginners join?","Check the level and prerequisites on each programme page. Choose a subject above to see a project before you decide."],
+    ["When are the live sessions?","Dates depend on the programme and batch. Check the confirmed times in IST before paying. Self-paced courses follow a different schedule."],
     ["How can I reach learner support?",<><p><a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone} for help choosing a module or checking a batch.</a></p><Callback interest="Choosing a module or batch"/></>],
     ["How do I request a refund?",<p>For eligible live seats, email support@skylent.live with your payment reference within 24 hours of Session 1 for a full refund. For self-paced courses, request a refund within 7 calendar days of purchase, before completing 20% of lessons or claiming a certificate. See our <Link to="/terms#enrolment">payment and refund terms</Link> for eligibility.</p>],
-    ["What career support is included?","The 12-week track includes three mock interviews and a portfolio review. Employment and placement are not guaranteed."],
+    ["What career support is included?","Each programme lists its own support. Check whether it includes mentor reviews, mock interviews or a portfolio review. Employment and placement are not guaranteed."],
   ] satisfies [string,ReactNode][]).map(([q,a])=><details key={q}><summary>{q}</summary>{typeof a==="string"?<p>{a}</p>:a}</details>)}</div>
-    <VideoTestimonials/>
-    {mentors.length>0&&<div className="fl-mentor-row" id="industry-mentors"><h3>Industry Mentors</h3><div className="fl-mentor-grid">{mentors.map(mentor=>{const profile=linkedInProfile(mentor.link?.href);return <article className="fl-mentor-card" key={mentor.id}><TrustPortrait image={mentor.image} name={mentor.name} className="fl-mentor-photo"/><div><h4>{mentor.name}</h4><p className="fl-mentor-role">{mentor.role}</p><p>{mentor.bio}</p>{profile&&<a className="fl-text-link" href={profile} target="_blank" rel="noopener noreferrer">LinkedIn {arrow}</a>}</div></article>})}</div></div>}
   </div></section>
 }
 function Recommendation({correct,total,catalogue}:{correct:number;total:number;catalogue:ReturnType<typeof useProgrammes>}) {
@@ -187,18 +170,19 @@ function QuickCheck(){
 const campusRegistration = (programme?:Programme) => money(programme?.fee_inr ?? 499)
 
 const proofItems = [
-  ["4 Industry Tracks", "M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"],
-  ["Hands-on practice in SkyLab", "M3 4h18v16H3zM3 8h18M7 12l2 2-2 2M12 16h4"],
-  ["Structured Mentor Reviews", "M7 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 8v8M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M13 3l-3 3 3 3M10 6h5a4 4 0 0 1 4 4v6M21 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"],
-  ["24-hr refund · eligible live seats", "M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 11.5l2.5 2.5 5-5", "/terms#enrolment"],
+  ["Explore subjects", "M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z", "/#how-it-works"],
+  ["Inside SkyLab", "M3 4h18v16H3zM3 8h18M7 12l2 2-2 2M12 16h4", "/#skylab"],
+  ["Project feedback", "M7 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 8v8M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M13 3l-3 3 3 3M10 6h5a4 4 0 0 1 4 4v6M21 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0", "/#what-you-get"],
+  ["Refund policy", "M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 11.5l2.5 2.5 5-5", "/terms#enrolment"],
 ] as const
 
 function LearnerProof() {
+  const {search}=useLocation()
   return <ul className="portal-proof learner-proof" aria-label="Programme benefits" data-clear-launcher>
     {proofItems.map(([label,path,href]) => <li key={label}>
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7"
         strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>
-      {href ? <Link to={href} title="Live cohorts · within 24 hours of Session 1">{label}</Link> : <span>{label}</span>}
+      <Link to={href.startsWith("/#") ? search+href.slice(1) : href}>{label}</Link>
     </li>)}
   </ul>
 }
@@ -209,12 +193,14 @@ function LearnerPortrait() {
       <svg viewBox="0 0 620 476" fill="none">
         <defs>
           <linearGradient id="ribbon-top" x1="78" y1="280" x2="553" y2="32" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#4c1d95"/><stop offset=".45" stopColor="#7c3aed"/><stop offset="1" stopColor="#c4a5ff"/>
+            <stop stopColor="#4c1d95"/><stop offset=".45" stopColor="#7c3aed"/><stop offset="1" stopColor="#e8d9ff"/>
           </linearGradient>
           <linearGradient id="ribbon-fold" x1="126" y1="226" x2="516" y2="364" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#2c0a61"/><stop offset=".68" stopColor="#4c1d95"/><stop offset="1" stopColor="#9261ed"/>
+            <stop stopColor="#2c0a61"/><stop offset=".68" stopColor="#4c1d95"/><stop offset="1" stopColor="#b684ff"/>
           </linearGradient>
         </defs>
+        {Array.from({length: 7}, (_, i) => <path key={i} d="M32 342C-76 98 246 88 655 -18"
+          stroke="#e3ceff" strokeOpacity={0.32-i*0.029} strokeWidth=".8" transform={"translate(0,"+(-i*7)+")"}/>)}
         {/* The rising sweep and return fold follow the Skylent ribbon mark. */}
         <path d="M62 217C69 107 373 108 568 13C558 145 377 141 190 228Q126 257 169 307C91 283 57 258 62 217Z" fill="url(#ribbon-top)"/>
         <path d="M62 217C70 312 495 171 562 308C596 379 476 438 399 446L169 307C97 282 60 259 62 217Z" fill="url(#ribbon-fold)"/>
@@ -222,14 +208,13 @@ function LearnerPortrait() {
       </svg>
       <img width="1024" height="1536" fetchPriority="high" src="/images/skylent-learner-portrait-v2.webp" alt="" />
       <svg viewBox="0 0 620 476" fill="none">
-        <path d="M562 308C598 424 264 383 56 476H310C473 476 616 390 562 308Z" fill="url(#ribbon-top)"/>
+        <path d="M552 289C642 415 329 399 100 476H402C554 451 637 364 552 289Z" fill="url(#ribbon-top)"/>
       </svg>
     </div>
   )
 }
 
-function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Programme;loading?:boolean}){
-  const checkout=useWorkshopCheckout()
+function Hero({campus=false,offer,help}:{campus?:boolean;offer?:Programme;help?:()=>void}){
   return <section id="hero" className={campus?"campus-hero":"individual-hero"}><div className="portal-width">
     <div className="portal-intro">
       <div className="portal-copy">
@@ -242,18 +227,12 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
           </div>
         </>:<>
           <p className="portal-label identity">Applied learning by Skylent</p>
-          <h1>Build real projects <span>and <em>show verified proof.</em></span></h1>
-          <p>Start with a brief in SkyLab. Use mentor feedback to improve your work and build a portfolio you can share in interviews.</p>
+          <h1>Let your work <span><em>introduce you.</em></span></h1>
+          <p>Explore skills across disciplines, learn through guided practice, and build a portfolio that shows what you can do.</p>
           <div className="portal-actions">
-            <Link className="portal-button" to="/#programmes"><span>Explore Programmes →</span></Link>
+            <Link className="portal-button" to="/programmes"><span>Explore Programmes →</span></Link>
+            <button type="button" className="hero-guide" aria-haspopup="dialog" onClick={help}>Help me choose ↗</button>
           </div>
-          {offer && !loading && <Link className="workshop-pill" to={checkout ?? "/sprint"}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-              <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-11 4h2"/>
-            </svg>
-            {batchDate(offer)} · {money(offer.fee_inr)} Workshop
-            <span aria-hidden="true">→</span>
-          </Link>}
         </>}
       </div>
       {campus ? <div className="portal-frame">
@@ -266,64 +245,60 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
         </dl>
       </div> : <LearnerPortrait/>}
       {campus&&<><CampusEnquiry inline/><Link className="portal-button campus-more" to="/colleges/bootcamps">Explore bootcamps {arrow}</Link></>}
-      {campus ? <div className="portal-proof">
+      {campus && <div className="portal-proof">
         <p>₹0 cost to college · 72-hour campus rollout · Department-wise TPO &amp; NAAC Skill Report</p>
-      </div> : <LearnerProof/>}
+      </div>}
     </div>
   </div></section>
 }
 
-function Journey(){
-  return <section id="how-it-works" className="stone"><div className="portal-width">
-      <p className="portal-label">01 / How It Works</p>
-      <h2>From a workshop to <em>your portfolio.</em></h2>
-      <ol className="portal-steps">{[
-        ["Join the 2-Day Live Workshop","Start with a project brief. Identify the problem, who it affects and what a good result would look like."],
-        ["Build & Ship Inside SkyLab","Build a first version, test it and show someone else how to use it."],
-        ["Structured Mentor & Project Reviews","Submit your project for mentor feedback. Fix the issues your reviewer flags and show how you checked each fix."],
-        ["Shareable Project Portfolio + Mock Interviews","Document your decisions in a portfolio you can share. Practise explaining them in the full track’s three mock interviews."],
-      ].map(([title,body],i)=><li key={title}><Photo src={siteMedia.steps[i]}/><span className="portal-label">0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
+function PortfolioAndTeam(){
+  return <section id="what-you-get" aria-labelledby="portfolio-title"><div className="portal-width">
+    <p className="portal-label">05 / Portfolio</p>
+    <h2 id="portfolio-title">Show how you <em>got there.</em></h2>
+    <div className="portfolio-proof">
+      <div>
+        <h3>What goes in your portfolio?</h3>
+        <p>Keep the brief, your first attempt and the final work together. Explain one decision you changed and the evidence behind it.</p>
+        <p>A certificate can confirm course completion. Share your project separately so someone can check your work.</p>
+        <Link to="/verify" className="fl-text-link">Verify a certificate →</Link>
+      </div>
+      <div>
+        <h3>Who will review your work?</h3>
+        <p>Review arrangements vary by programme. Check who gives feedback and what you can resubmit before you enrol.</p>
+        <Link className="fl-text-link" to="/about">Meet the team and see our review standards →</Link>
+      </div>
+    </div>
   </div></section>
 }
 
-function AudiencePaths(){
-  return <section id="what-you-get"><div className="portal-width">
-    <p className="portal-label">05 / Built for Graduates &amp; Working Pros</p>
-    <h2>What <em>you receive.</em></h2>
-    <div className="portal-pair">
-      <article>
-        <Photo src={siteMedia.graduates} alt="Learner studying code at a laptop"/>
-        <span className="programme-badge">Weekday evenings + Sat–Sun</span>
-        <h3>Graduates &amp; Freshers</h3>
-        <ul>
-          <li>Shareable project portfolio</li>
-          <li>Apply what you learn to a project in your chosen field.</li>
-          <li>Earn a verifiable Skylent credential on completion.</li>
-          <li>Prepare for placements by explaining your work in interviews.</li>
-        </ul>
-        <div className="programme-delivery"><ProgrammeIcon name="credential"/>Verifiable credential</div>
-        <Link to="/programmes?audience=Graduate" className="portal-button">Explore graduate courses →</Link>
-      </article>
-      <article>
-        <Photo src={siteMedia.professionals} alt="Professional working on a laptop at home"/>
-        <span className="programme-badge">Sat–Sun only · No weekday sessions</span>
-        <h3>Working Professionals</h3>
-        <ul>
-          <li>Industry-grade capstone with structured mentor feedback</li>
-          <li>Refine your work and explain the decisions behind it.</li>
-          <li>Turn a project decision into a case study for your next role.</li>
-          <li>Practise a role switch in 3 mock interviews on the full career track.</li>
-        </ul>
-        <div className="programme-delivery"><ProgrammeIcon name="review"/>Structured mentor review</div>
-        <Link to="/programmes?audience=Working+Pro" className="portal-button">Explore professional courses →</Link>
-      </article>
+function AboutSkylent(){
+  return <section id="about-skylent"><div className="portal-width">
+    <p className="portal-label">About Skylent</p>
+    <div className="portal-line"><h2>{CONTACT.company}</h2>
+      <Link className="fl-text-link" to="/about">About the company →</Link>
     </div>
+    <p>{CONTACT.address} · <a href={"mailto:"+CONTACT.support}>{CONTACT.support}</a></p>
   </div></section>
 }
 
 export function FoundingHome(){
   const catalogue=useProgrammes()
   const {hash,key,search}=useLocation()
+  const [query]=useSearchParams()
+  const navigate=useNavigate()
+  const [finder, setFinder]=useState(false)
+  const subjects=groupSubjects(catalogue.items)
+  const selected=subjects.find(s=>s.name===query.get("subject"))
+  const help=()=>setFinder(true)
+  function choose(name:string){
+    setFinder(false)
+    const next=new URLSearchParams(query)
+    next.delete("pathway")
+    if(name)next.set("subject", name)
+    else next.delete("subject")
+    navigate({search:next.toString(),hash:name?"#modules":"#how-it-works"},{preventScrollReset:true})
+  }
   useEffect(()=>{
     const pathway=new URLSearchParams(search).get("pathway")
     if((!hash&&!/^[0-3]$/.test(pathway??""))||catalogue.status==="loading")return
@@ -333,21 +308,28 @@ export function FoundingHome(){
     if(!target)return
     let cancelled=false
     void document.fonts.ready.then(()=>{
-      if(!cancelled)target.scrollIntoView({block:"start",behavior:"instant"})
+      if(cancelled)return
+      if(id==="modules" || id==="how-it-works")target.focus({preventScroll:true})
+      target.scrollIntoView({block:"start",behavior:"instant"})
     })
     return ()=>{cancelled=true}
   },[hash,key,search,catalogue.status])
   return <PortalShell>
-    <Hero loading={catalogue.status==="loading"} offer={catalogue.items.find(item=>item.tuition_slot==="workshop")}/>
-    <Journey/>
-    <Programmes catalogue={catalogue}/>
-    <div className="portal-width"><ToolStrip/></div>
-    <ModuleStudio catalogue={catalogue}/>
-    <ProjectReview/>
+    <Hero help={help}/>
+    <div className="portal-width"><LearnerProof/></div>
+    <Subjects {...{catalogue, subjects, selected, choose, help}}/>
+    <ModuleStudio key={selected?.name} selected={selected} choose={choose}/>
+    <Programmes {...{catalogue, subjects, selected, choose}}/>
+    {selected && <div className="portal-width"><ToolStrip stack={selected.rows.flatMap(row=>row.tools_stack)}/></div>}
+    <ProjectReview subject={selected?.name}/>
+    <MentorRoster/>
+    <PortfolioAndTeam/>
     <PublishedProof/>
     <PublishedProof campus/>
-    <AudiencePaths/>
+    <VideoTestimonials/>
+    <AboutSkylent/>
     <LearnerFAQs/>
+    {finder && <SubjectFinder catalogue={catalogue} subjects={subjects} close={()=>setFinder(false)} explore={choose}/>}
   </PortalShell>
 }
 function Diagnostic() {

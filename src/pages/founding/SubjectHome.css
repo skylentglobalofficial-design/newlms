@@ -1,0 +1,182 @@
+/* Isolate the individual storefront from the campus and course pages. */
+.portal main > #hero.individual-hero {
+  padding: 0;
+  background: radial-gradient(ellipse 64% 135% at 89% 68%, #53258b, #281546 51%, transparent 87%),
+    linear-gradient(107deg, #0a0a0d 19%, #140f21 67%, #241138);
+  color: white;
+  overflow: hidden;
+  border: 0;
+}
+.individual-hero .portal-intro {
+  grid-template-columns: minmax(0,1fr) minmax(0,1.08fr);
+  gap: 32px;
+  min-height: clamp(440px, 39.4vw, 566px);
+}
+.individual-hero .portal-copy { min-width: 0; container-type: inline-size; padding: 52px 0; z-index: 1 }
+html #root .individual-hero .portal-copy h1 {
+  font-size: min(12.3cqi, 74px) !important;
+  line-height: 1.085 !important;
+  letter-spacing: -.062em !important;
+  color: white;
+}
+.individual-hero h1 span { display: block; font-family: inherit !important }
+.portal #hero.individual-hero h1 em {
+  color: #c69cff !important;
+  background: linear-gradient(100deg, #af7aff, #e7d6ff);
+  width: fit-content;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding: 0 .05em .07em 0;
+}
+html #root #hero.individual-hero .portal-copy .identity {
+  display: flex; align-items: center; gap: 12px;
+  color: #e2d1ff !important;
+  margin-bottom: 20px;
+}
+.individual-hero .identity::before { content:""; width:32px; height:2px; background:#ba91ef }
+html #root .portal #hero.individual-hero .portal-copy h1+p {
+  font-size: clamp(16px,1.28vw,19px);
+  line-height: 1.6;
+  color: #f1eafc !important;
+  max-width: 49ch;
+  margin-top: 18px;
+}
+.portal .individual-hero .portal-copy .portal-actions { gap: 24px }
+.portal .individual-hero .portal-actions .portal-button {
+  min-height: 52px; padding-inline: 20px;
+  background: white; color: #23123e; font-size: 15px;
+}
+.portal .individual-hero .portal-actions .portal-button:hover { background: #eadfff }
+.portal .individual-hero .hero-guide {
+  background: none; color: white; border: 0; padding: 8px 0;
+  text-decoration: underline; text-underline-offset: 8px;
+  text-decoration-color: #c6afff; font-weight: 600; font-size: 15px; min-height: 48px;
+}
+.portal .individual-hero .hero-guide:hover { color: #e4d6ff }
+.portal .individual-hero :is(a,button):focus-visible { outline-color: #d8c8ff }
+.brand-portrait {
+  position: relative; width: 108%; aspect-ratio: 620 / 476; align-self: end;
+  justify-self: center; pointer-events: none;
+}
+.brand-portrait svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.brand-portrait img {
+  position: absolute; top: -3%; left: 52%; transform: translateX(-50%);
+  height: 138%; width: auto; max-width: none;
+}
+.portal .learner-proof {
+  display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between;
+  gap: 12px; margin: 0; list-style: none; padding: 13px 0; border-top: 0;
+}
+.learner-proof li { display: flex; align-items: center; gap: 10px; font-weight: 600; text-align: left; line-height: 1.45 }
+.learner-proof svg { flex: none; color: var(--skylent-royal) }
+.learner-proof a { display: flex; align-items: center; min-height: 44px }
+.learner-proof a:hover { color: var(--skylent-royal); text-decoration: underline }
+#how-it-works, #modules { outline: none }
+.portal .subject-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  margin-top: 28px; gap: 16px;
+}
+.portal .subject-grid button {
+  display: grid; grid-template-rows: auto auto 1fr auto; text-align: left; gap: 6px;
+  border: 1px solid #dedce8; border-radius: 15px; padding: clamp(16px,1.8vw,26px);
+  background: white; color: var(--fl-ink); font-size: 14px; line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.subject-grid button:hover, .subject-grid button[aria-pressed=true] {
+  border-color: var(--skylent-royal); background: #f4efff;
+  box-shadow: 0 4px 20px #3214700b;
+}
+.subject-grid button > span:first-child {
+  display: flex; justify-content: space-between; align-items: center;
+  color: #55219e; margin-bottom: 18px; font-size: 22px;
+}
+.subject-grid .programme-icon { width: 27px; height: 27px }
+.subject-grid strong { font: 800 21px/1.2 var(--portal-display); letter-spacing: -.04em }
+.subject-grid small { font-size: 13px; margin-top: 12px; color: #542491; font-weight: 600 }
+.subject-studio, .portfolio-proof {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center;
+  gap: clamp(24px,5vw,72px); margin-top: 28px; overflow-wrap: anywhere;
+}
+.subject-studio h3, .portfolio-proof h3 { margin: 16px 0 12px }
+.subject-studio h4 { margin: 24px 0 6px; font-size: 13px; color: var(--fl-action) }
+.subject-studio :is(details,.portal-button) { margin-top: 14px }
+.subject-studio ol { font-size: 14px; padding-left: 20px; list-style: decimal }
+.subject-studio .practice-case h3 { font-size: 26px; color: #fff; margin: 18px 0 }
+.subject-studio .practice-case button {
+  color: white; font-size: 14px; border: 1px solid #c7a8f6; background: transparent;
+  border-radius: 7px; padding: 10px 14px; min-height: 44px;
+}
+.subject-studio .practice-case button:focus-visible { outline-color: white }
+.subject-studio .practice-case button[aria-pressed=true] { background: white; color: #381572 }
+.sales-preview { display:grid; gap: 16px; margin-block: 26px; font-size: 14px }
+.sales-preview > div { display: grid; grid-template-columns: 50px 1fr 24px; gap: 12px; align-items: center }
+.sales-preview span:nth-child(2) { height: 18px; border-radius: 3px; background: linear-gradient(90deg,#8661e3,#e5ceff) }
+.subject-example img { aspect-ratio: 16/9; object-fit: cover; width: 100%; border-radius: 12px }
+.portal .portfolio-proof { align-items: start }
+.portfolio-proof > div { border-top: 2px solid #693cb5 }
+.portfolio-proof p + p, .portfolio-proof a, #about-skylent .portal-line + p { margin-top: 12px }
+#about-skylent a { text-decoration: underline; text-underline-offset: 4px }
+.portal #programmes .pc-cards { grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)) }
+.portal #programmes .pc-card { max-width: 480px }
+.portal #programmes .pc-card h3 { font-size: 21px }
+.portal #programmes .pc-card-footer { flex-wrap: wrap; gap: 12px }
+.portal .subject-finder { font-size: 15px; overflow-wrap: anywhere }
+.subject-finder .portal-line button { display: grid; place-items: center }
+.subject-finder p, .subject-finder label { font-size: 14px }
+.finder-options { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin: 16px 0 }
+.portal .finder-options button {
+  border: 1px solid var(--skylent-rule); background: white; text-align: left;
+  padding: 10px 12px; border-radius: 8px; font-size: 14px; min-height: 46px;
+}
+.portal .finder-options button:is(:hover,[aria-pressed=true]) {
+  border-color: var(--fl-action); color: var(--fl-action); background: #f6f2ff;
+}
+.subject-finder label, .subject-studio label { display: grid; gap: 5px; font-weight: 600; font-size: 14px; min-width: 0 }
+.subject-finder select, .subject-studio select, .portal .subject-finder .finder-input input:not([type=checkbox]) {
+  background: white; color: var(--fl-ink); padding: 10px; min-width: 0;
+  border-radius: 8px; border: 1px solid #bdbac8; width: 100%; font-size: 16px; margin: 0; min-height: 44px;
+}
+.finder-results, .subject-chat, .subject-finder > div > p[role=status] { margin: 18px 0 }
+.finder-results a { display: block; color: var(--skylent-royal); font-weight: 600; padding: 8px 0 }
+.finder-results small, .subject-chat small { display: block; color: var(--fl-muted); font-size: 13px; font-weight: normal }
+.finder-input { display: flex; gap: 6px; margin: 8px 0 }
+.subject-chat [role=log] { max-height: 24vh; overflow: auto; white-space: pre-wrap }
+.subject-chat [role=log] p { margin: 8px 0 }
+@media(max-width: 1080px) {
+  .portal .individual-hero .portal-copy .portal-actions { gap: 14px }
+  .portal .individual-hero .portal-actions :is(.portal-button,.hero-guide) { font-size: 14px; padding-inline: 10px }
+  .portal .subject-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media(max-width: 820px) {
+  html #root .portal #hero.individual-hero .portal-intro { grid-template-columns: minmax(0,1fr); row-gap: 25px }
+  .individual-hero .portal-copy { padding: 36px 0 0; max-width: 560px }
+  .brand-portrait { max-width: 440px; width: 100% }
+  .portal .learner-proof { grid-template-columns: repeat(2,1fr); padding: 10px 0; gap: 0 12px; scroll-margin-bottom: var(--fl-nav-clearance) }
+  .subject-studio,.portfolio-proof { grid-template-columns: minmax(0,1fr) }
+}
+@media(max-width: 600px) {
+  .portal .individual-hero .portal-copy .identity { font-size: 10px !important; margin-bottom: 14px }
+  .portal .individual-hero .portal-copy h1+p { font-size: 15px; line-height: 1.55 }
+  .portal #hero.individual-hero .portal-copy .portal-actions {
+    grid-template-columns: 1.23fr 1fr; margin-top: 18px; gap: 8px;
+  }
+  .portal #hero.individual-hero .portal-actions :is(.portal-button,.hero-guide) {
+    font-size: clamp(12px,3.4vw,14px); padding-inline: 3px; min-height: 48px;
+  }
+  .portal .learner-proof { font-size: 12px }
+  .learner-proof li { gap: 6px }
+  .learner-proof svg { width: 17px; height: 17px }
+  .portal .subject-grid { gap: 10px; margin-top: 20px }
+  .portal .subject-grid button { font-size: 13px; padding: 14px }
+  .subject-grid strong { font-size: 18px }
+  .subject-grid small { margin-top: 6px; font-size: 12px }
+  .portal #programmes [role=tablist] { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .portal #programmes .pc-cards { grid-template-columns: 1fr }
+}
+@media(max-width: 359px) {
+  .portal #hero.individual-hero .portal-copy .portal-actions { grid-template-columns: minmax(0,1fr); gap: 3px }
+  .finder-options { grid-template-columns: 1fr }
+}
+@media(forced-colors: active) {
+  .portal #hero.individual-hero h1 em { -webkit-text-fill-color: currentColor }
+}

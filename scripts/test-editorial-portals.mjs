@@ -193,10 +193,10 @@ try {
           assert.equal(await page.locator("#hero :is(code,textarea,.lab-preview,.practice-case)").count(), 0)
           const ctas = page.locator("#hero .portal-actions > *")
           assert.equal(await ctas.first().locator("span").first().innerText(), "Explore Programmes →")
-          assert.equal(await ctas.first().getAttribute("href"), "/#programmes")
-          assert.equal(await page.locator("#hero .workshop-pill").getAttribute("href"), "/sprint")
+          assert.equal(await ctas.first().getAttribute("href"), "/programmes")
+          assert.equal(await ctas.last().getAttribute("aria-haspopup"), "dialog")
           if (mobile) {
-            assert.equal(await ctas.count(), 1)
+            assert.equal(await ctas.count(), 2)
             const link = await ctas.first().boundingBox()
             const nav = await page.locator(".skylent-mobile-tabbar").boundingBox()
             assert(link.height >= 44 && link.y + link.height < nav.y)

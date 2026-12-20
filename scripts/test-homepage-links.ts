@@ -165,9 +165,9 @@ for(const offer of FOUNDING_OFFERS){
   assert.equal(record?.duration_label,offer.duration)
 }
 assert.equal(records.find(p=>p.tuition_slot==="builder")?.seat_limit,20)
-for(const tab of ["Live Workshops & Events","builderSprint.title","12-Week Career Track"])assert(landing.includes(tab))
+for(const tab of ["By subject","Workshop","Career track","Degree pathways"])assert(landing.includes(tab))
 assert(!landing.includes("Advanced Cert / Degree Add-on"))
-assert(landing.includes("<ModuleStudio catalogue={catalogue}/>"))
+assert(landing.includes("<ModuleStudio ") && landing.includes("groupSubjects(catalogue.items)"))
 const {id,tuition_slot,revision,updated_at,...fields}=workshop
 for(const fee_inr of [0,499,4999,5000,6999,11999,500000]){
   assert(programmeInput.safeParse({...fields,checkout_kind:null,checkout_slug:null,fee_inr}).success)

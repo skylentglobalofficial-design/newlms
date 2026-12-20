@@ -1,9 +1,10 @@
+import { categoryOf, modeOf, orderProgrammes } from "./programme-discovery"
 import { syncImageDimensions } from "@/lib/image-dimensions"
 import { publicProgramme } from "../../../server/src/lib/launch-programmes"
 import {subscribePublicCatalogueChanges} from "@/lib/catalogue-updates"
 import { programmeTools, weeklyTools } from "./programme-tools"
 import { CourseOverview } from "./CourseOverview"
-import { enquiryOnly, oneLine, otherProgrammes, RESERVE_LABEL } from "./course-detail-data"
+import { enquiryOnly, oneLine, otherProgrammes, updatesLabel } from "./course-detail-data"
 import { withCatalogueFallbacks } from "@/lib/programme-fallbacks"
 import { CoursePhoto, cover } from "./CourseMedia"
 import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
@@ -131,13 +132,6 @@ const categoryGroups:Record<string,string> = {
   "Data":"Data & AI", "Business":"Product", "Project delivery":"Career Tracks",
   "Career preparation":"Career Tracks",
 }
-const publicProgrammeCategories = new Set(["Data & AI", "Full Stack", "Product", "Career Tracks"])
-function categoryOf(item:Programme) {
-  return item.type==="career_track" ? "Career Tracks" : categoryGroups[item.category] ?? item.category
-}
-function modeOf(item:Programme) {
-  return item.course?.mode ?? (item.type==="campus_bootcamp" ? "On campus" : "Live online")
-}
 function skillsOf(item:Programme) {
   if (item.tools_stack.length) return [...new Set(item.tools_stack)].slice(0,3)
   if (item.slug==="product-management") return ["User research","Prioritisation","Roadmaps"]
@@ -152,7 +146,7 @@ const programmeScope = new Map([
   ["analytics-sql", "Live sprint on SQL and reporting"],
 ])
 
-export function ProgrammeCard({item}:{item:Programme}){
+export function ProgrammeCard({item,preview=false}:{item:Programme;preview?:boolean}){
   const {pathname,search}=useLocation()
   const {checkout, checking, retryOffer}=useEnrolmentState(item)
   const [request,setRequest]=useState(false)
@@ -167,7 +161,7 @@ export function ProgrammeCard({item}:{item:Programme}){
   const opensDialog=reserve || (!campus && !free && !checking && !retryOffer && !checkout)
   const status=campus?"By arrangement":free?"Free course":checking?"Checking availability…"
     :retryOffer?"Availability unconfirmed":checkout?"Open for enrolment":"Enrolment closed"
-  const primary=reserve?RESERVE_LABEL:campus?"Campus enquiry":free?"Start free course":checking?"Checking availability…"
+  const primary=reserve?updatesLabel(item):campus?"Campus enquiry":free?"Start free course":checking?"Checking availability…"
     :retryOffer?"Check availability":checkout?"Enrol Now":"Join Waitlist"
   const actionLabel=primary+" · "+item.title
   const actionClass="portal-button pc-primary"
@@ -178,14 +172,14 @@ export function ProgrammeCard({item}:{item:Programme}){
         {categoryOf(item)} · <span className="programme-mode">{modeOf(item)}</span> · {item.duration_label}
       </span>
       <h3><Link className="pc-action" to={href} state={origin}>{item.title}</Link></h3>
-      <p className="pc-outcome">{scope||oneLine(item.short_summary,110)}</p>
+      <p className="pc-outcome">{preview ? oneLine(item.capstone_project.title,110) : scope||oneLine(item.short_summary,110)}</p>
       {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
       <footer className="pc-card-footer">
         <div className="pc-card-price">
           <span>Fee <strong>{item.fee_inr ? money(item.fee_inr) : "Free"}</strong></span>
           <span className="pc-availability" data-open={Boolean(checkout)}>{status}</span>
         </div>
-        {!reserve && (campus || free || checkout)
+        {preview ? <Link to={href} className={actionClass} aria-label={"View details · "+item.title}>View details →</Link> : !reserve && (campus || free || checkout)
           ? <Link className={actionClass} to={campus?"/colleges/contact?intent=bootcamp":checkout??href} state={free?origin:undefined} aria-label={actionLabel}>{primary}</Link>
           : <button ref={requestTrigger} type="button" className={actionClass} disabled={checking} aria-label={actionLabel}
               aria-haspopup={opensDialog?"dialog":undefined} onClick={retryOffer??(()=>setRequest(true))}>{primary}</button>}
@@ -202,7 +196,7 @@ export function ProgrammeCard({item}:{item:Programme}){
 }
 
 export function Cards({items}:{items:Programme[]}) {
-  const ordered=[...items].sort((a,b)=>Number(b.slug==="product-management")-Number(a.slug==="product-management"))
+  const ordered=orderProgrammes(items)
   const {hash}=useLocation()
   const index=ordered.findIndex(item=>hash==="#offer-"+item.slug)
   useEffect(()=>{
@@ -250,7 +244,7 @@ function searchKey(text:string){
 function FeeComparison({items}: {items: Programme[]}) {
   const groups = [
     ["Workshop", items.filter(item => item.tuition_slot === "workshop")],
-    ["Live", items.filter(item => item.tuition_slot === "builder")],
+    ["Live", items.filter(item => modeOf(item)==="Live online" && !["workshop","full"].includes(item.tuition_slot ?? ""))],
     ["Self-paced", items.filter(item => modeOf(item) === "Self-paced")],
     ["Career Track", items.filter(item => item.tuition_slot === "full")],
   ] as const
@@ -267,7 +261,8 @@ function Listing({type}:{type:keyof typeof listings}){
   const source=catalogue.items.filter(item=>type==="all"?item.type!=="campus_bootcamp":item.type===type)
   const [query,setQuery]=useSearchParams()
   const requestedCategory=query.get("category")??""
-  const category=categoryGroups[requestedCategory]??requestedCategory
+  const categories=[...new Set(source.map(categoryOf))]
+  const category=categories.includes(requestedCategory) ? requestedCategory : Object.prototype.hasOwnProperty.call(categoryGroups,requestedCategory) ? categoryGroups[requestedCategory] : requestedCategory
   const mode=query.get("mode")??""
   const audiences=[...new Set(source.flatMap(item=>item.audience))]
   const audience=audiences.find(value=>value===query.get("audience"))
@@ -282,7 +277,7 @@ function Listing({type}:{type:keyof typeof listings}){
     if(value)next.set(name,value);else next.delete(name)
     setQuery(next,{replace:true})
   }
-  const needle=searchKey(term)
+  const needle=/^a?pm$/i.test(term.trim()) ? "productmanagement" : searchKey(term)
   const visible=source.filter(row=>(!category||categoryOf(row)===category)&&
     (!mode||modeOf(row)===mode)&&
     (!audience||recommendedAudiences(row).includes(audience))&&
@@ -294,7 +289,6 @@ function Listing({type}:{type:keyof typeof listings}){
   const [expanded,setExpanded]=useState(false)
   const hasFilters=Boolean(category||mode||audience)
   const emptyCert=type==="advanced_cert"&&catalogue.status==="ready"&&!source.length
-  const categories=[...new Set(source.map(categoryOf).filter(category=>publicProgrammeCategories.has(category)))]
   const campus=type==="all" && audience==="College Student" && catalogue.items.some(item=>item.type==="campus_bootcamp")
   return <PortalShell>
     <section id="programmes" className="pc-heading stone"><div className="portal-width pc-intro">
@@ -308,7 +302,7 @@ function Listing({type}:{type:keyof typeof listings}){
       </div>}
     </div></section>
     <section id="courses" className="pc-list"><div className="portal-width">
-      {type==="all" && source.length>0 && <FeeComparison items={source}/>}
+      {type==="all" && visible.length>0 && <FeeComparison items={visible}/>}
       {source.length>0&&(type!=="career_track"||source.length>2||hasFilters||term)&&<div className="pc-filters" data-expanded={expanded} data-modes={type==="all"}>
         <label>Find a programme<input type="search" value={term} onChange={e=>filter("q",e.target.value)} placeholder="Search by skill, tool or role"/></label>
         <button type="button" className="pc-filter-toggle" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
@@ -350,7 +344,7 @@ function Listing({type}:{type:keyof typeof listings}){
         </div>}
         {visible.length?<Cards items={visible}/>:source.length?null:
           <p>No published {listing.label.toLowerCase()} yet. <a className="pc-link" href={whatsappUrl("Please let me know when "+listing.label+" open.")}>Ask about availability →</a></p>}
-        {type==="all"&&visible.length>0&&<UpcomingTracks needle={needle}/>}
+        {type==="all"&&!hasFilters&&!term&&visible.length>0&&<UpcomingTracks needle={needle}/>}
       </>)}
     </div></section>
   </PortalShell>

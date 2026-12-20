@@ -23,7 +23,7 @@ import {
   CERTIFICATE_STATEMENT, CompletionCard, CurriculumTimeline, LearnGrid, OtherProgrammes, SectionNav, VerifyWidget,
   type SectionLink, type TimelineModule,
 } from "./CourseDetailParts"
-import { countNodes, dedupeText, describeCounts, enquiryOnly, oneLine, RESERVE_LABEL } from "./course-detail-data"
+import { countNodes, dedupeText, describeCounts, enquiryOnly, oneLine, updatesLabel } from "./course-detail-data"
 import "./CourseStudio.css"
 
 import { programmeTools, weeklyTools } from "./programme-tools"
@@ -135,7 +135,7 @@ export function CourseOverview({
     <button type="button" className="portal-button" data-track-enrol aria-haspopup="dialog" onClick={event => {
       requestTrigger.current = event.currentTarget
       setRequest(true)
-    }}>{RESERVE_LABEL}</button>
+    }}>{updatesLabel(item)}</button>
   ) : campus ? (
     <Link className="portal-button" to="/colleges/contact?intent=bootcamp">Plan a campus workshop →</Link>
   ) : checking ? (
@@ -238,7 +238,7 @@ export function CourseOverview({
               {campus&&status}
               <div className="portal-actions cd-hero-actions">
                 {cta}
-                {modules.length > 0 && <a className="cd-link" href="#module-1" onClick={previewFirstModule}>Preview Module 1 →</a>}
+                {modules.length > 0 && <a className="cd-link" href="#module-1" onClick={previewFirstModule}>View module outline →</a>}
                 <button ref={callbackTrigger} type="button" className="cd-link" aria-haspopup="dialog" onClick={() => setCallbackOpen(true)}>Request a callback</button>
               </div>
               <Syllabus item={item}/>
@@ -307,7 +307,7 @@ export function CourseOverview({
             <p>{selfPaced ? modules.find(m=>m.deliverable===project.title)?.topics.join(" · ") || project.description : project.description}</p>
             {product && <p>Pick one customer problem, explain the trade-off and decide how you would measure the result.</p>}
             {preview?.href ? <Link className="fl-text-link course-workspace" to={preview.href}>
-              {product ? "Try the Harbor Desk product case" : showPractice ? "Try the free SQL lab" : "Preview the course lab"} →
+              {preview.kind === "sql" ? "Try the free SQL lab" : "Practice exercise · " + preview.practiceName} →
             </Link> : <a className="fl-text-link" href="#evidence">Explore project evidence →</a>}
           </div>
         </div>

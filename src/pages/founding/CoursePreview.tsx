@@ -151,10 +151,19 @@ export function previewFor(slug: string) {
   }
 }
 
+const practiceNames = new Map([
+  ["product-management", "delivery handover"],
+  ["full-stack-web", "transfer retries"],
+  ["generative-ai", "checking AI answers against sources"],
+  ["python-programming", "payment imports"],
+  ["data-science-ai", "churn validation"],
+])
+
 function projectPreview(sample: Project) {
   return {
     kind: "project",
     sample,
+    practiceName: sample.track && practiceNames.get(sample.track),
     href: sample.track ? "/labs?track=" + sample.track + "&samples=1" : null,
   } as const
 }
@@ -187,6 +196,6 @@ export function CoursePreview({ preview }: { preview: NonNullable<ReturnType<typ
       <summary>{sample.detailLabel}</summary>
       <div>{sample.detail}</div>
     </details>
-    {href && <Link to={href}>Open SkyLab practice →</Link>}
+    {href && <Link to={href}>Separate exercise · {preview.practiceName} →</Link>}
   </div>
 }

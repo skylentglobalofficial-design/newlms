@@ -107,7 +107,7 @@ async function verify(width, height) {
   await page.evaluate(() => window.dispatchEvent(new Event("focus")))
   await direct.waitFor()
   await page.goto(origin + "/courses/product-management-foundations")
-  await summary.getByRole("button", { name: "Reserve Seat for Next Batch" }).waitFor()
+  await summary.getByRole("button", { name: "Get batch updates" }).waitFor()
   assert.equal(await direct.count(), 0)
   console.log(width, "closed offer, price mismatch, retry, refresh and separate specialisation verified")
 
