@@ -188,36 +188,19 @@ try {
           assert.equal(await page.locator(".feedback-list .folio-row strong").filter({hasText:"QA review"}).count(),1)
         }
         if (path === "/") {
-          const studio = page.locator(".lab-preview")
-          assert(await studio.locator("code").isVisible())
-          assert.equal(await studio.locator("tbody tr").count(), 3)
-          assert(await studio.evaluate((el) =>
-            [...el.querySelectorAll("*")].every((child) => !child.clientWidth || child.scrollWidth <= child.clientWidth + 1),
-          ))
+          const portrait = page.locator("#hero .brand-portrait img")
+          await portrait.evaluate(img => img.decode())
+          assert.equal(await page.locator("#hero :is(code,textarea,.lab-preview,.practice-case)").count(), 0)
           const ctas = page.locator("#hero .portal-actions > *")
           assert.equal(await ctas.first().locator("span").first().innerText(), "Explore Programmes →")
-          assert.equal(await ctas.first().getAttribute("href"), "/#programmes")
-          assert.equal(await page.locator("#hero .workshop-pill").getAttribute("href"), "/sprint")
+          assert.equal(await ctas.first().getAttribute("href"), "/programmes")
+          assert.equal(await ctas.last().getAttribute("aria-haspopup"), "dialog")
           if (mobile) {
-            const [a, b] = await ctas.evaluateAll((nodes) =>
-              nodes.map((n) => {
-                const r = document.createRange()
-                r.selectNodeContents(n.querySelector("span") ?? n)
-                return [
-                  n.offsetHeight,
-                  n.offsetTop,
-                  n.scrollWidth <= n.clientWidth,
-                  new Set([...r.getClientRects()].filter((x) => x.width).map((x) => Math.round(x.y))).size,
-                ]
-              }),
-            )
-            assert.deepEqual(a, b)
-            assert(a[2] && a[3] === 1)
-            const link = await page.locator(".portal-dock a").boundingBox(),
-              nav = await page.locator(".skylent-mobile-tabbar").boundingBox()
-            assert(link.y + link.height < nav.y)
-            const dock=await page.locator(".portal-frame--studio .portal-dock").boundingBox()
-            assert(dock.y+dock.height<=nav.y)
+            assert.equal(await ctas.count(), 2)
+            const link = await ctas.first().boundingBox()
+            const nav = await page.locator(".skylent-mobile-tabbar").boundingBox()
+            assert(link.height >= 44 && link.y + link.height < nav.y)
+            assert(await ctas.first().evaluate(el => el.scrollWidth <= el.clientWidth))
           }
           const wrongLinks = await page
             .locator('a[href*="wa.me/"]')

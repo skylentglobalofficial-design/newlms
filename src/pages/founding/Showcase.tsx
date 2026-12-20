@@ -1,5 +1,6 @@
 import { programmeTools } from "./programme-tools"
 import { SkyLab, Dialog } from "./PortalPreviews"
+import { CoursePreview, previewFor } from "./CoursePreview"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { useState } from "react"
@@ -22,7 +23,7 @@ export function ToolStrip({ stack }: { stack?: string[] }) {
   const visible = tools.filter(([, , pattern]) => !stack || stack.some(value => pattern.test(value)))
   if (!visible.length) return null
   return <div className="skill-strip">
-    <h2>Tools &amp; Technologies You Master</h2>
+    <h2>{stack ? "Tools in these programmes" : "Tools & Technologies You Master"}</h2>
     <ul>{visible.map(([label, icon]) =>
       <li key={label}><img width="36" height="36" src={"/images/tools/"+icon+".svg"} alt="" aria-hidden="true"/>{label}</li>
     )}</ul>
@@ -141,9 +142,14 @@ export function PublishedProof({ campus = false }: { campus?: boolean }) {
 export function CourseShowcase({ slug, title, waitlist, close }: {
   slug: string; title: string; waitlist: boolean; close: () => void
 }) {
+  const preview = previewFor(slug)
   return <>
     {slug === "data-analytics" && <BuildShowcase/>}
-    <div className="lesson-screen fl portal"><SkyLab standalone/></div>
+    {preview && <div className="lesson-screen fl portal">
+      {preview.kind === "sql" ? <SkyLab/> : <div className="portal-width legacy-sample">
+        <CoursePreview key={slug} preview={preview}/>
+      </div>}
+    </div>}
     <PublishedProof/>
     {waitlist && <div className="fl portal"><Dialog enquiry title={title} close={close}>
       <VisitorEnquiry interest={title} intent="access"/>

@@ -64,7 +64,7 @@ const starterOutput:Output={
   truncated:false,
 }
 
-function SqlPreview({editable}:{editable:boolean}){
+function SqlPreview(){
   const [sql,setSql]=useState(starter)
   const [result,setResult]=useState<Output|null>(starterOutput)
   const [running,setRunning]=useState(false)
@@ -90,14 +90,11 @@ function SqlPreview({editable}:{editable:boolean}){
   useEffect(()=>()=>stop.current?.(),[])
   return <div className="portal-console">
     <div>
-      {editable ? <><label htmlFor="preview-query" className="portal-label">{sqlFile}</label>
+      <label htmlFor="preview-query" className="portal-label">{sqlFile}</label>
       <CodeEditor id="preview-query" spellCheck={false} rows={10} value={sql} disabled={running} onChange={e=>{setSql(e.target.value);setResult(null)}}/>
       <div className="portal-actions"><button className="portal-button" disabled={running||!sql.trim()} onClick={()=>run(sql)}>Run query ▸</button>
         <button disabled={running||sql===starter} onClick={()=>{setSql(starter);setResult(starterOutput)}}>Reset</button>
-      </div></> : <>
-        <p className="portal-label">{sqlFile}</p>
-        <pre className="skylab-syntax preview-source"><code><CodeText value={starter}/></code></pre>
-      </>}
+      </div>
     </div>
     <div>
       <p className="portal-label">02 / Query output</p>
@@ -116,7 +113,7 @@ function SqlPreview({editable}:{editable:boolean}){
   </div>
 }
 
-function SampleClass(){
+export function SampleClass(){
   const { content, source, unavailable } = useSiteContent()
   const [failed, setFailed] = useState("")
   const video = content.sampleClassUrl
@@ -127,15 +124,67 @@ function SampleClass(){
   </div>
 }
 
-export function SkyLab({standalone=false}:{standalone?:boolean}){
+const eventReview = {
+  title: "Campus event guide",
+  first: "I made a list of upcoming events.",
+  feedback: "Where did students lose track of updates? Show how a reader can check a change.",
+  final: "I grouped events by date and linked each one to the organiser’s original announcement.",
+  evidence: "A student can check a last-minute venue change without searching every group chat.",
+}
+
+const reviews = new Map([
+  ["Data & AI", {
+    title: "Sales dashboard",
+    first: "East had the most sales this week with 84 units.",
+    feedback: "Did you count returned units? Check the ranking again after excluding them.",
+    final: "West led with 78 units after returns. East fell to 72, with 12 of its 84 units returned.",
+    evidence: "The report shows sales and returns in separate columns so a reader can reproduce the ranking.",
+  }],
+  ["Product", {
+    title: "Delivery handover",
+    first: "I added a list of delayed deliveries for the next shift.",
+    feedback: "What happens when no one is assigned to a delayed delivery?",
+    final: "I added an owner and next step to each delay. The handover stays pending until both are filled in.",
+    evidence: "I tested the prototype with one missing owner. It highlighted the row and kept the other entries intact.",
+  }],
+  ["Full Stack", {
+    title: "Transfer API",
+    first: "The app sends another transfer request after a timeout.",
+    feedback: "What if the server saved the first transfer and only the response was lost?",
+    final: "Retries reuse the same request ID. The API returns the original receipt for an identical retry.",
+    evidence: "Two requests returned one receipt. I checked that the test ledger contained a single transfer.",
+  }],
+])
+
+export function ProjectReview({subject}: {subject?:string}) {
+  const [active, setActive] = useState(0)
+  const sample = reviews.get(subject ?? "") ?? eventReview
+  return <section className="project-review" id="skylab"><div className="portal-width">
+    <p className="portal-label">04 / Inside SkyLab · Illustrative review</p>
+    <div className="portal-line">
+      <h2>See how feedback shapes a project.</h2>
+      <a className="portal-button preview-link" href="#how-it-works">Explore subjects ↑</a>
+    </div>
+    <Tabs label="Sample project review" items={["First draft", "After feedback"]} current={active} onSelect={setActive}>
+      <div className="portal-console">
+        <div><p className="portal-label">Sample portfolio entry</p><h3>{sample.title}</h3>
+          <p>{active ? sample.final : sample.first}</p></div>
+        <div><p className="portal-label">{active ? "Evidence" : "Sample mentor feedback"}</p>
+          <h3>{active ? "How to check the change" : "What to revisit"}</h3>
+          <p>{active ? sample.evidence : sample.feedback}</p></div>
+      </div>
+    </Tabs>
+  </div></section>
+}
+
+export function SkyLab(){
   const [active,setActive]=useState(0)
   return <section className="obsidian" id="skylab"><div className="portal-width">
-    {standalone && <SampleClass/>}
-    <p className="portal-label">{standalone ? "Interactive SkyLab walkthrough" : "04 / SkyLab Walkthrough"}</p>
-    <div className="portal-line"><h2>Run a query. Review a change.</h2>{standalone ? <><Link className="portal-button preview-link" to="/labs/sql-practice">Run SQL free →</Link><Link to="/labs">All six practice cases →</Link></>
-      : <Link className="portal-button preview-link" to="/labs/sql-practice">Open in SkyLab →</Link>}</div>
+    <SampleClass/>
+    <p className="portal-label">Interactive SkyLab walkthrough</p>
+    <div className="portal-line"><h2>Run a query. Review a change.</h2><Link className="portal-button preview-link" to="/labs/sql-practice">Run SQL free →</Link><Link to="/labs">All six practice cases →</Link></div>
     <Tabs label="SkyLab preview" items={["Live SQL Lab","Structured Mentor Review"]} current={active} onSelect={setActive}>
-      {active===0?<SqlPreview editable={standalone}/>:<div className="portal-console">
+      {active===0?<SqlPreview/>:<div className="portal-console">
         <div><p className="portal-label">{sqlFile} · Sample project review</p>
           <pre className="skylab-syntax">{review.map(line=><code key={line} data-change={line[0]}><CodeText value={line}/>{"\n"}</code>)}</pre>
         </div>

@@ -28,7 +28,7 @@ export function MentorRoster({workshop=false}:{workshop?:boolean}={}) {
         card.name.trim() && card.role.trim() && card.bio.trim())
     : []
   if (!profiles.length) return null
-  return <section className={"mentor-roster"+(workshop?" sprint-mentors":"")} aria-labelledby="mentor-roster-title">
+  return <section id="industry-mentors" className={"mentor-roster"+(workshop?" sprint-mentors":"")} aria-labelledby="mentor-roster-title">
     <div className={workshop?undefined:"portal-width"}>
       <h2 id="mentor-roster-title">Mentors &amp; Senior Reviewers</h2>
       <div className="team-profiles" aria-label="Mentor roster">

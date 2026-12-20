@@ -3,7 +3,7 @@ import { courseRefund, liveRefund } from "@/lib/refund-copy"
 import { BuildShowcase, PublishedProof } from "./Showcase"
 import { ProgrammeIcon } from "./ProgrammeIcon"
 import { Syllabus } from "./PrintSheet"
-import { SkyLab } from "./PortalPreviews"
+import { SampleClass, SkyLab } from "./PortalPreviews"
 import { useAuth } from "@/context/AuthContext"
 import { TermsConsent } from "@/components/legal/TermsConsent"
 import { enrollInCourse } from "@/lib/lms-api"
@@ -11,10 +11,10 @@ import { useNavigate, useLocation } from "react-router-dom"
 import { useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import type { Programme } from "../../../server/src/lib/programme-schema"
-import { siteMedia } from "@/config/site-media"
+import { CoursePreview, previewFor } from "./CoursePreview"
 import { Callback, VisitorEnquiry } from "@/components/VisitorEnquiry"
 import { whatsappUrl } from "@/components/CareerPublicChrome"
-import { CoursePhoto, Photo, Tools } from "./CourseMedia"
+import { CoursePhoto, Tools } from "./CourseMedia"
 import { useSiteContent } from "@/hooks/useSiteContent"
 import { MentorRoster, ReviewStandards } from "./MentorRoster"
 import { Dialog } from "./PortalPreviews"
@@ -23,7 +23,7 @@ import {
   CERTIFICATE_STATEMENT, CompletionCard, CurriculumTimeline, LearnGrid, OtherProgrammes, SectionNav, VerifyWidget,
   type SectionLink, type TimelineModule,
 } from "./CourseDetailParts"
-import { countNodes, dedupeText, describeCounts, enquiryOnly, oneLine, RESERVE_LABEL } from "./course-detail-data"
+import { countNodes, dedupeText, describeCounts, enquiryOnly, oneLine, updatesLabel } from "./course-detail-data"
 import "./CourseStudio.css"
 
 import { programmeTools, weeklyTools } from "./programme-tools"
@@ -135,7 +135,7 @@ export function CourseOverview({
     <button type="button" className="portal-button" data-track-enrol aria-haspopup="dialog" onClick={event => {
       requestTrigger.current = event.currentTarget
       setRequest(true)
-    }}>{RESERVE_LABEL}</button>
+    }}>{updatesLabel(item)}</button>
   ) : campus ? (
     <Link className="portal-button" to="/colleges/contact?intent=bootcamp">Plan a campus workshop →</Link>
   ) : checking ? (
@@ -199,8 +199,8 @@ export function CourseOverview({
       footer: <div className="ship-summary"><strong>Deliverable</strong> {m.deliverable}</div>,
     }
   })
-  // A SQL preview only belongs on courses that teach SQL; never show a mismatched workspace.
-  const showPractice = !product && tools.some(tool => /\bsql\b/i.test(tool))
+  const preview = previewFor(item.slug)
+  const showPractice = preview?.kind === "sql"
   const sections: SectionLink[] = [
     { id: "overview", label: "Overview" },
     ...(learnItems.length ? [{ id: "learn", label: "Learn" }] : []),
@@ -238,13 +238,13 @@ export function CourseOverview({
               {campus&&status}
               <div className="portal-actions cd-hero-actions">
                 {cta}
-                {modules.length > 0 && <a className="cd-link" href="#module-1" onClick={previewFirstModule}>Preview Module 1 →</a>}
+                {modules.length > 0 && <a className="cd-link" href="#module-1" onClick={previewFirstModule}>View module outline →</a>}
                 <button ref={callbackTrigger} type="button" className="cd-link" aria-haspopup="dialog" onClick={() => setCallbackOpen(true)}>Request a callback</button>
               </div>
               <Syllabus item={item}/>
               {!campus&&status}
             </div>
-            <CoursePhoto item={item} eager />
+            {preview ? <CoursePreview key={item.slug} preview={preview} /> : <CoursePhoto item={item} eager />}
           </div>
           <dl className="decision-strip">
             {[
@@ -300,19 +300,15 @@ export function CourseOverview({
       )}
       <section>
         <div className="portal-width portal-split">
-          <Photo src={siteMedia.steps[1]} alt="Working through a query and checking the results" />
+          <CoursePhoto item={item} />
           <div>
-            <Link className="programme-meta course-workspace" to="/skylab">
-              <ProgrammeIcon name="workspace"/> Explore the SkyLab workspace →
-            </Link>
+            <span className="programme-meta"><ProgrammeIcon name="workspace"/> Course project</span>
             <h2 className="course-project-title">{project.title}</h2>
             <p>{selfPaced ? modules.find(m=>m.deliverable===project.title)?.topics.join(" · ") || project.description : project.description}</p>
-            {product ? <>
-              <p>Pick one customer problem, explain the trade-off and decide how you would measure the result.</p>
-              <Link className="fl-text-link" to="/labs?track=product-management">Try the Harbor Desk product case →</Link>
-            </> : <Link to={course?.hasLab && item.slug!=="data-analytics" ? "/labs?track=" + item.slug : "/labs/sql-practice"} className="fl-text-link">
-              {course?.hasLab && item.slug!=="data-analytics" ? "Preview the course lab" : "Try the free SQL lab"} →
-            </Link>}
+            {product && <p>Pick one customer problem, explain the trade-off and decide how you would measure the result.</p>}
+            {preview?.href ? <Link className="fl-text-link course-workspace" to={preview.href}>
+              {preview.kind === "sql" ? "Try the free SQL lab" : "Practice exercise · " + preview.practiceName} →
+            </Link> : <a className="fl-text-link" href="#evidence">Explore project evidence →</a>}
           </div>
         </div>
       </section>
@@ -402,7 +398,7 @@ export function CourseOverview({
         </div>
       </section>
       <BuildShowcase item={item}/>
-      {showPractice && <SkyLab standalone />}
+      {showPractice ? <SkyLab /> : !product && tools.some(tool => /\bsql\b/i.test(tool)) && <SampleClass />}
       <PublishedProof campus={campus}/>
       <MentorRoster />
       {item.tuition_slot === "full" && <ReviewStandards />}

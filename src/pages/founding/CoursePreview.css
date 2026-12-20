@@ -1,0 +1,51 @@
+.portal .legacy-sample { max-width: 680px; margin-block: 32px }
+.portal .practice-case, .portal .portal-frame--studio {
+  min-width: 0; border-radius: 18px;
+  color: white;
+  background: radial-gradient(ellipse at right top, #462574 0%, transparent 61%), #0a0a0d;
+  box-shadow: 0 14px 36px #22143c1a;
+}
+.portal .portal-frame--studio .lab-preview, .portal .portal-frame--studio figcaption { background: transparent }
+.portal .practice-case {
+  padding: clamp(20px, 2.6vw, 34px);
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.practice-case .case-kicker, .practice-case .case-label {
+  display: flex; align-items: center; gap: 9px; text-transform: uppercase;
+  letter-spacing: .09em; font: 600 12px/1.5 var(--portal-mono); color: #d5bfff;
+}
+.practice-case .case-kicker img { filter: brightness(0) invert(1) }
+.portal .course-overview .practice-case h2, .portal .legacy-sample .practice-case h2 {
+  color: white; font-size: clamp(24px, 6cqi, 32px); margin: 13px 0 20px;
+}
+.portal .practice-case p { font-size: clamp(14px, 3.6cqi, 16px); color: #f0edf6; line-height: 1.55; margin: 6px 0 12px }
+.case-output { background: #ffffff09; border: 1px solid #ffffff2e; border-radius: 12px; padding: 0 clamp(10px, 4cqi, 20px); margin-bottom: 22px }
+.practice-case table { width: 100%; border-collapse: collapse; color: white; font-size: clamp(12px, 3.3cqi, 15px); line-height: 1.45 }
+.practice-case :is(td,th) { text-align: left; padding: 14px 6px 14px 0; border-bottom: 1px solid #ffffff24 }
+.practice-case :is(td,th):last-child { padding-right: 0; text-align: right }
+.practice-case th { font-size: .92em; color: #dbd4ea; font-weight: 500 }
+.practice-case tbody tr:last-child td { border-bottom: none }
+.practice-case td:last-child { color: #d3baff; font-weight: 600 }
+.practice-case details { border-top: 1px solid #ffffff30 }
+.practice-case summary, .portal .practice-case a {
+  display: flex; align-items: center; min-height: 46px; font-size: 14px; font-weight: 600; color: white; cursor: pointer;
+}
+.practice-case summary { list-style: none; justify-content: space-between }
+.practice-case summary::-webkit-details-marker { display: none }
+.practice-case summary::after { content: "+"; font: 400 22px/1 var(--portal-sans); color: #d5bfff }
+.practice-case details[open] summary::after { content: "−" }
+.practice-case details > div { font-size: 14px; line-height: 1.6; color: #dbd4ea; padding-bottom: 8px }
+.practice-case pre { margin: 0; white-space: pre-wrap; font-size: 13px }
+.portal .practice-case a { color: #dbc5ff; margin-bottom: -10px; width: fit-content }
+.practice-case :is(a,summary):hover { text-decoration: underline }
+.practice-case :is(a,summary):focus-visible { outline: 3px solid #d7c3ff; outline-offset: 3px }
+.order-trend { margin: 0; padding: 16px 0 }
+.order-trend figcaption, .order-trend > div { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #d2cce0 }
+.order-trend figcaption strong { display: block; font-size: 28px; color: white; line-height: 1.25 }
+.order-trend figcaption span + span { color: #9aebc9; font-weight: 600 }
+.order-trend svg { display: block; width: 100%; height: auto; margin: 6px 0 }
+@container (max-width: 340px) {
+  .practice-case :is(td,th) { padding-block: 12px }
+  .practice-case .case-kicker, .practice-case .case-label { font-size: 11px }
+}
