@@ -14,16 +14,45 @@ const tool = {
 }
 const result = { content: [{ type: "text", text: siteGuide }] }
 
-// WebMCP moved from navigator to document. Register synchronously in either API
-// without reading the DOM, cookies, current URL or any logged-in application state.
+// Declarative WebMCP works without a JS bridge. No fields or submit button are
+// needed for this zero-argument GET. Keep the form outside React's replaceable root.
+const catalogueTool = `<form toolname="open_skylent_programmes"
+  tooldescription="Open the public Skylent catalogue to compare programme fees, durations and curricula."
+  method="get" action="/programmes" toolautosubmit></form>`
+
+// A browser bridge can be present before it is ready, or reject registration
+// asynchronously. Try each supported API until one succeeds, then stop.
 const webMcpScript = `<script>
 (() => {
-  try {
-    const tool = ${JSON.stringify(tool)};
-    tool.execute = async () => (${JSON.stringify(result).replaceAll("<", "\\u003c")});
-    if (document.modelContext?.registerTool) document.modelContext.registerTool(tool);
-    else if (navigator.modelContext?.registerTool) navigator.modelContext.registerTool(tool);
-  } catch { /* An experimental browser API must never prevent React startup. */ }
+  const tool = ${JSON.stringify(tool)};
+  tool.execute = async () => (${JSON.stringify(result).replaceAll("<", "\\u003c")});
+  async function registerGuide() {
+    try {
+      if (navigator.modelContext?.registerTool) {
+        await navigator.modelContext.registerTool(tool);
+        return true;
+      }
+    } catch { /* Try the document API. */ }
+    try {
+      if (document.modelContext?.registerTool) {
+        await document.modelContext.registerTool(tool);
+        return true;
+      }
+    } catch { /* Try the ToolManager API. */ }
+    try {
+      if (window.toolManager?.registerTool) {
+        const { name, description, inputSchema, execute } = tool;
+        await window.toolManager.registerTool({ name, execute, naturalLanguageProperties: { description, inputSchema } });
+        return true;
+      }
+    } catch { /* The public catalogue form remains available. */ }
+    return false;
+  }
+  registerGuide().then(registered => {
+    if (!registered && document.readyState === "loading") {
+      window.addEventListener("load", registerGuide, { once: true });
+    }
+  });
 })();
 </script>`
 
@@ -39,8 +68,12 @@ export function sendPublicGuide(
   if (/\btext\/markdown\b/i.test(req.get("Accept") ?? "") && req.accepts(["text/html", "text/markdown"]) === "text/markdown") {
     return res.set("Cache-Control", NO_STORE).type("text/markdown").send(guide.md)
   }
-  const page = injectPublicGuide(html, path, guide)
-  return res.type("html").send(path === "/" ? page.replace("</head>", () => webMcpScript + "</head>") : page)
+  let page = injectPublicGuide(html, path, guide)
+  if (path === "/") {
+    page = page.replace("</head>", () => webMcpScript + "</head>")
+      .replace("</body>", () => catalogueTool + "</body>")
+  }
+  return res.type("html").send(page)
 }
 
 const versions = ["2025-11-25", "2025-06-18", "2025-03-26"]
