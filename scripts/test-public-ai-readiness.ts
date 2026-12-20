@@ -88,11 +88,15 @@ try {
   const forms = [...html.matchAll(/<form\b[^>]*\btoolname="[^"]+"[^>]*>[\s\S]*?<\/form>/g)]
   assert.equal(forms.length, 1)
   const form = forms[0][0]
-  const rootEnd = html.indexOf("</main></div>")
-  assert(rootEnd > 0 && forms[0].index! > rootEnd)
+  const root = html.indexOf('<div id="root">')
+  assert(forms[0].index! > html.indexOf("<body>") && forms[0].index! + form.length <= root)
   assert.match(form, /toolname="open_skylent_programmes"/)
   assert.match(form, /tooldescription="[^"]+"/)
-  assert.match(form, /method="get" action="\/programmes" toolautosubmit><\/form>$/)
+  assert.match(form, /action="\/programmes" method="get" toolautosubmit>/)
+  assert.match(form, /<input type="search" name="q"[^>]+toolparamdescription=/)
+  assert.match(form, /<button type="submit">Search<\/button>/)
+  assert.equal(form.match(/<input\b/g)?.length, 1)
+  assert.doesNotMatch(form, /formaction|formmethod|checkout|payment/i)
   assert.doesNotMatch(await (await get("/programmes")).text(), /toolname=|registerTool/)
   const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes("registerTool"))![1]
   for (const target of ["document", "navigator"]) {
@@ -113,6 +117,7 @@ try {
     assert.deepEqual(registered, ["get_skylent_guide"])
   }
   let onLoad: (() => Promise<boolean>) | undefined
+  let onReady: (() => Promise<boolean>) | undefined
   const late: { modelContext?: typeof bridge } = {}
   const window = { addEventListener(event: string, fn: () => Promise<boolean>, options: {once: boolean}) {
     assert.equal(event, "load")
@@ -120,18 +125,53 @@ try {
     onLoad = fn
   } }
   registered.length = 0
-  runInNewContext(script, { document: {readyState: "loading"}, navigator: late, window })
+  const loading = { readyState: "loading", addEventListener(event: string, fn: () => Promise<boolean>, options: {once: boolean}) {
+    assert.equal(event, "DOMContentLoaded")
+    assert(options.once)
+    onReady = fn
+  } }
+  runInNewContext(script, { document: loading, navigator: late, window })
   await settle()
-  assert(onLoad)
+  assert(onLoad && onReady)
+  await onReady()
+  assert.equal(registered.length, 0)
   late.modelContext = bridge
   await onLoad()
   assert.deepEqual(registered, ["get_skylent_guide"])
+  registered.length = 0
+  runInNewContext(script, { document: loading, navigator: late, window })
+  await Promise.all([onReady(), onLoad()])
+  assert.deepEqual(registered, ["get_skylent_guide"])
+  registered.length = 0
+  runInNewContext(script, { document: loading, navigator: {}, window })
+  Object.assign(loading, { modelContext: bridge })
+  await onReady()
+  assert.deepEqual(registered, ["get_skylent_guide"])
+  await onLoad()
+  assert.equal(registered.length, 1)
   const manager = { registerTool(tool: { name: string, naturalLanguageProperties: { description: string } }) {
     registered.push(tool.naturalLanguageProperties.description)
   } }
   runInNewContext(script, { document: {}, navigator: {}, window: { toolManager: manager } })
   await settle()
   assert.match(registered[1], /Skylent pages/)
+
+  // A rejected cleanup promise must not become an unhandled page error.
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1])
+  const cleanup = scripts.find(s => s.includes("getRegistrations"))!
+  const preload = scripts.find(s => s.includes("vite:preloadError"))!
+  const deny = async () => { throw new Error("Storage unavailable") }
+  for (const denied of [true, false]) {
+    const serviceWorker = { getRegistrations: denied ? deny : async () => [{ unregister: deny }] }
+    const caches = { keys: denied ? deny : async () => ["old"], delete: deny }
+    const location = { hostname: "skylent.live" }
+    runInNewContext(cleanup, { navigator: { serviceWorker }, caches, window: { location, caches } })
+    await settle()
+  }
+  runInNewContext(preload, {
+    window: { addEventListener: (_event: string, run: () => void) => run() },
+    sessionStorage: { getItem: () => { throw new Error("Storage unavailable") } },
+  })
 
   const card = await (await get("/.well-known/mcp/server-card.json")).json()
   assert.equal(card.transport.endpoint, "https://skylent.live/mcp")
