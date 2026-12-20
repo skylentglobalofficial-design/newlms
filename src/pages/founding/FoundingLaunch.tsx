@@ -193,14 +193,14 @@ function LearnerPortrait() {
       <svg viewBox="0 0 620 476" fill="none">
         <defs>
           <linearGradient id="ribbon-top" x1="78" y1="280" x2="553" y2="32" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#4c1d95"/><stop offset=".45" stopColor="#7c3aed"/><stop offset="1" stopColor="#e8d9ff"/>
+            <stop stopColor="#4c1d95"/><stop offset=".45" stopColor="#7c3aed"/><stop offset="1" stopColor="#af86fa"/>
           </linearGradient>
           <linearGradient id="ribbon-fold" x1="126" y1="226" x2="516" y2="364" gradientUnits="userSpaceOnUse">
             <stop stopColor="#2c0a61"/><stop offset=".68" stopColor="#4c1d95"/><stop offset="1" stopColor="#b684ff"/>
           </linearGradient>
         </defs>
         {Array.from({length: 7}, (_, i) => <path key={i} d="M32 342C-76 98 246 88 655 -18"
-          stroke="#e3ceff" strokeOpacity={0.32-i*0.029} strokeWidth=".8" transform={"translate(0,"+(-i*7)+")"}/>)}
+          stroke="#7a47cf" strokeOpacity={0.19-i*0.019} strokeWidth=".8" transform={"translate(0,"+(-i*7)+")"}/>)}
         {/* The rising sweep and return fold follow the Skylent ribbon mark. */}
         <path d="M62 217C69 107 373 108 568 13C558 145 377 141 190 228Q126 257 169 307C91 283 57 258 62 217Z" fill="url(#ribbon-top)"/>
         <path d="M62 217C70 312 495 171 562 308C596 379 476 438 399 446L169 307C97 282 60 259 62 217Z" fill="url(#ribbon-fold)"/>

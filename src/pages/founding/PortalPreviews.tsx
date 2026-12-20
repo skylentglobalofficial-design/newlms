@@ -159,7 +159,7 @@ const reviews = new Map([
 export function ProjectReview({subject}: {subject?:string}) {
   const [active, setActive] = useState(0)
   const sample = reviews.get(subject ?? "") ?? eventReview
-  return <section className="obsidian" id="skylab"><div className="portal-width">
+  return <section className="project-review" id="skylab"><div className="portal-width">
     <p className="portal-label">04 / Inside SkyLab · Illustrative review</p>
     <div className="portal-line">
       <h2>See how feedback shapes a project.</h2>

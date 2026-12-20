@@ -1,11 +1,9 @@
 /* Isolate the individual storefront from the campus and course pages. */
 .portal main > #hero.individual-hero {
   padding: 0;
-  background: radial-gradient(ellipse 64% 135% at 89% 68%, #53258b, #281546 51%, transparent 87%),
-    linear-gradient(107deg, #0a0a0d 19%, #140f21 67%, #241138);
-  color: white;
+  background: var(--skylent-porcelain);
+  color: var(--skylent-ink);
   overflow: hidden;
-  border: 0;
 }
 .individual-hero .portal-intro {
   grid-template-columns: minmax(0,1fr) minmax(0,1.08fr);
@@ -17,43 +15,39 @@ html #root .individual-hero .portal-copy h1 {
   font-size: min(12.3cqi, 74px) !important;
   line-height: 1.085 !important;
   letter-spacing: -.062em !important;
-  color: white;
+  color: var(--skylent-ink);
 }
 .individual-hero h1 span { display: block; font-family: inherit !important }
 .portal #hero.individual-hero h1 em {
-  color: #c69cff !important;
-  background: linear-gradient(100deg, #af7aff, #e7d6ff);
-  width: fit-content;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--skylent-royal) !important;
   padding: 0 .05em .07em 0;
 }
 html #root #hero.individual-hero .portal-copy .identity {
   display: flex; align-items: center; gap: 12px;
-  color: #e2d1ff !important;
+  color: var(--skylent-royal) !important;
   margin-bottom: 20px;
 }
-.individual-hero .identity::before { content:""; width:32px; height:2px; background:#ba91ef }
+.individual-hero .identity::before { content:""; width:32px; height:2px; background:var(--skylent-royal) }
 html #root .portal #hero.individual-hero .portal-copy h1+p {
   font-size: clamp(16px,1.28vw,19px);
   line-height: 1.6;
-  color: #f1eafc !important;
+  color: var(--skylent-muted) !important;
   max-width: 49ch;
   margin-top: 18px;
 }
 .portal .individual-hero .portal-copy .portal-actions { gap: 24px }
 .portal .individual-hero .portal-actions .portal-button {
   min-height: 52px; padding-inline: 20px;
-  background: white; color: #23123e; font-size: 15px;
+  background: var(--skylent-royal); color: var(--skylent-porcelain); font-size: 15px;
 }
-.portal .individual-hero .portal-actions .portal-button:hover { background: #eadfff }
+.portal .individual-hero .portal-actions .portal-button:hover { background: var(--skylent-royal-hover) }
 .portal .individual-hero .hero-guide {
-  background: none; color: white; border: 0; padding: 8px 0;
+  background: none; color: var(--skylent-royal); border: 0; padding: 8px 0;
   text-decoration: underline; text-underline-offset: 8px;
-  text-decoration-color: #c6afff; font-weight: 600; font-size: 15px; min-height: 48px;
+  text-decoration-color: currentColor; font-weight: 600; font-size: 15px; min-height: 48px;
 }
-.portal .individual-hero .hero-guide:hover { color: #e4d6ff }
-.portal .individual-hero :is(a,button):focus-visible { outline-color: #d8c8ff }
+.portal .individual-hero .hero-guide:hover { color: var(--skylent-royal-hover) }
+.portal .individual-hero :is(a,button):focus-visible { outline-color: var(--skylent-royal) }
 .brand-portrait {
   position: relative; width: 108%; aspect-ratio: 620 / 476; align-self: end;
   justify-self: center; pointer-events: none;
@@ -101,16 +95,35 @@ html #root .portal #hero.individual-hero .portal-copy h1+p {
 .subject-studio h4 { margin: 24px 0 6px; font-size: 13px; color: var(--fl-action) }
 .subject-studio :is(details,.portal-button) { margin-top: 14px }
 .subject-studio ol { font-size: 14px; padding-left: 20px; list-style: decimal }
-.subject-studio .practice-case h3 { font-size: 26px; color: #fff; margin: 18px 0 }
+/* Keep the homepage examples on paper. The full course studio keeps its own palette. */
+.portal .subject-studio .practice-case {
+  background: var(--skylent-porcelain); border: 1px solid var(--skylent-rule);
+  color: var(--skylent-ink); box-shadow: 0 8px 28px #27144b0b;
+}
+.subject-studio .practice-case h3 { font-size: 26px; margin: 18px 0 }
+.subject-studio .practice-case summary::after,
+.subject-studio .practice-case :is(.case-kicker, td:last-child, summary) { color: var(--skylent-royal) }
+.subject-studio .practice-case :is(p, th, details > div, figcaption, .order-trend > div) { color: var(--skylent-muted) }
+.subject-studio .practice-case :is(table, figcaption strong) { color: var(--skylent-ink) }
+.subject-studio .practice-case :is(td, th, details, .case-output) { border-color: var(--skylent-rule) }
+.subject-studio .case-output { background: var(--skylent-stone) }
+.subject-studio .order-trend figcaption span + span { color: #116443 }
+.subject-studio .order-trend path { stroke: var(--skylent-rule) }
+.subject-studio .order-trend :is(polyline,circle) { stroke: var(--skylent-royal) }
+/* Inverting text and background together can briefly hide the label during a fade. */
+.subject-studio .practice-case button, .project-review [role=tab] { transition-property: border-color, box-shadow }
 .subject-studio .practice-case button {
-  color: white; font-size: 14px; border: 1px solid #c7a8f6; background: transparent;
+  color: var(--skylent-royal); font-size: 14px; border: 1px solid var(--skylent-royal); background: transparent;
   border-radius: 7px; padding: 10px 14px; min-height: 44px;
 }
-.subject-studio .practice-case button:focus-visible { outline-color: white }
-.subject-studio .practice-case button[aria-pressed=true] { background: white; color: #381572 }
+.subject-studio .practice-case :is(button,summary):focus-visible { outline-color: var(--skylent-royal) }
+.subject-studio .practice-case button[aria-pressed=true] { background: var(--skylent-royal); color: white }
+.project-review .portal-console { background: var(--skylent-porcelain); overflow: hidden }
+.project-review .portal-console > div + div { background: var(--skylent-stone) }
+.project-review .preview-link { border: 1px solid var(--skylent-royal) }
 .sales-preview { display:grid; gap: 16px; margin-block: 26px; font-size: 14px }
 .sales-preview > div { display: grid; grid-template-columns: 50px 1fr 24px; gap: 12px; align-items: center }
-.sales-preview span:nth-child(2) { height: 18px; border-radius: 3px; background: linear-gradient(90deg,#8661e3,#e5ceff) }
+.sales-preview span:nth-child(2) { height: 18px; border-radius: 3px; background: linear-gradient(90deg,var(--skylent-royal),#8150d2) }
 .subject-example img { aspect-ratio: 16/9; object-fit: cover; width: 100%; border-radius: 12px }
 .portal .portfolio-proof { align-items: start }
 .portfolio-proof > div { border-top: 2px solid #693cb5 }
@@ -176,7 +189,4 @@ html #root .portal #hero.individual-hero .portal-copy h1+p {
 @media(max-width: 359px) {
   .portal #hero.individual-hero .portal-copy .portal-actions { grid-template-columns: minmax(0,1fr); gap: 3px }
   .finder-options { grid-template-columns: 1fr }
-}
-@media(forced-colors: active) {
-  .portal #hero.individual-hero h1 em { -webkit-text-fill-color: currentColor }
 }

@@ -123,6 +123,32 @@ const luminance = rgb => {
 }
 const contrast = (a,b) => (Math.max(luminance(a),luminance(b)) + .05) / (Math.min(luminance(a),luminance(b)) + .05)
 
+async function checkPaperSurface(root, selector) {
+  const surface = await root.evaluate(el => {
+    const style = getComputedStyle(el)
+    return [style.backgroundColor, style.backgroundImage]
+  })
+  assert.deepEqual(surface, ["rgb(255, 255, 255)", "none"], "Homepage content stays on white paper")
+  const samples = await root.locator(selector).evaluateAll(elements => elements.map(el => {
+    let parent = el
+    while (parent.parentElement && getComputedStyle(parent).backgroundColor === "rgba(0, 0, 0, 0)") {
+      parent = parent.parentElement
+    }
+    return [el.innerText, getComputedStyle(el).color, getComputedStyle(parent).backgroundColor]
+  }))
+  assert(samples.length > 0)
+  for (const [text,color,background] of samples) {
+    assert(contrast(color,background) >= 4.5, text + " needs contrast on " + background + " (got " + color + ")")
+  }
+}
+
+async function checkProjectReview(page) {
+  const review = page.locator("#skylab")
+  assert.equal(await review.locator("h2").innerText(), "See how feedback shapes a project.")
+  await checkPaperSurface(review, "h2, h3, p, [role=tab], .preview-link")
+  await checkPaperSurface(review.locator(".portal-console"), "h3, p")
+}
+
 async function checkSkyLabContrast(page, headingText="Run a query. Review a change.") {
   const lab = page.locator("#skylab")
   const background = await lab.evaluate(el => getComputedStyle(el).backgroundColor)
@@ -1278,8 +1304,8 @@ async function runFoundingLaunch(viewport) {
         assert.equal(await page.locator("#hero .portal-actions a").getAttribute("href"),"/programmes")
         assert.doesNotMatch(await page.locator("#hero").innerText(),/workshop|SQL|management|₹|checkout/i)
         assert.equal(await page.locator("#hero img").evaluate(async img=>{await img.decode();return img.naturalWidth}),1024)
-        const colours=await page.locator("#hero p").evaluateAll(ps=>ps.map(p=>getComputedStyle(p).color))
-        for(const c of colours)assert(contrast(c,"rgb(83, 37, 139)")>4.5,c+" hero contrast")
+        await checkPaperSurface(page.locator("#hero"), "h1, h1 em, p, .portal-button, .hero-guide")
+        assert.equal(await page.locator("#hero h1 em").evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)")
         assert.equal(await grid.locator("button").count(),4)
         assert.equal(await grid.locator('[aria-pressed="true"]').count(),0)
         assert.equal(await page.locator("#programmes .pc-card").count(),4)
@@ -1355,23 +1381,29 @@ async function runFoundingLaunch(viewport) {
       await step("Each selection links its project, curriculum, examples, feedback and catalogue",async()=>{
         await go("/")
         await select(/Data & AI/)
+        const checkExample = () => checkPaperSurface(page.locator("#modules .practice-case"),
+          "h3, p, .case-kicker, th, td, button, figcaption span, summary, details[open] > div")
         const courses=page.locator("#modules select")
         await courses.selectOption("analytics-sql")
         await page.getByRole("button",{name:"Exclude returned units"}).click()
         assert.match(await page.locator("#modules").innerText(),/West leads with 78/)
+        await checkExample()
         await screenshot("data")
         await courses.selectOption("analytics-generative-ai")
         await page.getByText("View source data",{exact:true}).click()
         assert.match(await page.locator("#modules").innerText(),/₹7,14,000/)
+        await checkExample()
         await noOverflow()
         await select(/Product/)
         await page.getByText("View acceptance criteria",{exact:true}).click()
         assert.match(await page.locator("#modules").innerText(),/Block handover/)
+        await checkExample()
         assert.equal(await page.locator("#programmes [data-programme]").getAttribute("data-programme"),"product-management-foundations")
         await noOverflow()
         await screenshot("product")
         await page.getByRole("tab",{name:"After feedback"}).click()
         assert.match(await page.locator("#skylab").innerText(),/missing owner/)
+        await checkProjectReview(page)
         await page.locator(".all-programmes").click()
         await page.locator(".pc-filters").waitFor()
         assert.equal(await page.getByLabel("Category",{exact:true}).inputValue(),"Product")
@@ -2100,7 +2132,7 @@ async function runFoundingLaunch(viewport) {
           assert.equal(await review.locator(".preview-link").getAttribute("href"),"#how-it-works")
           await review.getByRole("tab",{name:"After feedback"}).click()
           assert.match(await review.getByRole("tabpanel").innerText(),/original announcement/)
-          await checkSkyLabContrast(page,"See how feedback shapes a project.")
+          await checkProjectReview(page)
           assert.equal(await page.locator(".skill-strip").count(),0)
           await page.locator(".subject-grid").getByRole("button",{name:/Full Stack/}).click()
           await page.locator(".skill-strip").waitFor()
@@ -2379,7 +2411,7 @@ async function runFoundingLaunch(viewport) {
           const style=getComputedStyle(el)
           return [style.fontStyle, Number(style.fontWeight), style.color]
         })
-        assert.deepEqual(accent, ["normal",800,"rgb(198, 156, 255)"])
+        assert.deepEqual(accent, ["normal",800,"rgb(76, 29, 149)"])
       }
       if(campus)assert.equal(await page.locator(".portal-dock").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)")
       for(const [selector,font] of [["#hero h1","Plus Jakarta Sans"],["#hero em","Plus Jakarta Sans"],["#hero .portal-label","JetBrains Mono"],[".portal-copy h1+p","Inter"]]){
@@ -2420,14 +2452,14 @@ async function runFoundingLaunch(viewport) {
       assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"/favicon.svg?v=royal-purple-20261214")
       for(const tag of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])assert.match(await page.locator(tag).getAttribute("content"),/grad students and working professionals, plus campus workshops for colleges/)
       assert.equal(await page.locator("#hero h1").textContent(),"Let your work introduce you.")
-      assert.equal(await page.locator("#hero h1 em").evaluate(el=>getComputedStyle(el).color),"rgb(198, 156, 255)")
+      assert.equal(await page.locator("#hero h1 em").evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)")
       assert.equal(await page.locator("#hero .identity").textContent(),"Applied learning by Skylent")
       assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),
         ["hero","how-it-works","modules","programmes","skylab","what-you-get","about-skylent","faqs"])
       const white="rgb(255, 255, 255)",stone="rgb(247, 248, 252)"
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),["rgba(0, 0, 0, 0)",stone,white,stone,"rgb(10, 10, 13)",white,white,stone])
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),[white,stone,white,stone,white,white,white,stone])
       const actions=page.locator("#hero .portal-actions > *")
-      assert.equal(await actions.first().evaluate(el=>getComputedStyle(el).backgroundColor),white)
+      assert.equal(await actions.first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)")
       assert.deepEqual(await actions.evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/programmes",null])
       assert.equal(await page.locator('#hero a[href^="/labs"]').count(),0)
       assert.equal(await page.locator("#hero .workshop-pill").count(),0)
