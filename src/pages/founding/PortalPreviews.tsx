@@ -64,7 +64,7 @@ const starterOutput:Output={
   truncated:false,
 }
 
-function SqlPreview({editable}:{editable:boolean}){
+function SqlPreview(){
   const [sql,setSql]=useState(starter)
   const [result,setResult]=useState<Output|null>(starterOutput)
   const [running,setRunning]=useState(false)
@@ -90,14 +90,11 @@ function SqlPreview({editable}:{editable:boolean}){
   useEffect(()=>()=>stop.current?.(),[])
   return <div className="portal-console">
     <div>
-      {editable ? <><label htmlFor="preview-query" className="portal-label">{sqlFile}</label>
+      <label htmlFor="preview-query" className="portal-label">{sqlFile}</label>
       <CodeEditor id="preview-query" spellCheck={false} rows={10} value={sql} disabled={running} onChange={e=>{setSql(e.target.value);setResult(null)}}/>
       <div className="portal-actions"><button className="portal-button" disabled={running||!sql.trim()} onClick={()=>run(sql)}>Run query ▸</button>
         <button disabled={running||sql===starter} onClick={()=>{setSql(starter);setResult(starterOutput)}}>Reset</button>
-      </div></> : <>
-        <p className="portal-label">{sqlFile}</p>
-        <pre className="skylab-syntax preview-source"><code><CodeText value={starter}/></code></pre>
-      </>}
+      </div>
     </div>
     <div>
       <p className="portal-label">02 / Query output</p>
@@ -116,7 +113,7 @@ function SqlPreview({editable}:{editable:boolean}){
   </div>
 }
 
-function SampleClass(){
+export function SampleClass(){
   const { content, source, unavailable } = useSiteContent()
   const [failed, setFailed] = useState("")
   const video = content.sampleClassUrl
@@ -127,15 +124,46 @@ function SampleClass(){
   </div>
 }
 
-export function SkyLab({standalone=false}:{standalone?:boolean}){
+export function ProjectReview() {
+  const [active, setActive] = useState(0)
+  return <section className="obsidian" id="skylab"><div className="portal-width">
+    <p className="portal-label">04 / Inside SkyLab</p>
+    <div className="portal-line">
+      <h2>See how feedback shapes a project.</h2>
+      <Link className="portal-button preview-link" to="/programmes">Explore programmes →</Link>
+    </div>
+    <Tabs label="Sample project review" items={["First draft", "After feedback"]} current={active} onSelect={setActive}>
+      <div className="portal-console">
+        <div>
+          <p className="portal-label">Sample portfolio entry</p>
+          <h3>Campus event guide</h3>
+          {active === 0
+            ? <p>I built a guide to help students find events on campus.</p>
+            : <p>Club announcements were scattered across group chats. I collected them in one weekly guide, sorted by date. Each entry links to the organiser’s original announcement so students can check for changes.</p>}
+        </div>
+        <div>
+          <p className="portal-label">{active === 0 ? "Sample mentor feedback" : "What changed"}</p>
+          {active === 0 ? <>
+            <h3>What made events hard to find?</h3>
+            <p>Show the problem you noticed. Explain one choice you made and how a reader can check the details.</p>
+          </> : <>
+            <h3>The reader can follow your decisions.</h3>
+            <p>You explained why the guide exists, how you organised it and where a student can verify an event.</p>
+          </>}
+        </div>
+      </div>
+    </Tabs>
+  </div></section>
+}
+
+export function SkyLab(){
   const [active,setActive]=useState(0)
   return <section className="obsidian" id="skylab"><div className="portal-width">
-    {standalone && <SampleClass/>}
-    <p className="portal-label">{standalone ? "Interactive SkyLab walkthrough" : "04 / SkyLab Walkthrough"}</p>
-    <div className="portal-line"><h2>Run a query. Review a change.</h2>{standalone ? <><Link className="portal-button preview-link" to="/labs/sql-practice">Run SQL free →</Link><Link to="/labs">All six practice cases →</Link></>
-      : <Link className="portal-button preview-link" to="/labs/sql-practice">Open in SkyLab →</Link>}</div>
+    <SampleClass/>
+    <p className="portal-label">Interactive SkyLab walkthrough</p>
+    <div className="portal-line"><h2>Run a query. Review a change.</h2><Link className="portal-button preview-link" to="/labs/sql-practice">Run SQL free →</Link><Link to="/labs">All six practice cases →</Link></div>
     <Tabs label="SkyLab preview" items={["Live SQL Lab","Structured Mentor Review"]} current={active} onSelect={setActive}>
-      {active===0?<SqlPreview editable={standalone}/>:<div className="portal-console">
+      {active===0?<SqlPreview/>:<div className="portal-console">
         <div><p className="portal-label">{sqlFile} · Sample project review</p>
           <pre className="skylab-syntax">{review.map(line=><code key={line} data-change={line[0]}><CodeText value={line}/>{"\n"}</code>)}</pre>
         </div>
