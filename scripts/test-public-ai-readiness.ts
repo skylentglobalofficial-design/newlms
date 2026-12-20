@@ -1,0 +1,122 @@
+import assert from "node:assert/strict"
+import { once } from "node:events"
+import { readFileSync } from "node:fs"
+import { runInNewContext } from "node:vm"
+import express from "express"
+import { publicAgents, sendPublicGuide } from "../server/src/lib/public-agents.js"
+import { publicGuide, siteGuide } from "../server/src/lib/public-guide.js"
+
+const template = readFileSync("index.html", "utf8")
+const robots = readFileSync("public/robots.txt", "utf8")
+assert.match(robots, /^Content-Signal: search=yes, ai-train=no$/m)
+for (const path of ["/login", "/signup", "/dashboard/", "/learn/"]) assert(robots.includes("Disallow: " + path))
+
+const course = {
+  slug: "product-management", status: "published", title: "Product Management",
+  duration_label: "Self-paced", fee_inr: 6999, short_summary: "Build a portfolio.", course: {},
+}
+const rows = [
+  course,
+  { ...course, slug: "analytics-sql", course: undefined, fee_inr: 1 },
+  { ...course, slug: "withdrawn", title: "Unreleased", status: "draft" },
+  { ...course, slug: "bad/slug", title: "Invalid URL" },
+  { ...course, slug: "example", title: "A & B", short_summary: "</script><script>alert(1)</script>\n# Fake" },
+]
+for (const path of ["/login", "/dashboard/student", "/checkout", "/api/v1/payments", "/programmes/withdrawn", "/programmes/missing"]) {
+  assert.equal(publicGuide(path, rows), undefined, path)
+}
+const sitemap = readFileSync("public/sitemap.xml", "utf8")
+for (const [, path, date] of sitemap.matchAll(/<loc>https:\/\/skylent\.live([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)) {
+  assert.equal(new Date(date).toISOString().slice(0, 10), date)
+  if (!path.startsWith("/programmes/")) assert(publicGuide(path), path)
+}
+
+process.env.SKYLENT_PUBLIC_MAINTENANCE = "0"
+const app = express()
+app.use(publicAgents)
+app.get(/.*/, (req, res) => {
+  const guide = publicGuide(req.path, rows)
+  return guide ? sendPublicGuide(req, res, template, req.path, guide) : res.status(404).end()
+})
+const server = app.listen(0, "127.0.0.1")
+await once(server, "listening")
+try {
+  const address = server.address()
+  assert(address && typeof address === "object")
+  const base = "http://127.0.0.1:" + address.port
+  const get = (path: string, accept = "*/*") => fetch(base + path, { headers: { accept } })
+  const response = await get("/")
+  assert.match(response.headers.get("content-type")!, /^text\/html/)
+  assert.match(response.headers.get("vary")!, /Accept/)
+  assert.match(response.headers.get("link")!, /llms\.txt.*server-card\.json.*text\/markdown/)
+  const html = await response.text()
+  assert.equal(html.match(/<h1\b/g)?.length, 1)
+  assert.equal(html.match(/application\/ld\+json/g)?.length, 1)
+  const graph = (page: string) => JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1])["@graph"]
+  const [org, website, page] = graph(html)
+  assert.deepEqual([org["@type"], website["@type"], page["@type"]], ["Organization", "WebSite", "WebPage"])
+  assert.match(org.sameAs[0], /^https:\/\/www.linkedin.com\/company\//)
+  for (const link of ["/about", "/contact", "/terms", "/privacy", "/programmes"]) assert(html.includes(`href="${link}"`))
+  for (const fee of ["₹499", "₹4,999", "₹11,999"]) assert(html.includes(fee))
+  for (const accept of ["text/html,text/markdown;q=0.1", "text/markdown;q=0,*/*", "text/*", "*/*"]) {
+    assert.match((await get("/", accept)).headers.get("content-type")!, /^text\/html/)
+  }
+  for (const accept of ["text/html", "text/markdown"]) {
+    const catalogue = await get("/programmes", accept)
+    assert(catalogue.headers.get("content-type")!.startsWith(accept))
+    const content = await catalogue.text()
+    assert.match(content, /product-management.*₹6,999/)
+    assert.match(content, /analytics-sql.*₹4,999/)
+    assert.doesNotMatch(content, /Unreleased|withdrawn|Invalid URL/)
+  }
+  const md = await get("/", "text/markdown, text/html;q=0.1")
+  assert.match(md.headers.get("cache-control")!, /no-store/)
+  assert.match(await md.text(), /^# Build real projects/)
+  const example = await (await get("/programmes/example")).text()
+  assert.doesNotMatch(example, /<script>alert/)
+  assert.equal(graph(example)[2]["@type"], "Course")
+  assert.match(example, /<h1>A &amp; B<\/h1>/)
+  assert.doesNotMatch(await (await get("/programmes/example", "text/markdown")).text(), /<script>|^# Fake/m)
+
+  const guide = await get("/llms.txt")
+  assert.match(guide.headers.get("content-type")!, /^text\/plain/)
+  assert.equal(await guide.text(), siteGuide)
+  assert.match(siteGuide, /^# Skylent\n\n> .+\n\n## /)
+  assert((siteGuide.match(/^- \[.+?\]\(https:\/\/skylent\.live\/.+?\): .+$/gm) ?? []).length >= 10)
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes("registerTool"))![1]
+  for (const target of ["document", "navigator"]) {
+    const registered: {name: string, execute: () => Promise<{content: {text:string}[]}>}[] = []
+    runInNewContext(script, { document: {}, navigator: {}, [target]: { modelContext: { registerTool: registered.push.bind(registered) } } })
+    assert.equal(registered.length, 1)
+    assert.equal(registered[0].name, "get_skylent_guide")
+    assert.equal((await registered[0].execute()).content[0].text, siteGuide)
+  }
+  runInNewContext(script, { document: {}, navigator: {} })
+
+  const card = await (await get("/.well-known/mcp/server-card.json")).json()
+  assert.equal(card.transport.endpoint, "https://skylent.live/mcp")
+  assert.deepEqual(await (await get("/.well-known/mcp.json")).json(), card)
+  const post = (body: string, headers = {}) => fetch(base + "/mcp", {
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers }, body,
+  })
+  const rpc = async (method: string, params = {}) => (await post(JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }))).json()
+  const init = await rpc("initialize", { protocolVersion: card.protocolVersion })
+  assert.deepEqual(init.result.capabilities, card.capabilities)
+  assert.equal((await post('{"jsonrpc":"2.0","method":"notifications/initialized"}')).status, 202)
+  assert.deepEqual((await rpc("tools/list")).result.tools, card.tools)
+  assert.equal(card.tools.length, 1)
+  const name = card.tools[0].name
+  assert.equal((await rpc("tools/call", { name, arguments: {} })).result.content[0].text, siteGuide)
+  assert.equal((await rpc("tools/call", { name, arguments: { url: "/dashboard" } })).error.code, -32602)
+  assert.equal((await rpc("tools/call", { name: "enrol" })).error.code, -32602)
+  assert.equal((await rpc("other")).error.code, -32601)
+  assert.equal((await post("{}", { Origin: "https://example.org" })).status, 403)
+  assert.equal((await post("{")).status, 400)
+  assert.equal((await post(JSON.stringify({ data: "a".repeat(9000) }))).status, 413)
+  assert.equal((await get("/mcp")).status, 405)
+  process.env.SKYLENT_PUBLIC_MAINTENANCE = "1"
+  for (const path of ["/llms.txt", "/.well-known/mcp/server-card.json", "/mcp"]) assert.equal((await get(path)).status, 503)
+  console.log("Passed public HTML, pricing, schema, discovery, Markdown, WebMCP, restricted MCP and maintenance checks")
+} finally {
+  server.close()
+}

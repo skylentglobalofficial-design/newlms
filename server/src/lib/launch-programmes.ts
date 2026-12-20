@@ -37,7 +37,8 @@ export function programmeTitle(item:Pick<Programme,"slug"|"title"> & {course?:un
   return foundingForSlug(item.slug)?.title ?? specialisations.get(item.slug) ?? item.title
 }
 
-export function publicProgramme(item: Programme): Programme {
+// The public HTML renderer only needs the same four display fields as the catalogue.
+export function publicProgramme<T extends Pick<Programme, "slug" | "title" | "short_summary" | "fee_inr"> & {course?: unknown}>(item: T) {
   const title = programmePreviewText(programmeTitle(item))
   const short_summary = programmePreviewText(item.short_summary)
   if (item.course) return { ...item, title, short_summary }

@@ -129,8 +129,11 @@ const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/col
 assert.equal(campusRedirectLocation("/campus/?utm_source=qa"),"/colleges?utm_source=qa")
 assert.equal(canonicalUrlForPath("/campus"),"https://skylent.live/colleges")
 const slugs=[...records.map(r=>r.slug),"product-management","data-analytics"]
-assert.equal(programmeSitemap(sitemap,slugs),sitemap)
-const revised=programmeSitemap(sitemap,["new-course","new-course","<invalid>"])
+const snapshot = Array.from(sitemap.matchAll(/programmes\/([a-z0-9-]+)<\/loc><lastmod>([0-9-]+)<\/lastmod>/g),
+  ([,slug,updated_at]) => ({slug,updated_at}))
+assert.equal(programmeSitemap(sitemap,snapshot),sitemap)
+const revised=programmeSitemap(sitemap,["new-course","new-course","<invalid>"].map(slug => ({slug,updated_at:new Date("2026-12-16T23:55:00Z")})))
+assert(revised.includes("/programmes/new-course</loc><lastmod>2026-12-16</lastmod>"))
 assert.equal((revised.match(/<loc>/g)??[]).length,routes.length+1)
 assert(revised.includes("/programmes/new-course")&&!revised.includes("/programmes/analytics-sql"))
 routes.push(...slugs.sort().map(slug=>"/programmes/"+slug))
