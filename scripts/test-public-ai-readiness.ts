@@ -83,6 +83,17 @@ try {
   assert.equal(await guide.text(), siteGuide)
   assert.match(siteGuide, /^# Skylent\n\n> .+\n\n## /)
   assert((siteGuide.match(/^- \[.+?\]\(https:\/\/skylent\.live\/.+?\): .+$/gm) ?? []).length >= 10)
+  // The guide inside #root is replaced on mount. The catalogue tool must survive
+  // that replacement, and work even if a browser has no JS registration bridge.
+  const forms = [...html.matchAll(/<form\b[^>]*\btoolname="[^"]+"[^>]*>[\s\S]*?<\/form>/g)]
+  assert.equal(forms.length, 1)
+  const form = forms[0][0]
+  const rootEnd = html.indexOf("</main></div>")
+  assert(rootEnd > 0 && forms[0].index! > rootEnd)
+  assert.match(form, /toolname="open_skylent_programmes"/)
+  assert.match(form, /tooldescription="[^"]+"/)
+  assert.match(form, /method="get" action="\/programmes" toolautosubmit><\/form>$/)
+  assert.doesNotMatch(await (await get("/programmes")).text(), /toolname=|registerTool/)
   const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes("registerTool"))![1]
   for (const target of ["document", "navigator"]) {
     const registered: {name: string, execute: () => Promise<{content: {text:string}[]}>}[] = []
@@ -91,7 +102,36 @@ try {
     assert.equal(registered[0].name, "get_skylent_guide")
     assert.equal((await registered[0].execute()).content[0].text, siteGuide)
   }
-  runInNewContext(script, { document: {}, navigator: {} })
+  runInNewContext(script, { document: {}, navigator: {}, window: {} })
+  const registered: string[] = []
+  const bridge = { registerTool: (tool: { name: string }) => { registered.push(tool.name) } }
+  const settle = () => new Promise<void>(resolve => setImmediate(resolve))
+  for (const first of [bridge, { registerTool() { throw Error("Not ready") } }, { async registerTool() { throw Error("Not ready") } }]) {
+    registered.length = 0
+    runInNewContext(script, { navigator: { modelContext: first }, document: { modelContext: bridge }, window: {} })
+    await settle()
+    assert.deepEqual(registered, ["get_skylent_guide"])
+  }
+  let onLoad: (() => Promise<boolean>) | undefined
+  const late: { modelContext?: typeof bridge } = {}
+  const window = { addEventListener(event: string, fn: () => Promise<boolean>, options: {once: boolean}) {
+    assert.equal(event, "load")
+    assert(options.once)
+    onLoad = fn
+  } }
+  registered.length = 0
+  runInNewContext(script, { document: {readyState: "loading"}, navigator: late, window })
+  await settle()
+  assert(onLoad)
+  late.modelContext = bridge
+  await onLoad()
+  assert.deepEqual(registered, ["get_skylent_guide"])
+  const manager = { registerTool(tool: { name: string, naturalLanguageProperties: { description: string } }) {
+    registered.push(tool.naturalLanguageProperties.description)
+  } }
+  runInNewContext(script, { document: {}, navigator: {}, window: { toolManager: manager } })
+  await settle()
+  assert.match(registered[1], /Skylent pages/)
 
   const card = await (await get("/.well-known/mcp/server-card.json")).json()
   assert.equal(card.transport.endpoint, "https://skylent.live/mcp")
