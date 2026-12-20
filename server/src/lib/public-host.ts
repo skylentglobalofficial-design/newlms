@@ -147,12 +147,17 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
 
 // Static hosts have a release snapshot. Express replaces it on every refresh,
 // so newly published and withdrawn programmes are both reflected.
-export function programmeSitemap(template:string, slugs:readonly string[]) {
+export function programmeSitemap(template: string, programmes: readonly {slug: string, updated_at: string | Date}[]) {
   const marker = "<!-- Published programmes -->"
   const start = template.indexOf(marker)
   if (start < 0) throw new Error("Missing programme sitemap marker")
-  const urls = [...new Set(slugs)].sort()
+  const modified = new Map(programmes.map(item => [item.slug, item.updated_at]))
+  const urls = [...modified.keys()].sort()
     .filter(slug => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
-    .map(slug => `  <url><loc>${CANONICAL_ORIGIN}/programmes/${slug}</loc></url>`)
+    .map(slug => {
+      const updated = new Date(modified.get(slug)!)
+      const lastmod = Number.isFinite(updated.valueOf()) ? `<lastmod>${updated.toISOString().slice(0, 10)}</lastmod>` : ""
+      return `  <url><loc>${CANONICAL_ORIGIN}/programmes/${slug}</loc>${lastmod}</url>`
+    })
   return template.slice(0, start) + marker + "\n" + urls.join("\n") + "\n</urlset>\n"
 }

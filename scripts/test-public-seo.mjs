@@ -3,8 +3,8 @@ import assert from "node:assert/strict"
 
 const origin = new URL(process.env.FRONTEND_URL || "http://127.0.0.1:3000")
 assert(["127.0.0.1", "localhost"].includes(origin.hostname))
-async function get(path) {
-  const response = await fetch(new URL(path, origin), {redirect:"manual"})
+async function get(path, accept = "*/*") {
+  const response = await fetch(new URL(path, origin), {redirect:"manual", headers: {accept}})
   assert.equal(response.headers.get("x-frame-options"), "DENY", path)
   assert.equal(response.headers.get("x-content-type-options"), "nosniff", path)
   assert.match(response.headers.get("strict-transport-security"), /^max-age=\d+/, path)
@@ -31,7 +31,16 @@ for (const alias of aliases.keys()) assert(!paths.includes(alias), alias)
 for (const path of new Set([...paths, ...aliases.keys(), "/terms", "/privacy"])) {
   const response = await get(path)
   assert.equal(response.status, 200, path)
-  const head = (await response.text()).split("</head>")[0]
+  const html = await response.text()
+  if (paths.includes(path)) {
+    assert.equal(html.match(/<h1\b/g)?.length, 1, path)
+    assert.match(response.headers.get("vary"), /Accept/i, path)
+    assert.match(response.headers.get("link"), /llms\.txt.*text\/markdown/, path)
+    const markdown = await get(path, "text/markdown")
+    assert.match(markdown.headers.get("content-type"), /^text\/markdown/, path)
+    assert.match(await markdown.text(), /^# /, path)
+  }
+  const head = html.split("</head>")[0]
   const canonical = "https://skylent.live" + (aliases.get(path) ?? path)
   assert.deepEqual([...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m => m[1]), [canonical], path)
   assert(head.includes('property="og:url" content="' + canonical + '"'), path)
@@ -50,6 +59,13 @@ for (const path of [
 ]) {
   const response = await get(path)
   assert.equal(response.headers.get("cache-control"), privateOnly, path)
+  assert(!response.headers.get("link")?.includes("llms.txt"), path)
+  if (!path.startsWith("/api/")) {
+    const fallback = await get(path, "text/markdown")
+    assert.equal(fallback.status, response.status, path)
+    assert.doesNotMatch(await fallback.text(), /skylent-public-guide|registerTool/, path)
+    assert.match(fallback.headers.get("content-type"), /^text\/html/, path)
+  }
   assert.equal(response.status, path.includes("missing") || path === "/admin" ? 404 : 200, path)
 }
 console.log("Verified", paths.length, "sitemap URLs, alias canonicals and public/private cache boundaries")

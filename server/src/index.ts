@@ -10,7 +10,9 @@ import { assertProductionEnv, redactSecrets } from "./lib/env.js"
 import { describeAiReadiness } from "./lib/skylent-ai/service.js"
 import { isWebRoute } from "./lib/web-routes.js"
 import { REFUND_ALIASES, REFUND_POLICY, campusRedirectLocation, courseRedirectLocation } from "./lib/portal-info.js"
-import { apexRedirectLocation, injectCanonicalLink, injectOpenGraphMeta } from "./lib/public-host.js"
+import { apexRedirectLocation, injectCanonicalLink, injectOpenGraphMeta, programmeSitemap } from "./lib/public-host.js"
+import { publicAgents, sendPublicGuide } from "./lib/public-agents.js"
+import { publicGuide } from "./lib/public-guide.js"
 import { isPublicMarketingPath, publicMaintenanceEnabled, MAINTENANCE_HTML, MAINTENANCE_META } from "./lib/public-maintenance.js"
 import { checkMigrationState, decideStartup } from "./lib/migration-guard.js"
 import { prisma } from "./lib/prisma.js"
@@ -55,7 +57,6 @@ import { paymentsRouter } from "./routes/payments.js"
 import { capabilityRouter } from "./routes/capability.js"
 import { siteContentRouter } from "./routes/site-content.js"
 import { adminProgramsRouter } from "./routes/admin-programs.js"
-import { programmeSitemap } from "./lib/public-host.js"
 import { programmeTitle } from "./lib/launch-programmes.js"
 import { publicProgrammes, programmeAdmin, resolveProgramme, publishedProgrammes } from "./routes/public-programmes.js"
 
@@ -87,6 +88,8 @@ app.use((request, response, next) => {
   const status = request.method === "GET" || request.method === "HEAD" ? 301 : 308
   response.redirect(status, location)
 })
+// Only the public guide handles MCP, with a smaller body limit and its own origin check.
+if (process.env.NODE_ENV === "production") app.use(publicAgents)
 app.use(createCorsMiddleware())
 app.use(jsonBodyParser())
 app.use(express.urlencoded({ extended: true }))
@@ -171,7 +174,7 @@ if (process.env.NODE_ENV === "production") {
       const template = readFileSync(resolve(clientDist, "sitemap.xml"), "utf8")
       const items = await publishedProgrammes()
       response.set("Cache-Control", "public, max-age=300").type("application/xml")
-        .send(programmeSitemap(template, items.map(item => item.slug)))
+        .send(programmeSitemap(template, items))
     } catch {
       response.status(503).set("Retry-After", "60").end()
     }
@@ -194,6 +197,13 @@ if (process.env.NODE_ENV === "production") {
       },
     }),
   )
+
+  // Share concurrent catalogue reads, but never hold the SPA shell for a slow database.
+  let reading: ReturnType<typeof publishedProgrammes> | undefined
+  function guideListings() {
+    reading ??= publishedProgrammes().catch(() => []).finally(() => { reading = undefined })
+    return Promise.race([reading, new Promise<[]>(resolve => setTimeout(() => resolve([]), 250).unref())])
+  }
 
   app.get(/^(?!\/api(?:\/|$)).*/, async (request, response, next) => {
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -251,6 +261,11 @@ if (process.env.NODE_ENV === "production") {
     const canonicalHtml = injectCanonicalLink(html, request.path)
     const programme = item ? {...item, title:programmeTitle(item)} : null
     const pageHtml = injectOpenGraphMeta(canonicalHtml, request.path, programme)
+    if (status === 200 && !maintenance) {
+      const listings = item ? [item] : path === "/programmes" ? await guideListings() : []
+      const guide = publicGuide(path, listings)
+      if (guide) return sendPublicGuide(request, response, pageHtml, path, guide)
+    }
     response.status(status).type("html").send(pageHtml)
   })
 }
