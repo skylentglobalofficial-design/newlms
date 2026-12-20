@@ -1458,7 +1458,7 @@ async function runFoundingLaunch(viewport) {
         assert.doesNotMatch(await page.locator("#more").innerText(),/xyz|zzz|qa demo/i)
         await noOverflow()
       }
-      await step("Match each course sample to its practice lab and give feedback locally",async()=>{
+      await step("Inspect sample projects without a quiz and open the matching practice lab",async()=>{
         for(const [slug,track,title] of [
           ["product-management-foundations","product-management","Operations Inbox PRD Studio"],
           ["full-stack-engineering","full-stack-web","Full-Stack Ledger Sandbox"],
@@ -1468,15 +1468,23 @@ async function runFoundingLaunch(viewport) {
           const sample=page.locator(".pc-detail .practice-case")
           await sample.waitFor()
           assert.equal(await page.locator(".lab-preview,#skylab").count(),0)
-          const feedback=sample.getByRole("status")
-          const responses=new Set([await feedback.innerText()])
-          const choices=sample.getByRole("button")
-          for(const choice of await choices.all()){
-            await choice.click()
-            assert.equal(await choice.getAttribute("aria-pressed"),"true")
-            responses.add(await feedback.innerText())
+          assert.equal(await sample.locator("fieldset,button,input").count(),0)
+          assert.match(await sample.locator(".case-kicker").textContent(),/Sample project/)
+          const disclosure=sample.locator("details")
+          const content=disclosure.locator("div")
+          assert(await content.isHidden())
+          await disclosure.locator("summary").focus()
+          await page.keyboard.press("Enter")
+          assert(await content.isVisible())
+          if(track==="generative-ai"){
+            assert.equal(await sample.locator("circle").count(),7)
+            assert.match(await content.innerText(),/₹7,14,000/)
+          }else{
+            assert(await sample.locator(".case-output tbody tr").count()>=2)
           }
-          assert.equal(responses.size,3)
+          assert(await sample.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+          await disclosure.locator("summary").click()
+          assert(await content.isHidden())
           await noOverflow()
           assert.equal(await sample.locator("a").getAttribute("href"),"/labs?track="+track+"&samples=1")
           await sample.locator("a").click()
@@ -1957,7 +1965,7 @@ async function runFoundingLaunch(viewport) {
           await inspect(".proof-wall","proof-fixture")
           assert(await page.locator(".network img").evaluate(async img=>{await img.decode();return img.naturalWidth>0}))
           await inspect(".build-examples","career-capstone")
-          assert.equal(await page.locator(".pc-detail .practice-case h2").innerText(),"The portfolio interview")
+          assert.equal(await page.locator(".pc-detail .practice-case h2").innerText(),"Campus event guide")
           assert.equal(await page.locator("#skylab .skylab-editor,.lab-preview").count(),0)
           const career=await printed(".sheet-download")
           assert(fixture.programmesV2.find(p=>p.tuition_slot==="full").curriculum_modules.every(m=>career.includes(m.title)))

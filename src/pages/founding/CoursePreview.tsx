@@ -1,84 +1,124 @@
-import { useState } from "react"
+import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"
 import { SkyLabPreview } from "./SkyLabPreview"
 import "./CoursePreview.css"
 
-type PracticeCase = {
+type Project = {
   title: string
-  brief: string
-  question: string
-  choices: [label: string, feedback: string][]
+  output: ReactNode
+  label: string
+  summary: string
+  detailLabel: string
+  detail: ReactNode
   track?: string
 }
 
-const product: PracticeCase = {
+// Illustrative project files only. These are not platform or learner metrics.
+function SampleTable({ name, headers, rows }: { name: string; headers: string[]; rows: string[][] }) {
+  return <table aria-label={name}>
+    <thead><tr>{headers.map(header => <th scope="col" key={header}>{header}</th>)}</tr></thead>
+    <tbody>{rows.map(row => <tr key={row[0]}>{row.map((cell, i) => <td key={headers[i]}>{cell}</td>)}</tr>)}</tbody>
+  </table>
+}
+
+const product: Project = {
   title: "Harbor Desk",
-  brief: "Store managers lose track of delayed deliveries when the next shift takes over.",
-  question: "What would you test first?",
-  choices: [
-    ["Send more delivery alerts", "An alert tells people about a delay. How would the next shift know who is handling it?"],
-    ["Give each open case an owner", "That makes the handover visible. Track how many cases still have no owner at shift change."],
-  ],
+  output: <SampleTable name="Delivery handover prototype" headers={["Delivery", "Owner", "Next step"]} rows={[
+    ["HD-021", "Asha", "Call driver"], ["HD-022", "Ravi", "Check stock"], ["HD-023", "Mira", "Confirm ETA"],
+  ]}/>,
+  label: "Product decision",
+  summary: "Give every delayed delivery an owner and a next step so the next shift can pick up where the last one left off.",
+  detailLabel: "View acceptance criteria",
+  detail: "Block handover while a delivery has no owner or next step. Keep the last update visible after a shift change.",
   track: "product-management",
 }
-const fullStack: PracticeCase = {
-  title: "The duplicate transfer",
-  brief: "The server saves a transfer, but the response times out. The client sends the same request again.",
-  question: "How would you prevent a second transfer?",
-  choices: [
-    ["Reuse a unique request key", "Store that key with the transfer in one transaction. A retry can then return the original result."],
-    ["Disable the submit button", "That prevents a second click. A network retry can still reach the server twice."],
-  ],
+const fullStack: Project = {
+  title: "Transfer activity",
+  output: <SampleTable name="Transfer API log" headers={["Time", "Request", "Result"]} rows={[
+    ["10:42:08", "POST #42", "201 Created"], ["10:42:11", "Retry #42", "200 Reused"],
+  ]}/>,
+  label: "Two requests · One transfer",
+  summary: "The first response timed out. The server recognised the retry and returned the original transfer receipt.",
+  detailLabel: "Inspect the API response",
+  detail: <pre>{JSON.stringify({ transferId: "TX-042", status: "saved", replayed: true }, null, 2)}</pre>,
   track: "full-stack-web",
 }
-const genAI: PracticeCase = {
-  title: "Check the AI report",
-  brief: "The report says revenue grew 12%. The source only shows that the number of orders rose 12%.",
-  question: "Which claim can you publish?",
-  choices: [
-    ["Revenue grew 12%", "Order values can change. You need the sales totals for both periods to check revenue growth."],
-    ["Order volume grew 12%", "The source supports that claim. Cite the order counts so the reader can check the calculation."],
-  ],
+
+// Daily order counts for the sample week, Monday to Sunday.
+const dailyOrders = [146, 202, 177, 216, 194, 249, 216]
+function OrderTrend() {
+  const points = dailyOrders.map((orders, i) => [i * 70, 100 - (orders - 130) * .72])
+  const line = points.map(([x,y]) => x + "," + y).join(" ")
+  return <figure className="order-trend">
+    <figcaption>
+      <span>Weekly orders <strong>{dailyOrders.reduce((sum, n) => sum + n, 0).toLocaleString("en-IN")}</strong></span>
+      <span>+12% vs last week</span>
+    </figcaption>
+    <svg role="img" aria-label={"Daily orders from Monday to Sunday, " + dailyOrders.join(", ")} viewBox="-5 0 430 108">
+      <defs><linearGradient id="report-fill" x1="0" x2="0" y1="0" y2="1">
+        <stop stopColor="#ac79ff" stopOpacity=".52"/><stop offset="1" stopColor="#ac79ff" stopOpacity="0"/>
+      </linearGradient></defs>
+      <path d="M0 18H420M0 58H420M0 98H420" stroke="#ffffff26" strokeDasharray="4 5"/>
+      <polygon points={"0,106 " + line + " 420,106"} fill="url(#report-fill)"/>
+      <polyline points={line} stroke="#c49cff" strokeWidth="3" strokeLinejoin="round" fill="none"/>
+      {points.map(([x,y]) => <circle key={x} cx={x} cy={y} r="4" fill="#f1e8ff" stroke="#9d67f7" strokeWidth="2"/>)}
+    </svg>
+    <div aria-hidden="true">{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day => <span key={day}>{day}</span>)}</div>
+  </figure>
+}
+const genAI: Project = {
+  title: "Weekly sales brief",
+  output: <OrderTrend/>,
+  label: "AI summary · Reviewed",
+  summary: "Orders rose 12%, but revenue grew just 2%. The average order value fell from ₹560 to ₹510.",
+  detailLabel: "View source data",
+  detail: <SampleTable name="Sales figures behind the brief" headers={["Period","Orders","Revenue"]} rows={[
+    ["Last week","1,250","₹7,00,000"],["This week","1,400","₹7,14,000"],
+  ]}/>,
   track: "generative-ai",
 }
-const python: PracticeCase = {
-  title: "Check a payment import",
-  brief: "A Python script receives two copies of the same payment event. A customer can make several payments in a day.",
-  question: "Which field should the script use to find a retry?",
-  choices: [
-    ["Customer name", "One customer can pay twice. Matching on a name could discard a genuine payment."],
-    ["Provider and event ID", "The same provider sends the same event ID on a retry. Record the pair and flag repeats for review."],
-  ],
+const python: Project = {
+  title: "Payment import",
+  output: <SampleTable name="Import results" headers={["Row", "Event ID", "Action"]} rows={[
+    ["01", "EV-102", "Saved"], ["02", "EV-102", "Duplicate"], ["03", "EV-103", "Saved"],
+  ]}/>,
+  label: "Import log",
+  summary: "Two payments saved. The script caught a repeated event and set it aside for review.",
+  detailLabel: "View the matching rule",
+  detail: "Match the provider and event ID together. A repeat payment from the same customer with a new event ID still counts.",
   track: "python-programming",
 }
-const dataScience: PracticeCase = {
-  title: "Test a churn model",
-  brief: "A model predicts which customers will leave next month. One of its inputs is the date they closed their account.",
-  question: "Would you keep that input?",
-  choices: [
-    ["Remove it before training", "The closing date is only known later. Evaluate the model using information available on the prediction date."],
-    ["Keep it for better accuracy", "That accuracy would be misleading. The model is seeing the outcome it is meant to predict."],
-  ],
+const dataScience: Project = {
+  title: "Churn model audit",
+  output: <SampleTable name="Model inputs" headers={["Feature", "At prediction", "Decision"]} rows={[
+    ["Tenure", "Known", "Keep"], ["Usage", "Known", "Keep"], ["Close date", "Unknown", "Exclude"],
+  ]}/>,
+  label: "Model review",
+  summary: "The account closing date gave away the outcome. Removing it makes the test reflect a real prediction.",
+  detailLabel: "View validation plan",
+  detail: "Train on January to April. Use the information available on 1 May to predict which accounts close in May, then compare with actual closures.",
   track: "data-science-ai",
 }
-const handover: PracticeCase = {
+const handover: Project = {
   title: "Project handover",
-  brief: "The demo works on your laptop. A teammate needs to run it on a new machine tomorrow.",
-  question: "What would you send with the code?",
-  choices: [
-    ["Setup steps and a test input", "Include the expected output too. Your teammate can then check the build independently."],
-    ["A recording of the demo", "A recording shows the result. Add the dependencies and setup steps so someone else can reproduce it."],
-  ],
+  output: <SampleTable name="Handover files" headers={["File", "Purpose"]} rows={[
+    ["README.md", "Setup steps"], ["sample.csv", "Test input"], ["report.csv", "Expected result"],
+  ]}/>,
+  label: "Release notes",
+  summary: "A teammate can set up the project, run the sample and compare the result with a known output.",
+  detailLabel: "View the sample run",
+  detail: "Import three orders, including one return. Check that the report counts two completed orders and lists the return separately.",
 }
-const portfolio: PracticeCase = {
-  title: "The portfolio interview",
-  brief: "An interviewer opens your team project and asks what you personally contributed.",
-  question: "Where would you start?",
-  choices: [
-    ["List the tools the team used", "Tools give context. Point to a specific change you made and explain why you made it."],
-    ["Walk through one decision I made", "Show the two options you considered, your reasoning and the evidence you used to check the result."],
-  ],
+const portfolio: Project = {
+  title: "Campus event guide",
+  output: <SampleTable name="Weekly guide" headers={["Day","Event","Venue"]} rows={[
+    ["Mon","Design meetup","Studio 2"], ["Wed","Robotics club","Lab 4"], ["Fri","Film screening","Main hall"],
+  ]}/>,
+  label: "Portfolio entry",
+  summary: "Club announcements were scattered across group chats. I brought them into a weekly guide that students can scan by date.",
+  detailLabel: "Read the project notes",
+  detail: "I added a link to each organiser’s original announcement so students could check for last-minute changes.",
 }
 
 // A tool in the syllabus doesn't necessarily identify the course's primary lab.
@@ -91,29 +131,29 @@ export function previewFor(slug: string) {
       return { kind: "sql", href: "/labs/sql-practice" } as const
     case "product-management":
     case "product-management-foundations":
-      return exercise(product)
+      return projectPreview(product)
     case "full-stack-engineering":
     case "full-stack-web":
-      return exercise(fullStack)
+      return projectPreview(fullStack)
     case "analytics-generative-ai":
     case "generative-ai":
-      return exercise(genAI)
+      return projectPreview(genAI)
     case "python-programming":
-      return exercise(python)
+      return projectPreview(python)
     case "data-science-ai":
-      return exercise(dataScience)
+      return projectPreview(dataScience)
     case "builder-sprint":
-      return exercise(handover)
+      return projectPreview(handover)
     case "full-career-track":
-      return exercise(portfolio)
+      return projectPreview(portfolio)
     default:
       return null
   }
 }
 
-function exercise(sample: PracticeCase) {
+function projectPreview(sample: Project) {
   return {
-    kind: "exercise",
+    kind: "project",
     sample,
     href: sample.track ? "/labs?track=" + sample.track + "&samples=1" : null,
   } as const
@@ -121,7 +161,6 @@ function exercise(sample: PracticeCase) {
 
 export function CoursePreview({ preview }: { preview: NonNullable<ReturnType<typeof previewFor>> }) {
   const { user } = useAuth()
-  const [answer, setAnswer] = useState<number>()
   if (preview.kind === "sql") {
     return <div className="portal-frame portal-frame--studio">
       <SkyLabPreview/>
@@ -137,18 +176,17 @@ export function CoursePreview({ preview }: { preview: NonNullable<ReturnType<typ
   }
   const { sample, href } = preview
   return <div className="practice-case" data-clear-launcher>
-    <div className="case-kicker">Practice case</div>
+    <div className="case-kicker">
+      <img alt="" src="/skylent-purple-mark.svg" width="23" height="23"/>SkyLab · Sample project
+    </div>
     <h2>{sample.title}</h2>
-    <p>{sample.brief}</p>
-    <fieldset>
-      <legend>{sample.question}</legend>
-      {sample.choices.map(([label], index) =>
-        <button type="button" key={label} aria-pressed={answer === index} onClick={() => setAnswer(index)}>
-          <span aria-hidden="true">{index === 0 ? "A" : "B"}</span>{label}
-        </button>
-      )}
-    </fieldset>
-    <div role="status">{answer === undefined ? "Choose an answer to see feedback." : sample.choices[answer][1]}</div>
-    {href && <Link to={href}>Explore the SkyLab practice case →</Link>}
+    <div className="case-output">{sample.output}</div>
+    <div className="case-label">{sample.label}</div>
+    <p>{sample.summary}</p>
+    <details>
+      <summary>{sample.detailLabel}</summary>
+      <div>{sample.detail}</div>
+    </details>
+    {href && <Link to={href}>Open SkyLab practice →</Link>}
   </div>
 }
