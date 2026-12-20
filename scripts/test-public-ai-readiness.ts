@@ -156,47 +156,67 @@ try {
   await settle()
   assert.match(registered[1], /Skylent pages/)
 
-  // Only secure top-level pages without a browser bridge load the local script.
+  // Run the actual fallback from the first HTML script with no external resources
+  // or browser bridge. Inspect the tools before DOMContentLoaded and load.
+  assert.doesNotMatch(script, /\/webmcp\/polyfill\.js/)
   const navigation: string[] = []
-  const topLevel = { ...window, isSecureContext: true, location: { assign(url: string) { navigation.push(url) } } }
-  Object.assign(topLevel, { top: topLevel })
-  const fallback: { src?: string, async?: boolean, onload?: () => Promise<void> } = {}
-  const appended: unknown[] = []
-  const doc = {
-    readyState: "loading", addEventListener: loading.addEventListener,
-    createElement(tag: string) { assert.equal(tag, "script"); return fallback },
-    head: { appendChild(element: unknown) { appended.push(element) } },
+  const topLevel = {
+    isSecureContext: true, origin: base,
+    location: { assign(url: string) { navigation.push(url) } },
+    addEventListener(event: string, fn: () => Promise<boolean>, options: { once: boolean }) {
+      if (event === "load") window.addEventListener(event, fn, options)
+    },
   }
-  for (const overrides of [
-    { navigator: { modelContext: bridge } },
-    { document: { ...doc, modelContext: {} } },
-    { window: { ...topLevel, top: {} } },
-    { window: { ...window, isSecureContext: false, get top(): object { return this } } },
-  ]) {
-    runInNewContext(script, { navigator: {}, document: doc, window: topLevel, ...overrides })
+  type Tool = { name: string, description: string, inputSchema: {type: string} }
+  class TestDocument {
+    readyState = "loading"
+    addEventListener = loading.addEventListener
+    get defaultView() { return topLevel }
+    declare modelContext: {
+      getTools(): Promise<Tool[]>
+      executeTool(tool: Tool, input: {q?: string}): Promise<string>
+    }
   }
-  assert.equal(appended.length, 0)
+  const doc = new TestDocument()
+  Object.assign(topLevel, { top: topLevel, parent: topLevel, document: doc })
   const injected = {}
-  runInNewContext(script, { navigator: injected, document: doc, window: topLevel, URLSearchParams })
-  await settle()
-  assert.deepEqual(appended, [fallback])
-  assert.equal(fallback.src, "/webmcp/polyfill.js")
-  assert.equal(fallback.async, true)
-  const tools: { name: string, description: string, inputSchema: {type: string}, execute: (args: { q?: string }) => Promise<unknown> }[] = []
-  Object.assign(doc, { modelContext: { registerTool: tools.push.bind(tools) } })
-  await fallback.onload!()
-  await onReady()
-  registered.length = 0
-  Object.assign(injected, { modelContext: bridge })
-  await onLoad()
-  assert.deepEqual(registered, ["get_skylent_guide"])
-  assert.deepEqual(tools.map(t => t.name), ["get_skylent_guide", "open_skylent_programmes"])
-  assert(tools.every(t => t.description && t.inputSchema.type === "object"))
-  assert.deepEqual(navigation, [])
-  await assert.rejects(tools[1].execute({ q: "x".repeat(121) }), /Invalid programme search/)
-  await tools[1].execute({ q: "SQL & AI" })
-  await tools[1].execute({})
-  assert.deepEqual(navigation, ["/programmes?q=SQL+%26+AI", "/programmes"])
+  const channel = new MessageChannel()
+  const context = {
+    navigator: injected, document: doc, window: topLevel, Document: TestDocument, isSecureContext: true,
+    EventTarget, Event, DOMException, crypto, AbortController, URLSearchParams, URL,
+    MessageChannel: function () { return channel },
+  }
+  try {
+    for (const overrides of [
+      { navigator: { modelContext: bridge } },
+      { document: { ...doc, modelContext: {} } },
+      { window: { ...topLevel, top: {} } },
+      { window: { ...topLevel, isSecureContext: false, get top(): object { return this } } },
+    ]) {
+      runInNewContext(script, { ...context, ...overrides })
+      assert.equal("modelContext" in TestDocument.prototype, false)
+    }
+    runInNewContext(script, context)
+    const api = doc.modelContext
+    const tools = Array.from(await api.getTools())
+    assert.deepEqual(tools.map(t => t.name), ["get_skylent_guide", "open_skylent_programmes"])
+    assert(tools.every(t => t.description && t.inputSchema.type === "object"))
+    assert.equal(JSON.parse(await api.executeTool(tools[0], {})).content[0].text, siteGuide)
+    assert.deepEqual(navigation, [])
+    await assert.rejects(api.executeTool(tools[1], { q: "x".repeat(121) }))
+    await api.executeTool(tools[1], { q: "SQL & AI" })
+    await api.executeTool(tools[1], {})
+    assert.deepEqual(navigation, ["/programmes?q=SQL+%26+AI", "/programmes"])
+    await onReady()
+    registered.length = 0
+    Object.assign(injected, { modelContext: bridge })
+    await onLoad()
+    assert.deepEqual(registered, ["get_skylent_guide"])
+    assert.equal((await api.getTools()).length, 2)
+  } finally {
+    channel.port1.close()
+    channel.port2.close()
+  }
 
   // A rejected cleanup promise must not become an unhandled page error.
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1])

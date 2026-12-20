@@ -13,6 +13,20 @@ async function get(path, accept = "*/*") {
 }
 const shared = "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
 const privateOnly = "no-store, no-cache, must-revalidate, proxy-revalidate"
+const icon = await get("/favicon.ico")
+assert.equal(icon.status, 200)
+assert.match(icon.headers.get("content-type"), /^image\/(?:x-icon|vnd\.microsoft\.icon)/)
+assert.deepEqual([...new Uint8Array(await icon.arrayBuffer()).slice(0, 6)], [0, 0, 1, 0, 1, 0])
+for (const query of ["", "?ref=abc%26test&path=//example.org"]) {
+  const alias = await get("/index.html" + query)
+  assert.equal(alias.status, 301)
+  assert.equal(alias.headers.get("location"), "/" + query)
+  const homepage = await get(alias.headers.get("location"))
+  assert.equal(homepage.status, 200)
+  const body = await homepage.text()
+  assert.match(body, /navigator\.modelContext\.registerTool/)
+  assert.match(body, /toolname="open_skylent_programmes"/)
+}
 const polyfill = await get("/webmcp/polyfill.js")
 assert.equal(polyfill.status, 200)
 assert.match(polyfill.headers.get("content-type"), /javascript/)
