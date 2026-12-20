@@ -39,15 +39,16 @@ const webMcpScript = `<script>
     execute: async () => (${JSON.stringify(result).replaceAll("<", "\\u003c")}),
     annotations: ${JSON.stringify(tool.annotations)}
   };
+  let fallbackContext;
   async function registerGuide() {
     try {
-      if (navigator.modelContext?.registerTool) {
+      if (navigator.modelContext?.registerTool && navigator.modelContext !== fallbackContext) {
         await navigator.modelContext.registerTool(tool);
         return true;
       }
     } catch { /* Try the document API. */ }
     try {
-      if (document.modelContext?.registerTool) {
+      if (document.modelContext?.registerTool && document.modelContext !== fallbackContext) {
         await document.modelContext.registerTool(tool);
         return true;
       }
@@ -74,6 +75,37 @@ const webMcpScript = `<script>
   if (document.readyState && document.readyState !== "complete") {
     window.addEventListener("load", retry, { once: true });
   }
+
+  // Retries alone cannot register a tool on browsers that ship no WebMCP API.
+  // Never replace an existing context (including a partial or restricted one).
+  if (typeof window === "undefined" || !window.isSecureContext || window.top !== window ||
+      "modelContext" in document || "modelContext" in navigator || "toolManager" in window) return;
+  const fallback = document.createElement("script");
+  fallback.src = "/webmcp/polyfill.js";
+  fallback.async = true;
+  fallback.onload = async () => {
+    // Keep the existing retries active for a late browser extension. The
+    // polyfill needs its own tools and does not discover declarative forms.
+    try {
+      fallbackContext = document.modelContext;
+      await fallbackContext.registerTool(tool);
+      await fallbackContext.registerTool({
+        name: "open_skylent_programmes",
+        description: "Open the public Skylent catalogue, optionally filtered by skill or topic.",
+        inputSchema: {
+          type: "object", additionalProperties: false,
+          properties: { q: { type: "string", maxLength: 120, description: "Skill or topic, for example SQL" } }
+        },
+        execute: async ({ q = "" } = {}) => {
+          if (typeof q !== "string" || q.length > 120) throw new TypeError("Invalid programme search");
+          const target = q ? "/programmes?" + new URLSearchParams({ q }) : "/programmes";
+          window.location.assign(target);
+          return { content: [{ type: "text", text: "Opening Skylent programmes." }] };
+        }
+      });
+    } catch { /* The catalogue form still works without the optional bridge. */ }
+  };
+  document.head.appendChild(fallback);
 })();
 </script>`
 

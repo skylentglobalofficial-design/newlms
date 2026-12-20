@@ -13,6 +13,13 @@ async function get(path, accept = "*/*") {
 }
 const shared = "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
 const privateOnly = "no-store, no-cache, must-revalidate, proxy-revalidate"
+const polyfill = await get("/webmcp/polyfill.js")
+assert.equal(polyfill.status, 200)
+assert.match(polyfill.headers.get("content-type"), /javascript/)
+assert.match(await polyfill.text(), /registerTool/)
+const license = await get("/webmcp/LICENSE.txt")
+assert.equal(license.status, 200)
+assert.match(await license.text(), /Apache License/)
 const aliases = new Map([
   ["/workshop", "/programmes/weekend-workshop"], ["/labs", "/skylab"],
   ["/tracks", "/programmes"], ["/certifications", "/programmes"],

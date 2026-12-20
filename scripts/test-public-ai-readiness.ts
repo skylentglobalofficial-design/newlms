@@ -156,6 +156,48 @@ try {
   await settle()
   assert.match(registered[1], /Skylent pages/)
 
+  // Only secure top-level pages without a browser bridge load the local script.
+  const navigation: string[] = []
+  const topLevel = { ...window, isSecureContext: true, location: { assign(url: string) { navigation.push(url) } } }
+  Object.assign(topLevel, { top: topLevel })
+  const fallback: { src?: string, async?: boolean, onload?: () => Promise<void> } = {}
+  const appended: unknown[] = []
+  const doc = {
+    readyState: "loading", addEventListener: loading.addEventListener,
+    createElement(tag: string) { assert.equal(tag, "script"); return fallback },
+    head: { appendChild(element: unknown) { appended.push(element) } },
+  }
+  for (const overrides of [
+    { navigator: { modelContext: bridge } },
+    { document: { ...doc, modelContext: {} } },
+    { window: { ...topLevel, top: {} } },
+    { window: { ...window, isSecureContext: false, get top(): object { return this } } },
+  ]) {
+    runInNewContext(script, { navigator: {}, document: doc, window: topLevel, ...overrides })
+  }
+  assert.equal(appended.length, 0)
+  const injected = {}
+  runInNewContext(script, { navigator: injected, document: doc, window: topLevel, URLSearchParams })
+  await settle()
+  assert.deepEqual(appended, [fallback])
+  assert.equal(fallback.src, "/webmcp/polyfill.js")
+  assert.equal(fallback.async, true)
+  const tools: { name: string, description: string, inputSchema: {type: string}, execute: (args: { q?: string }) => Promise<unknown> }[] = []
+  Object.assign(doc, { modelContext: { registerTool: tools.push.bind(tools) } })
+  await fallback.onload!()
+  await onReady()
+  registered.length = 0
+  Object.assign(injected, { modelContext: bridge })
+  await onLoad()
+  assert.deepEqual(registered, ["get_skylent_guide"])
+  assert.deepEqual(tools.map(t => t.name), ["get_skylent_guide", "open_skylent_programmes"])
+  assert(tools.every(t => t.description && t.inputSchema.type === "object"))
+  assert.deepEqual(navigation, [])
+  await assert.rejects(tools[1].execute({ q: "x".repeat(121) }), /Invalid programme search/)
+  await tools[1].execute({ q: "SQL & AI" })
+  await tools[1].execute({})
+  assert.deepEqual(navigation, ["/programmes?q=SQL+%26+AI", "/programmes"])
+
   // A rejected cleanup promise must not become an unhandled page error.
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1])
   const cleanup = scripts.find(s => s.includes("getRegistrations"))!
