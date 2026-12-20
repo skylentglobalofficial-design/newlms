@@ -14,18 +14,31 @@ const tool = {
 }
 const result = { content: [{ type: "text", text: siteGuide }] }
 
-// Declarative WebMCP works without a JS bridge. No fields or submit button are
-// needed for this zero-argument GET. Keep the form outside React's replaceable root.
-const catalogueTool = `<form toolname="open_skylent_programmes"
-  tooldescription="Open the public Skylent catalogue to compare programme fees, durations and curricula."
-  method="get" action="/programmes" toolautosubmit></form>`
+// Use the same public GET filter as the catalogue. Like the skip link, this
+// keyboard shortcut enters the viewport on focus. It survives React mounting.
+const catalogueTool = `<form id="skylent-programme-search" role="search" toolname="open_skylent_programmes" tooldescription="Search the public Skylent catalogue by skill or topic, or browse all programmes and fees." action="/programmes" method="get" toolautosubmit>
+  <label>Search programmes <input type="search" name="q" maxlength="120" toolparamdescription="Optional skill or topic, for example SQL"></label>
+  <button type="submit">Search</button>
+</form>`
+
+const catalogueStyle = `<style>
+#skylent-programme-search{position:fixed;top:8px;left:8px;z-index:2147483647;max-width:calc(100% - 16px);transform:translateY(-150%);background:#fff;color:#0a0a0d;padding:12px;border:1px solid #4c1d95;border-radius:8px}
+#skylent-programme-search:focus-within{transform:none}
+#skylent-programme-search input{max-width:100%;border:1px solid currentColor;padding:4px}
+#skylent-programme-search button{padding:6px 12px;color:#fff;background:#4c1d95}
+</style>`
 
 // A browser bridge can be present before it is ready, or reject registration
 // asynchronously. Try each supported API until one succeeds, then stop.
 const webMcpScript = `<script>
 (() => {
-  const tool = ${JSON.stringify(tool)};
-  tool.execute = async () => (${JSON.stringify(result).replaceAll("<", "\\u003c")});
+  const tool = {
+    name: ${JSON.stringify(tool.name)},
+    description: ${JSON.stringify(tool.description)},
+    inputSchema: ${JSON.stringify(tool.inputSchema)},
+    execute: async () => (${JSON.stringify(result).replaceAll("<", "\\u003c")}),
+    annotations: ${JSON.stringify(tool.annotations)}
+  };
   async function registerGuide() {
     try {
       if (navigator.modelContext?.registerTool) {
@@ -48,11 +61,19 @@ const webMcpScript = `<script>
     } catch { /* The public catalogue form remains available. */ }
     return false;
   }
-  registerGuide().then(registered => {
-    if (!registered && document.readyState === "loading") {
-      window.addEventListener("load", registerGuide, { once: true });
-    }
-  });
+  // Retry only failed registrations. An injected bridge may arrive with deferred
+  // scripts, or after a slow subresource. Never register a successful tool twice.
+  let registration = registerGuide();
+  function retry() {
+    registration = registration.then(ready => ready || registerGuide());
+    return registration;
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", retry, { once: true });
+  }
+  if (document.readyState && document.readyState !== "complete") {
+    window.addEventListener("load", retry, { once: true });
+  }
 })();
 </script>`
 
@@ -70,8 +91,10 @@ export function sendPublicGuide(
   }
   let page = injectPublicGuide(html, path, guide)
   if (path === "/") {
-    page = page.replace("</head>", () => webMcpScript + "</head>")
-      .replace("</body>", () => catalogueTool + "</body>")
+    // Register before the app bundle and expose a complete form in initial HTML.
+    page = page.replace("<title>", () => webMcpScript + "<title>")
+      .replace("</head>", () => catalogueStyle + "</head>")
+      .replace('<div id="root">', () => catalogueTool + '<div id="root">')
   }
   return res.type("html").send(page)
 }

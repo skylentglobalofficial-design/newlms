@@ -115,19 +115,17 @@
               document.documentElement.setAttribute("data-native-insets", "android");
             }
           }
+          // Restricted browser contexts can deny storage asynchronously.
+          // Old worker and cache cleanup must not interrupt page startup.
           if ("serviceWorker" in navigator) {
             navigator.serviceWorker.getRegistrations().then(function (regs) {
-              for (var i = 0; i < regs.length; i++) {
-                regs[i].unregister();
-              }
-            });
+              return Promise.all(regs.map(function (reg) { return reg.unregister(); }));
+            }).catch(function () {});
           }
           if ("caches" in window) {
             caches.keys().then(function (keys) {
-              for (var j = 0; j < keys.length; j++) {
-                caches.delete(keys[j]);
-              }
-            });
+              return Promise.all(keys.map(function (key) { return caches.delete(key); }));
+            }).catch(function () {});
           }
         } catch (e) {}
       })();
@@ -151,7 +149,15 @@
         ]
       }
     </script>
-  <script>window.addEventListener("vite:preloadError",function(){if(!sessionStorage.getItem("skl_reloaded")){sessionStorage.setItem("skl_reloaded","1");window.location.reload();}});</script>
+    <script>
+      window.addEventListener("vite:preloadError", function () {
+        try {
+          if (sessionStorage.getItem("skl_reloaded")) return;
+          sessionStorage.setItem("skl_reloaded", "1");
+        } catch { return; }
+        window.location.reload();
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
