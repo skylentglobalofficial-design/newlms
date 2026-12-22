@@ -11,6 +11,10 @@ import { foundingOfferForKey, type FoundingOffer } from "../../../server/src/lib
 import { FOUNDING_QUESTIONS as questions, FOUNDING_DIAGNOSTIC_VERSION } from "../../../server/src/lib/founding-diagnostic"
 import "./FoundingLaunch.css"
 import { CampusValueBlock } from "./CampusValueBlock"
+import { HeroV4 } from "./journey/HeroV4"
+import { LazySkyLabWorkspaceV4 } from "./journey/SkyLabWorkspaceV4"
+import { JourneyLinkProvider } from "./journey/JourneyContext"
+import { FinalCtaV4, HowItWorksV4, MentorsV4, MobileTryBar, OutcomesV4, ProofStripV4, SampleGalleryV4 } from "./journey/HomeSectionsV4"
 
 import { batchDate, Cards, useEnrolment, Featured, Loading, money, PortalShell, schedule, useProgrammes, Curriculum, trackHref } from "./PublicCatalogue"
 import type { Programme } from "../../../server/src/lib/programme-schema"
@@ -78,10 +82,13 @@ function Trust() {
       </article>
       <Link id="campus-link" className="fl-text-link" to="/colleges">Explore the college bootcamp {arrow}</Link>
     </div><div className="fl-faq"><h3>Learner FAQs</h3>{([
-    ["Can beginners join?","Yes. Try the two-minute check above or start with the workshop. The full diagnostic gives feedback across 12 practice questions."],
+    ["Can beginners join?","Yes. Try a sample project above or start with the workshop. The full diagnostic gives feedback across 12 practice questions."],
+    ["What does it cost?","Programme fees are listed with each offer in the programmes section. Confirm the live batch fee before paying."],
     ["When are the live sessions?","The workshop runs Saturday and Sunday. Graduates can join weekday evenings and weekends. Working professionals attend on weekends only. Check the confirmed times in IST before paying."],
+    ["How much time does it take?","The workshop is two days. Longer tracks list their weekly schedule on the programme page."],
     ["How can I reach learner support?",<a href={FOUNDER_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp +91 {CONTACT.phone} for help choosing a module or checking a batch.</a>],
     ["How do I request a refund?","All paid seats carry a 24-hour full refund guarantee. Email support@skylent.live within 24 hours of Session 1 with your payment reference."],
+    ["How do I verify a certificate?",<>Open <Link to="/verify">certificate verification</Link> and enter the credential details from your certificate.</>],
     ["What career support is included?","The 12-week track includes three mock interviews and a portfolio review. Employment and placement are not guaranteed."],
   ] satisfies [string,ReactNode][]).map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
     <VideoTestimonials/>
@@ -277,16 +284,6 @@ function ModuleStudio({catalogue}:{catalogue:Catalogue}){
 
 function Journey(){
   return <>
-    <section id="how-it-works" className="stone"><div className="portal-width">
-      <p className="portal-label">01 / How it works</p>
-      <h2>From a workshop to <em>your portfolio.</em></h2>
-      <ol className="portal-steps">{[
-        ["Join the 2-Day Live Workshop","Start with a retail dataset. Work out which orders count towards sales and why."],
-        ["Build & Ship Inside SkyLab","Run the query, check the totals and publish a mini-app that explains the result."],
-        ["Senior Engineer PR & SQL Reviews","Open a pull request. Fix the issues your reviewer flags and show the test that caught each one."],
-        ["GitHub Portfolio + Mock Interviews","Document your decisions on GitHub. Practise explaining them in the full track’s three mock interviews."],
-      ].map(([title,body],i)=><li key={title}><span className="portal-label">0{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
-    </div></section>
     <section id="what-you-get"><div className="portal-width">
       <p className="portal-label">02 / What you receive</p>
       <h2>What <em>you receive.</em></h2>
@@ -327,8 +324,20 @@ export function FoundingHome(){
     return ()=>cancelAnimationFrame(frame)
   },[hash,key,catalogue.status])
   return <PortalShell reserveFee={catalogue.items.find(p=>p.tuition_slot==="workshop")?.fee_inr}>
-    <Hero announcement={catalogue.config?.announcement} offer={catalogue.items.find(item=>item.tuition_slot==="workshop")}/>
-    <StudentGoals catalogue={source}/><Featured catalogue={catalogue}/><Journey/><ModuleStudio catalogue={catalogue}/><SkyLab/><Tuition catalogue={catalogue}/><Trust/>
+    <JourneyLinkProvider>
+      <HeroV4/>
+      <ProofStripV4 partners={source.config?.partners}/>
+      <LazySkyLabWorkspaceV4 fullLab={<Link to="/labs">Open the full SkyLab workspace →</Link>}/>
+      <HowItWorksV4/>
+      <Journey/>
+      <SampleGalleryV4/>
+      <MentorsV4/>
+      <StudentGoals catalogue={source}/><Featured catalogue={catalogue}/><ModuleStudio catalogue={catalogue}/><SkyLab/><Tuition catalogue={catalogue}/>
+      <OutcomesV4/>
+      <Trust/>
+      <FinalCtaV4/>
+      <MobileTryBar/>
+    </JourneyLinkProvider>
   </PortalShell>
 }
 function Diagnostic() {
