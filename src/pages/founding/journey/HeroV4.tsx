@@ -168,7 +168,7 @@ export function HeroV4({ pill, proof }: { pill?: ReactNode; proof?: ReactNode })
             </button>
             <Link className="portal-button secondary" to="/#programmes"><span>See programmes</span></Link>
           </div>
-          <p className="v4-trust">Mentor review on every project · Campus partners SSU and JKU · <a href="#programmes">See the programmes</a></p>
+          <p className="v4-trust">Mentor review on every project · <a href="#programmes">See the programmes</a></p>
           {pill}
         </div>
 

@@ -20,20 +20,17 @@ export function ProofStripV4({ partners }: { partners?: string[] }) {
   const published = source === "published" && !unavailable
   const logos = published ? content.companyLogos.entries : []
   const campuses = partners?.filter(Boolean) ?? []
+  if (!logos.length && !campuses.length) return null
   return <section id="proof" className="v4-proof" aria-label="Proof">
-    <div className={"portal-width v4-proof-row" + (logos.length ? "" : " is-pair")}>
+    <div className={"portal-width v4-proof-row" + (logos.length && campuses.length ? "" : " is-pair")}>
       {logos.length > 0 && <div className="v4-proof-group">
         <p className="portal-label">Mentor companies</p>
         <ul className="v4-logo-row">{logos.map(logo => <li key={logo.id}>{logo.src ? <img src={logo.src} alt={logo.name} height={28}/> : logo.name}</li>)}</ul>
       </div>}
-      <div className="v4-proof-group">
+      {campuses.length > 0 && <div className="v4-proof-group">
         <p className="portal-label">Campus partners</p>
-        <p>{campuses.length ? campuses.join(" · ") : "SSU and JKU"}</p>
-      </div>
-      <div className="v4-proof-group">
-        <p className="portal-label">Outcome</p>
-        <p><strong>1,000+</strong> live student tech demos across SSU and JKU, Jan–Apr 2026</p>
-      </div>
+        <p>{campuses.join(" · ")}</p>
+      </div>}
     </div>
   </section>
 }
@@ -85,15 +82,15 @@ export function OutcomesV4() {
   const { content, source, unavailable } = useSiteContent()
   const published = source === "published" && !unavailable
   const stories = published ? content.testimonials.entries.filter(entry => entry.published && entry.consentConfirmed) : []
+  if (!stories.length) return null
   return <section id="outcomes" className="v4-band stone" aria-labelledby="outcomes-title">
     <div className="portal-width">
       <p className="portal-label">Outcomes</p>
       <h2 id="outcomes-title">What learners <em>take with them.</em></h2>
-      <p className="v4-outcome-figure"><strong>1,000+</strong> live student tech demos delivered across SSU and JKU, January–April 2026. Source: Skylent campus delivery record.</p>
-      {stories.length > 0 && <div className="v4-quotes">{stories.map(story => <blockquote key={story.id}>
+      <div className="v4-quotes">{stories.map(story => <blockquote key={story.id}>
         <p>{story.quote}</p>
         <footer>{story.name}{story.course ? ` · ${story.course}` : ""}</footer>
-      </blockquote>)}</div>}
+      </blockquote>)}</div>
     </div>
   </section>
 }
