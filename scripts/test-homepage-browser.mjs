@@ -1276,8 +1276,17 @@ async function runFoundingLaunch(viewport) {
       await go("/?d=fin&stage=build")
       await page.locator("#try-a-project .jl-workspace").waitFor()
       assert.match(await page.locator(".jl-here").innerText(),/Finance, Build/)
-      await go("/")
-      assert.match(await page.locator("#hero .v4-who").innerText(),/Tech/)
+      await page.locator(".portal-nav .portal-brand").click()
+      await page.waitForURL(origin+"/")
+      await page.locator("#hero .v4-who").filter({hasText:"Tech"}).waitFor()
+      assert.equal(await page.evaluate(()=>window.scrollY),0)
+      if(viewport.width<=1023){
+        await page.locator("#tuition").evaluate(e=>e.scrollIntoView({behavior:"instant"}))
+        await page.locator(".v4-mobile-bar").waitFor()
+        await page.locator(".v4-mobile-bar").getByRole("button",{name:"Try a project"}).click()
+        await page.locator("#try-a-project .jl-workspace").waitFor()
+        await page.locator(".v4-mobile-bar").waitFor({state:"hidden"})
+      }
       for(const id of ["how-it-works","what-you-get","tuition","trust"]){
         await page.locator("#"+id).evaluate(e=>e.scrollIntoView({behavior:"instant"}))
         assert.equal((await page.locator(".portal-nav").boundingBox()).y,0)

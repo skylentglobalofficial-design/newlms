@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type CSSProperties, type PointerEvent, type ReactNode } from "react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { JOURNEYS, STAGES, findJourney, type StageIndex } from "./journey-data"
 import { StageArt } from "./JourneyArt"
 import { useJourneyLink } from "./JourneyContext"
@@ -44,9 +44,9 @@ const ICONS = {
   play: "M7 4.5v15l12-7.5z",
 }
 
-export function initialJourney() {
+export function initialJourney(search = typeof window === "undefined" ? "" : window.location.search) {
   try {
-    const params = new URLSearchParams(window.location.search)
+    const params = new URLSearchParams(search)
     const fromLink = findJourney(params.get("d") ?? params.get("discipline") ?? params.get("utm_content"))
     if (fromLink >= 0) return fromLink
   } catch { /* URL parsing can fail outside the browser. */ }
@@ -56,9 +56,15 @@ export function initialJourney() {
 export function HeroV4({ pill, proof }: { pill?: ReactNode; proof?: ReactNode }) {
   const reduced = useReducedMotion()
   const desktop = useDesktopHero()
+  const location = useLocation()
   const { openWorkspace } = useJourneyLink()
-  const [journey, setJourney] = useState(initialJourney)
+  const journey = initialJourney(location.search)
   const [stage, setStage] = useState<StageIndex>(0)
+  const [journeySeen, setJourneySeen] = useState(journey)
+  if (journeySeen !== journey) {
+    setJourneySeen(journey)
+    setStage(0)
+  }
   const [playing, setPlaying] = useState(false)
   const [held, setHeld] = useState(false)
   const [inView, setInView] = useState(true)
@@ -100,19 +106,17 @@ export function HeroV4({ pill, proof }: { pill?: ReactNode; proof?: ReactNode })
     return () => window.clearTimeout(timer)
   }, [running, stage, journey, cycle])
 
-  const show = useCallback((nextJourney: number, nextStage: number, focus = false) => {
+  const show = useCallback((nextStage: number, focus = false) => {
     setPlaying(false)
     setPlayedOnce(true)
-    setJourney(nextJourney)
     setStage(nextStage as StageIndex)
-    const j = JOURNEYS[nextJourney]
-    setAnnounce(`${j.chip}, ${j.project}. ${STAGES[nextStage]}, ${nextStage + 1} of 5. ${j.captions[nextStage]}`)
+    setAnnounce(`${current.chip}, ${current.project}. ${STAGES[nextStage]}, ${nextStage + 1} of 5. ${current.captions[nextStage]}`)
     if (focus) requestAnimationFrame(() => stageButtons.current[nextStage]?.focus({ preventScroll: true }))
-  }, [])
+  }, [current])
 
   const step = useCallback((delta: number, focus = false) => {
-    show(journey, wrap(stage + delta, STAGES.length), focus)
-  }, [journey, stage, show])
+    show(wrap(stage + delta, STAGES.length), focus)
+  }, [stage, show])
 
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
@@ -197,7 +201,7 @@ export function HeroV4({ pill, proof }: { pill?: ReactNode; proof?: ReactNode })
               <button type="button" className="v4-nav" aria-label="Previous stage" onClick={() => step(-1)}><Icon path={ICONS.prev}/></button>
               <div className="v4-stages" role="group" aria-label={`${current.project} stages`}>
                 {STAGES.map((name, i) => <button key={name} ref={node => { stageButtons.current[i] = node }} type="button"
-                  className="v4-stage" aria-pressed={i === stage} aria-label={`${name}, stage ${i + 1} of 5`} onClick={() => show(journey, i)}>
+                  className="v4-stage" aria-pressed={i === stage} aria-label={`${name}, stage ${i + 1} of 5`} onClick={() => show(i)}>
                   <span className="v4-stage-label">{name}</span>
                   <i className="v4-stage-bar" aria-hidden="true">{i === stage && <em key={`${journey}-${stage}-${cycle}`} data-running={running || undefined}
                     style={{ animationDuration: SLIDE_MS + "ms" }}/>}{i < stage && <em data-done/>}</i>

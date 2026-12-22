@@ -114,15 +114,33 @@ export function FinalCtaV4() {
 
 export function MobileTryBar() {
   const { openWorkspace } = useJourneyLink()
-  const [show, setShow] = useState(false)
+  const [heroAway, setHeroAway] = useState(false)
+  const [labVisible, setLabVisible] = useState(false)
   useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return
+    let lab: HTMLElement | null = null
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target.id === "hero") setHeroAway(!entry.isIntersecting)
+        if (entry.target.id === "try-a-project") setLabVisible(entry.isIntersecting)
+      }
+    }, { threshold: 0.15 })
     const hero = document.getElementById("hero")
-    if (!hero || typeof IntersectionObserver === "undefined") return
-    const observer = new IntersectionObserver(([entry]) => setShow(!entry.isIntersecting), { threshold: 0.15 })
-    observer.observe(hero)
-    return () => observer.disconnect()
+    if (hero) observer.observe(hero)
+    const attachLab = () => {
+      const next = document.getElementById("try-a-project")
+      if (next === lab) return
+      if (lab) observer.unobserve(lab)
+      lab = next
+      if (lab) observer.observe(lab)
+      else setLabVisible(false)
+    }
+    attachLab()
+    const mutations = new MutationObserver(attachLab)
+    mutations.observe(document.body, { childList: true, subtree: true })
+    return () => { observer.disconnect(); mutations.disconnect() }
   }, [])
-  if (!show) return null
+  if (!heroAway || labVisible) return null
   return <div className="v4-mobile-bar">
     <button type="button" className="portal-button v4-try" onClick={() => openWorkspace(initialJourney(), 0)}>Try a project</button>
   </div>

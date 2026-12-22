@@ -317,12 +317,16 @@ function Tuition({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}){
 export function FoundingHome(){
   const source=useProgrammes()
   const catalogue={...source,items:source.items.filter(p=>p.portal!=="colleges")}
-  const {hash,key}=useLocation()
+  const {hash,key,search}=useLocation()
+  const previousSearch=useRef(search)
   useEffect(()=>{
+    const hadShare=new URLSearchParams(previousSearch.current).has("d")
+    previousSearch.current=search
+    if(!hash&&hadShare&&!new URLSearchParams(search).has("d"))window.scrollTo({top:0,behavior:"instant"})
     if(!hash||catalogue.status==="loading")return
     const frame=requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView({block:"start"}))
     return ()=>cancelAnimationFrame(frame)
-  },[hash,key,catalogue.status])
+  },[hash,key,search,catalogue.status])
   return <PortalShell reserveFee={catalogue.items.find(p=>p.tuition_slot==="workshop")?.fee_inr}>
     <JourneyLinkProvider>
       <HeroV4/>

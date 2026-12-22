@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import { useLocation } from "react-router-dom"
 import { findJourney, parseStage, STAGE_SLUGS, type StageIndex } from "./journey-data"
 
 export type WorkspaceRequest = { journey: number; stage: StageIndex; nonce: number }
@@ -35,12 +36,13 @@ function writeShareableUrl(journeyId: string, stage: StageIndex) {
 }
 
 export function JourneyLinkProvider({ children }: { children: ReactNode }) {
+  const location = useLocation()
   const [request, setRequest] = useState<WorkspaceRequest | null>(null)
 
   useEffect(() => {
     const shared = readShareableRequest()
-    if (shared) setRequest({ ...shared, nonce: 1 })
-  }, [])
+    setRequest(previous => shared ? { ...shared, nonce: (previous?.nonce ?? 0) + 1 } : null)
+  }, [location.pathname, location.search, location.hash])
 
   const openWorkspace = useCallback((journey: number, stage: StageIndex = 0) => {
     setRequest(previous => ({ journey, stage, nonce: (previous?.nonce ?? 0) + 1 }))

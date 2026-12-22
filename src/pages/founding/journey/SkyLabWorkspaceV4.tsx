@@ -42,7 +42,11 @@ export function SkyLabWorkspaceV4({ fullLab }: { fullLab?: ReactNode }) {
     setProjects(all => all.map((p, i) => i === k ? { ...p, ...(typeof patch === "function" ? patch(p) : patch) } : p))
 
   useEffect(() => {
-    if (!request) return
+    if (!request) {
+      setK(initialJourney())
+      setFromHero(false)
+      return
+    }
     setK(request.journey)
     setFromHero(true)
     setProjects(all => all.map((p, i) => i === request.journey
