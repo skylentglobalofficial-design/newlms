@@ -14,7 +14,7 @@ import { CampusValueBlock } from "./CampusValueBlock"
 import { HeroV4 } from "./journey/HeroV4"
 import { LazySkyLabWorkspaceV4 } from "./journey/SkyLabWorkspaceV4"
 import { JourneyLinkProvider } from "./journey/JourneyContext"
-import { FinalCtaV4, HowItWorksV4, MentorsV4, MobileTryBar, OutcomesV4, ProofStripV4, SampleGalleryV4 } from "./journey/HomeSectionsV4"
+import { FinalCtaV4, HowItWorksV4, MentorsV4, MobileTryBar, OutcomesV4, ProofStripV4 } from "./journey/HomeSectionsV4"
 
 import { batchDate, Cards, useEnrolment, Featured, Loading, money, PortalShell, schedule, useProgrammes, Curriculum, trackHref } from "./PublicCatalogue"
 import type { Programme } from "../../../server/src/lib/programme-schema"
@@ -329,10 +329,10 @@ export function FoundingHome(){
       <ProofStripV4 partners={source.config?.partners}/>
       <LazySkyLabWorkspaceV4 fullLab={<Link to="/labs">Open the full SkyLab workspace →</Link>}/>
       <HowItWorksV4/>
-      <Journey/>
-      <SampleGalleryV4/>
+      <Featured catalogue={catalogue}/>
       <MentorsV4/>
-      <StudentGoals catalogue={source}/><Featured catalogue={catalogue}/><ModuleStudio catalogue={catalogue}/><SkyLab/><Tuition catalogue={catalogue}/>
+      <Journey/>
+      <StudentGoals catalogue={source}/><ModuleStudio catalogue={catalogue}/><SkyLab/><Tuition catalogue={catalogue}/>
       <OutcomesV4/>
       <Trust/>
       <FinalCtaV4/>

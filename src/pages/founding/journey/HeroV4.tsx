@@ -6,7 +6,6 @@ import { useJourneyLink } from "./JourneyContext"
 import "./journey.css"
 
 const SLIDE_MS = 3500
-const DISCIPLINE_KEY = "skylent:hero-discipline"
 const wrap = (value: number, size: number) => (value + size) % size
 
 function useReducedMotion() {
@@ -50,14 +49,8 @@ export function initialJourney() {
     const params = new URLSearchParams(window.location.search)
     const fromLink = findJourney(params.get("d") ?? params.get("discipline") ?? params.get("utm_content"))
     if (fromLink >= 0) return fromLink
-    const saved = findJourney(localStorage.getItem(DISCIPLINE_KEY))
-    if (saved >= 0) return saved
-  } catch { /* Storage can be unavailable in private browsing. */ }
+  } catch { /* URL parsing can fail outside the browser. */ }
   return Math.max(0, findJourney("tech"))
-}
-
-function remember(id: string) {
-  try { localStorage.setItem(DISCIPLINE_KEY, id) } catch { /* Storage can be unavailable in private browsing. */ }
 }
 
 export function HeroV4({ pill, proof }: { pill?: ReactNode; proof?: ReactNode }) {
@@ -171,17 +164,11 @@ export function HeroV4({ pill, proof }: { pill?: ReactNode; proof?: ReactNode })
             </button>
             <Link className="portal-button secondary" to="/#programmes"><span>See programmes</span></Link>
           </div>
-          <p className="v4-trust">Mentor review on every project · Campus partners SSU and JKU · <a href="#mentors">Meet the mentors</a></p>
+          <p className="v4-trust">Mentor review on every project · Campus partners SSU and JKU · <a href="#programmes">See the programmes</a></p>
           {pill}
         </div>
 
         <div className="v4-side">
-          <div className="v4-chips" role="group" aria-label="Choose a discipline">
-            {JOURNEYS.map((item, i) => <button key={item.id} type="button" className="v4-chip" aria-pressed={i === journey}
-              onClick={() => { remember(item.id); show(i, 0) }}>
-              <b>{item.chip}</b><small>{item.project}</small>
-            </button>)}
-          </div>
           <div className="v4-show" ref={region} role="region" aria-roledescription="carousel" aria-label="Sample project, from brief to interview"
             onKeyDown={onKey} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}
             onFocus={() => setHeld(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setHeld(false) }}>

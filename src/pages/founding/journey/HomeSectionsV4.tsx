@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { useSiteContent } from "@/hooks/useSiteContent"
-import { JOURNEYS, STAGES, revisedProject, resumeLine, type StageIndex } from "./journey-data"
+import { STAGES, type StageIndex } from "./journey-data"
 import { useJourneyLink } from "./JourneyContext"
 import { initialJourney } from "./HeroV4"
 
@@ -21,13 +21,11 @@ export function ProofStripV4({ partners }: { partners?: string[] }) {
   const logos = published ? content.companyLogos.entries : []
   const campuses = partners?.filter(Boolean) ?? []
   return <section id="proof" className="v4-proof" aria-label="Proof">
-    <div className="portal-width v4-proof-row">
-      <div className="v4-proof-group">
+    <div className={"portal-width v4-proof-row" + (logos.length ? "" : " is-pair")}>
+      {logos.length > 0 && <div className="v4-proof-group">
         <p className="portal-label">Mentor companies</p>
-        {logos.length
-          ? <ul className="v4-logo-row">{logos.map(logo => <li key={logo.id}>{logo.src ? <img src={logo.src} alt={logo.name} height={28}/> : logo.name}</li>)}</ul>
-          : <p>Mentor companies appear here when published.</p>}
-      </div>
+        <ul className="v4-logo-row">{logos.map(logo => <li key={logo.id}>{logo.src ? <img src={logo.src} alt={logo.name} height={28}/> : logo.name}</li>)}</ul>
+      </div>}
       <div className="v4-proof-group">
         <p className="portal-label">Campus partners</p>
         <p>{campuses.length ? campuses.join(" · ") : "SSU and JKU"}</p>
@@ -60,33 +58,6 @@ export function HowItWorksV4() {
   </section>
 }
 
-export function SampleGalleryV4() {
-  const { openWorkspace } = useJourneyLink()
-  return <section id="student-work" className="v4-band stone" aria-labelledby="student-work-title">
-    <div className="portal-width">
-      <p className="portal-label">Student work</p>
-      <h2 id="student-work-title">What finished work <em>looks like.</em></h2>
-      <p className="v4-band-note">These case studies are labelled Sample until real learner work is published.</p>
-      <div className="v4-gallery">
-        {JOURNEYS.map((j, i) => {
-          const photo = j.photos[1] ?? j.photos[0]
-          return <article key={j.id}>
-            <div className="v4-gallery-photo">
-              <img src={photo.src} alt={photo.alt} loading="lazy" width={720} height={480} style={{ objectPosition: photo.position }}/>
-              <span className="v4-sample">Sample</span>
-            </div>
-            <p className="v4-step">{j.chip}</p>
-            <h3>{j.title}</h3>
-            <p>{resumeLine(j, revisedProject)}</p>
-            <small className="v4-credit-inline">Photo: {photo.credit} · Sample journey</small>
-            <button type="button" className="v4-open" onClick={() => openWorkspace(i, 3)}>Open the case study <span aria-hidden="true">→</span></button>
-          </article>
-        })}
-      </div>
-    </div>
-  </section>
-}
-
 export function MentorsV4() {
   const { content, source, unavailable } = useSiteContent()
   const published = source === "published" && !unavailable
@@ -94,19 +65,18 @@ export function MentorsV4() {
   const mentors = content.sections.mentors.visible
     ? cards.filter(card => card.id.startsWith("industry-mentor-") && card.image && card.role.trim() && card.bio.trim()).slice(0, 6)
     : []
+  if (!mentors.length) return null
   return <section id="mentors" className="v4-band" aria-labelledby="mentors-title">
     <div className="portal-width">
       <p className="portal-label">Mentors</p>
       <h2 id="mentors-title">People who <em>review the work.</em></h2>
-      {mentors.length
-        ? <div className="v4-mentors">{mentors.map((mentor, i) => <article key={mentor.id}>
-            {mentor.image && <img src={mentor.image.src} alt={mentor.image.alt} width={88} height={88} loading="lazy"/>}
-            <h3>{mentor.name}</h3>
-            <p className="v4-mentor-role">{mentor.role}</p>
-            <p>{REVIEW_STAGES[i % REVIEW_STAGES.length]}</p>
-            <p>{mentor.bio}</p>
-          </article>)}</div>
-        : <p className="v4-band-note">Published mentor profiles will appear here with a photo, current role, and the stage they review. Sample journeys use illustrative reviewers until those profiles are live.</p>}
+      <div className="v4-mentors">{mentors.map((mentor, i) => <article key={mentor.id}>
+        {mentor.image && <img src={mentor.image.src} alt={mentor.image.alt} width={88} height={88} loading="lazy"/>}
+        <h3>{mentor.name}</h3>
+        <p className="v4-mentor-role">{mentor.role}</p>
+        <p>{REVIEW_STAGES[i % REVIEW_STAGES.length]}</p>
+        <p>{mentor.bio}</p>
+      </article>)}</div>
     </div>
   </section>
 }
@@ -120,12 +90,10 @@ export function OutcomesV4() {
       <p className="portal-label">Outcomes</p>
       <h2 id="outcomes-title">What learners <em>take with them.</em></h2>
       <p className="v4-outcome-figure"><strong>1,000+</strong> live student tech demos delivered across SSU and JKU, January–April 2026. Source: Skylent campus delivery record.</p>
-      {stories.length
-        ? <div className="v4-quotes">{stories.map(story => <blockquote key={story.id}>
-            <p>{story.quote}</p>
-            <footer>{story.name}{story.course ? ` · ${story.course}` : ""}</footer>
-          </blockquote>)}</div>
-        : <p className="v4-band-note">Named learner quotes appear here after publication with consent, college and project.</p>}
+      {stories.length > 0 && <div className="v4-quotes">{stories.map(story => <blockquote key={story.id}>
+        <p>{story.quote}</p>
+        <footer>{story.name}{story.course ? ` · ${story.course}` : ""}</footer>
+      </blockquote>)}</div>}
     </div>
   </section>
 }
@@ -135,7 +103,7 @@ export function FinalCtaV4() {
   return <section id="start" className="v4-final" aria-labelledby="start-title">
     <div className="portal-width">
       <h2 id="start-title">Start with one project.</h2>
-      <p>No sign-in needed. Pick a discipline, do the brief, and see what a mentor would say.</p>
+      <p>No sign-in needed. Do the brief, and see what a mentor would say.</p>
       <div className="portal-actions">
         <button type="button" className="portal-button" onClick={() => openWorkspace(initialJourney(), 0)}>Try a project</button>
         <Link className="portal-button secondary" to="/#programmes">See programmes</Link>

@@ -156,14 +156,7 @@ export function SkyLabWorkspaceV4({ fullLab }: { fullLab?: ReactNode }) {
           <p className="portal-label">SkyLab · Try a project</p>
           <h2 id="v4-lab-title">Try the work <em>before you enrol.</em></h2>
         </div>
-        <p>Every programme follows the same five stages: read a brief, build in SkyLab, act on mentor review, publish a portfolio piece and practise the interview. Pick a field and try a short sample.</p>
-      </div>
-      <div className="jl-fields" role="group" aria-label="Choose a sample project">
-        {JOURNEYS.map((item, i) => <button key={item.id} type="button" aria-pressed={i === k} onClick={() => { setK(i); writeShareableUrl(item.id, projects[i].step) }}>
-          <img src={item.photos[0].src} alt="" width={28} height={28} loading="lazy" style={{ objectPosition: item.photos[0].position }}/>
-          <span><b>{item.chip}</b><small>{item.project}</small></span>
-          {isComplete(item, projects[i]) && <em className="jl-done" aria-label="revised">✓</em>}
-        </button>)}
+        <p>Read the brief, build in SkyLab, act on mentor review, publish a portfolio piece and practise the interview. Try this sample before you enrol.</p>
       </div>
       <div className="jl-workspace" data-kind={j.kind} data-step={s.step}>
         <div className="jl-top">
