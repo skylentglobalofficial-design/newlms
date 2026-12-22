@@ -125,7 +125,7 @@ for(const offer of FOUNDING_OFFERS){
   assert.equal(record?.duration_label,offer.duration)
 }
 assert.equal(records.find(p=>p.tuition_slot==="builder")?.seat_limit,20)
-for(const goal of ["Learn a Skill / Course","Get Job-Ready / Switch Role","Add-on for Your Degree"])assert(landing.includes(goal))
+for(const goal of ["Learn a skill","Follow a career track","Practise in SkyLab","Find your path","Keep a career portfolio","Bring this to a college"])assert(landing.includes(goal))
 assert(!landing.includes("Advanced Cert / Degree Add-on"))
 assert(landing.includes("<ModuleStudio catalogue={catalogue}/>"))
 const {id,tuition_slot,revision,updated_at,...fields}=workshop
@@ -151,8 +151,11 @@ for (const [name,href] of [
   assert(chrome.includes('"'+name+'"')&&chrome.includes('"'+href+'"'),name)
   assert(app.includes('path="'+href+'"'),href)
 }
-for(const id of ["how-it-works","what-you-get","modules","tuition"]){
-  assert(chrome.includes('"/#'+id+'"')&&landing.includes('id="'+id+'"'), id)
+for(const id of ["programmes","skyai","tuition"]){
+  assert(chrome.includes('"/#'+id+'"'), id)
+}
+for(const id of ["how-it-works","what-you-get","modules","tuition","skyai","path","career"]){
+  assert(landing.includes('id="'+id+'"')||readFileSync("src/pages/founding/journey/HomeSectionsV4.tsx","utf8").includes('id="'+id+'"'), id)
 }
 assert(chrome.includes("For Colleges &amp; Universities"))
 for(const target of ["/sprint","/sprint?track=deployment","/courses","/diagnostic","/skylent-college-pilot.pdf"]) assert((chrome+landing).includes('"'+target+'"'),target)

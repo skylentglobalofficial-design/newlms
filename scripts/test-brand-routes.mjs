@@ -75,8 +75,11 @@ async function inspect(page,width,path,errors) {
       assert.equal(await page.locator(".portal-nav").evaluate(el=>getComputedStyle(el).position),"sticky")
       assert.deepEqual(await page.locator("#portal-links a").allTextContents(),campus?
         ["Overview","Bootcamps","TPO & NAAC Report","Rollout","Contact"]:
-        ["How It Works","What You Get","Modules","SkyLab","Tuition","Skill Check"])
-      assert.equal(await page.locator(".portal-nav .portal-button").textContent(),campus?"Campus Proposal":"Reserve · ₹499")
+        ["Programmes","SkyLab","SkyAI","Path","Career","Tuition"])
+      const headerAction=await page.locator(".portal-nav .portal-button").textContent()
+      if(campus)assert.equal(headerAction,"Campus Proposal")
+      else if(path==="/")assert.equal(headerAction,"See programmes")
+      else assert.equal(headerAction,"Reserve · ₹499")
       const footer=await page.locator(".career-footer").innerText()
       for(const item of ["Skylent Global Private Limited","Patia, Bhubaneswar, Odisha 751024","ceo@skylent.in","support@skylent.live","+91 6370044001","No job guarantee — outcomes depend on shipped work and interview readiness"])assert(footer.includes(item),item)
       assert(anchors.some(href=>href==="https://wa.me/916370044001"))
@@ -103,11 +106,11 @@ async function inspect(page,width,path,errors) {
         return [r.y,r.height,el.innerText.trim()]
       }))
       assert.deepEqual(boxes[0].slice(0,2),boxes[1].slice(0,2))
-      assert.deepEqual(boxes.map(b=>b[2]),["Try a project","See programmes"])
-      await page.locator("#proof").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}))
-      const proof=await page.locator("#proof").boundingBox()
+      assert.deepEqual(boxes.map(b=>b[2]),["Choose your goal","See programmes"])
+      await page.locator("#goals").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}))
+      const goals=await page.locator("#goals").boundingBox()
       const bar=await page.locator(".skylent-mobile-tabbar").boundingBox()
-      assert(proof.y+proof.height+6<=bar.y,"Proof strip clearance")
+      assert(goals.y+Math.min(goals.height,120)+6<=bar.y,"Goal cards clearance")
     }
     if(path==="/colleges"){
       assert(await page.locator(".campus-title span").evaluate(el=>{

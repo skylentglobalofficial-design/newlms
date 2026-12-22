@@ -19,7 +19,7 @@ for (const [w, h] of viewports) {
   page.setDefaultTimeout(12000)
   await page.goto(origin + "/?public=1", { waitUntil: "networkidle" })
   const h1 = (await page.locator("#hero h1").innerText()).replace(/\s+/g, " ").trim()
-  ok(`${w} headline`, h1 === "Let your work introduce you.", h1)
+  ok(`${w} headline`, h1 === "Learn and build in one place.", h1)
   const who = await page.locator("#hero .v4-who").innerText()
   ok(`${w} default project Tech`, who.includes("Tech"), who)
   ok(`${w} no discipline chips`, await page.locator(".v4-chip, #student-work, #mentors").count() === 0)

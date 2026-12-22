@@ -188,44 +188,42 @@ function Hero({campus=false,offer,announcement}:{campus?:boolean;offer?:Programm
 
 type Catalogue = ReturnType<typeof useProgrammes>
 
-function SkillLink({item,to}:{item:Programme;to:string}){
-  return <Link className="goal-offer" to={to}>
-    <span>{item.title}<small>{schedule(item)}{item.schedule_label?" · "+item.schedule_label:item.tuition_slot==="workshop"?" · Sat–Sun":""}</small></span>
-    <strong>{money(item.fee_inr)} {arrow}</strong>
-  </Link>
-}
+const platformGoals = [
+  ["01 / Skills", "Learn a skill", "Open the published courses and see the fee, schedule, and work for each one.", "/courses", "See courses"],
+  ["02 / Tracks", "Follow a career track", "Longer tracks use SkyLab projects, review, and interview practice.", "/tracks", "See career tracks"],
+  ["03 / SkyLab", "Practise in SkyLab", "Try a sample brief, build, and review in the browser before you enrol.", "/skylab", "Open SkyLab"],
+  ["04 / Path", "Find your path", "Path Finder asks where you are and what you want, then gives one next step.", "/path", "Open Path Finder"],
+  ["05 / Career", "Keep a career portfolio", "Save your profile, the projects you choose to keep, and published job listings.", "/career-os", "Open Career Portfolio"],
+  ["06 / Campus", "Bring this to a college", "Campus bootcamps are for departments. Your college decides credit. Skylent does not award degrees.", "/colleges", "See campus programmes"],
+] as const
 
-function StudentGoals({catalogue}:{catalogue:Catalogue}){
-  const slot=(name:Programme["tuition_slot"])=>catalogue.items.find(item=>item.tuition_slot===name&&(name==="campus"||item.portal!=="colleges"))
-  const workshop=slot("workshop"),builder=slot("builder"),full=slot("full"),campus=slot("campus")
+function StudentGoals(){
   return <section id="goals" className="stone" aria-labelledby="goal-heading">
     <div className="portal-width">
+      <p className="portal-label">One platform</p>
       <h2 id="goal-heading">What’s <em>your goal?</em></h2>
-      <Loading catalogue={catalogue}/>
-      {catalogue.status==="ready"&&<div className="portal-goals">
-        <article>
-          <p className="portal-label">01 / Skills</p>
-          <h3>Learn a Skill / Course</h3>
-          <div className="goal-options">
-            {workshop&&<SkillLink item={workshop} to="/sprint"/>}
-            {builder&&<SkillLink item={builder} to="/sprint?track=deployment"/>}
-            {!workshop&&!builder&&<Link to="/courses">Browse published skills {arrow}</Link>}
-          </div>
-        </article>
-        <article>
-          <p className="portal-label">02 / Career</p>
-          <h3>Get Job-Ready / Switch Role</h3>
-          {full?<><p>Get senior feedback on a SkyLab project{full.interview_slots!==0?" and practise explaining your work in "+(full.interview_slots??3)+" mock interviews":""}.</p>
-            <Link className="goal-offer" to={"/courses/"+full.slug}><span>{full.title}</span><strong>{money(full.fee_inr)} {arrow}</strong></Link></>:
-            <Link to="/tracks">Browse career tracks {arrow}</Link>}
-        </article>
-        <article>
-          <p className="portal-label">03 / Campus</p>
-          <h3>Add-on for Your Degree</h3>
-          <p>Build a portfolio project at a campus bootcamp. Your college decides credit. Skylent offers NAAC-aligned documentation and does not award degrees.</p>
-          <Link className="goal-offer" to="/colleges"><span>₹0 cost to college{campus&&<small>Optional registration · {money(campus.fee_inr)}/student</small>}</span>{arrow}</Link>
-        </article>
-      </div>}
+      <p className="platform-lead">Pick the door that matches what you want to do. Each one opens a real part of Skylent.</p>
+      <div className="portal-goals platform-goals">
+        {platformGoals.map(([label,title,text,to,action])=><article key={to}>
+          <p className="portal-label">{label}</p>
+          <h3>{title}</h3>
+          <p>{text}</p>
+          <Link to={to}>{action} {arrow}</Link>
+        </article>)}
+      </div>
+    </div>
+  </section>
+}
+
+function PlatformBand({id,label,title,text,to,action}:{id:string;label:string;title:ReactNode;text:string;to:string;action:string}){
+  return <section id={id} className="platform-band" aria-labelledby={id+"-title"}>
+    <div className="portal-width platform-band-row">
+      <div>
+        <p className="portal-label">{label}</p>
+        <h2 id={id+"-title"}>{title}</h2>
+        <p>{text}</p>
+      </div>
+      <Link className="portal-button" to={to}>{action} {arrow}</Link>
     </div>
   </section>
 }
@@ -327,16 +325,20 @@ export function FoundingHome(){
     const frame=requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView({block:"start"}))
     return ()=>cancelAnimationFrame(frame)
   },[hash,key,search,catalogue.status])
-  return <PortalShell reserveFee={catalogue.items.find(p=>p.tuition_slot==="workshop")?.fee_inr}>
+  return <PortalShell reserveAction={{label:"See programmes",to:"/#programmes"}}>
     <JourneyLinkProvider>
       <HeroV4/>
-      <ProofStripV4 partners={source.config?.partners}/>
-      <LazySkyLabWorkspaceV4 fullLab={<Link to="/labs">Open the full SkyLab workspace →</Link>}/>
-      <HowItWorksV4/>
+      <ProofStripV4/>
+      <StudentGoals/>
       <Featured catalogue={catalogue}/>
+      <LazySkyLabWorkspaceV4 fullLab={<Link to="/labs">Open the full SkyLab workspace →</Link>}/>
+      <PlatformBand id="skyai" label="SkyAI" title={<>Ask while you <em>learn.</em></>} text="SkyAI explains the lesson in front of you and helps with the next attempt. Guidance on this homepage is a prepared example, not a live answer." to="/courses" action="Open a course"/>
+      <PlatformBand id="path" label="Path Finder" title={<>Not sure <em>where to start?</em></>} text="Path Finder asks where you are, what you can do, and where you want to go. It returns one next step on this platform." to="/path" action="Open Path Finder"/>
+      <PlatformBand id="career" label="Career Portfolio" title={<>Keep the work <em>for the next role.</em></>} text="Career Portfolio holds your profile, projects you choose to keep, and published employer listings. A job is not guaranteed." to="/career-os" action="Open Career Portfolio"/>
+      <HowItWorksV4/>
       <MentorsV4/>
       <Journey/>
-      <StudentGoals catalogue={source}/><ModuleStudio catalogue={catalogue}/><SkyLab/><Tuition catalogue={catalogue}/>
+      <ModuleStudio catalogue={catalogue}/><SkyLab/><Tuition catalogue={catalogue}/>
       <OutcomesV4/>
       <Trust/>
       <FinalCtaV4/>
