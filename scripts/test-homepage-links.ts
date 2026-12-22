@@ -64,6 +64,8 @@ assert.equal(pwa.name,"Skylent — Practical Tech, Data & AI Career Programmes")
 assert.equal(pwa.theme_color,"#4C1D95")
 assert(pwa.icons.some((item:{src:string})=>item.src==="/favicon.svg?v=royal-purple-20261214"))
 const landing=readFileSync("src/pages/founding/FoundingLaunch.tsx","utf8")
+  +readFileSync("src/pages/founding/journey/HomeSectionsV4.tsx","utf8")
+  +readFileSync("src/pages/founding/journey/HeroV4.tsx","utf8")
 import { initialProgrammes } from "./fixtures/homepage/programmes"
 import { programmeInput } from "../server/src/lib/programme-schema"
 import { FOUNDING_OFFERS } from "../server/src/lib/founding-offers"

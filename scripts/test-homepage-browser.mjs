@@ -1161,7 +1161,8 @@ async function runFoundingLaunch(viewport) {
       for(const text of ["Skylent Global Private Limited","Patia, Bhubaneswar, Odisha 751024","ceo@skylent.in","support@skylent.live","+91 6370044001"])assert(footer.includes(text),text)
       assert.equal(await page.locator('.career-footer a[href="tel:+916370044001"]').count(),1)
       assert.doesNotMatch(await page.locator(".portal").innerText(),/For Businesses|For Enterprise|Career\s+OS|Verified Work Dossier|Applied\s+Work\s+Sprint|Synergistic|AI-Powered Future/i)
-      assert.match(await page.locator(".portal-proof").textContent(),/1,000\+ live student tech demos delivered across SSU & JKU, Jan–Apr 2026/)
+      if(campus)assert.match(await page.locator(".portal-proof").textContent(),/1,000\+ live student tech demos delivered across SSU & JKU, Jan–Apr 2026/)
+      else assert.doesNotMatch(await page.locator(".portal").innerText(),/SSU|JKU|1,000\+/)
       assert.equal(await strip.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(10, 10, 13)")
       assert.equal(await page.locator(".portal-nav .portal-brand img").getAttribute("src"),"/skylent-purple-mark.svg")
       const footerHeadings=page.locator(".portal .career-footer h2")
@@ -1193,13 +1194,13 @@ async function runFoundingLaunch(viewport) {
       if(campus){
         await page.locator(".portal-frame img").evaluate(img=>img.decode())
         assert.equal(await page.locator(".portal-frame img").getAttribute("src"),"/images/campus-innovation-hall.jpg")
+        assert.equal(await page.locator(".portal-dock").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)")
       }else{
-        const photo=page.locator(".portal-frame--studio img")
+        const photo=page.locator(".v4-photo img")
         await photo.evaluate(img=>img.decode())
-        assert.equal(await photo.getAttribute("src"),"/images/full-stack-dev.jpg")
         assert(await photo.evaluate(img=>img.naturalWidth>0))
+        assert.match(await page.locator("#hero").innerText(),/Sample journey/)
       }
-      assert.equal(await page.locator(".portal-dock").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)")
       for(const [selector,font] of [["#hero h1","Instrument Serif"],["#hero em","Instrument Serif"],["#hero .portal-label","JetBrains Mono"],[".portal-copy h1+p","Plus Jakarta Sans"]]){
         assert((await page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily)).includes(font),font)
       }
@@ -1237,32 +1238,24 @@ async function runFoundingLaunch(viewport) {
       for(const tag of ['meta[property="og:title"]','meta[name="twitter:title"]'])assert.equal(await page.locator(tag).getAttribute("content"),await page.title())
       assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"/favicon.svg?v=royal-purple-20261214")
       for(const tag of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])assert.match(await page.locator(tag).getAttribute("content"),/grad students and working professionals, plus campus workshops for colleges/)
-      assert.match(await page.locator("#hero h1").textContent(),/Build real production projects with senior engineers\./)
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","goals","featured","how-it-works","what-you-get","modules","skylab","tuition","trust"])
-      const white="rgb(255, 255, 255)",stone="rgb(246, 244, 239)"
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor)),[white,stone,white,stone,white,stone,"rgb(10, 10, 13)",white,stone])
+      assert.match(await page.locator("#hero h1").textContent(),/Let your work introduce you\./)
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","try-a-project","how-it-works","featured","what-you-get","goals","modules","skylab","tuition","outcomes","trust","start"])
       const actions=page.locator("#hero .portal-actions > *")
       assert.equal(await actions.first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)")
-      assert.deepEqual(await actions.evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),["/sprint",null])
-      assert.equal(await page.locator("#hero a[href='/courses']").count(),1)
-      assert.equal(await page.locator("#hero").getByRole("link",{name:"Reserve Seat · ₹499",exact:true}).count(),1)
-      assert.equal(await actions.first().locator("span").first().innerText(),"Reserve Seat · ₹499")
+      assert.equal(await page.locator("#hero").getByRole("button",{name:"Try a project"}).count(),1)
+      assert.equal(await page.locator("#hero").getByRole("link",{name:"See programmes"}).count(),1)
+      assert.equal(await page.locator(".v4-chip,#student-work,#mentors,.jl-fields").count(),0)
+      assert.match(await page.locator("#hero .v4-who").innerText(),/Tech/)
+      assert.equal(await page.locator("#proof").count(),0)
+      assert.doesNotMatch(await page.locator(".portal").innerText(),/SSU|JKU|1,000\+|appear here when published|Named learner quotes/)
+      assert.equal(await page.locator("#featured .pc-card").count(),fixture.programmesV2.filter(p=>p.is_featured).length)
       if(viewport.width===390){
-        const lines=await actions.evaluateAll(nodes=>nodes.map(node=>{
-          const range=document.createRange()
-          range.selectNodeContents(node.querySelector("span")??node)
-          return {height:node.getBoundingClientRect().height, clipped:node.scrollWidth>node.clientWidth, top:node.getBoundingClientRect().top,lines:new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top))).size}
-        }))
-        assert.equal(lines[0].top,lines[1].top)
-        assert.equal(lines[0].height,lines[1].height)
-        assert(lines.every(row=>!row.clipped))
-        assert(await page.locator(".fl.portal").evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom)>=96))
-        assert.deepEqual(lines.map(row=>row.lines),[1,1])
+        assert.equal(await page.locator(".v4-play").count(),0)
+        assert.match(await page.locator(".v4-of-five").innerText(),/1 of 5/)
+        assert(await page.locator(".fl.portal").evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom)>=84))
       }
-      assert.equal(await actions.last().textContent(),"Take 2-Min Skill Check")
-      assert.equal(await page.locator(".cohort").textContent(),"26–27 Dec 2026 · Sat–Sun live")
       assert.equal(await page.locator(".fl-dossier,#video-testimonials,.portal a[href='/business']").count(),0)
-      assert.deepEqual(await page.locator("#how-it-works li h3").allTextContents(),["Join the 2-Day Live Workshop","Build & Ship Inside SkyLab","Senior Engineer PR & SQL Reviews","GitHub Portfolio + Mock Interviews"])
+      assert.deepEqual(await page.locator("#how-it-works li h3").allTextContents(),["Brief","Build","Review","Portfolio","Interview"])
       assert.deepEqual(await page.locator("#what-you-get article h3").allTextContents(),["College Graduates & Freshers","Working Professionals"])
       assert.equal(await page.locator("#what-you-get li").count(),8)
       assert.deepEqual(await page.locator("#what-you-get article .portal-label").allTextContents(),["Weekday Evening + Sat–Sun","Sat–Sun Only"])
@@ -1275,76 +1268,32 @@ async function runFoundingLaunch(viewport) {
       assert.match(await page.locator(".fl-founder-card").innerText(),/Tarini Prasad Tripathy/)
       assert.equal(await page.locator(".fl-founder-card .fl-person-initials").innerText(),"TP")
       assert.equal(await page.locator(".fl-founder-card img,.fl-founder-link,#industry-mentors").count(),0)
-      const dock=await page.locator(".portal-dock").boundingBox()
-      let bottom=viewport.height
-      if(viewport.width<=768){
-        const nav=page.locator('.skylent-mobile-tabbar[data-brand="career-purple"] .is-active')
-        await nav.waitFor({state:"visible"})
-        assert.equal(await nav.evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)")
-        bottom=(await page.locator(".skylent-mobile-tabbar").boundingBox()).y
-      }
-      assert(dock.height>=44,"Walkthrough must retain a usable tap target")
-      if(viewport.width>820)assert(dock.y+dock.height<=bottom,"Desktop walkthrough dock fits above the fold")
-      if(viewport.width===390){
-        assert.equal(await page.evaluate(()=>window.scrollY),0,"Check the first viewport before scrolling")
-        const skills=await page.locator(".portal-proof a").boundingBox()
-        assert(skills.y>=0 && skills.height>=44 && skills.y+skills.height+6<=bottom,"Explore skills overlaps the bottom bar: "+JSON.stringify({skills,bottom}))
-        const cdp=await page.context().newCDPSession(page)
-        try {
-          await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{bottom:34}})
-          const clearance=await page.evaluate(()=>{
-            const nav=document.querySelector(".skylent-mobile-tabbar")
-            const gap=el=>nav.getBoundingClientRect().top-el.getBoundingClientRect().bottom
-            const skills=document.querySelector(".portal-proof a")
-            const initialGap=gap(skills)
-            const rect=skills.getBoundingClientRect()
-            const clickable=skills.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2))
-            skills.scrollIntoView({block:"end",behavior:"instant"})
-            const skillsGap=gap(skills)
-            const card=document.querySelector("#tuition article:last-child a.portal-button")
-            card.scrollIntoView({block:"end",behavior:"instant"})
-            return {initialGap,clickable,skillsGap,cardGap:gap(card),padding:parseFloat(getComputedStyle(document.querySelector(".fl.portal")).paddingBottom)}
-          })
-          assert(clearance.padding>=96+34 && clearance.initialGap>=12 && clearance.clickable && clearance.skillsGap>=6 && clearance.cardGap>=6,
-            "Keep links clear of the mobile bar with a bottom inset: "+JSON.stringify(clearance))
-        } finally {
-          await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{}})
-          await cdp.detach()
-          await page.evaluate(()=>scrollTo({top:0,behavior:"instant"}))
-        }
-      }
-      assert(await page.locator(".portal-frame--studio").evaluate(el=>el.scrollWidth<=el.clientWidth),"Product preview must not clip horizontally")
       await screenshot("homepage")
-      await actions.last().click()
-      const check=page.getByRole("dialog",{name:"2-Min Skill Check"})
-      await verifyWhatsApp(check)
-      for(const text of ["Skylent Global Private Limited","Patia, Bhubaneswar, Odisha 751024","ceo@skylent.in","support@skylent.live","+91 6370044001"])assert((await check.innerText()).includes(text),text)
-      for(const option of [0,2,0]){
-        assert.doesNotMatch(await check.innerText(),/₹(?:10|12|14|2),000/)
-        await check.locator(".portal-check button").nth(option).click()
+      await page.locator("#hero").getByRole("button",{name:"Try a project"}).click()
+      await page.locator("#try-a-project .jl-workspace").waitFor()
+      assert.match(await page.locator(".jl-here").innerText(),/You’re on: Tech, Brief/)
+      assert.equal(await page.locator("#try-a-project .jl-fields").count(),0)
+      await page.evaluate(()=>localStorage.setItem("skylent:hero-discipline","fin"))
+      await go("/?d=fin&stage=build")
+      await page.locator("#try-a-project .jl-workspace").waitFor()
+      assert.match(await page.locator(".jl-here").innerText(),/Finance, Build/)
+      await page.locator(".portal-nav .portal-brand").click()
+      await page.waitForURL(origin+"/")
+      await page.locator("#hero .v4-who").filter({hasText:"Tech"}).waitFor()
+      assert.equal(await page.evaluate(()=>window.scrollY),0)
+      if(viewport.width<=1023){
+        await page.locator("#tuition").evaluate(e=>e.scrollIntoView({behavior:"instant"}))
+        await page.locator(".v4-mobile-bar").waitFor()
+        await page.locator(".v4-mobile-bar").getByRole("button",{name:"Try a project"}).click()
+        await page.locator("#try-a-project .jl-workspace").waitFor()
+        await page.locator(".v4-mobile-bar").waitFor({state:"hidden"})
       }
-      assert.match(await check.innerText(),/3 of 3 correct/)
-      assert.equal(await check.locator('a[href="/diagnostic?mode=full"]').count(),1)
-      await page.keyboard.press("Escape")
-      await check.waitFor({state:"detached"})
-      await page.getByRole("button",{name:/45-second SkyLab walkthrough/}).click()
-      const tour=page.getByRole("dialog",{name:"SkyLab walkthrough"})
-      await tour.getByRole("button",{name:"Pause"}).click()
-      const slider=tour.getByRole("slider")
-      assert.equal(await slider.getAttribute("max"),"45")
-      await slider.fill("16")
-      assert.match(await tour.innerText(),/Run the query/)
-      await slider.fill("45")
-      assert.match(await tour.innerText(),/Review and ship/)
-      await tour.getByRole("button",{name:"Replay"}).click()
-      await page.keyboard.press("Escape")
-      await tour.waitFor({state:"detached"})
       for(const id of ["how-it-works","what-you-get","tuition","trust"]){
         await page.locator("#"+id).evaluate(e=>e.scrollIntoView({behavior:"instant"}))
         assert.equal((await page.locator(".portal-nav").boundingBox()).y,0)
         await screenshot(id)
       }
-      await checkFaq("#trust",5)
+      await checkFaq("#trust",8)
       await noOverflow()
     })
     await step("Goal cards link to four published paths and all three catalogues remain reachable",async()=>{

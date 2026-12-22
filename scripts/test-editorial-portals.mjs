@@ -145,7 +145,7 @@ try {
         }
         if (path === "/") {
           const ctas = page.locator("#hero .portal-actions > *")
-          assert.equal(await ctas.first().locator("span").first().innerText(), "Reserve Seat · ₹499")
+          assert.equal(await ctas.first().innerText(), "Try a project")
           if (mobile) {
             const [a, b] = await ctas.evaluateAll((nodes) =>
               nodes.map((n) => {
@@ -161,11 +161,9 @@ try {
             )
             assert.deepEqual(a, b)
             assert(a[2] && a[3] === 1)
-            const link = await page.locator(".portal-proof a").boundingBox(),
+            const story = await page.locator(".v4-show").boundingBox(),
               nav = await page.locator(".skylent-mobile-tabbar").boundingBox()
-            assert(link.y + link.height < nav.y)
-            const dock=await page.locator(".portal-frame--studio .portal-dock button").boundingBox()
-            assert(dock.y+dock.height<=nav.y)
+            assert(story.y < nav.y)
           }
           const wrongLinks = await page
             .locator('a[href*="wa.me/"]')
