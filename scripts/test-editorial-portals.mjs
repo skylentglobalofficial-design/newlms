@@ -145,7 +145,7 @@ try {
         }
         if (path === "/") {
           const ctas = page.locator("#hero .portal-actions > *")
-          assert.equal(await ctas.first().innerText(), "Try a project")
+          assert.equal(await ctas.first().innerText(), "Choose your goal")
           if (mobile) {
             const [a, b] = await ctas.evaluateAll((nodes) =>
               nodes.map((n) => {

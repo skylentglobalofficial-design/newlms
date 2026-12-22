@@ -1178,11 +1178,11 @@ async function runFoundingLaunch(viewport) {
         ["Overview","/colleges"],["Bootcamps","/colleges/bootcamps"],["TPO & NAAC Report","/colleges/tpo-report"],
         ["Rollout","/colleges/rollout"],["Contact","/colleges/contact"],
       ]:[
-        ["How It Works","/#how-it-works"],["What You Get","/#what-you-get"],["Modules","/#modules"],["SkyLab","/skylab"],["Tuition","/#tuition"],["Skill Check","/diagnostic"],
+        ["Programmes","/#programmes"],["SkyLab","/skylab"],["SkyAI","/#skyai"],["Path","/path"],["Career","/career-os"],["Tuition","/#tuition"],
       ]
       assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>[a.textContent,a.getAttribute("href")])),expected)
-      assert.equal(await nav.locator(".portal-button").getAttribute("href"),campus?"/skylent-college-pilot.pdf":"/sprint")
-      assert.equal(await nav.locator(".portal-button").textContent(),campus?"Campus Proposal":"Reserve · ₹499")
+      assert.equal(await nav.locator(".portal-button").getAttribute("href"),campus?"/skylent-college-pilot.pdf":"/#programmes")
+      assert.equal(await nav.locator(".portal-button").textContent(),campus?"Campus Proposal":"See programmes")
       assert.equal(await nav.locator('a[href*="#"]').count(),campus?0:4)
       assert.equal(await strip.locator(".portal-login").getAttribute("href"),"/login")
       assert(footer.includes("No job guarantee — outcomes depend on shipped work and interview readiness"))
@@ -1238,12 +1238,16 @@ async function runFoundingLaunch(viewport) {
       for(const tag of ['meta[property="og:title"]','meta[name="twitter:title"]'])assert.equal(await page.locator(tag).getAttribute("content"),await page.title())
       assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"/favicon.svg?v=royal-purple-20261214")
       for(const tag of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])assert.match(await page.locator(tag).getAttribute("content"),/grad students and working professionals, plus campus workshops for colleges/)
-      assert.match(await page.locator("#hero h1").textContent(),/Let your work introduce you\./)
-      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","try-a-project","how-it-works","featured","what-you-get","goals","modules","skylab","tuition","outcomes","trust","start"])
+      assert.match(await page.locator("#hero h1").textContent(),/Learn and build in one place\./)
+      assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),["hero","goals","featured","try-a-project","skyai","path","career","how-it-works","what-you-get","modules","skylab","tuition","outcomes","trust","start"])
       const actions=page.locator("#hero .portal-actions > *")
       assert.equal(await actions.first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(76, 29, 149)")
-      assert.equal(await page.locator("#hero").getByRole("button",{name:"Try a project"}).count(),1)
+      assert.equal(await page.locator("#hero").getByRole("link",{name:"Choose your goal"}).count(),1)
       assert.equal(await page.locator("#hero").getByRole("link",{name:"See programmes"}).count(),1)
+      assert.equal(await page.locator("#hero").getByRole("button",{name:"Try a project"}).count(),1)
+      assert.match(await page.locator("#hero").innerText(),/one Skylent platform/)
+      assert.equal(await page.locator("#skyai").count(),1)
+      assert.equal(await page.locator("#career a[href='/career-os']").count(),1)
       assert.equal(await page.locator(".v4-chip,#student-work,#mentors,.jl-fields").count(),0)
       assert.match(await page.locator("#hero .v4-who").innerText(),/Tech/)
       assert.equal(await page.locator("#proof").count(),0)
@@ -1296,18 +1300,15 @@ async function runFoundingLaunch(viewport) {
       await checkFaq("#trust",8)
       await noOverflow()
     })
-    await step("Goal cards link to four published paths and all three catalogues remain reachable",async()=>{
+    await step("Goal cards open the platform paths and all three catalogues remain reachable",async()=>{
       await go("/")
       await verifySurfaceTokens()
       await page.locator("#goals article").first().waitFor()
-      assert.deepEqual(await page.locator("#goals h3").allTextContents(),["Learn a Skill / Course","Get Job-Ready / Switch Role","Add-on for Your Degree"])
-      const goals=await page.locator("#goals article").allTextContents()
-      for(const text of ["₹499","26–27 Dec 2026","₹4,999","Starts 3 Jan 2027","Max 20 seats"])assert(goals[0].includes(text),text)
-      for(const text of ["12-Week Full Career Track","3 mock interviews","₹11,999"])assert(goals[1].includes(text),text)
-      for(const text of ["₹0 cost to college","₹499/student","NAAC-aligned"])assert(goals[2].includes(text),text)
-      assert.match(goals[2],/does not award degrees/i)
-      assert.doesNotMatch(goals[2],/UGC|accredited degree|degree programme/i)
-      const targets=["/sprint","/sprint?track=deployment","/courses/full-career-track","/colleges"]
+      assert.deepEqual(await page.locator("#goals h3").allTextContents(),["Learn a skill","Follow a career track","Practise in SkyLab","Find your path","Keep a career portfolio","Bring this to a college"])
+      const goals=await page.locator("#goals").innerText()
+      assert.match(goals,/does not award degrees/i)
+      assert.doesNotMatch(goals,/UGC|accredited degree|degree programme|SSU|JKU/i)
+      const targets=["/courses","/tracks","/skylab","/path","/career-os","/colleges"]
       assert.deepEqual(await page.locator("#goals a").evaluateAll(nodes=>nodes.map(a=>a.getAttribute("href"))),targets)
       assert.doesNotMatch(await page.locator(".portal").innerText(),/₹(?:500|10,000|12,000|14,000|2,000)/)
       await page.locator("#goals").evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}))
@@ -1318,8 +1319,6 @@ async function runFoundingLaunch(viewport) {
         await page.locator('#goals a[href="'+path+'"]').click()
         await page.waitForURL(origin+path)
         await page.locator("main h1").first().waitFor()
-        if(path.startsWith("/sprint"))await page.locator(".fl-price").filter({hasText:path.includes("?")?"₹4,999":"₹499"}).waitFor()
-        if(path.startsWith("/courses/"))await page.locator(".pc-spec").filter({hasText:"₹11,999"}).waitFor()
         if(path==="/colleges")await page.locator(".campus-dock").filter({hasText:"₹499"}).waitFor()
         await noOverflow()
         await go("/")

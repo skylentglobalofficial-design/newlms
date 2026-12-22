@@ -99,11 +99,11 @@ export function FinalCtaV4() {
   const { openWorkspace } = useJourneyLink()
   return <section id="start" className="v4-final" aria-labelledby="start-title">
     <div className="portal-width">
-      <h2 id="start-title">Start with one project.</h2>
-      <p>No sign-in needed. Do the brief, and see what a mentor would say.</p>
+      <h2 id="start-title">Start from your goal.</h2>
+      <p>Choose a path on this platform, or try a sample project in SkyLab with no sign-in.</p>
       <div className="portal-actions">
-        <button type="button" className="portal-button" onClick={() => openWorkspace(initialJourney(), 0)}>Try a project</button>
-        <Link className="portal-button secondary" to="/#programmes">See programmes</Link>
+        <Link className="portal-button" to="/#goals">Choose your goal</Link>
+        <button type="button" className="portal-button secondary" onClick={() => openWorkspace(initialJourney(), 0)}>Try a project</button>
       </div>
     </div>
   </section>

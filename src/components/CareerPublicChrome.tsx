@@ -71,8 +71,8 @@ export function CareerFooter({focused=false}:{focused?:boolean}={}){
 export const CAMPUS_PROPOSAL = "/skylent-college-pilot.pdf"
 
 const individualLinks = [
-  ["How It Works","/#how-it-works"], ["What You Get","/#what-you-get"],
-  ["Modules","/#modules"], ["SkyLab","/skylab"], ["Tuition","/#tuition"], ["Skill Check","/diagnostic"],
+  ["Programmes","/#programmes"], ["SkyLab","/skylab"], ["SkyAI","/#skyai"],
+  ["Path","/path"], ["Career","/career-os"], ["Tuition","/#tuition"],
 ]
 const campusLinks = [
   ["Overview","/colleges"], ["Bootcamps","/colleges/bootcamps"],
@@ -93,7 +93,7 @@ function PortalSwitcher({campus}:{campus:boolean}) {
   </div>
 }
 
-export function PortalHeader({ campus, focused=false,reserveFee }: { campus: boolean; focused?:boolean;reserveFee?:number }) {
+export function PortalHeader({ campus, focused=false,reserveFee,reserveAction }: { campus: boolean; focused?:boolean;reserveFee?:number;reserveAction?:{label:string;to:string} }) {
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
   const location = useLocation()
@@ -125,7 +125,7 @@ export function PortalHeader({ campus, focused=false,reserveFee }: { campus: boo
             <Link key={href} to={href} aria-current={href===(location.pathname.replace(/\/$/,"")||"/")+(href.includes("#")?location.hash:"") ? "page" : undefined}>{label}</Link>)}
         </nav>
         {campus ? <a className="portal-button" href={CAMPUS_PROPOSAL} download>Campus Proposal</a> :
-          <Link className="portal-button" to="/sprint">{reserveFee?"Reserve · ₹"+reserveFee.toLocaleString("en-IN"):"Reserve seat"}</Link>}</>}
+          <Link className="portal-button" to={reserveAction?.to??"/sprint"}>{reserveAction?.label??(reserveFee?"Reserve · ₹"+reserveFee.toLocaleString("en-IN"):"Reserve seat")}</Link>}</>}
         {focused&&<span className="portal-label">Selected specialization</span>}
       </div>
     </header>

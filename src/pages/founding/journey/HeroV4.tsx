@@ -159,16 +159,14 @@ export function HeroV4({ pill, proof }: { pill?: ReactNode; proof?: ReactNode })
     <div className="portal-width">
       <div className="v4-grid">
         <div className="portal-copy v4-copy">
-          <p className="portal-label identity">Sample journey · Mentor review · Portfolio</p>
-          <h1 id="hero-title">Let your <em className="v4-mark">work<svg viewBox="0 0 212 17" preserveAspectRatio="none" aria-hidden="true"><path d="M1 11C43 3 130 -4 199 5C218 8 215 12 197 10C129 6 53 11 5 16C2 17 -1 14 1 11Z" fill="currentColor"/></svg></em> introduce you.</h1>
-          <p className="v4-intro">Do a real brief, get mentor review, leave with a portfolio piece and interview answers.</p>
+          <p className="portal-label identity">One platform · Courses · SkyLab · Career</p>
+          <h1 id="hero-title">Learn and <em className="v4-mark">build<svg viewBox="0 0 212 17" preserveAspectRatio="none" aria-hidden="true"><path d="M1 11C43 3 130 -4 199 5C218 8 215 12 197 10C129 6 53 11 5 16C2 17 -1 14 1 11Z" fill="currentColor"/></svg></em> in one place.</h1>
+          <p className="v4-intro">Courses, SkyLab practice, SkyAI guidance, and your career portfolio sit on one Skylent platform.</p>
           <div className="portal-actions v4-actions">
-            <button type="button" className="portal-button v4-try" onClick={() => openWorkspace(journey, stage)}>
-              <Icon path={ICONS.layer}/><span>Try a project</span>
-            </button>
+            <Link className="portal-button" to="/#goals"><span>Choose your goal</span></Link>
             <Link className="portal-button secondary" to="/#programmes"><span>See programmes</span></Link>
           </div>
-          <p className="v4-trust">Mentor review on every project · <a href="#programmes">See the programmes</a></p>
+          <p className="v4-trust"><button type="button" className="v4-open" onClick={() => openWorkspace(journey, stage)}>Try a project</button> · Sample journey in SkyLab</p>
           {pill}
         </div>
 

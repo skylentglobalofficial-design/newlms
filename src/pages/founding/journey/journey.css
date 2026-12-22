@@ -346,7 +346,7 @@ html #root .portal .jl-cap { font:500 11px/1.4 var(--portal-mono) !important; te
 .v4-chip[aria-pressed="true"] b { color:var(--v4-royal) }
 .v4-chip:focus-visible { outline:2px solid var(--v4-royal); outline-offset:2px }
 .v4-trust { margin:14px 0 0; font-size:13px; color:var(--v4-muted) }
-.v4-trust a { color:var(--v4-ink); text-decoration:underline; text-underline-offset:3px }
+.v4-trust a, .v4-trust .v4-open { color:var(--v4-ink); text-decoration:underline; text-underline-offset:3px; background:none; border:0; padding:0; font:inherit; cursor:pointer }
 
 /* ---------- Five stages, gallery, final CTA ---------- */
 .v4-band { padding:clamp(56px,7vw,96px) 0 }

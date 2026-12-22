@@ -34,12 +34,12 @@ export function Curriculum({item}:{item:Programme}){
       </details>)}</div>
 }
 
-export function PortalShell({children,campus=false,focused=false,reserveFee}:{children:ReactNode;campus?:boolean;focused?:boolean;reserveFee?:number}) {
+export function PortalShell({children,campus=false,focused=false,reserveFee,reserveAction}:{children:ReactNode;campus?:boolean;focused?:boolean;reserveFee?:number;reserveAction?:{label:string;to:string}}) {
   const {pathname,search}=useLocation()
   useEffect(()=>{window.scrollTo({top:0,behavior:"instant"})},[pathname,focused?search:""])
   return <div className="fl portal">
     <a href="#main-content" className="fl-skip">Skip to content</a>
-    <PortalHeader campus={campus} focused={focused} reserveFee={reserveFee}/>
+    <PortalHeader campus={campus} focused={focused} reserveFee={reserveFee} reserveAction={reserveAction}/>
     <main id="main-content" tabIndex={-1}>{children}</main>
     <CareerFooter focused={focused}/>
   </div>
@@ -114,7 +114,7 @@ export function Featured({catalogue}:{catalogue:ReturnType<typeof useProgrammes>
   const featured=catalogue.items.filter(row=>row.is_featured)
   return <section id="featured"><div className="portal-width">
     <p className="portal-label" id="programmes">Featured programmes</p>
-    <h2>Choose your <em>next project.</em></h2>
+    <h2>Programmes on <em>this platform.</em></h2>
     <Loading catalogue={catalogue}/>
     {catalogue.status==="ready"&&(featured.length?<Cards items={featured}/>:<p>More programmes will appear here when featured.</p>)}
     <div className="pc-browse">

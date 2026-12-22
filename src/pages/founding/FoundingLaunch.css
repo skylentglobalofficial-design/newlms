@@ -147,6 +147,7 @@ html:has(.portal),body:has(.portal) { overflow-x:clip }
 .fl #internship-sprint p { margin:10px 0 16px }
 @media(max-width:900px) {
   .portal-goals { grid-template-columns:minmax(0,1fr); gap:12px; margin-top:20px }
+  .platform-band-row { flex-direction:column; align-items:start }
   .portal-goals h3+p { margin:8px 0 12px }
   .portal-goals p.portal-label { margin-bottom:8px }
   .portal-goals a { min-height:40px }
@@ -322,6 +323,12 @@ body:has(.portal-dialog[open]) { overflow:hidden }
 .portal-copy h1.campus-title { text-wrap:balance }
 .portal .campus-title > span { display:block; font:inherit!important; font-size:clamp(24px,3.4vw,48px)!important; letter-spacing:inherit; white-space:nowrap }
 .portal .campus-title em { display:inline }
+.platform-lead { margin-top:14px; max-width:62ch }
+.platform-band { padding-block:clamp(36px,5vw,72px); border-top:1px solid var(--skylent-rule) }
+.platform-band-row { display:flex; align-items:end; justify-content:space-between; gap:28px }
+.platform-band h2 { margin-top:8px }
+.platform-band p:not(.portal-label) { margin-top:12px; max-width:62ch }
+.platform-band .portal-button { flex:0 0 auto }
 #goals .portal-goals article { min-width:0 }
 #goals .portal-goals h3 { text-wrap:balance }
 .goal-options { margin-top:auto; padding-top:14px }
