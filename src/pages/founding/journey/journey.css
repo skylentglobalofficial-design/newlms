@@ -286,7 +286,7 @@ html #root .portal .jl-cap { font:500 11px/1.4 var(--portal-mono) !important; te
   html #root .portal #hero.v4-hero .v4-actions { display:grid; grid-template-columns:1fr 1fr; margin-top:18px }
   html #root .portal #hero.v4-hero .v4-actions .portal-button { width:100%; padding-inline:8px; justify-content:center }
   .v4-fields { margin-top:20px; padding-top:16px }
-  .v4-field-list { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin-inline:-20px; padding:2px 20px }
+  .v4-field-list { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin-inline:-24px; padding:2px 24px }
   .v4-field-list::-webkit-scrollbar { display:none }
   .v4-field { flex:0 0 auto; scroll-snap-align:start; min-height:52px }
   .v4-field small { max-width:16ch }
@@ -302,8 +302,11 @@ html #root .portal .jl-cap { font:500 11px/1.4 var(--portal-mono) !important; te
   .jl-canvas-space { min-height:0; padding:20px 16px }
   .jl-top { grid-template-columns:minmax(0,1fr); grid-template-areas:"subject" "title" "status"; padding:16px }
   .jl-status { justify-self:start; text-align:left; margin-top:8px }
-  .jl-fields { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-inline:-20px; padding:2px 20px }
+  .jl-fields { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-inline:-24px; padding:2px 24px }
   .jl-fields button { flex:0 0 auto }
+}
+@media (max-width:680px) {
+  .v4-field-list, .jl-fields { margin-inline:-18px; padding-inline:18px }
 }
 @media (max-width:520px) {
   .v4-card { margin-left:5% }
