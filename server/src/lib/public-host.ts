@@ -99,8 +99,8 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
     ogTitle = page.title
     ogDesc = page.desc
   } else if (route === "/verify" || route.startsWith("/verify/")) {
-    ogTitle = "Verify a Skylent certificate"
-    ogDesc = "Check an issued certificate and view any assessed evidence available on its record."
+    ogTitle = "Verify a Skylent certificate or work receipt"
+    ogDesc = "Check an issued certificate or a workplace receipt that shows verified proof of work."
   } else if (route === "/events" || /^\/workshops?\/?$/.test(pathname) || route.startsWith("/events/")) {
     ogTitle = "Workshops and Events · Skylent"
     ogDesc = "See the published schedule, price and registration availability for Skylent workshops."

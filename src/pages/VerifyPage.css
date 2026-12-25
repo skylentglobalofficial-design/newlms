@@ -29,6 +29,8 @@
 .vfy-record .sky-spec { border-top-color: hsl(var(--site-ink)); }
 .vfy-record .sky-spec__row:last-child { border-bottom: 0; }
 .vfy-record .sky-spec__value { overflow-wrap: anywhere; }
+.vfy-receipt-actions { margin: 16px 0 12px; }
+.vfy-receipt-actions .sk-btn { min-height: 44px; }
 
 /* Visual Diploma Card */
 .vfy-diploma {
