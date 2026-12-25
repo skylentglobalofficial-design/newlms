@@ -72,4 +72,8 @@
   .public-sql__workspace { grid-template-columns: minmax(0, 1fr); }
 }
 .public-sql__jump {display:inline-flex;align-items:center;min-height:44px;color:#4c1d95;font-weight:700}
-#sql-editor-title {scroll-margin-top:104px}
+html:has(.public-sql) { scroll-padding-top: calc(var(--site-header-h, 67px) + 16px); }
+#sql-editor-title,
+#public-query,
+.public-sql .skylab-editor,
+.public-sql__editor { scroll-margin-top: calc(var(--site-header-h, 67px) + 16px); }

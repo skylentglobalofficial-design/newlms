@@ -111,6 +111,7 @@
 .pc-results button,.pc-campus {display:inline-flex;align-items:center;min-height:44px;font-size:14px}
 .pc-results button:hover,.pc-campus:hover {text-decoration:underline}
 .pc-card {scroll-margin-top:104px}
+.pc-batch {margin:0;font-size:13px;font-weight:650;color:var(--skylent-royal);line-height:1.45}
 .portal .pc-cards {margin-top:14px}
 .portal .pc-card>div {padding:24px;gap:12px}
 .portal .pc-card-footer {margin-top:auto;padding-block-start:16px;gap:8px}

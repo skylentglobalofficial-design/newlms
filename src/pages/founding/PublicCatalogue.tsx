@@ -184,6 +184,7 @@ export function ProgrammeCard({item}:{item:Programme}){
       </span>
       <h3><Link className="pc-action" to={href} state={origin}>{item.title}</Link></h3>
       <p className="pc-outcome">{workshop?"Write a sales query and publish a mini-app.":scope||oneLine(item.short_summary,110)}</p>
+      {workshop && <p className="pc-batch">{workshopBatchLabel(item)}</p>}
       {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
       <footer className="pc-card-footer">
         <div className="pc-card-price">
