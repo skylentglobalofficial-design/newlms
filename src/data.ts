@@ -187,8 +187,8 @@ export const courses: Course[] = [
     reviews: 0,
     price: 6999,
     originalPrice: 14999,
-    desc: 'Learn product thinking, user evidence, problem framing, prioritisation, and specification on a fictional retail operations case.',
-    longDesc: 'A written, practice-first Product Management course. You work a fictional retail operations problem — messy store communication, missed exceptions, and a proposed shared operations inbox. You interview from case notes, frame a testable problem, choose one bet under constraints, and finish with a product-case recommendation. There is no video stream, no live classroom, no coding lab, no SQL, and no job or placement claim. Enrollment in this environment does not collect payment.',
+    desc: 'Learn product thinking, user evidence, problem framing, prioritisation, and specification on a real-world retail operations case study.',
+    longDesc: 'A written, practice-first Product Management course. You practise with a simulated retail operations case study — messy store communication, missed exceptions, and a proposed shared operations inbox. You interview from case notes, frame a testable problem, choose one bet under constraints, and finish with a product-case recommendation. Work at your own pace in SkyLab using the supplied case notes.',
     outcomes: [
       'Frame a product problem with evidence, not opinions',
       'Turn user interviews into jobs, constraints, and non-goals',
@@ -2161,10 +2161,10 @@ export const labSubjects: LabSubject[] = [
       },
     ],
   },
-  // ── SSU Semester 3 ─────────────────────────────────────────────────────────
+  // ── Computer Science · Semester 3 ─────────────────────────────────────────────────────────
   {
-    id: 'ssu-sem3-computer-networks',
-    program: 'SSU Semester 3',
+    id: 'computer-science-sem3-computer-networks',
+    program: 'Computer Science · Semester 3',
     semester: 'Semester 3',
     subject: 'Computer Networks',
     title: 'Computer Networks Lab',
@@ -2238,8 +2238,8 @@ export const labSubjects: LabSubject[] = [
     ],
   },
   {
-    id: 'ssu-sem3-os',
-    program: 'SSU Semester 3',
+    id: 'computer-science-sem3-os',
+    program: 'Computer Science · Semester 3',
     semester: 'Semester 3',
     subject: 'Operating Systems',
     title: 'Operating Systems Lab',
@@ -2296,10 +2296,10 @@ export const labSubjects: LabSubject[] = [
       },
     ],
   },
-  // ── SSU Semester 5 ─────────────────────────────────────────────────────────
+  // ── Computer Science · Semester 5 ─────────────────────────────────────────────────────────
   {
-    id: 'ssu-sem5-compiler-design',
-    program: 'SSU Semester 5',
+    id: 'computer-science-sem5-compiler-design',
+    program: 'Computer Science · Semester 5',
     semester: 'Semester 5',
     subject: 'Compiler Design',
     title: 'Compiler Design Lab',
@@ -2389,8 +2389,8 @@ export const labSubjects: LabSubject[] = [
     ],
   },
   {
-    id: 'ssu-sem5-software-engineering',
-    program: 'SSU Semester 5',
+    id: 'computer-science-sem5-software-engineering',
+    program: 'Computer Science · Semester 5',
     semester: 'Semester 5',
     subject: 'Software Engineering',
     title: 'Software Engineering Lab',

@@ -159,7 +159,7 @@ export default function DashboardRecruiterPage() {
   if (!ready || !user) return null
 
   const selected = jobs.find((job) => job.id === selectedId) ?? null
-  const openCount = jobs.filter((job) => job.status === 'OPEN').length
+  const openCount = jobs.filter((job) => job.status === 'OPEN' && job.employer?.verificationStatus === 'VERIFIED').length
 
   function payloadFromDraft() {
     return {
@@ -295,9 +295,12 @@ export default function DashboardRecruiterPage() {
 
         {status === 'ready' && linked && activeNav === 'jobs' ? (
           <section id="rec-jobs" style={{ display: 'grid', gap: 16 }}>
+            {employers.filter(e => e.verificationStatus !== 'VERIFIED').map(e => (
+              <p role="status" key={e.id}>{employers.length > 1 && e.name + " · "}Employer verification pending — publish unlocks after admin approval</p>
+            ))}
             <div style={panelStyle}>
               <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--sk-public-brand,#454e32)' }}>
-                ACTIVE JOB POSTINGS ({jobs.length})
+                ACTIVE JOB POSTINGS ({openCount})
               </span>
               <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--sk-public-ink,#20251d)', margin: '2px 0 12px' }}>Jobs</h2>
               {jobs.length === 0 ? (
@@ -305,7 +308,7 @@ export default function DashboardRecruiterPage() {
               ) : (
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
                   {jobs.map((job) => (
-                    <li key={job.id} style={{ padding: 14, borderRadius: 12, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
+                    <li key={job.id} style={{ padding: 14, borderRadius: 12, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'baseline' }}>
                         <strong style={{ color: C.ink, fontSize: 15 }}>{job.title}</strong>
                         <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 12, fontWeight: 700 }}>{job.status}</span>
@@ -329,7 +332,7 @@ export default function DashboardRecruiterPage() {
                         {job.status === 'OPEN' ? (
                           <button type="button" className="os-btn os-btn-ghost" onClick={() => void setPublished(job, false)}>Close</button>
                         ) : (
-                          <button type="button" className="os-btn os-btn-primary" style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)' }} onClick={() => void setPublished(job, true)}>Publish</button>
+                          <button type="button" className="os-btn os-btn-primary" style={{ background: 'var(--sk-public-brand,#454e32)', color: '#ffffff', borderColor: 'var(--sk-public-brand,#454e32)' }} disabled={job.employer?.verificationStatus !== "VERIFIED"} onClick={() => void setPublished(job, true)}>Publish</button>
                         )}
                         <button
                           type="button"
@@ -437,7 +440,7 @@ export default function DashboardRecruiterPage() {
             {selected && applicationsStatus === 'ready' && applications.length > 0 ? (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
                 {applications.map((application) => (
-                  <li key={application.id} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
+                  <li key={application.id} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
                     <strong style={{ color: C.ink }}>{application.applicantName}</strong>
                     <div style={{ color: C.slate, fontSize: 12, marginTop: 4 }}>
                       Learner-reported status: {application.status}{application.roleTitle ? ` · ${application.roleTitle}` : ''}{application.appliedAt ? ` · ${new Date(application.appliedAt).toLocaleDateString()}` : ''}

@@ -8,16 +8,21 @@ import express from "express"
 
 import { assertProductionEnv, redactSecrets } from "./lib/env.js"
 import { describeAiReadiness } from "./lib/skylent-ai/service.js"
-import { campusRedirectLocation } from "./lib/portal-info.js"
-import { apexRedirectLocation, injectCanonicalLink, injectOpenGraphMeta } from "./lib/public-host.js"
+import { isWebRoute } from "./lib/web-routes.js"
+import { REFUND_ALIASES, REFUND_POLICY, campusRedirectLocation, courseRedirectLocation } from "./lib/portal-info.js"
+import { apexRedirectLocation, injectCanonicalLink, injectOpenGraphMeta, programmeSitemap } from "./lib/public-host.js"
+import { publicAgents, sendPublicGuide } from "./lib/public-agents.js"
+import { publicGuide } from "./lib/public-guide.js"
 import { isPublicMarketingPath, publicMaintenanceEnabled, MAINTENANCE_HTML, MAINTENANCE_META } from "./lib/public-maintenance.js"
 import { checkMigrationState, decideStartup } from "./lib/migration-guard.js"
+import { ensureRevenueCheckout } from "./lib/revenue-batch.js"
 import { prisma } from "./lib/prisma.js"
 import { isDatabaseUnavailableError, isMissingSchemaError } from "./lib/schema-capabilities.js"
 import {
   authCredentialsRateLimit,
   createCorsMiddleware,
   jsonBodyParser,
+  NO_STORE,
   securityHeaders,
 } from "./lib/security-middleware.js"
 import catalogRouter from "./routes/catalog.js"
@@ -32,9 +37,11 @@ import { practiceRouter } from "./routes/practice.js"
 import { adminEmployersRouter } from "./routes/admin-employers.js"
 import { adminMediaRouter } from "./routes/admin-media.js"
 import { authRouter } from "./routes/auth.js"
+import { courseLabs, watchCourseLabs } from "./routes/course-labs.js"
 import { lmsRouter } from "./routes/lms.js"
 import { skylentAiRouter } from "./routes/skylent-ai.js"
 import { labsRouter } from "./routes/labs.js"
+import { workplaceRouter } from "./routes/workplace.js"
 import { projectsRouter } from "./routes/projects.js"
 import { facultyRouter } from "./routes/faculty.js"
 import { organisationRouter } from "./routes/organisation.js"
@@ -55,7 +62,8 @@ import { capabilityRouter } from "./routes/capability.js"
 import { siteContentRouter } from "./routes/site-content.js"
 import { adminProgramsRouter } from "./routes/admin-programs.js"
 import { campus } from "./routes/campus.js"
-import { publicProgrammes, programmeAdmin, catalogRouter as publicCatalog } from "./routes/public-programmes.js"
+import { programmeTitle } from "./lib/launch-programmes.js"
+import { publicProgrammes, programmeAdmin, catalogRouter as publicCatalog, resolveProgramme, publishedProgrammes } from "./routes/public-programmes.js"
 
 assertProductionEnv()
 
@@ -85,6 +93,8 @@ app.use((request, response, next) => {
   const status = request.method === "GET" || request.method === "HEAD" ? 301 : 308
   response.redirect(status, location)
 })
+// Only the public guide handles MCP, with a smaller body limit and its own origin check.
+if (process.env.NODE_ENV === "production") app.use(publicAgents)
 app.use(createCorsMiddleware())
 app.use(jsonBodyParser())
 app.use(express.urlencoded({ extended: true }))
@@ -100,7 +110,9 @@ app.use("/api/v1/site-content", siteContentRouter)
 app.use("/api/v1/auth", authRouter)
 app.use("/api/v1/lms", skylentAiRouter)
 app.use("/api/v1/lms/projects", projectsRouter)
+app.use("/api/v1/lms/skylab",courseLabs)
 app.use("/api/v1/lms", lmsRouter)
+app.use("/api/v1/labs/workplace", workplaceRouter)
 app.use("/api/v1/labs", labsRouter)
 app.use("/api/v1/faculty", facultyRouter)
 app.use("/api/v1/workspace", workspaceRouter)
@@ -141,6 +153,9 @@ app.use("/api", (_request, response) => {
 
 if (process.env.NODE_ENV === "production") {
   const clientDist = resolve(dirname(fileURLToPath(import.meta.url)), "../../dist")
+  const publicPages = new Set([
+    "/", "/programmes", "/colleges", "/skylab", "/career-os", "/sprint", "/about", "/terms", "/privacy", "/verify",
+  ])
 
   // Before static index.html and the SPA fallback; APIs have already been routed.
   app.use((request, response, next) => {
@@ -155,8 +170,32 @@ if (process.env.NODE_ENV === "production") {
     next()
   })
 
-  app.get("/business", (request, response) => {
+  app.get(REFUND_ALIASES, (_request, response) => response.redirect(301, REFUND_POLICY))
+
+  app.get(["/courses", "/courses/:slug"], (request, response, next) => {
+    const location = courseRedirectLocation(request.originalUrl)
+    if (!location) return next()
+    response.redirect(301, location)
+  })
+
+  app.get("/team", (request, response) => {
+    const query = request.originalUrl.indexOf("?")
+    response.redirect(301, "/about" + (query < 0 ? "" : request.originalUrl.slice(query)))
+  })
+
+  app.get(["/business", "/campus", "/institutions"], (request, response) => {
     response.redirect(301, campusRedirectLocation(request.originalUrl) ?? "/colleges")
+  })
+
+  app.get("/sitemap.xml", async (_request, response) => {
+    try {
+      const template = readFileSync(resolve(clientDist, "sitemap.xml"), "utf8")
+      const items = await publishedProgrammes()
+      response.set("Cache-Control", "public, max-age=300").type("application/xml")
+        .send(programmeSitemap(template, items))
+    } catch {
+      response.status(503).set("Retry-After", "60").end()
+    }
   })
 
   app.use(
@@ -165,7 +204,7 @@ if (process.env.NODE_ENV === "production") {
       setHeaders(response, filePath) {
         if (filePath.endsWith("manifest.webmanifest")) response.setHeader("Content-Type", "application/manifest+json; charset=utf-8")
         if (filePath.endsWith("index.html") || filePath.endsWith("sw.js") || filePath.endsWith("manifest.webmanifest")) {
-          response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate")
+          response.setHeader("Cache-Control", NO_STORE)
           response.setHeader("Pragma", "no-cache")
           response.setHeader("Expires", "0")
           return
@@ -176,6 +215,13 @@ if (process.env.NODE_ENV === "production") {
       },
     }),
   )
+
+  // Share concurrent catalogue reads, but never hold the SPA shell for a slow database.
+  let reading: ReturnType<typeof publishedProgrammes> | undefined
+  function guideListings() {
+    reading ??= publishedProgrammes().catch(() => []).finally(() => { reading = undefined })
+    return Promise.race([reading, new Promise<[]>(resolve => setTimeout(() => resolve([]), 250).unref())])
+  }
 
   app.get(/^(?!\/api(?:\/|$)).*/, async (request, response, next) => {
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -199,21 +245,46 @@ if (process.env.NODE_ENV === "production") {
       next(error)
       return
     }
-    response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate")
-    response.setHeader("Pragma", "no-cache")
-    response.setHeader("Expires", "0")
-    if (publicMaintenanceEnabled(request.hostname, process.env.SKYLENT_PUBLIC_MAINTENANCE)) {
+    const maintenance = publicMaintenanceEnabled(request.hostname, process.env.SKYLENT_PUBLIC_MAINTENANCE)
+    if (maintenance) {
       html = html.replace("</head>", MAINTENANCE_META + "\n</head>")
     }
-    const canonicalHtml = injectCanonicalLink(html, request.path)
     // Inject the requested portal’s preview into the shared HTML before React loads.
-    const slug = /^\/courses\/([a-z0-9-]{1,100})\/?$/.exec(request.path)?.[1]
-    const programme = slug ? await prisma.publicProgramme.findFirst({
-      where: {slug, status:"published"},
-      select: {title:true, short_summary:true, hero_image_url:true},
-    }).catch(() => null) : null
+    const slug = /^\/programmes\/([^/]+)\/?$/i.exec(request.path)?.[1]
+    let item
+    let status = isWebRoute(request.path) ? 200 : 404
+    if (slug && !/^[a-z0-9-]{1,100}$/.test(slug)) status = 404
+    else if (slug) {
+      try {
+        const resolved = await resolveProgramme(slug)
+        item = resolved.item
+        if (!item && !resolved.fallback) status = 404
+      } catch {
+        // Do not tell crawlers to remove a real programme during a DB outage.
+        status = 503
+        response.set("Retry-After", "60")
+      }
+    }
+    // Only share successful marketing shells. Never cache a draft 404 or a DB outage.
+    const path = request.path.replace(/\/$/, "") || "/"
+    const marketing = publicPages.has(path) || path.startsWith("/programmes/") || path.startsWith("/colleges/")
+    if (marketing && status === 200 && !maintenance && !response.hasHeader("Set-Cookie")) {
+      response.setHeader("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600")
+      html = html.replace(/\s*<meta\s+http-equiv="(?:Cache-Control|Pragma|Expires)"[^>]*>/gi, "")
+    } else {
+      response.setHeader("Cache-Control", NO_STORE)
+      response.setHeader("Pragma", "no-cache")
+      response.setHeader("Expires", "0")
+    }
+    const canonicalHtml = injectCanonicalLink(html, request.path)
+    const programme = item ? {...item, title:programmeTitle(item)} : null
     const pageHtml = injectOpenGraphMeta(canonicalHtml, request.path, programme)
-    response.type("html").send(pageHtml)
+    if (status === 200 && !maintenance) {
+      const listings = item ? [item] : path === "/programmes" ? await guideListings() : []
+      const guide = publicGuide(path, listings)
+      if (guide) return sendPublicGuide(request, response, pageHtml, path, guide)
+    }
+    response.status(status).type("html").send(pageHtml)
   })
 }
 
@@ -264,6 +335,12 @@ async function start(): Promise<void> {
     console.error("September compatibility listen. Migrations remain pending. Health stays unavailable.")
   }
 
+  if (state.status !== "pending") {
+    watchCourseLabs()
+    await ensureRevenueCheckout().catch((error) => {
+      console.error("[revenue] January workshop batch could not be opened:", error instanceof Error ? error.name : "unknown")
+    })
+  }
   server = app.listen(port, "0.0.0.0", () => {
     const ai = describeAiReadiness()
     console.log(`API listening on port ${port}`)

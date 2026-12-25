@@ -3,7 +3,7 @@
 //
 // Light workspaces (public site, login, dashboards, lesson reading, TalentBridge):
 //   white paper · near-black ink · violet #4C1D95 for action · deep navy reserved for rails and the lesson stage.
-// Type: Plus Jakarta Sans headings and body, Instrument Serif accents, JetBrains Mono data.
+// Type: Plus Jakarta Sans headings, Inter body, JetBrains Mono data.
 // Deep navy is reserved for the shell rail, product top bars and the code workbench.
 
 export const C = {
@@ -44,12 +44,12 @@ export const C = {
   onNavy: '#EDF5FA',
   onNavyMuted: '#B7C9D6',
   cobalt: '#4C1D95',
-  cobaltTint: '#F6F4EF',
-  proof: '#F6F4EF',
-  proofInset: '#F6F4EF',
-  proofLine: '#E5E2DC',
+  cobaltTint: '#F7F8FC',
+  proof: '#F7F8FC',
+  proofInset: '#F7F8FC',
+  proofLine: '#E3E6EF',
   sky: '#6D28D9',
-  skySoft: '#F6F4EF',
+  skySoft: '#F7F8FC',
   cyan: '#6D28D9',
 } as const
 
@@ -388,10 +388,9 @@ export const type = {
 } as const
 
 export const fonts = {
-  heading: '"Plus Jakarta Sans", sans-serif',
-  serif: '"Instrument Serif", serif',
-  sans: "Plus Jakarta Sans, sans-serif",
-  mono: '"JetBrains Mono", monospace',
+  heading: '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  sans: '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
 } as const
 
 export type GlassLevel = 1 | 2 | 3

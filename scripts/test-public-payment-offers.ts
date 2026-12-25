@@ -11,6 +11,9 @@ async function quote(targetKind: string, targetSlug: string) {
 
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(api).hostname), "Payment fixture requires a local API")
 
+const standalone = await quote("course", "product-management")
+assert.equal(standalone.status, 200)
+assert.equal((await standalone.json()).data.price, 6999, "Recorded Product Management keeps its standalone fee")
 const analytics = await quote("program", "data-analytics-pro")
 assert.equal(analytics.status, 200)
 const { data } = await analytics.json()
@@ -127,6 +130,22 @@ async function guestRequest(path:string,body?:unknown){
   return response
 }
 try{
+  // A historical workshop must not turn the self-paced product into a batch-only sale.
+  const { requiresBatch } = await import("../server/src/lib/course-batches.ts")
+  await prisma.$transaction(async tx => {
+    const course = { slug: "product-management", mode: "Self-paced", authoredInApp: true, price: 6999 }
+    const event = await tx.event.create({ data: {
+      slug: "qa-past-" + randomUUID(), title: "Past workshop", description: "Local fixture",
+      courseSlug: course.slug, eventType: "WORKSHOP", status: "PUBLISHED",
+      startTime: new Date(Date.now() - 7200000), endTime: new Date(Date.now() - 3600000),
+    } })
+    assert.equal(await requiresBatch(tx, course, "checkout"), false)
+    assert.equal(await requiresBatch(tx, course), true, "Direct enrolment must still be blocked")
+    assert.equal(await requiresBatch(tx, { ...course, mode: "Live online" }, "checkout"), true)
+    await tx.event.update({ where: { id: event.id }, data: { status: "DRAFT" } })
+    assert.equal(await requiresBatch(tx, course, "checkout"), true, "A draft still blocks standalone checkout")
+    await tx.event.delete({ where: { id: event.id } })
+  })
   await guestRequest("/auth/csrf")
   const blocked=await guestRequest("/payments/payu/guest-initiate",{targetKind:"program",targetSlug:"data-analytics-pro",amount:11999,guestName:"QA Guest",guestEmail,phone:"5555550100",consent:TEST_CONSENT})
   assert.equal(blocked.status,400,"Guest endpoint must not open other programme checkout")

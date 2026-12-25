@@ -36,7 +36,7 @@ assert(
 const data = liveMatchesForIntent("data")
 assert(data[0]?.slug === AUTHORED_COURSE_SLUG, "Work with data must lead with Data Analytics")
 assert(data[0]?.kind === "course", "Data Analytics must be the course route, not a programme")
-assert(data[0]?.to === "/courses/data-analytics", "Data Analytics must link to /courses/data-analytics")
+assert(data[0]?.to === "/programmes/data-analytics", "Data Analytics must link to /programmes/data-analytics")
 assert(data[0]?.depth === "authored", "Data Analytics is the authored course for Work with data")
 assert(data[0]?.actionLabel === "Start with this course", "Data Analytics CTA must be Start with this course")
 assert(
@@ -90,7 +90,7 @@ for (const id of ["data", "software", "ai", "product"] as const) {
     assert(row.capability.length > 0, `${id}:${row.slug} must include a catalogue capability`)
     assert(row.capabilities.includes(row.capability), `${id}:${row.slug} capability must come from its curriculum list`)
     assert(row.summary.length > 0, `${id}:${row.slug} must include catalogue summary copy`)
-    assert(row.to.startsWith(row.kind === "programme" ? "/programs/" : "/courses/"), `${id}:${row.slug} route must match kind`)
+    assert(row.to.startsWith(row.kind === "programme" ? "/programs/" : "/programmes/"), `${id}:${row.slug} route must match kind`)
     if (row.kind === "programme") {
       assert(row.actionLabel === "View programme", `${id}:${row.slug} programme CTA must be View programme`)
       assert(row.depth === "listing", `${id}:${row.slug} programmes are not authored courses`)

@@ -1,5 +1,6 @@
+import { batchProducts, reservedEvents } from "../lib/course-batches.js"
 import crypto from "node:crypto"
-import { hasPublicCourseDescription } from "../lib/course-publication.js"
+import { builderCopyReady, usableCopy } from "../lib/public-copy.js"
 import { Router } from "express"
 import { z } from "zod"
 import { CoursePublicationStatus, CurriculumNodeType, RoleName } from "@prisma/client"
@@ -21,18 +22,19 @@ const readGuards = [requireAuth, requireRoles("superadmin", "admin")] as const
 const slugSchema = z.string().trim().min(2).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 const uuidSchema = z.string().uuid()
 
+// Apply defaults on creation only. Zod also applies field defaults inside partial PATCH schemas.
 const courseSchema = z.object({
   title: z.string().trim().min(2).max(160),
   slug: slugSchema,
   description: z.string().trim().min(1).max(8000),
   category: z.string().trim().min(1).max(80),
-  level: z.string().trim().min(1).max(80).default("Foundation"),
-  duration: z.string().trim().min(1).max(80).default("Not set"),
-  mode: z.string().trim().min(1).max(80).default("Self-paced"),
-  price: z.number().int().min(0).max(10_000_000).default(0),
-  originalPrice: z.number().int().min(0).max(10_000_000).default(0),
-  outcomes: z.array(z.string().trim().min(1).max(240)).max(20).default([]),
-  forWhom: z.array(z.string().trim().min(1).max(240)).max(20).default([]),
+  level: z.string().trim().min(1).max(80).optional(),
+  duration: z.string().trim().min(1).max(80).optional(),
+  mode: z.string().trim().min(1).max(80).optional(),
+  price: z.number().int().min(0).max(10_000_000).optional(),
+  originalPrice: z.number().int().min(0).max(10_000_000).optional(),
+  outcomes: z.array(z.string().trim().min(1).max(240)).max(20).optional(),
+  forWhom: z.array(z.string().trim().min(1).max(240)).max(20).optional(),
 })
 
 const moduleSchema = z.object({
@@ -42,6 +44,8 @@ const moduleSchema = z.object({
 })
 
 const lectureSchema = z.object({
+  skyLab: z.boolean().default(false),
+  isLockedAssignment: z.boolean().default(false),
   title: z.string().trim().min(1).max(160),
   summary: z.string().trim().max(8000).optional(),
   nodeType: z.nativeEnum(CurriculumNodeType).default(CurriculumNodeType.NOTES),
@@ -116,6 +120,7 @@ async function loadCourse(id: string) {
             select: {
               id: true,
               title: true,
+              sourceId: true,
               nodeType: true,
               ...(caps.curriculumNodeNotes ? { summary: true, referenceUrl: true } : {}),
               lessonMaterials: { select: { id: true, fileName: true, mimeType: true, byteSize: true } },
@@ -166,6 +171,8 @@ function serializeCourse(course: NonNullable<Awaited<ReturnType<typeof loadCours
         title: node.title,
         summary: optionalField<string>(node, "summary"),
         nodeType: node.nodeType,
+        skyLab: /^(lab|lck)-/.test(node.sourceId??""),
+        isLockedAssignment: node.sourceId?.startsWith("lck-")??false,
         referenceUrl: optionalField<string>(node, "referenceUrl"),
         liveLesson: describeLiveLesson(node.referenceUrl),
         materials: node.lessonMaterials,
@@ -235,24 +242,28 @@ adminCurriculumRouter.post("/courses", ...guards, async (req: AuthenticatedReque
   if (!parsed.success) return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten().fieldErrors })
   if (await refuseAuthoring(res)) return
   try {
+    if(await prisma.publicProgramme.findUnique({where:{slug:parsed.data.slug},select:{id:true}})){
+      return res.status(409).json({error:"A public programme already uses this course address. Choose a different slug."})
+    }
     const created = await prisma.course.create({
+      select: { id: true, slug: true },
       data: {
         slug: parsed.data.slug,
         title: parsed.data.title,
         category: parsed.data.category,
-        level: parsed.data.level,
-        duration: parsed.data.duration,
-        mode: parsed.data.mode,
+        level: parsed.data.level ?? "Foundation",
+        duration: parsed.data.duration ?? "Not set",
+        mode: parsed.data.mode ?? "Self-paced",
         lessonCount: 0,
         projectCount: 0,
         rating: 0,
         reviews: 0,
-        price: parsed.data.price,
-        originalPrice: parsed.data.originalPrice,
+        price: parsed.data.price ?? 0,
+        originalPrice: parsed.data.originalPrice ?? 0,
         desc: parsed.data.description,
         longDesc: parsed.data.description,
-        outcomes: parsed.data.outcomes,
-        forWhom: parsed.data.forWhom,
+        outcomes: parsed.data.outcomes ?? [],
+        forWhom: parsed.data.forWhom ?? [],
         publicationStatus: CoursePublicationStatus.DRAFT,
         authoredInApp: true,
       },
@@ -280,10 +291,19 @@ adminCurriculumRouter.patch("/courses/:courseId", ...guards, async (req: Authent
   if (!params.success || !body.success) return res.status(400).json({ error: "Validation failed" })
   if (await refuseAuthoring(res)) return
   try {
-    const existing = await prisma.course.findUnique({ where: { id: params.data.courseId }, select: { id: true, slug: true } })
+    const existing = await prisma.course.findUnique({
+      where: { id: params.data.courseId }, select: { id: true, slug: true, publicationStatus: true },
+    })
     if (!existing) return res.status(404).json({ error: "Course not found" })
+    const { title, category, description } = body.data
+    if (existing.publicationStatus === "PUBLISHED" &&
+      ((title !== undefined && !usableCopy(title)) || (category !== undefined && !usableCopy(category)) ||
+        (description !== undefined && !usableCopy(description, true)))) {
+      return res.status(400).json({ error: "Replace placeholder copy or revert the course to draft first." })
+    }
     await prisma.course.update({
       where: { id: existing.id },
+      select: { id: true },
       data: {
         ...(body.data.title !== undefined ? { title: body.data.title } : {}),
         ...(body.data.description !== undefined ? { desc: body.data.description, longDesc: body.data.description } : {}),
@@ -462,6 +482,13 @@ adminCurriculumRouter.post("/modules/:moduleId/lectures", ...guards, async (req:
       return res.status(503).json(unavailableBody(UNAVAILABLE_MESSAGES.authoring))
     }
     const index = body.data.position == null ? module.nodes.length : Math.min(module.nodes.length, body.data.position - 1)
+    if ((body.data.isLockedAssignment && body.data.nodeType!=="ASSIGNMENT")||
+      (body.data.skyLab && !body.data.isLockedAssignment && body.data.nodeType!=="NOTES")||
+      ((body.data.skyLab||body.data.isLockedAssignment)&&!body.data.summary)){
+      return res.status(400).json({error:"Add a project brief and choose a practice lab or graded assignment."})
+    }
+    // Immutable lesson keys keep the lab mode with the curriculum through edits and reordering.
+    const prefix=body.data.isLockedAssignment?"lck":body.data.skyLab?"lab":"lec"
     const created = await prisma.curriculumNode.create({
       data: {
         moduleId: module.id,
@@ -470,7 +497,7 @@ adminCurriculumRouter.post("/modules/:moduleId/lectures", ...guards, async (req:
         nodeType: body.data.nodeType,
         referenceUrl: body.data.referenceUrl ?? null,
         order: module.nodes.length + 1,
-        sourceId: `lec-${crypto.randomUUID()}`,
+        sourceId: `${prefix}-${crypto.randomUUID()}`,
         maxAttempts: body.data.maxAttempts,
         passingScore: body.data.passingScore,
         quizQuestions: body.data.questions
@@ -519,9 +546,15 @@ adminCurriculumRouter.patch("/lectures/:lectureId", ...guards, async (req: Authe
   try {
     const lecture = await prisma.curriculumNode.findUnique({
       where: { id: params.data.lectureId },
-      select: { id: true, module: { select: { courseId: true } } },
+      select: { id: true, sourceId:true, nodeType:true, module: { select: { courseId: true } } },
     })
     if (!lecture?.module.courseId) return res.status(404).json({ error: "Lecture not found" })
+    if (/^(lab|lck)-/.test(lecture.sourceId??"") && body.data.summary !== undefined && !body.data.summary) {
+      return res.status(400).json({error:"A SkyLab activity needs a project brief."})
+    }
+    if (/^(lab|lck)-/.test(lecture.sourceId??"") && body.data.nodeType && body.data.nodeType!==lecture.nodeType) {
+      return res.status(409).json({error:"Keep the original lab mode. Create a new activity to change it."})
+    }
     await prisma.curriculumNode.update({
       where: { id: lecture.id },
       data: {
@@ -654,8 +687,8 @@ adminCurriculumRouter.post("/courses/:courseId/publish", ...guards, async (req: 
   try {
     const course = await loadCourse(params.data.courseId)
     if (!course) return res.status(404).json({ error: "Course not found" })
-    if (optionalField<boolean>(course, "authoredInApp") && !hasPublicCourseDescription(course.desc)) {
-      return res.status(400).json({ error: "Add a course description before publishing." })
+    if (optionalField<boolean>(course, "authoredInApp") && !builderCopyReady(course)) {
+      return res.status(400).json({ error: "Replace missing or placeholder title, category, description or lesson titles before publishing." })
     }
     const lectures = course.curriculum.reduce((sum, module) => sum + module.nodes.length, 0)
     if (course.curriculum.length === 0 || lectures === 0) {
@@ -822,4 +855,50 @@ adminCurriculumRouter.delete("/materials/:materialId", ...guards, async (req: Au
   } catch (error) {
     sendAuthoringError(res, error, "Failed to delete lesson material")
   }
+})
+
+adminCurriculumRouter.get("/courses/:courseId/practicals",...readGuards,async(req,res)=>{
+  const id=uuidSchema.safeParse(req.params.courseId)
+  if(!id.success)return res.status(400).json({error:"Invalid course."})
+  const rows=await prisma.assignmentProgress.findMany({
+    where:{node:{module:{courseId:id.data},sourceId:{startsWith:"lck-"}},submittedAt:{not:null}},
+    select:{id:true,submittedAt:true,user:{select:{displayName:true}},node:{select:{title:true}}},
+    orderBy:{submittedAt:"desc"},take:100
+  })
+  const audit=await prisma.labWork.findMany({where:{id:{in:rows.map(r=>r.id)},operation:"skylab.submitted"},select:{id:true,result:true}})
+  const reasons=new Map(audit.map(w=>[w.id,(w.result as {submittedReason:string}).submittedReason]))
+  res.json({data:rows.map(r=>({id:r.id,title:r.node.title,student:r.user.displayName,submittedAt:r.submittedAt,submittedReason:reasons.get(r.id)}))})
+})
+
+
+// Linking and publishing are separate actions. Linking never changes batch status.
+const assignableBatch = {
+  eventType:"WORKSHOP",status:{in:["DRAFT","PUBLISHED"]},isOnline:true,
+  slug:{notIn:reservedEvents},programSlug:null,courseSlug:null,registrations:{none:{}}
+} satisfies import("@prisma/client").Prisma.EventWhereInput
+
+adminCurriculumRouter.get("/checkout-batches",...readGuards,async(_req,res)=>{
+  const [courses,batches]=await Promise.all([
+    batchProducts(prisma),
+    prisma.event.findMany({where:{...assignableBatch,startTime:{gt:new Date()}},orderBy:{startTime:"asc"},
+      select:{id:true,title:true,startTime:true,status:true,hostName:true}})
+  ])
+  res.set("Cache-Control","private, no-store").json({data:{courses,batches}})
+})
+
+adminCurriculumRouter.post("/checkout-batches",...guards,async(req:AuthenticatedRequest,res)=>{
+  const body=z.strictObject({batchId:uuidSchema,courseSlug:slugSchema,courseId:uuidSchema}).safeParse(req.body)
+  if(!body.success)return res.status(400).json({error:"Choose a course and a batch."})
+  const {batchId,courseSlug,courseId}=body.data
+  const linked=await prisma.$transaction(async tx=>{
+    const [product]=await batchProducts(tx,courseSlug)
+    if(!product||courseId!==product.id)return false
+    const update=await tx.event.updateMany({
+      where:{...assignableBatch,id:batchId,startTime:{gt:new Date()}},data:{courseSlug}
+    })
+    return update.count===1
+  },{isolationLevel:"Serializable"})
+  if(!linked)return res.status(409).json({error:"Choose an available batch and a published paid course."})
+  await recordAdminAudit({actorId:req.auth!.user.id,action:"curriculum.batch.link",targetType:"Event",targetId:batchId,summary:"Linked "+courseSlug+" to batch "+batchId})
+  res.json({data:{batchId,courseSlug,courseId}})
 })

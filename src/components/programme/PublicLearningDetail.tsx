@@ -1,3 +1,4 @@
+import { Syllabus } from "../../pages/founding/PrintSheet"
 import { Link } from "react-router-dom"
 import type { CatalogCurriculumModule } from "../../lib/catalog-api"
 import { usePublicOffer } from "../../hooks/usePublicOffer"
@@ -30,13 +31,36 @@ type Props = {
   availability: string
   onEnrol?: () => void
   enrolTo?: string
+  waitlist?: () => void
 }
 
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 })
 const sectionNames = ["Overview", "Curriculum", "Projects", "Enrolment", "FAQs"] as const
 
 /** One factual presentation, shared by the catalogue drawer and the full page. */
-export default function PublicLearningDetail({ record, confirmed, canEnrol, availability, onEnrol, enrolTo }: Props) {
+export default function PublicLearningDetail({ record, confirmed, canEnrol, availability, onEnrol, enrolTo, waitlist }: Props) {
+  const analytics = record.kind === "course" && record.slug === "data-analytics"
+  // The five published modules supersede the older marketing copy on both page and drawer.
+  if (analytics && !record.curriculum.some(module => /\bPython\b/i.test(module.title))) {
+    const topics = record.curriculum.map(module => module.title)
+    const shipped = ["Foundations", "Excel", "SQL", "Power BI", "Capstone"].every(
+      topic => topics.some(title => title.includes(topic)),
+    )
+    record = {
+      ...record,
+      description: shipped
+        ? "Learn to analyse data with Excel and SQL, then build Power BI dashboards for your capstone."
+        : topics.join(" · "),
+      longDescription: shipped ? "Start with a business question and work from a spreadsheet to a dashboard." : undefined,
+      outcomes: shipped ? [
+        "Frame an analysis question and identify the data you need.",
+        "Summarise data with Excel pivot tables and charts.",
+        "Query datasets using SQL.",
+        "Use DAX formulas in a Power BI dashboard.",
+        "Complete a sales analysis and an HR dashboard for your capstone.",
+      ] : topics,
+    }
+  }
   const offer = usePublicOffer(record.kind, record.slug, confirmed && canEnrol)
   const id = (section: string) => `learning-${record.kind}-${record.slug}-${section.toLowerCase()}`
   const nodes = record.curriculum.flatMap(module => module.nodes)
@@ -67,9 +91,11 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
   const primaryAction = canRetryOffer ? (
     <button className="pld-button pld-button--primary" type="button" onClick={offer.retry} data-clear-launcher>Check fee again</button>
   ) : ready ? enrolTo ? (
-    <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></Link>
+    <Link className="pld-button pld-button--primary" to={enrolTo} data-clear-launcher>{waitlist ? "Enrol Now · " + money.format(offer.price) + " →" : "Review enrolment"}</Link>
   ) : (
     <button className="pld-button pld-button--primary" type="button" onClick={onEnrol} data-clear-launcher>Review enrolment <CourseArrow direction="up-right" /></button>
+  ) : waitlist && confirmed && offer.status !== "loading" ? (
+    <button className="pld-button pld-button--primary" type="button" data-track-enrol onClick={waitlist}>Enquire Now →</button>
   ) : (
     <Link className="pld-button pld-button--primary" to={"/contact?for=enrolment&programme="+encodeURIComponent(record.title)} data-clear-launcher>Notify me <CourseArrow direction="up-right" /></Link>
   )
@@ -79,8 +105,8 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
       <section className="pld-hero">
         <div className="pld-container pld-hero__grid">
           <div className="pld-hero__copy">
-            <Link className="pld-back" to="/courses"><CourseArrow direction="left" /> All courses</Link>
-            <div className="pld-eyebrow">{record.kind === "program" ? "Programme" : "Course"}{record.category ? ` · ${record.category}` : ""}</div>
+            <Link className="pld-back" to="/programmes"><CourseArrow direction="left" /> All courses</Link>
+            <div className="pld-eyebrow">{record.kind === "program" ? "Programme" : confirmed&&!canEnrol?"Course preview":"Course"}{record.category ? ` · ${record.category}` : ""}</div>
             <h1 id={id("title")}>{record.title}</h1>
             {record.description ? <p className="pld-lead">{record.description}</p> : null}
             <div className="pld-actions">
@@ -93,7 +119,14 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
             <CatalogueCover className="pld-at-a-glance__art" row={{ title: record.title, subject: record.category ?? "", coverUrl: record.coverUrl }} />
             <span className="pld-label">At a glance</span>
             <dl>{facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}{record.curriculum.length ? <div><dt>Curriculum</dt><dd>{record.curriculum.length} {record.curriculum.length === 1 ? "module" : "modules"}{lessons ? ` · ${lessons} activities` : ""}</dd></div> : null}</dl>
-            {offer.status === "open" && confirmed && canEnrol ? <div className="pld-price"><span>Current course fee</span><strong>{money.format(offer.price)}</strong><small>Review the offer before continuing.</small></div> : null}
+            {offer.status === "open" && confirmed && canEnrol ? (
+              <div className="pld-price" data-clear-launcher>
+                <span>Current course fee</span>
+                <strong>{money.format(offer.price)}</strong>
+                <small>One-time fee · Access after verified payment</small>
+                <Link className="pld-fee-terms" to="/terms#enrolment">Self-paced refunds available for 7 days from purchase with under 20% completed and no certificate claimed.</Link>
+              </div>
+            ) : null}
           </aside>
         </div>
       </section>
@@ -110,6 +143,7 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
 
         <section className="pld-section" id={id("curriculum")} aria-labelledby={id("curriculum-title")}>
           <div className="pld-section-heading"><span className="pld-label">02 / Curriculum</span><h2 id={id("curriculum-title")}>Your learning path</h2><p>Explore the published modules and activities.</p></div>
+          {waitlist && <Syllabus course={record}/>}
           {record.curriculum.length ? <div className="pld-curriculum">{record.curriculum.map((module, index) => <details key={`${module.sourceId ?? module.order}-${index}`} open={index === 0}>
             <summary><span className="pld-module-number">{String(index + 1).padStart(2, "0")}</span><span>{module.title}<small>{module.nodes.length ? `${module.nodes.length} ${module.nodes.length === 1 ? "activity" : "activities"}` : module.topics?.length ? `${module.topics.length} topics` : module.duration || "Module outline"}</small></span><span className="pld-expand" aria-hidden="true">+</span></summary>
             {module.description ? <p className="pld-module-description">{module.description}</p> : null}
@@ -128,6 +162,13 @@ export default function PublicLearningDetail({ record, confirmed, canEnrol, avai
           <div className="pld-enrolment__action">{primaryAction}<Link className="pld-text-link" to="/contact" data-clear-launcher>Ask us a question <CourseArrow /></Link></div>
         </section>
 
+        {analytics && <aside className="pld-refund" aria-label="Refund policy">
+          <h3>Refund policy</h3>
+          <p>Request a full refund within 7 calendar days of purchase if you’ve completed less than 20% of
+            the lessons and haven’t claimed a certificate. Email <a href="mailto:support@skylent.live">support@skylent.live</a> with
+            your PayU transaction ID. Refunds go to your original payment method within 5–7 business days.</p>
+          <Link className="pld-text-link" to="/terms#enrolment">Read the full payment and refund terms →</Link>
+        </aside>}
         <section className="pld-section" id={id("faqs")} aria-labelledby={id("faqs-title")}>
           <div className="pld-section-heading"><span className="pld-label">05 / FAQs</span><h2 id={id("faqs-title")}>A few useful details</h2></div>
           <div className="pld-faqs">{faqs.map(faq => <details key={faq.question}><summary>{faq.question}<span aria-hidden="true">+</span></summary><p>{faq.answer}</p></details>)}</div>

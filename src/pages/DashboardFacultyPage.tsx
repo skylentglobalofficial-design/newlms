@@ -1,7 +1,9 @@
 import {mutate} from "../components/workspace/CampusActions"
 import {Cohorts} from "../components/workspace/Cohorts"
+import { reviewRubric } from "@/config/review-rubric"
 import { MentorStudio } from "../components/workspace/MentorStudio"
-import { Masthead, sessionTime } from "../components/workspace/Workspace"
+import { ProgressTable } from "../components/workspace/ProgressTable"
+import { WorkspaceSkeleton, Masthead, sessionTime, useWorkspace, Waiting } from "../components/workspace/Workspace"
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { C, T } from '../tokens'
@@ -476,7 +478,7 @@ function FacultyLectureAuthoringStudio({
           ) : (
             <div style={{ display: 'grid', gap: 12 }}>
               {modules.map((m,index) => (
-                <div key={m.id} style={{ padding: 12, borderRadius: 12, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
+                <div key={m.id} style={{ padding: 12, borderRadius: 12, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-line,#e0e3d8)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                     <strong style={{ fontSize: 13.5, color: 'var(--sk-public-ink,#20251d)' }}>
                       Module {m.position}: {m.title} ({m.lectures.length} lectures)
@@ -894,6 +896,7 @@ function AssignmentReview({ submissions, onReload }: {
             {detail.pullRequest && <a className="pr-link" href={detail.pullRequest.url} target="_blank" rel="noopener noreferrer">
               Open GitHub PR #{detail.pullRequest.number} ↗
             </a>}
+            {detail.submittedReason&&detail.submittedAt&&<p>SkyLab · {detail.submittedReason} · <time dateTime={detail.submittedAt}>{new Date(detail.submittedAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</time></p>}
             {detail.responseText && <pre>{detail.responseText}</pre>}
             {detail.attachments.map(file => <p key={file.id}>Attachment · {file.fileName}</p>)}
             <label>Feedback
@@ -931,21 +934,51 @@ function AssignmentReview({ submissions, onReload }: {
   )
 }
 
-function LearnerProgress({ dashboard }: { dashboard: FacultyDashboard | null }) {
+type FacultyProgress = {
+  learnerName: string
+  courseTitle: string
+  completionPercent: number
+  completedCount: number
+  totalLessons: number
+  lastActivity: string | null
+}
+
+function LearnerProgress({ dashboard }: { dashboard: FacultyDashboard }) {
+  const [course, setCourse] = useState("")
+  const { data, ...request } = useWorkspace<FacultyProgress[]>(
+    "/faculty/progress" + (course ? "?courseSlug=" + encodeURIComponent(course) : ""),
+  )
   return (
-    <div style={canvasSectionStyle}>
-      <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', display: 'block', marginBottom: 8 }}>
-        ASSIGNED COURSES
-      </span>
-      <h3 style={{ margin: '0 0 12px', fontSize: 18, color: 'var(--sk-public-ink,#20251d)' }}>Learner progress</h3>
-      <div style={{ padding: '16px', background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-line,#e0e3d8)', borderRadius: 12 }}>
-        <div style={{ color: 'var(--sk-public-muted,#5a6253)', fontSize: 13.5, lineHeight: 1.6 }}>
-          {dashboard?.teachingScopeAvailable === false
-            ? (dashboard.teachingScopeMessage ?? "Ask an administrator to assign your courses.")
-            : "Check the review queue for submissions and learner questions for requests for help."}
-        </div>
-      </div>
-    </div>
+    <section className="folio-panel">
+      <span className="folio-kicker">Assigned courses</span>
+      <h2>Learner progress</h2>
+      {!dashboard.courses.length ? <p>No courses are assigned to you yet.</p> : (
+        <>
+          <div className="report-filters">
+            <label>Course
+              <select value={course} onChange={event => setCourse(event.target.value)}>
+                <option value="">All assigned courses</option>
+                {dashboard.courses.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+              </select>
+            </label>
+          </div>
+          {!data ? <Waiting {...request} /> : (
+            <ProgressTable
+              title="Learner progress"
+              headings={["Learner Name", "Course", "Completion %", "Lessons Completed", "Last Activity"]}
+              empty={course ? "No learners are enrolled in this course." : "No learners are enrolled in your assigned courses."}
+              rows={data.map(row => [
+                row.learnerName, row.courseTitle, row.completionPercent + "%",
+                row.completedCount + " / " + row.totalLessons,
+                row.lastActivity ? <time dateTime={row.lastActivity}>{new Date(row.lastActivity).toLocaleString("en-IN", {
+                  day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
+                })}</time> : "No activity yet",
+              ])}
+            />
+          )}
+        </>
+      )}
+    </section>
   )
 }
 
@@ -968,7 +1001,7 @@ function ClassesRail({
           <div key={p.slug} style={{
             padding: '12px 14px',
             borderRadius: 10,
-            background: 'var(--sk-public-wash,#fafaf7)',
+            background: 'var(--sk-public-wash,#F7F8FC)',
             border: '1px solid var(--sk-public-line,#e0e3d8)',
           }}>
             <div style={{ color: 'var(--sk-public-ink,#20251d)', fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{p.name}</div>
@@ -976,7 +1009,7 @@ function ClassesRail({
           </div>
         ))}
         {courses.map((course) => (
-          <div key={course.slug} style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
+          <div key={course.slug} style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
               <span style={{ color: 'var(--sk-public-brand,#454e32)', fontSize: 10.5, fontFamily: 'var(--font-mono)', fontWeight: 700 }}>LMS COURSE</span>
               <Link to={`/learn/${course.slug}`} style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--sk-public-brand,#454e32)', textDecoration: 'none' }}>
@@ -1032,7 +1065,7 @@ function FacultyDoubtQueue({
               style={{
                 padding: '14px 16px',
                 borderRadius: 12,
-                background: 'var(--sk-public-wash,#fafaf7)',
+                background: 'var(--sk-public-wash,#F7F8FC)',
                 border: '1px solid var(--sk-public-line,#e0e3d8)',
                 display: 'grid',
                 gap: 10,
@@ -1156,7 +1189,10 @@ function FacultyWorkspace() {
 
   const programs = dashboard?.programs ?? []
   const courses = dashboard?.courses ?? []
-  const submissions = dashboard?.submissions ?? []
+  // Keep the test accounts out of the active inbox without changing submissions or grading.
+  const inbox = dashboard?.submissions ?? []
+  const submissions = inbox.filter(row => !/^LMS\s+(mixed-resume|attachment|program|a)$/i.test(row.studentName.trim()))
+  const hidden = inbox.length - submissions.length
   const curriculumSummary = dashboard?.curriculumSummary ?? []
   const teachingScopeAvailable = dashboard?.teachingScopeAvailable === true
   const catalogPeek = teachingScopeAvailable && (programs.length >0 || courses.length >0)
@@ -1184,6 +1220,9 @@ function FacultyWorkspace() {
       themeId="data-analytics"
       workspaceLabel="Teaching"
       roleLabel="Faculty"
+      header={<header style={{ textAlign: "right", marginBottom: 12 }}>
+        <Link className="folio-link" to="/account/password">Account &amp; Password</Link>
+      </header>}
       navItems={NAV_ITEMS}
       bottomNavItems={NAV_ITEMS.filter(n => ['overview', 'classes', 'curriculum', 'assignments', 'assessments'].includes(n.id))}
       activeNav={activeNav}
@@ -1192,7 +1231,7 @@ function FacultyWorkspace() {
     >
       <div id="faculty-overview" className="faculty-teaching-workspace" style={{ display: 'grid', gap: 20 }}>
         {doubtError ? <p role="alert" className="os-error">{doubtError} <button type="button" onClick={reloadAll}>Retry</button></p> : null}
-        {dashboardLoading ? <p role="status">{dashboard ? 'Refreshing teaching workspace…' : 'Loading teaching workspace…'}</p> : null}
+        {dashboardLoading && !dashboard && !loadError && <WorkspaceSkeleton />}
         {loadError ? <div role="alert" style={canvasSectionStyle}><h2>Teaching workspace could not be confirmed</h2><p>{loadError}</p><button type="button" className="os-btn os-btn-primary" onClick={reloadAll}>Try again</button></div> : null}
         {dashboard && <dialog className="material-drawer" aria-label="Upload session material" ref={drawer}>
           <div className="drawer-bar"><span className="folio-kicker">Mentor Studio / Materials</span>
@@ -1202,7 +1241,7 @@ function FacultyWorkspace() {
         </dialog>}
         {activeNav === 'overview' && dashboard && !loadError ? (
           <>
-            <MentorStudio pending={dashboard.pendingReviewCount} select={setActiveNav} upload={()=>drawer.current?.showModal()}/>
+            <MentorStudio pending={Math.max(0, dashboard.pendingReviewCount - hidden)} select={setActiveNav} upload={()=>drawer.current?.showModal()}/>
             <div id="faculty-assignments"><AssignmentReview submissions={submissions} onReload={reloadAll}/></div>
           </>
         ) : null}
@@ -1244,14 +1283,8 @@ function FacultyWorkspace() {
               Reference rubric for capstone and written case reviews. Apply the actual assessment criteria published for the submission:
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
-              {[
-                ['15% Knowledge', 'First-Principles Accuracy'],
-                ['30% Execution', 'Browser Lab & Code Output'],
-                ['20% Judgement', 'Commercial Trade-Offs'],
-                ['15% Oral Defence', 'Boardroom Cold Call'],
-                ['20% V1 → V2 Revision', 'Red-Line Diff Resolution'],
-              ].map(([k, v]) => (
-                <div key={k} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#fafaf7)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
+              {reviewRubric.map(([k, v]) => (
+                <div key={k} style={{ padding: 12, borderRadius: 10, background: 'var(--sk-public-wash,#F7F8FC)', border: '1px solid var(--sk-public-strong-line,#c5cbb9)' }}>
                   <strong style={{ display: 'block', fontSize: 13.5, color: 'var(--sk-public-brand,#454e32)' }}>{k}</strong>
                   <span style={{ fontSize: 12, color: 'var(--sk-public-muted,#5a6253)' }}>{v}</span>
                 </div>

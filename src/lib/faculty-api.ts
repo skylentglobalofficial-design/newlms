@@ -24,6 +24,7 @@ export type FacultySubmission = {
 }
 
 export type FacultySubmissionDetail = {
+  submittedReason?: "LOCK_EXIT" | "MANUAL_SUBMIT" | null
   pullRequest?: ReviewLink | null
   id: string
   status: string

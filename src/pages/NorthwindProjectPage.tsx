@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { AuthDashboardShell } from "../components/AuthDashboardShell"
-import { LEARNER_NAV, LearnerNavIcon } from "../components/learner/learner-nav"
+import { LEARNER_NAV, LEARNER_MOBILE_NAV, LearnerNavIcon } from "../components/learner/learner-nav"
 import { useAuth } from "../context/AuthContext"
 import { workspaceErrorMessage } from "../lib/http"
 import { isSignInError, learnerErrorMessage } from "../components/lms/lms-utils"
@@ -245,7 +245,7 @@ function LearnerProject() {
     workspaceLabel: "My Courses",
     roleLabel: user?.role === "superadmin" ? "Superadmin" : user?.role === "admin" ? "Admin" : "Learner",
     navItems: LEARNER_NAV,
-    bottomNavItems: LEARNER_NAV,
+    bottomNavItems: LEARNER_MOBILE_NAV,
     activeNav: "projects",
     onNavChange: (id: string) => {
       const found = LEARNER_NAV.find((n) => n.id === id)

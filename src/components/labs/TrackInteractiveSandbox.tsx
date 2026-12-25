@@ -1,3 +1,4 @@
+import { CodeEditor } from "@/components/labs/CodeEditor"
 import { useEffect, useId, useState } from "react"
 import { Link } from "react-router-dom"
 
@@ -17,7 +18,7 @@ type SandboxPreset = {
 
 const NORTHWIND_PRESET: SandboxPreset = {
   badge: "Interactive Retail Sales SQL & Margin Workbench",
-  title: "the retailer Sales Query & Valid-Row Auditor (180 Raw → 166 Valid Rows)",
+  title: "Retail Sales Query & Valid-Row Auditor (180 Raw → 166 Valid Rows)",
   subtitle: "Inspect a sample SQL query against pattern checks. Open the SQL runner to execute it against the dataset.",
   sampleLabel: "SQL query on retail_sales (180 order lines · Jan–Jun 2026)",
   defaultInput: [
@@ -25,7 +26,7 @@ const NORTHWIND_PRESET: SandboxPreset = {
     "  COUNT(*) AS valid_orders,",
     "  ROUND(SUM(units * unit_price * (1 - discount_pct / 100.0))) AS net_revenue_inr",
     "FROM retail_sales",
-    "WHERE units >0 AND unit_price >0 AND returned = 'no'",
+    "WHERE units > 0 AND unit_price > 0 AND returned = 'no'",
     "GROUP BY category",
     "ORDER BY net_revenue_inr DESC;",
   ].join("\n"),
@@ -55,19 +56,19 @@ const NORTHWIND_PRESET: SandboxPreset = {
 
     const validRows = filtersReturned && filtersPositive ? 166 : 180
     const netRev = filtersReturned && filtersPositive
-      ? hasDiscount ? "₹8,12,020" : "₹8,84,500 (Unadjusted)"
-      : "₹9,40,000 (Includes 14 invalid/returned rows)"
+      ? hasDiscount ? "₹8,12,020" : "₹8,23,395 (Unadjusted)"
+      : "₹8,50,373 (All rows, after discounts)"
 
     const diagnostics: string[] = [
       filtersReturned && filtersPositive
-        ? "✓ Row hygiene verified: 14 returned/zero-unit rows excluded → 166 valid rows."
-        : "Missing WHERE units >0 AND unit_price >0 AND returned = 'no' (14 invalid rows still included).",
+        ? "✓ Row hygiene verified: 12 returns and 2 non-positive unit or price rows excluded → 166 valid rows."
+        : "Missing WHERE units > 0 AND unit_price > 0 AND returned = 'no' (14 invalid rows still included).",
       hasDiscount
-        ? "✓ Net revenue formula applied: ₹8,12,020 total across 4 categories."
+        ? "✓ Net revenue formula applied: ₹8,12,020 total across 4 standardised categories."
         : "Apply (1 - discount_pct / 100.0) to isolate net revenue after promotional discounts.",
       groupsByMonth
-        ? "✓ Monthly trend (Jan–Jun): May peaks at ₹1,58,240 · Feb dips to ₹1,18,900."
-        : "✓ Category mix: Electronics ₹3,47,072 (42.7%) · Apparel ₹1,79,739 · Home ₹1,55,457 · Grocery ₹1,29,752.",
+        ? "✓ Monthly trend (Jan–Jun): March peaks at ₹1,88,525 · April dips to ₹91,729."
+        : "✓ Category mix after combining Electronics labels: Electronics ₹3,47,072 (42.7%) · Apparel ₹1,79,739 · Home ₹1,55,457 · Grocery ₹1,29,752.",
     ]
 
     return {
@@ -600,26 +601,15 @@ export default function TrackInteractiveSandbox({ projectType }: { projectType: 
       <label htmlFor={inputId} style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4, color: "var(--sk-public-ink,#334155)" }}>
         {preset.sampleLabel}
       </label>
-      <textarea
+      <CodeEditor
         id={inputId}
         value={input}
         onChange={(e) => { setInput(e.target.value); setResult(null) }}
-        rows={6}
-        style={{
-          width: "100%",
-          boxSizing: "border-box",
-          fontFamily: "var(--font-mono, monospace)",
-          fontSize: 12.5,
-          padding: 10,
-          borderRadius: 8,
-          border: "1px solid var(--sk-public-strong-line,#cbd5e1)",
-          background: "#ffffff",
-          color: "var(--sk-public-ink,#0f172a)",
-          marginBottom: 10,
-        }}
+        className={preset === NORTHWIND_PRESET ? "retail-query" : undefined}
+        rows={preset === NORTHWIND_PRESET ? 8 : 6}
       />
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
-        <button type="button" className="os-btn os-btn-primary" style={{ minHeight: 36, fontSize: 13 }} onClick={() =>setResult(preset.evaluate(input))}>
+        <button type="button" className="sk-btn sk-btn-primary" onClick={() =>setResult(preset.evaluate(input))}>
           Run Verification Check
         </button>
         {result ? (

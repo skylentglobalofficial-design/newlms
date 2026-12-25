@@ -1,11 +1,11 @@
-import { listedOffer } from "../lib/portal-settings.js"
+import { paidCourseEvent, requiresBatch, payuBatchFields, resolveCourseBatch, programmeFees } from "../lib/course-batches.js"
 import { publicProgrammeName } from "../lib/public-catalogue-copy.js"
 import { randomUUID } from "node:crypto"
 import { Router, type Response } from "express"
 import rateLimit from "express-rate-limit"
 import { z } from "zod"
-import { ensurePayuConfigHydrated, generatePayuHash, getPayuConfig, savePayuConfigToDatabase, verifyPayuResponseHash } from "../lib/payu.js"
-import { attachAuth, requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth.js"
+import { buildPayuCheckoutParams, ensurePayuConfigHydrated, getPayuConfig, savePayuConfigToDatabase, verifyPayuResponseHash } from "../lib/payu.js"
+import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth.js"
 import { requireRoles } from "../lib/roles.js"
 import { prisma } from "../lib/prisma.js"
 import { readConsent, recordPolicyAcceptance } from "../lib/policy.js"
@@ -13,10 +13,11 @@ import { isAuthoredProgramme } from "../lib/authored-courses.js"
 import { courseIsEnrolable } from "../lib/course-publication.js"
 import { programIsCatalogueVisible } from "../lib/program-catalogue-visibility.js"
 import { foundingOfferForSlug, foundingCheckoutReady, learningOfferPrice } from "../lib/founding-offers.js"
+import { BUILDER_SPRINT_NET_AFTER_PACK_INR, CAMPUS_PACK_CREDIT_INR, CAMPUS_PACK_OFFER, CAMPUS_PACK_SLUG, isCampusPackSlug, payuCaptured } from "../lib/revenue-offers.js"
 import { DEFAULT_WORKSHOP_FEE_RUPEES, awardCourseEnrolmentElixir, awardWorkshopRegistrationCashback } from "../lib/elixir.js"
 import { EventRegistrationStatus, RoleName } from "@prisma/client"
 import { createPasswordResetToken } from "../lib/password-reset.js"
-import { ensureEmailConfigHydrated, isEmailConfigured, sendEmail, buildPasswordResetEmail } from "../lib/email.js"
+import { ensureEmailConfigHydrated, isEmailConfigured, sendEmail, buildPasswordResetEmail, buildPaymentReceiptEmail } from "../lib/email.js"
 import { capabilityAvailable, isDatabaseUnavailableError, isMissingSchemaError } from "../lib/schema-capabilities.js"
 
 export const paymentsRouter = Router()
@@ -83,20 +84,7 @@ let cachedCoupons: AdminCouponRecord[] = [
     createdAt: new Date().toISOString(),
   },
 ]
-let cachedCouponRequests: CounselorCouponRequest[] = [
-  {
-    id: "req-1",
-    counselorName: "Counselor Priya Sharma",
-    counselorEmail: "counselor.priya@skylent.in",
-    studentEmail: "aarav.student@gmail.com",
-    targetSlug: "data-analytics",
-    requestedDiscountType: "FLAT",
-    requestedDiscountValue: 1000,
-    reason: "Final-year merit scholarship discussion; ready to enroll if ₹1,000 concession approved.",
-    status: "PENDING",
-    createdAt: new Date().toISOString(),
-  },
-]
+let cachedCouponRequests: CounselorCouponRequest[] = []
 let cachedGatewaySettings: AdminGatewaySettings = {
   payuEnabled: true,
   upiEnabled: true,
@@ -120,20 +108,7 @@ export type AbandonedCheckoutLead = {
   updatedAt: string
 }
 
-let cachedAbandonedLeads: AbandonedCheckoutLead[] = [
-  {
-    id: "lead-sample-1",
-    txnid: "SKY-DROP-101",
-    email: "rohit.kumar.lead@gmail.com",
-    firstname: "Rohit",
-    phone: "9876501234",
-    targetSlug: "data-analytics",
-    tier: "professional",
-    amount: 3499,
-    status: "CANCELLED",
-    updatedAt: new Date(Date.now() - 18 * 60 * 1000).toISOString(),
-  },
-]
+let cachedAbandonedLeads: AbandonedCheckoutLead[] = []
 let configLoadedFromDb = false
 
 async function ensureRuntimeTable() {
@@ -189,6 +164,20 @@ async function saveRuntimeKey(key: string, data: unknown) {
     key,
     JSON.stringify(data),
   )
+}
+
+async function verifiedCampusPackBuyer(email: string): Promise<boolean> {
+  const rows = await prisma.$queryRaw<Array<{ value: string }>>`
+    SELECT "value" FROM "_skylent_runtime_config" WHERE starts_with("key", 'payu_txn_')
+  `
+  return rows.some(row => {
+    try {
+      const order = JSON.parse(row.value) as { email?: string; targetSlug?: string; status?: string }
+      return order.status === "fulfilled" && order.targetSlug === CAMPUS_PACK_SLUG && order.email?.toLowerCase() === email.toLowerCase()
+    } catch {
+      return false
+    }
+  })
 }
 
 function computeCouponDiscount(coupon: AdminCouponRecord, subtotal: number): number {
@@ -591,7 +580,9 @@ paymentsRouter.post("/admin/gateway-settings", ...adminWriteGuards, async (req: 
 })
 
 const paymentTargetSchema = z.object({
-  targetKind: z.enum(["course", "program", "workshop"]),
+  targetKind: z.enum(["course", "program", "workshop", "batch"]),
+  batchId: z.uuid().optional(),
+  courseId: z.uuid().optional(),
   targetSlug: z.string().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
 })
 const initiateSchema = paymentTargetSchema.extend({
@@ -600,6 +591,7 @@ const initiateSchema = paymentTargetSchema.extend({
   phone: z.string().max(24).optional(),
   guestName: z.string().trim().min(1).max(120).optional(),
   guestEmail: z.string().trim().email().max(200).optional(),
+  collegeName: z.string().trim().min(2).max(160).optional(),
 })
 
 const orderCourse = z.object({ id: z.string().uuid(), slug: z.string(), title: z.string(), price: z.number() })
@@ -610,46 +602,51 @@ const orderOffer = z.object({
   courses: z.array(orderCourse),
   programId: z.string().uuid().optional(),
   eventId: z.string().uuid().optional(),
-  batchId: z.uuid().optional(),
-  linkedCourseId: z.uuid().optional(),
-  seatLimit: z.int().positive().optional(),
+  batch: z.object({
+    courseSlug:z.string(),courseId:z.uuid(),batchId:z.uuid(),
+    startTime:z.string().datetime(),endTime:z.string().datetime()
+  }).optional(),
 })
 
 type PaymentTarget = z.infer<typeof paymentTargetSchema>
 type OrderOffer = z.infer<typeof orderOffer>
-const courseFields = { id: true, slug: true, title: true, price: true, desc: true, publicationStatus: true, authoredInApp: true } as const
-const PRO_COURSE_SLUGS = new Set(["full-stack-web", "data-science-ai", "generative-ai"])
+const courseFields = { id: true, slug: true, title: true, price: true, mode:true, desc: true, publicationStatus: true, authoredInApp: true } as const
+export const PRO_COURSE_SLUGS = new Set(["full-stack-web", "data-science-ai", "generative-ai"])
 
 async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Promise<OrderOffer | null> {
   const { targetKind, targetSlug } = target
+  if (targetKind === "batch") {
+    if (!target.courseId || !target.batchId) return null
+    return resolveCourseBatch(prisma,targetSlug,target.courseId,target.batchId,userId)
+  }
+  if (target.batchId || target.courseId || programmeFees.has(targetSlug)) return null
+  if (targetKind === "workshop" && isCampusPackSlug(targetSlug)) {
+    return { title: CAMPUS_PACK_OFFER.title, tier: "certificate", price: CAMPUS_PACK_OFFER.fee, courses: [] }
+  }
   if (targetKind === "workshop") {
-    if(targetSlug.startsWith("batch-"))return null
     const event = await prisma.event.findFirst({
-      where: { slug: targetSlug, cohortId:null, status: "PUBLISHED", startTime: { gt: new Date() } },
-      select: { id: true, title: true, capacity: true, status: true, startTime: true, endTime: true, hostName: true, description: true, isOnline: true, location: true, _count: { select: { registrations: { where: { status: "REGISTERED" } } } } },
+      where: { slug: targetSlug, cohortId: null, status: "PUBLISHED", startTime: { gt: new Date() } },
+      select: { id: true, slug:true, courseSlug:true, programSlug:true,eventType:true, title: true, capacity: true, status: true, startTime: true, endTime: true, hostName: true, description: true, isOnline: true, location: true, _count: { select: { registrations: { where: { status: "REGISTERED" } } } } },
     })
-    if (!event || (event.capacity !== null && event._count.registrations >= event.capacity)) return null
+    if (!event || await paidCourseEvent(prisma,event) || (event.capacity !== null && event._count.registrations >= event.capacity)) return null
     if (userId && await prisma.eventRegistration.findFirst({ where: { eventId: event.id, userId, status: "REGISTERED" }, select: { id: true } })) return null
     const founding = foundingOfferForSlug(targetSlug)
-    const listing=founding?await listedOffer(founding):null
-    if (founding && (!listing?.enabled || !foundingCheckoutReady(founding, event, process.env))) return null
-    if(listing?.programme?.seat_limit && event._count.registrations>=listing.programme.seat_limit)return null
-    return { title: event.title, tier: "certificate", price: listing?.fee ?? DEFAULT_WORKSHOP_FEE_RUPEES, courses: [], eventId: event.id, linkedCourseId:listing?.programme?.courseId??undefined, seatLimit:listing?.programme?.seat_limit??undefined }
+    if (founding && !foundingCheckoutReady(founding, event, process.env)) return null
+    return { title: event.title, tier: "certificate", price: founding?.fee ?? DEFAULT_WORKSHOP_FEE_RUPEES, courses: [], eventId: event.id }
   }
 
-  const listing = await prisma.publicProgramme.findFirst({where:{checkout_slug:targetSlug,checkout_kind:targetKind},orderBy:[{status:"desc"},{display_order:"asc"}]})
-  if(listing && (!listing.checkout_enabled||listing.status!=="published"||(listing.price_inr??listing.fee_inr)<=0)) return null
-  const scheduled=listing?await prisma.event.findUnique({where:{slug:"batch-"+listing.id},select:{id:true,capacity:true,status:true,startTime:true,registrations:{where:{status:"REGISTERED"},select:{userId:true}}}}):null
-  if(listing&&(!scheduled||scheduled.status!=="PUBLISHED"||scheduled.startTime<=new Date()||!scheduled.capacity||
-    scheduled.registrations.length>=Math.min(scheduled.capacity,listing.seat_limit??Infinity)||scheduled.registrations.some(r=>r.userId===userId)||
-    new Date(scheduled.startTime.getTime()+19800000).toISOString().slice(0,10)!==listing.next_batch_date))return null
-  const allocation={batchId:scheduled?.id,seatLimit:listing?.seat_limit??undefined}
-  const override = listing?{flagshipPrice:listing.price_inr??listing.fee_inr,certPrice:listing.price_inr??listing.fee_inr}:Object.hasOwn(cachedPriceOverrides, targetSlug) ? cachedPriceOverrides[targetSlug] : undefined
+  const override = Object.hasOwn(cachedPriceOverrides, targetSlug) ? cachedPriceOverrides[targetSlug] : undefined
   if (targetKind === "course") {
     const course = await prisma.course.findUnique({ where: { slug: targetSlug }, select: courseFields })
-    if (!course || !courseIsEnrolable(course)) return null
-    const {tier,price}=learningOfferPrice(PRO_COURSE_SLUGS.has(targetSlug),override)
-    return { ...allocation,title: course.title, tier, price, courses: [course] }
+    if (!course || !courseIsEnrolable(course) || await requiresBatch(prisma, course, "checkout")) return null
+    const policy = learningOfferPrice(PRO_COURSE_SLUGS.has(targetSlug), override)
+    // Published standalone Builder courses and the recorded Product Management
+    // course carry their own fee. Never replace it with the generic certificate fee.
+    // An explicit admin override still takes precedence. Linked batches exited above.
+    const standalone = course.authoredInApp || course.slug === "product-management"
+    if (standalone && course.price <= 0) return null
+    const price = standalone && !override ? course.price : policy.price
+    return { title: course.title, tier: policy.tier, price, courses: [course] }
   }
 
   if (!isAuthoredProgramme(targetSlug)) return null
@@ -664,8 +661,35 @@ async function resolvePaymentOffer(target: PaymentTarget, userId?: string): Prom
   const courses = program.programCourses.map(({ course }) => course)
   if (!courses.every(courseIsEnrolable)) return null
   const {tier,price}=learningOfferPrice(String(program.programType)==="PROFESSIONAL" || targetSlug==="data-analytics-pro",override)
-  return { ...allocation,title: publicProgrammeName(targetSlug, program.name), tier, price, courses, programId: program.id }
+  return { title: publicProgrammeName(targetSlug, program.name), tier, price, courses, programId: program.id }
 }
+
+paymentsRouter.get("/receipt", async (req, res) => {
+  const reference = typeof req.query.reference === "string" ? req.query.reference : ""
+  if (!/^[a-zA-Z0-9-]{1,64}$/.test(reference)) return res.status(400).json({ error: "Invalid payment reference." })
+  try {
+    const [row] = await prisma.$queryRaw<Array<{ value: string }>>`
+      SELECT "value" FROM "_skylent_runtime_config" WHERE "key" = ${`payu_txn_${reference}`} LIMIT 1
+    `
+    const order = row ? JSON.parse(row.value) as { txnid?: string; amount?: number; status?: string; offer?: { title?: string } } : null
+    if (!order || order.txnid !== reference) return res.status(404).json({ error: "Receipt not found." })
+    const captured = order.status === "fulfilled"
+    res.set("Cache-Control", "no-store").json({ data: { reference, title: order.offer?.title ?? "Skylent order", amount: order.amount ?? 0, status: order.status ?? "unknown", captured } })
+  } catch {
+    res.status(503).json({ error: "Receipt could not be loaded." })
+  }
+})
+
+paymentsRouter.get("/career-pack-credit", async (req, res) => {
+  const email = typeof req.query.email === "string" ? req.query.email.trim().toLowerCase() : ""
+  if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: "Enter a valid email." })
+  try {
+    const eligible = await verifiedCampusPackBuyer(email)
+    res.set("Cache-Control", "no-store").json({ data: { eligible, credit: eligible ? CAMPUS_PACK_CREDIT_INR : 0, net: eligible ? BUILDER_SPRINT_NET_AFTER_PACK_INR : 4999 } })
+  } catch {
+    res.status(503).json({ error: "Credit could not be checked." })
+  }
+})
 
 paymentsRouter.get("/offer", async (req, res) => {
   const target = paymentTargetSchema.safeParse(req.query)
@@ -673,15 +697,28 @@ paymentsRouter.get("/offer", async (req, res) => {
   try {
     await hydratePaymentsAdminConfig()
     const offer = await resolvePaymentOffer(target.data)
+    if (target.data.targetKind==="batch") {
+      res.set("Cache-Control","no-store")
+      await ensurePayuConfigHydrated()
+      const config=getPayuConfig()
+      if (!offer || !cachedGatewaySettings.payuEnabled || !config.key || !config.salt) {
+        if(req.query.availability==="1")return res.json({data:null})
+        return res.status(409).json({error:"This batch is closed."})
+      }
+      await ensureEmailConfigHydrated()
+      const guestAvailable=isEmailConfigured() && await capabilityAvailable("passwordReset")
+      return res.json({data:{title:offer.title,price:offer.price,tier:offer.tier,batch:offer.batch,guestAvailable}})
+    }
+    const founding = target.data.targetKind === "workshop" && foundingOfferForSlug(target.data.targetSlug)
+    if (founding && req.query.availability === "1") {
+      res.set("X-Skylent-Checkout", process.env[founding.flag] === "1" ? "enabled" : "disabled")
+    }
     // A closed batch is a normal state for public availability checks. Quotes remain strict.
-    if (!offer && req.query.availability === "1") {
+    if (!offer && req.query.availability === "1" && target.data.targetKind === "workshop" && foundingOfferForSlug(target.data.targetSlug)) {
       return res.set("Cache-Control", "no-store").json({ data: null })
     }
     if (!offer) return res.status(404).json({ error: "This offer is not open for purchase." })
-    if(target.data.targetKind==="workshop"&&foundingOfferForSlug(target.data.targetSlug)){await ensurePayuConfigHydrated();await ensureEmailConfigHydrated();const config=getPayuConfig();if(!cachedGatewaySettings.payuEnabled||!config.key||!config.salt||!isEmailConfigured()||!(await capabilityAvailable("passwordReset"))){
-       if(req.query.availability==="1")return res.set("Cache-Control","no-store").json({data:null})
-       return res.status(503).json({error:"Founding checkout is not available. Request a place."})
-    }}
+    if(target.data.targetKind==="workshop"&&(foundingOfferForSlug(target.data.targetSlug)||isCampusPackSlug(target.data.targetSlug))){await ensurePayuConfigHydrated();await ensureEmailConfigHydrated();const config=getPayuConfig();if(!cachedGatewaySettings.payuEnabled||!config.key||!config.salt||!isEmailConfigured()||!(await capabilityAvailable("passwordReset")))return res.status(503).json({error:"Founding checkout is not available. Request a place."})}
     res.set("Cache-Control", "no-store").json({ data: { title: offer.title, tier: offer.tier, price: offer.price } })
   } catch {
     res.status(503).json({ error: "Purchase availability could not be checked. Try again shortly." })
@@ -713,7 +750,9 @@ async function initiatePayment(req: AuthenticatedRequest, res: Response, guestMo
     const { targetKind, targetSlug, couponCode } = parsed.data
     const user = guestMode ? undefined : req.auth?.user
     const founding = targetKind==="workshop" ? foundingOfferForSlug(targetSlug) : undefined
-    if(guestMode&&(!founding||!parsed.data.guestName||!parsed.data.guestEmail))return res.status(400).json({error:"Choose a founding sprint and enter your name, phone and email."})
+    const campusPack = targetKind==="workshop" && isCampusPackSlug(targetSlug)
+    if(guestMode&&((!founding&&!campusPack&&targetKind!=="batch")||!parsed.data.guestName||!parsed.data.guestEmail))return res.status(400).json({error:"Choose an eligible batch and enter your name, phone and email."})
+    if(campusPack&&(!parsed.data.collegeName||parsed.data.collegeName.trim().length<2))return res.status(400).json({error:"Enter your college name."})
     if(!guestMode&&!user)return res.status(401).json({error:"Sign in to continue."})
     const email=(user?.email??parsed.data.guestEmail!).trim().toLowerCase()
     const fullName=user?.displayName||parsed.data.guestName||email
@@ -725,12 +764,16 @@ async function initiatePayment(req: AuthenticatedRequest, res: Response, guestMo
     const offer = await resolvePaymentOffer(parsed.data, user?.id??existingGuest?.id)
     if (!offer) return res.status(409).json({ error: "This offer is not open for purchase." })
     const { tier } = offer
-    const coupon = couponCode && targetKind !== "workshop"
+    const coupon = couponCode && targetKind !== "workshop" && targetKind !== "batch"
       ? cachedCoupons.find(c => c.active && c.code.toUpperCase() === couponCode.toUpperCase()
         && (c.applicableSlug === "ALL" || c.applicableSlug === targetSlug))
       : undefined
     if (couponCode && !coupon) return res.status(409).json({ error: "This discount is no longer available." })
-    const finalAmount = Math.max(1, offer.price - (coupon ? computeCouponDiscount(coupon, offer.price) : 0))
+    const packCredit = founding?.key === "deployment" && await verifiedCampusPackBuyer(email) ? CAMPUS_PACK_CREDIT_INR : 0
+    const finalAmount = Math.max(1, offer.price - (coupon ? computeCouponDiscount(coupon, offer.price) : 0) - packCredit)
+    if (packCredit && finalAmount !== BUILDER_SPRINT_NET_AFTER_PACK_INR) {
+      return res.status(409).json({ error: "The Career Pack credit could not be applied. Reload checkout and review it before paying." })
+    }
     if (parsed.data.amount !== finalAmount) {
       return res.status(409).json({ error: "The order total changed. Reload checkout and review it before paying." })
     }
@@ -741,21 +784,15 @@ async function initiatePayment(req: AuthenticatedRequest, res: Response, guestMo
     const payu = getPayuConfig()
     if(!payu.key||!payu.salt)return res.status(503).json({error:"Payment configuration is not ready. Contact Skylent before paying."})
     const txnid = `SKL${randomUUID().replaceAll("-", "").slice(0, 20)}`
-    const amountStr = Number(finalAmount).toFixed(2)
-    const productInfo = cleanProductInfo(targetKind, targetSlug)
+    const product = offer.batch ? payuBatchFields(offer.batch) : {productinfo:cleanProductInfo(targetKind,targetSlug)}
 
-    const publicOrigin = (process.env.PUBLIC_ORIGIN || process.env.FRONTEND_URL || "https://skylent.live").replace(/\/+$/, "")
-    const surl = `${publicOrigin}/api/v1/payments/payu/response`
-    const furl = `${publicOrigin}/api/v1/payments/payu/response`
-
-    const hash = generatePayuHash({
-      key: payu.key,
+    const params = buildPayuCheckoutParams(payu, {
       txnid,
-      amount: amountStr,
-      productinfo: productInfo,
+      amount: finalAmount,
+      ...product,
       firstname,
       email,
-      salt: payu.salt,
+      phone,
     })
 
     await ensureRuntimeTable()
@@ -764,7 +801,8 @@ async function initiatePayment(req: AuthenticatedRequest, res: Response, guestMo
         INSERT INTO "_skylent_runtime_config" ("key", "value", "updatedAt")
         VALUES (${`payu_txn_${txnid}`}, ${JSON.stringify({
           txnid, userId: user?.id??null, email, amount: finalAmount, targetKind, targetSlug, payuMode: payu.mode,
-          guest:guestMode, guestName:guestMode?fullName:undefined, policyVersion:consent.policyVersion,
+          ...(offer.batch ? {...offer.batch,...product} : {}),
+          guest:guestMode, guestName:guestMode?fullName:undefined, collegeName:campusPack?parsed.data.collegeName:undefined, policyVersion:consent.policyVersion,
           tier, offer, status: "initiated", createdAt: new Date().toISOString(),
         })}, NOW())
       `
@@ -779,18 +817,7 @@ async function initiatePayment(req: AuthenticatedRequest, res: Response, guestMo
 
     res.json({
       actionUrl: payu.actionUrl,
-      params: {
-        key: payu.key,
-        txnid,
-        amount: amountStr,
-        productinfo: productInfo,
-        firstname,
-        email,
-        phone,
-        surl,
-        furl,
-        hash,
-      },
+      params,
     })
   } catch (error) {
     if (isMissingSchemaError(error) || isDatabaseUnavailableError(error)) {
@@ -845,13 +872,24 @@ paymentsRouter.post("/payu/response", async (req, res) => {
         || Number(body.amount) !== order.amount || body.email?.trim().toLowerCase() !== order.email.toLowerCase()) {
         return { path: pendingPath }
       }
+      if (order.targetKind==="batch") {
+        const batch=order.offer?.batch
+        if(!batch || batch.courseSlug!==order.targetSlug || batch.courseId!==order.courseId ||
+          batch.batchId!==order.batchId || order.offer?.eventId!==batch.batchId ||
+          order.amount!==order.offer.price || order.payuMode!==payu.mode ||
+          Object.entries(payuBatchFields(batch)).some(([k,v])=>body[k]!==v))return {path:pendingPath}
+      }
       if (order.status === "fulfilled" && order.fulfilledPath) return { path: order.fulfilledPath }
       if (order.status === "success") return { path: pendingPath } // Legacy records may need manual reconciliation.
 
-      if (body.status !== "success") {
+      if (!payuCaptured(body)) {
         if (order.status === "paid_pending" || !["failure", "failed", "cancel", "cancelled"].includes(body.status)) return { path: pendingPath }
         const query = new URLSearchParams({ kind: order.targetKind, slug: order.targetSlug, tier: order.tier, payment: "cancelled" })
-        return { path: order.targetKind === "workshop" && !foundingOfferForSlug(order.targetSlug) ? `/events/${order.targetSlug}?payment=cancelled` : `/checkout?${query}` }
+        if (order.targetKind==="batch" && order.batchId && order.courseId) {
+          query.set("batchId",order.batchId)
+          query.set("courseId",order.courseId)
+        }
+        return { path: isCampusPackSlug(order.targetSlug) ? `/campus-pack?payment=cancelled` : order.targetKind === "workshop" && !foundingOfferForSlug(order.targetSlug) ? `/events/${order.targetSlug}?payment=cancelled` : `/checkout?${query}` }
       }
 
       let userId = order.userId || (await tx.user.findUnique({ where: { email: order.email.toLowerCase() }, select: { id: true } }))?.id
@@ -866,22 +904,42 @@ paymentsRouter.post("/payu/response", async (req, res) => {
         return { path: pendingPath }
       }
       const founding=order.targetKind==="workshop"?foundingOfferForSlug(order.targetSlug):undefined
-      if(!offer||(!userId&&(!order.guest||!founding||!order.guestName||!offer.eventId)))return markPending()
-      if(order.guest&&(!founding||!offer.eventId||order.amount!==offer.price))return markPending()
+      const campusPack=order.targetKind==="workshop"&&isCampusPackSlug(order.targetSlug)
+      if(!offer||(!userId&&(!order.guest||!order.guestName||(!offer.eventId&&!campusPack))))return markPending()
+      const linked=order.targetKind==="batch"
+      let path = pendingPath
+      if (campusPack) {
+        if (order.amount !== CAMPUS_PACK_OFFER.fee || offer.price !== CAMPUS_PACK_OFFER.fee) return markPending()
+        if(!userId){
+          if(!order.guest||!order.guestName)return markPending()
+          const student=await tx.role.upsert({where:{name:RoleName.STUDENT},create:{name:RoleName.STUDENT},update:{}})
+          const account=await tx.user.create({data:{email:order.email.toLowerCase(),displayName:order.guestName,passwordHash:null,roles:{create:{roleId:student.id}}},select:{id:true}})
+          userId=account.id;newGuestEmail=order.email.toLowerCase()
+        }
+        path = `/campus-pack?payment=received&reference=${encodeURIComponent(txnid)}`
+      } else if (linked) {
+        // Revalidate the snapshot inside the serializable fulfillment transaction.
+        // A changed fee, reassigned event, closed seat or schedule needs reconciliation.
+        const batch=offer.batch!
+        const current=await resolveCourseBatch(tx,order.targetSlug,batch.courseId,batch.batchId,userId)
+        if (!current || current.price!==order.amount || current.batch.startTime!==batch.startTime ||
+            current.batch.endTime!==batch.endTime || current.courses[0]?.id!==offer.courses[0]?.id) return markPending()
+      } else if(order.guest&&(!founding||!offer.eventId||offer.price!==founding.fee||order.amount!==founding.fee))return markPending()
 
       let courseReward: { enrollmentId: string; course: z.infer<typeof orderCourse> } | undefined
       let eventReward: { id: string; slug: string; title: string } | undefined
-      let path: string
-      if (offer.eventId) {
-        const event = await tx.event.findUnique({ where: { id: offer.eventId }, select: { id: true, slug: true, title: true, status: true, capacity: true, _count: { select: { registrations: { where: { status: "REGISTERED" } } } } } })
+      if (campusPack) {
+        // Receipt path was set after the captured PayU callback.
+      } else if (offer.eventId) {
+        const event = await tx.event.findUnique({ where: { id: offer.eventId }, select: { id: true, slug: true, courseSlug:true, programSlug:true, eventType:true, title: true, status: true, capacity: true, _count: { select: { registrations: { where: { status: "REGISTERED" } } } } } })
         if (!event || event.status !== "PUBLISHED" || (event.capacity !== null && event._count.registrations >= event.capacity)) {
           return markPending()
         }
-        if(offer.seatLimit&&event._count.registrations>=offer.seatLimit)return markPending()
+        if(linked!==await paidCourseEvent(tx,event))return markPending()
         if(founding&&event.slug!==founding.slug)return markPending()
         if(founding&&founding.key==="deployment"&&(event.capacity===null||event.capacity>20))return markPending()
         if(!userId){
-          if(!order.guest||!order.guestName||!founding)return markPending()
+          if(!order.guest||!order.guestName||(!founding&&!linked))return markPending()
           const student=await tx.role.upsert({where:{name:RoleName.STUDENT},create:{name:RoleName.STUDENT},update:{}})
           const account=await tx.user.create({data:{email:order.email.toLowerCase(),displayName:order.guestName,passwordHash:null,roles:{create:{roleId:student.id}}},select:{id:true}})
           userId=account.id;newGuestEmail=order.email.toLowerCase()
@@ -892,24 +950,20 @@ paymentsRouter.post("/payu/response", async (req, res) => {
           create: { eventId: event.id, userId, status: EventRegistrationStatus.REGISTERED },
           update: { status: EventRegistrationStatus.REGISTERED, cancelledAt: null },
         })
-        if(founding){
-          if(offer.linkedCourseId){
-            const key={userId,courseId:offer.linkedCourseId}
-            await tx.userEnrollment.upsert({where:{userId_courseId:key},create:key,update:{}})
-          }
+        // Founding offers have their own fixed fee and no legacy ₹99 workshop coin reward.
+        if (linked && offer.courses.length) {
+          const courseId=offer.courses[0].id
+          await tx.userEnrollment.upsert({
+            where:{userId_courseId:{userId,courseId}},
+            create:{userId,courseId,status:"active"},update:{}
+          })
+          await tx.userEnrollment.updateMany({where:{userId,courseId,status:"withdrawn"},data:{status:"active"}})
         }
-        if (!foundingOfferForSlug(event.slug)) eventReward = event
-        path = order.guest ? `/checkout?payment=received&reference=${encodeURIComponent(txnid)}` : `/events/${event.slug}?registered=true`
-      } else {
+        if (!linked && !foundingOfferForSlug(event.slug)) eventReward = event
+        path = order.guest ? `/checkout?payment=received&reference=${encodeURIComponent(txnid)}` : linked && offer.courses.length ? `/learn/${order.targetSlug}?enrolled=true` : `/events/${event.slug}?registered=true`
+      } else if (!campusPack) {
         const firstCourse = offer.courses[0]
         if (!firstCourse||!userId) return markPending()
-        if(offer.batchId){
-          const live=await tx.event.findUnique({where:{id:offer.batchId},select:{capacity:true,status:true,_count:{select:{registrations:{where:{status:"REGISTERED"}}}}}})
-          if(!live||live.status!=="PUBLISHED"||!live.capacity||live._count.registrations>=Math.min(live.capacity,offer.seatLimit??Infinity))return markPending()
-          const key={eventId:offer.batchId,userId}
-          if(await tx.eventRegistration.findFirst({where:{...key,status:"REGISTERED"}}))return markPending()
-          await tx.eventRegistration.upsert({where:{eventId_userId:key},create:key,update:{status:"REGISTERED",cancelledAt:null}})
-        }
         await tx.userEnrollment.updateMany({
           where: { userId, status: "withdrawn", OR: [
             { courseId: { in: offer.courses.map(course => course.id) } },
@@ -952,6 +1006,7 @@ paymentsRouter.post("/payu/response", async (req, res) => {
       await awardWorkshopRegistrationCashback({ userId: result.userId, eventId: event.id, eventSlug: event.slug, eventTitle: event.title }).catch(() => undefined)
     }
     if(result.newGuestEmail){try{await ensureEmailConfigHydrated();const reset=await createPasswordResetToken(result.newGuestEmail);if(reset&&isEmailConfigured())await sendEmail({to:result.newGuestEmail,...buildPasswordResetEmail("https://skylent.live/reset-password?token="+encodeURIComponent(reset.token))})}catch{console.error("[PayU] Account setup email could not be sent")}}
+    if(result.userId){try{await ensureEmailConfigHydrated();if(isEmailConfigured()){const [row]=await prisma.$queryRaw<Array<{value:string}>>`SELECT "value" FROM "_skylent_runtime_config" WHERE "key" = ${runtimeKey} LIMIT 1`;const order=row?JSON.parse(row.value) as {email?:string;amount?:number;offer?:{title?:string};status?:string}:null;if(order?.status==="fulfilled"&&order.email&&order.amount&&order.offer?.title)await sendEmail({to:order.email,...buildPaymentReceiptEmail({title:order.offer.title,amount:order.amount,reference:txnid})})}}catch{console.error("[PayU] Payment receipt email could not be sent")}}
     return res.redirect(303, result.path)
   } catch (error) {
     console.error("[PayU Response] Could not complete order:", error instanceof Error ? error.name : "unknown")
@@ -968,16 +1023,8 @@ const appUpdateSchema = z.object({
   announcement: z.string().max(300).optional(),
 })
 
-paymentsRouter.post("/admin/app-update", async (req: AuthenticatedRequest, res) => {
+paymentsRouter.post("/admin/app-update", ...adminWriteGuards, async (req: AuthenticatedRequest, res) => {
   try {
-    const auth = await attachAuth(req)
-    const isAdmin =
-      (auth?.roles?.some?.((r: any) => (r?.name ?? r) === "ADMIN") || (auth?.user as any)?.role === "ADMIN") ||
-      (auth?.roles?.some?.((r: any) => (r?.name ?? r) === "PLATFORM_ADMIN" || (r?.name ?? r) === "SUPERADMIN") || (auth?.user as any)?.role === "SUPERADMIN") ||
-      auth?.user?.email?.toLowerCase() === "tariniprasadtripathy17@gmail.com"
-    if (!isAdmin) {
-      return res.status(403).json({ error: "Admin access required to broadcast app updates" })
-    }
     const parsed = appUpdateSchema.safeParse(req.body)
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid app update payload", details: parsed.error.issues })

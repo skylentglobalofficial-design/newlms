@@ -53,16 +53,16 @@ export function HomeHero() {
     <section className="hx-product-hero" aria-labelledby="hx-hero-title">
       <div className="hx-product-hero__grid">
         <div>
-          <p className="hx-product-hero__category">Project-based learning</p>
-          <h1 id="hx-hero-title">Show what <span>you can build.</span></h1>
+          <p className="hx-product-hero__category">Applied education</p>
+          <h1 id="hx-hero-title">Learn the craft. <span>Then show the proof.</span></h1>
           <p className="hx-product-hero__lead">
-            Start with a project brief. Take your finished work to your next interview and show how you solved the problem.
+            Build fundamentals, frame the problem, then audit SkyLab work you can verify.
           </p>
           <div className="hx-product-hero__actions">
             <Link className="hx-product-hero__primary" to="/courses">
               Explore programmes <span aria-hidden="true">→</span>
             </Link>
-            <Link className="hx-product-hero__secondary" to="/courses/product-management#pp-stage">
+            <Link className="hx-product-hero__secondary" to="/programmes/product-management#pp-stage">
               See a project brief
             </Link>
           </div>
@@ -178,8 +178,8 @@ export function WalkControls({
 
 const DA_SLUG = "data-analytics-pro"
 const LMS_STAGES = [
-  { key: "programme", label: "1. Course Syllabus", href: "/courses/data-analytics-pro", action: "Explore Programmes" },
-  { key: "lesson", label: "2. Interactive Lesson", href: "/courses/data-analytics", action: "Preview Lessons" },
+  { key: "programme", label: "1. Course Syllabus", href: "/programmes/data-analytics-pro", action: "Explore Programmes" },
+  { key: "lesson", label: "2. Interactive Lesson", href: "/programmes/data-analytics", action: "Preview Lessons" },
   { key: "practice", label: "3. SkyLab SQL Studio", href: "/labs", action: "See Browser Labs" },
   { key: "project", label: "4. Capstone Project", href: "/verify", action: "View Capstones" },
   { key: "evidence", label: "5. Verified Certificate", href: "/verify", action: "Verify Credentials" },
@@ -1031,7 +1031,7 @@ export function HomeAi() {
                 Explore Programmes
                 <ArrowRight />
               </Link>
-              <Link className="sk-btn sk-btn-secondary" to="/courses/data-analytics">
+              <Link className="sk-btn sk-btn-secondary" to="/programmes/data-analytics">
                 Try inside Data Analytics
               </Link>
             </div>

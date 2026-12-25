@@ -82,6 +82,7 @@ export type LabSqlRunResult = {
 export type LabRunResult = LabGuidedRunResult | LabSqlRunResult
 
 export type LabWorkspace = {
+  preview?: boolean
   courseSlug: string
   courseTitle: string
   labSlug: string

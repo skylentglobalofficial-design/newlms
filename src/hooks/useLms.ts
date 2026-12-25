@@ -17,6 +17,7 @@ export type LmsAccessState =
   | { status: "login_required" }
   | { status: "unavailable" }
   | { status: "not_enrolled"; courseSlug: string; courseTitle: string }
+  | { status: "preview"; course: LmsCourseView }
   | { status: "ready"; workspace: ApiCourseWorkspace; course: LmsCourseView }
 
 export function useLmsDashboard() {
@@ -75,7 +76,7 @@ export function useLmsCourse(slug: string | undefined) {
         setAccess({ status: "login_required" })
         return
       }
-      if (!accessInfo.enrolled || !accessInfo.canAccess) {
+      if (!accessInfo.canAccess) {
         setAccess({
           status: "not_enrolled",
           courseSlug: accessInfo.courseSlug ?? slug,
@@ -85,6 +86,10 @@ export function useLmsCourse(slug: string | undefined) {
       }
       const workspace = workspaceRes ?? (await fetchCourseWorkspace(slug))
       if (request.current !== id) return
+      if (!workspace.enrollment) {
+        setAccess({ status: "preview", course: workspaceToCourse(workspace) })
+        return
+      }
       setAccess({
         status: "ready",
         workspace,

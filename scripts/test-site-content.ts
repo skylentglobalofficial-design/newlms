@@ -20,6 +20,13 @@ assert.equal(
   "Browser and server validation/defaults must stay identical",
 )
 assert.deepEqual(siteContentSchema.parse(DEFAULT_SITE_CONTENT), DEFAULT_SITE_CONTENT)
+const effort = {slug:"product-management", weekly_effort:"4–6 hrs/week"}
+const withEffort = (courseEfforts: unknown[]) => siteContentSchema.safeParse({
+  ...DEFAULT_SITE_CONTENT, cataloguePresentation:{featuredKeys:[],courseEfforts},
+})
+assert(withEffort([effort]).success)
+assert(!withEffort([effort, effort]).success)
+assert(!withEffort([{...effort,weekly_effort:" "}]).success)
 assert.equal(DEFAULT_SITE_CONTENT.announcement, null)
 assert.equal(DEFAULT_SITE_CONTENT.companyLogos.entries.length, 0)
 assert.equal(DEFAULT_SITE_CONTENT.testimonials.entries.length, 0, "New sites must not invent learner reviews")
@@ -168,6 +175,24 @@ drafts.testimonials.entries = [
   { id: "approved-story", name: "Consenting learner", role: "Student", course: "Example course", quote: "A supplied test review.", image: null, published: true, consentConfirmed: true },
 ]
 assert(siteContentSchema.safeParse(drafts).success)
+const proof = clone(drafts)
+proof.testimonials.entries[1].quote = ""
+proof.testimonials.entries[1].outcome = "QA project"
+proof.companyLogos.entries = [
+  { id:"hidden", name:"Private entry", src:"", category:"hiring", verified:true, published:false },
+  { id:"legacy", name:"Unverified", src:"/mark.svg" },
+  { id:"visible", name:"Approved entry", src:"", category:"campus", verified:true, published:true },
+]
+proof.sampleClassUrl = "/video/sample.mp4"
+assert(siteContentSchema.safeParse(proof).success)
+assert.deepEqual(publicSiteContentSnapshot({content:proof, source:"published", updatedAt:null}).content.companyLogos.entries.map(e=>e.id), ["visible"])
+assert.equal(proof.companyLogos.entries.length, 3)
+const unverified = clone(proof)
+unverified.companyLogos.entries[2].verified = false
+assert(!siteContentSchema.safeParse(unverified).success)
+for (const sampleClassUrl of ["javascript:alert(1)", "//example.test/demo.mp4", "https://example.test/page"]) {
+  assert(!siteContentSchema.safeParse({...proof,sampleClassUrl}).success)
+}
 const noPermission = clone(drafts); noPermission.testimonials.entries[0].published = true
 assert(!siteContentSchema.safeParse(noPermission).success, "Consent must be confirmed before publication")
 const duplicateStory = clone(drafts); duplicateStory.testimonials.entries[1].id = duplicateStory.testimonials.entries[0].id

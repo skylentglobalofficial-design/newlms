@@ -31,7 +31,7 @@ export type HomeProgramme = LiveProgram & {
 function chipFor(program: LiveProgram, enrollable: boolean): HomeProgramme["chip"] {
   if (enrollable) return { state: "live" }
   if (program.status === "coming_soon") return { state: "soon" }
-  if (program.status === "waitlist") return { state: "soon", label: "Waitlist" }
+  if (program.status === "waitlist") return { state: "soon", label: "Admissions Open Soon" }
   // Enrolment is marked open, but the linked course has no authored lessons yet.
   if (program.status === "open") return { state: "development" }
   return null

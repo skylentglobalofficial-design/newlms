@@ -1,0 +1,90 @@
+.store-block {
+  width: min(1160px, calc(100% - 40px));
+  margin-inline: auto;
+  font: 400 16px/1.6 Inter, sans-serif;
+  color: #0a0a0d;
+  overflow-wrap: anywhere;
+}
+.store-block h2, .skill-strip h2, .sample-class h2 {
+  margin: 0;
+  font: 800 clamp(27px, 3vw, 40px)/1.12 "Plus Jakarta Sans",sans-serif;
+  letter-spacing: var(--skylent-heading-tracking);
+  text-wrap: balance;
+}
+.store-block .store-label, .store-block article > small {
+  color: #4c1d95;
+  font: 600 12px/1.5 "JetBrains Mono",monospace;
+  text-transform: uppercase;
+  margin: 0 0 10px;
+  letter-spacing: .08em;
+}
+.skill-strip, .build-examples, .proof-wall section { padding: clamp(36px,5vw,68px) 0; border-top: 1px solid #e3e6ef }
+.skill-strip ul, .network ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 28px 0 0;
+}
+.fl .skill-strip ul { margin-top:32px }
+.skill-strip li {
+  flex: 1 0 116px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.skill-strip li img { object-fit:contain; width:36px; height:36px }
+.batch-page :is(.skill-strip,.build-examples,.proof-wall section) { padding-block:clamp(24px,3vw,40px) }
+.fl .sprint-tools ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:20px }
+.sprint-tools li {
+  padding:20px 8px; gap:6px; text-align:center; font-size:15px; line-height:1.4;
+  background:white; border:1px solid var(--skylent-rule); border-radius:12px;
+}
+.sprint-tools :is(img,svg) { width:36px; height:36px; margin-bottom:6px }
+.sprint-tools span { color:var(--skylent-muted); font-size:14px; font-weight:400 }
+@media(max-width:800px) {
+  .fl .sprint-tools ul { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .sprint-tools li { font-size:14px; padding:14px 6px }
+  .sprint-tools span { font-size:13px }
+}
+.store-block .work-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:16px; margin-top:26px }
+.work-cards article { background:#f7f8fc; border:1px solid #e3e6ef; padding:clamp(22px, 2vw, 30px); border-radius:16px; display:flex; flex-direction:column; gap:16px }
+.batch-page .work-cards article { background:white }
+.batch-page .build-examples span { background:#f7f8fc }
+.store-block .work-cards h3 { margin:0; font:800 21px/1.22 "Plus Jakarta Sans",sans-serif }
+.store-block .work-cards p, .store-block blockquote { margin:0; color:#52525b; font-size:15px; line-height:1.6 }
+.build-examples article > div { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto }
+.build-examples span { border-radius:6px; padding:5px 10px; color:#4c1d95; background:white; font-size:13px; font-weight:600 }
+.learner-id, .network li, .network li a { display:flex; gap:15px; align-items:center }
+.learner-id img, .learner-monogram {
+  width:54px; height:54px; border-radius:50%; object-fit:cover; flex:none; display:grid; place-items:center;
+  font-size:19px; font-weight:800; background:#4c1d95; color:white;
+}
+.proof-wall a { color:#4c1d95; font-weight:700 }
+.fl .network ul { margin-top:24px }
+.network li { flex:1 0 min(100%,230px); padding:16px 0; border-block:1px solid #e3e6ef }
+.network li img { width:78px; height:42px; object-fit:contain; filter:grayscale(1); transition:filter .2s }
+.network li:is(:hover,:focus-within) img { filter:none }
+.network small { display:block; color:#52525b }
+button.sheet-download, .fl button.sheet-download {
+  display:flex; width:fit-content; max-width:100%; padding:10px 0; align-items:center; gap:7px; min-height:44px; margin:8px 0;
+  text-align:left; font:700 14px/1.4 Inter,sans-serif; color:#4c1d95; background:transparent; cursor:pointer; border:none;
+}
+button.sheet-download:hover { text-decoration:underline; text-underline-offset:4px }
+.sprint-hero .sprint-direct { margin-top:16px }
+.sprint-options { display:flex; align-items:center; gap:16px 24px; flex-wrap:wrap; margin-top:22px }
+.sprint-options :is(.fl-button,.fl-text-link) { margin:0 }
+.sample-class { margin: 0 auto 40px; text-align:center; max-width:800px }
+.sample-class video { width:100%; aspect-ratio:16/9; background:#0a0a0d; border:1px solid #ffffff40; margin-top:24px; border-radius:12px }
+.lesson-screen.fl.portal { min-height:0; padding-bottom:0 }
+.lesson-screen > .obsidian { padding:clamp(24px,3vw,40px) 0 }
+.lesson-screen .portal-width { width:min(1160px,calc(100% - 32px)) }
+@media(max-width:600px){
+  .skill-strip li { flex-basis:42% }
+  .batch-page .store-block { width:100% }
+  .batch-page .portal-console > div { padding-inline:12px }
+  .sprint-options > * { flex:1 0 100%; text-align:center }
+}

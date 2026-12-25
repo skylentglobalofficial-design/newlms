@@ -61,6 +61,7 @@ jobsRouter.get("/", async (req: AuthenticatedRequest, res) => {
 
     const where: Prisma.JobWhereInput = {
       status: JobStatus.OPEN,
+      employer: { verificationStatus: "VERIFIED" },
     }
     if (category) where.category = { equals: category, mode: "insensitive" }
     if (workMode) where.workMode = workMode
@@ -134,7 +135,7 @@ jobsRouter.get("/:idOrSlug", async (req: AuthenticatedRequest, res) => {
       include: { employer: true },
     })
 
-    if (!job || job.status !== JobStatus.OPEN) {
+    if (!job || job.status !== JobStatus.OPEN || job.employer.verificationStatus !== "VERIFIED") {
       return res.status(404).json({ error: "Job not found" })
     }
 

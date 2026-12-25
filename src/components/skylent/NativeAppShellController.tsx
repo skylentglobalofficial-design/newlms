@@ -1,3 +1,4 @@
+import { loginFor } from "../../lib/safe-return"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useAuth } from "../../context/AuthContext"
@@ -366,10 +367,10 @@ export function NativeAppShellController() {
             : user.role === "organisation"
               ? "/dashboard/organisation"
               : "/dashboard/student"
-    : "/login"
+    : isNative ? "/login" : loginFor(location)
 
   const isCampusWeb = !isNative && /^\/colleges(?:\/|$)/.test(location.pathname)
-  const isFoundingWeb = !isNative && (isCampusWeb || ["/","/sprint","/diagnostic","/courses","/certifications","/tracks","/skylab","/business"].includes(location.pathname) || location.pathname.startsWith("/courses/")) && !(import.meta.env.DEV && (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1" || import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1"))
+  const isFoundingWeb = !isNative && (isCampusWeb || ["/","/sprint","/diagnostic","/courses","/certifications","/tracks","/skylab","/business","/team","/about","/programmes","/checkout"].includes(location.pathname) || location.pathname.startsWith("/courses/") || location.pathname.startsWith("/programmes/")) && !(import.meta.env.DEV && (import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST === "1" || import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST === "1"))
   const tabs: Array<{
     id: "home" | "courses" | "workshops" | "labs" | "account"
     label: string
@@ -384,20 +385,20 @@ export function NativeAppShellController() {
     },
     {
       id: "courses",
-      label: isNative && !user ? "Programmes" : "Courses",
-      to: isFoundingWeb ? "/courses" : user ? "/dashboard/student#explore-programmes" : "/programmes",
+      label: isNative && user ? "Courses" : "Programmes",
+      to: isNative && user ? "/dashboard/student#explore-programmes" : "/programmes",
       match: (p) => p.startsWith("/courses") || p.startsWith("/programme") || p.startsWith("/education") || location.hash === "#explore-programmes",
     },
     {
       id: "workshops",
       label: "Workshops",
-      to: isFoundingWeb ? "/sprint" : "/events",
+      to: !isNative ? "/sprint" : "/events",
       match: (p) => p.startsWith("/event") || p.startsWith("/workshop") || p === "/sprint",
     },
     {
       id: "labs",
       label: "Labs",
-      to: isFoundingWeb ? "/skylab" : "/labs",
+      to: !isNative ? "/labs/sql-practice" : "/labs",
       match: (p) => p === "/skylab" || p.startsWith("/labs") || p.startsWith("/os/") || p.startsWith("/path"),
     },
     {

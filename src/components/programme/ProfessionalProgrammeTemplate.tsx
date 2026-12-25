@@ -277,7 +277,7 @@ export default function ProfessionalProgrammeTemplate({ program, content, truth,
       <ArrowRight />
     </button>
   ) : (
-    <Link className="sk-btn sk-btn-primary" to={`/courses/${content.courseSlug}`}>
+    <Link className="sk-btn sk-btn-primary" to={`/programmes/${content.courseSlug}`}>
       Enrol now
       <ArrowRight />
     </Link>

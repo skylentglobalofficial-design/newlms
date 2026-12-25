@@ -169,7 +169,7 @@ export default function JobDetailPanel({ job, onToggleSave, savePending, already
           </div>
         )}
 
-        {job.skills.length > 0 && (
+        {!job.skills.some(skill => skill.trim()) ? <p>No required skills listed</p> : (
           <div style={{ marginBottom: 8 }}>
             <div style={{ fontSize: 11, color: C.slate, marginBottom: 8 }}>Skills</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>

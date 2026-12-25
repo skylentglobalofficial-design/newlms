@@ -9,7 +9,7 @@
     <title>Skylent — Practical Tech, Data &amp; AI Career Programmes</title>
     <meta
       name="description"
-      content="Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
+      content="Applied education for graduates and working professionals. Learn core fundamentals, frame the problem, audit SkyLab work, and graduate with verifiable proof."
     />
     <meta name="theme-color" content="#4C1D95" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -27,13 +27,13 @@
     <meta property="og:title" content="Skylent — Practical Tech, Data &amp; AI Career Programmes" />
     <meta
       property="og:description"
-      content="Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
+      content="Applied education for graduates and working professionals. Learn core fundamentals, frame the problem, audit SkyLab work, and graduate with verifiable proof."
     />
     <meta property="og:url" content="https://skylent.live/" />
-    <meta property="og:image" content="https://skylent.live/images/hero-studio.jpg" />
+    <meta property="og:image" content="https://skylent.live/images/skylent-skylab.jpg" />
     <meta property="og:image:width" content="1600" />
     <meta property="og:image:height" content="900" />
-    <meta property="og:image:alt" content="Sunlit studio with a laptop and notebook" />
+    <meta property="og:image:alt" content="Skylent SkyLab showing a retail sales SQL query and its results" />
     <meta property="og:locale" content="en_IN" />
 
     <!-- Twitter -->
@@ -41,27 +41,26 @@
     <meta name="twitter:title" content="Skylent — Practical Tech, Data &amp; AI Career Programmes" />
     <meta
       name="twitter:description"
-      content="Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
+      content="Applied education for graduates and working professionals. Learn core fundamentals, frame the problem, audit SkyLab work, and graduate with verifiable proof."
     />
-    <meta name="twitter:image" content="https://skylent.live/images/hero-studio.jpg" />
+    <meta name="twitter:image" content="https://skylent.live/images/skylent-skylab.jpg" />
     <link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <style>
       /* Mobile & Android APK Static Text/Layout Lock + Zero Notification-Bar Overlap */
       :root {
         --sky-safe-top: env(safe-area-inset-top, 0px);
         --sky-safe-bottom: env(safe-area-inset-bottom, 0px);
-        --sky-adaptive-font: "Plus Jakarta Sans", sans-serif;
-        font-size: clamp(14.5px, 0.35vw + 13.5px, 16px);
+        --sky-adaptive-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 100%;
         -webkit-text-size-adjust: 100%;
         -moz-text-size-adjust: 100%;
         text-size-adjust: 100%;
       }
       html,
       body {
-        font-family: "Plus Jakarta Sans", sans-serif;
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
@@ -116,19 +115,17 @@
               document.documentElement.setAttribute("data-native-insets", "android");
             }
           }
+          // Restricted browser contexts can deny storage asynchronously.
+          // Old worker and cache cleanup must not interrupt page startup.
           if ("serviceWorker" in navigator) {
             navigator.serviceWorker.getRegistrations().then(function (regs) {
-              for (var i = 0; i < regs.length; i++) {
-                regs[i].unregister();
-              }
-            });
+              return Promise.all(regs.map(function (reg) { return reg.unregister(); }));
+            }).catch(function () {});
           }
           if ("caches" in window) {
             caches.keys().then(function (keys) {
-              for (var j = 0; j < keys.length; j++) {
-                caches.delete(keys[j]);
-              }
-            });
+              return Promise.all(keys.map(function (key) { return caches.delete(key); }));
+            }).catch(function () {});
           }
         } catch (e) {}
       })();
@@ -138,17 +135,29 @@
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": "EducationalOrganization",
+            "@type": ["Organization", "EducationalOrganization"],
             "@id": "https://skylent.live/#organization",
-            "name": "Skylent",
+            "name": "Skylent Global Private Limited",
+            "legalName": "Skylent Global Private Limited",
+            "telephone": "+91 6370044001",
+            "address": "Patia, Bhubaneswar, Odisha 751024, India",
+            "logo": "https://skylent.live/skylent-logo-lockup.png",
             "url": "https://skylent.live/",
             "email": "support@skylent.live",
-            "description": "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
+            "description": "Applied education for graduates and working professionals. Learn core fundamentals, frame the problem, audit SkyLab work, and graduate with verifiable proof."
           }
         ]
       }
     </script>
-  <script>window.addEventListener("vite:preloadError",function(){if(!sessionStorage.getItem("skl_reloaded")){sessionStorage.setItem("skl_reloaded","1");window.location.reload();}});</script>
+    <script>
+      window.addEventListener("vite:preloadError", function () {
+        try {
+          if (sessionStorage.getItem("skl_reloaded")) return;
+          sessionStorage.setItem("skl_reloaded", "1");
+        } catch { return; }
+        window.location.reload();
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -33,7 +33,7 @@ export function linkedLearningFromApi(slugs: string[]): LinkedLearning[] {
     return {
       slug: courseSlug,
       title: course?.title ?? courseSlug,
-      to: `/courses/${courseSlug}`,
+      to: `/programmes/${courseSlug}`,
       authored,
       maturityLabel: authored ? "Ready to start" : "Catalogue listing",
     }
@@ -53,7 +53,7 @@ export function programmeTruth(
     program.enrollmentStatus === "open"
       ? "Open"
       : program.enrollmentStatus === "waitlist"
-        ? "Waitlist"
+        ? "Admissions Open Soon"
         : program.enrollmentStatus === "coming_soon"
           ? "Coming soon"
           : ""

@@ -81,13 +81,26 @@ async function main() {
       title: `Builder course ${suffix}`,
       slug: `builder-${suffix}`,
       description: "A draft created through the curriculum API.",
-      category: "Test",
+      category: "Business",
+      price: 3500,
+      originalPrice: 4100,
+      duration: "6 weeks",
+      level: "Intermediate",
+      forWhom: ["New managers"],
       outcomes: ["Write a one-page proposal."],
     },
   })
   assert(created.response.status === 201, `create course failed ${created.response.status} ${JSON.stringify(created.data)}`)
   assert(created.data.data.publicationStatus === "DRAFT", "New courses must stay draft")
   const courseId = created.data.data.id as string
+  const details = `/admin/curriculum/courses/${courseId}`
+  const patch = (body: unknown) => request(adminJar, details, { method: "PATCH", csrf: true, body })
+  const updated = (await patch({ forWhom: ["Team leads"] })).data.data
+  assert(updated.price === 3500 && updated.originalPrice === 4100,
+    "Updating the audience must preserve course prices")
+  assert(updated.duration === "6 weeks" && updated.level === "Intermediate" &&
+    updated.outcomes[0] === "Write a one-page proposal." && updated.forWhom[0] === "Team leads",
+    "Omitted course details must survive a partial update")
   const hidden = await fetch(`${API_BASE}/catalog/courses/${created.data.data.slug}`)
   assert(hidden.status === 404, "Draft courses must stay off the public catalogue")
   const publicListBefore = await request(new Map(), "/catalog/courses")
@@ -158,16 +171,28 @@ async function main() {
   const blocked = await request(adminJar, `/admin/curriculum/courses/${courseId}/publish`, { method: "POST", csrf: true, body: {} })
   assert(blocked.response.status === 400, "Placeholder copy must block publication")
   const repaired = await request(adminJar, `/admin/curriculum/courses/${courseId}`, {
-    method: "PATCH", csrf: true, body: { description: "Write and review a one-page proposal.", outcomes: ["Write a one-page proposal."] },
+    method: "PATCH", csrf: true, body: {
+      description: "Write and review a one-page proposal.", outcomes: ["Write a one-page proposal.", "Review a draft."],
+      forWhom: ["Project leads"],
+    },
   })
   assert(repaired.response.ok, "Admin can supply meaningful public copy")
 
   const published = await request(adminJar, `/admin/curriculum/courses/${courseId}/publish`, { method: "POST", csrf: true, body: {} })
   assert(published.response.status === 200 && published.data.data.publicationStatus === "PUBLISHED", "publish failed")
+  const invalidEdit = await request(adminJar, `/admin/curriculum/courses/${courseId}`, {
+    method: "PATCH", csrf: true, body: { category: "zzz" },
+  })
+  assert(invalidEdit.response.status === 400, "Published courses cannot be patched with placeholder metadata")
   const visible = await fetch(`${API_BASE}/catalog/courses/${created.data.data.slug}`)
   assert(visible.status === 200, "Published course must appear in the catalogue")
   const publicDetail = (await visible.json()).data
   assert(publicDetail.authoredInApp === true && publicDetail.curriculum.length === 2, "Published detail identifies the builder course and its real modules")
+  assert(publicDetail.outcomes[1] === "Review a draft." &&
+    publicDetail.forWhom[0] === "Project leads", "Published details reflect edits")
+  const storefront = (await (await fetch(new URL("/api/public/programmes/" + publicDetail.slug, API_BASE))).json()).data
+  assert(storefront.course.forWhom[0] === "Project leads" &&
+    storefront.key_outcomes[1] === "Review a draft.", "The storefront uses the same edited course")
   const publicList = await request(new Map(), "/catalog/courses")
   const listEntry = publicList.data.data.find((course: { slug: string }) => course.slug === publicDetail.slug)
   assert(listEntry?.authoredInApp === true && listEntry.moduleCount === 2, "Published course is discoverable with builder metadata")

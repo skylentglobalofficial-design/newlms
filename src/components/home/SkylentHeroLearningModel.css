@@ -74,7 +74,7 @@
 
 .hp-lpb-cta-primary {
   background: var(--lpb-accent);
-  color: #fffdf8;
+  color: #FFFFFF;
 }
 
 .hp-lpb-cta-primary:hover {
@@ -84,7 +84,7 @@
 .hp-lpb-cta-secondary {
   color: var(--lpb-ink);
   border-color: var(--lpb-line);
-  background: color-mix(in srgb, #fffdf8 70%, transparent);
+  background: color-mix(in srgb, #FFFFFF 70%, transparent);
 }
 
 .hp-lpb-cta-secondary:hover {
@@ -634,7 +634,7 @@
   color: var(--lpb-muted);
   font-family: var(--font-brand);
   font-size: 12px;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: -0.02em;
 }
 
@@ -728,7 +728,7 @@ span.hp-lpb-path-item {
   color: var(--lpb-secondary);
   font-family: var(--font-brand);
   font-size: 14.5px;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: -0.015em;
   line-height: 1.5;
 }

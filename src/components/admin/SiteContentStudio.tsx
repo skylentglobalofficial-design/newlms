@@ -252,8 +252,8 @@ function CatalogueOrderEditor({ draft, edit }: { draft: SiteContent; edit: Edit 
 
 function TestimonialsEditor({ draft, edit }: { draft: SiteContent; edit: Edit }) {
   const stories = draft.testimonials
-  return <Group title="Learner stories and testimonials">
-    <p className="sc-hint">The public section appears automatically when at least one story is published with confirmed permission. Draft stories stay in this editor and are excluded from the public content API.</p>
+  return <Group title="Learner &amp; Outcomes Wall">
+    <p className="sc-hint">Confirm the learner’s permission before publishing. Without a photo, the wall shows initials. Unpublished stories stay private.</p>
     <Field label="Learner stories eyebrow" value={stories.eyebrow} maxLength={80} onChange={(value) => edit((next) => { next.testimonials.eyebrow = value })} />
     <Field label="Learner stories heading" value={stories.title} maxLength={160} required onChange={(value) => edit((next) => { next.testimonials.title = value })} />
     <Field label="Learner stories introduction" value={stories.description} multiline onChange={(value) => edit((next) => { next.testimonials.description = value })} />
@@ -262,15 +262,16 @@ function TestimonialsEditor({ draft, edit }: { draft: SiteContent; edit: Edit })
       <h3>{entry.name || "New learner story"}<span className="sc-state">{entry.published && entry.consentConfirmed ? "Published" : "Draft"}</span></h3>
       <div className="sc-pair"><Field label="Story ID" value={entry.id} maxLength={80} required onChange={(value) => edit((next) => { next.testimonials.entries[index].id = value })} /><Field label="Learner name" value={entry.name} maxLength={100} required onChange={(value) => edit((next) => { next.testimonials.entries[index].name = value })} /></div>
       <div className="sc-pair"><Field label="Role or background" value={entry.role} maxLength={140} onChange={(value) => edit((next) => { next.testimonials.entries[index].role = value })} /><Field label="Course or programme" value={entry.course} maxLength={160} onChange={(value) => edit((next) => { next.testimonials.entries[index].course = value })} /></div>
-      <Field label="Learner's own words" value={entry.quote} multiline maxLength={1600} required onChange={(value) => edit((next) => { next.testimonials.entries[index].quote = value })} />
-      <Field label="Public source link (optional)" value={entry.sourceUrl ?? ""} maxLength={1500} hint="An approved public review, profile or story page." onChange={(value) => edit((next) => { if (value) next.testimonials.entries[index].sourceUrl = value; else delete next.testimonials.entries[index].sourceUrl })} />
+      <Field label="Project built or outcome" value={entry.outcome ?? ""} maxLength={180} onChange={value => edit(next => { next.testimonials.entries[index].outcome = value })} />
+      <Field label="Short quote (optional)" value={entry.quote} multiline maxLength={1600} onChange={(value) => edit((next) => { next.testimonials.entries[index].quote = value })} />
+      <Field label="LinkedIn or GitHub URL (optional)" value={entry.sourceUrl ?? ""} maxLength={1500} hint="An approved public review, profile or story page." onChange={(value) => edit((next) => { if (value) next.testimonials.entries[index].sourceUrl = value; else delete next.testimonials.entries[index].sourceUrl })} />
       <label className="sc-check"><input type="checkbox" checked={Boolean(entry.image)} onChange={(event) => edit((next) => { next.testimonials.entries[index].image = event.target.checked ? { src: "", alt: "" } : null })} />Add an approved learner portrait</label>
       {entry.image && <ImageFields title="Learner portrait" value={entry.image} onChange={(value) => edit((next) => { next.testimonials.entries[index].image = value })} />}
-      <label className="sc-check"><input type="checkbox" checked={entry.consentConfirmed} onChange={(event) => edit((next) => { const story = next.testimonials.entries[index]; story.consentConfirmed = event.target.checked; if (!story.consentConfirmed) story.published = false })} />I have permission to publish this story and any included portrait</label>
-      <label className="sc-check"><input type="checkbox" checked={entry.published} disabled={!entry.consentConfirmed} onChange={(event) => edit((next) => { next.testimonials.entries[index].published = event.target.checked })} />Publish this story on the homepage</label>
+      <label className="sc-check"><input type="checkbox" checked={entry.consentConfirmed} onChange={(event) => edit((next) => { const story = next.testimonials.entries[index]; story.consentConfirmed = event.target.checked; if (!story.consentConfirmed) story.published = false })} />I verified this outcome and have permission to publish the story and portrait</label>
+      <label className="sc-check"><input type="checkbox" checked={entry.published} disabled={!entry.consentConfirmed} onChange={(event) => edit((next) => { next.testimonials.entries[index].published = event.target.checked })} />Publish on the homepage and course pages</label>
       <MoveButtons index={index} count={stories.entries.length} move={(direction) => edit((next) => moveItem(next.testimonials.entries, index, direction))} remove={() => edit((next) => { next.testimonials.entries.splice(index, 1) })} />
     </div>)}
-    <button type="button" disabled={stories.entries.length >= 24} onClick={() => edit((next) => { next.testimonials.entries.push({ id: newId("story"), name: "", role: "", course: "", quote: "", image: null, published: false, consentConfirmed: false }) })}>Add learner story</button>
+    <button type="button" disabled={stories.entries.length >= 24} onClick={() => edit((next) => { next.testimonials.entries.push({ id: newId("story"), name: "", role: "", course: "", outcome: "", quote: "", image: null, published: false, consentConfirmed: false }) })}>Add learner story</button>
   </Group>
 }
 
@@ -358,6 +359,40 @@ export default function SiteContentStudio() {
           <div><button type="button" disabled={saving} onClick={() => void load()}>{dirty ? "Discard edits & reload" : "Reload"}</button><button className="sc-publish" type="submit" disabled={saving || (!dirty && saved.source === "published")}>{saving ? "Publishing…" : "Publish changes"}</button></div>
         </div>
         <fieldset className="sc-editable" disabled={saving}>
+          <TestimonialsEditor draft={draft} edit={edit} />
+          <Group title="Sample class and SkyLab walkthrough">
+            <Field label="90-second sample video URL" value={draft.sampleClassUrl ?? ""} maxLength={1500}
+              hint="Use an approved MP4 or WebM file. Leave empty to show the interactive SQL lesson."
+              onChange={value => edit(next => { if (value) next.sampleClassUrl = value; else delete next.sampleClassUrl })} />
+          </Group>
+          <Group title="Companies and partner colleges">
+            <p className="sc-hint">Verified campus partners appear on the colleges page. Hiring and community partners appear on the homepage and course pages. Leave the logo blank to show the name alone.</p>
+            <div className="sc-pair"><Field label="Section label" value={draft.companyLogos.label} maxLength={120} onChange={(value) => edit((next) => { next.companyLogos.label = value })} /><Field label="Placeholder label" value={draft.companyLogos.emptyLabel} maxLength={120} onChange={(value) => edit((next) => { next.companyLogos.emptyLabel = value })} /></div>
+            {draft.companyLogos.entries.map((logo, index) => <div className="sc-item" key={index}><div className="sc-pair"><Field label="Logo ID" value={logo.id} maxLength={80} required onChange={(value) => edit((next) => { next.companyLogos.entries[index].id = value })} /><Field label="Company or college name" value={logo.name} maxLength={100} required onChange={(value) => edit((next) => { next.companyLogos.entries[index].name = value })} /></div><Field label="Logo URL (optional SVG or PNG)" value={logo.src} maxLength={1500} onChange={(value) => edit((next) => { next.companyLogos.entries[index].src = value })} /><Field label="Link (optional)" value={logo.href ?? ""} maxLength={1500} onChange={(value) => edit((next) => { if (value) next.companyLogos.entries[index].href = value; else delete next.companyLogos.entries[index].href })} />
+              <label className="sc-field">Relationship
+                <select value={logo.category ?? ""} onChange={event => edit(next => {
+                  const row = next.companyLogos.entries[index]
+                  row.category = event.target.value as typeof logo.category
+                  row.verified = row.published = false
+                })}>
+                  <option disabled value="">Choose a relationship</option>
+                  <option value="community">Mentor / Community Network</option>
+                  <option value="hiring">Hiring Partner</option>
+                  <option value="campus">Campus Partner</option>
+                </select>
+              </label>
+              <label className="sc-check"><input type="checkbox" checked={!!logo.verified} disabled={!logo.category}
+                onChange={event => edit(next => {
+                  const row = next.companyLogos.entries[index]
+                  row.verified = event.target.checked
+                  if (!row.verified) row.published = false
+                })}/>I verified this relationship and have permission to display it</label>
+              <label className="sc-check"><input type="checkbox" disabled={!logo.verified} checked={!!logo.published}
+                onChange={event => edit(next => { next.companyLogos.entries[index].published = event.target.checked })}/>Publish this entry</label>
+              <MoveButtons index={index} count={draft.companyLogos.entries.length} move={(direction) => edit((next) => moveItem(next.companyLogos.entries, index, direction))} remove={() => edit((next) => { next.companyLogos.entries.splice(index, 1) })} />
+            </div>)}
+            <button type="button" disabled={draft.companyLogos.entries.length >= 36} onClick={() => edit((next) => { next.companyLogos.entries.push({ id: newId("logo"), name: "", src: "", category: "community", verified: false, published: false }) })}>Add company or college</button>
+          </Group>
           <HeroEditor draft={draft} edit={edit} />
           <OverviewEditor draft={draft} edit={edit} />
           <CatalogueOrderEditor draft={draft} edit={edit} />
@@ -393,17 +428,42 @@ export default function SiteContentStudio() {
             <p className="sc-hint">This presentation controls the chart, slides and feedback on /os and the approved homepage learning/work examples. The workspace catalogue above controls dedicated SkyLab listings. This JSON object contains the labPreview fields only.</p>
             <label className="sc-field"><span>/os project showcase JSON</span><textarea className="sc-json" rows={22} maxLength={60000} spellCheck={false} value={sampleJson} onChange={(event) => { setSampleJson(event.target.value); setMessage(""); setIssues([]) }} /></label>
           </Group>
+          <Group title="Weekly course effort">
+            <p className="sc-hint" role="status">
+              {draft.cataloguePresentation.courseEfforts?.filter(row=>row.slug.trim()&&row.weekly_effort.trim()).length??0} course estimates entered here · {draft.mentors.cards.filter(row=>row.id.startsWith("industry-mentor-")&&row.name.trim()&&row.role.trim()&&row.bio.trim()).length} complete mentor profiles.
+              {!draft.sections.mentors.visible&&" The mentor section is hidden."} Confirm workload with the instructor and obtain permission before publishing a profile or learner project.
+            </p>
+            <p className="sc-hint">Use the last part of a course URL, such as product-management. Only add a confirmed time commitment. Remove a row to hide it.</p>
+            {draft.cataloguePresentation.courseEfforts?.map((row,index)=><div className="sc-item" key={index}>
+              <div className="sc-pair">
+                <Field label="Course slug" value={row.slug} required maxLength={100} onChange={value=>edit(next=>{next.cataloguePresentation.courseEfforts![index].slug=value})}/>
+                <Field label="Weekly effort" hint="Include units, e.g. 4–6 hrs/week" value={row.weekly_effort} required maxLength={80} onChange={value=>edit(next=>{next.cataloguePresentation.courseEfforts![index].weekly_effort=value})}/>
+              </div>
+              <button type="button" onClick={()=>edit(next=>{next.cataloguePresentation.courseEfforts?.splice(index,1)})}>Remove effort</button>
+            </div>)}
+            <button type="button" disabled={(draft.cataloguePresentation.courseEfforts?.length??0)>=100}
+              onClick={()=>edit(next=>{(next.cataloguePresentation.courseEfforts??=[]).push({slug:"",weekly_effort:""})})}>Add weekly effort</button>
+          </Group>
           <Group title="Mentor and support cards">
+            <label className="sc-check"><input type="checkbox" checked={Boolean(draft.mentors.founderPhoto)}
+              onChange={event=>edit(next=>{
+                if(event.target.checked)next.mentors.founderPhoto={src:"",alt:"Tarini Prasad Tripathy"}
+                else delete next.mentors.founderPhoto
+              })}/>Use a founder photo on About</label>
+            {draft.mentors.founderPhoto&&<ImageFields value={draft.mentors.founderPhoto} onChange={value=>edit(next=>{next.mentors.founderPhoto=value})}/>}
+            <p className="sc-hint">Add verified mentors and senior reviewers with their permission. Keep the generated industry-mentor- ID, enter a role and company, and add a short bio. Portraits and LinkedIn profiles are optional.</p>
             <Field label="Availability note" value={draft.mentors.note} multiline onChange={(value) => edit((next) => { next.mentors.note = value })} />
-            {draft.mentors.cards.map((card, index) => <div className="sc-item" key={index}><h3>Card {index + 1}</h3><Field label="ID" value={card.id} maxLength={80} required onChange={(value) => edit((next) => { next.mentors.cards[index].id = value })} /><div className="sc-pair"><Field label="Name or support title" value={card.name} maxLength={100} required onChange={(value) => edit((next) => { next.mentors.cards[index].name = value })} /><Field label="Role" value={card.role} maxLength={140} onChange={(value) => edit((next) => { next.mentors.cards[index].role = value })} /></div><Field label="Description" value={card.bio} multiline onChange={(value) => edit((next) => { next.mentors.cards[index].bio = value })} />
+            {draft.mentors.cards.map((card, index) => <div className="sc-item" key={index}><h3>Card {index + 1}</h3><Field label="ID" value={card.id} maxLength={80} required onChange={(value) => edit((next) => { next.mentors.cards[index].id = value })} /><div className="sc-pair"><Field label="Name or support title" value={card.name} maxLength={100} required onChange={(value) => edit((next) => { next.mentors.cards[index].name = value })} /><Field label="Role / company" value={card.role} maxLength={140} onChange={(value) => edit((next) => { next.mentors.cards[index].role = value })} /></div><Field label="Description" value={card.bio} multiline onChange={(value) => edit((next) => { next.mentors.cards[index].bio = value })} />
               <label className="sc-check"><input type="checkbox" checked={Boolean(card.image)} onChange={(event) => edit((next) => { next.mentors.cards[index].image = event.target.checked ? { src: "", alt: "" } : null })} />Add a portrait</label>
               {card.image && <ImageFields value={card.image} onChange={(value) => edit((next) => { next.mentors.cards[index].image = value })} />}
-              <OptionalLink title="Card action" value={card.link} onChange={(value) => edit((next) => { next.mentors.cards[index].link = value })} />
+              <OptionalLink title={card.id.startsWith("industry-mentor-")?"LinkedIn profile":"Card action"} value={card.link} onChange={(value) => edit((next) => { next.mentors.cards[index].link = value })} />
               <MoveButtons index={index} count={draft.mentors.cards.length} move={(direction) => edit((next) => moveItem(next.mentors.cards, index, direction))} remove={() => edit((next) => { next.mentors.cards.splice(index, 1) })} />
             </div>)}
+            <button type="button" disabled={draft.mentors.cards.length >= 12} onClick={()=>edit(next=>{
+              next.mentors.cards.push({id:newId("industry-mentor"),name:"",role:"",bio:"",image:null,link:null})
+            })}>Add mentor or senior reviewer</button>
             <button type="button" disabled={draft.mentors.cards.length >= 12} onClick={() => edit((next) => { next.mentors.cards.push({ id: newId("mentor"), name: "", role: "", bio: "", image: null, link: null }) })}>Add card</button>
           </Group>
-          <TestimonialsEditor draft={draft} edit={edit} />
           <Group title="Brand and navigation">
             <p className="sc-hint">These settings feed shared public shells. The approved homepage navigation uses its fixed section links.</p>
             <div className="sc-pair"><Field label="Brand name" value={draft.brand.name} maxLength={60} required onChange={(value) => edit((next) => { next.brand.name = value })} /><Field label="Tagline" value={draft.brand.tagline} maxLength={200} onChange={(value) => edit((next) => { next.brand.tagline = value })} /></div>
@@ -420,14 +480,6 @@ export default function SiteContentStudio() {
               <MoveButtons index={columnIndex} count={draft.footer.columns.length} move={(direction) => edit((next) => moveItem(next.footer.columns, columnIndex, direction))} remove={() => edit((next) => { next.footer.columns.splice(columnIndex, 1) })} />
             </div>)}
             <button type="button" disabled={draft.footer.columns.length >= 6} onClick={() => edit((next) => { next.footer.columns.push({ title: "", links: [{ label: "", href: "/" }] }) })}>Add footer column</button>
-          </Group>
-          <Group title="Company logos">
-            <p className="sc-hint">Only publish logos and relationships you are authorised to display. Empty lists are hidden on the live homepage; the private preview retains its layout.</p>
-            <div className="sc-pair"><Field label="Section label" value={draft.companyLogos.label} maxLength={120} onChange={(value) => edit((next) => { next.companyLogos.label = value })} /><Field label="Placeholder label" value={draft.companyLogos.emptyLabel} maxLength={120} onChange={(value) => edit((next) => { next.companyLogos.emptyLabel = value })} /></div>
-            {draft.companyLogos.entries.map((logo, index) => <div className="sc-item" key={index}><div className="sc-pair"><Field label="Logo ID" value={logo.id} maxLength={80} required onChange={(value) => edit((next) => { next.companyLogos.entries[index].id = value })} /><Field label="Company name" value={logo.name} maxLength={100} required onChange={(value) => edit((next) => { next.companyLogos.entries[index].name = value })} /></div><Field label="Logo image URL" value={logo.src} maxLength={1500} required onChange={(value) => edit((next) => { next.companyLogos.entries[index].src = value })} /><Field label="Link (optional)" value={logo.href ?? ""} maxLength={1500} onChange={(value) => edit((next) => { if (value) next.companyLogos.entries[index].href = value; else delete next.companyLogos.entries[index].href })} />
-              <MoveButtons index={index} count={draft.companyLogos.entries.length} move={(direction) => edit((next) => moveItem(next.companyLogos.entries, index, direction))} remove={() => edit((next) => { next.companyLogos.entries.splice(index, 1) })} />
-            </div>)}
-            <button type="button" disabled={draft.companyLogos.entries.length >= 12} onClick={() => edit((next) => { next.companyLogos.entries.push({ id: newId("logo"), name: "", src: "" }) })}>Add company logo</button>
           </Group>
         </fieldset>
         {linkWarnings.length > 0 && <div className="sc-warning" role="status"><strong>Review homepage links</strong><ul>{linkWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul><p>These checks do not block publication. Section visibility can affect where a public link appears or leads.</p></div>}

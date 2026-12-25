@@ -479,46 +479,10 @@
   }
 }
 
-/* V32 Royal Purple + Soft Lavender + Crisp White Goal Explorer Upgrade */
-.skills-p4 .sk-hero {
-  background: linear-gradient(180deg, #F6F4FF 0%, #FFFFFF 100%);
-  border-bottom: 1px solid #E2DCFF;
-  padding: 48px 0 36px;
-}
-.skills-p4 .sk-intents {
-  gap: 16px;
-}
-.skills-p4 .sk-intent {
-  padding: 20px 20px 18px;
-  border-radius: 16px;
-  background: #FFFFFF;
-  border: 1.5px solid #DCD1FE;
-  border-top: 4px solid #4C1D95;
-  box-shadow: 0 10px 24px -14px rgba(76, 29, 149, 0.14);
-}
-.skills-p4 .sk-intent.is-selected {
-  background: linear-gradient(135deg, #2E1065 0%, #4C1D95 100%);
-  border-color: #4C1D95;
-  border-top: 4px solid #34D399;
-  box-shadow: 0 16px 32px -14px rgba(76, 29, 149, 0.35);
-}
-.skills-p4 .sk-intent.is-selected .sk-intent-label {
-  color: #FFFFFF;
-}
-.skills-p4 .sk-intent.is-selected .sk-intent-question {
-  color: #E2E8F0;
-}
-.skills-p4 .sk-intent.is-selected .sk-intent-state {
-  color: #A7F3D0;
-}
-.skills-p4 .sk-stages {
-  gap: 18px;
-}
-.skills-p4 .sk-stage {
-  padding: 20px;
-  border-radius: 16px;
-  background: #FFFFFF;
-  border: 1.5px solid #DCD1FE;
-  border-top: 4px solid #4C1D95;
-  box-shadow: 0 8px 22px -14px rgba(76, 29, 149, 0.12);
-}
+.portal .skills-p4 {--skylent-color-accent:#4c1d95;--skylent-color-ink:#0a0a0d;--skylent-color-paper:#fff;--skylent-color-slate:#52525b}
+.skills-p4 .sk-hero {background:#f7f8fc;border-bottom:1px solid var(--skylent-rule);padding:32px 0}
+.skills-p4 .sk-hero h1 {font-size:clamp(34px,4vw,56px);letter-spacing:-.02em}
+.skills-p4 .sk-intent,.skills-p4 .sk-stage {padding:18px;border-radius:12px;background:#fff;border:1px solid var(--skylent-rule)}
+.skills-p4 .sk-intent.is-selected {background:#4c1d95;border-color:#4c1d95;box-shadow:none}
+.skills-p4 .sk-intent.is-selected :is(.sk-intent-label,.sk-intent-question,.sk-intent-state) {color:#fff;background:none}
+.skills-p4 .sk-fine a {color:#4c1d95;font-weight:700}

@@ -67,7 +67,7 @@ export function StudentHub({
             </span>}
             {(data.batch || data.activeTier) && course && <p>{course}</p>}
             {!data.batch && !data.activeTier && !course && data.tiers.length > 0 &&
-              <Link className="tier-link" to="/#tuition" aria-label="Compare programme fees">
+              <Link className="tier-link" to="/#programmes" aria-label="Compare programme fees">
                 {data.tiers.map(t => <span key={t.tuition_slot}>
                   <code>₹{t.fee_inr.toLocaleString("en-IN")}</code>
                   {t.tuition_slot === "workshop" ? "Workshop" : t.tuition_slot === "builder" ? "Sprint" : "Career track"}

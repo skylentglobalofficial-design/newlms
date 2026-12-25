@@ -1,3 +1,4 @@
+import { useLegacyPublicChrome } from "@/components/CareerPublicChrome"
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { useNavigate, useLocation, Link, type NavigateFunction } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -5,7 +6,7 @@ import { useSiteContent } from '../hooks/useSiteContent'
 import type { AuthUser, UserRole } from '../context/AuthContext'
 import { cataloguePathForTarget, fulfillCatalogEnrollment, learnPathForWorkspace, type CatalogEnrollTarget, type LoginRedirectState } from '../lib/catalog-enrollment'
 import { takeEnrolConsent } from '../lib/policy'
-import { sanitizeReturnTo } from '../lib/safe-return'
+import { sanitizeReturnTo, visitorReturnTo } from '../lib/safe-return'
 import { buildGoogleOAuthStartUrl, checkGoogleOAuthAvailable, sendEmailOtpRequest } from '../lib/auth-api'
 import { setNativeCsrfToken, setNativeSessionToken } from '../lib/native-app-bridge'
 import './LoginPage.css'
@@ -57,7 +58,7 @@ async function finishAuthNavigation(
   }
   const returnTo = sanitizeReturnTo(redirectState?.returnTo)
   if (returnTo) {
-    navigate(returnTo)
+    navigate(returnTo, { replace: true })
     return
   }
   navigate(roleRoute(role))
@@ -83,8 +84,8 @@ function mergeRedirectState(
   searchParams: URLSearchParams,
 ): LoginRedirectState | null {
   if (searchParams.get('oauth') !== 'success') {
-    const checkoutReturn = sanitizeReturnTo(searchParams.get('returnTo'))
-    return locationState ?? (checkoutReturn?.startsWith('/checkout?') ? { returnTo: checkoutReturn } : null)
+    const returnTo = visitorReturnTo(searchParams.get('returnTo'))
+    return locationState ?? (returnTo ? { returnTo } : null)
   }
   const oauthState = readOAuthRedirectState(searchParams)
   return {
@@ -94,6 +95,7 @@ function mergeRedirectState(
 }
 
 export default function LoginPage() {
+  const legacyChrome = useLegacyPublicChrome()
   const {content} = useSiteContent()
   const { login, signup, loginWithEmailOtp, refreshSession, loginDemo, user, ready } = useAuth()
   const navigate = useNavigate()
@@ -111,7 +113,7 @@ export default function LoginPage() {
   const [suEmail, setSuEmail] = useState('')
   const [suPassword, setSuPassword] = useState('')
   const [showSuPassword, setShowSuPassword] = useState(false)
-  const [suTerms, setSuTerms] = useState(true)
+  const [suTerms, setSuTerms] = useState(false)
   const [suTermsTried, setSuTermsTried] = useState(false)
   const [suOtpSent, setSuOtpSent] = useState(false)
   const [suOtpCode, setSuOtpCode] = useState('')
@@ -247,7 +249,12 @@ export default function LoginPage() {
     target?.focus()
   }, [error])
 
-  function startGoogleAuth(acceptedTerms = true) {
+  function startGoogleAuth() {
+    if (!signingIn && !suTerms) {
+      setSuTermsTried(true)
+      termsRef.current?.focus()
+      return
+    }
     if (googleAvailable === false) {
       reportError('Google sign-in is not enabled on this server yet. Please use Email & Password or Email OTP above.')
       return
@@ -257,7 +264,7 @@ export default function LoginPage() {
     window.location.assign(buildGoogleOAuthStartUrl({
       returnTo: sanitizeReturnTo(redirectState?.returnTo) ?? undefined,
       enrollTarget: redirectState?.enrollTarget,
-      acceptedTerms,
+      acceptedTerms: signingIn || suTerms,
     }))
   }
 
@@ -439,17 +446,25 @@ export default function LoginPage() {
     }
   }
 
+  const destination = sanitizeReturnTo(redirectState?.returnTo)
+  const checkout = destination?.startsWith("/checkout?")
+  // Display only. Checkout always re-reads the server quote on return.
+  const preview = checkout && destination === location.state?.returnTo ? location.state?.orderPreview : null
+  const exercise = destination?.startsWith("/os/projects/") || destination?.startsWith("/os/labs/")
   const signingIn = tab === 'signin'
 
   return (
     <div className="entry">
-      <div className="entry-top">
-        <Link className="entry-back" to="/">← Back to {content.brand.name}</Link>
-      </div>
+      <header className="entry-top">
+        {!legacyChrome && <Link className="portal-brand" to="/" aria-label="Skylent home">
+          <img src="/skylent-purple-mark.svg" width="32" height="32" alt="" />SKYLENT
+        </Link>}
+        <Link className="entry-back" to="/">← Back to {legacyChrome ? content.brand.name : "Skylent"}</Link>
+      </header>
 
-      <main className="entry-main">
+      <main id="main-content" tabIndex={-1} className="entry-main">
         <div className="entry-col">
-          <div style={{ textAlign: 'center', marginBottom: 10 }}>
+          {legacyChrome && <div style={{ textAlign: 'center', marginBottom: 10 }}>
             <Link className="entry-mark" to="/" aria-label={`${content.brand.name} home`} style={{ margin: 0, display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none", textTransform: "none", letterSpacing: "normal" }}>
               <img src="/skylent-purple-mark.svg" alt="" aria-hidden="true" width={42} height={42} style={{ width: 42, height: 42, objectFit: "contain", display: "block", flexShrink: 0 }} />
               <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left" }}>
@@ -462,7 +477,7 @@ export default function LoginPage() {
               </span>
             </Link>
 
-          </div>
+          </div>}
 
           <div className="entry-frame">
             <div className="entry-pane">
@@ -500,10 +515,15 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              <h1 className="entry-title">{signingIn ? 'Welcome back' : 'Start learning free'}</h1>
+              <h1 className="entry-title">{checkout ? "Continue to checkout" : exercise ? "Continue to your exercise" : signingIn ? 'Welcome back' : 'Start learning free'}</h1>
               <p className="entry-lead">
-                {signingIn
-                  ? 'Sign in to resume your courses, interactive labs, and certificates.'
+                {checkout && typeof preview?.title==="string" && Number.isFinite(preview.price) && (
+                  <strong className="entry-order">{preview.title} · ₹{preview.price.toLocaleString("en-IN")}</strong>
+                )}
+                {checkout && !suOtpSent ? "Sign in or choose Create Account. You’ll return to your order to review the price before payment."
+                  : exercise && !suOtpSent ? "Sign in with a course account to return to this exercise."
+                  : signingIn
+                  ? 'One sign-in for Students, Faculty, Colleges, Organisations & Recruiters — your workspace opens automatically.'
                   : suOtpSent
                     ? `Enter the 6-digit verification code sent to ${suEmail} to activate your account.`
                     : 'Create your free Skylent account in 30 seconds to unlock SkyLab.'}
@@ -515,7 +535,7 @@ export default function LoginPage() {
                   <button
                     className="entry-google"
                     type="button"
-                    onClick={() => startGoogleAuth(true)}
+                    onClick={startGoogleAuth}
                     disabled={submitting || googleLoading}
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -741,7 +761,7 @@ export default function LoginPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                       <label htmlFor="si-password" style={{ margin: 0 }}>PASSWORD</label>
                       <Link to="/reset-password" style={{ fontSize: 12, fontWeight: 600, color: 'var(--sk-public-brand)', textDecoration: 'none' }}>
-                        Forgot password?
+                        Reset password
                       </Link>
                     </div>
                     <div style={{ position: 'relative' }}>
@@ -778,7 +798,7 @@ export default function LoginPage() {
                     </div>
                   </div>
                   <button className="entry-submit" type="submit" disabled={submitting}>
-                    {submitting ? 'Signing in…' : 'Sign In to Dashboard →'}
+                    {submitting ? 'Signing in…' : checkout || exercise ? "Sign in to continue →" : "Sign In to Dashboard →"}
                   </button>
 
                   <p className="entry-alt">
@@ -850,7 +870,7 @@ export default function LoginPage() {
                     </div>
                   </div>
                   <TermsConsent inputRef={termsRef} checked={suTerms} onChange={setSuTerms} action="creating an account" showError={suTermsTried} />
-                  <button className="entry-submit" type="submit" disabled={submitting || googleLoading}>
+                  <button className="entry-submit" type="submit" disabled={!suTerms || submitting || googleLoading}>
                     {submitting ? 'Sending Verification OTP…' : 'Send Verification OTP to Email →'}
                   </button>
 
@@ -942,9 +962,13 @@ export default function LoginPage() {
           </div>
 
           <p className="entry-note" style={{ textAlign: 'center', marginInline: 'auto' }}>
-            By continuing, you agree to Skylent&apos;s <Link to="/terms">Terms</Link> &amp;{' '}
-            <Link to="/privacy">Privacy Policy</Link>. Need help? <Link to="/reset-password">Reset password</Link> or{' '}
-            <Link to="/contact">contact support</Link>.
+            {signingIn ? (
+              <>By continuing, you agree to Skylent&apos;s <Link to="/terms">Terms</Link> &amp;{' '}
+                <Link to="/privacy">Privacy Policy</Link>. Need help?{' '}
+                <Link to="/contact">contact support</Link>.</>
+            ) : (
+              <>Need help? <Link to="/contact">Contact support</Link>.</>
+            )}
           </p>
 
           {DEMO_MODE ? (

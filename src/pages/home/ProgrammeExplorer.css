@@ -25,7 +25,7 @@
 :where(.sk-explorer) :focus-visible { outline: 3px solid #8d6df5; outline-offset: 4px }
 .pe-ico { height:1.12em; width:1.12em; flex:none; display:inline-block; vertical-align:-.17em; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
 .pe-intro h2 { font-size:clamp(2.65rem,5.6vw,5rem); font-weight:560; letter-spacing:-.066em; line-height:1.07; margin:0; text-wrap:balance }
-.pe-intro h2 em { color:var(--violet); font-family:Georgia,"Times New Roman",serif; font-weight:400; letter-spacing:-.068em }
+.pe-intro h2 em { color:var(--violet); font:inherit; letter-spacing:inherit }
 .pe-intro p { margin:14px 0 0; color:var(--muted); font-size:clamp(1rem,1.45vw,1.13rem); line-height:1.52 }
 .pe-switch-row { margin:clamp(22px,2.7vw,34px) 0 0 }
 .pe-path-tabs { display:flex; align-items:stretch; gap:clamp(8px,2vw,30px); border-bottom:1px solid var(--line) }

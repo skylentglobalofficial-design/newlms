@@ -18,7 +18,7 @@ const AREA_PREVIEW_ITEMS: Record<
     bullets: [
       "Record your target role and self-entered skills.",
       "Add education, experience and a resume to your profile.",
-      "Target-role skill-gap analysis is in development; a profile is not a readiness score.",
+      "A profile is a record of your goals, not a readiness score.",
     ],
   },
   projects: {

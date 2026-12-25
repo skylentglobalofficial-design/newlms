@@ -1,5 +1,7 @@
+import { requiresBatch } from "../lib/course-batches.js"
 import { getServerAuthoredQuiz } from "../lib/authored-quiz-banks.js"
 import { createFacultyDoubtTicket, listLearnerDoubtTickets, type FacultyDoubtTicket } from "../lib/doubt-sla.js"
+import { denyPreviewMutation } from "../lib/roles.js"
 import { Router } from "express"
 import { z } from "zod"
 import { AssignmentStatus, CurriculumNodeType } from "@prisma/client"
@@ -30,6 +32,8 @@ import {
 import {
   assertLessonUnlocked,
   buildCourseWorkspace,
+  courseReadAccess,
+  workspaceCourse,
   computeResume,
   findCourseBySlug,
   findNodeByLessonKey,
@@ -327,6 +331,9 @@ lmsRouter.post("/enrollments", requireAuth, requireCsrf, async (req: Authenticat
       return res.status(400).json({ error: "This course is not open for enrollment yet" })
     }
 
+    if (await requiresBatch(prisma,course)) {
+      return res.status(409).json({error:"This course requires confirmed checkout."})
+    }
     const consent = readConsent(req.body)
     if (!consent.ok) return res.status(consent.status).json(consent.body)
     if (!(await newEnrolmentPolicyReady(res))) return
@@ -400,7 +407,11 @@ lmsRouter.get("/courses/:slug/access", async (req, res) => {
       })
     }
 
-    const enrollment = await requireEnrollment(auth.user.id, course.id)
+    const { preview, enrollment } = await courseReadAccess(auth, course.id)
+    if (preview) return res.json({ data: {
+      authenticated: true, enrolled: false, canAccess: true, preview: true,
+      courseSlug: course.slug, courseTitle: course.title,
+    } })
     if (!enrollment) {
       return res.json({
         data: {
@@ -437,7 +448,9 @@ lmsRouter.get("/courses/:slug/cover", requireAuth, async (req: AuthenticatedRequ
     const course = await prisma.course.findUnique({
       where: { slug: parsed.data.slug }, select: { id: true, coverStorageKey: true, coverContentType: true },
     })
-    if (!course || !await requireEnrollment(req.auth!.user.id, course.id)) return res.status(404).end()
+    if (!course) return res.status(404).end()
+    const access = await courseReadAccess(req.auth!, course.id)
+    if (!access.enrollment && !access.preview) return res.status(404).end()
     if (!course.coverStorageKey || !course.coverContentType || !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(course.coverContentType)) return res.status(404).end()
     const image = await downloadFile(course.coverStorageKey)
     res.set({ "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Type": course.coverContentType }).send(image)
@@ -458,7 +471,10 @@ lmsRouter.get("/courses/:slug", requireAuth, async (req: AuthenticatedRequest, r
       return res.status(404).json({ error: "Course not found" })
     }
 
-    const enrollment = await requireEnrollment(req.auth!.user.id, course.id)
+    const { preview, enrollment } = await courseReadAccess(req.auth!, course.id)
+    if (preview) {
+      return res.json({ data: { preview: true, enrollment: null, course: await workspaceCourse(course, {}), lessonStates: {} } })
+    }
     if (!enrollment) {
       return res.status(403).json({ error: "Not enrolled in this course" })
     }
@@ -577,6 +593,7 @@ lmsRouter.post(
   "/courses/:slug/lessons/:lessonKey/progress",
   requireAuth,
   requireCsrf,
+  denyPreviewMutation,
   async (req: AuthenticatedRequest, res) => {
     const slugParsed = slugParamSchema.safeParse(req.params)
     const lessonParsed = lessonKeySchema.safeParse({ lessonKey: req.params.lessonKey })
@@ -746,6 +763,7 @@ lmsRouter.post(
   "/courses/:slug/lessons/:lessonKey/quiz/attempts",
   requireAuth,
   requireCsrf,
+  denyPreviewMutation,
   async (req: AuthenticatedRequest, res) => {
     const slugParsed = slugParamSchema.safeParse(req.params)
     const lessonParsed = lessonKeySchema.safeParse({ lessonKey: req.params.lessonKey })
@@ -924,6 +942,7 @@ lmsRouter.post(
   "/courses/:slug/lessons/:lessonKey/assignment",
   requireAuth,
   requireCsrf,
+  denyPreviewMutation,
   async (req: AuthenticatedRequest, res) => {
     const slugParsed = slugParamSchema.safeParse(req.params)
     const lessonParsed = lessonKeySchema.safeParse({ lessonKey: req.params.lessonKey })
@@ -947,6 +966,10 @@ lmsRouter.post(
       const lessonStates = await loadLessonStates(enrollment, course)
       const unlock = assertLessonUnlocked(course, lessonParsed.data.lessonKey, lessonStates)
       if (!unlock.ok) return res.status(unlock.status).json(unlock.body)
+
+      if(located.node.sourceId?.startsWith("lck-")){
+        return res.status(409).json({error:"Start and submit this practical inside SkyLab."})
+      }
 
       const now = new Date()
       const isSubmit = bodyParsed.data.action === "submit"
@@ -1177,6 +1200,7 @@ lmsRouter.post(
   "/courses/:slug/lessons/:lessonKey/doubt",
   requireAuth,
   requireCsrf,
+  denyPreviewMutation,
   async (req: AuthenticatedRequest, res) => {
     const parsed = slugParamSchema.merge(lessonKeySchema).safeParse(req.params)
     if (!parsed.success) return res.status(400).json({ error: "Invalid request" })

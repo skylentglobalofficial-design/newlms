@@ -1,0 +1,32 @@
+.team-float {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 45;
+  background: #4c1d95;
+  color: white;
+  border: 2px solid white;
+  box-shadow: 0 4px 20px #0a0a0d21;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  text-decoration: none;
+}
+.team-float:hover { background: #0a0a0d; color: white }
+.team-float[data-covered],
+body:has(dialog[open], [aria-modal="true"], .portal-menu[aria-expanded="true"], input:focus, textarea:focus) .team-float {
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  /* The sticky header already has a WhatsApp action. Keep course-specific links in dialogs. */
+  body:has(.career-header .portal-contact-actions a[href*="wa.me"]) :is(
+    .team-float,
+    :is(.sprint-options, .degree-actions, .course-pricing, .career-footer) a[href*="wa.me"]
+  ) { display:none }
+  .team-float { right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)) }
+}

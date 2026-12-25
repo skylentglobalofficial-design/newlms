@@ -1,4 +1,4 @@
-import { Masthead, Metric, sessionTime, useWorkspace, Waiting, type Session } from "./Workspace"
+import { Masthead, Metric, sessionTime, useWorkspace, type Session } from "./Workspace"
 
 type Roster = { title: string; learners: number; slug: string; roster: string[] }
 type Teaching = { cohorts: Roster[]; groups: Roster[]; sessions: Session[] }
@@ -11,7 +11,7 @@ export function MentorStudio({
   select: (value: string) => void
   upload: () => void
 }) {
-  const { data, ...request } = useWorkspace<Teaching>("/workspace/mentor")
+  const { data, ...request } = useWorkspace<Teaching>("/workspace/mentor", 12_000)
   return (
     <>
       <Masthead label="Faculty / teaching" title="Mentor" accent="Studio">
@@ -20,7 +20,10 @@ export function MentorStudio({
         </button>
       </Masthead>
       {!data ? (
-        <Waiting {...request} />
+        <p role="status">
+          {request.error ? <>Cohorts and sessions could not be loaded. <button className="folio-link" onClick={request.reload}>Try again</button></>
+            : "Checking assigned cohorts and sessions…"}
+        </p>
       ) : (
         <>
           <div className="folio-metrics">

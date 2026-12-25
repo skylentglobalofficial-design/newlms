@@ -4,7 +4,7 @@ import { parseApiJson } from "./http"
 
 const API_BASE = apiV1()
 
-export type AdminRole = "student" | "faculty" | "organisation" | "recruiter" | "superadmin"
+export type AdminRole = "student" | "faculty" | "organisation" | "college" | "admin" | "recruiter" | "superadmin"
 
 export type AdminUser = {
   id: string
@@ -16,6 +16,7 @@ export type AdminUser = {
   roles: AdminRole[]
   role: AdminRole
   hasPassword: boolean
+  collegeId: string | null
   organisations: Array<{ id: string; slug: string; name: string }>
 }
 
@@ -63,10 +64,11 @@ export async function listAdminUsers(query: string) {
   return adminGet<{ data: AdminUser[]; pagination: { total: number; limit: number; offset: number } }>(`/admin/users?${params}`)
 }
 
-export async function assignAdminUserRole(userId: string, role: AdminRole, organisationId?: string) {
+export async function assignAdminUserRole(userId: string, role: AdminRole, institutionId?: string) {
   return adminMutate<{ data: AdminUser }>(`/admin/users/${userId}/role`, "PATCH", {
     role,
-    ...(organisationId ? { organisationId } : {}),
+    ...(role === "organisation" && { organisationId: institutionId }),
+    ...(role === "college" && { collegeId: institutionId }),
   })
 }
 
@@ -80,6 +82,18 @@ export async function listAdminOrganisations() {
 
 export async function createAdminOrganisation(name: string, slug: string) {
   return adminMutate<{ data: AdminOrganisation }>("/admin/organisations", "POST", { name, slug })
+}
+
+export function listAdminColleges() {
+  return adminGet<{ data: AdminOrganisation[] }>("/admin/colleges")
+}
+
+export function createAdminCollege(name: string, slug: string) {
+  return adminMutate<{ data: AdminOrganisation }>("/admin/colleges", "POST", { name, slug })
+}
+
+export function verifyAdminEmployer(id: string) {
+  return adminMutate(`/admin/employers/${id}/verify`, "POST", {})
 }
 
 export async function listAdminEnquiries() {

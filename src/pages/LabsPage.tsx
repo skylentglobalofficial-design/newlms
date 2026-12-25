@@ -1,3 +1,4 @@
+import { CourseSkyLab } from "@/components/labs/CourseSkyLab"
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
 import TrackInteractiveSandbox from "../components/labs/TrackInteractiveSandbox"
@@ -56,7 +57,7 @@ const ALL_SIX_SANDBOXES = [
 ] as const
 
 export default function LabsPage() {
-  return <PageShell aurora={false}><LabsContent /></PageShell>
+  return <PageShell aurora={false}><CourseSkyLab><LabsContent /></CourseSkyLab></PageShell>
 }
 
 export function LabsContent({ embedded = false }: { embedded?: boolean }) {
@@ -84,7 +85,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
             <div className="lab-intro">
               <p className="portal-label">SkyLab · Guided practice</p>
               <Heading>Learn <em>by doing.</em></Heading>
-              <p>Try six practice cases, run SQL in your browser or write a project brief. Local checks don’t count towards a course grade or save progress.</p>
+              <p>No sign-in needed for local examples. Try six practice cases, run SQL in your browser or write a project brief. Local checks don’t count towards a course grade or save progress.</p>
             </div>
 
             {/* Interactive Workbench Front-and-Center at the Top of /labs */}
@@ -108,7 +109,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                     {currentTrack.label}
                   </h2>
                 </div>
-                {currentTrack.projectType === "northwind-margin-audit" ? <Link className="os-btn os-btn-primary" to="/labs/sql-practice">Run real SQL</Link> : null}
+                {currentTrack.projectType === "northwind-margin-audit" ? <Link className="sk-btn sk-btn-secondary" to="/labs/sql-practice">Run SQL free</Link> : null}
                 <Link
                   to={currentTrack.studioHref}
                   style={{
@@ -122,7 +123,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                     textDecoration: "none",
                   }}
                 >
-                  {environment?.status === "runs" ? "Open course SQL workspace" : environment?.status === "written" ? "Open written case studio" : "View course project"} →
+                  {environment?.status === "runs" ? "Open course SQL workspace" : environment?.status === "written" ? "Open written case studio" : "View course project"} · Sign in required →
                 </Link>
               </div>
 
@@ -130,7 +131,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                 style={{
                   display: "flex",
                   gap: 6,
-                  overflowX: "auto",
+                  flexWrap: "wrap",
                   paddingBottom: 10,
                   marginBottom: 14,
                   borderBottom: "1px solid var(--sk-public-line,#e2e8f0)",
@@ -154,7 +155,8 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                         color: active ? "#ffffff" : "var(--sk-public-ink,#334155)",
                         fontSize: 12.5,
                         fontWeight: 600,
-                        whiteSpace: "nowrap",
+                        whiteSpace: "normal",
+                        minHeight: 42,
                         cursor: "pointer",
                       }}
                     >
@@ -230,7 +232,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                       Try local example ↑
                     </button>
                     <Link to={environment.href} style={{ fontWeight: 600, fontSize: 12.5, color: "var(--sk-public-muted,#475569)", textDecoration: "none" }}>
-                      Open course workspace →
+                      Open course workspace · Sign in required →
                     </Link>
                   </div>
                 </li>
@@ -277,7 +279,7 @@ export function LabsContent({ embedded = false }: { embedded?: boolean }) {
                       Try local example ↑
                     </button>
                     <Link to={item.studioHref} style={{ fontWeight: 600, fontSize: 12.5, color: "var(--sk-public-muted,#475569)", textDecoration: "none" }}>
-                      View course project →
+                      View course project · Sign in required →
                     </Link>
                   </div>
                 </li>

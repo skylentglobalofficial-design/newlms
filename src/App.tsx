@@ -1,4 +1,5 @@
-import { canonicalPublicPath, portalForPath } from "../server/src/lib/portal-info"
+import { syncImageDimensions } from "./lib/image-dimensions"
+import { canonicalPublicPath, portalForPath, REFUND_ALIASES, REFUND_POLICY } from "../server/src/lib/portal-info"
 import { lazy, Suspense, useEffect, useLayoutEffect } from "react"
 import { usesEditorialWorkspace } from "./lib/editorial-theme"
 import { isNativeAppShell } from "./lib/api-base"
@@ -11,6 +12,7 @@ import {
   useLocation,
   useSearchParams,
 } from "react-router-dom"
+import { TalkToTeam } from "./components/TalkToTeam"
 import { globalCSS } from "./components/shared"
 
 import { AuthProvider } from "./context/AuthContext"
@@ -78,6 +80,7 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/programmes", "Programmes"],
   ["/programs", "Programmes"],
   ["/skills", "Skills"],
+  ["/workshop", "Workshops"],
   ["/workshops", "Workshops"],
   ["/events", "Events"],
   ["/institutions", "Institutions"],
@@ -85,7 +88,8 @@ const PAGE_TITLES: Array<[string, string]> = [
   ["/universities", "Universities"],
   ["/labs", "Labs"],
   ["/stories", "Stories"],
-  ["/about", "About"],
+  ["/about", "About Skylent"],
+  ["/team", "About Skylent"],
   ["/blog", "Journal"],
   ["/contact", "Contact"],
   ["/terms", "Terms"],
@@ -102,7 +106,7 @@ const PAGE_TITLES: Array<[string, string]> = [
 function titleForPath(pathname: string): string {
   const portal = portalForPath(pathname)
   if (portal) return portal.title
-  if (["/courses", "/programmes", "/programs"].includes(pathname.replace(/\/$/, ""))) return "Courses · Skylent"
+  if (["/courses", "/programs"].includes(pathname.replace(/\/$/, ""))) return "Courses · Skylent"
   const match = PAGE_TITLES.find(
     ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   )
@@ -110,6 +114,18 @@ function titleForPath(pathname: string): string {
 }
 
 const CANONICAL_ORIGIN = "https://skylent.live"
+
+// Run after the destination's Suspense boundary commits. Hash destinations
+// handle their own layout once their asynchronously loaded sections exist.
+function RouteScroll() {
+  const { pathname, hash } = useLocation()
+  useLayoutEffect(() => {
+    const skip = document.querySelector<HTMLAnchorElement>(".figma-bypass-link")
+    skip?.setAttribute("href", document.getElementById("main-content") ? "#main-content" : "#root")
+    if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" })
+  }, [pathname, hash])
+  return null
+}
 
 function DocumentTitle() {
   const { pathname } = useLocation()
@@ -132,10 +148,10 @@ function DocumentTitle() {
     const tags = {
       description: portal.desc,
       "og:title": portal.title, "og:description": portal.desc, "og:url": href,
-      "og:image": image, "og:image:alt": portal.alt, "og:image:width": "1600", "og:image:height": "900",
+      "og:image": image, "og:image:alt": portal.alt,
       "twitter:title": portal.title, "twitter:description": portal.desc, "twitter:image": image,
     }
-    const restore: Array<() => void> = []
+    const restore = [syncImageDimensions(image)]
     for (const [name, content] of Object.entries(tags)) {
       const attr = name.startsWith("og:") ? "property" : "name"
       const tag = document.querySelector<HTMLMetaElement>(`meta[${attr}="${name}"]`)
@@ -160,7 +176,7 @@ const FoundingLaunchPage = lazyWithRetry(() => import("./pages/founding/Founding
 const LegalPage = lazyWithRetry(() => import("./pages/LegalPage"))
 const PathPage = lazyWithRetry(() => import("./pages/path/PathPage"))
 const PathResultPage = lazyWithRetry(() => import("./pages/path/PathResultPage"))
-const EducationPage = lazyWithRetry(() => import("./pages/EducationPage"))
+const EducationPage = lazyWithRetry(() => import("./pages/founding/Degrees"))
 const SchoolingPage = lazyWithRetry(() => import("./pages/education/SchoolingPage"))
 const DegreeDetailPage = lazyWithRetry(
   () => import("./pages/education/DegreeDetailPage"),
@@ -183,6 +199,7 @@ const WorkshopDetailPage = lazyWithRetry(() => import("./pages/WorkshopDetailPag
 const EventsPage = lazyWithRetry(() => import("./pages/EventsPage"))
 const EventDetailPage = lazyWithRetry(() => import("./pages/EventDetailPage"))
 const CheckoutPage = lazyWithRetry(() => import("./pages/CheckoutPage"))
+const CampusPackPage = lazyWithRetry(() => import("./pages/CampusPackPage"))
 const CareerOSLayout = lazyWithRetry(() => import("./pages/career/CareerOSLayout"))
 const CareerOSOverviewPage = lazyWithRetry(
   () => import("./pages/career/CareerOSOverviewPage"),
@@ -260,7 +277,7 @@ function AppRoutes() {
     const root = document.documentElement
     root.toggleAttribute("data-skylent-editorial", usesEditorialWorkspace(pathname))
     const legacy=import.meta.env.DEV&&(import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST==="1"||import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST==="1")
-    const publicBrand=!legacy&&!isNativeAppShell()&&pathname!=="/preview/homepage"&&(isPublicMarketingPath(pathname)||["/labs","/contact","/terms","/privacy","/verify","/checkout","/login","/signup","/reset-password"].some(path=>pathname===path||pathname.startsWith(path+"/")))
+    const publicBrand=!legacy&&!isNativeAppShell()&&pathname!=="/preview/homepage"&&(isPublicMarketingPath(pathname)||["/labs","/contact","/terms","/privacy","/verify","/checkout","/campus-pack","/login","/signup","/reset-password"].some(path=>pathname===path||pathname.startsWith(path+"/")))
     root.toggleAttribute("data-skylent-career-brand",publicBrand)
     return () => {root.removeAttribute("data-skylent-editorial");root.removeAttribute("data-skylent-career-brand")}
   }, [pathname])
@@ -268,13 +285,16 @@ function AppRoutes() {
   if (blockedPublicNavigation) return <RouteFallback />
   // Public degree marketing remains unavailable until an approved university agreement is implemented.
   // Do not change admin authoring, underlying degree data, or native/legacy compatibility.
-  if (!legacyCatalogue && /^\/(?:degrees?|universities)(?:\/|$)|^\/education(?:\/?$|\/(?:online(?:-degree)?|campus|degrees|offline-degree|undergraduate|postgraduate)(?:\/|$))/i.test(pathname)) {
+  if (!legacyCatalogue && !/^\/education\/?$/i.test(pathname) && /^\/(?:degrees?|universities)(?:\/|$)|^\/education(?:\/?$|\/(?:online(?:-degree)?|campus|degrees|offline-degree|undergraduate|postgraduate)(?:\/|$))/i.test(pathname)) {
     return <Navigate to="/colleges" replace />
   }
   return (
     <Suspense fallback={<RouteFallback />}>
+      <RouteScroll />
       <DocumentTitle />
       <NativeAppShellController />
+      {!legacyCatalogue && (isPublicMarketingPath(pathname) || /^\/(contact|labs|terms|privacy|verify|checkout|campus-pack|reset-password)(\/|$)/.test(pathname)) &&
+        <TalkToTeam key={pathname}/>}
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/preview/homepage" element={HomeDirectionPreview ? <HomeDirectionPreview /> : <Navigate to="/?public=1" replace />} />
@@ -286,10 +306,12 @@ function AppRoutes() {
         <Route path="/colleges/rollout" element={<FoundingLaunchPage />} />
         <Route path="/colleges/contact" element={<FoundingLaunchPage />} />
         <Route path="/skylab" element={<FoundingLaunchPage />} />
+        <Route path="/campus" element={<Navigate replace to={{ pathname: "/colleges", search, hash }} />} />
         <Route path="/business" element={<Navigate replace to={{ pathname: "/colleges", search, hash }} />} />
 
         {/* Dedicated Order Details & Real PayU Checkout */}
         <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/campus-pack" element={<CampusPackPage />} />
 
         {/* Core Skylent path product */}
         <Route path="/path" element={<PathPage />} />
@@ -340,8 +362,8 @@ function AppRoutes() {
         <Route path="/exams/:slug" element={<PathComingPage />} />
 
         {/* Programmes are the learner-facing product layer; keep /programs for compatibility. */}
-        <Route path="/programmes" element={!legacyCatalogue&&new URLSearchParams(search).has("track")?<PublicCatalogue/>:<ProgramsPage />} />
-        <Route path="/programmes/:slug" element={<ProgramPage />} />
+        <Route path="/programmes" element={legacyCatalogue ? <ProgramsPage /> : <PublicCatalogue />} />
+        <Route path="/programmes/:slug" element={legacyCatalogue ? <ProgramPage /> : <PublicCatalogue />} />
         <Route
           path="/programs"
           element={<Navigate to="/programmes" replace />}
@@ -382,7 +404,7 @@ function AppRoutes() {
         <Route path="/courses/:slug" element={legacyCatalogue ? <ProgramPage /> : <PublicCatalogue />} />
         <Route path="/workshops" element={<WorkshopsPage />} />
         <Route path="/workshops/:slug" element={<WorkshopDetailPage />} />
-        <Route path="/workshop" element={<Navigate to="/workshops" replace />} />
+        <Route path="/workshop" element={<WorkshopsPage />} />
         <Route path="/workshop/:slug" element={<WorkshopDetailPage />} />
         <Route path="/event" element={<Navigate to="/events" replace />} />
         <Route path="/event/:slug" element={<EventDetailPage />} />
@@ -398,10 +420,12 @@ function AppRoutes() {
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:slug" element={<EventDetailPage />} />
         <Route path="/stories" element={<StoriesPage />} />
+        <Route path="/team" element={<Navigate to={{pathname:"/about",search,hash}} replace />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        {REFUND_ALIASES.map(path => <Route key={path} path={path} element={<Navigate replace to={REFUND_POLICY} />} />)}
         <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />
         <Route path="/verify" element={<VerifyPage />} />
@@ -528,7 +552,7 @@ function AppRoutes() {
         <Route
           path="/os/practice/:courseSlug"
           element={
-            <RoleRouteGuard allowedRoles={["student"]}>
+            <RoleRouteGuard allowedRoles={["student", "superadmin", "faculty"]}>
               <PracticeWorkspacePage />
             </RoleRouteGuard>
           }

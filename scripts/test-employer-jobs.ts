@@ -222,6 +222,13 @@ async function main() {
       body: { title: `${title} published`, description: "Updated description for the published role." },
     })
     assert(edited.response.ok, `Edit failed: ${JSON.stringify(edited.data)}`)
+    const pending = await request(jarA, `/career/employer/jobs/${jobId}/publish`, { method: "POST", csrf: true, body: {} })
+    assert(pending.response.status === 403, "Pending employers cannot publish")
+    const approvalPath = `/admin/employers/${employerIds[0]}/verify`
+    const denied = await request(jarA, approvalPath, { method: "POST", csrf: true, body: {} })
+    assert(denied.response.status === 403, "Recruiters cannot verify themselves")
+    const approval = await request(adminJar, approvalPath, { method: "POST", csrf: true, body: {} })
+    assert(approval.data.data.verificationStatus === "VERIFIED", "Admin approval should enable publishing")
     const published = await request(jarA, `/career/employer/jobs/${jobId}/publish`, { method: "POST", csrf: true, body: {} })
     assert(published.response.ok && published.data.data.status === "OPEN", "Publish should open the job")
     assert(published.data.data.postedAt, "Publish should set postedAt")

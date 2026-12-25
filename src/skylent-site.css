@@ -16,7 +16,7 @@
 :root {
   --site-paper: 0 0% 100%;             /* #FFFFFF page canvas */
   --site-white: 0 0% 100%;             /* panels / cards */
-  --site-soft: 42.85714 28% 95.09804%; /* #F6F4EF warm stone */
+  --site-soft: var(--skylent-stone-hsl); /* #F7F8FC cool off-white */
   --site-raised: 255 100% 97.64706%;   /* #F6F3FF muted fill, progress track */
   --site-border: 220 14% 90%;          /* #E5E7EB hairline */
   --site-border-strong: 252 30% 85.5%;  /* #DCD1FE inputs, secondary buttons */
@@ -55,7 +55,7 @@
   --sk-font-body: "Plus Jakarta Sans", sans-serif;
 
   /* Skylent v2: proof surfaces stay near-white; navy is only for compact product chrome */
-  --site-proof: 252 40% 97.5%;          /* #F7F6FC evidence surface */
+  --site-proof: var(--skylent-stone-hsl);          /* #F7F8FC evidence surface */
   --site-proof-2: 252 38% 95%;          /* #F2F0FC inset panel */
   --site-proof-line: 252 30% 90%;       /* hairline on a light band */
   --site-navy-2: 252 48% 44%;           /* raised deep-navy surface */

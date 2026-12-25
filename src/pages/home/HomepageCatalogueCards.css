@@ -48,7 +48,7 @@
 .slh .slh-compact-project>span{display:block;color:var(--muted);font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
 .slh .slh-compact-status{font-size:10px;font-weight:650;line-height:1.3;color:#536662;background:#f2f5f3;padding:3px 6px;border-radius:4px;white-space:nowrap}
 .slh .slh-compact-status[data-open=true]{color:var(--deep);background:#e5f2ed}
-.slh .slh-compact-action{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:650;color:var(--deep);padding:11px 16px;background:#F6F4EF;border-top:1px solid #e0ebe6;margin-top:8px;min-height:46px;transition:background-color .16s ease,color .16s ease}
+.slh .slh-compact-action{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:650;color:var(--deep);padding:11px 16px;background:#F7F8FC;border-top:1px solid #e0ebe6;margin-top:8px;min-height:46px;transition:background-color .16s ease,color .16s ease}
 .slh .slh-compact-action span{font-size:18px;line-height:1}
 .slh .slh-compact-action:hover{background:#dcefe7;color:#00534f}
 .slh .slh-compact-action:focus-visible{outline-offset:-3px}

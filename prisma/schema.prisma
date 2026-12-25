@@ -1579,3 +1579,23 @@ model MockBooking {
 
   @@unique([userId, requested])
 }
+
+/// Public work receipt plus private simulation telemetry. Public APIs must omit telemetry.
+model WorkplaceSimulationReceipt {
+  id            String   @id @default(uuid()) @db.Uuid
+  receiptId     String   @unique
+  learnerName   String
+  track         String
+  challenge     String
+  outputSummary String
+  bugsCaught    Int
+  decisionNote  String
+  partASql      String
+  partBSql      String
+  timeTakenSec  Int
+  attempts      Int
+  completedAt   DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([completedAt])
+}

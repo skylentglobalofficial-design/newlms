@@ -4,13 +4,24 @@
  */
 import { Link } from "react-router-dom"
 import { PageShell } from "@/components/shared"
+import { CONTACT } from "../../server/src/lib/portal-info"
 import "./LegalPage.css"
 
-const TERMS_UPDATED = "15 December 2026"
-const PRIVACY_UPDATED = "14 December 2026"
-const SUPPORT_EMAIL = "support@skylent.live"
+const POLICY_UPDATED = "18 December 2026"
+const SUPPORT_EMAIL = CONTACT.support
 
 type Section = { id: string; title: string; body: React.ReactNode[] }
+
+const GRIEVANCE: Section = {
+  id: "grievance",
+  title: "Grievance Officer",
+  body: [
+    <><strong>Durga Prasad Tripathy</strong><br />Co-Founder &amp; Director (Grievance Officer)</>,
+    <>Write to the Grievance Officer at <a href={`mailto:${CONTACT.support}`}>{CONTACT.support}</a> with your concern and any relevant reference number.</>,
+    <>We respond within 48 hours of receipt and resolve complaints within 30 days or any shorter period required by law. To escalate a complaint, email <a href={`mailto:${CONTACT.ceo}`}>{CONTACT.ceo}</a>.</>,
+    <><strong>{CONTACT.company}</strong><br />Registered office at {CONTACT.address}, India</>,
+  ],
+}
 
 const TERMS: Section[] = [
   {
@@ -28,18 +39,18 @@ const TERMS: Section[] = [
     body: [
       "Give accurate details when you sign up and keep your password private. You are responsible for activity on your account.",
       "To protect certificate integrity, your full name printed on certificates can be updated once every 180 days (6 months) from your Profile Settings.",
-      "We may suspend an account that is used to harm other learners, share single-user login sessions across unauthorized devices, misuse the platform, or break these terms.",
+      "We may suspend an account that is used to harm other learners, share single-user login sessions across unauthorised devices, misuse the platform, or break these terms.",
     ],
   },
   {
     id: "enrolment",
     title: "Enrolment, pricing, payments and refunds",
     body: [
-      "Visitors can try the public Retail Sales SQL lab without payment. Skylent lists Skill Courses at ₹1,499 and Pro Programmes at ₹11,999. Availability, included learning and the final price are shown for each offer before payment. Scheduled workshops display their price on the event page. Workshop Coins are platform credit.",
-      "Payments are processed securely in Indian Rupees (INR) via PayU India (supporting UPI, Debit/Credit Cards, NetBanking, and EMI). Official discount codes require Admin authorization before they can be redeemed on the Order Details (/checkout) page.",
-      "The 24-hour full refund guarantee covers every paid seat in the ₹499 2-Day Live Weekend Workshop, the ₹4,999 6-Week Live Builder Sprint, the ₹11,999 12-Week Full Career Track and the ₹499 on-campus AI & Data Bootcamp. Email support@skylent.live with your payment reference within 24 hours of Session 1 for a 100% refund, no questions asked.",
+      "Visitors can try the public Retail Sales SQL lab without payment. Availability, included learning and the final price are shown for each offer before payment. Scheduled workshops display their price on the event page.",
+      "Payments are processed securely in Indian Rupees (INR) via PayU India (supporting UPI, Debit/Credit Cards, NetBanking, and EMI). Official discount codes require Admin authorisation before they can be redeemed on the Order Details (/checkout) page.",
+      "The 24-hour full refund guarantee covers every paid seat in the ₹499 2-Day Live Weekend Workshop, the ₹4,999 6-Week Live Builder Sprint, the ₹11,999 12-Week Full Career Track and the ₹499 on-campus AI & Data Bootcamp. For live specialisations, check the published course offer for any included 24-hour guarantee. Email support@skylent.live with your payment reference within 24 hours of Session 1 for a 100% refund, no questions asked.",
       "If Skylent cancels the batch without an agreed alternative, the paid fee is refundable. The 24-hour guarantee does not limit your rights under any other applicable refund policy.",
-      "Refund policy for other courses: If you request a refund within 7 calendar days of purchase and have completed less than 20% of the course lessons without claiming a certificate, you may email support@skylent.live with your PayU transaction ID for a full refund to your original payment method within 5–7 business days.",
+      <><strong>Self-paced courses.</strong> You can request a full refund within 7 calendar days of purchase if you have completed less than 20% of the lessons and have not claimed a certificate. Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with your PayU transaction ID. We return eligible refunds to the original payment method within 5–7 business days.</>,
       "Degree pathway disclosures: UG and PG degree listings on /education are proposed university articulation pathways. Skylent does not independently award degrees or NEP/ABC credits; degree admission, curriculum approval, and degree conferral rest solely with a UGC/AICTE-authorised Partner Higher Education Institution (HEI) once confirmed.",
     ],
   },
@@ -73,6 +84,7 @@ const TERMS: Section[] = [
       "TalentBridge unlocks once a learner completes at least 60% of an eligible course curriculum, passes module quizzes, and submits their graded capstone project. TalentBridge helps you organize your verified portfolio, skill-gap match, and mock defense prep; Skylent does not promise job placement or guaranteed salary outcomes.",
     ],
   },
+  GRIEVANCE,
   {
     id: "changes",
     title: "Changes and contact",
@@ -135,6 +147,7 @@ const PRIVACY: Section[] = [
       </>,
     ],
   },
+  GRIEVANCE,
   {
     id: "changes",
     title: "Changes",
@@ -153,7 +166,7 @@ export default function LegalPage({ kind }: { kind: "terms" | "privacy" }) {
           <header className="lg-head">
             <p className="sky-label">Legal</p>
             <h1 className="lg-title">{title}</h1>
-            <p className="lg-updated">Last updated {isTerms ? TERMS_UPDATED : PRIVACY_UPDATED}</p>
+            <p className="lg-updated">Last updated {POLICY_UPDATED}</p>
             <nav className="lg-switch" aria-label="Legal documents">
               <Link to="/terms" aria-current={isTerms ? "page" : undefined}>Terms &amp; Conditions</Link>
               <Link to="/privacy" aria-current={!isTerms ? "page" : undefined}>Privacy Policy</Link>

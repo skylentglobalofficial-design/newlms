@@ -2,9 +2,9 @@ import { useState, useEffect, type FormEvent } from "react"
 import { Link } from "react-router-dom"
 import { C } from "../../tokens"
 import { adminFieldStyle, cardStyle } from "./section-styles"
-import { assignAdminUserRole, createAdminOrganisation, createAdminEmployer, linkAdminEmployerMember, listAdminEmployerMembers, listAdminEmployers, listAdminEnquiries, listAdminOrganisations, listAdminUsers, removeAdminEmployerMember, resetAdminUserToStudent, type AdminEmployer, type AdminEmployerMember, type AdminEnquiry, type AdminOrganisation, type AdminRole, type AdminUser } from "../../lib/admin-api"
+import { createAdminCollege, listAdminColleges, verifyAdminEmployer, assignAdminUserRole, createAdminOrganisation, createAdminEmployer, linkAdminEmployerMember, listAdminEmployerMembers, listAdminEmployers, listAdminEnquiries, listAdminOrganisations, listAdminUsers, removeAdminEmployerMember, resetAdminUserToStudent, type AdminEmployer, type AdminEmployerMember, type AdminEnquiry, type AdminOrganisation, type AdminRole, type AdminUser } from "../../lib/admin-api"
 
-const ASSIGNABLE_ROLES: AdminRole[] = ["student", "faculty", "organisation", "recruiter", "superadmin"]
+const ASSIGNABLE_ROLES: AdminRole[] = ["student", "faculty", "organisation", "college", "recruiter", "admin", "superadmin"]
 
 export function AdminUsersSection({ currentUserId }: { currentUserId: string }) {
   const [query, setQuery] = useState("")
@@ -12,6 +12,8 @@ export function AdminUsersSection({ currentUserId }: { currentUserId: string }) 
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
   const [message, setMessage] = useState<string | null>(null)
   const [organisations, setOrganisations] = useState<AdminOrganisation[]>([])
+  const [colleges, setColleges] = useState<AdminOrganisation[]>([])
+  const [pendingCollege, setPendingCollege] = useState<Record<string, string>>({})
   const [pendingRole, setPendingRole] = useState<Record<string, AdminRole>>({})
   const [pendingOrg, setPendingOrg] = useState<Record<string, string>>({})
 
@@ -19,7 +21,17 @@ export function AdminUsersSection({ currentUserId }: { currentUserId: string }) 
     setStatus("loading")
     setMessage(null)
     try {
-      const [userResult, orgResult] = await Promise.all([listAdminUsers(nextQuery), listAdminOrganisations()])
+      const [userResult, orgResult, collegeResult] = await Promise.all([
+        listAdminUsers(nextQuery), listAdminOrganisations(),
+        listAdminColleges().catch(() => {
+          setMessage("The college directory is unavailable. Reload before assigning a college.")
+          return { data: [] }
+        }),
+      ])
+      setColleges(collegeResult.data)
+      setPendingRole({})
+      setPendingCollege({})
+      setPendingOrg({})
       setUsers(userResult.data)
       setOrganisations(orgResult.data)
       setStatus("ready")
@@ -33,14 +45,19 @@ export function AdminUsersSection({ currentUserId }: { currentUserId: string }) 
 
   async function saveRole(user: AdminUser) {
     const role = pendingRole[user.id] ?? user.role
-    const organisationId = pendingOrg[user.id]
+    const organisationId = pendingOrg[user.id] ?? user.organisations[0]?.id
+    const collegeId = pendingCollege[user.id] ?? user.collegeId
     setMessage(null)
     try {
       if (role === "organisation" && !organisationId) {
         setMessage("Choose an existing organisation before assigning the organisation role.")
         return
       }
-      const updated = await assignAdminUserRole(user.id, role, role === "organisation" ? organisationId : undefined)
+      if (role === "college" && !colleges.some(c => c.id === collegeId)) {
+        setMessage("Choose a college first. You can create one in Organisations & Colleges.")
+        return
+      }
+      const updated = await assignAdminUserRole(user.id, role, role === "college" ? collegeId ?? undefined : organisationId)
       setUsers((current) => current.map((row) => (row.id === user.id ? updated.data : row)))
       setMessage(role === "faculty"
         ? "Faculty role assigned. Course teaching scope must be assigned separately in Course studio."
@@ -54,6 +71,7 @@ export function AdminUsersSection({ currentUserId }: { currentUserId: string }) 
     setMessage(null)
     try {
       const updated = await resetAdminUserToStudent(user.id)
+      setPendingRole(current => ({ ...current, [user.id]: updated.data.role }))
       setUsers((current) => current.map((row) => (row.id === user.id ? updated.data : row)))
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The role could not be changed.")
@@ -88,7 +106,7 @@ export function AdminUsersSection({ currentUserId }: { currentUserId: string }) 
             const self = user.id === currentUserId
             const role = pendingRole[user.id] ?? user.role
             return (
-              <li key={user.id} style={{ padding: "14px 16px", borderRadius: 12, background: '#F6F4EF', border: '1px solid #E7E5E4', display: "grid", gap: 8 }}>
+              <li key={user.id} style={{ padding: "14px 16px", borderRadius: 12, background: '#F7F8FC', border: '1px solid #E7E5E4', display: "grid", gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                   <div>
                     <strong style={{ color: '#0A0A0D', fontSize: 14.5 }}>{user.displayName}</strong>
@@ -111,10 +129,18 @@ export function AdminUsersSection({ currentUserId }: { currentUserId: string }) 
                     >
                       {ASSIGNABLE_ROLES.map((option) => <option key={option} value={option}>{option}</option>)}
                     </select>
+                    {role === "college" && (
+                      <select aria-label={`College for ${user.displayName}`} value={pendingCollege[user.id] ?? user.collegeId ?? ""}
+                        onChange={event => setPendingCollege(current => ({ ...current, [user.id]: event.target.value }))}
+                        style={{ ...adminFieldStyle, width: "auto" }}>
+                        <option value="">Choose college</option>
+                        {colleges.map(college => <option key={college.id} value={college.id}>{college.name}</option>)}
+                      </select>
+                    )}
                     {role === "organisation" ? (
                       <select
                         aria-label={`Organisation for ${user.displayName}`}
-                        value={pendingOrg[user.id] ?? ""}
+                        value={pendingOrg[user.id] ?? user.organisations[0]?.id ?? ""}
                         onChange={(event) => setPendingOrg((current) => ({ ...current, [user.id]: event.target.value }))}
                         style={{ ...adminFieldStyle, width: 'auto' }}
                       >
@@ -139,6 +165,14 @@ export function AdminUsersSection({ currentUserId }: { currentUserId: string }) 
 }
 
 export function AdminOrganisationsSection() {
+  return <section id="admin-orgs" style={cardStyle}>
+    <InstitutionList college={false} />
+    <InstitutionList college />
+  </section>
+}
+
+function InstitutionList({ college }: { college: boolean }) {
+  const label = college ? "College" : "Organisation"
   const [rows, setRows] = useState<AdminOrganisation[]>([])
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
   const [name, setName] = useState("")
@@ -148,12 +182,12 @@ export function AdminOrganisationsSection() {
   async function load() {
     setStatus("loading")
     try {
-      const result = await listAdminOrganisations()
+      const result = await (college ? listAdminColleges() : listAdminOrganisations())
       setRows(result.data)
       setStatus("ready")
     } catch (error) {
       setStatus("error")
-      setMessage(error instanceof Error ? error.message : "Organisations could not be loaded.")
+      setMessage(error instanceof Error ? error.message : label + "s could not be loaded.")
     }
   }
 
@@ -163,41 +197,41 @@ export function AdminOrganisationsSection() {
     event.preventDefault()
     setMessage(null)
     try {
-      const created = await createAdminOrganisation(name.trim(), slug.trim())
+      const created = await (college ? createAdminCollege : createAdminOrganisation)(name.trim(), slug.trim())
       setRows((current) => [...current, created.data].sort((a, b) => a.name.localeCompare(b.name)))
       setName("")
       setSlug("")
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "The organisation could not be created.")
+      setMessage(error instanceof Error ? error.message : label + " could not be created.")
     }
   }
 
   return (
-    <section id="admin-orgs" style={cardStyle}>
+    <div style={{ marginBottom: 24 }}>
       <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#4C1D95', textTransform: 'uppercase' }}>
         MULTI-TENANT B2B &amp; CAMPUS ISOLATION
       </span>
-      <h2 style={{ margin: '2px 0 12px', fontSize: 18, color: '#0A0A0D' }}>Organisations &amp; Colleges</h2>
+      <h2 style={{ margin: '2px 0 12px', fontSize: 18, color: '#0A0A0D' }}>{label}s</h2>
       {message ? <p className="os-error" role="alert">{message}</p> : null}
-      {status === "loading" ? <p style={{ color: C.slate, fontSize: 13 }}>Loading organisations…</p> : null}
+      {status === "loading" ? <p style={{ color: C.slate, fontSize: 13 }}>Loading {label.toLowerCase()}s…</p> : null}
       {status === "error" ? <button type="button" className="os-btn os-btn-ghost" onClick={() => void load()}>Try again</button> : null}
       {status === "ready" ? (
         <ul style={{ listStyle: "none", margin: "0 0 16px", padding: 0, display: 'grid', gap: 8 }}>
           {rows.map((org) => (
-            <li key={org.id} style={{ padding: "12px 14px", borderRadius: 10, background: '#F6F4EF', border: '1px solid #E7E5E4', color: C.ink, fontSize: 14 }}>
+            <li key={org.id} style={{ padding: "12px 14px", borderRadius: 10, background: '#F7F8FC', border: '1px solid #E7E5E4', color: C.ink, fontSize: 14 }}>
               <strong>{org.name}</strong>
               <span style={{ color: C.slate }}> · {org.slug} · {org.memberCount} {org.memberCount === 1 ? "member" : "members"}</span>
             </li>
           ))}
-          {rows.length === 0 ? <li style={{ color: C.slate, fontSize: 13 }}>No organisations yet.</li> : null}
+          {rows.length === 0 ? <li style={{ color: C.slate, fontSize: 13 }}>No {label.toLowerCase()}s yet.</li> : null}
         </ul>
       ) : null}
       <form onSubmit={(event) => void create(event)} style={{ display: "grid", gap: 10, maxWidth: 480 }}>
-        <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Organisation name" aria-label="Organisation name" required style={adminFieldStyle} />
-        <input value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="slug" aria-label="Organisation slug" required style={adminFieldStyle} />
-        <button type="submit" className="os-btn os-btn-primary" style={{ justifySelf: "start", background: '#4C1D95', color: '#ffffff', borderColor: '#4C1D95' }}>Create organisation</button>
+        <input value={name} onChange={(event) => setName(event.target.value)} placeholder={label+" name"} aria-label={label+" name"} required style={adminFieldStyle} />
+        <input value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="slug" aria-label={label+" slug"} required style={adminFieldStyle} />
+        <button type="submit" className="os-btn os-btn-primary" style={{ justifySelf: "start", background: '#4C1D95', color: '#ffffff', borderColor: '#4C1D95' }}>Create {label.toLowerCase()}</button>
       </form>
-    </section>
+    </div>
   )
 }
 
@@ -236,7 +270,7 @@ export function AdminEnquiriesSection() {
       {status === "ready" ? (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: 'grid', gap: 10 }}>
           {rows.map((row) => (
-            <li key={row.id} style={{ padding: "12px 14px", borderRadius: 10, background: '#F6F4EF', border: '1px solid #E7E5E4' }}>
+            <li key={row.id} style={{ padding: "12px 14px", borderRadius: 10, background: '#F7F8FC', border: '1px solid #E7E5E4' }}>
               <strong style={{ color: C.ink }}>{row.name}</strong>
               <div style={{ color: C.slate, fontSize: 12 }}>{row.kind} · {row.email}{row.programSlug ? ` · ${row.programSlug}` : ""}</div>
               {row.message ? <p style={{ color: C.ink, fontSize: 13, lineHeight: 1.6, margin: "6px 0 0" }}>{row.message}</p> : null}
@@ -270,6 +304,16 @@ export function AdminEmployersSection() {
       setMembersStatus('ready')
     } catch {
       setMembersStatus('error')
+    }
+  }
+
+  async function verify(employer: AdminEmployer) {
+    if (!window.confirm(`Approve ${employer.name} to publish jobs to learners?`)) return
+    try {
+      await verifyAdminEmployer(employer.id)
+      await load()
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Approval failed.")
     }
   }
 
@@ -348,9 +392,12 @@ export function AdminEmployersSection() {
       {status === 'ready' ? (
         <ul style={{ listStyle: 'none', margin: '0 0 16px', padding: 0, display: 'grid', gap: 10 }}>
           {rows.map((employer) => (
-            <li key={employer.id} style={{ padding: '12px 14px', borderRadius: 10, background: '#F6F4EF', border: '1px solid #E7E5E4', color: C.ink, fontSize: 14 }}>
+            <li key={employer.id} style={{ padding: '12px 14px', borderRadius: 10, background: '#F7F8FC', border: '1px solid #E7E5E4', color: C.ink, fontSize: 14 }}>
               <strong>{employer.name}</strong>
-              <div style={{ color: C.slate, fontSize: 12 }}>{employer.slug} · {employer.memberCount} linked · {employer.jobCount} jobs</div>
+              <div style={{ color: C.slate, fontSize: 12 }}>{employer.slug} · {employer.memberCount} linked · {employer.jobCount} jobs · {employer.verificationStatus}</div>
+              {employer.verificationStatus !== "VERIFIED" && (
+                <button type="button" className="os-btn os-btn-ghost" onClick={() => void verify(employer)}>Approve employer</button>
+              )}
               <button
                 type="button"
                 className="os-btn os-btn-ghost"

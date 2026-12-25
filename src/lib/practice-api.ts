@@ -12,6 +12,7 @@ export type LearnerPracticeWorkspace = {
   learnerNote: string
   lessonIds: string[]
   href: string | null
+  redirect?: boolean
   caseTitle: string
   caseNotes: string
   savedBody: string | null

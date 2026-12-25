@@ -1,3 +1,5 @@
+import { programmePublicSlugs } from "../../server/src/lib/portal-info"
+import { isNativeAppShell } from "./api-base"
 import type { CatalogCourseDetail, CatalogCourseSummary, CatalogProgramSummary } from "./catalog-api"
 import { catalogueProgrammeIsOpen } from "./programme-catalogue"
 
@@ -55,9 +57,12 @@ export type CatalogueSelection = {
   slug: string
 }
 
+export { programmePublicSlugs }
+
 export function catalogueDetailPath({ kind, slug }: CatalogueSelection) {
-  // LMS records have their own route. /courses/:slug resolves CMS publications first.
-  return `/${kind === "course" ? "course" : "programmes"}/${encodeURIComponent(slug)}`
+  if (kind === "course") return "/course/" + encodeURIComponent(slug)
+  const target = isNativeAppShell() ? slug : programmePublicSlugs.get(slug) ?? slug
+  return "/programmes/" + encodeURIComponent(target)
 }
 
 export function readCatalogueSelection(value: string | null): CatalogueSelection | null {

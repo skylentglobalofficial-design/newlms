@@ -155,7 +155,7 @@ html:has(.home-p3) body {
 
 .hp-btn-primary {
   background: #4C1D95;
-  color: #fffdf8;
+  color: #FFFFFF;
   border: 1px solid #4C1D95;
 }
 
@@ -541,7 +541,7 @@ html:has(.home-p3) body {
 /* ── OS showcase ── */
 
 .hp-os {
-  background: #fffdf8;
+  background: #FFFFFF;
 }
 
 .hp-os-stage {
@@ -790,13 +790,13 @@ html:has(.home-p3) body {
 .hp-close {
   padding: 72px 0 96px;
   background: #15171a;
-  color: #fffdf8;
+  color: #FFFFFF;
 }
 
 .hp-close h2 {
   margin: 0;
   max-width: 12em;
-  color: #fffdf8;
+  color: #FFFFFF;
   font-size: clamp(36px, 5.4vw, 64px);
   line-height: 1.05;
 }
@@ -946,7 +946,7 @@ html:has(.home-p3),
 html:has(.home-p3) body,
 .skylent-public-canvas:has(.home-p3),
 .home-p3 {
-  background: #fffdf8 !important;
+  background: #FFFFFF !important;
 }
 
 .home-p3::before {
@@ -1058,13 +1058,13 @@ html:has(.home-p3) body,
 
 .home-cta-primary {
   background: #3157d5;
-  color: #fffdf8;
+  color: #FFFFFF;
   border-radius: 10px;
   padding: 0 18px;
 }
 
 .home-cta-secondary {
-  background: #fffdf8;
+  background: #FFFFFF;
   color: #3157d5;
   border-radius: 10px;
   box-shadow: inset 0 0 0 1.5px #3157d5;
@@ -1119,7 +1119,7 @@ html:has(.home-p3) body,
   min-width: 0;
   padding: 6px 10px;
   border-radius: 999px;
-  background: #f5f2e9;
+  background: #F7F8FC;
   color: #8a8478;
   font-size: 11px;
   white-space: nowrap;
@@ -1325,7 +1325,7 @@ html:has(.home-p3) body,
   width: 260px;
   padding: 8px;
   border-radius: 12px;
-  background: #fffdf8;
+  background: #FFFFFF;
   box-shadow: 0 12px 32px rgba(21, 23, 26, 0.12);
 }
 
@@ -1385,14 +1385,14 @@ html:has(.home-p3) body,
 
 .home-nav-signin {
   color: #15171a;
-  background: #fffdf8;
+  background: #FFFFFF;
   box-shadow: inset 0 0 0 1px rgba(21, 23, 26, 0.14);
   border-radius: 10px;
 }
 
 .home-nav-start {
   background: #3157d5;
-  color: #fffdf8;
+  color: #FFFFFF;
   border-radius: 10px;
   padding: 0 16px;
 }

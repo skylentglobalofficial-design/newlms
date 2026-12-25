@@ -35,7 +35,7 @@ body:has(.skylent-public-canvas) {
   --site-paper: var(--sk-public-paper-hsl);
   --site-white: 0 0% 100%;
   --site-cyan: var(--sk-public-brand-hsl);
-  --site-soft: var(--sk-public-wash-hsl,252 40% 97.5%);
+  --site-soft: var(--sk-public-wash-hsl,var(--skylent-stone-hsl));
   --site-raised: var(--sk-public-tint-hsl,252 28% 93%);
   --site-border: var(--sk-public-line-hsl,220 14% 90%);
   --site-border-strong: var(--sk-public-strong-line-hsl,252 30% 85.5%);
@@ -50,14 +50,14 @@ body:has(.skylent-public-canvas) {
   --site-warm: var(--sk-public-brand-hsl,252 42% 48%);
   --site-muted: var(--sk-public-muted-hsl,227 16% 41%);
   --site-dim: var(--sk-public-muted-hsl);
-  --site-proof: var(--sk-public-wash-hsl,252 40% 97.5%);
+  --site-proof: var(--sk-public-wash-hsl,var(--skylent-stone-hsl));
   --site-proof-2: var(--sk-public-subtle-hsl,252 38% 95%);
   --site-proof-line: var(--sk-public-line-hsl,252 30% 90%);
 
   --skylent-surface-paper: var(--sk-public-paper);
   --skylent-surface-cream: var(--sk-public-paper);
-  --skylent-surface-cream-warm: var(--sk-public-wash,#f7f6fc);
-  --skylent-surface-soft: var(--sk-public-wash,#f7f6fc);
+  --skylent-surface-cream-warm: var(--sk-public-wash,#F7F8FC);
+  --skylent-surface-soft: var(--sk-public-wash,#F7F8FC);
   --skylent-surface-sand: var(--sk-public-tint,#F6F3FF);
   --skylent-surface-elevated: var(--sk-public-paper);
   --skylent-surface-inverse: var(--sk-public-ink,#10263d);
@@ -137,29 +137,13 @@ body:has(.skylent-public-canvas) {
   --glass-03-border: var(--skylent-color-border);
   --glass-03-shadow: var(--shadow-overlay);
 
-  /* Typography — the former serif display voice becomes Space Grotesk.
-     Tracking is relaxed: the old values were tuned for a serif. */
+  /* Shared heading and body aliases. */
   --font-brand: var(--sk-font-heading);
   --display-font: var(--sk-font-heading);
-  --skylent-font-serif: "Instrument Serif", serif;
   --skylent-type-display-family: var(--sk-font-heading);
   --skylent-type-heading-family: var(--sk-font-heading);
 
-  --skylent-t-display-xl-family: var(--sk-font-heading);
-  --skylent-t-display-xl-tracking: -0.015em;
-  --skylent-t-display-lg-family: var(--sk-font-heading);
-  --skylent-t-display-lg-tracking: -0.015em;
-  --skylent-t-display-md-family: var(--sk-font-heading);
-  --skylent-t-display-md-tracking: -0.01em;
-  --skylent-t-heading-xl-family: var(--sk-font-heading);
-  --skylent-t-heading-xl-tracking: -0.01em;
-  --skylent-t-heading-lg-family: var(--sk-font-heading);
-  --skylent-t-heading-lg-tracking: -0.01em;
-  --skylent-t-heading-md-family: var(--sk-font-heading);
-  --skylent-t-heading-md-tracking: -0.005em;
-
-  /* Eyebrows and captions: DM Sans, not monospace */
-  --skylent-t-eyebrow-family: var(--sk-font-body);
+  --skylent-t-eyebrow-family: var(--portal-mono);
   --skylent-t-caption-family: var(--sk-font-body);
   --skylent-type-caption-family: var(--sk-font-body);
 
@@ -184,13 +168,11 @@ body:has(.skylent-public-canvas) {
    2. Legacy public content (pages written for older canvases)
    --------------------------------------------------------------------- */
 
-/* Headings on legacy public pages take the ink token. Skylent 2.0 sections
-   (.site-light) colour their own headings with utilities and are left alone —
-   this used to force #15171A onto the homepage headings with !important. */
-.skylent-public-canvas main h1:where(:not(.site-light *, .sky-band-navy *, .sky-on-navy *, .cat-final-card *, .cat-unit *, .hx-close *, .hx-hero *)),
-.skylent-public-canvas main h2:where(:not(.site-light *, .sky-band-navy *, .sky-on-navy *, .cat-final-card *, .cat-unit *, .hx-close *, .hx-hero *)),
-.skylent-public-canvas main h3:where(:not(.site-light *, .sky-band-navy *, .sky-on-navy *, .cat-final-card *, .cat-unit *, .hx-close *, .hx-hero *)),
-.skylent-public-canvas main h4:where(:not(.site-light *, .sky-band-navy *, .sky-on-navy *, .cat-final-card *, .cat-unit *, .hx-close *, .hx-hero *)) {
+/* Let sections with their own surface colours style their headings. */
+.skylent-public-canvas main :is(h1, h2, h3, h4):where(:not(
+  .site-light *, .obsidian *, .sky-band-navy *, .sky-on-navy *,
+  .cat-final-card *, .cat-unit *, .hx-close *, .hx-hero *
+)) {
   color: var(--skylent-color-ink) !important;
 }
 
@@ -1293,7 +1275,7 @@ html[data-native-app="true"] .skylent-mobile-tabbar {
   padding: 4px 2px;
   border-radius: 8px;
   color: var(--skylent-muted);
-  font-family: var(--sk-font-body, "Plus Jakarta Sans", sans-serif);
+  font-family: var(--sk-font-body, var(--portal-sans));
   font-size: 11px;
   font-weight: 500;
   text-decoration: none;

@@ -66,6 +66,10 @@ function PracticeWorkspace() {
     fetchLearnerPracticeWorkspace(courseSlug, lessonId || undefined, controller.signal)
       .then((data) => {
         if (controller.signal.aborted) return
+        if (data.redirect && data.href) {
+          navigate(data.href, { replace: true })
+          return
+        }
         setWorkspace(data)
         const reconciled = reconcilePracticeTextDraft(
           data.savedBody,
@@ -87,7 +91,7 @@ function PracticeWorkspace() {
         setStatus("error")
       })
     return () => controller.abort()
-  }, [courseSlug, lessonId, draftKey, attempt])
+  }, [courseSlug, lessonId, draftKey, attempt, navigate])
 
   function onDraftChange(nextBody: string) {
     editVersionRef.current += 1

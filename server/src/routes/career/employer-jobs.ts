@@ -247,6 +247,7 @@ employerJobsRouter.patch("/jobs/:id", ...guards, requireCsrf, async (req: Authen
     const updated = await prisma.job.update({
       where: { id: job.id },
       data: {
+        ...(job.employer.verificationStatus !== "VERIFIED" && { status: JobStatus.DRAFT }),
         title: parsed.data.title,
         description: parsed.data.description,
         slug: parsed.data.slug,
@@ -279,10 +280,13 @@ employerJobsRouter.post("/jobs/:id/publish", ...guards, requireCsrf, async (req:
   try {
     const job = await ownedJob(req.auth!.user.id, id.data)
     if (!job) return res.status(404).json({ error: "Job not found" })
+    if (job.employer.verificationStatus !== "VERIFIED") {
+      return res.status(403).json({ error: "Employer verification pending — publish unlocks after admin approval" })
+    }
     const updated = job.status === JobStatus.OPEN
       ? job
       : await prisma.job.update({
-          where: { id: job.id },
+          where: { id: job.id, employer: { verificationStatus: "VERIFIED" } },
           data: { status: JobStatus.OPEN, postedAt: job.postedAt ?? new Date() },
           include: { employer: true },
         })

@@ -654,7 +654,7 @@ export default function AdminPricingAndCouponsPanel() {
               gap: 12,
               padding: 16,
               borderRadius: 14,
-              background: "#F6F4EF",
+              background: "#F7F8FC",
               border: "1.5px solid #E7E5E4",
               marginBottom: 18,
             }}
@@ -762,7 +762,7 @@ export default function AdminPricingAndCouponsPanel() {
                 padding: "14px 18px",
                 borderRadius: 12,
                 border: "1.5px solid #fde68a",
-                background: "#fffdf5",
+                background: "#F7F8FC",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
@@ -824,7 +824,7 @@ export default function AdminPricingAndCouponsPanel() {
             </div>
           ))}
           {pendingRequests.length === 0 ? (
-            <div style={{ padding: "14px 16px", borderRadius: 10, background: "#F6F4EF", border: "1px dashed #E7E5E4", color: "#52525B", fontSize: 13 }}>
+            <div style={{ padding: "14px 16px", borderRadius: 10, background: "#F7F8FC", border: "1px dashed #E7E5E4", color: "#52525B", fontSize: 13 }}>
               No pending counselor requests right now. Counselors must submit requests before discount codes are issued.
             </div>
           ) : null}
@@ -850,7 +850,7 @@ export default function AdminPricingAndCouponsPanel() {
               gap: 12,
               padding: 16,
               borderRadius: 14,
-              background: "#F6F4EF",
+              background: "#F7F8FC",
               border: "1px solid #E7E5E4",
               marginBottom: 18,
             }}
@@ -995,7 +995,7 @@ export default function AdminPricingAndCouponsPanel() {
                       fontWeight: 700,
                       padding: "2px 8px",
                       borderRadius: 999,
-                      background: c.showOnCheckout ? "#F4F0FC" : "#F6F4EF",
+                      background: c.showOnCheckout ? "#F3EEFF" : "#F7F8FC",
                       color: c.showOnCheckout ? "#4C1D95" : "#52525B",
                     }}
                   >

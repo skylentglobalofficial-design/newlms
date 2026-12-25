@@ -21,6 +21,8 @@ export type Lecture = {
   title: string
   summary?: string | null
   nodeType: string
+  isLockedAssignment?:boolean
+  skyLab?:boolean
   referenceUrl?: string | null
   materials?: LectureMaterial[]
 }
@@ -140,6 +142,53 @@ const labelStyle = {
   color: "#334155",
 } as const
 
+function courseInfo(course?: CourseRow) {
+  return {
+    outcomes: course?.outcomes?.join("\n") ?? "",
+    forWhom: course?.forWhom?.join("\n") ?? "",
+  }
+}
+
+type CourseInfo = ReturnType<typeof courseInfo>
+
+function courseInfoPayload(info: CourseInfo, original?: CourseInfo) {
+  function lines(text: string) {
+    const values = text.split("\n").map(line => line.trim()).filter(Boolean)
+    if (values.length > 20 || values.some(line => line.length > 240)) {
+      throw new Error("Use up to 20 lines per list and 240 characters per line.")
+    }
+    return values
+  }
+  // An untouched list must survive a partial edit. An explicitly cleared list sends [].
+  return {
+    ...(info.outcomes !== original?.outcomes ? { outcomes: lines(info.outcomes) } : {}),
+    ...(info.forWhom !== original?.forWhom ? { forWhom: lines(info.forWhom) } : {}),
+  }
+}
+
+function CourseInfoFields({ info, onChange, editing = false }: {
+  info: CourseInfo
+  onChange: (info: CourseInfo) => void
+  editing?: boolean
+}) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: editing ? "minmax(0, 1fr)" : "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: 10, alignItems: "start" }}>
+      <label style={labelStyle}>
+        Learning Outcomes (1 per line, optional)
+        <textarea rows={editing ? 5 : 3} name="outcomes" value={info.outcomes} style={inputStyle}
+          placeholder="e.g. Write multi-table SQL joins&#10;Build a commercial revenue dashboard"
+          onChange={e => onChange({ ...info, outcomes: e.target.value })} />
+      </label>
+      <label style={labelStyle}>
+        Who This Course Is For (1 per line, optional)
+        <textarea rows={editing ? 5 : 3} name="forWhom" value={info.forWhom} style={inputStyle}
+          placeholder="e.g. Final-year college students&#10;Early-career business analysts"
+          onChange={e => onChange({ ...info, forWhom: e.target.value })} />
+      </label>
+    </div>
+  )
+}
+
 const NODE_TYPE_META: Record<string, { badge: string; color: string; bg: string; desc: string }> = {
   NOTES: {
     badge: "NOTES / READING",
@@ -169,7 +218,7 @@ const NODE_TYPE_META: Record<string, { badge: string; color: string; bg: string;
     badge: "CAPSTONE PROJECT",
     color: "#6d28d9",
     bg: "#ede9fe",
-    desc: "Final graded capstone project required for course certificate issuance.",
+    desc: "Practice project with a course-specific brief and editable work.",
   },
   QUIZ: {
     badge: "GRADED QUIZ",
@@ -221,8 +270,8 @@ export function CourseAuthoringStudio({
   const [duration, setDuration] = useState("8 weeks")
   const [mode, setMode] = useState("Self-paced")
   const [price, setPrice] = useState("4999")
-  const [outcomesText, setOutcomesText] = useState("")
-  const [forWhomText, setForWhomText] = useState("")
+  const [newInfo, setNewInfo] = useState(() => courseInfo())
+  const [editInfo, setEditInfo] = useState(() => courseInfo())
 
   // Inline Edit Course state
   const [editingCourseDetails, setEditingCourseDetails] = useState(false)
@@ -257,6 +306,20 @@ export function CourseAuthoringStudio({
   const [lectureTitle, setLectureTitle] = useState("")
   const [lectureModule, setLectureModule] = useState("")
   const [lectureNodeType, setLectureNodeType] = useState<string>("NOTES")
+  const [locked,setLocked]=useState(false)
+  const [starter,setStarter]=useState("")
+  const [dataset,setDataset]=useState("")
+  const graded=lectureNodeType==="ASSIGNMENT" && locked
+  const lab=graded||lectureNodeType==="LAB"||lectureNodeType==="PROJECT"
+  const labOptions=<div style={{display:"grid",gap:12}}>
+    {lectureNodeType==="ASSIGNMENT"&&<label style={labelStyle}><input type="checkbox" checked={locked} onChange={e=>setLocked(e.target.checked)}/> Practical assignment · Lock Mode</label>}
+    {lab&&<>
+      <p>{graded?"Leaving SkyLab submits the current answer for review.":"Guided practice · Learners may save, run and revise their work."} Enter the project brief in the lesson summary.</p>
+      <label style={labelStyle}>Starter SQL (optional)<textarea rows={3} style={inputStyle} value={starter} onChange={e=>setStarter(e.target.value)} placeholder="SELECT * FROM project_data"/></label>
+      <label style={labelStyle}>Project data (optional CSV with a header)<textarea rows={3} style={inputStyle} value={dataset} onChange={e=>setDataset(e.target.value)} placeholder={"item,units\nNotebook,12"}/></label>
+      <small>Use column names like item_id and units. The table is named project_data. Leave both boxes empty for a written project.</small>
+    </>}
+  </div>
   const [lectureSummary, setLectureSummary] = useState("")
   const [lectureReferenceUrl, setLectureReferenceUrl] = useState("")
   const [lecturePosition, setLecturePosition] = useState("")
@@ -271,6 +334,7 @@ export function CourseAuthoringStudio({
   const [selectedFacultyUserId, setSelectedFacultyUserId] = useState("")
 
   function syncEditCourseFields(detail: CourseRow) {
+    setEditInfo(courseInfo(detail))
     setEditCourseTitle(detail.title || "")
     setEditCourseDesc(detail.description || "")
     setEditCourseCategory(detail.category || "Data")
@@ -347,8 +411,7 @@ export function CourseAuthoringStudio({
         mode,
         price: Math.max(0, parseInt(price, 10) || 0),
         originalPrice: Math.max(0, parseInt(price, 10) || 0),
-        outcomes: outcomesText.split("\n").map((s) => s.trim()).filter(Boolean),
-        forWhom: forWhomText.split("\n").map((s) => s.trim()).filter(Boolean),
+        ...courseInfoPayload(newInfo),
       })
       setCourses((current) => [
         {
@@ -365,8 +428,7 @@ export function CourseAuthoringStudio({
       setTitle("")
       setSlug("")
       setDescription("")
-      setOutcomesText("")
-      setForWhomText("")
+      setNewInfo(courseInfo())
       setMessage(`Draft course "${created.title}" (${created.slug}) created. Now add Modules and Lectures below!`)
       setStudioTab("modules")
     } catch (error) {
@@ -380,14 +442,20 @@ export function CourseAuthoringStudio({
     setMessage(null)
     setErrorMsg(null)
     try {
-      const updated = await curriculumRequest<CourseRow>(`/courses/${selected.id}`, "PATCH", {
-        title: editCourseTitle.trim(),
-        description: editCourseDesc.trim(),
-        category: editCourseCategory.trim(),
-        level: editCourseLevel.trim(),
-        duration: editCourseDuration.trim(),
-        price: Math.max(0, parseInt(editCoursePrice, 10) || 0),
-      })
+      const changes = {
+        ...(editCourseTitle !== selected.title ? { title: editCourseTitle.trim() } : {}),
+        ...(editCourseDesc !== (selected.description ?? "") ? { description: editCourseDesc.trim() } : {}),
+        ...(editCourseCategory !== selected.category ? { category: editCourseCategory.trim() } : {}),
+        ...(editCourseLevel !== selected.level ? { level: editCourseLevel.trim() } : {}),
+        ...(editCourseDuration !== selected.duration ? { duration: editCourseDuration.trim() } : {}),
+        ...(editCoursePrice !== String(selected.price ?? 0) ? { price: Number(editCoursePrice) } : {}),
+        ...courseInfoPayload(editInfo, courseInfo(selected)),
+      }
+      if (!Object.keys(changes).length) {
+        setEditingCourseDetails(false)
+        return
+      }
+      const updated = await curriculumRequest<CourseRow>(`/courses/${selected.id}`, "PATCH", changes)
       setSelected(updated)
       setCourses((prev) =>
         prev.map((c) => (c.id === updated.id ? { ...c, title: updated.title, category: updated.category, level: updated.level, duration: updated.duration, mode: updated.mode, price: updated.price } : c)),
@@ -482,10 +550,14 @@ export function CourseAuthoringStudio({
     setMessage(null)
     setErrorMsg(null)
     try {
+      if(lab&&!lectureSummary.trim())throw new Error("Add the project brief first.")
+      const summary=lab?[lectureSummary.trim(),starter.trim()&&"~~~sql\n"+starter.trim()+"\n~~~",dataset.trim()&&"~~~csv\n"+dataset.trim()+"\n~~~"].filter(Boolean).join("\n\n"):lectureSummary.trim()
+      if(summary.length>8000)throw new Error("Keep instructions, starter SQL and sample data within 8,000 characters.")
       const bodyPayload: Record<string, unknown> = {
         title: lectureTitle,
-        nodeType: lectureNodeType,
-        ...(lectureSummary.trim() ? { summary: lectureSummary.trim() } : {}),
+        nodeType: lab&&!graded?"NOTES":lectureNodeType,
+        skyLab:lab,isLockedAssignment:graded,
+        ...(summary ? {summary} : {}),
         ...(lectureReferenceUrl.trim() ? { referenceUrl: lectureReferenceUrl.trim() } : {}),
         ...(lecturePosition.trim() ? { position: Number(lecturePosition) } : {}),
       }
@@ -519,6 +591,7 @@ export function CourseAuthoringStudio({
       setSelected(next)
       setLectureTitle("")
       setLectureSummary("")
+      setStarter("");setDataset("");setLocked(false)
       setLectureReferenceUrl("")
       setLecturePosition("")
       setPendingLectureFile(null)
@@ -767,6 +840,7 @@ export function CourseAuthoringStudio({
         </div>
       </section>
 
+      <CourseBatchLink selectedSlug={selected?.slug}/>
       {message ? (
         <div
           role="status"
@@ -987,7 +1061,10 @@ export function CourseAuthoringStudio({
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button
                       type="button"
-                      onClick={() => setEditingCourseDetails((v) => !v)}
+                      onClick={() => {
+                        syncEditCourseFields(selected)
+                        setEditingCourseDetails(v => !v)
+                      }}
                       style={{
                         padding: "8px 14px",
                         borderRadius: 999,
@@ -1017,6 +1094,7 @@ export function CourseAuthoringStudio({
                     >
                       Publish course
                     </button>
+                    {selected.modules.some(m=>m.lectures.some(l=>l.isLockedAssignment))&&<LabAudit key={selected.id} courseId={selected.id}/>}
                     {publicCourse && !publicCourses.loading && !publicCourses.offline && <Link className="os-btn os-btn-ghost" to={catalogueDetailPath({ kind: "course", slug: selected.slug })}>View public course</Link>}
                     {selected.publicationStatus === "PUBLISHED" ? (
                       <button
@@ -1057,6 +1135,7 @@ export function CourseAuthoringStudio({
 
                 {editingCourseDetails ? (
                   <form
+                    aria-label={`Edit course details for ${selected.title}`}
                     onSubmit={onUpdateCourseDetails}
                     style={{
                       marginTop: 14,
@@ -1106,6 +1185,7 @@ export function CourseAuthoringStudio({
                         <input
                           type="number"
                           min={0}
+                          required
                           value={editCoursePrice}
                           onChange={(e) => setEditCoursePrice(e.target.value)}
                           style={inputStyle}
@@ -1122,6 +1202,13 @@ export function CourseAuthoringStudio({
                         style={inputStyle}
                       />
                     </label>
+                    <fieldset style={{ margin: 0, padding: 12, minWidth: 0, border: "1px solid #ddd6fe", borderRadius: 10 }}>
+                      <legend style={{ fontSize: 13, fontWeight: 700, color: "#4C1D95" }}>Outcomes and audience</legend>
+                      <p style={{ margin: "0 0 10px", fontSize: 12, color: "#475569" }}>
+                        Up to 20 items per list and 240 characters per line. Blank lines are ignored.
+                      </p>
+                      <CourseInfoFields editing info={editInfo} onChange={setEditInfo} />
+                    </fieldset>
                     <div>
                       <button
                         type="submit"
@@ -1439,6 +1526,7 @@ export function CourseAuthoringStudio({
                                 </select>
                               </label>
                             </div>
+                            {labOptions}
                             <label style={labelStyle}>
                               Lecture Notes / Summary / Prompt
                               <textarea
@@ -1551,7 +1639,7 @@ export function CourseAuthoringStudio({
                                           {meta.badge}
                                         </span>
                                         <strong style={{ fontSize: 13.5, color: "#0f172a" }}>
-                                          {module.position}.{lecture.position} {lecture.title} ({lecture.nodeType})
+                                          {module.position}.{lecture.position} {lecture.title} ({lecture.isLockedAssignment?"SkyLab · Lock Mode":lecture.skyLab?"SkyLab practice":lecture.nodeType})
                                         </strong>
                                       </div>
                                       {lecture.summary ? (
@@ -1690,15 +1778,14 @@ export function CourseAuthoringStudio({
                                           style={inputStyle}
                                         />
                                         <select
+                                          disabled={lecture.skyLab}
                                           value={editLectureType}
                                           onChange={(e) => setEditLectureType(e.target.value)}
                                           style={inputStyle}
                                         >
                                           <option value="NOTES">NOTES</option>
                                           <option value="VIDEO">VIDEO</option>
-                                          <option value="LAB">LAB</option>
                                           <option value="ASSIGNMENT">ASSIGNMENT</option>
-                                          <option value="PROJECT">PROJECT</option>
                                           <option value="QUIZ">QUIZ</option>
                                         </select>
                                       </div>
@@ -1885,28 +1972,7 @@ export function CourseAuthoringStudio({
                 />
               </label>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
-                <label style={labelStyle}>
-                  Learning Outcomes (1 per line, optional)
-                  <textarea
-                    rows={3}
-                    placeholder="e.g. Write multi-table SQL joins&#10;Build a commercial revenue dashboard"
-                    value={outcomesText}
-                    onChange={(e) => setOutcomesText(e.target.value)}
-                    style={inputStyle}
-                  />
-                </label>
-                <label style={labelStyle}>
-                  Who This Course Is For (1 per line, optional)
-                  <textarea
-                    rows={3}
-                    placeholder="e.g. Final-year college students&#10;Early-career business analysts"
-                    value={forWhomText}
-                    onChange={(e) => setForWhomText(e.target.value)}
-                    style={inputStyle}
-                  />
-                </label>
-              </div>
+              <CourseInfoFields info={newInfo} onChange={setNewInfo} />
 
               <button
                 className="os-btn os-btn-primary"
@@ -2034,7 +2100,7 @@ export function CourseAuthoringStudio({
                     <option value="VIDEO">VIDEO — Video Lecture + Summary</option>
                     <option value="LAB">LAB — Browser SQL / Code Sandbox</option>
                     <option value="ASSIGNMENT">ASSIGNMENT — Graded Written Brief</option>
-                    <option value="PROJECT">PROJECT — Graded Capstone Project</option>
+                    <option value="PROJECT">PROJECT — Guided SkyLab project</option>
                     <option value="QUIZ">QUIZ — Graded Multiple-Choice Quiz</option>
                   </select>
                 </label>
@@ -2078,6 +2144,7 @@ export function CourseAuthoringStudio({
                 </label>
               </div>
 
+              {labOptions}
               <label style={labelStyle}>
                 Lecture Content / Reading Notes / Assignment Prompt
                 <textarea
@@ -2399,4 +2466,71 @@ export default function CourseBuilderPage() {
       </div>
     </AuthDashboardShell>
   )
+}
+
+function LabAudit({courseId}:{courseId:string}){
+  const [entries,setEntries]=useState<{id:string;student:string;title:string;submittedReason:string;submittedAt:string}[]>([])
+  const [status,setStatus]=useState("")
+  const load=async()=>{
+    setStatus("Loading…")
+    try{
+      const rows=await curriculumRequest<typeof entries>("/courses/"+courseId+"/practicals","GET")
+      setEntries(rows);setStatus(rows.length?"":"No submissions yet.")
+    }catch{setStatus("Unable to load submissions. Reopen to retry.")}
+  }
+  return <details onToggle={e=>{if(e.currentTarget.open)void load()}}>
+    <summary>Practical submissions</summary><p role="status">{status}</p>
+    {entries.map(row=><p key={row.id}>{row.student} · {row.title} · <b>{row.submittedReason}</b> · {new Date(row.submittedAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</p>)}
+  </details>
+}
+
+
+type CheckoutOptions = {
+  courses:{id:string;slug:string;title:string;price:number}[]
+  batches:{id:string;title:string;startTime:string;status:string;hostName:string|null}[]
+}
+function CourseBatchLink({selectedSlug}:{selectedSlug?:string}) {
+  const [options,setOptions]=useState<CheckoutOptions>()
+  const [courseId,setCourse]=useState("")
+  const [batchId,setBatch]=useState("")
+  const [busy,setBusy]=useState(false)
+  const [notice,setNotice]=useState("")
+  async function load(){
+    setBusy(true);setNotice("");setBatch("")
+    try{
+      const data=await curriculumRequest<CheckoutOptions>("/checkout-batches","GET")
+      setOptions(data);setCourse(data.courses.find(c=>c.slug===selectedSlug)?.id??"")
+    }catch{setNotice("Could not load courses and batches. Close and reopen this panel to retry.")}
+    finally{setBusy(false)}
+  }
+  const course=options?.courses.find(c=>c.id===courseId)
+  const batch=options?.batches.find(b=>b.id===batchId)
+  async function link(){
+    if(!course||!batch||busy)return
+    setBusy(true)
+    try{
+      await curriculumRequest("/checkout-batches","POST",{courseSlug:course.slug,courseId,batchId})
+      setNotice("Linked "+course.title+" to "+batch.title+". Batch status is unchanged.")
+      setOptions(old=>old&&{...old,batches:old.batches.filter(b=>b.id!==batchId)})
+      setBatch("")
+    }catch(e){setNotice(e instanceof Error?e.message:"Could not link this batch.")}
+    finally{setBusy(false)}
+  }
+  return <details style={{padding:20,background:"#fff",borderRadius:14,border:"1px solid #e3e6ef",minWidth:0}} onToggle={e=>{if(e.currentTarget.open)void load()}}>
+    <summary style={{cursor:"pointer",fontWeight:700,color:"#4c1d95"}}>Link a checkout batch</summary>
+    <p>Choose a published paid course and an upcoming online workshop with no registrations. Linking a draft keeps it closed.</p>
+    {options&&<div style={{display:"grid",gap:12,minWidth:0}}>
+      <label style={labelStyle}>Course and fee<select style={inputStyle} value={courseId} onChange={e=>setCourse(e.target.value)} disabled={busy}>
+        <option value="">Choose a course</option>
+        {options.courses.map(c=><option key={c.id} value={c.id}>{c.title} · ₹{c.price.toLocaleString("en-IN")} · {c.slug}</option>)}
+      </select></label>
+      <label style={labelStyle}>Available batch<select style={inputStyle} value={batchId} onChange={e=>setBatch(e.target.value)} disabled={busy}>
+        <option value="">{options.batches.length?"Choose a batch":"No unlinked batches available"}</option>
+        {options.batches.map(b=><option key={b.id} value={b.id}>{b.title} · {new Date(b.startTime).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · {b.status}</option>)}
+      </select></label>
+      {batch?.status==="PUBLISHED"&&<strong>Linking an eligible published batch makes checkout available immediately. Confirm the mentor, date and fee before linking.</strong>}
+      <button className="folio-button" type="button" disabled={busy||!batch||!course} onClick={()=>void link()}>Link batch to course</button>
+    </div>}
+    <p role="status">{busy?"Please wait…":notice}</p>
+  </details>
 }

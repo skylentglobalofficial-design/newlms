@@ -1,7 +1,8 @@
+import { CodeEditor } from "@/components/labs/CodeEditor"
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { AuthDashboardShell } from "../components/AuthDashboardShell"
-import { LEARNER_NAV, LearnerNavIcon } from "../components/learner/learner-nav"
+import { LEARNER_NAV, LEARNER_MOBILE_NAV, LearnerNavIcon } from "../components/learner/learner-nav"
 import { useAuth } from "../context/AuthContext"
 import { WORKSPACE_LOAD_ERROR, workspaceErrorMessage } from "../lib/http"
 import { isSignInError, learnerErrorMessage } from "../components/lms/lms-utils"
@@ -130,9 +131,9 @@ export default function NorthwindLabPage() {
     setStatus("loading")
     setSavedStatus("loading")
     setError(null)
-    // The lab and the saved-work list load separately: a failed list must not hide the lab.
     void fetchNorthwindLab(lessonKey, controller.signal)
       .then((nextWorkspace) => {
+        if (controller.signal.aborted) return
         setWorkspace(nextWorkspace)
         setStatus("ready")
       })
@@ -151,6 +152,12 @@ export default function NorthwindLabPage() {
         setStatus("error")
         setError(learnerErrorMessage(err))
       })
+    return () => controller.abort()
+  }, [lessonKey, attempt])
+
+  useEffect(() => {
+    if (status !== "ready" || workspace?.preview) return
+    const controller = new AbortController()
     void listNorthwindLabWork(controller.signal)
       .then((nextSaved) => {
         setSaved(nextSaved)
@@ -160,7 +167,7 @@ export default function NorthwindLabPage() {
         if (!controller.signal.aborted) setSavedStatus("error")
       })
     return () => controller.abort()
-  }, [lessonKey, attempt])
+  }, [status, workspace])
 
   useEffect(() => {
     if (!workspace || workId) return
@@ -170,7 +177,7 @@ export default function NorthwindLabPage() {
   }, [workspace, workId, exampleId])
 
   useEffect(() => {
-    if (!workId || status !== "ready") return
+    if (!workId || status !== "ready" || workspace?.preview) return
     const controller = new AbortController()
     void fetchNorthwindLabWork(workId, controller.signal)
       .then((work) => {
@@ -202,7 +209,7 @@ export default function NorthwindLabPage() {
         setError(learnerErrorMessage(err, "That saved work could not be opened. Try again in a moment."))
       })
     return () => controller.abort()
-  }, [workId, status, setParams])
+  }, [workId, status, setParams, workspace?.preview])
 
   const sqlColumns = workspace?.sql.columns.length ? workspace.sql.columns : workspace?.dataset.columns ?? []
 
@@ -356,6 +363,22 @@ export default function NorthwindLabPage() {
     )
   }
 
+  if (workspace.preview) {
+    return <main className="lab-shell" style={{ maxWidth: 960, margin: "auto", padding: 24 }}>
+      <Link className="os-link" to={lessonReturnTo(workspace.lesson?.lessonKey ?? lessonKey)}>← Return to course</Link>
+      <p className="os-eyebrow">Read-only preview</p>
+      <h1>{workspace.labTitle}</h1>
+      <p>{workspace.dataset.description}</p>
+      <DatasetSample workspace={workspace} />
+      <h2>SQL examples</h2>
+      {workspace.sql.examples.map(example => <section key={example.id}>
+        <h3>{example.label}</h3>
+        <p>{example.summary}</p>
+        <pre style={{ overflowX: "auto" }}>{example.sql}</pre>
+      </section>)}
+    </main>
+  }
+
   const activeResult = mode === "sql" ? sqlResult : guidedResult
   const canSave = mode === "sql" ? Boolean(sqlResult) : Boolean(guidedResult)
 
@@ -366,7 +389,7 @@ export default function NorthwindLabPage() {
       workspaceLabel="My Courses"
       roleLabel={user?.role === "superadmin" ? "Superadmin" : "Learner"}
       navItems={LEARNER_NAV}
-      bottomNavItems={LEARNER_NAV}
+      bottomNavItems={LEARNER_MOBILE_NAV}
       activeNav="projects"
       onNavChange={(id) => {
         const found = LEARNER_NAV.find((n) => n.id === id)
@@ -493,7 +516,7 @@ export default function NorthwindLabPage() {
                 <h2>Write a query against this dataset.</h2>
                 <p>Read-only SELECT on <span className="lab-filename">{workspace.sql.table}</span>. This is not PostgreSQL and not the application database.</p>
                 <label className="lab-sr" htmlFor="lab-sql-editor">SQL query</label>
-                <textarea
+                <CodeEditor
                   id="lab-sql-editor"
                   className="lab-sql-editor"
                   spellCheck={false}

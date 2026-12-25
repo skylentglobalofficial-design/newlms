@@ -1,5 +1,6 @@
 import { prisma } from "../prisma.js"
-import { findCourseBySlug, findNodeByLessonKey, resolveCourseEnrollment } from "../lms.js"
+import type { AuthContext } from "../auth.js"
+import { courseReadAccess, findCourseBySlug, findNodeByLessonKey, resolveCourseEnrollment } from "../lms.js"
 import { DA_AI_META } from "../skylent-ai/authored.js"
 import { findLab, NORTHWIND_SALES_FILE, operationMeta, sqlWorkspaceMeta, workspaceShell } from "./catalog.js"
 import { buildDatasetPreview, runLabOperation } from "./engine.js"
@@ -26,11 +27,16 @@ export class LabServiceError extends Error {
   }
 }
 
-async function requireLabAccess(userId: string, courseSlug: string, labSlug: string) {
+async function findLabCourse(courseSlug: string, labSlug: string) {
   const lab = findLab(courseSlug, labSlug)
   if (!lab) throw new LabServiceError("not_found", "Lab not found")
   const course = await findCourseBySlug(courseSlug)
   if (!course) throw new LabServiceError("not_found", "Course not found")
+  return { lab, course }
+}
+
+async function requireLabAccess(userId: string, courseSlug: string, labSlug: string) {
+  const { lab, course } = await findLabCourse(courseSlug, labSlug)
   const enrollment = await resolveCourseEnrollment(userId, course.id)
   if (!enrollment) throw new LabServiceError("forbidden", "Enrolment required")
   return { lab, course, enrollment }
@@ -145,16 +151,19 @@ function compactSqlResult(result: LabSqlRunResult) {
 }
 
 export async function getLabWorkspace(options: {
-  userId: string
+  auth: AuthContext
   courseSlug: string
   labSlug: string
   lessonKey?: string
 }) {
-  const { course } = await requireLabAccess(options.userId, options.courseSlug, options.labSlug)
+  const { course } = await findLabCourse(options.courseSlug, options.labSlug)
+  const { enrollment, preview } = await courseReadAccess(options.auth, course.id)
+  if (!preview && !enrollment) throw new LabServiceError("forbidden", "Enrolment required")
   const lesson = await resolveLessonContext(course, options.lessonKey)
   const dataset = buildDatasetPreview()
   return {
     ...workspaceShell(lesson),
+    preview,
     dataset,
     sql: {
       ...sqlWorkspaceMeta(),

@@ -5,7 +5,7 @@ import {
 } from "../server/src/lib/oauth-redirect.ts"
 import { oauthErrorRedirect, oauthSuccessRedirect, sanitizeReturnTo as sanitizeServerReturnTo } from "../server/src/lib/safe-redirect.ts"
 import { apexRedirectLocation, canonicalUrlForPath, injectCanonicalLink, injectOpenGraphMeta } from "../server/src/lib/public-host.ts"
-import { sanitizeReturnTo } from "../src/lib/safe-return.ts"
+import { loginFor, sanitizeReturnTo, visitorReturnTo } from "../src/lib/safe-return.ts"
 import { readFileSync } from "node:fs"
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -141,9 +141,16 @@ try {
   }
   const loginPage = readFileSync(new URL("../src/pages/LoginPage.tsx", import.meta.url), "utf8")
   assert(/const returnTo = sanitizeReturnTo\(redirectState\?\.returnTo\)/.test(loginPage), "Login navigates only a sanitized return path")
-  assert(/navigate\(returnTo\)/.test(loginPage), "Login uses the sanitized return variable")
-  assert(loginPage.includes("sanitizeReturnTo(searchParams.get('returnTo'))"), "Login reads the sanitized checkout return from the URL")
-  assert(loginPage.includes("checkoutReturn?.startsWith('/checkout?')"), "Normal sign-in accepts only a checkout URL fallback")
+  assert(loginPage.includes("navigate(returnTo, { replace: true })"), "Login replaces the sign-in history entry with the sanitized path")
+  assert(loginPage.includes("visitorReturnTo(searchParams.get('returnTo'))"), "Normal sign-in validates public URL returns")
+  for(const target of ["/courses?q=full%20stack&audience=Graduate#filters","/sprint?track=deployment","/checkout?kind=workshop&slug=example","/courses/full-career-track","/labs?track=python"]){
+    const href=loginFor(new URL(target,"https://skylent.live"))
+    const value=new URL(href,"https://skylent.live").searchParams.get("returnTo")
+    assert(visitorReturnTo(value)===target,"Sign-in preserves "+target)
+  }
+  for(const invalid of ["/login","/signup","/api/v1/auth/logout","/dashboard/admin","/courses/../api","/labs/%2e%2e/login","//another.example","/\t/another.example"]){
+    assert(visitorReturnTo(invalid)===null,"Reject unsafe or unrelated URL returns")
+  }
   assert(!/navigate\(redirectState\?\.returnTo\)/.test(loginPage), "Login must not navigate the raw return path")
   assert(!/navigate\(redirectState\.returnTo\)/.test(loginPage), "Login must not navigate an unsanitized return field")
 
@@ -158,27 +165,28 @@ try {
   assert(apexRedirectLocation("www.skylent.live", "//evil.example") === "https://skylent.live/", "a protocol-relative path cannot leave the apex")
   assert(apexRedirectLocation("www.skylent.live", "/\\evil") === "https://skylent.live/", "a backslash path cannot leave the apex")
   assert(
-    canonicalUrlForPath("/programmes/data-analytics-pro") === "https://skylent.live/courses/data-analytics-pro",
+    canonicalUrlForPath("/programmes/data-analytics-pro") === "https://skylent.live/programmes/data-analytics-pro",
     "programme detail aliases point to the public catalogue canonical",
   )
   for (const listing of ["/programs", "/programmes/"]) {
     assert(canonicalUrlForPath(listing) === "https://skylent.live/programmes", "catalogue aliases match the sitemap")
   }
-  assert(canonicalUrlForPath("/courses?q=sql") === "https://skylent.live/courses", "skill listing is canonical")
+  assert(canonicalUrlForPath("/courses?q=sql") === "https://skylent.live/programmes", "skill listing is canonical")
   assert(canonicalUrlForPath("/contact?for=institution") === "https://skylent.live/contact", "canonical omits the query")
   assert(canonicalUrlForPath("//evil.example/phish") === "https://skylent.live/", "canonical rejects a protocol-relative path")
   const withCanonical = injectCanonicalLink("<head><title>Skylent</title></head>", "/courses/sql")
-  assert(withCanonical.includes('<link rel="canonical" href="https://skylent.live/courses/sql">'), "HTML gains one canonical link")
+  assert(withCanonical.includes('<link rel="canonical" href="https://skylent.live/programmes/sql">'), "HTML gains one canonical link")
   const replaced = injectCanonicalLink(withCanonical, "/")
-  assert(replaced.includes('href="https://skylent.live/"') && !replaced.includes("/courses/sql"), "a later canonical replaces the first")
+  assert(replaced.includes('href="https://skylent.live/"') && !replaced.includes("/programmes/sql"), "a later canonical replaces the first")
   const indexHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8")
   const institution = injectOpenGraphMeta(indexHtml, "/institutions")
-  assert(institution.includes("<title>Campus Lab Pack for Colleges · Skylent</title>"), "College share metadata names the actual page")
+  assert(institution === injectOpenGraphMeta(indexHtml, "/colleges"), "The legacy URL shares the canonical colleges preview")
+  assert(institution.includes("<title>AI &amp; Data Bootcamps for Colleges and Universities | Skylent</title>"), "College share metadata names the actual page")
   assert((institution.match(/property="og:image"/g) ?? []).length === 1, "Share metadata has one main image")
-  assert(institution.includes('content="https://skylent.live/images/home-workflow-study.jpg"'), "College metadata uses a shipped JPEG")
+  assert(institution.includes('content="https://skylent.live/images/campus-innovation-hall.jpg"'), "College metadata uses a shipped JPEG")
   const alias = injectOpenGraphMeta(indexHtml, "/programmes/data-analytics-pro/")
   assert(alias.includes("<title>Data Analytics · Skylent</title>"), "Programme aliases use the matching course share title")
-  for (const photo of ["home-workflow-study.jpg", "home-hero-workspace.jpg"]) {
+  for (const photo of ["campus-innovation-hall.jpg", "hero-studio.jpg", "home-workflow-study.jpg", "home-hero-workspace.jpg"]) {
     const image = readFileSync(new URL(`../public/images/${photo}`, import.meta.url))
     assert(image[0] === 0xff && image[1] === 0xd8, `Share asset ${photo} must be a JPEG`)
   }

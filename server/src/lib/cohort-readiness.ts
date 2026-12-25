@@ -1,3 +1,4 @@
+import { readSchemaCapabilities } from "./schema-capabilities.js"
 import { prisma } from "./prisma.js"
 
 // The caller resolves membership. Never accept a client-supplied roster or
@@ -39,13 +40,16 @@ export async function cohortReadiness(memberIds: string[], institution: string) 
       },
       enrollments: {
         where: { status: { in: ["active", "completed"] } },
-        select: { status: true, courseId: true, course: { select: { slug: true } } },
+        select: {
+          status: true, courseId: true, course: { select: { slug: true } },
+          program: { select: { slug: true, programCourses: { select: { courseId: true } } } },
+        },
       },
     },
   })
   if (!learners.length) return output
   const userId = { in: learners.map((l) => l.id) }
-  const [marks, certificates] = await Promise.all([
+  const [marks, certificates, programmeCertificates] = await Promise.all([
     prisma.eventRegistration.findMany({
       where: {
         userId,
@@ -62,7 +66,15 @@ export async function cohortReadiness(memberIds: string[], institution: string) 
       where: { userId, revoked: false },
       select: { userId: true, courseId: true },
     }),
+    (await readSchemaCapabilities()).programmeCertificates
+      ? prisma.$queryRaw<Array<{ userId: string; programSlug: string }>>`
+          SELECT "userId", "programSlug" FROM "ProgrammeCertificate" c
+          WHERE "userId" = ANY(${userId.in}::uuid[])
+            AND (to_jsonb(c)->>'revokedAt') IS NULL
+            AND NOT COALESCE((to_jsonb(c)->>'revoked')::boolean, false)`
+      : [],
   ])
+  const masters = new Set(programmeCertificates.map(c => c.userId + "/" + c.programSlug))
   const issued = new Set(certificates.map((c) => c.userId + "/" + c.courseId))
   const groups = new Map(
     learners.map((learner) => {
@@ -75,9 +87,13 @@ export async function cohortReadiness(memberIds: string[], institution: string) 
       row.learners++
       if (learner.enrollments.length) row.enrolled++
       if (learner.enrollments.some((e) => e.status === "completed")) row.completed++
-      row.certificates += learner.enrollments.filter(
-        (e) => e.courseId && issued.has(learner.id + "/" + e.courseId),
-      ).length
+      const courseIds = new Set(learner.enrollments.flatMap(e =>
+        e.courseId ? [e.courseId] : e.program?.programCourses.map(link => link.courseId) ?? [],
+      ))
+      for (const id of courseIds) if (issued.has(learner.id + "/" + id)) row.certificates++
+      for (const e of learner.enrollments) {
+        if (e.program && masters.has(learner.id + "/" + e.program.slug)) row.certificates++
+      }
       return [
         learner.id,
         { row, enrolments: new Map(learner.enrollments.map((e) => [e.course?.slug, e.status])) },

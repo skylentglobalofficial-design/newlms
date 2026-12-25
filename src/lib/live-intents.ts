@@ -93,7 +93,7 @@ export function liveMatchesForIntent(id: LearnIntentId): LiveMatch[] {
         kind: "course" as const,
         slug: course.slug,
         title: course.title,
-        to: `/courses/${course.slug}`,
+        to: `/programmes/${course.slug}`,
         note: authored ? "Ready to start" : "Catalogue listing",
         duration: course.duration,
         availability: authored ? "Ready to start" : "Catalogue listing",

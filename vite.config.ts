@@ -3,10 +3,12 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { readFileSync } from 'node:fs'
-import { campusRedirectLocation, PORTAL_META } from './server/src/lib/portal-info.ts'
+import { REFUND_ALIASES, REFUND_POLICY, campusRedirectLocation, courseRedirectLocation, PORTAL_META } from './server/src/lib/portal-info.ts'
 
-const redirectCampusVisitors: Connect.NextHandleFunction = (request, response, next) => {
-  const location = campusRedirectLocation(request.url ?? '')
+const redirectPublicVisitors: Connect.NextHandleFunction = (request, response, next) => {
+  const url = request.url ?? ''
+  const path = url.split('?', 1)[0].replace(/\/$/, '')
+  const location = REFUND_ALIASES.includes(path) ? REFUND_POLICY : campusRedirectLocation(url) ?? courseRedirectLocation(url)
   if (!location || (request.method !== 'GET' && request.method !== 'HEAD')) return next()
   response.writeHead(301, { Location: location })
   response.end()
@@ -30,6 +32,17 @@ const webManifest: Plugin = {
 
 function readManifest() {
   return readFileSync(path.resolve(import.meta.dirname, 'pwa/manifest.webmanifest'))
+}
+
+// Keep the fallback out of the React bundle and serve it from this origin.
+// Ship the standalone build unchanged, including its copyright and license.
+const webMcpFallback: Plugin = {
+  name: 'skylent-webmcp-fallback',
+  generateBundle() {
+    const entry = import.meta.resolve('@w3c/webmcp-polyfill')
+    this.emitFile({ type: 'asset', fileName: 'webmcp/polyfill.js', source: readFileSync(new URL('./polyfill.js', entry)) })
+    this.emitFile({ type: 'asset', fileName: 'webmcp/LICENSE.txt', source: readFileSync(new URL('../LICENSE', entry)) })
+  },
 }
 
 const siteConfiguration: FigmaSiteConfiguration = {
@@ -61,10 +74,11 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       webManifest,
+      webMcpFallback,
       {
-        name: 'skylent-campus-redirect',
-        configureServer(server) { server.middlewares.use(redirectCampusVisitors) },
-        configurePreviewServer(server) { server.middlewares.use(redirectCampusVisitors) },
+        name: 'skylent-public-redirect',
+        configureServer(server) { server.middlewares.use(redirectPublicVisitors) },
+        configurePreviewServer(server) { server.middlewares.use(redirectPublicVisitors) },
       },
       react(),
       tailwindcss(),

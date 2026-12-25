@@ -180,14 +180,23 @@ const aiFeatureSchema = (key: typeof AI_FEATURE_KEYS[number]) => z.object({
 }).strict().transform((value) => ({ ...value, label: value.label ?? DEFAULT_AI_LABELS[key].label, hint: value.hint ?? DEFAULT_AI_LABELS[key].hint }))
 const aiFeaturesSchema = z.object({ chat: aiFeatureSchema("chat"), workspace: aiFeatureSchema("workspace"), insights: aiFeatureSchema("insights"), prompts: aiFeatureSchema("prompts"), notes: aiFeatureSchema("notes") }).strict()
 const cataloguePresentationSchema = z.object({
+  courseEfforts: z.array(z.strictObject({
+    slug: z.string().trim().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Enter the course slug"),
+    weekly_effort: text(80, 1),
+  })).max(100).refine(rows => new Set(rows.map(row=>row.slug)).size === rows.length, "Add each course only once").optional(),
   featuredKeys: z.array(z.string().trim().min(1).max(180).regex(/^(course|program):[a-z0-9]+(?:-[a-z0-9]+)*$/, "Choose a published course or programme")).max(50),
 }).strict()
 const testimonialsSchema = z.object({
   eyebrow: text(80), title: text(160, 1), description: text(600),
   entries: z.array(z.object({
-    id, name: text(100, 1), role: text(140), course: text(160), quote: text(1600, 1),
+    id, name: text(100, 1), role: text(140), course: text(160), outcome: text(180).optional(), quote: text(1600),
     image: imageSchema.nullable(), sourceUrl: safeUrl.optional(), published: z.boolean(), consentConfirmed: z.boolean(),
   }).strict().superRefine((value, ctx) => {
+    // Previously published, quote-only stories remain readable. New records have an outcome field.
+    if (value.published && value.outcome !== undefined && (!value.course || !value.outcome))
+      ctx.addIssue({ code: "custom", path: ["outcome"], message: "Add a programme and a verified project or outcome" })
+    if (value.published && !value.quote && !value.outcome)
+      ctx.addIssue({ code: "custom", path: ["outcome"], message: "A story needs a project or an approved quote" })
     if (value.published && !value.consentConfirmed) ctx.addIssue({ code: "custom", path: ["consentConfirmed"], message: "Confirm permission before publishing this learner story" })
   })).max(24),
 }).strict()
@@ -249,6 +258,7 @@ export const siteContentSchema = z.object({
     courses: sectionSchema, degrees: sectionSchema, skylab: sectionSchema, skyai: sectionSchema, mentors: sectionSchema,
   }).strict(),
   mentors: z.object({
+    founderPhoto: imageSchema.optional(),
     note: text(600),
     cards: z.array(z.object({
       id, name: text(100, 1), role: text(140), bio: text(600),
@@ -263,9 +273,17 @@ export const siteContentSchema = z.object({
     description: text(400), copyright: text(200), supportEmail: z.string().trim().email().max(160), address: text(300),
     columns: z.array(z.object({ title: text(80, 1), links: z.array(actionSchema).min(1).max(10) }).strict()).max(6),
   }).strict(),
+  sampleClassUrl: imageUrl.refine(url => /\.(mp4|webm)(?:[?#]|$)/i.test(url), "Use a direct MP4 or WebM URL").optional(),
   companyLogos: z.object({
     label: text(120), emptyLabel: text(120),
-    entries: z.array(z.object({ id, name: text(100, 1), src: imageUrl, href: safeUrl.optional() }).strict()).max(12),
+    entries: z.array(z.object({
+      id, name: text(100, 1), src: z.union([imageUrl, z.literal("")]), href: safeUrl.optional(),
+      category: z.enum(["community", "hiring", "campus"]).optional(),
+      verified: z.boolean().optional(), published: z.boolean().optional(),
+    }).strict().superRefine((entry, ctx) => {
+      if (entry.published && (!entry.verified || !entry.category))
+        ctx.addIssue({ code: "custom", path: ["verified"], message: "Confirm the relationship and permission to publish" })
+    })).max(36),
   }).strict(),
 }).strict().superRefine((value, ctx) => {
   for (const [key, rows] of [
@@ -417,6 +435,10 @@ export function publicSiteContentSnapshot(snapshot: SiteContentSnapshot): SiteCo
     ...snapshot,
     content: {
       ...snapshot.content,
+      companyLogos: {
+        ...snapshot.content.companyLogos,
+        entries: snapshot.content.companyLogos.entries.filter(entry => entry.verified && entry.published && entry.category),
+      },
       testimonials: {
         ...snapshot.content.testimonials,
         entries: snapshot.content.testimonials.entries.filter((entry) => entry.published && entry.consentConfirmed),

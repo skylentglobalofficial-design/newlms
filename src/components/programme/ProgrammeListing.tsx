@@ -163,7 +163,7 @@ export default function ProgrammeListing({ program, truth, cta, honesty, afterEn
       <ArrowRight />
     </Link>
   ) : (
-    <Link className="sk-btn sk-btn-primary" to="/courses/data-analytics">
+    <Link className="sk-btn sk-btn-primary" to="/programmes/data-analytics">
       Enroll Now — Data Analytics
       <ArrowRight />
     </Link>
@@ -421,7 +421,7 @@ export default function ProgrammeListing({ program, truth, cta, honesty, afterEn
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
             {(truth.linked.length > 0
               ? truth.linked.filter((item) => item.authored)
-              : [{ slug: "data-analytics", title: "Data Analytics (SQL & Commercial Review)", to: "/courses/data-analytics", authored: true, maturityLabel: "Ready to start" }]
+              : [{ slug: "data-analytics", title: "Data Analytics (SQL & Commercial Review)", to: "/programmes/data-analytics", authored: true, maturityLabel: "Ready to start" }]
             ).map((item) => (
               <Link
                 key={item.slug}
@@ -477,7 +477,7 @@ export default function ProgrammeListing({ program, truth, cta, honesty, afterEn
                   </span>
                   <h3 style={{ margin: "2px 0 0", fontSize: 20, fontWeight: 600, color: "#0f172a" }}>{course.title}</h3>
                 </div>
-                <Link to={`/courses/${course.slug}`} className="sk-btn sk-btn-secondary" style={{ fontSize: 13 }}>
+                <Link to={`/programmes/${course.slug}`} className="sk-btn sk-btn-secondary" style={{ fontSize: 13 }}>
                   Open full course workspace <ArrowRight />
                 </Link>
               </div>
@@ -549,7 +549,7 @@ export default function ProgrammeListing({ program, truth, cta, honesty, afterEn
                   <ArrowRight />
                 </Link>
               ) : (
-                <Link className="sk-btn sk-btn-primary" to="/courses/data-analytics">
+                <Link className="sk-btn sk-btn-primary" to="/programmes/data-analytics">
                   Start Data Analytics
                   <ArrowRight />
                 </Link>

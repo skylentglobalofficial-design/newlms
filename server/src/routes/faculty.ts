@@ -4,6 +4,7 @@ import crypto from "node:crypto"
 import { Router } from "express"
 import { z } from "zod"
 import { AssignmentStatus, CurriculumNodeType } from "@prisma/client"
+import { dashboardProgress } from "../lib/dashboard-progress.js"
 import { prisma } from "../lib/prisma.js"
 import { requireAuth, requireCsrf, type AuthenticatedRequest } from "../lib/auth.js"
 import { hasApiRole, requireRoles } from "../lib/roles.js"
@@ -253,6 +254,38 @@ async function loadAssignedFacultyDashboard(userId: string) {
   }
 }
 
+const progressQuery = z.strictObject({
+  courseId: z.string().uuid().optional(),
+  courseSlug: z.string().trim().min(1).max(120).optional(),
+})
+
+facultyRouter.get("/progress", requireAuth, requireRoles("faculty", "superadmin"), async (req: AuthenticatedRequest, res) => {
+  const query = progressQuery.safeParse(req.query)
+  if (!query.success) return res.status(400).json({ error: "Invalid course filter" })
+  const { courseId, courseSlug } = query.data
+  res.set("Cache-Control", "private, no-store")
+  try {
+    const assignments = await prisma.facultyCourseAssignment.findMany({
+      where: {
+        userId: req.auth!.user.id,
+        ...(courseId ? { courseId } : {}),
+        ...(courseSlug ? { course: { slug: courseSlug } } : {}),
+      },
+      select: { courseId: true },
+    })
+    if (!assignments.length) {
+      if (courseId || courseSlug) return res.status(403).json({ error: "Course is outside your teaching assignments" })
+      return res.json({ data: [] })
+    }
+    const progress = await dashboardProgress({ courseIds: assignments.map(row => row.courseId) })
+    const data = progress.courses.map(({ userId, active, ...row }) => row)
+    data.sort((a, b) => a.courseTitle.localeCompare(b.courseTitle) || a.learnerName.localeCompare(b.learnerName))
+    res.json({ data })
+  } catch {
+    res.status(503).json({ error: "Learner progress is temporarily unavailable" })
+  }
+})
+
 facultyRouter.get("/dashboard", requireAuth, requireRoles("faculty", "superadmin"), async (req: AuthenticatedRequest, res) => {
   try {
     await ensureCanonicalCourseCurriculumSynced()
@@ -332,9 +365,13 @@ facultyRouter.get(
         return res.status(403).json({ error: "This submission is outside your teaching assignment" })
       }
 
+      const audit=submission.node.sourceId?.startsWith("lck-") ? await prisma.labWork.findFirst({
+        where:{id:submission.id,operation:"skylab.submitted",userId:submission.user.id},select:{result:true}
+      }):null
       res.json({
         data: {
           id: submission.id,
+          submittedReason:(audit?.result as {submittedReason?:string}|null)?.submittedReason??null,
           status: submission.status,
           responseText: submission.responseText,
           pullRequest: pullRequestLink(submission.responseText),

@@ -15,14 +15,18 @@ const out=resolve(dir||"artifacts/brand-routes")
 await mkdir(out,{recursive:true})
 const xml=await readFile("public/sitemap.xml","utf8")
 const publicPaths=[...xml.matchAll(/<loc>https:\/\/skylent\.live([^<]*)<\/loc>/g)].map(m=>m[1])
-assert.equal(new Set(publicPaths).size,15)
+assert.equal(new Set(publicPaths).size,publicPaths.length)
+assert.equal(publicPaths.filter(path=>!path.startsWith("/programmes/")).length,13)
+assert(publicPaths.includes("/programmes/analytics-sql") && publicPaths.includes("/programmes/product-management"))
+assert(publicPaths.includes("/career-os"))
+for (const alias of ["/workshop", "/labs", "/tracks", "/certifications"]) assert(!publicPaths.includes(alias))
 const {chromium}=await import(runner?pathToFileURL(runner).href:"playwright")
 const browser=await chromium.launch({headless:true})
 const report=[]
 const broken=[]
 const seen=new Set()
 const links=new Map()
-const families=["Plus Jakarta Sans","JetBrains Mono","Instrument Serif"]
+const families=["Plus Jakarta Sans","JetBrains Mono","Inter"]
 const captures=new Set(["/","/colleges","/programmes","/skylab","/diagnostic","/dashboard/student"])
 const sitemapRoutes=new Set(publicPaths)
 const widths=[1440,390]
@@ -42,7 +46,7 @@ async function settle(page) {
     const images=[...document.images]
     await Promise.all(images.map(i=>{i.loading="eager";return i.decode().catch(()=>null)}))
     const fonts=await Promise.all(names.map(async name=>{
-      const spec=(name==="Instrument Serif"?"italic ":"")+'16px "' +name+'"'
+      const spec='16px "' +name+'"'
       const faces=await document.fonts.load(spec)
       return faces.length>0 && faces.every(f=>f.status==="loaded") && document.fonts.check(spec)
     }))
@@ -65,7 +69,7 @@ async function inspect(page,width,path,errors) {
     assert.equal(stats.overflow,0)
     assert.deepEqual(stats.badImages,[])
     assert(stats.fonts.every(Boolean),"Missing font face")
-    assert.match(stats.heading||"",/Instrument Serif/)
+    assert.match(stats.heading||"",/Plus Jakarta Sans/)
     assert.equal(stats.balance,"balance")
     if(sitemapRoutes.has(path)){
       const campus=path.startsWith("/colleges")
@@ -103,11 +107,11 @@ async function inspect(page,width,path,errors) {
         return [r.y,r.height,el.innerText.trim()]
       }))
       assert.deepEqual(boxes[0].slice(0,2),boxes[1].slice(0,2))
-      assert.deepEqual(boxes.map(b=>b[2]),["Reserve Seat · ₹499","Take 2-Min Skill Check"])
+      assert.deepEqual(boxes.map(b=>b[2]),["Explore Programmes →","Free 2-Min Skill Check"])
       await page.locator(".portal-proof a").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}))
       const proof=await page.locator(".portal-proof a").boundingBox()
       const bar=await page.locator(".skylent-mobile-tabbar").boundingBox()
-      assert(proof.y+proof.height+6<=bar.y,"Explore skills clearance")
+      assert(proof.y+proof.height+24<=bar.y,"Trust strip clearance")
     }
     if(path==="/colleges"){
       assert(await page.locator(".campus-title span").evaluate(el=>{

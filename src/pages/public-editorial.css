@@ -4,7 +4,7 @@
   --pe-muted: var(--sk-public-muted,#5a6253);
   --pe-line: var(--sk-public-line,#e0e3d8);
   --pe-paper: #fff;
-  --pe-warm: var(--sk-public-wash,#fafaf7);
+  --pe-warm: var(--sk-public-wash,#F7F8FC);
   --pe-soft: var(--sk-public-tint,#eef0e7);
   --pe-accent: var(--sk-public-brand,#454e32);
   --pe-secondary: var(--sk-public-innovation,#4c326b);

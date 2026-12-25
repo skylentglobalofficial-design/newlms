@@ -166,7 +166,7 @@ export function evaluateSkillDiagnostic(answers: Record<string, string>): Diagno
         slug: "data-analytics",
         title: "Data Analytics (SkyLab SQL Practice)",
         startModule: "Module 3 · SQL Joins, CTEs & Grain Audits",
-        href: "/courses/data-analytics",
+        href: "/programmes/data-analytics",
       },
     }
   }
@@ -185,7 +185,7 @@ export function evaluateSkillDiagnostic(answers: Record<string, string>): Diagno
         slug: "product-management",
         title: "Product Management (Operations Inbox Case)",
         startModule: "Module 4 · Choosing One Bet Under Constraints",
-        href: "/courses/product-management",
+        href: "/programmes/product-management",
       },
     }
   }
@@ -204,7 +204,7 @@ export function evaluateSkillDiagnostic(answers: Record<string, string>): Diagno
         slug: "generative-ai",
         title: "Generative AI & LLM Systems",
         startModule: "Module 2 · Grounded RAG & Citation Verification",
-        href: "/courses/generative-ai",
+        href: "/programmes/analytics-generative-ai",
       },
     }
   }
@@ -222,7 +222,7 @@ export function evaluateSkillDiagnostic(answers: Record<string, string>): Diagno
       slug: "generative-ai",
       title: "Generative AI & LLM Systems",
       startModule: "Module 5 · Enterprise RAG & Agent Capstone Studio",
-      href: "/courses/generative-ai",
+      href: "/programmes/analytics-generative-ai",
     },
   }
 }

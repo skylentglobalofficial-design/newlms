@@ -20,9 +20,9 @@ export function ProgramDetailContent({ slug, preview = false }: { slug?: string;
     if (!preview && catalog.data?.name) document.title = `${catalog.data.name} · Skylent`
   }, [catalog.data?.name, preview])
   if (catalog.loading) return <ProgrammeSkeleton />
-  if (catalog.error) return <ProgrammeMessage alert title="This programme could not be loaded." actions={<><button type="button" className="sk-btn sk-btn-primary" onClick={() => void catalog.reload()}>Try again</button><Link className="sk-btn sk-btn-secondary" to="/courses">Back to courses</Link></>}>The catalogue request failed. Please try again.</ProgrammeMessage>
+  if (catalog.error) return <ProgrammeMessage alert title="This programme could not be loaded." actions={<><button type="button" className="sk-btn sk-btn-primary" onClick={() => void catalog.reload()}>Try again</button><Link className="sk-btn sk-btn-secondary" to="/programmes">Back to courses</Link></>}>The catalogue request failed. Please try again.</ProgrammeMessage>
   const program = catalog.data
-  if (!program) return <ProgrammeMessage title="This programme is not in the catalogue." actions={<Link className="sk-btn sk-btn-primary" to="/courses">Browse courses</Link>}>It may have been renamed, withdrawn or not yet published.</ProgrammeMessage>
+  if (!program) return <ProgrammeMessage title="This programme is not in the catalogue." actions={<Link className="sk-btn sk-btn-primary" to="/programmes">Browse courses</Link>}>It may have been renamed, withdrawn or not yet published.</ProgrammeMessage>
 
   const truth = programmeTruth(program)
   const confirmed = !catalog.offline

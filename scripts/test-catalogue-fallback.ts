@@ -109,12 +109,12 @@ const studentDashboard = read("src/pages/DashboardStudentPage.tsx")
 const drawer = read("src/components/programme/CatalogueDetailPanel.tsx")
 check(studentDashboard.includes("<CatalogueContent embedded") && files.programsIndex.includes("<CatalogueDetailPanel")
   && drawer.includes("CourseDetailContent") && drawer.includes("ProgramDetailContent")
-  && files.courseDetail.includes("<EnrollmentModal") && files.programPage.includes("<EnrollmentModal")
+  && files.courseDetail.includes('enrolTo={`/checkout?${new URLSearchParams({ kind: "course", slug: course.slug })}`}') && files.programPage.includes("<EnrollmentModal")
   && !studentDashboard.includes("/checkout?"), "Student discovery opens the shared course and programme enrolment flows")
 
 // 5. Restored disclaimers, description and sub-navigation.
 check(!/No amount was deducted|20-Minute|Official Skylent Assessment Board/.test(files.courseDetail), "Public course pages avoid unsupported payment, SLA and certificate claims")
-check(files.detail.includes("Review the offer before continuing") && files.detail.includes("usePublicOffer"), "Public details show the live offer before checkout")
+check(files.detail.includes("One-time fee · Access after verified payment") && files.detail.includes("Self-paced refunds available for 7 days") && files.detail.includes("usePublicOffer"), "Public details show the live offer before checkout")
 for (const authored of [true, false]) {
   const linked = [{ slug: "sample", title: "Sample", to: "/courses/sample", authored, maturityLabel: "Sample" }]
   const copy = programmeAfterEnrolCopy({ maturity: "listing", linked })
@@ -133,7 +133,7 @@ check(/https:\/\/skylent\.live/.test(appSource) && /rel="canonical"|link\.rel = 
 // 6. The homepage introduces project-based learning and links to a public brief.
 const homeHero = files.home.slice(files.home.indexOf("export function HomeHero("), files.home.indexOf("export function HomeTrust("))
 check(homeHero.includes('to="/courses"') && homeHero.includes("Explore programmes"), "Hero opens the programme catalogue")
-check(homeHero.includes('to="/courses/product-management#pp-stage"') && homeHero.includes("See a project brief"), "Hero opens the public Product Management project brief")
+check(homeHero.includes('to="/programmes/product-management#pp-stage"') && homeHero.includes("See a project brief"), "Hero opens the public Product Management project brief")
 check(homeHero.includes("src={heroPlane}") && homeHero.includes('fetchPriority="high"'), "Hero prioritises the reviewed paper-plane illustration")
 check(!/\.jpg/.test(files.home), "Homepage must not import the original JPEG photographs")
 const homePhotos = [...files.home.matchAll(/<img\b[^>]*>/g)].map(([image]) => image)

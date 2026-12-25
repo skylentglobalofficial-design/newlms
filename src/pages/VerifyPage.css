@@ -9,7 +9,7 @@
 .vfy-form label { display: block; margin-bottom: 8px; }
 .vfy-form__row { display: flex; flex-wrap: wrap; gap: 10px; }
 .vfy-input { flex: 1 1 15rem; min-height: 46px; font-family: var(--sk-font-mono); letter-spacing: .04em; text-transform: uppercase; }
-.vfy-input::placeholder { text-transform: none; }
+.vfy .vfy-input::placeholder { text-transform: none; color: #6b707b; opacity: 1; font-weight: 400; }
 .vfy-form .sk-btn { min-height: 46px; font-size: 15px; }
 .vfy-what { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid hsl(var(--site-border)); max-width: 58ch; font-size: .875rem; line-height: 1.55; color: hsl(var(--site-dim)); }
 
@@ -29,6 +29,8 @@
 .vfy-record .sky-spec { border-top-color: hsl(var(--site-ink)); }
 .vfy-record .sky-spec__row:last-child { border-bottom: 0; }
 .vfy-record .sky-spec__value { overflow-wrap: anywhere; }
+.vfy-receipt-actions { margin: 16px 0 12px; }
+.vfy-receipt-actions .sk-btn { min-height: 44px; }
 
 /* Visual Diploma Card */
 .vfy-diploma {

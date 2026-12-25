@@ -1,5 +1,6 @@
 import { CareerHeader, CareerFooter, useLegacyPublicChrome } from "./CareerPublicChrome"
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react'
+import { CloseIcon } from "./CloseIcon"
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { HeaderNotifications } from './learner/HeaderNotifications'
@@ -239,7 +240,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
               fontWeight: 700,
             }}
           >
-            ✕ Close
+            <CloseIcon /> Close
           </button>
         </div>
 
@@ -444,7 +445,7 @@ export function EnrollmentModal({ item, onClose }: { item: CatalogEnrollItem; on
                               marginTop: 1,
                             }}
                           >
-                            ✕
+                            <CloseIcon />
                           </span>
                           <span>{nf}</span>
                         </div>
@@ -1012,14 +1013,6 @@ export function PageShell({
   const overviewWasOpen = useRef(false)
   const theme = auroraTheme ?? autoTheme
   const showAurora = aurora ?? false
-
-  useEffect(() => {
-    const skipLink = document.querySelector<HTMLAnchorElement>(".figma-bypass-link")
-    if (!skipLink) return
-    const target = skipLink.getAttribute("href") ?? "#root"
-    skipLink.setAttribute("href", "#main-content")
-    return () => skipLink.setAttribute("href", target)
-  }, [])
 
   useEffect(() => {
     // A resolving catalogue can remove a skeleton above the destination. Wait

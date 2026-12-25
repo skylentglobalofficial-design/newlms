@@ -110,8 +110,8 @@ export function degreeItem(degree: Degree, confirmed: boolean): ExplorerItem {
 
 export function readExplorerRoute(value: string) {
   const legacy: Record<string, string> = {
-    "data-analyst": "courses/data-analytics-pro",
-    "product-manager": "courses/product-management",
+    "data-analyst": "programmes/data-analytics-pro",
+    "product-manager": "programmes/product-management",
   }
   const path = Object.prototype.hasOwnProperty.call(legacy, value)
     ? legacy[value]

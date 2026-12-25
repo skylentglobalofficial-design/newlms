@@ -1,14 +1,15 @@
 /**
- * Public certificate check (/verify and /verify/:code).
- * Shows what GET /certificates/verify/:code returns (ID, learner name, course, issue date, and Verified Project Portfolio).
- * A code in the URL is checked on load, so a link to a certificate can be shared with recruiters.
+ * Public certificate and work-receipt check (/verify and /verify/:code).
+ * Certificate IDs use GET /certificates/verify/:code.
+ * Work receipts use GET /labs/workplace/receipts/:receiptId and show proof of work only.
+ * A code in the URL is checked on load, so a link can be shared with recruiters.
  */
 import { useEffect, useId, useState, type FormEvent } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { PageShell } from "../components/shared"
-import { TruthChip } from "../components/skylent/primitives"
 import { CERTIFICATE_CODE_PATTERN, verifyCertificate, type VerifiedWork } from "../lib/skylent-api"
-import { truthOf } from "../lib/truth"
+import { verifyWorkReceipt, type PublicWorkReceipt } from "../lib/workplace-api"
+import { WORKPLACE_RECEIPT_PATTERN } from "../lib/workplace-simulation"
 import "./VerifyPage.css"
 
 type ValidRecord = {
@@ -31,11 +32,34 @@ type Check =
   | { kind: "idle" }
   | { kind: "checking"; code: string }
   | { kind: "valid"; record: ValidRecord }
+  | { kind: "receipt"; record: PublicWorkReceipt }
   | { kind: "notfound"; code: string }
   | { kind: "malformed"; code: string }
   | { kind: "failed"; code: string }
 
 const EXAMPLE = "SKL-2026-DA-1A2B3C"
+const RECEIPT_EXAMPLE = "WR-2026-A1B2C3D4"
+
+function isCertificateId(code: string): boolean {
+  return CERTIFICATE_CODE_PATTERN.test(code)
+}
+
+function isReceiptId(code: string): boolean {
+  return WORKPLACE_RECEIPT_PATTERN.test(code)
+}
+
+function publicReceiptFields(record: PublicWorkReceipt): PublicWorkReceipt {
+  return {
+    receiptId: record.receiptId,
+    learnerName: record.learnerName,
+    track: record.track,
+    challengeCompleted: record.challengeCompleted,
+    verifiedOutputSummary: record.verifiedOutputSummary,
+    bugsCaught: record.bugsCaught,
+    completedAt: record.completedAt,
+    verifyPath: record.verifyPath,
+  }
+}
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" })
 
@@ -128,30 +152,33 @@ export default function VerifyPage() {
     }
     const code = normalise(routeCode)
     setValue(code)
-    if (!CERTIFICATE_CODE_PATTERN.test(code)) {
+    if (!isCertificateId(code) && !isReceiptId(code)) {
       setCheck({ kind: "malformed", code })
       return
     }
     const controller = new AbortController()
     setCheck({ kind: "checking", code })
-    verifyCertificate(code, controller.signal).then(
-      (result) => {
-        if (controller.signal.aborted) return
-        setCheck(result.valid ? { kind: "valid", record: result } : { kind: "notfound", code })
-      },
-      (error: unknown) => {
-        if (controller.signal.aborted) return
-        const malformed = error instanceof Error && /does not look like/i.test(error.message)
-        setCheck(malformed ? { kind: "malformed", code } : { kind: "failed", code })
-      },
-    )
+    const lookup = isReceiptId(code)
+      ? verifyWorkReceipt(code, controller.signal).then((result) => {
+          if (controller.signal.aborted) return
+          setCheck(result.valid ? { kind: "receipt", record: publicReceiptFields(result) } : { kind: "notfound", code })
+        })
+      : verifyCertificate(code, controller.signal).then((result) => {
+          if (controller.signal.aborted) return
+          setCheck(result.valid ? { kind: "valid", record: result } : { kind: "notfound", code })
+        })
+    lookup.catch((error: unknown) => {
+      if (controller.signal.aborted) return
+      const malformed = error instanceof Error && /does not look like/i.test(error.message)
+      setCheck(malformed ? { kind: "malformed", code } : { kind: "failed", code })
+    })
     return () => controller.abort()
   }, [routeCode, attempt])
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
     const code = normalise(value)
-    if (!CERTIFICATE_CODE_PATTERN.test(code)) {
+    if (!isCertificateId(code) && !isReceiptId(code)) {
       setCheck({ kind: "malformed", code })
       return
     }
@@ -169,17 +196,16 @@ export default function VerifyPage() {
           <div className="vfy-intro">
             <div className="vfy-kicker">
               <span className="sky-label">Certificates</span>
-              <TruthChip state={truthOf("certificates")} />
             </div>
-            <h1>Check a <em>Skylent certificate</em></h1>
+            <h1>Check a <em>Skylent certificate</em> or work receipt</h1>
             <p className="vfy-lead">
-              Enter the certificate ID printed on the certificate. The check returns the learner name, the course and the issue date held
-              by Skylent.
+              Enter a certificate ID or a workplace receipt ID. A certificate check returns the learner name, the course and the issue date.
+              A work receipt returns the completed challenge and verified output only.
             </p>
 
             <form className="vfy-form" onSubmit={onSubmit} noValidate>
               <label className="sky-label" htmlFor={inputId}>
-                Certificate ID
+                Certificate or receipt ID
               </label>
               <div className="vfy-form__row">
                 <input
@@ -197,11 +223,11 @@ export default function VerifyPage() {
                   aria-describedby={`${inputId}-help`}
                 />
                 <button type="submit" className="sk-btn sk-btn-primary" disabled={checking || value.trim() === ""}>
-                  {checking ? "Checking" : "Check certificate"}
+                  {checking ? "Checking" : "Check record"}
                 </button>
               </div>
               <p className="sk-help" id={`${inputId}-help`}>
-                Format: <span className="sky-mono">{EXAMPLE}</span>
+                Formats: <span className="sky-mono">{EXAMPLE}</span> or <span className="sky-mono">{RECEIPT_EXAMPLE}</span>
               </p>
             </form>
 
@@ -216,8 +242,8 @@ export default function VerifyPage() {
             {check.kind === "idle" ? (
               <div className="sky-empty vfy-state">
                 <span className="portal-label">Verification record</span>
-                <strong>Awaiting a certificate ID</strong>
-                <p>Check the learner’s name, programme and issue date against the original certificate.</p>
+                <strong>Awaiting a certificate or receipt ID</strong>
+                <p>Check the learner’s name and the issued record against the original certificate or work receipt.</p>
               </div>
             ) : null}
 
@@ -230,6 +256,58 @@ export default function VerifyPage() {
                   <span className="sky-skeleton" style={{ width: "60%" }} />
                 </div>
               </div>
+            ) : null}
+
+            {check.kind === "receipt" ? (
+              <section className="sky-panel-proof vfy-record" aria-labelledby="vfy-receipt-title">
+                <div className="vfy-record__head">
+                  <h2 id="vfy-receipt-title">Verified work receipt</h2>
+                  <span className="sky-label">Proof of work held by Skylent</span>
+                </div>
+                <dl className="sky-spec">
+                  <div className="sky-spec__row">
+                    <dt className="sky-spec__label">Learner name</dt>
+                    <dd className="sky-spec__value">{check.record.learnerName}</dd>
+                  </div>
+                  <div className="sky-spec__row">
+                    <dt className="sky-spec__label">Track</dt>
+                    <dd className="sky-spec__value">{check.record.track}</dd>
+                  </div>
+                  <div className="sky-spec__row">
+                    <dt className="sky-spec__label">Challenge completed</dt>
+                    <dd className="sky-spec__value">{check.record.challengeCompleted}</dd>
+                  </div>
+                  <div className="sky-spec__row">
+                    <dt className="sky-spec__label">Verified output summary</dt>
+                    <dd className="sky-spec__value">{check.record.verifiedOutputSummary}</dd>
+                  </div>
+                  <div className="sky-spec__row">
+                    <dt className="sky-spec__label">Bugs caught</dt>
+                    <dd className="sky-spec__value">{check.record.bugsCaught}</dd>
+                  </div>
+                  <div className="sky-spec__row">
+                    <dt className="sky-spec__label">Completed</dt>
+                    <dd className="sky-spec__value">{formatIssued(check.record.completedAt)}</dd>
+                  </div>
+                  <div className="sky-spec__row">
+                    <dt className="sky-spec__label">Receipt ID</dt>
+                    <dd className="sky-spec__value sky-mono">{check.record.receiptId}</dd>
+                  </div>
+                </dl>
+                <div className="vfy-receipt-actions">
+                  <button
+                    type="button"
+                    className="sk-btn sk-btn-primary"
+                    onClick={() => {
+                      const url = `${window.location.origin}/verify/${check.record.receiptId}`
+                      void navigator.clipboard?.writeText(url)
+                      setCopiedCode(check.record.receiptId)
+                    }}
+                  >
+                    {copiedCode === check.record.receiptId ? "Link copied" : "Copy LinkedIn / Resume Link"}
+                  </button>
+                </div>
+              </section>
             ) : null}
 
             {check.kind === "valid" ? (
@@ -392,7 +470,7 @@ export default function VerifyPage() {
 
             {check.kind === "notfound" ? (
               <div className="sky-empty vfy-state" role="status">
-                <strong>No valid certificate has this ID.</strong>
+                <strong>No valid certificate or work receipt has this ID.</strong>
                 It may have been mistyped or revoked.
                 <div className="sky-mono vfy-state__code">{check.code}</div>
               </div>
@@ -400,8 +478,8 @@ export default function VerifyPage() {
 
             {check.kind === "malformed" ? (
               <div className="sky-empty vfy-state" role="alert">
-                <strong>That does not look like a Skylent certificate ID.</strong>
-                An ID has four parts separated by hyphens, for example <span className="sky-mono">{EXAMPLE}</span>.
+                <strong>That does not look like a Skylent certificate or work receipt ID.</strong>
+                Use a certificate ID such as <span className="sky-mono">{EXAMPLE}</span> or a receipt ID such as <span className="sky-mono">{RECEIPT_EXAMPLE}</span>.
               </div>
             ) : null}
 

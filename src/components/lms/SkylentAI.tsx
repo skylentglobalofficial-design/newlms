@@ -437,7 +437,7 @@ export default function SkylentAI({
               style={{
                 padding: "12px 14px",
                 borderRadius: 12,
-                background: "var(--sk-public-wash,#fafaf7)",
+                background: "var(--sk-public-wash,#F7F8FC)",
                 border: "1px solid var(--sk-public-line,#e0e3d8)",
                 fontSize: 13,
                 color: "var(--sk-public-ink,#20251d)",

@@ -306,7 +306,7 @@ export function programmePublicView(program: Program): ProgrammePublicView {
     return [{
       slug,
       title: course.title,
-      to: `/courses/${slug}`,
+      to: `/programmes/${slug}`,
       authored,
       maturityLabel: authored ? "Ready to start" : "Catalogue listing",
     }]

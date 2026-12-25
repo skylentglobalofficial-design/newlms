@@ -1,4 +1,4 @@
-import { canonicalPublicPath, portalForPath } from "./portal-info.js"
+import { canonicalPublicPath, heroAsset, portalForPath, programmePreviewText } from "./portal-info.js"
 
 /** Public site origin. www is an alias; pages and redirects use the apex. */
 export const CANONICAL_ORIGIN = "https://skylent.live"
@@ -54,12 +54,15 @@ const SHARE_IMAGES = {
 
 const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: keyof typeof SHARE_IMAGES }> = {
   "/diagnostic": { title: "Free Skill Diagnostic · Skylent", desc: "Twelve practice questions across data, product and applied AI with immediate feedback." },
-  "/sprint": { title: "Live Weekend Workshop and Builder Sprint · Skylent", desc: "Explore guided practical work and a supervised deployment pathway. Confirm batch details before enrolling." },
+  "/education": { title: "Degree Pathways · Skylent", desc: "University degree pathways stay on Education. Skylent skills programmes do not award degrees." },
+  "/labs": { title: "SkyLab Practice · Skylent", desc: "Practise SQL in your browser and check the results against a retail sales dataset." },
+  "/campus-pack": { title: "Skylent Career Pack · ₹999", desc: "Pay ₹999 for the campus Career Pack: 1:1 resume, LinkedIn, mock interview and mini-project." },
+  "/sprint": { title: "Live Weekend Workshop · Skylent", desc: "Reserve the 3–4 January 2027 weekend workshop for ₹499 through PayU." },
   "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
   "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting.", image: "study" },
   "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },
-  "/courses/data-analytics-pro": { title: "Data Analytics · Skylent", desc: "Explore the SQL and spreadsheet curriculum and investigate sales in the SkyLab SQL practice." },
-  "/courses/product-management": { title: "Product Management · Skylent", desc: "Explore the product curriculum, practise prioritisation and build a product specification." },
+  "/programmes/data-analytics-pro": { title: "Data Analytics · Skylent", desc: "Explore the SQL and spreadsheet curriculum and investigate sales in the SkyLab SQL practice." },
+  "/programmes/product-management": { title: "Product Management · Skylent", desc: "Explore the product curriculum, practise prioritisation and build a product specification." },
   "/labs/sql-practice": { title: "SkyLab SQL Practice · Skylent", desc: "Write and run SQL against a practice sales dataset in your browser." },
   "/labs/northwind": { title: "Free SkyLab SQL Practice · Skylent", desc: "Write and run SQL against a practice sales dataset in your browser." },
 }
@@ -77,13 +80,14 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
   const cleanUrl = canonicalUrlForPath(pathname)
   let ogTitle = "Skylent — Learn. Practise. Build. Prove it."
   let ogDesc =
-    "Self-paced courses in Data Analytics, Python, Product Management, Data Science, Generative AI, and Full-Stack Web — with browser labs, graded projects, and verifiable certificates."
+    "Applied education for graduates and working professionals. Learn core fundamentals, frame the problem, audit SkyLab work, and graduate with verifiable proof."
 
   const route = new URL(cleanUrl).pathname.replace(/\/$/, "")
   const page = PUBLIC_PAGE_META[route]
-  const portal = portalForPath(route)
+  // An alias shares its canonical URL but keeps the page title visitors see.
+  const portal = portalForPath(pathname) ?? portalForPath(route)
   const image = portal
-    ? { path: portal.image, width: 1600, height: 900, alt: portal.alt }
+    ? { path: portal.image, alt: portal.alt }
     : SHARE_IMAGES[page?.image ?? "workspace"]
   if (programme) {
     ogTitle = programme.title + " · Skylent"
@@ -95,23 +99,26 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
     ogTitle = page.title
     ogDesc = page.desc
   } else if (route === "/verify" || route.startsWith("/verify/")) {
-    ogTitle = "Verify a Skylent certificate"
-    ogDesc = "Check an issued certificate and view any assessed evidence available on its record."
-  } else if (route === "/events" || route === "/workshops" || route.startsWith("/events/")) {
+    ogTitle = "Verify a Skylent certificate or work receipt"
+    ogDesc = "Check an issued certificate or a workplace receipt that shows verified proof of work."
+  } else if (route === "/events" || /^\/workshops?\/?$/.test(pathname) || route.startsWith("/events/")) {
     ogTitle = "Workshops and Events · Skylent"
     ogDesc = "See the published schedule, price and registration availability for Skylent workshops."
-  } else if (route === "/programmes" || route.startsWith("/courses/")) {
-    ogTitle = "Courses and Career Tracks · Skylent"
-    ogDesc = "Compare the published learning paths, see enrolment availability and try the browser SQL lab."
+  } else if (route.startsWith("/programmes/")) {
+    const name = route.slice("/programmes/".length).replace(/-/g, " ").replace(/\b[a-z]/g, letter => letter.toUpperCase())
+    ogTitle = name + " · Skylent"
+    ogDesc = "Check availability and programme details for " + name + " at Skylent."
   } else if (route.startsWith("/career-os")) {
     ogTitle = "Project Portfolio and Skills Review · Skylent"
     ogDesc =
       "Unite your graded projects, verifiable certificates, and role skill-gap match in one recruiter-ready profile."
   }
 
-  const escTitle = escapeMetadata(ogTitle)
-  const escDesc = escapeMetadata(ogDesc)
-  const imageUrl = escapeMetadata(new URL(programme?.hero_image_url ?? image.path, CANONICAL_ORIGIN).href)
+  const escTitle = escapeMetadata(programmePreviewText(ogTitle))
+  const escDesc = escapeMetadata(programmePreviewText(ogDesc))
+  const src = programme?.hero_image_url || image.path
+  const imageUrl = escapeMetadata(new URL(src, CANONICAL_ORIGIN).href)
+  const dimensions = heroAsset(src) ?? (!programme?.hero_image_url && !portal ? SHARE_IMAGES[page?.image ?? "workspace"] : undefined)
 
   // Replace the static tags so crawlers see a single preview per route.
   const cleaned = html
@@ -128,10 +135,10 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
     `<meta property="og:description" content="${escDesc}">`,
     `<meta property="og:url" content="${cleanUrl}">`,
     `<meta property="og:image" content="${imageUrl}">`,
-    ...programme ? [] : [
-      `<meta property="og:image:width" content="${image.width}">`,
-      `<meta property="og:image:height" content="${image.height}">`,
-    ],
+    ...dimensions ? [
+      `<meta property="og:image:width" content="${dimensions.width}">`,
+      `<meta property="og:image:height" content="${dimensions.height}">`,
+    ] : [],
     `<meta property="og:image:alt" content="${escapeMetadata(programme?.title ?? image.alt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escTitle}">`,
@@ -140,4 +147,21 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
   ].join("\n    ")
 
   return cleaned.replace("</head>", () => `    ${metaBlock}\n  </head>`)
+}
+
+// Static hosts have a release snapshot. Express replaces it on every refresh,
+// so newly published and withdrawn programmes are both reflected.
+export function programmeSitemap(template: string, programmes: readonly {slug: string, updated_at: string | Date}[]) {
+  const marker = "<!-- Published programmes -->"
+  const start = template.indexOf(marker)
+  if (start < 0) throw new Error("Missing programme sitemap marker")
+  const modified = new Map(programmes.map(item => [item.slug, item.updated_at]))
+  const urls = [...modified.keys()].sort()
+    .filter(slug => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
+    .map(slug => {
+      const updated = new Date(modified.get(slug)!)
+      const lastmod = Number.isFinite(updated.valueOf()) ? `<lastmod>${updated.toISOString().slice(0, 10)}</lastmod>` : ""
+      return `  <url><loc>${CANONICAL_ORIGIN}/programmes/${slug}</loc>${lastmod}</url>`
+    })
+  return template.slice(0, start) + marker + "\n" + urls.join("\n") + "\n</urlset>\n"
 }

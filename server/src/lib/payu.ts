@@ -7,20 +7,24 @@ export interface PayuConfig {
   env: "production" | "test"
   mode: "production" | "test"
   actionUrl: string
+  responseUrl: string
   mid: string
 }
 
 let dbPayuHydrationPromise: Promise<void> | null = null
 let dbPayuHydratedAt = 0
 export function getPayuConfig(): PayuConfig {
-  const key=(process.env.PAYU_MERCHANT_KEY??"").trim()
-  const salt=(process.env.PAYU_MERCHANT_SALT??"").trim()
-  const env=process.env.PAYU_ENV==="test"?"test":"production"
-  const actionUrl=env==="test"?"https://test.payu.in/_payment":"https://secure.payu.in/_payment"
-  const mid=(process.env.PAYU_MERCHANT_ID??"").trim()
-  return {key:key&&salt?key:"",salt:key&&salt?salt:"",env,mode:env,actionUrl,mid}
+  const key = process.env.PAYU_MERCHANT_KEY?.trim() ?? ""
+  const salt = process.env.PAYU_MERCHANT_SALT?.trim() ?? ""
+  const env = process.env.PAYU_ENV?.trim() === "test" ? "test" : "production"
+  const actionUrl = env === "test" ? "https://test.payu.in/_payment" : "https://secure.payu.in/_payment"
+  const origin = process.env.PUBLIC_ORIGIN?.trim() || process.env.FRONTEND_URL?.trim() || "https://skylent.live"
+  const responseUrl = origin.replace(/\/+$/, "") + "/api/v1/payments/payu/response"
+  const mid = process.env.PAYU_MERCHANT_ID?.trim() ?? ""
+  return { key: key && salt ? key : "", salt: key && salt ? salt : "", env, mode: env, actionUrl, responseUrl, mid }
 }
-export function generatePayuHash(params: {
+
+type PayuHashFields = {
   key: string
   txnid: string
   amount: string
@@ -32,8 +36,9 @@ export function generatePayuHash(params: {
   udf3?: string
   udf4?: string
   udf5?: string
-  salt: string
-}): string {
+}
+
+export function generatePayuHash(params: PayuHashFields & { salt: string }): string {
   const {
     key,
     txnid,
@@ -51,7 +56,31 @@ export function generatePayuHash(params: {
   // Official PayU SHA-512 formula:
   // sha512(key|txnid|amount|productinfo|firstname|email|udf1|udf2|udf3|udf4|udf5||||||SALT)
   const hashString = `${key}|${txnid}|${amount}|${productinfo}|${firstname}|${email}|${udf1}|${udf2}|${udf3}|${udf4}|${udf5}||||||${salt}`
-  return crypto.createHash("sha512").update(hashString).digest("hex")
+  return crypto.createHash("sha512").update(hashString, "utf8").digest("hex")
+}
+
+/** Materialize the exact form fields once, then sign those strings. Salt stays server-side. */
+export function buildPayuCheckoutParams(
+  config: Pick<PayuConfig, "key" | "salt" | "responseUrl">,
+  fields: Omit<PayuHashFields, "key" | "amount"> & { amount: number; phone: string },
+) {
+  const params = {
+    key: config.key,
+    txnid: fields.txnid,
+    amount: fields.amount.toFixed(2),
+    productinfo: fields.productinfo.trim(),
+    firstname: fields.firstname.trim(),
+    email: fields.email,
+    udf1: fields.udf1 ?? "",
+    udf2: fields.udf2 ?? "",
+    udf3: fields.udf3 ?? "",
+    udf4: fields.udf4 ?? "",
+    udf5: fields.udf5 ?? "",
+    phone: fields.phone,
+    surl: config.responseUrl,
+    furl: config.responseUrl,
+  }
+  return { ...params, hash: generatePayuHash({ ...params, salt: config.salt }) }
 }
 
 /** Explicit environment credentials take priority; otherwise load a complete admin-saved pair.
@@ -95,12 +124,16 @@ export function verifyPayuResponseHash(params: Record<string, string>, salt: str
     key = "",
     hash = "",
     additionalCharges,
+    additional_charges,
   } = params
 
   if (!/^[a-f0-9]{128}$/i.test(hash) || !salt) return false
   const responseFields = `${salt}|${status}||||||${udf5}|${udf4}|${udf3}|${udf2}|${udf1}|${email}|${firstname}|${productinfo}|${amount}|${txnid}|${key}`
-  const hashSequence = additionalCharges ? `${additionalCharges}|${responseFields}` : responseFields
-  const expected = crypto.createHash("sha512").update(hashSequence).digest()
+  // PayU documents additional_charges; retain the existing camelCase callback spelling.
+  if (additionalCharges !== undefined && additional_charges !== undefined && additionalCharges !== additional_charges) return false
+  const charges = additional_charges ?? additionalCharges
+  const hashSequence = charges ? `${charges}|${responseFields}` : responseFields
+  const expected = crypto.createHash("sha512").update(hashSequence, "utf8").digest()
   return crypto.timingSafeEqual(expected, Buffer.from(hash, "hex"))
 }
 
