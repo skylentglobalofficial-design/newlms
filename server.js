@@ -20,7 +20,7 @@ void (async () => {
   const command = existsSync(prismaCli) ? process.execPath : "npx"
   const args = existsSync(prismaCli) ? [prismaCli, "migrate", "deploy"] : ["prisma", "migrate", "deploy"]
 
-  const runMigrate = (env) => spawnSync(command, args, { cwd: root, stdio: "inherit", env })
+  const runMigrate = (env) => spawnSync(command, args, { cwd: root, stdio: "inherit", env, timeout: 45000 })
   let migrate = runMigrate(process.env)
   if (migrate.status !== 0 && process.env.DATABASE_URL && process.env.DIRECT_URL !== process.env.DATABASE_URL) {
     console.error("prisma migrate deploy failed on DIRECT_URL; retrying with DATABASE_URL")
