@@ -122,7 +122,7 @@ export function Loading({catalogue}:{catalogue:ReturnType<typeof useProgrammes>}
 }
 
 const listings = {
-  all:{label:"Programmes",route:"/programmes",intro:"Compare live and self-paced options."},
+  all:{label:"Programmes",route:"/programmes",intro:"Compare live cohorts and workshops. Degree pathways stay on Education."},
   career_track:{label:"Career Tracks",route:"/tracks",intro:"Build in SkyLab and get structured mentor reviews. The full career track includes three mock interviews."},
   advanced_cert:{label:"Advanced Certifications",route:"/certifications",intro:"Explore specialist skills, assessment requirements and the projects you’ll complete to earn a certificate."},
   campus_bootcamp:{label:"Campus Bootcamps",route:"/colleges/bootcamps",intro:"Hands-on projects and assessment for your department."},
@@ -183,7 +183,7 @@ export function ProgrammeCard({item}:{item:Programme}){
         {categoryOf(item)} · <span className="programme-mode">{modeOf(item)}</span> · {item.duration_label}
       </span>
       <h3><Link className="pc-action" to={href} state={origin}>{item.title}</Link></h3>
-      <p className="pc-outcome">{scope||oneLine(item.short_summary,110)}</p>
+      <p className="pc-outcome">{workshop?"Write a sales query and publish a mini-app.":scope||oneLine(item.short_summary,110)}</p>
       {skills.length>0 && <ul className="pc-skills" aria-label="Skills">{skills.map(skill=><li key={skill}>{skill}</li>)}</ul>}
       <footer className="pc-card-footer">
         <div className="pc-card-price">

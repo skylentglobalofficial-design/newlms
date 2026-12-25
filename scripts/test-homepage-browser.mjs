@@ -1331,7 +1331,7 @@ async function runFoundingLaunch(viewport) {
       })
       await step("Homepage: loads cleanly and stays discipline-neutral",async()=>{
         await go("/")
-        assert.equal(await page.locator("#hero h1").textContent(),"Build real projects and show verified proof.")
+        assert.equal(await page.locator("#hero h1").textContent(),"Learn the craft. Then show the proof.")
         await noOverflow()
         await go("/?pathway=2")
         await page.locator("#programmes .pathway-outcomes").waitFor()
@@ -1517,7 +1517,7 @@ async function runFoundingLaunch(viewport) {
       })
       await step("Homepage regression: hero and footer callback dialog",async()=>{
         await go("/")
-        assert.equal(await page.locator("#hero h1").textContent(),"Build real projects and show verified proof.")
+        assert.equal(await page.locator("#hero h1").textContent(),"Learn the craft. Then show the proof.")
         await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"instant"}))
         await page.locator(".career-footer").getByRole("button",{name:"Request a callback",exact:true}).click()
         await page.getByRole("dialog",{name:"Request a callback"}).getByRole("combobox",{name:"Interest",exact:true}).waitFor()
@@ -2216,7 +2216,7 @@ async function runFoundingLaunch(viewport) {
       for(const tag of ['meta[property="og:title"]','meta[name="twitter:title"]'])assert.equal(await page.locator(tag).getAttribute("content"),await page.title())
       assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"),"/favicon.svg?v=royal-purple-20261214")
       for(const tag of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])assert.match(await page.locator(tag).getAttribute("content"),/grad students and working professionals, plus campus workshops for colleges/)
-      assert.equal(await page.locator("#hero h1").textContent(),"Build real projects and show verified proof.")
+      assert.equal(await page.locator("#hero h1").textContent(),"Learn the craft. Then show the proof.")
       assert.equal(await page.locator("#hero h1 em").evaluate(el=>getComputedStyle(el).color),"rgb(76, 29, 149)")
       assert.equal(await page.locator("#hero .identity").textContent(),"LIVE COHORTS · SKYLAB WORKSPACE · STRUCTURED MENTOR REVIEW")
       assert.deepEqual(await page.locator(".portal main > section").evaluateAll(es=>es.map(e=>e.id)),

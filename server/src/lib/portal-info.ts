@@ -12,7 +12,7 @@ export const FOUNDER_WHATSAPP = "https://wa.me/91" + CONTACT.phone
 
 export const PORTAL_META = {
   title: "Skylent — Practical Tech, Data & AI Career Programmes",
-  desc: "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches.",
+  desc: "Applied education for graduates and working professionals. Learn core fundamentals, frame the problem, audit SkyLab work, and graduate with verifiable proof.",
   image: "/images/skylent-skylab.jpg",
   alt: "Skylent SkyLab showing a retail sales SQL query and its results",
 }

@@ -20,7 +20,7 @@ const company = [
   ["Privacy policy", "/privacy", "Read how personal information is handled."],
 ] as const
 
-const introduction = "Skylent offers live and self-paced technology, data and product programmes for learners and practical workshops for colleges in India."
+const introduction = "Applied education for graduates and working professionals. Learn core fundamentals, frame the problem, audit SkyLab work, and graduate with verifiable proof."
 const support = "+91 " + CONTACT.phone
 const linkedIn = "https://www.linkedin.com/company/skylentglobal/"
 const guideTitle = "Skylent"
@@ -42,7 +42,7 @@ ${mdLinks(company)}
 `
 
 const pages = new Map<string, readonly [string, string]>([
-  ["/", ["Build real projects and show verified proof.", introduction]],
+  ["/", ["Learn the craft. Then show the proof.", introduction]],
   ...[...links, ...company].map(([title, path, note]) => [path, [title, note]] as const),
   ...["bootcamps", "rollout", "tpo-report", "contact"].map(name => {
     const path = "/colleges/" + name

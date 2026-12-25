@@ -80,7 +80,7 @@ console.log("Public metadata, favicon, manifest and proposed workshop dates veri
 import { canonicalUrlForPath, injectCanonicalLink, programmeSitemap, injectOpenGraphMeta } from "../server/src/lib/public-host"
 
 
-const description = "Practical tech, data and AI career programmes for grad students and working professionals, plus campus workshops for colleges and TPOs. Explore published curricula, projects and confirmed batches."
+const description = "Applied education for graduates and working professionals. Learn core fundamentals, frame the problem, audit SkyLab work, and graduate with verifiable proof."
 const campusTitle = "AI &amp; Data Bootcamps for Colleges and Universities | Skylent"
 const campusDescription = "Host a two-day AI and data bootcamp at ₹0 cost to your college. Students build and deploy a project. TPOs receive a department-wise skill report and evidence for NAAC documentation."
 function verifyMeta(source: string, campus=false) {
@@ -125,7 +125,7 @@ for (const path of ["/courses/../private", "/api/courses/foo", "/learn/data-anal
 assert.equal(courseRedirectLocation("/courses/?q=sql#offer-analytics-sql"),"/programmes?q=sql#offer-analytics-sql")
 assert.equal(canonicalUrlForPath("/courses"),"https://skylent.live/programmes")
 const sitemap=readFileSync("public/sitemap.xml","utf8")
-const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/skylab","/programmes","/career-os","/sprint","/campus-pack","/diagnostic","/verify","/about"]
+const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/skylab","/programmes","/education","/labs","/career-os","/sprint","/campus-pack","/diagnostic","/verify","/about"]
 assert.equal(campusRedirectLocation("/campus/?utm_source=qa"),"/colleges?utm_source=qa")
 assert.equal(canonicalUrlForPath("/campus"),"https://skylent.live/colleges")
 const slugs=[...records.map(r=>r.slug),"product-management","data-analytics"]
@@ -142,7 +142,8 @@ for (const [alias, primary] of [
   ["/workshop", "/programmes/weekend-workshop"], ["/workshops", "/programmes/weekend-workshop"],
   ["/labs", "/skylab"], ["/tracks", "/programmes"], ["/certifications", "/programmes"],
 ]) {
-  assert(!routes.includes(alias) && routes.includes(primary))
+  if (alias !== "/labs") assert(!routes.includes(alias) && routes.includes(primary))
+  else assert(routes.includes("/labs") && routes.includes("/skylab"))
   assert.equal(canonicalUrlForPath(alias + "/?from=qa"), "https://skylent.live" + primary)
 }
 const skyLabDescription = "Try SkyLab live: run real SQL queries in your browser and see how structured mentor project reviews work."
@@ -150,7 +151,7 @@ const skyLab = injectOpenGraphMeta(html, "/skylab")
 assert(skyLab.includes('<meta name="description" content="' + skyLabDescription + '">'))
 assert(skyLab.includes('<meta property="og:description" content="' + skyLabDescription + '">'))
 for (const path of routes) {
-  assert.equal(canonicalUrlForPath(path), "https://skylent.live" + path)
+  assert.equal(canonicalUrlForPath(path), "https://skylent.live" + (path === "/labs" ? "/skylab" : path))
   const programme = records.find(row => path === "/programmes/" + row.slug)
   const head = injectOpenGraphMeta(html, path, programme).split("</head>")[0]
   assert.doesNotMatch(head, /senior engineer|pull request/i, path)

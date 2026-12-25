@@ -71,7 +71,7 @@ try {
   }
   const md = await get("/", "text/markdown, text/html;q=0.1")
   assert.match(md.headers.get("cache-control")!, /no-store/)
-  assert.match(await md.text(), /^# Build real projects/)
+  assert.match(await md.text(), /^# Learn the craft/)
   const example = await (await get("/programmes/example")).text()
   assert.doesNotMatch(example, /<script>alert/)
   assert.equal(graph(example)[2]["@type"], "Course")

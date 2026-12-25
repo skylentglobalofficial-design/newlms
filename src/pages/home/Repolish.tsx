@@ -53,10 +53,10 @@ export function HomeHero() {
     <section className="hx-product-hero" aria-labelledby="hx-hero-title">
       <div className="hx-product-hero__grid">
         <div>
-          <p className="hx-product-hero__category">Project-based learning</p>
-          <h1 id="hx-hero-title">Show what <span>you can build.</span></h1>
+          <p className="hx-product-hero__category">Applied education</p>
+          <h1 id="hx-hero-title">Learn the craft. <span>Then show the proof.</span></h1>
           <p className="hx-product-hero__lead">
-            Start with a project brief. Take your finished work to your next interview and show how you solved the problem.
+            Build fundamentals, frame the problem, then audit SkyLab work you can verify.
           </p>
           <div className="hx-product-hero__actions">
             <Link className="hx-product-hero__primary" to="/courses">

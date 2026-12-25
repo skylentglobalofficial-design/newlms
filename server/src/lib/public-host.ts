@@ -54,6 +54,8 @@ const SHARE_IMAGES = {
 
 const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: keyof typeof SHARE_IMAGES }> = {
   "/diagnostic": { title: "Free Skill Diagnostic · Skylent", desc: "Twelve practice questions across data, product and applied AI with immediate feedback." },
+  "/education": { title: "Degree Pathways · Skylent", desc: "University degree pathways stay on Education. Skylent skills programmes do not award degrees." },
+  "/labs": { title: "SkyLab Practice · Skylent", desc: "Practise SQL in your browser and check the results against a retail sales dataset." },
   "/campus-pack": { title: "Skylent Career Pack · ₹999", desc: "Pay ₹999 for the campus Career Pack: 1:1 resume, LinkedIn, mock interview and mini-project." },
   "/sprint": { title: "Live Weekend Workshop · Skylent", desc: "Reserve the 3–4 January 2027 weekend workshop for ₹499 through PayU." },
   "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
@@ -78,7 +80,7 @@ export function injectOpenGraphMeta(html: string, pathname: string, programme?:P
   const cleanUrl = canonicalUrlForPath(pathname)
   let ogTitle = "Skylent — Learn. Practise. Build. Prove it."
   let ogDesc =
-    "Self-paced courses in Data Analytics, Python, Product Management, Data Science, Generative AI, and Full-Stack Web — with browser labs, graded projects, and verifiable certificates."
+    "Applied education for graduates and working professionals. Learn core fundamentals, frame the problem, audit SkyLab work, and graduate with verifiable proof."
 
   const route = new URL(cleanUrl).pathname.replace(/\/$/, "")
   const page = PUBLIC_PAGE_META[route]

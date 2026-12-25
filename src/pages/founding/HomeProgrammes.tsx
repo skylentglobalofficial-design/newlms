@@ -75,7 +75,7 @@ export function Programmes({catalogue}:{catalogue:Catalogue}) {
       {catalogue.status!=="ready" ? <Loading catalogue={catalogue}/> : tab===3 ?
         <article className="programme-feature degree-feature"><Photo src={siteMedia.degrees} eager/>
           <div><span className="programme-badge">Planned / Admissions Opening Soon</span>
-            <h3>Degree pathways</h3><p>Explore entry requirements and a sample semester plan. Partner institutions and dates are still to be confirmed.</p>
+            <h3>Degree pathways</h3><p>University degrees live on Education. Fees and admissions stay off this programmes list.</p>
             <Link className="portal-button" to="/education">Explore degrees →</Link></div>
         </article> : tab===1 ?
         (sprints.length ? <div className="pc-cards">
