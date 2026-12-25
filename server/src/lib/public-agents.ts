@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import express, { Router } from "express"
 import rateLimit from "express-rate-limit"
 import { z } from "zod"
@@ -27,6 +28,19 @@ const catalogueStyle = `<style>
 #skylent-programme-search input{max-width:100%;border:1px solid currentColor;padding:4px}
 #skylent-programme-search button{padding:6px 12px;color:#fff;background:#4c1d95}
 </style>`
+
+// A renderer can inspect the page before it downloads external scripts. Use the
+// same pinned standalone build as /webmcp/polyfill.js, read once at startup.
+function readWebMcpPolyfill() {
+  try {
+    const entry = import.meta.resolve("@w3c/webmcp-polyfill")
+    return readFileSync(new URL("./polyfill.js", entry), "utf8").replace(/<\/script/gi, "<\\/script")
+  } catch {
+    // A missing optional asset must never stop the API or native registration.
+    return ""
+  }
+}
+const webMcpPolyfill = readWebMcpPolyfill()
 
 // A browser bridge can be present before it is ready, or reject registration
 // asynchronously. Try each supported API until one succeeds, then stop.
@@ -80,16 +94,14 @@ const webMcpScript = `<script>
   // Never replace an existing context (including a partial or restricted one).
   if (typeof window === "undefined" || !window.isSecureContext || window.top !== window ||
       "modelContext" in document || "modelContext" in navigator || "toolManager" in window) return;
-  const fallback = document.createElement("script");
-  fallback.src = "/webmcp/polyfill.js";
-  fallback.async = true;
-  fallback.onload = async () => {
-    // Keep the existing retries active for a late browser extension. The
-    // polyfill needs its own tools and does not discover declarative forms.
-    try {
-      fallbackContext = document.modelContext;
-      await fallbackContext.registerTool(tool);
-      await fallbackContext.registerTool({
+  try {
+    ${webMcpPolyfill}
+    // The polyfill cannot discover declarative forms. Start both registrations
+    // during parsing so either tool is available independently of the other.
+    fallbackContext = document.modelContext;
+    void Promise.allSettled([
+      fallbackContext.registerTool(tool),
+      fallbackContext.registerTool({
         name: "open_skylent_programmes",
         description: "Open the public Skylent catalogue, optionally filtered by skill or topic.",
         inputSchema: {
@@ -102,10 +114,9 @@ const webMcpScript = `<script>
           window.location.assign(target);
           return { content: [{ type: "text", text: "Opening Skylent programmes." }] };
         }
-      });
-    } catch { /* The catalogue form still works without the optional bridge. */ }
-  };
-  document.head.appendChild(fallback);
+      })
+    ]);
+  } catch { /* The public GET form still works if the optional API is unavailable. */ }
 })();
 </script>`
 

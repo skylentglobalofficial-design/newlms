@@ -170,6 +170,13 @@ if (process.env.NODE_ENV === "production") {
     next()
   })
 
+  // The raw SPA template has no public guide or WebMCP tools. Keep the
+  // homepage alias on the same handler as /, including its original query.
+  app.get("/index.html", (request, response) => {
+    const query = request.originalUrl.indexOf("?")
+    response.redirect(301, "/" + (query < 0 ? "" : request.originalUrl.slice(query)))
+  })
+
   app.get(REFUND_ALIASES, (_request, response) => response.redirect(301, REFUND_POLICY))
 
   app.get(["/courses", "/courses/:slug"], (request, response, next) => {
