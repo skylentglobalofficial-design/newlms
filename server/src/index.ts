@@ -332,7 +332,7 @@ async function start(): Promise<void> {
     process.exit(1)
   }
   if (state.status === "pending") {
-    console.error("September compatibility listen. Migrations remain pending. Health stays unavailable.")
+    console.error("Compatibility listen. Migrations remain pending. Health stays unavailable.")
   }
 
   if (state.status !== "pending") {

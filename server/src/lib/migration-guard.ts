@@ -38,8 +38,22 @@ export type StartupDecision = "listen" | "refuse"
  * The September flag adds one extra allowlist. It never marks that state ready
  * and it does not run migrations.
  */
+/** Additive December migrations. The API can listen while these are the only pending rows. */
+export const HOSTINGER_ADDITIVE_PENDING = new Set([
+  "20261225000000_january_workshop_checkout",
+  "20261225120000_workplace_simulation_receipts",
+])
+
 export function decideStartup(state: MigrationGuardState, flag: string | undefined): StartupDecision {
   if (state.status === "ok") return "listen"
+  if (
+    state.status === "pending" &&
+    state.failed.length === 0 &&
+    state.pending.length > 0 &&
+    state.pending.every((name) => HOSTINGER_ADDITIVE_PENDING.has(name))
+  ) {
+    return "listen"
+  }
   if (
     state.status === "pending" &&
     state.failed.length === 0 &&

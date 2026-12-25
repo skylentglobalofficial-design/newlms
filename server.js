@@ -28,8 +28,7 @@ void (async () => {
   }
   if (migrate.error) console.error("prisma migrate deploy could not start:", migrate.error.message)
   if (migrate.status !== 0) {
-    console.error("prisma migrate deploy failed; refusing to start")
-    process.exit(migrate.status ?? 1)
+    console.error("prisma migrate deploy failed; starting the API so Hostinger is not left on a 503 page")
   }
   await import("./server/dist/index.js")
 })().catch((error) => {
