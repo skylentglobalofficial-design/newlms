@@ -54,6 +54,8 @@ const SHARE_IMAGES = {
 
 const PUBLIC_PAGE_META: Record<string, { title: string; desc: string; image?: keyof typeof SHARE_IMAGES }> = {
   "/diagnostic": { title: "Free Skill Diagnostic · Skylent", desc: "Twelve practice questions across data, product and applied AI with immediate feedback." },
+  "/campus-pack": { title: "Skylent Career Pack · ₹999", desc: "Pay ₹999 for the campus Career Pack: 1:1 resume, LinkedIn, mock interview and mini-project." },
+  "/sprint": { title: "Live Weekend Workshop · Skylent", desc: "Reserve the 3–4 January 2027 weekend workshop for ₹499 through PayU." },
   "/about": { title: "About Skylent Global · Practical Learning", desc: "Learn how Skylent combines courses, browser labs, practical projects and certificate verification.", image: "study" },
   "/institutions": { title: "Campus Lab Pack for Colleges · Skylent", desc: "Explore a four-week departmental SQL pilot, try the task and discuss faculty review and reporting.", image: "study" },
   "/employers": { title: "Credential Verification for Employers · Skylent", desc: "Check a candidate’s issued Skylent certificate or enquire about employer early access." },

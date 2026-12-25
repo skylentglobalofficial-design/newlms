@@ -48,7 +48,9 @@ export async function publishedProgrammes() {
     builderCatalogue(),
   ])
   const slugs = new Set(rows.map(row => row.slug))
-  return [...rows.filter(publishable), ...builder.filter(row => !slugs.has(row.slug))]
+  const live = (row: { slug: string; fee_inr: number; course?: { mode?: string } | null }) =>
+    !(row.fee_inr === 6999 && (row.slug === "product-management" || /self-paced/i.test(row.course?.mode ?? "")))
+  return [...rows.filter(publishable), ...builder.filter(row => !slugs.has(row.slug))].filter(live)
 }
 
 export async function publishedProgramme(slug:string) {

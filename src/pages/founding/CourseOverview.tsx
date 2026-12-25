@@ -101,6 +101,7 @@ export function CourseOverview({
   const [request, setRequest] = useState(false)
   const {state}=useLocation()
   const campus=item.type==="campus_bootcamp"
+  const workshop = item.slug === "weekend-workshop" || item.tuition_slot === "workshop"
   const course = item.course
   const selfPaced=course?.mode==="Self-paced"
   const back=campus?"/colleges/bootcamps":catalogueOrigin(state)??"/programmes"
@@ -138,6 +139,10 @@ export function CourseOverview({
     }}>{RESERVE_LABEL}</button>
   ) : campus ? (
     <Link className="portal-button" to="/colleges/contact?intent=bootcamp">Plan a campus workshop →</Link>
+  ) : workshop ? (
+    <Link className="portal-button" data-track-enrol to={checkout ?? "/checkout?kind=workshop&slug=founding-applied-work-sprint"}>
+      Enrol Now →
+    </Link>
   ) : checking ? (
     <button type="button" className="portal-button" disabled aria-busy="true">Checking availability…</button>
   ) : retryOffer ? (
@@ -151,7 +156,7 @@ export function CourseOverview({
       {free ? "Start free course" : selfPaced ? "Request access" : "Request a batch"} →
     </button>
   )
-  const availabilityLabel = campus ? "By arrangement" : free ? "Free course" : checking ? "Checking availability…"
+  const availabilityLabel = campus ? "By arrangement" : free ? "Free course" : workshop ? "Open for enrolment" : checking ? "Checking availability…"
     : retryOffer ? "Availability unconfirmed" : checkout ? "Open for enrolment" : "Enrolment closed"
   const feeLabel = free ? "Free" : campus ? fee + " optional per student" : fee + " one-time fee"
   const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches

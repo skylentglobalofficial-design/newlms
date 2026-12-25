@@ -15,6 +15,7 @@ import { publicAgents, sendPublicGuide } from "./lib/public-agents.js"
 import { publicGuide } from "./lib/public-guide.js"
 import { isPublicMarketingPath, publicMaintenanceEnabled, MAINTENANCE_HTML, MAINTENANCE_META } from "./lib/public-maintenance.js"
 import { checkMigrationState, decideStartup } from "./lib/migration-guard.js"
+import { ensureRevenueCheckout } from "./lib/revenue-batch.js"
 import { prisma } from "./lib/prisma.js"
 import { isDatabaseUnavailableError, isMissingSchemaError } from "./lib/schema-capabilities.js"
 import {
@@ -317,7 +318,12 @@ async function start(): Promise<void> {
     console.error("September compatibility listen. Migrations remain pending. Health stays unavailable.")
   }
 
-  if (state.status !== "pending") watchCourseLabs()
+  if (state.status !== "pending") {
+    watchCourseLabs()
+    await ensureRevenueCheckout().catch((error) => {
+      console.error("[revenue] January workshop batch could not be opened:", error instanceof Error ? error.name : "unknown")
+    })
+  }
   server = app.listen(port, "0.0.0.0", () => {
     const ai = describeAiReadiness()
     console.log(`API listening on port ${port}`)

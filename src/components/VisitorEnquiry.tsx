@@ -90,7 +90,7 @@ export function Callback({interest,campus}:Props) {
 }
 
 export function ClosedBatch({offer,date}:{offer:FoundingOffer;date?:string}){
-  const when=date??(offer.key==="applied"?"26–27 Dec 2026":"Starts 3 Jan 2027")
+  const when=date??(offer.key==="applied"?"3–4 Jan 2027 · Sat–Sun · ₹499 · 15 Seats Open":"Starts 3 Jan 2027")
   const interest=offer.title+" · "+when
   return <div className="closed-batch" id="updates">
     <div>

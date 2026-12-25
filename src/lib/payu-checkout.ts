@@ -12,6 +12,7 @@ type PayuCheckoutInput = {
   guest:boolean
   guestName?:string
   guestEmail?:string
+  collegeName?:string
 }
 
 /** Only invoke following explicit consent and a user payment action.
@@ -22,7 +23,7 @@ export async function startPayuCheckout({guest,guestName,guestEmail,...order}:Pa
     method:"POST",
     headers:{"Content-Type":"application/json","X-CSRF-Token":token},
     credentials:"include",
-    body:JSON.stringify({...order,consent:consentPayload(),...(guest?{guestName,guestEmail}:{})}),
+    body:JSON.stringify({...order,consent:consentPayload(),...(guest?{guestName,guestEmail}:{}),...(order.collegeName?{collegeName:order.collegeName}:{})}),
   })
   const payload=await response.json().catch(()=>({}))
   if(!response.ok)throw new Error(payload.error||"Unable to initiate checkout right now.")

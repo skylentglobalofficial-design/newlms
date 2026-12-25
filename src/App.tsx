@@ -199,6 +199,7 @@ const WorkshopDetailPage = lazyWithRetry(() => import("./pages/WorkshopDetailPag
 const EventsPage = lazyWithRetry(() => import("./pages/EventsPage"))
 const EventDetailPage = lazyWithRetry(() => import("./pages/EventDetailPage"))
 const CheckoutPage = lazyWithRetry(() => import("./pages/CheckoutPage"))
+const CampusPackPage = lazyWithRetry(() => import("./pages/CampusPackPage"))
 const CareerOSLayout = lazyWithRetry(() => import("./pages/career/CareerOSLayout"))
 const CareerOSOverviewPage = lazyWithRetry(
   () => import("./pages/career/CareerOSOverviewPage"),
@@ -276,7 +277,7 @@ function AppRoutes() {
     const root = document.documentElement
     root.toggleAttribute("data-skylent-editorial", usesEditorialWorkspace(pathname))
     const legacy=import.meta.env.DEV&&(import.meta.env.VITE_SKYLENT_LEGACY_HOME_TEST==="1"||import.meta.env.VITE_SKYLENT_TEAL_HOME_TEST==="1")
-    const publicBrand=!legacy&&!isNativeAppShell()&&pathname!=="/preview/homepage"&&(isPublicMarketingPath(pathname)||["/labs","/contact","/terms","/privacy","/verify","/checkout","/login","/signup","/reset-password"].some(path=>pathname===path||pathname.startsWith(path+"/")))
+    const publicBrand=!legacy&&!isNativeAppShell()&&pathname!=="/preview/homepage"&&(isPublicMarketingPath(pathname)||["/labs","/contact","/terms","/privacy","/verify","/checkout","/campus-pack","/login","/signup","/reset-password"].some(path=>pathname===path||pathname.startsWith(path+"/")))
     root.toggleAttribute("data-skylent-career-brand",publicBrand)
     return () => {root.removeAttribute("data-skylent-editorial");root.removeAttribute("data-skylent-career-brand")}
   }, [pathname])
@@ -292,7 +293,7 @@ function AppRoutes() {
       <RouteScroll />
       <DocumentTitle />
       <NativeAppShellController />
-      {!legacyCatalogue && (isPublicMarketingPath(pathname) || /^\/(contact|labs|terms|privacy|verify|checkout|reset-password)(\/|$)/.test(pathname)) &&
+      {!legacyCatalogue && (isPublicMarketingPath(pathname) || /^\/(contact|labs|terms|privacy|verify|checkout|campus-pack|reset-password)(\/|$)/.test(pathname)) &&
         <TalkToTeam key={pathname}/>}
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -310,6 +311,7 @@ function AppRoutes() {
 
         {/* Dedicated Order Details & Real PayU Checkout */}
         <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/campus-pack" element={<CampusPackPage />} />
 
         {/* Core Skylent path product */}
         <Route path="/path" element={<PathPage />} />

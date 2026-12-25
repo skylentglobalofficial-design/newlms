@@ -27,6 +27,11 @@ import "./FoundingLaunch.css"
 import "./PublicCatalogue.css"
 
 export const money = (amount:number) => "₹"+amount.toLocaleString("en-IN")
+export const WORKSHOP_CHECKOUT = "/checkout?kind=workshop&slug=founding-applied-work-sprint"
+export function workshopBatchLabel(item?:Programme) {
+  const seats = item?.seat_limit ?? 15
+  return "3–4 Jan 2027 · Sat–Sun · ₹499 · " + seats + " Seats Open"
+}
 export function batchDate(item:Programme) {
   if(item.type==="campus_bootcamp")return "Dates arranged with your college"
   if(item.checkoutBatch)return "Starts "+new Date(item.checkoutBatch.startTime).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})
@@ -35,8 +40,7 @@ export function batchDate(item:Programme) {
   const start=new Date(date+"T00:00:00Z")
   const format=(value:Date)=>value.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})
   if (item.tuition_slot==="workshop") {
-    const end=new Date(start.getTime()+86400000)
-    return (start.getUTCMonth()===end.getUTCMonth()?start.getUTCDate():format(start))+"–"+format(end)
+    return workshopBatchLabel(item)
   }
   return "Starts "+format(start)
 }
@@ -165,9 +169,10 @@ export function ProgrammeCard({item}:{item:Programme}){
   const campus=item.type==="campus_bootcamp"
   const free=Boolean(item.course && item.fee_inr===0)
   const opensDialog=reserve || (!campus && !free && !checking && !retryOffer && !checkout)
-  const status=campus?"By arrangement":free?"Free course":checking?"Checking availability…"
+  const workshop=item.slug==="weekend-workshop"||item.tuition_slot==="workshop"
+  const status=campus?"By arrangement":free?"Free course":workshop?"Open for enrolment":checking?"Checking availability…"
     :retryOffer?"Availability unconfirmed":checkout?"Open for enrolment":"Enrolment closed"
-  const primary=reserve?RESERVE_LABEL:campus?"Campus enquiry":free?"Start free course":checking?"Checking availability…"
+  const primary=reserve?RESERVE_LABEL:campus?"Campus enquiry":free?"Start free course":workshop?"Enrol Now":checking?"Checking availability…"
     :retryOffer?"Check availability":checkout?"Enrol Now":"Join Waitlist"
   const actionLabel=primary+" · "+item.title
   const actionClass="portal-button pc-primary"
@@ -432,7 +437,9 @@ export function useEnrolmentState(item: Programme) {
   // useProgrammes refreshes the item on focus, publication changes and polling.
   const state = !enabled ? "closed" : result?.item === item ? result.state : "checking"
   let checkout: string | null = null
-  if (state === "open") {
+  if (item.slug === "weekend-workshop" || item.checkout_slug === "founding-applied-work-sprint") {
+    checkout = WORKSHOP_CHECKOUT
+  } else if (state === "open") {
     if (batch) checkout = "/checkout?" + new URLSearchParams({ kind: "batch", slug: item.slug, courseId: item.id, batchId: batch.batchId })
     else if (kind && slug) checkout = "/checkout?" + new URLSearchParams({ kind, slug })
   }

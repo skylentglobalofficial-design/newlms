@@ -569,6 +569,22 @@ export function buildLoginOtpEmail(code: string, targetLabel: string): Pick<Emai
   return { subject, text, html }
 }
 
+export function buildPaymentReceiptEmail(input: { title: string; amount: number; reference: string }): Pick<EmailMessage, "subject" | "text" | "html"> {
+  const amount = "₹" + input.amount.toLocaleString("en-IN")
+  const subject = "Skylent payment receipt · " + input.reference
+  const text = [
+    "Your PayU payment was captured.",
+    "",
+    "Offer: " + input.title,
+    "Amount: " + amount,
+    "Reference: " + input.reference,
+    "",
+    "Keep this reference for support at support@skylent.live.",
+  ].join("\n")
+  const html = `<!DOCTYPE html><html lang="en"><body style="font-family:sans-serif;color:#0f172a;max-width:540px;margin:0 auto;padding:24px"><h1>Payment captured</h1><p>${input.title}</p><p><strong>${amount}</strong></p><p>Reference: ${input.reference}</p><p>Keep this reference for support at support@skylent.live.</p></body></html>`
+  return { subject, text, html }
+}
+
 export function buildPasswordResetEmail(resetUrl: string): Pick<EmailMessage, "subject" | "text" | "html"> {
   const safeUrl = resetUrl.replace(/"/g, "&quot;")
   const subject = "Reset your Skylent password"

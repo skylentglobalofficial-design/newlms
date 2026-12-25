@@ -38,6 +38,7 @@ export default function CheckoutPage() {
   ) as "course" | "program" | "workshop" | "batch"
   const slug = params.get("slug") ?? ""
   const founding = kind === "workshop" ? foundingOfferForSlug(slug) : undefined
+  const campusPack = kind === "workshop" && slug === "campus-career-pack"
   const paymentStatus = params.get("payment")
   const courseId=kind==="batch"?params.get("courseId")??"":""
   const batchId=kind==="batch"?params.get("batchId")??"":""
@@ -49,7 +50,7 @@ export default function CheckoutPage() {
   const [quoteAttempt, setQuoteAttempt] = useState(0)
   const quoteKey = `${kind}:${slug}:${courseId}:${batchId}:${quoteAttempt}`
   const offer = quote?.key === quoteKey ? quote : null
-  const canPayAsGuest=Boolean(founding||(kind==="batch"&&offer?.guestAvailable))
+  const canPayAsGuest=Boolean(founding||campusPack||(kind==="batch"&&offer?.guestAvailable))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -72,13 +73,13 @@ export default function CheckoutPage() {
       }
       query.set("batchId",batchId);query.set("courseId",courseId)
     }
-    if (founding||kind==="batch") query.set("availability", "1")
+    if (founding||campusPack||kind==="batch") query.set("availability", "1")
     fetch(`/api/v1/payments/offer?${query}`, { signal: controller.signal })
       .then(async res => {
         const payload = await res.json()
         if (!res.ok) throw new Error(payload.error || "Purchase availability could not be checked.")
         if (controller.signal.aborted) return
-        if ((founding||kind==="batch") && payload.data === null) {
+        if ((founding||campusPack||kind==="batch") && payload.data === null) {
           setClosedKey(quoteKey)
           setQuote(null)
           return
@@ -88,13 +89,14 @@ export default function CheckoutPage() {
         }
         setClosedKey("")
         if (founding && payload.data?.price !== founding.fee) throw new Error("Founding fee could not be verified. Contact Skylent before paying.")
+        if (campusPack && payload.data?.price !== 999) throw new Error("Career Pack fee could not be verified. Contact Skylent before paying.")
         if (!controller.signal.aborted) setQuote({ key: quoteKey, ...payload.data })
       })
       .catch(error => {
         if (!controller.signal.aborted) setQuoteError({ key: quoteKey, message: error.message })
       })
     return () => controller.abort()
-  }, [slug, kind, courseId,batchId,quoteKey, paymentStatus, founding])
+  }, [slug, kind, courseId,batchId,quoteKey, paymentStatus, founding, campusPack])
 
   const catalogItem = { title: offer?.title ?? "" }
   const selectedTier = useMemo(() => {
@@ -196,8 +198,16 @@ export default function CheckoutPage() {
     if(!user&&(!guestName.trim()||guestName.trim().length>120||!/^\S+@\S+\.\S+$/.test(guestEmail.trim())||guestEmail.length>200)){setError("Enter your name and valid email address.");return}
     setSubmitting(true)
     try {
+      let amount = totalPayable
+      if (founding?.key === "deployment") {
+        const creditEmail = (user?.email || guestEmail).trim()
+        if (creditEmail) {
+          const credit = await fetch("/api/v1/payments/career-pack-credit?" + new URLSearchParams({ email: creditEmail }), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)
+          if (credit?.data?.eligible) amount = credit.data.net
+        }
+      }
       await startPayuCheckout({
-        targetKind:kind,targetSlug:slug,...(kind==="batch"?{courseId,batchId}:{}),amount:totalPayable,couponCode:applicableCoupon?.code,phone,
+        targetKind:kind,targetSlug:slug,...(kind==="batch"?{courseId,batchId}:{}),amount,couponCode:applicableCoupon?.code,phone,
         guest:!user,guestName:guestName.trim(),guestEmail:guestEmail.trim(),
       })
     } catch (err) {

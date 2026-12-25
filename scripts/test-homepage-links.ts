@@ -69,7 +69,7 @@ import { programmeInput } from "../server/src/lib/programme-schema"
 import { FOUNDING_OFFERS } from "../server/src/lib/founding-offers"
 const records=initialProgrammes()
 const workshop=records.find(p=>p.tuition_slot==="workshop")!
-assert.equal(workshop.next_batch_date,"2026-12-26")
+assert.equal(workshop.next_batch_date,"2026-12-26") // seed snapshot; live date is applied by ensureRevenueCheckout
 assert.equal(records.find(p=>p.tuition_slot==="builder")?.next_batch_date,"2027-01-03")
 assert(!/₹(?:500|2,000|10,000|12,000|14,000)|PROPOSED_WORKSHOP_DATES|CAREER_TIERS|MODULES/.test(landing))
 assert(!landing.includes("20–21 Dec 2026"))
@@ -125,7 +125,7 @@ for (const path of ["/courses/../private", "/api/courses/foo", "/learn/data-anal
 assert.equal(courseRedirectLocation("/courses/?q=sql#offer-analytics-sql"),"/programmes?q=sql#offer-analytics-sql")
 assert.equal(canonicalUrlForPath("/courses"),"https://skylent.live/programmes")
 const sitemap=readFileSync("public/sitemap.xml","utf8")
-const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/skylab","/programmes","/career-os","/sprint","/diagnostic","/verify","/about"]
+const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/skylab","/programmes","/career-os","/sprint","/campus-pack","/diagnostic","/verify","/about"]
 assert.equal(campusRedirectLocation("/campus/?utm_source=qa"),"/colleges?utm_source=qa")
 assert.equal(canonicalUrlForPath("/campus"),"https://skylent.live/colleges")
 const slugs=[...records.map(r=>r.slug),"product-management","data-analytics"]

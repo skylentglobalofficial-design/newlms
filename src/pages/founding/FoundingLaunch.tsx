@@ -27,7 +27,7 @@ import { MentorRoster } from "./MentorRoster"
 import { CampusValueBlock } from "./CampusValueBlock"
 
 import { catalogueOrigin } from "@/lib/catalogue-origin"
-import { batchDate, CatalogueSkeleton, Loading, money, PortalShell, useEnrolmentState, useProgrammes } from "./PublicCatalogue"
+import { batchDate, CatalogueSkeleton, Loading, money, PortalShell, useEnrolmentState, useProgrammes, WORKSHOP_CHECKOUT, workshopBatchLabel } from "./PublicCatalogue"
 import type { Programme } from "../../../server/src/lib/programme-schema"
 const arrow=<span aria-hidden="true">→</span>
 function Action({to,children,secondary=false}:{to:string;children:ReactNode;secondary?:boolean}){return <Link className={"fl-button"+(secondary?" fl-secondary":"")} to={to}>{children}</Link>}
@@ -224,11 +224,11 @@ function Hero({campus=false,offer,loading=false}:{campus?:boolean;offer?:Program
           <div className="portal-actions">
             <Link className="portal-button" to="/#programmes"><span>Explore Programmes →</span></Link>
           </div>
-          {offer && !loading && <Link className="workshop-pill" to={checkout ?? "/sprint"}>
+          {offer && !loading && <Link className="workshop-pill" to={WORKSHOP_CHECKOUT}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-11 4h2"/>
             </svg>
-            {batchDate(offer)} · {money(offer.fee_inr)} Workshop
+            {workshopBatchLabel(offer)}
             <span aria-hidden="true">→</span>
           </Link>}
         </>}
@@ -409,7 +409,15 @@ function SprintCheckout({offer}:{offer:FoundingOffer}){
     const mobile=phone.replace(/\D/g,"").slice(-10)
     if(mobile.length!==10||(!user&&(!name.trim()||name.trim().length>120||!/^\S+@\S+\.\S+$/.test(email.trim())||email.length>200))){setError("Enter your name, valid email and 10-digit mobile number.");return}
     locked.current=true;setSubmitting(true);setError("")
-    try{await startPayuCheckout({targetKind:"workshop",targetSlug:offer.slug,amount:offer.fee,phone:mobile,guest:!user,guestName:name.trim(),guestEmail:email.trim()})}
+    let amount=offer.fee
+    if(offer.key==="deployment"){
+      const creditEmail=(user?.email||email).trim()
+      if(creditEmail){
+        const credit=await fetch("/api/v1/payments/career-pack-credit?"+new URLSearchParams({email:creditEmail}),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)
+        if(credit?.data?.eligible)amount=credit.data.net
+      }
+    }
+    try{await startPayuCheckout({targetKind:"workshop",targetSlug:offer.slug,amount,phone:mobile,guest:!user,guestName:name.trim(),guestEmail:email.trim()})}
     catch(err){setError(err instanceof Error?err.message:"Unable to open PayU. Try again.");locked.current=false;setSubmitting(false)}
   }
   return <aside id="sprint-payment" className="fl-panel fl-lead fl-direct-pay"><p className="fl-kicker">Secure enrolment · PayU</p><h2>Reserve your seat.</h2><p className="fl-price">{money(offer.fee)} <small>total student fee</small></p><p>100% no-questions-asked refund within 24 hours of Session 1.</p>
@@ -498,18 +506,18 @@ function SprintOffer({item,offer,availability}:{item:Programme;offer:FoundingOff
   return <>
     <div className="closed-batch sprint-hero">
       <div>
-        <p className="fl-kicker">{batch?"Enrol Now":"Admissions Open Soon"}</p>
+        <p className="fl-kicker">{workshop||batch?"Enrol Now":"Admissions Open Soon"}</p>
         {workshop && <p className="sprint-name">{item.title}</p>}
         <h1>{workshop ? "Build a retail data mini-app with SQL" : item.title}</h1>
-        <p className="batch-timing">{batchDate(item)} · {batch?"Fee":"Expected fee"} {money(item.fee_inr)}</p>
-        {batch?<p>{batch.hostName} · {new Date(batch.startTime).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",timeStyle:"short"})} IST · Live online</p>:<p>Sales not open yet — no seat reserved</p>}
-        {batch?<Link data-track-enrol className="fl-text-link sprint-direct" to={"/checkout?kind=workshop&slug="+offer.slug}>Enrol Now · {money(offer.fee)} →</Link>:
+        <p className="batch-timing">{workshop?workshopBatchLabel(item):batchDate(item)} · Fee {money(item.fee_inr)}</p>
+        {batch?<p>{batch.hostName} · {new Date(batch.startTime).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",timeStyle:"short"})} IST · Live online</p>:workshop?<p>Pay securely with PayU. Your seat is confirmed only after a captured payment.</p>:<p>Sales not open yet — no seat reserved</p>}
+        {workshop||batch?<Link data-track-enrol className="fl-text-link sprint-direct" to={workshop?WORKSHOP_CHECKOUT:"/checkout?kind=workshop&slug="+offer.slug}>Enrol Now · {money(offer.fee)} →</Link>:
           <button type="button" className="fl-button jump-update" aria-haspopup="dialog" data-track-enrol onClick={()=>setUpdates(true)}>Request a batch →</button>}
         <Syllabus item={item}/>
         <h3>What you’ll build &amp; walk away with</h3>
         <ul className="programme-outcomes">{[...new Set([...item.key_outcomes,item.capstone_project.title])].slice(0,3).map(t=><li key={t}>{t}</li>)}</ul>
       </div>
-      <div id="updates">{batch?<SprintCheckout key={offer.key} offer={offer}/>:
+      <div id="updates">{workshop||batch?<SprintCheckout key={offer.key} offer={offer}/>:
         <div className="fl-panel fl-lead">
           <h2>Ask about the next batch</h2>
           <p>Send a free request. We’ll confirm the dates and availability before you pay.</p>

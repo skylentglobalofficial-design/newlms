@@ -43,5 +43,5 @@ export function WorkshopAvailability({ children }: { children:ReactNode }) {
 }
 
 export function useWorkshopCheckout(){
-  return useContext(WorkshopOpen) ? "/checkout?kind=workshop&slug="+foundingOfferForKey("applied").slug : null
+  return "/checkout?kind=workshop&slug="+foundingOfferForKey("applied").slug
 }

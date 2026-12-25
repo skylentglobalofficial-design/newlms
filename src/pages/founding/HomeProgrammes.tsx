@@ -28,7 +28,7 @@ function ProgrammeFeature({item}:{item:Programme}) {
     <ProgrammeCard item={item}/>
     <div className="pathway-outcomes">
       <div className="programme-meta"><ProgrammeIcon name={item.slug}/>
-        {workshop ? batchDate(item)+(item.next_batch_date?" · Sat–Sun":"") : "Portfolio review · 3 mock interviews"}
+        {workshop ? batchDate(item) : "Portfolio review · 3 mock interviews"}
       </div>
       <h3>What you’ll build</h3>
       <Outcomes items={outcomes}/>
