@@ -59,7 +59,8 @@ try {
       assert.equal(await card(slug).locator('a[href^="/checkout"]').count(), 0)
     }
     const fees = await page.locator(".pc-fees").innerText()
-    for (const fee of ["₹499", "₹4,999", "₹6,999", "₹11,999"]) assert.ok(fees.includes(fee))
+    for (const fee of ["₹499", "₹4,999", "₹11,999"]) assert.ok(fees.includes(fee))
+    assert.ok(!fees.includes("₹6,999"))
     assert.doesNotMatch(await page.locator("main").textContent(), /xyz|zzz/i)
     assert.equal(await page.locator('header a:is([href="/education"],[href="/certifications"])').count(), 0)
     for (const path of ["education", "certifications"]) await page.locator('footer a[href="/'+path+'"]').first().waitFor({state:"attached"})

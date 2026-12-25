@@ -3,7 +3,7 @@ export const CONTACT = {
   company: "Skylent Global Private Limited",
   phone: "6370044001",
   support: "support@skylent.live",
-  ceo: "ceo@skylent.in",
+  ceo: "ceo@skylent.live",
   address: "Patia, Bhubaneswar, Odisha 751024",
 } as const
 export const REFUND_POLICY = "/terms#enrolment"

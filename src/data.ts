@@ -185,8 +185,8 @@ export const courses: Course[] = [
     projects: 3,
     rating: 0,
     reviews: 0,
-    price: 6999,
-    originalPrice: 14999,
+    price: 0,
+    originalPrice: 0,
     desc: 'Learn product thinking, user evidence, problem framing, prioritisation, and specification on a real-world retail operations case study.',
     longDesc: 'A written, practice-first Product Management course. You practise with a simulated retail operations case study — messy store communication, missed exceptions, and a proposed shared operations inbox. You interview from case notes, frame a testable problem, choose one bet under constraints, and finish with a product-case recommendation. Work at your own pace in SkyLab using the supplied case notes.',
     outcomes: [

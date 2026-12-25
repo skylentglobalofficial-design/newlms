@@ -55,16 +55,23 @@ export async function publishedProgrammes() {
   return [...rows.filter(publishable), ...builder.filter(row => !slugs.has(row.slug))].filter(live)
 }
 
+function withdrawnSelfPaced(row: { slug: string; fee_inr: number; course?: unknown }) {
+  const mode = row.course && typeof row.course === "object" && "mode" in row.course ? String((row.course as { mode?: string }).mode ?? "") : ""
+  return row.fee_inr === 6999 && (row.slug === "product-management" || /self-paced/i.test(mode))
+}
+
 export async function publishedProgramme(slug:string) {
   const row = await prisma.publicProgramme.findUnique({where:{slug}})
   // null blocks legacy links. undefined allows resolution of a non-CMS slug.
-  if (row) return publishable(row) ? row : null
-  return (await builderCatalogue(slug)).at(0)
+  if (row) return publishable(row) && !withdrawnSelfPaced(row) ? row : null
+  const built = (await builderCatalogue(slug)).at(0)
+  return built && !withdrawnSelfPaced(built) ? built : undefined
 }
 
 // ProgrammeDetail also resolves historical programme links and public LMS courses.
 async function legacyDetail(slug: string) {
   if (!programmeSlug.safeParse(slug).success) return false
+  if (slug === "product-management") return false
   const alias = slug === "data-analytics" ? "analytics-sql" : programmePublicSlugs.get(slug)
   if (alias && await publishedProgramme(alias)) return alias
   const program = await prisma.program.findUnique({where:{slug},select:{id:true}})
@@ -229,10 +236,11 @@ catalogRouter.get(["/catalog", "/catalog/:slug"], async (req, res) => {
   const slug = req.params.slug?.toString()
   if (slug && !programmeSlug.safeParse(slug).success)
     return res.status(400).json({ error: "Invalid listing" })
-  const [rows, config] = await Promise.all([
+  const [listed, config] = await Promise.all([
     prisma.publicProgramme.findMany({ where: { ...published, ...(slug ? { slug } : {}) }, orderBy }),
     settings(),
   ])
+  const rows = listed.filter((row) => !withdrawnSelfPaced(row))
   if (slug && !rows.length) return res.status(404).json({ error: "Programme not found." })
   const [events, batches] = await Promise.all([
     prisma.event.findMany({

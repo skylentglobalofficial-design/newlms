@@ -32,7 +32,7 @@ export function CampusPlan({ fee }: { fee:string }) {
       { title:"Campus proposal", subtitle:audience, sections:[
         ...options.map(([title, format, outcome]) => ({title, lines:[format, outcome]})),
         { title:timeline, lines:stages.map(([title, task], i) => "Day " + (i+1) + " · " + title + " — " + task) },
-        { title:"Next steps", lines:["Share your department, student count and preferred dates with ceo@skylent.in. Confirm fees and credit recognition with your institution before launch."] },
+        { title:"Next steps", lines:["Share your department, student count and preferred dates with ceo@skylent.live. Confirm fees and credit recognition with your institution before launch."] },
       ] },
       { title:"Sample NAAC / IQAC & TPO report", subtitle:sample, sections:[
         { title:"Department and cohort", lines:["Department ______    Reporting period ______    Batch size ______    Attendance ______"] },

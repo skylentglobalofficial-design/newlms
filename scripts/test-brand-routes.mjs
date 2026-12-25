@@ -82,7 +82,7 @@ async function inspect(page,width,path,errors) {
         ["How It Works","What You Get","Modules","SkyLab","Tuition","Skill Check"])
       assert.equal(await page.locator(".portal-nav .portal-button").textContent(),campus?"Campus Proposal":"Reserve · ₹499")
       const footer=await page.locator(".career-footer").innerText()
-      for(const item of ["Skylent Global Private Limited","Patia, Bhubaneswar, Odisha 751024","ceo@skylent.in","support@skylent.live","+91 6370044001","No job guarantee — outcomes depend on shipped work and interview readiness"])assert(footer.includes(item),item)
+      for(const item of ["Skylent Global Private Limited","Patia, Bhubaneswar, Odisha 751024","ceo@skylent.live","support@skylent.live","+91 6370044001","No job guarantee — outcomes depend on shipped work and interview readiness"])assert(footer.includes(item),item)
       assert(anchors.some(href=>href==="https://wa.me/916370044001"))
       assert(anchors.filter(href=>/wa\.me|whatsapp\.com/.test(href)).every(href=>href.split("?")[0]==="https://wa.me/916370044001"))
       if(width===390) {

@@ -147,7 +147,7 @@ eventsRouter.get("/", async (req, res) => {
         registrationCount: event._count.registrations,
         spotsRemaining: event.capacity ? Math.max(0, event.capacity - event._count.registrations) : null,
         ...await eventPricing(paid.has(event.slug),event),
-      })),
+      }))),
       meta: { total, limit, offset },
     })
   } catch (error) {

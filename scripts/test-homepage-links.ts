@@ -125,10 +125,10 @@ for (const path of ["/courses/../private", "/api/courses/foo", "/learn/data-anal
 assert.equal(courseRedirectLocation("/courses/?q=sql#offer-analytics-sql"),"/programmes?q=sql#offer-analytics-sql")
 assert.equal(canonicalUrlForPath("/courses"),"https://skylent.live/programmes")
 const sitemap=readFileSync("public/sitemap.xml","utf8")
-const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/skylab","/programmes","/education","/labs","/career-os","/sprint","/campus-pack","/diagnostic","/verify","/about"]
+const routes=["/","/colleges","/colleges/bootcamps","/colleges/tpo-report","/colleges/rollout","/colleges/contact","/skylab","/programmes","/education","/labs","/career-os","/sprint","/diagnostic","/verify","/about"]
 assert.equal(campusRedirectLocation("/campus/?utm_source=qa"),"/colleges?utm_source=qa")
 assert.equal(canonicalUrlForPath("/campus"),"https://skylent.live/colleges")
-const slugs=[...records.map(r=>r.slug),"product-management","data-analytics"]
+const slugs=[...records.map(r=>r.slug),"data-analytics"]
 const snapshot = Array.from(sitemap.matchAll(/programmes\/([a-z0-9-]+)<\/loc><lastmod>([0-9-]+)<\/lastmod>/g),
   ([,slug,updated_at]) => ({slug,updated_at}))
 assert.equal(programmeSitemap(sitemap,snapshot),sitemap)

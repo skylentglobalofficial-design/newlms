@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { apiV1 } from "../../lib/api-base"
 import { useAuth } from "../../context/AuthContext"
 
-export function useWorkspace<T>(path: string) {
+export function useWorkspace<T>(path: string, timeoutMs?: number) {
   const { user, ready } = useAuth()
   const [revision, setRevision] = useState(0)
   const [state, setState] = useState<{ key: string; data?: T; error?: string; setup?: boolean }>()
@@ -10,6 +10,10 @@ export function useWorkspace<T>(path: string) {
   useEffect(() => {
     if (!ready || !user) return
     const request = new AbortController()
+    const timer = timeoutMs && window.setTimeout(() => {
+      request.abort()
+      setState({ key, error: "The request timed out." })
+    }, timeoutMs)
     async function read() {
       try {
         const response = await fetch(apiV1() + path, {
@@ -34,15 +38,17 @@ export function useWorkspace<T>(path: string) {
         setState({ key, data: body.data })
       } catch {
         if (!request.signal.aborted) setState({ key, error: "We couldn’t load these records." })
+      } finally {
+        window.clearTimeout(timer)
       }
     }
     void read()
-    if(!["/campus/study","/campus/office","/workspace/student"].includes(path))return ()=>request.abort()
+    if(!["/campus/study","/campus/office","/workspace/student"].includes(path))return ()=>{ window.clearTimeout(timer); request.abort() }
     const sync=()=>{if(!document.hidden)void read()}
-    const timer=window.setInterval(sync,12000)
+    const poll=window.setInterval(sync,12000)
     window.addEventListener("focus",sync)
-    return () => {request.abort();window.clearInterval(timer);window.removeEventListener("focus",sync)}
-  }, [key, path, ready, user?.id])
+    return () => { window.clearTimeout(timer); window.clearInterval(poll); window.removeEventListener("focus",sync); request.abort() }
+  }, [key, path, ready, user?.id, timeoutMs])
   return { ...(state?.key === key ? state : {}), reload: () => setRevision((i) => i + 1) }
 }
 
@@ -55,8 +61,16 @@ export function Waiting({ error, reload }: { error?: string; reload: () => void 
       </button>
     </p>
   ) : (
-    <p role="status">Loading records…</p>
+    <WorkspaceSkeleton />
   )
+}
+
+export function WorkspaceSkeleton() {
+  return <div role="status" aria-label="Loading workspace" aria-busy="true">
+    {["42%", "88%", "65%"].map(width => (
+      <div aria-hidden="true" key={width} style={{ width, height: 14, marginBlock: 12, borderRadius: 6, background: "#E5E7EB" }} />
+    ))}
+  </div>
 }
 
 export function Masthead({

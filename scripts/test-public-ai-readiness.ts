@@ -65,7 +65,7 @@ try {
     const catalogue = await get("/programmes", accept)
     assert(catalogue.headers.get("content-type")!.startsWith(accept))
     const content = await catalogue.text()
-    assert.match(content, /product-management.*₹6,999/)
+    assert.doesNotMatch(content, /₹6,999/)
     assert.match(content, /analytics-sql.*₹4,999/)
     assert.doesNotMatch(content, /Unreleased|withdrawn|Invalid URL/)
   }

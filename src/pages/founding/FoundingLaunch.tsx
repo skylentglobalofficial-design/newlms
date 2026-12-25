@@ -409,14 +409,7 @@ function SprintCheckout({offer}:{offer:FoundingOffer}){
     const mobile=phone.replace(/\D/g,"").slice(-10)
     if(mobile.length!==10||(!user&&(!name.trim()||name.trim().length>120||!/^\S+@\S+\.\S+$/.test(email.trim())||email.length>200))){setError("Enter your name, valid email and 10-digit mobile number.");return}
     locked.current=true;setSubmitting(true);setError("")
-    let amount=offer.fee
-    if(offer.key==="deployment"){
-      const creditEmail=(user?.email||email).trim()
-      if(creditEmail){
-        const credit=await fetch("/api/v1/payments/career-pack-credit?"+new URLSearchParams({email:creditEmail}),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)
-        if(credit?.data?.eligible)amount=credit.data.net
-      }
-    }
+    const amount=offer.fee
     try{await startPayuCheckout({targetKind:"workshop",targetSlug:offer.slug,amount,phone:mobile,guest:!user,guestName:name.trim(),guestEmail:email.trim()})}
     catch(err){setError(err instanceof Error?err.message:"Unable to open PayU. Try again.");locked.current=false;setSubmitting(false)}
   }
