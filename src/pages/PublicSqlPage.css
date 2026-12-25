@@ -56,6 +56,18 @@
 .public-sql :focus-visible { outline: 3px solid #6f47d6; outline-offset: 3px; }
 .public-sql__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+.public-sql__steps { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+.public-sql__steps li { font-weight: 600; color: #52525b; }
+.public-sql__steps li[aria-current="step"] { color: #4C1D95; }
+.public-sql__inspect { display: flex; flex-wrap: wrap; gap: .55rem; margin: 0 0 1rem; }
+.public-sql__inspect button { min-height: 2.75rem; }
+.public-sql__note { display: grid; gap: .35rem; margin-top: .85rem; font-weight: 600; }
+.public-sql__note textarea, .public-sql__note input { width: 100%; padding: .65rem .75rem; border: 1px solid #c9c0d7; border-radius: .5rem; font: inherit; font-weight: 400; }
+.public-sql__timer { margin: .7rem 0 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+.public-sql__receipt { margin-top: 1rem; padding: .9rem; background: #F7F8FC; border-radius: .55rem; }
+.public-sql__receipt h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.public-sql__receipt p { margin: .3rem 0; }
+
 @media (max-width: 48rem) {
   .public-sql__workspace { grid-template-columns: minmax(0, 1fr); }
 }

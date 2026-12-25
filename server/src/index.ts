@@ -41,6 +41,7 @@ import { courseLabs, watchCourseLabs } from "./routes/course-labs.js"
 import { lmsRouter } from "./routes/lms.js"
 import { skylentAiRouter } from "./routes/skylent-ai.js"
 import { labsRouter } from "./routes/labs.js"
+import { workplaceRouter } from "./routes/workplace.js"
 import { projectsRouter } from "./routes/projects.js"
 import { facultyRouter } from "./routes/faculty.js"
 import { organisationRouter } from "./routes/organisation.js"
@@ -106,6 +107,7 @@ app.use("/api/v1/lms", skylentAiRouter)
 app.use("/api/v1/lms/projects", projectsRouter)
 app.use("/api/v1/lms/skylab",courseLabs)
 app.use("/api/v1/lms", lmsRouter)
+app.use("/api/v1/labs/workplace", workplaceRouter)
 app.use("/api/v1/labs", labsRouter)
 app.use("/api/v1/faculty", facultyRouter)
 app.use("/api/v1/workspace", workspaceRouter)
