@@ -12,10 +12,21 @@ process.env.SKYLENT_DEPLOYMENT_CHECKOUT ??= "1"
 
 void (async () => {
   const { spawnSync } = await import("node:child_process")
-  const migrate = spawnSync(process.execPath, ["./node_modules/prisma/build/index.js", "migrate", "deploy"], {
-    stdio: "inherit",
-    env: process.env,
-  })
+  const { existsSync } = await import("node:fs")
+  const { dirname, resolve } = await import("node:path")
+  const { fileURLToPath } = await import("node:url")
+  const root = dirname(fileURLToPath(import.meta.url))
+  const prismaCli = resolve(root, "node_modules/prisma/build/index.js")
+  const command = existsSync(prismaCli) ? process.execPath : "npx"
+  const args = existsSync(prismaCli) ? [prismaCli, "migrate", "deploy"] : ["prisma", "migrate", "deploy"]
+
+  const runMigrate = (env) => spawnSync(command, args, { cwd: root, stdio: "inherit", env })
+  let migrate = runMigrate(process.env)
+  if (migrate.status !== 0 && process.env.DATABASE_URL && process.env.DIRECT_URL !== process.env.DATABASE_URL) {
+    console.error("prisma migrate deploy failed on DIRECT_URL; retrying with DATABASE_URL")
+    migrate = runMigrate({ ...process.env, DIRECT_URL: process.env.DATABASE_URL })
+  }
+  if (migrate.error) console.error("prisma migrate deploy could not start:", migrate.error.message)
   if (migrate.status !== 0) {
     console.error("prisma migrate deploy failed; refusing to start")
     process.exit(migrate.status ?? 1)
