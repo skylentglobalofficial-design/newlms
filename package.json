@@ -9,7 +9,7 @@
     "dev:all": "concurrently -n web,api -c blue,green \"npm run dev\" \"npm run dev:api\"",
     "build": "prisma generate && vite build && npm run backend:build",
     "build:hostinger": "npm run build",
-    "start": "node server.js",
+    "start": "node scripts/start-hostinger.mjs",
     "preview": "vite preview",
     "format": "oxfmt",
     "typecheck": "tsc --noEmit",
